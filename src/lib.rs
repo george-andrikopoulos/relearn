@@ -23,6 +23,8 @@
 //! begins with the types (TODO.md Phase A), never with an emitter.
 
 pub mod aggregate;
+/// The `relearn` binary's commands (the `cli` feature, on by default).
+#[cfg(feature = "cli")]
 pub mod cli;
 pub mod contribute;
 pub mod emit;

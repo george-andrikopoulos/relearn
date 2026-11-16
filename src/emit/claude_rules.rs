@@ -102,7 +102,8 @@ impl RulesLayer {
 
 /// Every layer a library could fill: the user's, and each project's that has a
 /// rule. For `relearn check`, which asks what any destination would receive;
-/// no destination receives the union, so nothing writes it.
+/// no destination receives the union, so nothing writes it. Only the CLI asks.
+#[cfg(feature = "cli")]
 pub(crate) fn layers_of(library: &Library<Validated>) -> Vec<RulesLayer> {
     let mut layers = vec![RulesLayer::User];
     for rule in library.rules() {

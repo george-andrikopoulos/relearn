@@ -142,6 +142,10 @@ What: writing refuses to overwrite a target file lacking the generated-by marker
 
 ## CLI (v0.1)
 
+### The binary is the `cli` feature; the library builds without it   (added 2026-11-16)
+What: `cli` (on by default) is the `relearn` binary and the `cli` module, and the only thing that needs `clap`. A library user (agent-ai) takes `default-features = false` and compiles neither the binary nor `clap`; nothing in the library reaches code only the binary uses. `anyhow`, which nothing used, is no longer a dependency.
+**Enforced by:** `scripts/check.sh` stage `clippy-lib-only` (`cargo clippy --lib --no-default-features -- -D warnings`; red-checked 2026-11-16: with `emit::claude_rules::layers_of` ungated it fails on dead code); `tests/dependencies.rs` (an exemption whose crate left the manifest must be removed, so `anyhow` left the list with it).
+
 ### `relearn check` validates without writing
 What: loads and validates the rules directory, writes nothing, and exits non-zero on any parse or validation failure.
 **Enforced by:** `cli::check` (`load_rules` → `validate`, no write path) + `cli` tests (`check_reports_a_parse_failure_by_file`, `check_reports_a_duplicate_tag_as_a_validation_error`).

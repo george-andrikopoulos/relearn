@@ -41,6 +41,9 @@ stage() {
 
 stage rustfmt cargo fmt --check
 stage clippy cargo clippy --all-targets -- -D warnings
+# The library as a library user builds it: without the `cli` feature, so
+# no clap, and no code only the binary reaches.
+stage clippy-lib-only cargo clippy --lib --no-default-features -- -D warnings
 stage test cargo test
 # The project layer is named for the --out directory unless a layer is given, so a
 # clone or worktree not called `relearn` would read this repository's own layer as
@@ -105,7 +108,7 @@ fi
 stage probe-self-test bash scripts/probe-run.sh --self-test
 
 if [ "${#failed[@]}" -eq 0 ]; then
-    echo "PASS: rustfmt, clippy, test, verify x7, hook fixtures, load-log fixtures, gate fixtures, eol gate, root-documents gate, lint, money-scan, pack-sync, ${loader_verdict:+$loader_verdict, }probe self-test, load budget"
+    echo "PASS: rustfmt, clippy, clippy lib-only, test, verify x7, hook fixtures, load-log fixtures, gate fixtures, eol gate, root-documents gate, lint, money-scan, pack-sync, ${loader_verdict:+$loader_verdict, }probe self-test, load budget"
     [ -n "$loader_verdict" ] || echo "UNCHECKED, not a pass: loader constants"
     exit 0
 fi
