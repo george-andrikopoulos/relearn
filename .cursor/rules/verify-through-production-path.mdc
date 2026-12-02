@@ -6,8 +6,10 @@ alwaysApply: true
 
 # Verify through the production path [R:verify-through-production-path]
 
-> Has recurred 1 time(s) since it was written; most recently 2026-09-04.
+> Has recurred 2 time(s) since it was written; most recently 2026-12-01.
 
 Before declaring anything verified, run at least one check through the exact channel production uses: same env var, same startup script, same config file, same transport. A test that exercises a stand-in is evidence the stand-in works, not that the feature does. Ask: which line of production wiring did my test NOT execute? That line is where it breaks.
 
-<!-- relearn:generated v0.1.0 sha256=24250e209c4826a09c398286d95df207808a0954ae4e809885646552e660f918 rules=R:verify-through-production-path -- DO NOT EDIT; regenerate with `relearn build` -->
+Instructions you hand someone to run are production wiring too. They run in that person's shell, against their files, not the shell you verified in. Run them as written, in that shell, against the real artefact before handing them over, or say plainly that they are untested.
+
+<!-- relearn:generated v0.1.0 sha256=4702197551651bcbf99d7df1b5bec2bd3645e420b28da787578ae2eda1488a4a rules=R:verify-through-production-path -- DO NOT EDIT; regenerate with `relearn build` -->

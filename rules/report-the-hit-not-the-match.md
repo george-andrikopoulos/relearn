@@ -12,6 +12,10 @@ published_incident = "While auditing a repository to remove a protected name, a 
 [[recurrence]]
 date = "2026-10-26"
 incident = "Ferridis Windows service survey. Before redeploying a service that serves MCP over loopback HTTP behind a bearer token, the install directory was read to learn how the service was configured, with the stated intent of printing nothing secret -- and the token file was carefully left unprinted. The service wrapper's XML config was then printed whole, and it carried the same token inline as an environment entry. The token reached the transcript and had to be rotated. The redaction covered the file KNOWN to hold the secret and skipped the check the rule names -- for every field about to be printed, can the hidden thing be inside it? -- for a file not known to hold it. Configuration files are where services keep their secrets, so a whole-file print of one is the case the check exists for. The rule was marked graduated to a hook that hashes tool output against a banned-terms list; a generated token is on no list, so the hook could not have fired and the graduation claimed a class its control covers only part of. Status moved to partial with the uncovered part named. The repair afterwards is the rule's own: field names only, and token occurrences reported as counts against the file rather than printed."
+
+[[recurrence]]
+date = "2026-12-01"
+incident = "A web app's review server. Diagnosing why a reviewer could not sign in, the tail of the development server's log was printed through `sed -E 's/#login=[0-9a-f]+/#login=<redacted>/'`. The log holds single-use sign-in links. The operator had restarted the server from Windows PowerShell 5.1 with `*>> server.log`, which appended UTF-16 text to a UTF-8 file, so the new lines carried a NUL between every character and the pattern matched none of them. The reviewer's live sign-in link and email address reached the transcript whole, under a command whose stated purpose was redacting them. The rule already said never to print a field that can contain the secret. A log line can, and a substitution was trusted to make it safe. The repair is the rule's own: count the matching lines and report the length of the last one, printing nothing from the text."
 +++
 
 When what you are searching for is a thing whose whole problem is that it exists, your
@@ -29,6 +33,11 @@ that fails.** A one-off shell pipeline, a `grep -o`, a loop written to answer on
 question, and the sentence you type afterwards are all publication surfaces -- and so is
 the transcript. A carefully built scanner in the same repository does not cover you; it
 covers its own output.
+
+**A redaction by substitution does not drop the field.** `sed 's/secret/<redacted>/'`
+over text that can hold the secret fails open the moment its pattern misses -- another
+encoding, an escape, a line wrap -- and the secret reaches the transcript looking
+redacted. Compute counts and lengths from the text and print nothing from it.
 
 Sibling, deliberately not merged: `[R:detector-excludes-own-definitions]` is the
 FALSE-POSITIVE half of self-reference -- a check that matches its own text is always red,

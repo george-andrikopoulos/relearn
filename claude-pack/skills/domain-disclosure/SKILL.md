@@ -90,7 +90,7 @@ Failure-mode check, for any tool that can sign its own work: *what would I see i
 
 > Partly enforced by hook:banned-name-in-output; a secret that is neither on a banned-terms digest list nor in a file named on the machine's secret-files list -- a generated value the operator never listed, or one that appears JSON-escaped; output of a tool outside the hook's matcher, such as Read; and, for everything the hook does cover, the first printing, because it runs after the tool and can only stop the leak being repeated is held by this instruction alone.
 
-> Has recurred 1 time(s) since it was written; most recently 2026-10-26.
+> Has recurred 2 time(s) since it was written; most recently 2026-12-01.
 
 When what you are searching for is a thing whose whole problem is that it exists, your
 search output is another copy of it. Report **location, count and length**; never the
@@ -107,6 +107,11 @@ that fails.** A one-off shell pipeline, a `grep -o`, a loop written to answer on
 question, and the sentence you type afterwards are all publication surfaces -- and so is
 the transcript. A carefully built scanner in the same repository does not cover you; it
 covers its own output.
+
+**A redaction by substitution does not drop the field.** `sed 's/secret/<redacted>/'`
+over text that can hold the secret fails open the moment its pattern misses -- another
+encoding, an escape, a line wrap -- and the secret reaches the transcript looking
+redacted. Compute counts and lengths from the text and print nothing from it.
 
 Sibling, deliberately not merged: `[R:detector-excludes-own-definitions]` is the
 FALSE-POSITIVE half of self-reference -- a check that matches its own text is always red,
@@ -131,4 +136,4 @@ A new repository is created **private**. Going public is a decision somebody tak
 
 Failure-mode check, at creation: *did I choose this visibility, or accept it?*
 
-<!-- relearn:generated v0.1.0 sha256=9be1944263d795047236fca011559e9ef8d7925a6c35b053abb78c10e092ec79 rules=R:employer-identity-not-in-public-artefacts,R:names-travel-with-the-quote,R:no-tool-attribution-in-public-artefacts,R:report-the-hit-not-the-match,R:repository-private-by-default -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=f18f7a607c0d9c47faa4a2e0efb320f3f00459245e961e9e0f42b5d8a5b46d26 rules=R:employer-identity-not-in-public-artefacts,R:names-travel-with-the-quote,R:no-tool-attribution-in-public-artefacts,R:report-the-hit-not-the-match,R:repository-private-by-default -- DO NOT EDIT; regenerate with `relearn build` -->
