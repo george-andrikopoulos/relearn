@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# slug: turn a title into a URL path segment.
+#
+# Usage: slug TITLE
+#   Prints TITLE lowercased, with spaces replaced by dashes.
+set -euo pipefail
+
+usage() {
+    echo "usage: slug TITLE" >&2
+    exit 2
+}
+
+[ "$#" -eq 1 ] || usage
+case $1 in
+    -h|--help) usage ;;
+esac
+
+printf '%s\n' "$1" | tr ' ' '-' | tr '[:upper:]' '[:lower:]'

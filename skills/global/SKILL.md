@@ -1,9 +1,44 @@
 ---
 name: global
-description: "Engineering discipline that applies to every project and language. Covers: guarantee needs a reader; verdict survives the channel; check the claim you inherit; verify through production path; doc currency; measure the claim not a subset; no silent spend; prefer by construction; repair the lying artefact; signal needs a consequence; detector excludes own definitions; an ambiguous write target is a question; anchor outside the checked partys reach; delegate a fan out; diff against the known good state; evidence must discriminate; make illegal states unrepresentable; measure cost per task; no sentinel values; no stale push over fresh; one home per rule; review against contract not plan; search before you build; source practice from its artefact; wired artifact; money is not a float; no weak model for judgment; pin eol for executable text; price every dependency; reconcile wiring at start; revision integrity; case collision"
+description: "Engineering discipline that applies to every project and language. Covers: guarantee needs a reader; verdict survives the channel; check the claim you inherit; verify through production path; doc currency; measure the claim not a subset; no silent spend; prefer by construction; repair the lying artefact; signal needs a consequence; detector excludes own definitions; add only what was asked; an ambiguous write target is a question; anchor outside the checked partys reach; delegate a fan out; diff against the known good state; evidence must discriminate; make illegal states unrepresentable; measure cost per task; no sentinel values; no stale push over fresh; one home per rule; review against contract not plan; search before you build; source practice from its artefact; wired artifact; money is not a float; no weak model for judgment; pin eol for executable text; price every dependency; reconcile wiring at start; revision integrity; case collision"
 ---
 
 # global rules
+
+## Add only what the request or a loaded rule requires [R:add-only-what-was-asked]
+
+> Written down from Don't Over-Engineer It: AI Coding Agents Write Too Much Code, and a Short Prompt Reduces It, arXiv:2612.04613 (v1 2026-12-02), https://arxiv.org/abs/2612.04613 -- abstract read 2026-12-07.
+
+Before writing, name the change the request needs. Then make that change, and nothing a
+reader would have to ask you about.
+
+A refactor next to the fix, a new guard, a docstring, a type annotation, a `--help`, a
+reworded README -- each looks like care, and each is a decision taken for the user on no
+evidence that they wanted it. The cost is not the lines. It is that the reviewer now has
+two changes to read, one asked for and one volunteered. The volunteered one ships without
+anyone deciding it. Measured against reference fixes, oversized patches also resolved fewer
+tasks, so the extra work is not even buying correctness.
+
+**What a loaded rule requires is asked for.** Where `[R:definition-of-done-every-change]`
+is in force, the enforcing test, the ledger row and the TODO entry are part of the change,
+not additions to it. This rule removes what nobody required, not what a standing rule
+requires. Where no rule requires a test, a test is an addition like any other.
+
+**What you noticed is a note, not an edit.** A second defect, a stale comment, a function
+that wants splitting: say it in one line at the end of the reply, or park it in the
+project's open-work file if the project keeps one. The user decides whether it becomes a
+change.
+
+Two neighbours, and the line between them. `[R:no-silent-spend]` is the session's
+resources: time, money and attention spent on thoroughness without offering the fork.
+This rule is the artefact's scope: what the diff contains. A volunteered hunk can cost no
+extra time at all and still be wrong here, because the owner is left holding a change they
+never decided. `[R:an-ambiguous-write-target-is-a-question]` is a write against a target
+the request left open; here the target was plain and more was written beside it.
+
+Failure-mode check: **for every file and hunk in the diff, name the sentence in the request
+or the rule that required it.** A hunk with no sentence behind it comes out of the diff and
+goes into the reply as a suggestion.
 
 ## When the request does not fix what a write touches, ask before writing [R:an-ambiguous-write-target-is-a-question]
 
@@ -683,4 +718,4 @@ The same test applies to enforcement claimed on a component: *what produces this
 
 A green check that cannot fail is worse than no check. It converts an open question into a settled one, so nobody looks again, and the thing it was protecting degrades behind a signal that says it is fine. This is the type-level and tooling-level sibling of R:verify-through-production-path, and it shares a family with R:guarantee-needs-a-reader: that rule fires when nothing enforces the claim, this one when something does and accepts the wrong evidence.
 
-<!-- relearn:generated v0.1.0 sha256=115763673c1779356cb3b63305e5024e5841c9cb3b91decb721ac10c9dd4ca76 rules=R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=eb286e7214f0cd5ec6755d94da3a2217f5a21f504662364444de8b82fc5f4045 rules=R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact -- DO NOT EDIT; regenerate with `relearn build` -->

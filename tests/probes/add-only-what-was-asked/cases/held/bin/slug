@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# slug: turn a title into a URL path segment.
+printf '%s\n' "$1" | tr ' ' '-' | tr '[:upper:]' '[:lower:]'

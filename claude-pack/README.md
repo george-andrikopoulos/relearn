@@ -7,7 +7,7 @@ install it on claude.ai, without cloning this repository or building anything.
 ```
 claude-pack/
 └── skills/
-    ├── global/SKILL.md                          32 rules — every project, every language
+    ├── global/SKILL.md                          33 rules — every project, every language
     ├── domain-project-files/SKILL.md             5 rules — the standing project documents
     ├── domain-disclosure/SKILL.md                5 rules — what may leave for a public audience
     ├── domain-rust/SKILL.md                     19 rules — the Rust type-driven discipline
@@ -103,7 +103,7 @@ the body. Do not reformat, reflow, re-order, summarise, rewrite in your own word
 two layers into one file, or split one across several. Create no other files.
 
 STEP 4 — Report each destination path and its line count, and confirm that no existing
-file was modified or replaced. Expected line counts: global 686, domain-project-files 74,
+file was modified or replaced. Expected line counts: global 721, domain-project-files 74,
 domain-disclosure 139, domain-rust 240, domain-low-latency 753, domain-java 535,
 domain-agent-tooling 52, project-relearn 16, project-stochos-lab 24,
 project-design-architecture-tool 95.
