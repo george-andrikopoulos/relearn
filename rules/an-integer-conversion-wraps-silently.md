@@ -1,0 +1,37 @@
++++
+tag = "R:an-integer-conversion-wraps-silently"
+title = "Integer arithmetic and conversions wrap without error: range-check before narrowing, and size types deliberately"
+error_class = "Converting between integer types -- `int32(n)`, `uint(x)`, `int(len)` from an int64 -- or doing arithmetic near a type's limit, as if Go checked overflow, when it truncates and wraps by definition -- so a large length becomes negative, a negative value becomes a huge unsigned size, a 64-bit count wraps on a 32-bit platform where `int` is 32 bits, and a bounds check performed before the conversion approves the wrong value"
+home = { kind = "domain", name = "go" }
+created = "2026-12-12"
+origin = "codified"
+status = { kind = "active" }
+incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Go set. Go defines integer overflow as wrapping rather than leaving it undefined, which makes it safe for the compiler and silent for the program: a conversion between integer types always compiles, never panics, and is wrong for exactly the inputs nobody tested."
++++
+
+Go integer arithmetic wraps on overflow, and a conversion between integer types keeps the low
+bits. Neither is an error and neither panics:
+
+```go
+var n int64 = 3_000_000_000
+int32(n)        // -1294967296
+uint32(-1)      // compile error for a constant; for a variable, 4294967295
+```
+
+* **Range-check before narrowing**, in one function that returns an error
+  (`[R:parse-wide-then-range-check]`): parse into the widest type, compare against the target's
+  bounds (`math.MaxInt32`), then convert. `gosec`'s `G115` reports a narrowing conversion with
+  no check.
+* **`int` is 32 bits on 32-bit platforms.** Sizes and counts that can exceed 2^31 — file
+  offsets, byte totals, nanosecond durations — are `int64` or `uint64` explicitly.
+* **Signed for arithmetic, unsigned for bit patterns.** `uint` subtraction below zero wraps to a
+  huge value, so `len(a) - len(b)` on unsigned types is a trap.
+* **`time.Duration` is an `int64` of nanoseconds**: `time.Duration(n) * time.Second` overflows
+  past about 292 years, and `time.Second * time.Duration(f)` truncates a float.
+* **Where overflow must be an error**, check it: `math/bits.Add64` and `Mul64` report the carry;
+  `math/big` holds unbounded integers.
+
+Money is never a float and never an `int` that can wrap (`[R:money-is-not-a-float]`).
+
+Failure-mode check, for every integer conversion: **what is the largest and the most negative
+value that can arrive here, and does the target type hold both?**

@@ -9,7 +9,7 @@ as custom instructions. Download this folder, copy one file into your repository
 copilot-pack/
 ├── README.md                          this file
 └── .github/
-    └── copilot-instructions.md        139 rules, 3999 lines — the instruction file
+    └── copilot-instructions.md        155 rules, 4493 lines — the instruction file
 ```
 
 The instruction file is **generated** by `relearn build --targets copilot` from the
@@ -26,6 +26,7 @@ neutral rule library in [`rules/`](../rules). It carries every rule in the libra
 | `domain-python` | 16 | The Python language discipline — defaults and closures, aliasing and iterators, None and truthiness, a type checker in the gate, frozen value types, exceptions, resources, asyncio, threads, encodings, datetimes and subprocesses |
 | `domain-pyo3` | 10 | The boundary between the two — Rust extensions for Python with PyO3: panics and error mapping, parsing at the signature, crossing cost, detaching and lock ordering, pyclass borrows and GC, stubs and testing through Python |
 | `domain-typescript` | 15 | The TypeScript language discipline — tsc in the gate, `any`/`as`/`!`, parsing at the boundary, discriminated unions, brands, promises, nullish values, readonly, numbers, caught values, dates, module resolution, sorting, `this` and dictionaries |
+| `domain-go` | 16 | The Go language discipline — vet, staticcheck and `-race` in the gate, errors, nil interfaces, goroutines, contexts, shared state, slices, the `go` directive, `defer`, channels, HTTP, zero values, `iota`, JSON decoding, panics and integer conversion |
 | `domain-agent-tooling` | 1 | Building tools and tool loops for agents: where a model turn earns its round trip and where a script should carry the chain instead |
 | `project-*` | 7 | Rules belonging to the `relearn`, `stochos-lab` and `design-architecture-tool` repositories specifically |
 
@@ -167,6 +168,22 @@ silently), `a-caught-value-is-unknown`, `a-date-string-says-its-zone`, `sort-tak
 (prototype pollution). Delivery: `test-the-javascript-you-ship`. Most bodies name the
 `typescript-eslint` rule that holds them mechanically.
 
+### The Go set
+
+All 16 are included. The first is the one the rest depend on:
+`the-go-compiler-is-not-the-whole-checker` (a clean `go build` accepts ignored errors, copied
+locks and data races, so `go vet`, `staticcheck`, `errcheck` and `go test -race` are gate
+stages). Errors and types: `every-error-is-checked-and-wrapped`,
+`a-nil-pointer-in-an-interface-is-not-nil`, `a-zero-value-is-a-state`,
+`an-iota-constant-is-not-a-closed-set` (Go has no closed enum, so exhaustiveness is a linter's
+job), `decoded-json-is-not-validated`, `an-integer-conversion-wraps-silently`. Concurrency:
+`every-goroutine-has-a-way-to-stop`, `a-context-is-passed-and-honoured`,
+`shared-state-is-locked-or-owned`, `only-the-sender-closes-a-channel`. Language semantics:
+`a-slice-shares-its-backing-array`, `the-go-directive-decides-loop-semantics` (per-iteration
+loop variables apply only from `go 1.22` in go.mod), `defer-runs-when-the-function-returns`,
+`a-panic-stays-inside-its-package`. Services: `an-http-call-has-a-timeout-and-closes-its-body`.
+Most bodies name the `go vet` analyzer or golangci-lint linter that holds them mechanically.
+
 ### The low-latency set
 
 All 15 are included. This is a **discipline** domain rather than a language one, so the
@@ -254,12 +271,12 @@ the body, and any edit makes the next regeneration a conflict and is silently re
 Add front-matter (applyTo:) only if the agreed path is a path-scoped *.instructions.md
 file, and only that one key.
 
-STEP 4 — Report the final path, the line count (expected: 3999), and confirm that no
+STEP 4 — Report the final path, the line count (expected: 4493), and confirm that no
 other file was created or modified.
 ```
 
 The expected line count belongs in the prompt because it is the one check the person
-pasting it can make without reading the file: 3999 for this pack. A single-home build is
+pasting it can make without reading the file: 4493 for this pack. A single-home build is
 shorter — 716 for `global` alone, 235 for `domain-rust` alone — so correct the number if
 you narrowed the set (see *Seven rules are about other repositories*, below). Every figure
 in this paragraph and in the prompt is read back by `tests/pack_counts.rs`, the single-home

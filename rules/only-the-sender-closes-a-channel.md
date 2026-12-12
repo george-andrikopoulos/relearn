@@ -1,0 +1,33 @@
++++
+tag = "R:only-the-sender-closes-a-channel"
+title = "Only the sender closes a channel, once; know which channel operations block forever and which panic"
+error_class = "Closing a channel from the receiving side or from more than one sender, so a later send or a second close panics; leaving a channel unclosed that a receiver ranges over, so the receiver blocks forever; sending on a nil or unbuffered channel nobody reads; or using a buffered channel's size to paper over a missing receiver -- so a goroutine deadlocks or the process panics under a timing nobody tested"
+home = { kind = "domain", name = "go" }
+created = "2026-12-12"
+origin = "codified"
+status = { kind = "active" }
+incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Go set. Channel operations have five outcomes -- proceed, block, block forever, return a zero value, panic -- chosen by state that is not visible at the call site, and the wrong one only appears under the interleaving that tests rarely produce."
++++
+
+| Operation | nil channel | open | closed |
+|---|---|---|---|
+| send | blocks forever | blocks until received or buffered | **panics** |
+| receive | blocks forever | blocks until sent | zero value, `ok == false` |
+| close | **panics** | closes | **panics** |
+
+* **The sender closes, exactly once**, and only to tell receivers no more values will come. A
+  receiver never closes. With several senders, a coordinator closes after all have finished:
+  `wg.Wait(); close(ch)`.
+* **A channel ranged over must be closed**, or the `range` never ends.
+* **Receive with `v, ok := <-ch`** where a closed channel is possible; a closed channel delivers
+  zero values forever, which look like data.
+* **A buffer is a capacity decision, not a fix.** Size 1 for a single result that must not
+  block its sender; otherwise unbuffered, or a bound you can justify. Growing a buffer to stop a
+  deadlock moves it to the day the buffer fills.
+* **A nil channel disables a `select` case** — useful deliberately, a hang accidentally.
+* **Every blocking send or receive has an exit**: a `select` that also watches `ctx.Done()`
+  (`[R:a-context-is-passed-and-honoured]`).
+* **A `select` with a `default` in a loop is a busy-wait** that burns a core.
+
+Failure-mode check, for every channel: **who closes it, and what happens to each goroutine
+blocked on it if the other side has already gone?**

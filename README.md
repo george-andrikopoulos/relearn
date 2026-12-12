@@ -166,7 +166,7 @@ A rule's `status` records how far it has been pushed from words towards a check:
 
 The repository also commits ready-to-install packs, each with its own README: [`claude-pack/`](claude-pack/) (skills, for Claude Code and claude.ai), [`copilot-pack/`](copilot-pack/), [`rules-pack/`](rules-pack/) (user-level Claude rules), [`hooks-pack/`](hooks-pack/) (Claude Code hooks), [`repo-pack/`](repo-pack/) (git gates) and [`load-log-pack/`](load-log-pack/) (the load-logging hook).
 
-A real rule set lives in [`rules/`](rules/). It spans a global layer, language and discipline domains (`rust`, `java`, `python`, `pyo3`, `typescript`, `low-latency`, `disclosure`, `agent-tooling`, `project-files`) and several project homes. Run `relearn check` for its current size. A count written here would go stale ([`R:doc-currency`](rules/doc-currency.md)).
+A real rule set lives in [`rules/`](rules/). It spans a global layer, language and discipline domains (`rust`, `java`, `python`, `pyo3`, `typescript`, `go`, `low-latency`, `disclosure`, `agent-tooling`, `project-files`) and several project homes. Run `relearn check` for its current size. A count written here would go stale ([`R:doc-currency`](rules/doc-currency.md)).
 
 Behind most corrections is a decision the assistant made for itself, on no evidence in the repository. Paper 3 calls these **invented requirements**. Their visible residue is **skedasis** (from σκεδάννυμι, to scatter): the fraction of a change that nobody requested. Skedasis is a ratio, not a size. Two hundred lines is not skedasis if the task needed two hundred. A written description, and a rule for each correction, are how an invented requirement is caught once instead of invented again every session.
 

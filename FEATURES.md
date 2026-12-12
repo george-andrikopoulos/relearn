@@ -982,6 +982,38 @@ genuine overlaps were recorded as known matches there.
 **Not enforced:** whether the rules change what a model writes in TypeScript. No `[probe]`, no
 `[[detector]]` — `NOTHING YET — exposed`, carried in `TODO.md`.
 
+### The corpus carries a Go discipline
+
+What: `rules/` grew 139 → 155 on 2026-12-12. `domain-go` is a **new home** with 16 codified
+rules, on the same homing test: the error class needs Go to exist. The global and
+other-language rules it meets are cited, not restated.
+
+The set: the toolchain (`the-go-compiler-is-not-the-whole-checker`, which the rest depend on,
+since most of them name an analyzer as their control); errors and types
+(`every-error-is-checked-and-wrapped`, `a-nil-pointer-in-an-interface-is-not-nil`,
+`a-zero-value-is-a-state`, `an-iota-constant-is-not-a-closed-set`,
+`decoded-json-is-not-validated`, `an-integer-conversion-wraps-silently`); concurrency
+(`every-goroutine-has-a-way-to-stop`, `a-context-is-passed-and-honoured`,
+`shared-state-is-locked-or-owned`, `only-the-sender-closes-a-channel`); language semantics
+(`a-slice-shares-its-backing-array`, `the-go-directive-decides-loop-semantics`,
+`defer-runs-when-the-function-returns`, `a-panic-stays-inside-its-package`); and services
+(`an-http-call-has-a-timeout-and-closes-its-body`). None carries a `[[detector]]`.
+
+`go` was already in `emit::domain_globs`, so the home is `WhenReading` and
+`rules-pack/.claude/rules/domain-go.md` carries `paths: ["**/*.go"]`. The skill description is
+631/1024 characters and names all 16.
+
+**Enforced by:** `relearn check` (155 validated) + `relearn lint` (one new finding, an info:
+`a-panic-stays-inside-its-package` cites the graduated `R:no-unwrap-in-production` on purpose,
+as the PyO3 set does) + the 32 distinct tags the bodies cite all resolve +
+`tests/corpus.rs::every_committed_rule_round_trips_byte_identically` +
+`tests/description_reaches_every_rule.rs` + `relearn verify` on every output root +
+`tests/pack_counts.rs`. stochos-lab's surface-pattern check was run before landing: one
+incidental phrasing reworded, no known match added.
+
+**Not enforced:** whether the rules change what a model writes in Go. No `[probe]`, no
+`[[detector]]` — `NOTHING YET — exposed`, carried in `TODO.md`.
+
 ### A skill description names every rule in its home, and no longer truncates
 
 What: the `description` lists each rule's **tag body with hyphens turned into spaces** —

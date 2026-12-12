@@ -1,0 +1,48 @@
+---
+description: `defer` runs when the function returns, not the block, and a deferred Close on a written file is checked (Deferring a Close inside a loop, so every file or connection stays open until the whole function returns and the process runs out of descriptors; ignoring the error from a deferred Close on a file that was written, so a failed flush reports success and the data is lost; or forgetting that a deferred call's arguments are evaluated when `defer` runs, not when the call does)
+globs: **/*.go
+alwaysApply: false
+---
+
+# `defer` runs when the function returns, not the block, and a deferred Close on a written file is checked [R:defer-runs-when-the-function-returns]
+
+`defer` schedules a call for when the **surrounding function** returns — not the loop body or
+the block.
+
+```go
+for _, p := range paths {
+    if err := process(p); err != nil { return err }   // each file closed per iteration
+}
+
+func process(p string) error {
+    f, err := os.Open(p)
+    if err != nil { return err }
+    defer f.Close()                                    // runs when process returns
+    ...
+}
+```
+
+* **A resource opened in a loop is closed in the loop**: move the body into a function so its
+  `defer` runs per iteration, or close explicitly before the next one.
+* **A Close that can lose data is checked.** For a written file, `Close` (and `Sync` where
+  durability matters) may report the failed write:
+
+  ```go
+  defer func() {
+      if cerr := f.Close(); cerr != nil && err == nil { err = cerr }
+  }()
+  ```
+
+  with a named `err` result. For a read-only file a deferred Close may ignore its error, on
+  purpose and said so.
+* **Arguments are evaluated at the `defer`**: `defer log.Println(time.Since(start))` logs
+  almost zero. Defer a closure to read values at return time.
+* **Pair every acquire with its release on the next line**: `mu.Lock(); defer mu.Unlock()`,
+  `ctx, cancel := ...; defer cancel()`.
+
+`[R:close-what-you-open]` and `[R:a-with-block-owns-the-resource]` are the Java and Python forms.
+
+Failure-mode check, for every `defer`: **when exactly does this run — and if it fails, who hears
+about it?**
+
+<!-- relearn:generated v0.1.0 sha256=c76f5beead97f4e3d53b1b48ad89b7fed1367eca0bc61a46591123dce215651d rules=R:defer-runs-when-the-function-returns -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -1,0 +1,33 @@
+---
+description: Data reached by two goroutines is owned by one, or guarded by a lock that is never copied (Reading and writing a map, slice, struct field or counter from more than one goroutine without synchronisation -- so concurrent map writes kill the process with a fatal error no recover can catch, other races produce torn or stale values, and a mutex copied with its struct by a value receiver or a range loop guards nothing)
+globs: **/*.go
+alwaysApply: false
+---
+
+# Data reached by two goroutines is owned by one, or guarded by a lock that is never copied [R:shared-state-is-locked-or-owned]
+
+"Do not communicate by sharing memory; share memory by communicating." Where memory is shared
+anyway, every access goes through the same lock.
+
+* **One owner, or one lock.** Either a single goroutine owns the data and others ask it through
+  a channel, or a `sync.Mutex` (or `RWMutex`) sits beside the data it guards, and every read and
+  write — reads included — happens under it. Put the mutex in the struct directly above the
+  fields it guards and say so.
+* **A map is never written concurrently.** The runtime detects it and stops the process with
+  `fatal error: concurrent map writes`, which `recover` cannot catch. `sync.Map` suits only two
+  patterns (write-once keys, disjoint key sets); a mutex and a plain map is the default.
+* **Never copy a lock.** A struct holding a `sync.Mutex` is passed by pointer and given pointer
+  receivers; a copy has its own mutex and guards nothing. `go vet`'s `copylocks` reports it.
+  The same holds for `sync.WaitGroup`, `sync.Once` and `atomic` types.
+* **Counters and flags use `sync/atomic`'s typed values** (`atomic.Int64`, `atomic.Bool`), not
+  a plain field read without a lock.
+* **Hold a lock briefly**, never across I/O or a channel operation, and take several in one
+  fixed order.
+
+`go test -race` is the reader for this rule (`[R:the-go-compiler-is-not-the-whole-checker]`).
+`[R:the-gil-is-not-a-lock]` is the Python form.
+
+Failure-mode check, for every variable a goroutine closure captures: **who else writes this, and
+what orders their accesses?**
+
+<!-- relearn:generated v0.1.0 sha256=a5fc82c6f9298a50976c9b02f80623ff66671fbca7d8259df177e7338484a5cb rules=R:shared-state-is-locked-or-owned -- DO NOT EDIT; regenerate with `relearn build` -->

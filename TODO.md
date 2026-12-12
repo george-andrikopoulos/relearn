@@ -113,6 +113,21 @@ their provenance is, rather than being copied here.
   the shape `R:a-discriminated-union-ends-in-never` replaces. Both load on `.ts`/`.tsx` reads.
   Removing ecc stays George's call.
 
+## A Go discipline — `domain-go` (2026-12-12)
+
+- [x] **16 codified rules, corpus 139 → 155, `domain-go` created**, path-scoped to `**/*.go`.
+  The push gate requires it installed into `~/.claude` (and recorded in stochos-lab) before
+  this corpus is pushed.
+- [ ] **`NOTHING YET — exposed`: no detector or probe.** The cheapest control is a gate that
+  checks a consuming repository's `.golangci.yml` enables `errcheck`, `govet`, `staticcheck`,
+  `exhaustive`, `gochecksumtype`, `bodyclose`, `noctx`, `contextcheck` and `gosec`, that its CI
+  runs `go test -race`, and that `go.mod`'s `go` directive is at least 1.22. Needs a Go
+  repository to test against.
+- [ ] **Version-dependent claims to re-check when Go moves**: `wg.Go` (1.25), the `tool`
+  directive (1.24), loop-variable semantics (1.22), `slices`/`maps`/`WithoutCancel` (1.21).
+  An experimental `encoding/json/v2` changes several of the decoder defaults
+  `decoded-json-is-not-validated` describes; when it becomes the default, that rule is wrong.
+
 ## Load budget and the per-destination rules layer (2026-10-31)
 
 Stage 1 of the load-observability brief. The error class: an instruction layer grows past

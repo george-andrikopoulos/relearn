@@ -888,6 +888,500 @@ A new repository is created **private**. Going public is a decision somebody tak
 
 Failure-mode check, at creation: *did I choose this visibility, or accept it?*
 
+## A context is the first parameter of every call that can block, is never stored, and is honoured [R:a-context-is-passed-and-honoured]
+
+A `context.Context` carries a deadline and a cancellation signal down a call chain. It works
+only if every function on the way passes it on and every blocking call watches it.
+
+```go
+func (s *Store) Load(ctx context.Context, id UserID) (User, error) {
+    ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
+    defer cancel()
+    row := s.db.QueryRowContext(ctx, q, id)   // the Context variant, not QueryRow
+    ...
+}
+```
+
+* **First parameter, named `ctx`**, on every function that does I/O, waits, or calls something
+  that does. Use the `...Context` variants: `QueryContext`, `http.NewRequestWithContext`,
+  `exec.CommandContext`.
+* **Never mint a root below `main`.** `context.Background()` belongs in `main`, tests and
+  top-level jobs; `context.TODO()` marks a gap to close. Work that must outlive its request uses
+  `context.WithoutCancel(ctx)` (1.21+), which keeps the values and drops the cancellation,
+  deliberately.
+* **Never store a context in a struct** — the `context` package documentation says so — because
+  a stored context outlives the call it described.
+* **Always call the cancel function**, usually by `defer cancel()`; `go vet`'s `lostcancel`
+  reports a dropped one, which otherwise leaks the timer until the parent ends.
+* **Honour it in your own loops**: `select { case <-ctx.Done(): return ctx.Err(); case ... }`,
+  and check `ctx.Err()` between steps of long CPU-bound work.
+* **Values are for request-scoped data** — a trace ID — never for optional parameters, which
+  belong in the signature.
+
+`contextcheck` and `noctx` in golangci-lint report a chain broken by a fresh context and an HTTP
+request built without one.
+
+Failure-mode check: **if the caller cancels now, which line in this call chain notices, and how
+soon?**
+
+## An interface holding a nil pointer is not nil: return a literal nil, never a typed one [R:a-nil-pointer-in-an-interface-is-not-nil]
+
+An interface value is a (type, value) pair. It equals `nil` only when both halves are empty. A
+nil `*MyError` stored in an `error` has a type, so the interface is not nil:
+
+```go
+func check() error {
+    var e *MyError       // nil pointer
+    if bad { e = &MyError{...} }
+    return e             // never nil as an error: the caller always sees a failure
+}
+
+func check() error {
+    if bad { return &MyError{...} }
+    return nil           // a literal nil interface
+}
+```
+
+* **Return `nil` literally** from a function whose result is an interface, on every success
+  path. Never route a concrete-typed variable that might be nil into an interface result.
+* **Declare error results as `error`**, not as a concrete error type, in any function a caller
+  will test against `nil`.
+* **The same holds for every interface**: a nil `*bytes.Buffer` passed as an `io.Writer` is a
+  non-nil writer that panics on first use.
+* **A nil check on an interface does not check what it holds.** Where nil pointers can arrive,
+  the method must handle a nil receiver or the constructor must refuse them.
+
+`nilness` (in `go vet`'s extended set) and staticcheck's `SA4023` report comparisons that can
+never be true for this reason.
+
+Failure-mode check, for every function returning an interface: **on the success path, is the
+value returned the literal `nil`?**
+
+## Return errors across package boundaries; a panic is for broken invariants, and is recovered only where a goroutine starts [R:a-panic-stays-inside-its-package]
+
+Go reports expected failures as values. A panic means the program has reached a state it cannot
+reason about — an index out of range, a nil map write, a broken invariant — and it unwinds only
+its own goroutine; if nothing in that goroutine recovers, **the process exits**.
+
+* **A library returns errors.** An exported function panics only on programmer error that no
+  caller could handle — and a `MustX` variant (`regexp.MustCompile`) is for constants known at
+  initialisation, never for runtime input. `[R:no-unwrap-in-production]` is the same line in
+  Rust.
+* **`recover` works only in a deferred function in the panicking goroutine.** A recover in
+  `main` or in the function that started a goroutine does not protect it. A goroutine that must
+  survive bad input recovers at its own top level and turns the panic into an error with the
+  stack (`runtime/debug.Stack()`).
+* **`net/http` recovers a handler's panic**, logs it and drops the connection; it does not
+  recover a goroutine the handler starts (`[R:every-goroutine-has-a-way-to-stop]`).
+* **Recover at a boundary, then decide.** Converting a panic to an error is right where a
+  request ends and its state is discarded; recovering inside shared state and carrying on keeps
+  serving from whatever the panic left half-written.
+* **Some failures cannot be recovered at all**: concurrent map writes and out-of-memory are
+  fatal errors, not panics (`[R:shared-state-is-locked-or-owned]`).
+
+`[R:a-panic-never-crosses-into-python]` is the same boundary for PyO3.
+
+Failure-mode check, for every `panic` and every `go` statement: **if this panics in production,
+which goroutine recovers it — or does the process exit?**
+
+## A slice is a view onto a shared array: `append` may or may not copy, so clone when ownership changes [R:a-slice-shares-its-backing-array]
+
+A slice is a pointer, a length and a capacity over an underlying array. Slicing shares the
+array; `append` writes into it if there is spare capacity and allocates a new one only if there
+is not.
+
+```go
+a := make([]int, 3, 10)
+b := a[:2]
+b = append(b, 99)   // capacity remains: writes a[2]; a changes too
+```
+
+* **Clone when a slice changes hands.** A function storing a slice it was given, or returning
+  one of its internal buffers, copies it: `slices.Clone(s)` (1.21+). Otherwise caller and
+  callee share every later write.
+* **Cap a subslice you will append to**: the full slice expression `s[lo:hi:hi]` sets capacity
+  equal to length, so the next `append` must allocate.
+* **A small subslice keeps the whole array alive.** Copy the bytes you keep out of a large
+  read buffer, or the buffer cannot be collected.
+* **`range` hands out copies.** `for _, v := range items { v.Count++ }` changes the copy; write
+  `items[i].Count++`, or hold pointers deliberately.
+* **Maps are shared the same way.** Assigning a map copies the reference; `maps.Clone` (1.21+)
+  copies one level — `[R:a-copy-is-one-level-deep]`, as in Python, and
+  `[R:a-view-is-not-a-copy]`, as in Java.
+
+Failure-mode check, for every slice that crosses a function boundary or is appended to: **who
+else holds this backing array, and would they see this write?**
+
+## Every type's zero value is either valid or unreachable: a domain value is a defined type built by its constructor [R:a-zero-value-is-a-state]
+
+In Go every variable starts at its type's zero value, and any package can write `T{}` for an
+exported struct. So each type either makes its zero value useful — `sync.Mutex`,
+`bytes.Buffer` — or makes invalid values impossible to obtain.
+
+```go
+type UserID struct{ v string }                 // unexported field: no literal from outside
+
+func ParseUserID(s string) (UserID, error) {
+    if !validID(s) { return UserID{}, fmt.Errorf("user id %q: %w", s, ErrMalformed) }
+    return UserID{v: s}, nil
+}
+func (u UserID) String() string { return u.v }
+```
+
+* **Domain values are defined types.** Go's defined types are distinct — `type UserID string`
+  and `type OrderID string` do not mix without a conversion, which TypeScript cannot offer
+  (`[R:brand-a-domain-identifier]`) — so `[R:newtype-liberally]` costs nothing here.
+* **A defined type over a basic type still accepts untyped constants and conversions**:
+  `UserID("")` compiles anywhere. Where a value has invariants, wrap it in a struct with an
+  unexported field, so the constructor is the only way in (`[R:parse-dont-validate]`,
+  `[R:private-fields-only]`).
+* **The zero value is never a sentinel** for "absent" (`[R:no-sentinel-values]`). Absence is a
+  pointer, a second `ok` result, or a type of its own; `time.Time{}` is a real instant in year 1,
+  not "no time".
+* **Make the zero value safe where you can**: methods that work on a nil map field by
+  allocating lazily, or document that only the constructor's result is valid.
+* **Compare times with `Equal`**, not `==`, which also compares location and monotonic reading.
+
+Failure-mode check, for every exported type: **what does `T{}` mean, and can a caller pass one
+where a valid value is required?**
+
+## An HTTP client has a timeout, a response body is always closed, and the status code is checked [R:an-http-call-has-a-timeout-and-closes-its-body]
+
+```go
+var client = &http.Client{Timeout: 10 * time.Second}   // one client, reused
+
+req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+if err != nil { return err }
+resp, err := client.Do(req)
+if err != nil { return fmt.Errorf("get %s: %w", url, err) }
+defer resp.Body.Close()
+if resp.StatusCode != http.StatusOK {
+    return fmt.Errorf("get %s: status %d", url, resp.StatusCode)
+}
+```
+
+* **No default client.** `http.Get`, `http.Post` and `http.DefaultClient` have no timeout.
+  Build one `http.Client` with `Timeout`, reuse it (it pools connections), and pass a context
+  for per-call deadlines (`[R:a-context-is-passed-and-honoured]`).
+* **Close every body**, on every path where `err == nil` — including error statuses. To reuse
+  the connection, read the body to the end before closing (`io.Copy(io.Discard, resp.Body)`).
+  `bodyclose` in golangci-lint reports a body never closed.
+* **A status code is not an error.** `client.Do` returns `err == nil` for a 404 or a 503; check
+  the status before decoding, and bound what you read (`io.LimitReader`).
+* **A server sets its timeouts**: an `http.Server` with `ReadHeaderTimeout` at least, plus
+  `ReadTimeout`, `WriteTimeout` and `IdleTimeout` as the handlers allow, and
+  `http.MaxBytesReader` on request bodies. `gosec`'s `G112`/`G114` report the bare
+  `ListenAndServe`.
+
+Failure-mode check, for every request: **if the peer never answers, how long does this wait, and
+does the connection come back to the pool?**
+
+## Integer arithmetic and conversions wrap without error: range-check before narrowing, and size types deliberately [R:an-integer-conversion-wraps-silently]
+
+Go integer arithmetic wraps on overflow, and a conversion between integer types keeps the low
+bits. Neither is an error and neither panics:
+
+```go
+var n int64 = 3_000_000_000
+int32(n)        // -1294967296
+uint32(-1)      // compile error for a constant; for a variable, 4294967295
+```
+
+* **Range-check before narrowing**, in one function that returns an error
+  (`[R:parse-wide-then-range-check]`): parse into the widest type, compare against the target's
+  bounds (`math.MaxInt32`), then convert. `gosec`'s `G115` reports a narrowing conversion with
+  no check.
+* **`int` is 32 bits on 32-bit platforms.** Sizes and counts that can exceed 2^31 — file
+  offsets, byte totals, nanosecond durations — are `int64` or `uint64` explicitly.
+* **Signed for arithmetic, unsigned for bit patterns.** `uint` subtraction below zero wraps to a
+  huge value, so `len(a) - len(b)` on unsigned types is a trap.
+* **`time.Duration` is an `int64` of nanoseconds**: `time.Duration(n) * time.Second` overflows
+  past about 292 years, and `time.Second * time.Duration(f)` truncates a float.
+* **Where overflow must be an error**, check it: `math/bits.Add64` and `Mul64` report the carry;
+  `math/big` holds unbounded integers.
+
+Money is never a float and never an `int` that can wrap (`[R:money-is-not-a-float]`).
+
+Failure-mode check, for every integer conversion: **what is the largest and the most negative
+value that can arrive here, and does the target type hold both?**
+
+## Go has no closed enum: make the zero constant invalid, and let a linter check every switch [R:an-iota-constant-is-not-a-closed-set]
+
+Go has no enum. An `iota` block is a list of integer constants of a defined type; nothing stops
+`State(42)`, and a `switch` that omits a constant compiles.
+
+```go
+type State int
+
+const (
+    StateUnknown State = iota   // zero: what an unset field holds, and invalid
+    StatePending
+    StateActive
+    StateClosed
+)
+```
+
+* **The zero constant means "unset"**, and is refused by whatever parses a `State`, so a
+  forgotten initialisation is detectable rather than silently `Pending`
+  (`[R:a-zero-value-is-a-state]`).
+* **Exhaustiveness is a linter's job here**: `exhaustive` in golangci-lint reports a `switch`
+  on an enum-like type that misses a constant. Turn it on in the gate, with `default` not
+  counted as covering — the guarantee `[R:a-discriminated-union-ends-in-never]` gets from the
+  TypeScript compiler.
+* **Variants carrying different data are a sum type**: an interface with an unexported marker
+  method, implemented only by the variant structs in that package, and a type switch over it.
+  `gochecksumtype` checks those switches are exhaustive. This is as close as Go gets to
+  `[R:seal-the-alternatives]`.
+* **Parse at the boundary**: a `State` arriving as text or a number goes through one function
+  that refuses unknown values; generate `String()` with `stringer`.
+* **No bare `bool` for a named state** where a third value is plausible.
+
+Failure-mode check: **if a constant is added tomorrow, which tool tells me every switch that
+does not handle it?**
+
+## A struct `encoding/json` filled in is not a validated value: missing fields are zero, and unknown ones are ignored [R:decoded-json-is-not-validated]
+
+`encoding/json` fills in whatever it recognises and leaves everything else alone. A nil error
+means the JSON parsed; it does not mean the value is complete or correct.
+
+```go
+dec := json.NewDecoder(io.LimitReader(r.Body, 1<<20))
+dec.DisallowUnknownFields()          // a misspelt key is an error, not silence
+var in createUserRequest
+if err := dec.Decode(&in); err != nil { return badRequest(err) }
+req, err := in.parse()               // required fields, ranges, domain types
+```
+
+* **Absent is zero.** A missing `"age"` leaves `Age == 0`, indistinguishable from a real zero.
+  Where absence matters, decode into a pointer or a wrapper type and check it, then convert to
+  the domain type (`[R:parse-dont-validate]`).
+* **Unknown fields are ignored** unless `DisallowUnknownFields` is set — a typo in a config key
+  is silently the default.
+* **Keys match case-insensitively**: `{"ADMIN": true}` fills a field tagged `admin`, which
+  matters when one component decodes and another inspects the raw bytes.
+* **Numbers into `any` become `float64`**, which loses integers above 2^53
+  (`[R:a-number-is-not-an-integer]`); use `dec.UseNumber()`, or decode into typed fields.
+  Money never passes through a float (`[R:money-is-not-a-float]`).
+* **Bound the input** with `io.LimitReader` or `http.MaxBytesReader`.
+* **Wire structs and domain types are separate**: the struct mirrors the JSON; a `parse` method
+  turns it into types that cannot hold the invalid states
+  (`[R:a-response-is-unknown-until-parsed]` is the TypeScript form).
+
+Failure-mode check, for every decoded input: **what does this code do with a request that omits
+a required field, or spells it wrong?**
+
+## `defer` runs when the function returns, not the block, and a deferred Close on a written file is checked [R:defer-runs-when-the-function-returns]
+
+`defer` schedules a call for when the **surrounding function** returns — not the loop body or
+the block.
+
+```go
+for _, p := range paths {
+    if err := process(p); err != nil { return err }   // each file closed per iteration
+}
+
+func process(p string) error {
+    f, err := os.Open(p)
+    if err != nil { return err }
+    defer f.Close()                                    // runs when process returns
+    ...
+}
+```
+
+* **A resource opened in a loop is closed in the loop**: move the body into a function so its
+  `defer` runs per iteration, or close explicitly before the next one.
+* **A Close that can lose data is checked.** For a written file, `Close` (and `Sync` where
+  durability matters) may report the failed write:
+
+  ```go
+  defer func() {
+      if cerr := f.Close(); cerr != nil && err == nil { err = cerr }
+  }()
+  ```
+
+  with a named `err` result. For a read-only file a deferred Close may ignore its error, on
+  purpose and said so.
+* **Arguments are evaluated at the `defer`**: `defer log.Println(time.Since(start))` logs
+  almost zero. Defer a closure to read values at return time.
+* **Pair every acquire with its release on the next line**: `mu.Lock(); defer mu.Unlock()`,
+  `ctx, cancel := ...; defer cancel()`.
+
+`[R:close-what-you-open]` and `[R:a-with-block-owns-the-resource]` are the Java and Python forms.
+
+Failure-mode check, for every `defer`: **when exactly does this run — and if it fails, who hears
+about it?**
+
+## Every error is checked, wrapped with `%w` and context, and matched with errors.Is or errors.As [R:every-error-is-checked-and-wrapped]
+
+```go
+cfg, err := os.ReadFile(path)
+if err != nil {
+    return Config{}, fmt.Errorf("read config %s: %w", path, err)
+}
+```
+
+* **Check every error.** `_ = f.Close()` and a call whose error result is never assigned are
+  both a decision to lose a failure; `errcheck` reports them. Where ignoring is genuinely right,
+  say why on that line.
+* **Wrap with context, using `%w`.** The message adds what this layer knows — the path, the ID,
+  the operation — and `%w` keeps the original inside it. `%v` flattens it to text, and every
+  `errors.Is` above that point stops matching.
+* **Match with `errors.Is` and `errors.As`**, never `err == ErrX` on a value that may be
+  wrapped, and never `strings.Contains(err.Error(), ...)`. A message is for people; it changes
+  without notice.
+* **Handle or return, not both.** Logging an error and then returning it reports one failure
+  once per layer. The layer that decides what happens next logs it.
+* **Errors a caller must branch on are declared**: a sentinel `var ErrNotFound = errors.New(...)`
+  for an identity, or a struct type carrying the fields, matched with `errors.As`
+  (`[R:errors-name-what-failed]`). `errors.Join` (1.20+) combines several.
+
+`[R:catch-only-what-you-can-handle]` and `[R:exceptions-name-what-failed]` are the Python and
+Java forms.
+
+Failure-mode check, for every error this function receives: **if it happens in production, does
+the log line say which input, at which layer, caused it?**
+
+## Every goroutine has an owner that waits for it and a signal that stops it [R:every-goroutine-has-a-way-to-stop]
+
+`go f()` returns nothing: no handle to wait on, no way to cancel, no error. Everything a
+goroutine needs to finish cleanly has to be given to it.
+
+```go
+g, ctx := errgroup.WithContext(ctx)
+for _, u := range urls {
+    g.Go(func() error { return fetch(ctx, u) })   // stops when ctx is cancelled
+}
+if err := g.Wait(); err != nil { ... }            // waits for all; first error cancels the rest
+```
+
+* **An owner waits for it.** `errgroup.Group` when the goroutines can fail, `sync.WaitGroup`
+  (`wg.Go`, 1.25+) when they cannot. The function that starts goroutines returns only after
+  they have finished, unless it hands them to something that outlives it and will wait.
+* **A signal stops it.** Every loop and every blocking send or receive also selects on
+  `ctx.Done()` (`[R:a-context-is-passed-and-honoured]`). A goroutine blocked on a channel nobody
+  will ever read is leaked for the life of the process.
+* **Bound how many run.** One goroutine per item of unbounded input is unbounded concurrency:
+  `g.SetLimit(n)` or a worker pool
+  (`[R:a-queue-without-a-bound-has-no-overload-behaviour]`).
+* **A panic in a goroutine ends the process.** `recover` works only in the goroutine that
+  panicked, so a long-lived worker that must survive bad input recovers in its own deferred
+  function (`[R:a-panic-stays-inside-its-package]`).
+* **Tests check for leaks**: `go.uber.org/goleak` fails a test that leaves goroutines running.
+
+`[R:every-task-has-an-owner]` is the Python asyncio form.
+
+Failure-mode check, for every `go` statement: **who waits for this goroutine, and what makes it
+return if the caller has gone?**
+
+## Only the sender closes a channel, once; know which channel operations block forever and which panic [R:only-the-sender-closes-a-channel]
+
+| Operation | nil channel | open | closed |
+|---|---|---|---|
+| send | blocks forever | blocks until received or buffered | **panics** |
+| receive | blocks forever | blocks until sent | zero value, `ok == false` |
+| close | **panics** | closes | **panics** |
+
+* **The sender closes, exactly once**, and only to tell receivers no more values will come. A
+  receiver never closes. With several senders, a coordinator closes after all have finished:
+  `wg.Wait(); close(ch)`.
+* **A channel ranged over must be closed**, or the `range` never ends.
+* **Receive with `v, ok := <-ch`** where a closed channel is possible; a closed channel delivers
+  zero values forever, which look like data.
+* **A buffer is a capacity decision, not a fix.** Size 1 for a single result that must not
+  block its sender; otherwise unbuffered, or a bound you can justify. Growing a buffer to stop a
+  deadlock moves it to the day the buffer fills.
+* **A nil channel disables a `select` case** — useful deliberately, a hang accidentally.
+* **Every blocking send or receive has an exit**: a `select` that also watches `ctx.Done()`
+  (`[R:a-context-is-passed-and-honoured]`).
+* **A `select` with a `default` in a loop is a busy-wait** that burns a core.
+
+Failure-mode check, for every channel: **who closes it, and what happens to each goroutine
+blocked on it if the other side has already gone?**
+
+## Data reached by two goroutines is owned by one, or guarded by a lock that is never copied [R:shared-state-is-locked-or-owned]
+
+"Do not communicate by sharing memory; share memory by communicating." Where memory is shared
+anyway, every access goes through the same lock.
+
+* **One owner, or one lock.** Either a single goroutine owns the data and others ask it through
+  a channel, or a `sync.Mutex` (or `RWMutex`) sits beside the data it guards, and every read and
+  write — reads included — happens under it. Put the mutex in the struct directly above the
+  fields it guards and say so.
+* **A map is never written concurrently.** The runtime detects it and stops the process with
+  `fatal error: concurrent map writes`, which `recover` cannot catch. `sync.Map` suits only two
+  patterns (write-once keys, disjoint key sets); a mutex and a plain map is the default.
+* **Never copy a lock.** A struct holding a `sync.Mutex` is passed by pointer and given pointer
+  receivers; a copy has its own mutex and guards nothing. `go vet`'s `copylocks` reports it.
+  The same holds for `sync.WaitGroup`, `sync.Once` and `atomic` types.
+* **Counters and flags use `sync/atomic`'s typed values** (`atomic.Int64`, `atomic.Bool`), not
+  a plain field read without a lock.
+* **Hold a lock briefly**, never across I/O or a channel operation, and take several in one
+  fixed order.
+
+`go test -race` is the reader for this rule (`[R:the-go-compiler-is-not-the-whole-checker]`).
+`[R:the-gil-is-not-a-lock]` is the Python form.
+
+Failure-mode check, for every variable a goroutine closure captures: **who else writes this, and
+what orders their accesses?**
+
+## vet, staticcheck, errcheck and the race detector run in the gate: `go build` passing proves little [R:the-go-compiler-is-not-the-whole-checker]
+
+Go's compiler is deliberately small. It refuses an import or a local that nothing uses, and
+very little else; the checks that catch real defects live in separate tools, and none runs unless the gate
+runs it.
+
+* **`go vet ./...`** — printf verbs against their arguments, copied locks (`copylocks`), a
+  `context.CancelFunc` never called (`lostcancel`), unreachable code, struct tags that do not
+  parse.
+* **`staticcheck`** and **`errcheck`** — through `golangci-lint`, whose defaults include both.
+  Commit the configuration (`.golangci.yml`) so every machine and CI run the same set, and add
+  the analyzers this set names: `exhaustive`, `gochecksumtype`, `bodyclose`, `noctx`,
+  `contextcheck`, `gosec`.
+* **`go test -race ./...`** — the race detector instruments memory accesses and reports a race
+  the run actually executed. It finds nothing on a path the tests do not run, so it belongs on
+  the tests that exercise concurrency, in the gate, every time.
+* **`govulncheck ./...`** — reports a known vulnerability only when the code calls the affected
+  function, which keeps its findings worth reading.
+
+Pin the tools' versions (a `tool` directive in `go.mod`, Go 1.24+), or a new linter release
+changes the verdict of an unchanged commit.
+
+This is `[R:guarantee-needs-a-reader]` for a toolchain that ships its readers separately;
+`[R:a-bundler-strips-types-it-never-checks]` is the TypeScript form.
+
+Failure-mode check: **if I ignore an error or race on a map now, which command in the gate
+fails?**
+
+## The `go` line in go.mod decides language semantics, including whether a loop variable is per iteration [R:the-go-directive-decides-loop-semantics]
+
+Since Go 1.22 each iteration of a `for` loop has its own variable, so a closure or goroutine
+started in the loop captures that iteration's value. The new meaning applies only to packages
+in a module whose `go.mod` says `go 1.22` or later. Below that, one variable is shared by every
+iteration:
+
+```go
+for _, job := range jobs {
+    go func() { run(job) }()   // go 1.22+: each job. go 1.21 or lower: usually the last job, many times
+}
+```
+
+* **Keep the `go` directive at or above 1.22**, and treat lowering it as a change in language
+  semantics, not a compatibility tweak.
+* **Code copied between modules carries the reader's assumption, not the semantics.** Before
+  moving loop code into a module with an older directive, check the directive.
+* **Know what the directive also sets**: since 1.21 it is a minimum toolchain requirement, and
+  the `toolchain` line may select a newer compiler; neither changes which semantics apply.
+* **Pass the value explicitly where clarity matters** — `go run(job)` or a parameter — so the
+  meaning does not depend on the module at all.
+
+`go vet`'s `loopclosure` reports the capture in modules below 1.22.
+
+`[R:a-closure-binds-the-name-not-the-value]` is the same hazard in Python, which has no
+directive to fix it.
+
+Failure-mode check, for every closure created in a loop: **which `go` version does this
+module's go.mod declare?**
+
 ## A path optimised on yesterday's inputs deoptimises when today's arrive [R:a-speculated-path-deoptimises-when-the-input-changes]
 
 > Written down from Aleksey Shipilev, "JVM Anatomy Quarks", on profile pollution, inlining and deoptimisation; HotSpot's uncommon-trap mechanism.
@@ -3996,4 +4490,4 @@ Failure-mode check: *what did this correct change quietly stop tracking?*
 
 (Clause recovered 2026-09-27. It survived only in the rules ledger's 2026-07-22 entry, in neither rule home, until the 2026-08-16 audit found it and the port to this corpus did not carry it.)
 
-<!-- relearn:generated v0.1.0 sha256=e160ad5efc7b19fd9f630d1e92ea0622a767f09a5c47da272dc96b7fd0835cf6 rules=R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact,R:a-model-turn-is-for-judgment,R:employer-identity-not-in-public-artefacts,R:names-travel-with-the-quote,R:no-tool-attribution-in-public-artefacts,R:report-the-hit-not-the-match,R:repository-private-by-default,R:a-speculated-path-deoptimises-when-the-input-changes,R:a-view-is-not-a-copy,R:a-wrapper-type-is-not-free-here,R:close-what-you-open,R:design-for-inheritance-or-forbid-it,R:equality-is-one-contract,R:exceptions-name-what-failed,R:identity-is-not-equality-for-boxes,R:no-reference-to-internals-escapes,R:null-is-not-a-value,R:publish-safely-or-not-at-all,R:seal-the-alternatives,R:serializable-is-a-second-constructor,R:a-measurement-matches-the-regime-it-reports,R:a-queue-without-a-bound-has-no-overload-behaviour,R:a-structure-keeps-the-regime-it-was-proved-under,R:allocated-is-not-resident,R:answer-the-requirement-at-its-layer,R:attack-the-design-in-a-second-pass,R:no-allocation-on-the-hot-path,R:no-coordinated-omission,R:no-false-sharing-on-a-hot-line,R:no-retry-loop-on-a-contended-path,R:no-stall-inside-a-publication-window,R:no-syscall-on-a-bounded-path,R:profiler-samples-where-it-can-stop,R:transient-state-is-not-a-terminal-state,R:verify-ordering-on-the-weakest-target,R:claude-md-recreates-the-project,R:decisions-log-records-rejected-alternatives,R:definition-of-done-every-change,R:features-ledger-names-its-artefact,R:five-files-no-more,R:a-boundary-crossing-is-not-free,R:a-panic-never-crosses-into-python,R:a-pyclass-borrow-is-checked-at-runtime,R:a-pyclass-holding-python-objects-traverses-them,R:a-rust-error-maps-to-a-python-exception-type,R:detach-from-the-interpreter-for-long-rust-work,R:never-block-on-a-rust-lock-while-attached,R:parse-python-input-at-the-pyo3-boundary,R:ship-type-stubs-with-the-extension,R:test-the-extension-through-python,R:a-closure-binds-the-name-not-the-value,R:a-copy-is-one-level-deep,R:a-coroutine-never-blocks-the-loop,R:a-datetime-carries-its-zone,R:a-default-argument-is-evaluated-once,R:a-match-ends-in-assert-never,R:a-type-hint-is-checked-or-it-is-a-comment,R:a-value-type-is-frozen-and-validated,R:a-with-block-owns-the-resource,R:an-iterator-is-consumed-once,R:catch-only-what-you-can-handle,R:every-task-has-an-owner,R:open-names-its-encoding,R:subprocess-run-checks-its-exit,R:the-gil-is-not-a-lock,R:truthiness-is-not-presence,R:async-all-the-way,R:borrow-in-signatures,R:design-types-first,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures,R:a-bundler-strips-types-it-never-checks,R:a-caught-value-is-unknown,R:a-date-string-says-its-zone,R:a-dictionary-is-a-map,R:a-discriminated-union-ends-in-never,R:a-method-passed-is-unbound,R:a-number-is-not-an-integer,R:a-response-is-unknown-until-parsed,R:any-as-and-bang-switch-the-checker-off,R:brand-a-domain-identifier,R:every-promise-is-awaited-or-handled,R:nullish-is-not-falsy,R:readonly-is-a-compile-time-promise,R:sort-takes-a-comparator,R:test-the-javascript-you-ship,R:role-is-an-edge-property,R:seeded-data-needs-a-migration,R:verify-the-glyph-exists,R:generate-guards-unversioned,R:order-by-explicit-rank,R:no-secrets-in-config-repo,R:verify-tracked-after-move -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=c9c10463126c5c5d811d392c69269699b7ec05d8306a6b23909559a7e6015e70 rules=R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact,R:a-model-turn-is-for-judgment,R:employer-identity-not-in-public-artefacts,R:names-travel-with-the-quote,R:no-tool-attribution-in-public-artefacts,R:report-the-hit-not-the-match,R:repository-private-by-default,R:a-context-is-passed-and-honoured,R:a-nil-pointer-in-an-interface-is-not-nil,R:a-panic-stays-inside-its-package,R:a-slice-shares-its-backing-array,R:a-zero-value-is-a-state,R:an-http-call-has-a-timeout-and-closes-its-body,R:an-integer-conversion-wraps-silently,R:an-iota-constant-is-not-a-closed-set,R:decoded-json-is-not-validated,R:defer-runs-when-the-function-returns,R:every-error-is-checked-and-wrapped,R:every-goroutine-has-a-way-to-stop,R:only-the-sender-closes-a-channel,R:shared-state-is-locked-or-owned,R:the-go-compiler-is-not-the-whole-checker,R:the-go-directive-decides-loop-semantics,R:a-speculated-path-deoptimises-when-the-input-changes,R:a-view-is-not-a-copy,R:a-wrapper-type-is-not-free-here,R:close-what-you-open,R:design-for-inheritance-or-forbid-it,R:equality-is-one-contract,R:exceptions-name-what-failed,R:identity-is-not-equality-for-boxes,R:no-reference-to-internals-escapes,R:null-is-not-a-value,R:publish-safely-or-not-at-all,R:seal-the-alternatives,R:serializable-is-a-second-constructor,R:a-measurement-matches-the-regime-it-reports,R:a-queue-without-a-bound-has-no-overload-behaviour,R:a-structure-keeps-the-regime-it-was-proved-under,R:allocated-is-not-resident,R:answer-the-requirement-at-its-layer,R:attack-the-design-in-a-second-pass,R:no-allocation-on-the-hot-path,R:no-coordinated-omission,R:no-false-sharing-on-a-hot-line,R:no-retry-loop-on-a-contended-path,R:no-stall-inside-a-publication-window,R:no-syscall-on-a-bounded-path,R:profiler-samples-where-it-can-stop,R:transient-state-is-not-a-terminal-state,R:verify-ordering-on-the-weakest-target,R:claude-md-recreates-the-project,R:decisions-log-records-rejected-alternatives,R:definition-of-done-every-change,R:features-ledger-names-its-artefact,R:five-files-no-more,R:a-boundary-crossing-is-not-free,R:a-panic-never-crosses-into-python,R:a-pyclass-borrow-is-checked-at-runtime,R:a-pyclass-holding-python-objects-traverses-them,R:a-rust-error-maps-to-a-python-exception-type,R:detach-from-the-interpreter-for-long-rust-work,R:never-block-on-a-rust-lock-while-attached,R:parse-python-input-at-the-pyo3-boundary,R:ship-type-stubs-with-the-extension,R:test-the-extension-through-python,R:a-closure-binds-the-name-not-the-value,R:a-copy-is-one-level-deep,R:a-coroutine-never-blocks-the-loop,R:a-datetime-carries-its-zone,R:a-default-argument-is-evaluated-once,R:a-match-ends-in-assert-never,R:a-type-hint-is-checked-or-it-is-a-comment,R:a-value-type-is-frozen-and-validated,R:a-with-block-owns-the-resource,R:an-iterator-is-consumed-once,R:catch-only-what-you-can-handle,R:every-task-has-an-owner,R:open-names-its-encoding,R:subprocess-run-checks-its-exit,R:the-gil-is-not-a-lock,R:truthiness-is-not-presence,R:async-all-the-way,R:borrow-in-signatures,R:design-types-first,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures,R:a-bundler-strips-types-it-never-checks,R:a-caught-value-is-unknown,R:a-date-string-says-its-zone,R:a-dictionary-is-a-map,R:a-discriminated-union-ends-in-never,R:a-method-passed-is-unbound,R:a-number-is-not-an-integer,R:a-response-is-unknown-until-parsed,R:any-as-and-bang-switch-the-checker-off,R:brand-a-domain-identifier,R:every-promise-is-awaited-or-handled,R:nullish-is-not-falsy,R:readonly-is-a-compile-time-promise,R:sort-takes-a-comparator,R:test-the-javascript-you-ship,R:role-is-an-edge-property,R:seeded-data-needs-a-migration,R:verify-the-glyph-exists,R:generate-guards-unversioned,R:order-by-explicit-rank,R:no-secrets-in-config-repo,R:verify-tracked-after-move -- DO NOT EDIT; regenerate with `relearn build` -->
