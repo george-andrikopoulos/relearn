@@ -9,7 +9,7 @@ as custom instructions. Download this folder, copy one file into your repository
 copilot-pack/
 ├── README.md                          this file
 └── .github/
-    └── copilot-instructions.md        124 rules, 3518 lines — the instruction file
+    └── copilot-instructions.md        139 rules, 3999 lines — the instruction file
 ```
 
 The instruction file is **generated** by `relearn build --targets copilot` from the
@@ -25,6 +25,7 @@ neutral rule library in [`rules/`](../rules). It carries every rule in the libra
 | `domain-java` | 13 | The Java language discipline — nullability, equality, sealed alternatives, safe publication, resource and inheritance rules |
 | `domain-python` | 16 | The Python language discipline — defaults and closures, aliasing and iterators, None and truthiness, a type checker in the gate, frozen value types, exceptions, resources, asyncio, threads, encodings, datetimes and subprocesses |
 | `domain-pyo3` | 10 | The boundary between the two — Rust extensions for Python with PyO3: panics and error mapping, parsing at the signature, crossing cost, detaching and lock ordering, pyclass borrows and GC, stubs and testing through Python |
+| `domain-typescript` | 15 | The TypeScript language discipline — tsc in the gate, `any`/`as`/`!`, parsing at the boundary, discriminated unions, brands, promises, nullish values, readonly, numbers, caught values, dates, module resolution, sorting, `this` and dictionaries |
 | `domain-agent-tooling` | 1 | Building tools and tool loops for agents: where a model turn earns its round trip and where a script should carry the chain instead |
 | `project-*` | 7 | Rules belonging to the `relearn`, `stochos-lab` and `design-architecture-tool` repositories specifically |
 
@@ -149,6 +150,23 @@ catch), `a-rust-error-maps-to-a-python-exception-type`. Shape and cost:
 Delivery: `ship-type-stubs-with-the-extension`, `test-the-extension-through-python`. API names
 are PyO3 0.26+ (`attach`/`detach`), checked against the 0.30.1 documentation.
 
+### The TypeScript set
+
+All 15 are included, and like the other language sets they are the language discipline,
+not style. The first rule is the one the rest depend on:
+`a-bundler-strips-types-it-never-checks` (esbuild, swc, Vite, Bun and tsx erase types
+without checking, so `tsc --noEmit` in strict mode is a separate gate stage). The type
+discipline: `any-as-and-bang-switch-the-checker-off`, `a-response-is-unknown-until-parsed`
+(`JSON.parse` returns `any`, so a typed declaration is an unchecked claim; derive the type
+from a schema), `a-discriminated-union-ends-in-never`, `brand-a-domain-identifier` (structural
+typing makes a type alias protect nothing). Runtime semantics the checker does not see:
+`every-promise-is-awaited-or-handled`, `nullish-is-not-falsy`,
+`readonly-is-a-compile-time-promise`, `a-number-is-not-an-integer` (IDs above 2^53 round
+silently), `a-caught-value-is-unknown`, `a-date-string-says-its-zone`, `sort-takes-a-comparator`
+(`[10, 9, 1].sort()` is `[1, 10, 9]`), `a-method-passed-is-unbound`, `a-dictionary-is-a-map`
+(prototype pollution). Delivery: `test-the-javascript-you-ship`. Most bodies name the
+`typescript-eslint` rule that holds them mechanically.
+
 ### The low-latency set
 
 All 15 are included. This is a **discipline** domain rather than a language one, so the
@@ -236,12 +254,12 @@ the body, and any edit makes the next regeneration a conflict and is silently re
 Add front-matter (applyTo:) only if the agreed path is a path-scoped *.instructions.md
 file, and only that one key.
 
-STEP 4 — Report the final path, the line count (expected: 3518), and confirm that no
+STEP 4 — Report the final path, the line count (expected: 3999), and confirm that no
 other file was created or modified.
 ```
 
 The expected line count belongs in the prompt because it is the one check the person
-pasting it can make without reading the file: 3518 for this pack. A single-home build is
+pasting it can make without reading the file: 3999 for this pack. A single-home build is
 shorter — 716 for `global` alone, 235 for `domain-rust` alone — so correct the number if
 you narrowed the set (see *Seven rules are about other repositories*, below). Every figure
 in this paragraph and in the prompt is read back by `tests/pack_counts.rs`, the single-home

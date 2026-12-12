@@ -97,6 +97,22 @@ their provenance is, rather than being copied here.
 - [ ] **`NOTHING YET — exposed`: no detector or probe.** Candidates: `clippy::unwrap_used`
   scoped to the binding module; `mypy.stubtest` run in a consuming repository's gate.
 
+## A TypeScript discipline — `domain-typescript` (2026-12-12)
+
+- [x] **15 codified rules, corpus 124 → 139, `domain-typescript` created**, path-scoped to
+  `**/*.ts` and `**/*.tsx`. The push gate requires it installed into `~/.claude` (and recorded
+  in stochos-lab) before this corpus is pushed.
+- [ ] **`NOTHING YET — exposed`: no detector or probe.** The cheapest control is a gate that
+  checks a consuming repository's `tsconfig.json` sets `strict`, `noUncheckedIndexedAccess`
+  and `exactOptionalPropertyTypes`, that its build runs `tsc --noEmit`, and that its
+  typescript-eslint config enables `no-floating-promises`, `no-misused-promises`,
+  `switch-exhaustiveness-check`, `require-array-sort-compare` and `no-unsafe-*`. Needs a
+  TypeScript repository to test against.
+- [!] **The third-party `~/.claude/rules/ecc/typescript/` contradicts this set** (see the ecc
+  item above): its `patterns.md` recommends `{ success: boolean; data?: T; error?: string }`,
+  the shape `R:a-discriminated-union-ends-in-never` replaces. Both load on `.ts`/`.tsx` reads.
+  Removing ecc stays George's call.
+
 ## Load budget and the per-destination rules layer (2026-10-31)
 
 Stage 1 of the load-observability brief. The error class: an instruction layer grows past

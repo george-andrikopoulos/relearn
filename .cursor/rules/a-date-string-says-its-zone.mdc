@@ -1,0 +1,40 @@
+---
+description: A Date is an instant: parse only strings that state their offset, and do calendar arithmetic deliberately (Constructing dates from strings without an offset, where `new Date("2026-12-12")` is read as UTC midnight but `new Date("2026-12-12T00:00")` as local midnight, using the zero-based month of `new Date(y, m, d)`, or doing calendar arithmetic in milliseconds -- so a date shifts by a day for every user west of UTC, December becomes January, and 'add one day' across a daylight-saving change is off by an hour)
+globs: **/*.ts,**/*.tsx
+alwaysApply: false
+---
+
+# A Date is an instant: parse only strings that state their offset, and do calendar arithmetic deliberately [R:a-date-string-says-its-zone]
+
+A JavaScript `Date` is a count of milliseconds since the epoch — an instant, with no zone of its
+own. Every method that formats or decomposes it applies UTC or the *machine's* local zone, and
+the string parser chooses between them by the shape of the string:
+
+```ts
+new Date("2026-12-12")         // date-only ISO form: UTC midnight
+new Date("2026-12-12T00:00")   // date-time with no offset: LOCAL midnight
+new Date(2026, 11, 12)         // local; month 11 is December
+```
+
+Displayed in New York, the first is 11 December.
+
+* **Strings that cross a boundary carry an offset**: ISO 8601 with `Z` or `+hh:mm`. Anything
+  else goes through a function that decides its zone explicitly and refuses ambiguity
+  (`[R:a-response-is-unknown-until-parsed]`); never hand an arbitrary string to `new Date()`,
+  whose parsing of non-ISO forms is implementation-defined.
+* **A calendar date is not an instant.** A birthday or a due date has no time and no zone; keep
+  it as `"2026-12-12"` (a branded string, `[R:brand-a-domain-identifier]`) or a plain-date type,
+  not as a `Date` at midnight somewhere.
+* **Arithmetic in the right unit.** Durations in milliseconds; calendar steps — next month, the
+  same time tomorrow — through a calendar-aware API: `Temporal` where the runtime provides it,
+  otherwise a date library, because where daylight saving applies a day is not always
+  86,400,000 ms.
+* **Elapsed time uses `performance.now()`**, which is monotonic, not differences of
+  `Date.now()`, which jumps when the clock is corrected.
+
+`[R:a-datetime-carries-its-zone]` is the Python form.
+
+Failure-mode check, for every date: **is this an instant or a calendar date, and in which zone
+will this line interpret it?**
+
+<!-- relearn:generated v0.1.0 sha256=a8dec7ad5109cd136dfdf1a730b130dca4bac21dcebf111b17dd8e257372b60f rules=R:a-date-string-says-its-zone -- DO NOT EDIT; regenerate with `relearn build` -->

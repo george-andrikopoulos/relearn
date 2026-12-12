@@ -9,7 +9,8 @@ rules-pack/
 └── .claude/rules/
     ├── domain-java.md    paths: **/*.java
     ├── domain-python.md  paths: **/*.py
-    └── domain-rust.md    paths: **/*.rs
+    ├── domain-rust.md    paths: **/*.rs
+    └── domain-typescript.md  paths: **/*.ts, **/*.tsx
 ```
 
 The layout mirrors the destination: `rules-pack/.claude/rules/` maps onto `~/.claude/rules/`.

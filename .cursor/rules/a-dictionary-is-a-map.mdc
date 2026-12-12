@@ -1,0 +1,39 @@
+---
+description: Keyed data whose keys come from outside is a Map, never a plain object (Using a plain object as a dictionary keyed by external input -- user names, tags, header names, JSON keys -- so a key such as `__proto__`, `constructor` or `toString` collides with inherited properties, `key in obj` is true for keys nobody stored, a recursive merge of attacker-controlled JSON pollutes Object.prototype for the whole process, and an index signature hides that a lookup can miss)
+globs: **/*.ts,**/*.tsx
+alwaysApply: false
+---
+
+# Keyed data whose keys come from outside is a Map, never a plain object [R:a-dictionary-is-a-map]
+
+A plain object inherits from `Object.prototype`. Used as a dictionary, its key space already
+holds `constructor`, `toString` and `hasOwnProperty`, and assigning to `obj["__proto__"]`
+changes the object's prototype instead of storing a key.
+
+```ts
+const counts: Record<string, number> = {};
+counts[word] = (counts[word] ?? 0) + 1;          // word "constructor": starts from a function
+
+const counts = new Map<string, number>();
+counts.set(word, (counts.get(word) ?? 0) + 1);   // any string is just a key
+```
+
+The serious form is **prototype pollution**: a deep merge or a path-setter given keys from
+outside, such as `__proto__.isAdmin`, writes onto `Object.prototype`, and every object in the
+process gains the property.
+
+* **`Map` for keys you do not control**: every string is a key, iteration follows insertion
+  order, `size` is exact, and `get` returns `T | undefined` honestly.
+* **Where an object is required** — a JSON payload, say — create it with `Object.create(null)`,
+  test membership with `Object.hasOwn`, and reject `__proto__`, `constructor` and `prototype` in
+  any merge or path-set.
+* **An index signature hides misses.** `Record<string, T>` claims every lookup returns `T`; with
+  `noUncheckedIndexedAccess` it says `T | undefined`, which is the truth
+  (`[R:a-bundler-strips-types-it-never-checks]`).
+* **A `Record` over a closed key union** — `Record<"read" | "write", Handler>` — is fine and
+  checked: those keys are yours.
+
+Failure-mode check, for every object indexed by a value from outside: **what happens when the
+key is `__proto__`?**
+
+<!-- relearn:generated v0.1.0 sha256=09a28936483c96999c0ce1f96326ae36cbe22844d3e7f058c7e90f87de372056 rules=R:a-dictionary-is-a-map -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -951,6 +951,37 @@ Python baseline: info, `R:a-panic-never-crosses-into-python` cites the graduated
 **Not enforced:** whether the rules change what a model writes, and whether the API names stay
 current — `NOTHING YET — exposed`, carried in `TODO.md`.
 
+### The corpus carries a TypeScript discipline
+
+What: `rules/` grew 124 → 139 on 2026-12-12. `domain-typescript` is a **new home** with 15
+codified rules. Homing test as for Java and Python: the error class needs TypeScript or its
+JavaScript runtime to exist. The global and other-language rules it meets are cited, not
+restated.
+
+The set: the checker itself (`a-bundler-strips-types-it-never-checks`, which the rest depend on,
+since the fast build tools erase types without checking them); the type discipline
+(`any-as-and-bang-switch-the-checker-off`, `a-response-is-unknown-until-parsed`,
+`a-discriminated-union-ends-in-never`, `brand-a-domain-identifier`); runtime semantics the
+checker does not see (`every-promise-is-awaited-or-handled`, `nullish-is-not-falsy`,
+`readonly-is-a-compile-time-promise`, `a-number-is-not-an-integer`, `a-caught-value-is-unknown`,
+`a-date-string-says-its-zone`, `sort-takes-a-comparator`, `a-method-passed-is-unbound`,
+`a-dictionary-is-a-map`); and delivery (`test-the-javascript-you-ship`). Most bodies name the
+`typescript-eslint` rule that could hold them mechanically; none carries a `[[detector]]`.
+
+`typescript` was already in `emit::domain_globs`, so the home is `WhenReading` and
+`rules-pack/.claude/rules/domain-typescript.md` carries `paths: ["**/*.ts", "**/*.tsx"]`. The
+skill description is 521/1024 characters and names all 15.
+
+**Enforced by:** `relearn check` (139 validated) + `relearn lint` (no new finding) + the 27
+distinct tags the bodies cite all resolve + `tests/corpus.rs::every_committed_rule_round_trips_byte_identically`
++ `tests/description_reaches_every_rule.rs` + `relearn verify` on every output root +
+`tests/pack_counts.rs`. stochos-lab's surface-pattern check was run **before** landing this
+time: four patterns read the new rules; three incidental phrasings were reworded, and three
+genuine overlaps were recorded as known matches there.
+
+**Not enforced:** whether the rules change what a model writes in TypeScript. No `[probe]`, no
+`[[detector]]` — `NOTHING YET — exposed`, carried in `TODO.md`.
+
 ### A skill description names every rule in its home, and no longer truncates
 
 What: the `description` lists each rule's **tag body with hyphens turned into spaces** —

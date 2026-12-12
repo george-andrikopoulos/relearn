@@ -1,0 +1,38 @@
+---
+description: Default with `??` and compare with `===`: falsy is not the same as absent (Writing `x || fallback`, `if (!x)` or loose `==` comparisons to mean 'no value', when 0, NaN, an empty string and false are valid values and `==` coerces across types -- so a quantity of 0 takes the default, an empty string is treated as missing, `"0" == 0` is true, and the branch taken depends on a coercion table nobody consulted)
+globs: **/*.ts,**/*.tsx
+alwaysApply: false
+---
+
+# Default with `??` and compare with `===`: falsy is not the same as absent [R:nullish-is-not-falsy]
+
+`||` falls back on any falsy value: `0`, `NaN`, `""`, `false`, `null`, `undefined`. `??` falls
+back only on `null` and `undefined`. The first is right when emptiness is the question, and
+wrong for "was it supplied", which is the more common one.
+
+```ts
+const retries = opts.retries || 3;   // retries: 0 becomes 3
+const retries = opts.retries ?? 3;   // 0 stays 0
+```
+
+* **Defaults use `??`, and `??=` to assign.** `@typescript-eslint/prefer-nullish-coalescing`
+  finds the `||` that should be `??`.
+* **Comparisons use `===` and `!==`** (`eqeqeq`). `==` applies abstract equality —
+  `"" == 0`, `"0" == 0` and `[] == false` are all true — so the result depends on both
+  operands' runtime types.
+* **Conditions test what they mean**: `items.length === 0`, `name !== undefined`, `count > 0`,
+  not `!items.length` or `if (name)`. `@typescript-eslint/strict-boolean-expressions` refuses a
+  non-boolean condition and forces the explicit test.
+* **One absent value per codebase.** Optional properties are `undefined`; `null` only where an
+  external API returns it, converted at the boundary. Two representations of nothing means
+  every check must test both (`[R:no-sentinel-values]`).
+* **Optional chaining accepts absence at every step.** `a?.b?.c` yields `undefined` quietly
+  when `a` is missing; where a missing `a` is a bug, that hides it. Use `?.` where absence is
+  expected, not to quiet the checker.
+
+`[R:truthiness-is-not-presence]` is the same hazard in Python.
+
+Failure-mode check: **can this value legitimately be 0, "" or false — and if it is, which branch
+runs?**
+
+<!-- relearn:generated v0.1.0 sha256=c807b838a3c71cf2b82992ae210f27dcfeefd706313004cfedbf00bbc9b9147f rules=R:nullish-is-not-falsy -- DO NOT EDIT; regenerate with `relearn build` -->
