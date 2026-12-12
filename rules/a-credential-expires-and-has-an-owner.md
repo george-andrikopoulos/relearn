@@ -22,7 +22,7 @@ liability with three required attributes, and a credential missing any one of th
   not the first time anyone has tried it.
 
 Keep it in a secret manager the workload reads at run time -- never in a repository, an image
-layer, or a CI variable a debug step can print -- and scan for it anyway: a secret-scanning gate
+layer, or a CI variable a debug step can print -- and scan for it anyway: a leaked-credential gate
 on push, with push protection where the host offers it.
 
 Tokens issued to people follow the same shape: access tokens short (minutes), refresh tokens

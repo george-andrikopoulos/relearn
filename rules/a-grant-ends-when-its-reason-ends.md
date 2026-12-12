@@ -26,7 +26,7 @@ Access that has no recorded reason has no condition for removal, so it is never 
 * **Access reviews show usage.** Present last-used dates and the grant's reason, and default unused
   grants to removal.
 * **The leaver checklist covers what the identity provider cannot see**: personal access tokens and
-  SSH keys on code hosts, API keys they created, shared secrets they knew
+  SSH keys on code hosts, service keys they issued, shared secrets they knew
   (`R:a-credential-expires-and-has-an-owner`).
 
 Failure-mode check: **if this person changed teams today, which of their grants would still be there

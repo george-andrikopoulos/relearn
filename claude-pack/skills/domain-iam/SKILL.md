@@ -21,7 +21,7 @@ liability with three required attributes, and a credential missing any one of th
   not the first time anyone has tried it.
 
 Keep it in a secret manager the workload reads at run time -- never in a repository, an image
-layer, or a CI variable a debug step can print -- and scan for it anyway: a secret-scanning gate
+layer, or a CI variable a debug step can print -- and scan for it anyway: a leaked-credential gate
 on push, with push protection where the host offers it.
 
 Tokens issued to people follow the same shape: access tokens short (minutes), refresh tokens
@@ -93,7 +93,7 @@ Access that has no recorded reason has no condition for removal, so it is never 
 * **Access reviews show usage.** Present last-used dates and the grant's reason, and default unused
   grants to removal.
 * **The leaver checklist covers what the identity provider cannot see**: personal access tokens and
-  SSH keys on code hosts, API keys they created, shared secrets they knew
+  SSH keys on code hosts, service keys they issued, shared secrets they knew
   (`R:a-credential-expires-and-has-an-owner`).
 
 Failure-mode check: **if this person changed teams today, which of their grants would still be there
@@ -392,7 +392,7 @@ is not part of the check.
 * **Offer a phishing-resistant option to everyone.** NIST SP 800-63B-4 requires an AAL2 verifier
   to offer one.
 * **Synced or device-bound is a decision, recorded.** A synced passkey's private key lives in a
-  platform account and can be restored onto a new device. NIST permits syncable authenticators at
+  platform account and can be restored onto a new device. NIST allows syncable authenticators at
   AAL2 and requires a non-exportable key at AAL3. Where AAL3 is the target, require device-bound
   credentials -- by attestation, or by refusing a credential whose backup-eligible (`BE`) flag is
   set -- and accept that a lost key is then a recovery event
@@ -452,4 +452,4 @@ you ask for.
 Failure-mode check: **if an administrator's laptop were compromised right now, what could the
 attacker do without triggering an approval or an alert?**
 
-<!-- relearn:generated v0.1.0 sha256=f2cde3aa0056d3e5687087239132511ca52e2b2c6ac83bbe577e43c98fb16524 rules=R:a-credential-expires-and-has-an-owner,R:a-federated-trust-pins-the-subject,R:a-grant-ends-when-its-reason-ends,R:a-grant-is-derived-from-use,R:a-passkey-is-two-factors-only-with-uv,R:a-principal-is-one-human-or-one-workload,R:a-token-is-verified-not-decoded,R:a-webauthn-ceremony-is-verified-server-side,R:a-workload-holds-no-stored-key,R:an-iam-change-is-reviewed-as-code,R:an-oauth-client-uses-pkce-and-exact-redirects,R:authorization-is-per-object-and-fails-closed,R:phishing-resistant-means-origin-bound,R:recovery-is-the-weakest-authenticator,R:standing-privilege-is-elevation-that-expires -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=1c1c8cdfa68d4e3f9924f8abba7362e40bd5ae59667471f69a46f452a462129e rules=R:a-credential-expires-and-has-an-owner,R:a-federated-trust-pins-the-subject,R:a-grant-ends-when-its-reason-ends,R:a-grant-is-derived-from-use,R:a-passkey-is-two-factors-only-with-uv,R:a-principal-is-one-human-or-one-workload,R:a-token-is-verified-not-decoded,R:a-webauthn-ceremony-is-verified-server-side,R:a-workload-holds-no-stored-key,R:an-iam-change-is-reviewed-as-code,R:an-oauth-client-uses-pkce-and-exact-redirects,R:authorization-is-per-object-and-fails-closed,R:phishing-resistant-means-origin-bound,R:recovery-is-the-weakest-authenticator,R:standing-privilege-is-elevation-that-expires -- DO NOT EDIT; regenerate with `relearn build` -->

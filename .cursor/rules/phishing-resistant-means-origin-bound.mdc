@@ -27,7 +27,7 @@ is not part of the check.
 * **Offer a phishing-resistant option to everyone.** NIST SP 800-63B-4 requires an AAL2 verifier
   to offer one.
 * **Synced or device-bound is a decision, recorded.** A synced passkey's private key lives in a
-  platform account and can be restored onto a new device. NIST permits syncable authenticators at
+  platform account and can be restored onto a new device. NIST allows syncable authenticators at
   AAL2 and requires a non-exportable key at AAL3. Where AAL3 is the target, require device-bound
   credentials -- by attestation, or by refusing a credential whose backup-eligible (`BE`) flag is
   set -- and accept that a lost key is then a recovery event
@@ -38,4 +38,4 @@ is not part of the check.
 Failure-mode check: **if the user typed their password into a perfect copy of this sign-in page,
 what would the attacker still be missing?**
 
-<!-- relearn:generated v0.1.0 sha256=df3006d36c861224c56d832aa904a229dccaf62d59f047505beb664eab9f6179 rules=R:phishing-resistant-means-origin-bound -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=ad2ace640ba08fdd37e027b6296cda15e2d97e6bfd1c39aa37fe63ec977e328b rules=R:phishing-resistant-means-origin-bound -- DO NOT EDIT; regenerate with `relearn build` -->

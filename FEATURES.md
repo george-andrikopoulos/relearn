@@ -1040,7 +1040,9 @@ and process (`an-oauth-client-uses-pkce-and-exact-redirects`,
 **Enforced by:** `relearn check` (170 validated) + every tag the bodies cite resolves +
 `tests/corpus.rs::every_committed_rule_round_trips_byte_identically` +
 `tests/description_reaches_every_rule.rs` + `relearn verify` on every output root +
-`tests/pack_counts.rs`.
+`tests/pack_counts.rs`. stochos-lab's surface-pattern check was run after landing: three
+incidental phrasings reworded, one known match added (`no-secrets-in-config-repo` reads
+`a-credential-expires-and-has-an-owner`, a shared subject).
 
 **Not enforced:** whether the rules change what a model writes for IAM, and whether the cited
 standards still say what the bodies attribute to them. No `[probe]`, no `[[detector]]` —

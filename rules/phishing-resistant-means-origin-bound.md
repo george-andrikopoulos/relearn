@@ -29,7 +29,7 @@ is not part of the check.
 * **Offer a phishing-resistant option to everyone.** NIST SP 800-63B-4 requires an AAL2 verifier
   to offer one.
 * **Synced or device-bound is a decision, recorded.** A synced passkey's private key lives in a
-  platform account and can be restored onto a new device. NIST permits syncable authenticators at
+  platform account and can be restored onto a new device. NIST allows syncable authenticators at
   AAL2 and requires a non-exportable key at AAL3. Where AAL3 is the target, require device-bound
   credentials -- by attestation, or by refusing a credential whose backup-eligible (`BE`) flag is
   set -- and accept that a lost key is then a recovery event
