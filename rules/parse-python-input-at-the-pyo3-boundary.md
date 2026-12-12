@@ -25,8 +25,8 @@ fn schedule(name: &str, port: Option<u16>) -> PyResult<u64> {
 ```
 
 * **Two layers.** A thin binding module — the `#[pyfunction]`s, conversions and exception
-  mapping — over a core crate or module that never imports `pyo3`. The core is tested with
-  `cargo test` and no interpreter; the binding through Python
+  mapping — over a core crate or module that never imports `pyo3`. The core is tested by
+  the Rust test harness with no interpreter; the binding through Python
   (`[R:test-the-extension-through-python]`). `PyAny` never crosses into the core.
 * **The narrowest Rust type is already a parse.** A `u16` argument refuses 70000 with
   `OverflowError`; `&str` refuses `bytes`. Where the error should name the domain rather than

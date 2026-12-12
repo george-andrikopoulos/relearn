@@ -336,7 +336,7 @@ Three cases where a plain `with` is not enough and the discipline still applies:
 * **A generator that holds a resource across `yield`.** Its `finally` runs only when the
   generator is exhausted, closed or collected, so a consumer that stops early leaves the
   resource open until then. Close the generator explicitly (`contextlib.closing`), or
-  restructure so the resource's `with` encloses the whole iteration instead of living inside
+  move the resource's `with` out so it encloses the whole iteration instead of living inside
   the generator. Async generators and `async with` carry the same hazard.
 
 Failure-mode check, for every resource: **if the next line raises, which construct releases
@@ -437,7 +437,7 @@ async with asyncio.TaskGroup() as tg:     # 3.11+
   problem.
 * **Threads get the same owner**: a `ThreadPoolExecutor` in a `with` block whose futures are
   collected, rather than `Thread(...).start()` and a hope. A future's exception is raised only
-  by `result()`; a future never read fails silently.
+  by `result()`; a future nobody collects fails silently.
 
 ruff's `RUF006` flags a `create_task` whose result is discarded.
 
@@ -582,4 +582,4 @@ meaning is *absent*, and `is None` is the one test that means only that.
 Failure-mode check, for every condition on a value that may be absent: **can this value be
 0, empty or False legitimately — and if it is, which branch runs?**
 
-<!-- relearn:generated v0.1.0 sha256=3ced66ab649aa158373ee623572ac8bde8f378d1b9bcd570e0dc7ac685f4e64e rules=R:a-closure-binds-the-name-not-the-value,R:a-copy-is-one-level-deep,R:a-coroutine-never-blocks-the-loop,R:a-datetime-carries-its-zone,R:a-default-argument-is-evaluated-once,R:a-match-ends-in-assert-never,R:a-type-hint-is-checked-or-it-is-a-comment,R:a-value-type-is-frozen-and-validated,R:a-with-block-owns-the-resource,R:an-iterator-is-consumed-once,R:catch-only-what-you-can-handle,R:every-task-has-an-owner,R:open-names-its-encoding,R:subprocess-run-checks-its-exit,R:the-gil-is-not-a-lock,R:truthiness-is-not-presence -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=0904ec6e6b4be5e1b2c9c9cda8f82891631665bc5e62abb0c7fc5a631ece45d7 rules=R:a-closure-binds-the-name-not-the-value,R:a-copy-is-one-level-deep,R:a-coroutine-never-blocks-the-loop,R:a-datetime-carries-its-zone,R:a-default-argument-is-evaluated-once,R:a-match-ends-in-assert-never,R:a-type-hint-is-checked-or-it-is-a-comment,R:a-value-type-is-frozen-and-validated,R:a-with-block-owns-the-resource,R:an-iterator-is-consumed-once,R:catch-only-what-you-can-handle,R:every-task-has-an-owner,R:open-names-its-encoding,R:subprocess-run-checks-its-exit,R:the-gil-is-not-a-lock,R:truthiness-is-not-presence -- DO NOT EDIT; regenerate with `relearn build` -->

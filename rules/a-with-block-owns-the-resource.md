@@ -34,7 +34,7 @@ Three cases where a plain `with` is not enough and the discipline still applies:
 * **A generator that holds a resource across `yield`.** Its `finally` runs only when the
   generator is exhausted, closed or collected, so a consumer that stops early leaves the
   resource open until then. Close the generator explicitly (`contextlib.closing`), or
-  restructure so the resource's `with` encloses the whole iteration instead of living inside
+  move the resource's `with` out so it encloses the whole iteration instead of living inside
   the generator. Async generators and `async with` carry the same hazard.
 
 Failure-mode check, for every resource: **if the next line raises, which construct releases

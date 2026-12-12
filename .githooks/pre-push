@@ -91,7 +91,7 @@ if [ -f "$DOWNSTREAM" ]; then
             printf '%s\n' "$out" | sed 's/^/[pre-push]   /' >&2
             echo "[pre-push] Rebuild them, refresh what reads them, commit there, then push:" >&2
             echo "[pre-push]   relearn build --rules rules --targets claude --out ~/.claude" >&2
-            echo "[pre-push]   relearn build --rules rules --targets claude-rules --home domain-rust --out ~" >&2
+            echo "[pre-push]   relearn build --rules rules --targets claude-rules --rules-layer user --out ~" >&2
             echo "[pre-push]   bash ~/.claude/scripts/mine-rules.sh && bash ~/.claude/scripts/export-cowork-bundle.sh" >&2
             exit 1
             ;;

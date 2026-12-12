@@ -36,7 +36,7 @@ async with asyncio.TaskGroup() as tg:     # 3.11+
   problem.
 * **Threads get the same owner**: a `ThreadPoolExecutor` in a `with` block whose futures are
   collected, rather than `Thread(...).start()` and a hope. A future's exception is raised only
-  by `result()`; a future never read fails silently.
+  by `result()`; a future nobody collects fails silently.
 
 ruff's `RUF006` flags a `create_task` whose result is discarded.
 

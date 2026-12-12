@@ -23,8 +23,8 @@ fn schedule(name: &str, port: Option<u16>) -> PyResult<u64> {
 ```
 
 * **Two layers.** A thin binding module — the `#[pyfunction]`s, conversions and exception
-  mapping — over a core crate or module that never imports `pyo3`. The core is tested with
-  `cargo test` and no interpreter; the binding through Python
+  mapping — over a core crate or module that never imports `pyo3`. The core is tested by
+  the Rust test harness with no interpreter; the binding through Python
   (`[R:test-the-extension-through-python]`). `PyAny` never crosses into the core.
 * **The narrowest Rust type is already a parse.** A `u16` argument refuses 70000 with
   `OverflowError`; `&str` refuses `bytes`. Where the error should name the domain rather than
@@ -41,4 +41,4 @@ fn schedule(name: &str, port: Option<u16>) -> PyResult<u64> {
 Failure-mode check: **where is the first line that refuses an ill-typed or out-of-range
 argument — and does the core crate depend on `pyo3`?**
 
-<!-- relearn:generated v0.1.0 sha256=30b63ea312b4b28dc4190b24b1aa73dad061deb08e74c7a112dd21fdf7c61d75 rules=R:parse-python-input-at-the-pyo3-boundary -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=b44d063a442c809e604446f6472841982df8ba11c5b4383f488add3bc9c0640e rules=R:parse-python-input-at-the-pyo3-boundary -- DO NOT EDIT; regenerate with `relearn build` -->

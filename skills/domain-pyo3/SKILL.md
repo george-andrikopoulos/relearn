@@ -293,8 +293,8 @@ fn schedule(name: &str, port: Option<u16>) -> PyResult<u64> {
 ```
 
 * **Two layers.** A thin binding module — the `#[pyfunction]`s, conversions and exception
-  mapping — over a core crate or module that never imports `pyo3`. The core is tested with
-  `cargo test` and no interpreter; the binding through Python
+  mapping — over a core crate or module that never imports `pyo3`. The core is tested by
+  the Rust test harness with no interpreter; the binding through Python
   (`[R:test-the-extension-through-python]`). `PyAny` never crosses into the core.
 * **The narrowest Rust type is already a parse.** A `u16` argument refuses 70000 with
   `OverflowError`; `&str` refuses `bytes`. Where the error should name the domain rather than
@@ -374,4 +374,4 @@ Python loads.
 Failure-mode check: **which line of PyO3-generated code did my tests execute — and did they
 import the module the way a user will?**
 
-<!-- relearn:generated v0.1.0 sha256=2ed729cf57d402b7d34f13408bb1c6b9d776067480b15405026ff00f823cd436 rules=R:a-boundary-crossing-is-not-free,R:a-panic-never-crosses-into-python,R:a-pyclass-borrow-is-checked-at-runtime,R:a-pyclass-holding-python-objects-traverses-them,R:a-rust-error-maps-to-a-python-exception-type,R:detach-from-the-interpreter-for-long-rust-work,R:never-block-on-a-rust-lock-while-attached,R:parse-python-input-at-the-pyo3-boundary,R:ship-type-stubs-with-the-extension,R:test-the-extension-through-python -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=013a8a4eb5a6572aef10d3a96fe2a44e1f136df0f82f7f6059b0d42658ca0641 rules=R:a-boundary-crossing-is-not-free,R:a-panic-never-crosses-into-python,R:a-pyclass-borrow-is-checked-at-runtime,R:a-pyclass-holding-python-objects-traverses-them,R:a-rust-error-maps-to-a-python-exception-type,R:detach-from-the-interpreter-for-long-rust-work,R:never-block-on-a-rust-lock-while-attached,R:parse-python-input-at-the-pyo3-boundary,R:ship-type-stubs-with-the-extension,R:test-the-extension-through-python -- DO NOT EDIT; regenerate with `relearn build` -->

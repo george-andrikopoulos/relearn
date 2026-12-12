@@ -31,10 +31,10 @@ Three cases where a plain `with` is not enough and the discipline still applies:
 * **A generator that holds a resource across `yield`.** Its `finally` runs only when the
   generator is exhausted, closed or collected, so a consumer that stops early leaves the
   resource open until then. Close the generator explicitly (`contextlib.closing`), or
-  restructure so the resource's `with` encloses the whole iteration instead of living inside
+  move the resource's `with` out so it encloses the whole iteration instead of living inside
   the generator. Async generators and `async with` carry the same hazard.
 
 Failure-mode check, for every resource: **if the next line raises, which construct releases
 this?** If the answer is the garbage collector, nothing does on a schedule anyone controls.
 
-<!-- relearn:generated v0.1.0 sha256=babd6fed0e3f5b519fe1c0338a316091c67e168867c8ca4095273ff0487c2da5 rules=R:a-with-block-owns-the-resource -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=a7839c5d9adc21ad5a15b8941c25c512c2e91f7ab92209ebc3ee9233ad957d76 rules=R:a-with-block-owns-the-resource -- DO NOT EDIT; regenerate with `relearn build` -->
