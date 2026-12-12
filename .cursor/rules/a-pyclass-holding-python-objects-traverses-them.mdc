@@ -1,0 +1,52 @@
+---
+description: A pyclass that holds Python objects implements __traverse__ and __clear__ (Storing `Py<T>` fields -- callbacks, parent links, cached Python objects -- in a `#[pyclass]` without telling Python's cycle collector about them, so a reference cycle that runs through the Rust struct, such as a registered callback that refers back to the object holding it, is invisible to the collector and never freed: the memory, and anything the objects hold open, leaks for the life of the process)
+globs: 
+alwaysApply: false
+---
+
+# A pyclass that holds Python objects implements __traverse__ and __clear__ [R:a-pyclass-holding-python-objects-traverses-them]
+
+> Written for the rust and python audiences.
+
+> Written down from PyO3 user guide, Garbage Collector Integration, https://pyo3.rs/main/class/protocols.html -- read 2026-12-12.
+
+CPython frees most objects by reference counting and finds the rest — cycles — with a
+collector that walks the references each container reports. A `#[pyclass]` reports nothing
+unless it says what it holds. A `Py<PyAny>` field is an owned strong reference the walk cannot
+see, so a cycle through it is never found and never broken.
+
+The cycle is easy to make by accident: an object stores a Python callback, and the callback is
+a bound method or closure that refers back to the object.
+
+```rust
+#[pyclass]
+struct Emitter { handlers: Vec<Py<PyAny>> }
+
+#[pymethods]
+impl Emitter {
+    fn __traverse__(&self, visit: PyVisit<'_>) -> Result<(), PyTraverseError> {
+        for h in &self.handlers {
+            visit.call(h)?;
+        }
+        Ok(())
+    }
+
+    fn __clear__(&mut self) {
+        self.handlers.clear();
+    }
+}
+```
+
+* **`__traverse__` visits every Python reference the struct owns**, inside `Option`, `Vec` and
+  maps too, and does nothing else: it only calls `visit.call`. It must not run Python code or
+  create Python objects, and PyO3 panics if it tries to attach to the interpreter there.
+* **`__clear__` drops those references**, which is how the collector breaks a cycle once it
+  has found one.
+* **Prefer not to hold Python objects at all.** A struct that stores Rust data and receives
+  callbacks as arguments per call creates no cycle. Hold a `Py<T>` when the lifetime genuinely
+  needs it, and add both methods in the same change as the field.
+
+Failure-mode check, for every `Py<T>` field: **if the object this points to refers back to the
+struct, who finds the cycle?**
+
+<!-- relearn:generated v0.1.0 sha256=7d93ffc1c5c5cff3c8dfd318a68f41ae1e9f295f1325c3b6cdb319559e35249b rules=R:a-pyclass-holding-python-objects-traverses-them -- DO NOT EDIT; regenerate with `relearn build` -->

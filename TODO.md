@@ -84,6 +84,19 @@ their provenance is, rather than being copied here.
   repository's ruff configuration selects them, the shape of the deferred Java CONFIGURE-LINTER
   rows. Needs a Python repository to test against, as Q5 did for Java.
 
+## The PyO3 boundary — `domain-pyo3` (2026-12-12)
+
+- [x] **10 codified rules, corpus 114 → 124, `domain-pyo3` created**, `applies_to = ["rust",
+  "python"]`, each with a `source` on the PyO3 page it was checked against. A skill only: no
+  language glob, so no `rules-pack` file.
+- [!] **Install is George's.** `claude-pack/skills/domain-pyo3/` into `~/.claude/skills/` or
+  claude.ai. It loads by description, so a PyO3 project's `CLAUDE.md` should name the skill.
+- [ ] **`NOTHING YET — exposed`: API drift.** The bodies use PyO3 0.26+ names
+  (`attach`/`detach`, `PyOnceLock`, `MutexExt`), checked against 0.30.1. Re-read the migration
+  guide when a PyO3 release lands; nothing flags it.
+- [ ] **`NOTHING YET — exposed`: no detector or probe.** Candidates: `clippy::unwrap_used`
+  scoped to the binding module; `mypy.stubtest` run in a consuming repository's gate.
+
 ## Load budget and the per-destination rules layer (2026-10-31)
 
 Stage 1 of the load-observability brief. The error class: an instruction layer grows past

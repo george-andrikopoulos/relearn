@@ -9,7 +9,7 @@ as custom instructions. Download this folder, copy one file into your repository
 copilot-pack/
 ├── README.md                          this file
 └── .github/
-    └── copilot-instructions.md        114 rules, 3149 lines — the instruction file
+    └── copilot-instructions.md        124 rules, 3518 lines — the instruction file
 ```
 
 The instruction file is **generated** by `relearn build --targets copilot` from the
@@ -24,6 +24,7 @@ neutral rule library in [`rules/`](../rules). It carries every rule in the libra
 | `domain-low-latency` | 15 | Mechanism and measurement discipline for latency-sensitive work: contended paths, publication windows, memory ordering, and the instruments that report confidently wrong numbers |
 | `domain-java` | 13 | The Java language discipline — nullability, equality, sealed alternatives, safe publication, resource and inheritance rules |
 | `domain-python` | 16 | The Python language discipline — defaults and closures, aliasing and iterators, None and truthiness, a type checker in the gate, frozen value types, exceptions, resources, asyncio, threads, encodings, datetimes and subprocesses |
+| `domain-pyo3` | 10 | The boundary between the two — Rust extensions for Python with PyO3: panics and error mapping, parsing at the signature, crossing cost, detaching and lock ordering, pyclass borrows and GC, stubs and testing through Python |
 | `domain-agent-tooling` | 1 | Building tools and tool loops for agents: where a model turn earns its round trip and where a script should carry the chain instead |
 | `project-*` | 7 | Rules belonging to the `relearn`, `stochos-lab` and `design-architecture-tool` repositories specifically |
 
@@ -133,6 +134,21 @@ Windows that is not UTF-8), `a-datetime-carries-its-zone`, and
 `subprocess-run-checks-its-exit` (a failed command returns normally). Most bodies name the
 ruff rule or checker setting that could hold them mechanically.
 
+### The PyO3 set
+
+All 10 are included: the boundary where a Rust extension is called from Python. Each declares
+`applies_to = ["rust", "python"]`, and like `low-latency` the home is not a language, so it
+loads by description rather than by file type. Failure: `a-panic-never-crosses-into-python`
+(a panic arrives as `PanicException`, a `BaseException` that `except Exception` does not
+catch), `a-rust-error-maps-to-a-python-exception-type`. Shape and cost:
+`parse-python-input-at-the-pyo3-boundary` (the core never imports `pyo3`),
+`a-boundary-crossing-is-not-free`. The interpreter as a lock:
+`detach-from-the-interpreter-for-long-rust-work`, `never-block-on-a-rust-lock-while-attached`
+(the `OnceLock` deadlock PyO3's FAQ names). Classes: `a-pyclass-borrow-is-checked-at-runtime`
+(`&mut self` is a RefCell check, not a proof), `a-pyclass-holding-python-objects-traverses-them`.
+Delivery: `ship-type-stubs-with-the-extension`, `test-the-extension-through-python`. API names
+are PyO3 0.26+ (`attach`/`detach`), checked against the 0.30.1 documentation.
+
 ### The low-latency set
 
 All 15 are included. This is a **discipline** domain rather than a language one, so the
@@ -220,12 +236,12 @@ the body, and any edit makes the next regeneration a conflict and is silently re
 Add front-matter (applyTo:) only if the agreed path is a path-scoped *.instructions.md
 file, and only that one key.
 
-STEP 4 — Report the final path, the line count (expected: 3149), and confirm that no
+STEP 4 — Report the final path, the line count (expected: 3518), and confirm that no
 other file was created or modified.
 ```
 
 The expected line count belongs in the prompt because it is the one check the person
-pasting it can make without reading the file: 3149 for this pack. A single-home build is
+pasting it can make without reading the file: 3518 for this pack. A single-home build is
 shorter — 716 for `global` alone, 235 for `domain-rust` alone — so correct the number if
 you narrowed the set (see *Seven rules are about other repositories*, below). Every figure
 in this paragraph and in the prompt is read back by `tests/pack_counts.rs`, the single-home

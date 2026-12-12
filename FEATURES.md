@@ -921,6 +921,36 @@ the three pack READMEs named the new layer and its counts.
 **Not enforced:** whether any of the 16 changes what a model writes in Python. No `[probe]` and no
 `[[detector]]` exists for them — `NOTHING YET — exposed`, carried in `TODO.md`.
 
+### The corpus carries a PyO3 boundary discipline
+
+What: `rules/` grew 114 → 124 on 2026-12-12. `domain-pyo3` is a **new home** with 10 codified
+rules, each with `applies_to = ["rust", "python"]` and a `source` naming the PyO3 page it was
+checked against (guide at pyo3.rs and the 0.30.1 API docs, read that day). The homing test: every
+error class needs **both** runtimes. Homing them in `domain-rust` would put them on every `.rs`
+read in projects with no Python, so they get their own home. `pyo3` is not in
+`emit::domain_globs`, so the home is `OnRequest`, like `domain-low-latency`: a skill reached by its
+description (456/1024 characters, all 10 named) or by a project charter naming it. There is no
+`rules-pack` file.
+
+The set: failure (`a-panic-never-crosses-into-python`, `a-rust-error-maps-to-a-python-exception-type`),
+shape and cost (`parse-python-input-at-the-pyo3-boundary`, `a-boundary-crossing-is-not-free`), the
+interpreter as a lock (`detach-from-the-interpreter-for-long-rust-work`,
+`never-block-on-a-rust-lock-while-attached`), classes (`a-pyclass-borrow-is-checked-at-runtime`,
+`a-pyclass-holding-python-objects-traverses-them`), and delivery
+(`ship-type-stubs-with-the-extension`, `test-the-extension-through-python`). API names are those of
+PyO3 0.26 and later (`Python::attach`/`detach`, `PyOnceLock`). **A PyO3 release that renames them
+again makes these bodies stale, and nothing detects that.**
+
+**Enforced by:** `relearn check` (124 validated) + `relearn lint` (one finding more than the
+Python baseline: info, `R:a-panic-never-crosses-into-python` cites the graduated
+`R:no-unwrap-in-production`, on purpose) + the 17 distinct tags the bodies cite all resolve +
+`tests/corpus.rs::every_committed_rule_round_trips_byte_identically` +
+`tests/description_reaches_every_rule.rs` + `relearn verify` on every output root +
+`tests/pack_counts.rs`.
+
+**Not enforced:** whether the rules change what a model writes, and whether the API names stay
+current — `NOTHING YET — exposed`, carried in `TODO.md`.
+
 ### A skill description names every rule in its home, and no longer truncates
 
 What: the `description` lists each rule's **tag body with hyphens turned into spaces** —

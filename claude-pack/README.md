@@ -14,6 +14,7 @@ claude-pack/
     ├── domain-low-latency/SKILL.md              15 rules — latency-sensitive systems work
     ├── domain-java/SKILL.md                     13 rules — the Java language discipline
     ├── domain-python/SKILL.md                   16 rules — the Python language discipline
+    ├── domain-pyo3/SKILL.md                     10 rules — Rust extensions for Python (PyO3)
     ├── domain-agent-tooling/SKILL.md             1 rule  — building tools and tool loops for agents
     ├── project-relearn/SKILL.md                  2 rules — the relearn repository
     ├── project-stochos-lab/SKILL.md              2 rules — the stochos-lab repository
@@ -106,7 +107,7 @@ two layers into one file, or split one across several. Create no other files.
 STEP 4 — Report each destination path and its line count, and confirm that no existing
 file was modified or replaced. Expected line counts: global 721, domain-project-files 74,
 domain-disclosure 139, domain-rust 240, domain-low-latency 753, domain-java 535,
-domain-python 585, domain-agent-tooling 52, project-relearn 16, project-stochos-lab 24,
+domain-python 585, domain-pyo3 377, domain-agent-tooling 52, project-relearn 16, project-stochos-lab 24,
 project-design-architecture-tool 95.
 ```
 

@@ -24,7 +24,7 @@ repository — every time it read a `.rs` file. `relearn budget` reports that as
 `DUPLICATE_LAYER`. A repository's own `.claude/rules/` now carries its own project layer and
 nothing else, and the domain layers live here.
 
-Domain homes with no language glob (`low-latency`, `disclosure`, `project-files`,
+Domain homes with no language glob (`low-latency`, `pyo3`, `disclosure`, `project-files`,
 `agent-tooling`) are not here: a rules file can only be always-resident or path-scoped,
 and "load when the task is about this" is what a skill's description does. They ship in
 `claude-pack/` as skills.
