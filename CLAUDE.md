@@ -181,9 +181,10 @@ bash scripts/pack-sync-reminder.sh --self-test   # each pack's line on its push,
 
 # The loader constants `relearn budget` assumes (src/loadset.rs), re-read from the
 # installed Claude Code by the formula's shape. scripts/check.sh runs both; with no
-# install found it prints UNCHECKED rather than passing.
+# install found, or a compiled one (2.1.346 on), it prints UNCHECKED rather than passing.
 bash scripts/loader-constants.sh --binary "$(bash scripts/loader-constants.sh --find)"
 #   0 match / 1 a constant moved (named) / 2 formula not found exactly once
+#   3 compiled binary: the loader is there, no source to read (UNCHECKED, not a pass)
 bash scripts/loader-constants.sh --self-test
 
 # Author a rule. Scaffolds the front matter only — the body and the incident are

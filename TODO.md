@@ -137,6 +137,14 @@ tool warns. ARCHITECTURE.md's decisions log has both entries; FEATURES.md has *L
   combined floor from the installed binary by the formula's shape, against the values
   `src/loadset.rs` states; a `check.sh` stage. Still unwatched: *what counts* (which files
   are resident, `paths:` handling), which is behaviour rather than a constant.
+- [ ] **`NOTHING YET — exposed`: the loader constants are unwatched from Claude Code 2.1.346
+  (2026-12-12).** The binary is compiled; `loader-constants.sh` now says so (exit 3,
+  UNCHECKED) instead of blocking every push. A reader is needed again. The only route left
+  is a live session with instruction files of known sizes, which spends money, so it goes
+  through `probe-run.sh` and a budget, and it is George's call. Also unexamined: 2.1.346's
+  warning text suggests over-limit instruction files are now sent in part, with the rest
+  read by offset. If so, `relearn budget`'s model of the loader is out of date as well as
+  unwatched.
 - [ ] **The same foreign-layer class exists for the other targets.** `agents`, `cursor` and
   `copilot` still put every project's home into the tree being built. It costs nothing in a
   Claude session, so it was out of scope here; a Codex, Cursor or Copilot session in this

@@ -80,11 +80,24 @@ stage pack-sync-self-test bash scripts/pack-sync-reminder.sh --self-test
 # The loader constants `relearn budget` assumes, re-read from the installed
 # Claude Code, so an upgrade that changes them fails the next push instead of
 # going unnoticed. The self-test is hermetic; the real read needs an install,
-# and a machine without one is told it was not checked rather than passed.
+# and a machine without one is told it was not checked rather than passed. So is
+# a compiled install (exit 3, from 2.1.346): it carries the loader but no source
+# to read. Exit 2 — a formula that changed shape in readable source — still fails.
 stage loader-constants-self-test bash scripts/loader-constants.sh --self-test
+loader_verdict="loader constants"
 if claude_bin=$(bash scripts/loader-constants.sh --find); then
-    stage loader-constants bash scripts/loader-constants.sh --binary "$claude_bin"
+    echo "== loader-constants: bash scripts/loader-constants.sh --binary $claude_bin"
+    bash scripts/loader-constants.sh --binary "$claude_bin"
+    rc=$?
+    echo "== loader-constants exit $rc"
+    case "$rc" in
+        0) ;;
+        3) loader_verdict=""
+           echo "== loader-constants: the installed Claude Code is compiled — UNCHECKED, not a pass" ;;
+        *) failed+=("loader-constants") ;;
+    esac
 else
+    loader_verdict=""
     echo "== loader-constants: no Claude Code install found on this machine — UNCHECKED, not a pass"
 fi
 # Every probe checker over its committed held and violated cases. No model call:
@@ -92,7 +105,8 @@ fi
 stage probe-self-test bash scripts/probe-run.sh --self-test
 
 if [ "${#failed[@]}" -eq 0 ]; then
-    echo "PASS: rustfmt, clippy, test, verify x7, hook fixtures, load-log fixtures, gate fixtures, eol gate, root-documents gate, lint, money-scan, pack-sync, loader constants, probe self-test, load budget"
+    echo "PASS: rustfmt, clippy, test, verify x7, hook fixtures, load-log fixtures, gate fixtures, eol gate, root-documents gate, lint, money-scan, pack-sync, ${loader_verdict:+$loader_verdict, }probe self-test, load budget"
+    [ -n "$loader_verdict" ] || echo "UNCHECKED, not a pass: loader constants"
     exit 0
 fi
 echo "FAIL: ${failed[*]}"

@@ -4,6 +4,7 @@
 #
 #   bash scripts/loader-constants.sh --binary <claude binary> [--source <loadset.rs>]
 #       0 the loader's three constants match / 1 one moved / 2 could not check
+#       3 the binary is compiled: it carries the loader but no source to read (UNCHECKED)
 #   bash scripts/loader-constants.sh --find        # print the installed binary's path; 2 if none
 #   bash scripts/loader-constants.sh --self-test   # every verdict on a synthetic snippet
 #
@@ -23,11 +24,23 @@
 # F and P are then resolved by name inside the match. Exactly one match is
 # required: none or several is "could not check", exit 2, which is never a
 # pass `[R:verdict-survives-the-channel]`.
+#
+# **A compiled binary is its own verdict, 3, and never a pass.** From 2.1.346
+# (2026-12-12) Claude Code ships its code compiled rather than as minified
+# source, so there is no formula text to match. That is told apart from a
+# formula that merely changed shape by positive evidence only: the loader's
+# warning id, LOADER_MARK, is in the binary's string table, and nowhere written
+# as a quoted literal the way source would write it. Without that evidence a
+# missing formula stays exit 2. The constants are unwatched while this holds;
+# check.sh reports it as UNCHECKED rather than failing every push on a check
+# that cannot apply to this kind of binary.
 
 set -uo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 I='[A-Za-z0-9_$]+'
+# The loader's warning id for an over-limit total, as 2.1.346 names it.
+LOADER_MARK='large-instructions-total'
 SHAPE="var $I=[0-9.e]+,($I=[0-9.e]+,)*$I=[0-9.e]+;function $I\([^{]*\)\{[^}]*return Math\.max\($I,Math\.round\($I\*$I\*$I\([^)]*\)\)\)\}var $I=[0-9.e]+;function $I\($I\)\{return Math\.max\($I,$I\($I\)\)\}"
 
 # A number as awk reads it, so `4e4` and `40000` and `40_000` compare equal.
@@ -75,12 +88,32 @@ found() {
     echo "$(norm "$floor") $(norm "$frac") $(norm "$combined")"
 }
 
+# compiled <file>: true when the file carries the loader's warning id in its
+# string table and never as a quoted source literal — a compiled build.
+compiled() {
+    local file=$1 plain quoted
+    plain=$(LC_ALL=C grep -a -c -F -- "$LOADER_MARK" "$file" 2>/dev/null)
+    quoted=$(LC_ALL=C grep -a -c -E -- "[\"'\`]$LOADER_MARK" "$file" 2>/dev/null)
+    [ "${plain:-0}" -gt 0 ] && [ "${quoted:-0}" -eq 0 ]
+}
+
 # check <binary> <loadset.rs>: the verdict, printed and returned.
 check() {
     local bin=$1 src=$2 want got rc
     [ -f "$bin" ] || { echo "[loader-constants] no file at $bin — nothing was checked" >&2; return 2; }
     want=$(expected "$src"); rc=$?; [ "$rc" -ne 0 ] && return "$rc"
-    got=$(found "$bin"); rc=$?; [ "$rc" -ne 0 ] && return "$rc"
+    local why; why=$(mktemp) || return 2
+    got=$(found "$bin" 2>"$why"); rc=$?
+    if [ "$rc" -ne 0 ]; then
+        if compiled "$bin"; then
+            rm -f "$why"
+            echo "[loader-constants] UNCHECKED — $bin carries the loader ('$LOADER_MARK' is in its string table) but no source: it is compiled, so the constants cannot be read. Not a pass." >&2
+            return 3
+        fi
+        cat "$why" >&2; rm -f "$why"
+        return "$rc"
+    fi
+    rm -f "$why"
     read -r wf wp wc <<<"$want"
     read -r gf gp gc <<<"$got"
     if [ "$want" = "$got" ]; then
@@ -134,6 +167,13 @@ RS
     shape 0.05 40000 100000 > "$tmp/combined-moved"
     printf 'junk with no loader in it\n' > "$tmp/absent"
     { shape 0.05 4e4 120000; printf '\n'; shape 0.05 4e4 120000; } > "$tmp/twice"
+    # Compiled: the mark in a string table, unquoted, and no formula.
+    printf 'pool\x00login-last-day%s:updated:\x01tail' "$LOADER_MARK" > "$tmp/compiled"
+    # Source whose formula changed shape: the mark is a quoted literal, so this
+    # is a real anchor drift and must stay exit 2, never step down to 3.
+    printf 'var w={id:"%s"};function f(e){return e}' "$LOADER_MARK" > "$tmp/drifted"
+    # The formula still present beside an unquoted mark: the read wins.
+    { shape 0.05 4e4 120000; printf '\x00%s\x00' "$LOADER_MARK"; } > "$tmp/held-with-mark"
 
     # expect <name> <want exit> <binary> <source>
     expect() {
@@ -151,13 +191,16 @@ RS
     expect "the formula twice" 2 "$tmp/twice" "$tmp/loadset.rs"
     expect "a missing binary" 2 "$tmp/nothing-here" "$tmp/loadset.rs"
     expect "a source that disagrees with itself" 1 "$tmp/held" "$tmp/loadset-split.rs"
+    expect "a compiled binary" 3 "$tmp/compiled" "$tmp/loadset.rs"
+    expect "source whose formula changed shape" 2 "$tmp/drifted" "$tmp/loadset.rs"
+    expect "the formula beside an unquoted mark" 0 "$tmp/held-with-mark" "$tmp/loadset.rs"
     # The real source must still be readable, or every real run is exit 2.
     if ! expected "$ROOT/src/loadset.rs" >/dev/null; then
         echo "[loader-constants] self-test FAILED: src/loadset.rs no longer states the assumed constants in a form this script reads" >&2
         failed=1
     fi
     [ "$failed" -eq 0 ] || return 1
-    echo "[loader-constants] self-test ok — held, moved twice, absent, duplicated, missing and self-contradicting all come back as named."
+    echo "[loader-constants] self-test ok — held, moved twice, absent, duplicated, missing, self-contradicting, compiled and drifted all come back as named."
 }
 
 case "${1:-}" in
