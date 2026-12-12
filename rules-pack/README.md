@@ -8,6 +8,7 @@ a session that never reads one.
 rules-pack/
 └── .claude/rules/
     ├── domain-java.md    paths: **/*.java
+    ├── domain-python.md  paths: **/*.py
     └── domain-rust.md    paths: **/*.rs
 ```
 

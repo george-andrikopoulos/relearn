@@ -1,0 +1,39 @@
+---
+description: A closure captures a variable, not its value at the time it was made (Creating functions inside a loop -- lambdas for callbacks, handlers registered per item, test cases built per element -- that refer to the loop variable, expecting each to see the value of its own iteration, so every one of them sees the value the variable held when the loop ended and all of them act on the last item)
+globs: **/*.py
+alwaysApply: false
+---
+
+# A closure captures a variable, not its value at the time it was made [R:a-closure-binds-the-name-not-the-value]
+
+Python closures are late-binding: a nested function looks its free variables up **when it
+is called**, in the enclosing scope — and after the loop, the loop variable in that scope
+holds only its final value.
+
+```python
+handlers = [lambda: print(i) for i in range(3)]
+for h in handlers:
+    h()                     # 2, 2, 2
+```
+
+Nothing raises. Registered button handlers all act on the last button; per-item retries all
+retry the last item; tests that build cases in a loop all test one case and all pass.
+
+Bind the value at creation time, explicitly:
+
+* **`functools.partial(handle, item)`** — the clearest, and it carries the argument in its
+  repr, so a debugger shows which item each callable holds.
+* **A factory function**, `def make(item): return lambda: handle(item)` — a new scope per
+  call, so each closure has its own variable.
+* **A default argument**, `lambda item=item: handle(item)` — it works, but it adds a
+  parameter a caller can override, and it reads as the mistake in
+  `[R:a-default-argument-is-evaluated-once]`. Prefer the first two.
+
+The capture is mechanical to find: ruff's `B023` (function uses loop variable) flags it at
+the definition.
+
+Failure-mode check, for every function defined inside a loop or comprehension: **when this
+runs, which iteration's value will the name hold?** If the answer is "whichever ran last",
+bind it now.
+
+<!-- relearn:generated v0.1.0 sha256=24d8b35a5f754386163a6ae2626977a51bb1116c3fbcec0a5e50b6c4b9bdd571 rules=R:a-closure-binds-the-name-not-the-value -- DO NOT EDIT; regenerate with `relearn build` -->

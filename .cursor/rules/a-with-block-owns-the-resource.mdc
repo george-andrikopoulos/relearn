@@ -1,0 +1,40 @@
+---
+description: A resource is acquired in a with statement, never left for the garbage collector to close (Opening a file, socket, lock, database connection or temporary directory without a `with` block, relying on an explicit `close()` after the work or on reference counting to close it when the name goes out of scope -- so an exception skips the close, a resource held by a generator or a reference cycle stays open until a collection that may never come, and code that releases promptly on CPython leaks on another implementation or once a traceback keeps the frame alive)
+globs: **/*.py
+alwaysApply: false
+---
+
+# A resource is acquired in a with statement, never left for the garbage collector to close [R:a-with-block-owns-the-resource]
+
+Acquire every resource in a `with` header. The context manager's `__exit__` runs on every
+exit — return, exception, `break` — and that is the only release Python promises promptly.
+
+```python
+with open(path, encoding="utf-8") as f, lock:
+    data = f.read()
+```
+
+The habit to refuse is leaning on CPython's reference counting. `open(path).read()` usually
+closes the file at once on CPython, because the refcount drops to zero. "Usually" excludes a
+traceback that keeps the frame alive, a reference cycle, every other implementation, and the
+`ResourceWarning: unclosed file` that a test run with warnings as errors turns into a
+failure. It is a behaviour of an implementation, not a guarantee of the language.
+
+Three cases where a plain `with` is not enough and the discipline still applies:
+
+* **A resource whose lifetime is an object's**, not a block — a client, a pool. The owning
+  class implements `__enter__`/`__exit__`, or is built with `contextlib.contextmanager`, and
+  the discipline moves up a level: the caller holds *it* in a `with`. `__del__` is not a
+  substitute; it runs late or never, and an exception inside it is printed and discarded.
+* **A variable number of resources** — open N files. `contextlib.ExitStack` registers each as
+  it is acquired and releases all of them, in reverse, if a later acquisition fails.
+* **A generator that holds a resource across `yield`.** Its `finally` runs only when the
+  generator is exhausted, closed or collected, so a consumer that stops early leaves the
+  resource open until then. Close the generator explicitly (`contextlib.closing`), or
+  restructure so the resource's `with` encloses the whole iteration instead of living inside
+  the generator. Async generators and `async with` carry the same hazard.
+
+Failure-mode check, for every resource: **if the next line raises, which construct releases
+this?** If the answer is the garbage collector, nothing does on a schedule anyone controls.
+
+<!-- relearn:generated v0.1.0 sha256=babd6fed0e3f5b519fe1c0338a316091c67e168867c8ca4095273ff0487c2da5 rules=R:a-with-block-owns-the-resource -- DO NOT EDIT; regenerate with `relearn build` -->

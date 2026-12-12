@@ -885,6 +885,42 @@ rules, and the claude inventory had no line for the new `domain-java` skill at a
 there. `domain-low-latency` at 15 rules **does** truncate, dropping 2. That is the open
 description-as-inventory question in `TODO.md`, not a defect in these rules.
 
+### The corpus carries a Python discipline
+
+What: `rules/` grew 98 → 114 on 2026-12-12. `domain-python` is a **new home** with 16 rules, all
+`codified`. The homing test is the Java one: **does the error class need the Python runtime to
+exist?** The global rules it meets — sentinels, parse-don't-validate, a verdict lost in transit —
+are cited from the Python rules rather than restated (P2); a Python rule exists where the language
+or its standard library makes the general hazard the *default*, as `subprocess.run` does by
+returning normally on failure.
+
+The set: evaluation and aliasing (`a-default-argument-is-evaluated-once`,
+`a-closure-binds-the-name-not-the-value`, `a-copy-is-one-level-deep`,
+`an-iterator-is-consumed-once`, `truthiness-is-not-presence`); the type-driven substitute for a
+compiler (`a-type-hint-is-checked-or-it-is-a-comment`, which the next two lean on,
+`a-value-type-is-frozen-and-validated`, `a-match-ends-in-assert-never`); failure and lifetime
+(`catch-only-what-you-can-handle`, `a-with-block-owns-the-resource`); concurrency
+(`a-coroutine-never-blocks-the-loop`, `every-task-has-an-owner`, `the-gil-is-not-a-lock`); and
+three standard-library defaults (`open-names-its-encoding`, `a-datetime-carries-its-zone`,
+`subprocess-run-checks-its-exit`). Most bodies name the ruff rule or checker setting that could
+hold them mechanically; none carries a `[[detector]]` yet, so every one is held by prose alone.
+
+`python` was already in `emit::domain_globs`, so the home is `LoadSemantics::WhenReading` and emits
+`rules-pack/.claude/rules/domain-python.md` with `paths: ["**/*.py"]` — it attaches on reading any
+Python file, once installed at user level. The skill description is 558/1024 characters and names
+all 16.
+
+**Enforced by:** `relearn check` (114 validated) + `relearn lint` (the same 20 findings as the
+98-rule baseline; none names a Python rule — the 22 distinct tags the Python bodies cite all
+resolve to a rule file)
++ `tests/corpus.rs::every_committed_rule_round_trips_byte_identically` +
+`tests/description_reaches_every_rule.rs` + `relearn verify` on the root and on `copilot-pack`,
+`claude-pack` and `rules-pack` + `tests/pack_counts.rs`, which failed four ways on landing until
+the three pack READMEs named the new layer and its counts.
+
+**Not enforced:** whether any of the 16 changes what a model writes in Python. No `[probe]` and no
+`[[detector]]` exists for them — `NOTHING YET — exposed`, carried in `TODO.md`.
+
 ### A skill description names every rule in its home, and no longer truncates
 
 What: the `description` lists each rule's **tag body with hyphens turned into spaces** —

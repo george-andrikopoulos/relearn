@@ -70,6 +70,20 @@ matcher), measurement that needs a month of data or a second install, or gaps al
 recorded with their exposure in FEATURES.md. They stay in their phase sections, where
 their provenance is, rather than being copied here.
 
+## A Python discipline — `domain-python` (2026-12-12)
+
+- [x] **16 codified rules, corpus 98 → 114, `domain-python` created.** All packs and emitted
+  layers rebuilt; the three pack READMEs carry the new layer. The copilot table's `global` row
+  read 31 against 33 rules — stale before this change, corrected from `grep '^home = '`.
+- [!] **Install is George's.** Copy `rules-pack/.claude/rules/domain-python.md` into
+  `~/.claude/rules/` (path-scoped to `**/*.py`, so it costs nothing outside Python work), and
+  upload `claude-pack/skills/domain-python/` to claude.ai if wanted. Outside this repository.
+- [ ] **`NOTHING YET — exposed`: no detector or probe for any Python rule.** The cheapest
+  controls are ruff codes the bodies already name — `B006`/`B008`, `B023`, `E722`/`BLE001`/
+  `B904`, `PLW1510`, `PLW1514`, `DTZ`, `RUF006`, `S101` — as a `[[detector]]` that checks a
+  repository's ruff configuration selects them, the shape of the deferred Java CONFIGURE-LINTER
+  rows. Needs a Python repository to test against, as Q5 did for Java.
+
 ## Load budget and the per-destination rules layer (2026-10-31)
 
 Stage 1 of the load-observability brief. The error class: an instruction layer grows past

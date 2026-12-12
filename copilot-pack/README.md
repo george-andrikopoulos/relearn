@@ -9,7 +9,7 @@ as custom instructions. Download this folder, copy one file into your repository
 copilot-pack/
 ├── README.md                          this file
 └── .github/
-    └── copilot-instructions.md        98 rules, 2572 lines — the instruction file
+    └── copilot-instructions.md        114 rules, 3149 lines — the instruction file
 ```
 
 The instruction file is **generated** by `relearn build --targets copilot` from the
@@ -17,12 +17,13 @@ neutral rule library in [`rules/`](../rules). It carries every rule in the libra
 
 | Layer | Rules | What they cover |
 |---|---:|---|
-| `global` | 31 | The controls that keep the repository discipline honest, plus language-agnostic verification, provenance and cost reasoning — see below |
+| `global` | 33 | The controls that keep the repository discipline honest, plus language-agnostic verification, provenance and cost reasoning — see below |
 | `domain-project-files` | 5 | The repository discipline's standing documents: the five-file set, the charter, the decisions log, the regression ledger and the definition of done — see below |
 | `domain-disclosure` | 5 | What may leave for a public audience: employer identity, tool attribution, repository visibility, quoting an incident, and reporting a hit without reprinting it |
 | `domain-rust` | 19 | The complete Rust type-driven design discipline — see below |
 | `domain-low-latency` | 15 | Mechanism and measurement discipline for latency-sensitive work: contended paths, publication windows, memory ordering, and the instruments that report confidently wrong numbers |
 | `domain-java` | 13 | The Java language discipline — nullability, equality, sealed alternatives, safe publication, resource and inheritance rules |
+| `domain-python` | 16 | The Python language discipline — defaults and closures, aliasing and iterators, None and truthiness, a type checker in the gate, frozen value types, exceptions, resources, asyncio, threads, encodings, datetimes and subprocesses |
 | `domain-agent-tooling` | 1 | Building tools and tool loops for agents: where a model turn earns its round trip and where a script should carry the chain instead |
 | `project-*` | 7 | Rules belonging to the `relearn`, `stochos-lab` and `design-architecture-tool` repositories specifically |
 
@@ -112,6 +113,26 @@ argues a newtype is ordinarily zero-cost, which is true in Rust by construction 
 in Java only when escape analysis agrees. It keeps the design argument and refuses the
 cost argument.
 
+### The Python set
+
+All 16 Python rules are included, and like the Java set they are the **language**
+discipline. Python has no compiler to refuse a wrong program, so one rule installs the
+substitute and the type-driven rules lean on it: `a-type-hint-is-checked-or-it-is-a-comment`
+(a strict checker in the gate, or the annotation is documentation),
+`a-value-type-is-frozen-and-validated` (a frozen dataclass that raises in its constructor,
+never `assert`, which `-O` removes), `a-match-ends-in-assert-never` (a new enum member is a
+type error in every `match` that forgot it). Evaluation and aliasing:
+`a-default-argument-is-evaluated-once`, `a-closure-binds-the-name-not-the-value`,
+`a-copy-is-one-level-deep`, `an-iterator-is-consumed-once` (the second pass is an empty
+loop, not an error), `truthiness-is-not-presence`. Failure and lifetime:
+`catch-only-what-you-can-handle` (a bare `except` also catches task cancellation),
+`a-with-block-owns-the-resource`. Concurrency: `a-coroutine-never-blocks-the-loop`,
+`every-task-has-an-owner`, `the-gil-is-not-a-lock`. And three where the standard
+library's default is the trap: `open-names-its-encoding` (the locale decides, and on
+Windows that is not UTF-8), `a-datetime-carries-its-zone`, and
+`subprocess-run-checks-its-exit` (a failed command returns normally). Most bodies name the
+ruff rule or checker setting that could hold them mechanically.
+
 ### The low-latency set
 
 All 15 are included. This is a **discipline** domain rather than a language one, so the
@@ -199,12 +220,12 @@ the body, and any edit makes the next regeneration a conflict and is silently re
 Add front-matter (applyTo:) only if the agreed path is a path-scoped *.instructions.md
 file, and only that one key.
 
-STEP 4 — Report the final path, the line count (expected: 2572), and confirm that no
+STEP 4 — Report the final path, the line count (expected: 3149), and confirm that no
 other file was created or modified.
 ```
 
 The expected line count belongs in the prompt because it is the one check the person
-pasting it can make without reading the file: 2572 for this pack. A single-home build is
+pasting it can make without reading the file: 3149 for this pack. A single-home build is
 shorter — 716 for `global` alone, 235 for `domain-rust` alone — so correct the number if
 you narrowed the set (see *Seven rules are about other repositories*, below). Every figure
 in this paragraph and in the prompt is read back by `tests/pack_counts.rs`, the single-home

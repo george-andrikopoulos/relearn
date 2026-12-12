@@ -1,0 +1,41 @@
+---
+description: A type annotation is enforced by a strict checker in the gate, or it is a comment (Writing type annotations and treating them as guarantees when the interpreter ignores them at runtime and no type checker runs in the gate -- so a function annotated `-> int` returns `None` on one path, a `str` arrives where a `Path` was annotated, and the annotations drift from the code with nothing to notice, giving reviewers a confidence the program has not earned; or annotating code the checker silently skips because the function is unannotated or the value is `Any`)
+globs: **/*.py
+alwaysApply: false
+---
+
+# A type annotation is enforced by a strict checker in the gate, or it is a comment [R:a-type-hint-is-checked-or-it-is-a-comment]
+
+Python evaluates annotations and then ignores them. `def f(x: int) -> str` accepts anything
+and returns anything. An annotation becomes a check only when a type checker reads it, and a
+checker that does not run in the gate is a reader nobody consults
+(`[R:guarantee-needs-a-reader]`).
+
+So the discipline the Rust and Java sets get from their compilers is installed here:
+
+* **A checker runs in the gate, in strict mode** — `mypy --strict`, or pyright with
+  `typeCheckingMode = "strict"` — over the whole package, failing the build. Not only in an
+  editor, where it is advice; in the gate that blocks the merge.
+* **Unannotated means unchecked, and `Any` is contagious.** mypy does not check the body of
+  an unannotated function by default, and an `Any` — from an untyped dependency, from
+  `json.loads`, from a `# type: ignore` — switches checking off for everything that flows
+  from it. Strict mode reports the unannotated functions; `warn_unused_ignores` keeps the
+  ignores honest; narrowing at the boundary removes the `Any`.
+* **External data is `Any` until parsed.** `json.loads`, `os.environ`, a request body, a CSV
+  row: none of these is the type it is annotated as. Parse it at the boundary into a typed
+  object and let the interior trust the type (`[R:parse-dont-validate]`,
+  `[R:a-value-type-is-frozen-and-validated]`). `typing.cast()` is an assertion the checker
+  accepts on your word; it is not a parse.
+
+Under a gating checker, annotations are the closest this language comes to type-driven
+design, and the constructs are worth using deliberately: `NewType` for domain identifiers —
+it adds no wrapper object at runtime, the value is the underlying `str`, and the checker
+still keeps two `NewType`s over `str` apart (`[R:newtype-liberally]`, without the cost
+caveat `[R:a-wrapper-type-is-not-free-here]` needs in Java); `Literal` and `Enum` for closed
+sets (`[R:a-match-ends-in-assert-never]`); `Final` for constants; `Protocol` for interfaces.
+
+Failure-mode check, for every annotation relied on: **what fails the build if this
+annotation is false?** If nothing does, it is documentation, and documentation drifts
+(`[R:doc-currency]`).
+
+<!-- relearn:generated v0.1.0 sha256=814d79b7ef07d9d03ecaf4b0b7f2778607153aae9b1d4fb4d299dfcc48c58ffd rules=R:a-type-hint-is-checked-or-it-is-a-comment -- DO NOT EDIT; regenerate with `relearn build` -->
