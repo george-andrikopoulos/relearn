@@ -1,0 +1,49 @@
+---
+description: A federated trust names exactly which workload may assume it, by issuer, audience and subject (Writing the trust policy of a federated role or identity provider so that it checks the token's issuer or audience but not its subject, or matches the subject with a wildcard or a mutable name -- so any repository on the CI provider, any branch, any pull-request run, or a repository re-registered under a freed name can assume a role meant for one deployment job)
+globs: 
+alwaysApply: false
+---
+
+# A federated trust names exactly which workload may assume it, by issuer, audience and subject [R:a-federated-trust-pins-the-subject]
+
+> Written down from GitHub Docs, Security hardening with OpenID Connect (the sub claim, its customisation, and the repository_id and repository_owner_id claims); AWS IAM User Guide, creating a role for OIDC federation; Google Cloud, Workload Identity Federation with deployment pipelines (attribute conditions).
+
+Federation replaces "who holds the key" with "who satisfies the condition". A token from a shared
+issuer -- GitHub's `token.actions.githubusercontent.com`, GitLab's, a public cluster's -- is genuine
+for every tenant of that issuer, so the condition is the only thing that tells your job from
+anyone else's.
+
+```json
+"Condition": {
+  "StringEquals": {
+    "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+    "token.actions.githubusercontent.com:sub": "repo:acme/payments:environment:production"
+  }
+}
+```
+
+* **Issuer, audience and subject -- all three.** The audience stops a token minted for another
+  service being replayed here; the subject says which workload. A condition on `aud` alone admits
+  the whole provider.
+* **Pin the subject exactly.** `repo:acme/*` admits every repository in the organisation, and
+  `repo:acme/payments:*` admits every branch and every `pull_request` run. Prefer a protected
+  **environment** in the subject, so the role is reachable only after that environment's required
+  reviewers and branch rules have passed.
+* **Pin immutable identifiers where the provider offers them.** A repository or organisation
+  *name* can be freed and registered again by someone else; GitHub's `repository_id` and
+  `repository_owner_id` claims cannot. Put them in a customised `sub` template, or add them as
+  conditions.
+* **On Google Cloud, set an attribute condition on the provider** -- map `assertion.repository_id`
+  and restrict on it -- and bind the role to that attribute's principal set, never to the whole
+  pool.
+* **One role per deploy target**, so a pinned subject buys a small blast radius
+  (`R:a-grant-is-derived-from-use`).
+
+The trust anchor must sit where the workload cannot write it
+(`R:anchor-outside-the-checked-partys-reach`): a job that can edit its own role's trust policy has
+granted itself whatever that role can reach.
+
+Failure-mode check: **which other repository, branch or pull request on this issuer could mint a
+token that satisfies this condition?**
+
+<!-- relearn:generated v0.1.0 sha256=a54653bb11f317a5980e3687664e386a6cf216e9c34fb0b3cd3f2c7d5621d95c rules=R:a-federated-trust-pins-the-subject -- DO NOT EDIT; regenerate with `relearn build` -->

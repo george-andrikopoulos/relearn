@@ -9,7 +9,7 @@ as custom instructions. Download this folder, copy one file into your repository
 copilot-pack/
 ├── README.md                          this file
 └── .github/
-    └── copilot-instructions.md        155 rules, 4493 lines — the instruction file
+    └── copilot-instructions.md        170 rules, 4940 lines — the instruction file
 ```
 
 The instruction file is **generated** by `relearn build --targets copilot` from the
@@ -27,6 +27,7 @@ neutral rule library in [`rules/`](../rules). It carries every rule in the libra
 | `domain-pyo3` | 10 | The boundary between the two — Rust extensions for Python with PyO3: panics and error mapping, parsing at the signature, crossing cost, detaching and lock ordering, pyclass borrows and GC, stubs and testing through Python |
 | `domain-typescript` | 15 | The TypeScript language discipline — tsc in the gate, `any`/`as`/`!`, parsing at the boundary, discriminated unions, brands, promises, nullish values, readonly, numbers, caught values, dates, module resolution, sorting, `this` and dictionaries |
 | `domain-go` | 16 | The Go language discipline — vet, staticcheck and `-race` in the gate, errors, nil interfaces, goroutines, contexts, shared state, slices, the `go` directive, `defer`, channels, HTTP, zero values, `iota`, JSON decoding, panics and integer conversion |
+| `domain-iam` | 15 | Identity and access management — workload identity federation and its trust conditions, token verification, credential lifetime, FIDO2/WebAuthn and passkeys, recovery, least privilege, object-level authorization, principals, just-in-time elevation, deprovisioning, OAuth and IAM as reviewed code |
 | `domain-agent-tooling` | 1 | Building tools and tool loops for agents: where a model turn earns its round trip and where a script should carry the chain instead |
 | `project-*` | 7 | Rules belonging to the `relearn`, `stochos-lab` and `design-architecture-tool` repositories specifically |
 
@@ -184,6 +185,23 @@ loop variables apply only from `go 1.22` in go.mod), `defer-runs-when-the-functi
 `a-panic-stays-inside-its-package`. Services: `an-http-call-has-a-timeout-and-closes-its-body`.
 Most bodies name the `go vet` analyzer or golangci-lint linter that holds them mechanically.
 
+### The IAM set
+
+All 15 are included. Like `low-latency` this is a **discipline** domain, so it loads by
+description rather than by file type. Workload identity: `a-workload-holds-no-stored-key`
+(CI, Kubernetes and VMs authenticate by the identity their platform attests, exchanged for a
+short-lived credential) and `a-federated-trust-pins-the-subject` (a shared OIDC issuer is
+genuine for every tenant, so issuer, audience *and* an exact, immutable subject), with
+`a-token-is-verified-not-decoded` and `a-credential-expires-and-has-an-owner` for what cannot
+federate. FIDO2: `phishing-resistant-means-origin-bound` (push, TOTP and SMS are relayable;
+synced versus device-bound passkeys by assurance level),
+`a-webauthn-ceremony-is-verified-server-side`, `a-passkey-is-two-factors-only-with-uv` and
+`recovery-is-the-weakest-authenticator`. Authorization: `a-grant-is-derived-from-use`,
+`authorization-is-per-object-and-fails-closed`, `a-principal-is-one-human-or-one-workload`,
+`standing-privilege-is-elevation-that-expires`, `a-grant-ends-when-its-reason-ends`. Protocol
+and process: `an-oauth-client-uses-pkce-and-exact-redirects`,
+`an-iam-change-is-reviewed-as-code`. Each names the standard it was written from in `source`.
+
 ### The low-latency set
 
 All 15 are included. This is a **discipline** domain rather than a language one, so the
@@ -271,12 +289,12 @@ the body, and any edit makes the next regeneration a conflict and is silently re
 Add front-matter (applyTo:) only if the agreed path is a path-scoped *.instructions.md
 file, and only that one key.
 
-STEP 4 — Report the final path, the line count (expected: 4493), and confirm that no
+STEP 4 — Report the final path, the line count (expected: 4940), and confirm that no
 other file was created or modified.
 ```
 
 The expected line count belongs in the prompt because it is the one check the person
-pasting it can make without reading the file: 4493 for this pack. A single-home build is
+pasting it can make without reading the file: 4940 for this pack. A single-home build is
 shorter — 716 for `global` alone, 235 for `domain-rust` alone — so correct the number if
 you narrowed the set (see *Seven rules are about other repositories*, below). Every figure
 in this paragraph and in the prompt is read back by `tests/pack_counts.rs`, the single-home

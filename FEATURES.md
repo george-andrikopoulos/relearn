@@ -1014,6 +1014,38 @@ incidental phrasing reworded, no known match added.
 **Not enforced:** whether the rules change what a model writes in Go. No `[probe]`, no
 `[[detector]]` — `NOTHING YET — exposed`, carried in `TODO.md`.
 
+### The corpus carries an IAM discipline
+
+What: `rules/` grew 155 → 170 on 2026-12-12. `domain-iam` is a **new home** with 15 codified
+rules, each with a `source` naming the standard or vendor guidance it was written from — cited
+by identifier, not re-read on a dated visit as the PyO3 set was. Homing test: the error class
+needs an identity or authorization system to exist. The global rules it meets
+(`R:anchor-outside-the-checked-partys-reach`, `R:make-illegal-states-unrepresentable`,
+`R:review-against-contract-not-plan`, `R:report-the-hit-not-the-match`) are cited, not restated.
+
+The set: workload identity (`a-workload-holds-no-stored-key`,
+`a-federated-trust-pins-the-subject`); tokens and credentials (`a-token-is-verified-not-decoded`,
+`a-credential-expires-and-has-an-owner`); FIDO2 and authenticators
+(`phishing-resistant-means-origin-bound`, `a-webauthn-ceremony-is-verified-server-side`,
+`a-passkey-is-two-factors-only-with-uv`, `recovery-is-the-weakest-authenticator`);
+authorization and lifecycle (`a-grant-is-derived-from-use`,
+`authorization-is-per-object-and-fails-closed`, `a-principal-is-one-human-or-one-workload`,
+`standing-privilege-is-elevation-that-expires`, `a-grant-ends-when-its-reason-ends`); protocol
+and process (`an-oauth-client-uses-pkce-and-exact-redirects`,
+`an-iam-change-is-reviewed-as-code`). None carries a `[[detector]]`.
+
+`iam` has no glob in `emit::domain_globs`, so the home is `OnRequest`: a skill in
+`claude-pack/`, no `rules-pack/` file. The skill description is 647 characters and names all 15.
+
+**Enforced by:** `relearn check` (170 validated) + every tag the bodies cite resolves +
+`tests/corpus.rs::every_committed_rule_round_trips_byte_identically` +
+`tests/description_reaches_every_rule.rs` + `relearn verify` on every output root +
+`tests/pack_counts.rs`.
+
+**Not enforced:** whether the rules change what a model writes for IAM, and whether the cited
+standards still say what the bodies attribute to them. No `[probe]`, no `[[detector]]` —
+`NOTHING YET — exposed`, carried in `TODO.md`.
+
 ### A skill description names every rule in its home, and no longer truncates
 
 What: the `description` lists each rule's **tag body with hyphens turned into spaces** —

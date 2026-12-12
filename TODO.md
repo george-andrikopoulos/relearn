@@ -128,6 +128,24 @@ their provenance is, rather than being copied here.
   An experimental `encoding/json/v2` changes several of the decoder defaults
   `decoded-json-is-not-validated` describes; when it becomes the default, that rule is wrong.
 
+## An IAM discipline — `domain-iam` (2026-12-12)
+
+- [x] **15 codified rules, corpus 155 → 170, `domain-iam` created** (on request: a skill, no
+  rules-pack file), including workload identity federation and FIDO2/WebAuthn. The push gate
+  requires it installed into `~/.claude` (and recorded in stochos-lab) before this corpus is
+  pushed.
+- [ ] **`NOTHING YET — exposed`: no detector or probe.** The cheapest mechanical controls are
+  repository gates over a consuming repository's IaC: a federated trust policy with no `sub`
+  condition or a wildcard subject, `"Action": "*"` / `"Resource": "*"`, and a cloud key
+  resource (`aws_iam_access_key`, `google_service_account_key`). Needs an IaC repository to
+  test against.
+- [ ] **Sources cited by identifier, not re-read on a dated visit.** Check against the primary
+  documents before relying on them: NIST SP 800-63B-4's AAL2 phishing-resistant-option
+  requirement and AAL3 non-exportable-key requirement, the WebAuthn Level 3 flag bits (`UP`,
+  `UV`, `BE`, `BS`), GitHub's `repository_id`/`repository_owner_id` OIDC claims, the Google
+  Cloud constraint `iam.disableServiceAccountKeyCreation`, and RFC 9700's retirement of the
+  implicit and password grants.
+
 ## Load budget and the per-destination rules layer (2026-10-31)
 
 Stage 1 of the load-observability brief. The error class: an instruction layer grows past

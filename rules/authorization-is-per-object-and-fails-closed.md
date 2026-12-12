@@ -1,0 +1,34 @@
++++
+tag = "R:authorization-is-per-object-and-fails-closed"
+title = "Authorization is decided per request, per object, in one place, and anything it cannot answer is a deny"
+error_class = "Treating authentication as authorization -- checking that a caller is signed in but not that this caller may act on this object -- or scattering ad hoc checks through handlers so one route forgets, or letting an error, a missing policy or an unmatched rule fall through to allow -- so changing an ID in a URL reads another customer's record, and a timeout in the policy engine grants access"
+home = { kind = "domain", name = "iam" }
+created = "2026-12-12"
+origin = "codified"
+source = "OWASP API Security Top 10 (2023), API1 Broken Object Level Authorization and API5 Broken Function Level Authorization; OWASP Authorization Cheat Sheet"
+status = { kind = "active" }
+incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the IAM set. Broken object-level authorization heads the OWASP API list because it is invisible to the happy path: every test signs in as the owner of the object it fetches, so the missing check never fails a test."
++++
+
+Knowing who the caller is answers nothing about what they may do. Every request that reaches a
+resource asks a second question -- may *this* principal perform *this* action on *this* object --
+and the default answer is no.
+
+* **Per object, not per route.** `GET /invoices/{id}` behind a sign-in is a read of every invoice
+  by every user until the handler checks that invoice's owner or tenant against the caller. Load the
+  object and authorize against its attributes, or filter the query by the caller's tenant so other
+  rows are never fetched.
+* **One decision point.** Route every check through one authorization function or policy engine
+  (OPA, Cedar, a library such as Casbin), invoked by the framework's middleware, so "this route
+  forgot" is a missing annotation a test can find rather than a missing `if` nobody can.
+* **Fail closed.** No matching rule, an engine error, a timeout, an unknown role, an unparseable
+  claim: each one is a deny. Model the outcome as `Allow | Deny(reason)`, matched exhaustively --
+  never a boolean that an exception path leaves `true`
+  (`R:make-illegal-states-unrepresentable`).
+* **The caller's identity comes from the verified token** (`R:a-token-is-verified-not-decoded`),
+  never from a request field. A `user_id` or `tenant_id` in the body is an input to check, not a
+  principal.
+* **Test the negative.** For each endpoint, a test that a user in another tenant gets a refusal. A
+  suite of happy paths cannot see this class at all.
+
+Failure-mode check: **if I change the ID in this request to one I do not own, which line says no?**
