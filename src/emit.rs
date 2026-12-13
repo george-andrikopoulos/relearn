@@ -278,6 +278,20 @@ impl LoadSemantics {
     ///   that language's globs.
     /// - `Domain` with an unknown language → [`OnRequest`](LoadSemantics::OnRequest),
     ///   never silently everywhere.
+    ///
+    /// **The gap on Claude Code, named rather than closed (2026-12-12).** This
+    /// answer is the home's *intent*, and Cursor and Copilot honour it: a
+    /// `Global` rule is `alwaysApply` there. Claude Code does not get it. Its
+    /// `claude` target delivers `Global` as the `global` skill, which loads only
+    /// when the model opens it, and `claude-rules` refuses `Global` because the
+    /// always-resident home on that tool is the user's own `~/.claude/CLAUDE.md`,
+    /// which relearn does not write. So on Claude Code a `Global` rule is
+    /// resident only where a person has pinned it by hand in that file, and
+    /// otherwise on request. Emitting the whole `global` layer always-resident
+    /// is ruled out by the load budget (`docs/must-load-placement.md`, `relearn
+    /// budget`). A caller that needs what a session *actually* loads, rather
+    /// than what the home intends, must ask the target (`cli::probe`'s layer
+    /// target does), not this function.
     #[must_use]
     pub fn for_home(home: &Home) -> Self {
         match home {

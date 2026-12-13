@@ -14,10 +14,13 @@
 # Per entry: `control` is exactly one `kind:name`, without its coverage note.
 # `path` is relative to the root, `/`-separated, `.` for the root itself.
 #   hook      -> `path` is the script; wired when --settings registers it.
-#   test      -> `path` is a .rs file (wired: it holds a running #[test]), or,
+#   test      -> `path` is a .rs file (wired: it holds a running #[test] and the
+#                compiler sees it: under tests/, or declared by `mod` at every
+#                level of its module path), or,
 #                with `function`, a file or directory searched for `fn <name>`
 #                (wired: #[test] and no #[ignore]).
-#   gate      -> `path` is the script, `invoked_by` the file that runs it, and
+#   gate      -> `path` is the script, `invoked_by` the file that runs it, or a
+#                chain of files, entry point first, each running the next; and
 #                optionally `function`, a shell function inside the script.
 #   type      -> no resolver; leave unmapped, and it reads UNCHECKABLE.
 #
@@ -43,7 +46,7 @@ path = "tests/pack_counts.rs"
 control = "gate:scripts/no-float-money.sh"
 root = "relearn"
 path = "scripts/no-float-money.sh"
-invoked_by = "scripts/check.sh"
+invoked_by = [".githooks/pre-push", "scripts/check.sh"]
 
 # Accepted 2026-11-02 from the graduation review (docs/graduation-review-2026-11-02.md),
 # where they stood as proposals.
@@ -72,13 +75,13 @@ function = "every_authored_field_that_travels_is_offered_to_the_scan"
 control = "gate:executable-text-eol-pinned"
 root = "relearn"
 path = "repo-pack/gates/executable-text-eol-pinned.sh"
-invoked_by = "scripts/check.sh"
+invoked_by = [".githooks/pre-push", "scripts/check.sh"]
 
 [[control]]
 control = "gate:five-root-documents"
 root = "relearn"
 path = "repo-pack/gates/five-root-documents.sh"
-invoked_by = "scripts/check.sh"
+invoked_by = [".githooks/pre-push", "scripts/check.sh"]
 
 # --- stochos-lab (~/.claude): hook scripts and commit gate -------------------
 

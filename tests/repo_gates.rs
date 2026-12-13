@@ -483,6 +483,58 @@ fn every_gate_fixture_reaches_the_runner_as_records_with_its_verdict() {
     assert!(runner.contents().contains("bin/run"));
 }
 
+fn emitted(detector: &str, path: &str) -> String {
+    repo::emit(&library(detector))
+        .iter()
+        .find(|f| f.path().as_str() == path)
+        .unwrap_or_else(|| panic!("{path} is emitted"))
+        .contents()
+        .to_owned()
+}
+
+/// TODO 2026-11-02: run over a repository holding no Rust, `lint-enabled`
+/// exited 1, "not enabled". A gate whose subject is absent does not apply,
+/// and says so with its own exit code: a finding there teaches people to
+/// ignore the gate, and a pass would claim a check that never ran.
+#[test]
+fn a_lint_gate_with_nothing_in_scope_is_not_applicable_rather_than_a_finding() {
+    let script = emitted(LINT, "gates/lint-on.sh");
+    let collect = script.split("collect() {").nth(1).expect("a collect stage");
+    // collect_writes_the_kept_list: the applicability check reads this file.
+    assert!(collect.contains("> \"$work/kept\""), "{collect}");
+    let check = script
+        .find("if [ ! -s \"$work/kept\" ]; then")
+        .expect("the applicability check");
+    let judged = script
+        .find("judge < \"$work/records\"")
+        .expect("the judge runs");
+    assert!(check < judged, "decided before the judge can report a hit");
+    assert!(script.contains("NOT APPLICABLE (exit 3, neither a finding nor a pass)"));
+    assert!(script.contains("  exit 3\nfi"));
+    assert!(
+        script.contains("3 not applicable"),
+        "the header names the code"
+    );
+
+    let runner = emitted(LINT, "gates/test-gates.sh");
+    assert!(runner.contains("tree_case 'lint-on.sh' 'lint-on' not-applicable block"));
+    assert!(runner.contains("not-applicable:*) [ \"$got\" -eq 3 ]"));
+}
+
+#[test]
+fn a_gate_whose_empty_scope_is_clean_has_no_not_applicable_verdict() {
+    for (detector, name) in [(EOL, "eol-pinned"), (ROOT_DOCS, "root-docs")] {
+        let script = emitted(detector, &format!("gates/{name}.sh"));
+        assert!(!script.contains("NOT APPLICABLE"), "{name}");
+        assert!(!script.contains("  exit 3\nfi"), "{name}");
+        let runner = emitted(detector, "gates/test-gates.sh");
+        assert!(
+            !runner.contains(&format!("'{name}' not-applicable")),
+            "{name}"
+        );
+    }
+}
+
 // ---------------------------------------------------------------------------
 // A gate travels with its rule, and its authored text is scanned.
 // ---------------------------------------------------------------------------

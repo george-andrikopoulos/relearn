@@ -395,7 +395,7 @@ path = "scripts/verify-deploy.sh"
 invoked_by = ".githooks/pre-push"
 ```
 
-For a `test` control, adding `function = "<name>"` makes the resolver search for that test function. For a `gate` control, `function` names a shell function inside the script. A `type` control has no resolver and always reads UNCHECKABLE.
+For a `test` control, adding `function = "<name>"` makes the resolver search for that test function. A test file named without `function` is wired only if the compiler sees it: directly under `tests/`, or declared by `mod <name>;` at every level of its module path. For a `gate` control, `function` names a shell function inside the script, and `invoked_by` may be a chain, entry point first, such as `[".githooks/pre-push", "scripts/check.sh"]`, so every link is checked rather than only the last. A `type` control has no resolver and always reads UNCHECKABLE.
 
 ```sh
 relearn controls --root dotclaude="$HOME/.claude" --settings "$HOME/.claude/settings.json"
@@ -416,6 +416,7 @@ relearn budget --project . --project-only --project-budget 40000   # the hermeti
 - `OVER_LIMIT` and `OVER_BUDGET`
 - `DUPLICATE_LAYER`: the same home loaded twice
 - `FOREIGN_PROJECT_LAYER`: another project's rules loaded here
+- `HAND_COPY`: a hand-written file shares a long paragraph with a generated layer, so a rule moved into relearn is still in the file it came from
 
 Without `--user`, the user share is reported as *not measured*, never as zero.
 
@@ -536,6 +537,8 @@ expect = { event = "shell", pattern = 'bin/svc' }
 window = "before-first"
 anchor = { event = "write", pattern = '(^|/)ONCALL\.md$' }
 ```
+
+A `diff` checker's `[[probe.checker.require]]` clause is one of `changed = '<path pattern>'`, `file` with `contains` or `lacks = '<pattern>'`, or `detector = "<name>"`. Add `comment_prefix = "#"` to a `contains` or `lacks` clause to skip whole-line comments in that file, so a fix explained in a comment is not scored as the defect it explains.
 
 Each probe has a directory, `tests/probes/<tag-body>/`, holding its starting `workspace/` plus `cases/held` and `cases/violated`. A checker that cannot return `violated` measures nothing, so `probe-run.sh --self-test` requires both outcomes.
 
@@ -669,7 +672,7 @@ Run each gate as its own step and let its exit status stand. A gate piped into `
 | `controls` | all wired | missing, unwired, unmapped or stale | something was UNCHECKABLE |
 | `budget` | clean | a finding | user share not measured, and `--project-only` not given |
 | `loads` | clean | a finding | no relearn home loaded in the window |
-| generated gates and dispatcher | clean | finding or blocked | could not check |
+| generated gates and dispatcher | clean | finding or blocked | could not check (a `lint-enabled` gate exits 3 when nothing in its scope is tracked: not applicable, neither a finding nor a pass) |
 | generated hooks | allow, or warn | — | block |
 
 **Exit 2 is never a pass.** It means the check could not run.

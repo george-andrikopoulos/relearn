@@ -64,6 +64,74 @@ fn a_file_reached_by_import_and_by_the_rules_dir_is_counted_once() {
     assert!(a.findings().is_empty(), "{:?}", a.findings());
 }
 
+/// TODO 2026-11-07: in the adoption guide's `legacy-app` run, `budget` passed
+/// with one instruction loaded twice — once from the hand-written `CLAUDE.md`,
+/// once from the generated layer it had been migrated into.
+#[test]
+fn a_rule_left_in_a_hand_written_file_after_migration_is_a_hand_copy() {
+    const RULE: &str = "Every public function that returns a Result is marked must_use, \
+        so a caller cannot drop a failure on the floor without the compiler saying so, \
+        and the reviewer never has to spot the bare statement.";
+    let (_tmp, user, project) = trees();
+    // Re-wrapped and indented differently: the comparison is on normalised text.
+    let rewrapped = RULE.replace(", so", ",\n  so");
+    put(
+        &project,
+        "CLAUDE.md",
+        &format!("# Charter\n\n{rewrapped}\n\n@.claude/rules/project-relearn.md\n"),
+    );
+    put(
+        &project,
+        ".claude/rules/project-relearn.md",
+        &format!("## Mark results must_use [R:x]\n\n{RULE}\n{MARKER}"),
+    );
+    let set =
+        LoadSet::new(discover_load_set(&project, Some(&user), Ancestors::Skip).expect("walk"));
+    let a = assess(
+        &set,
+        &relearn(),
+        Coverage::Whole,
+        limits(10_000, 10_000),
+        None,
+    );
+    assert_eq!(codes(a.findings()), ["HAND_COPY"]);
+    let shown = a.findings()[0].to_string();
+    assert!(shown.contains("CLAUDE.md"), "{shown}");
+    assert!(shown.contains("project-relearn.md"), "{shown}");
+    assert!(shown.contains("1 paragraph(s)"), "{shown}");
+    assert!(
+        !shown.contains("must_use"),
+        "names files, never the text: {shown}"
+    );
+    assert_eq!(a.outcome(), Outcome::Findings);
+}
+
+#[test]
+fn a_short_shared_line_is_not_a_hand_copy() {
+    let (_tmp, user, project) = trees();
+    let short = "Run cargo test before you push.";
+    put(
+        &project,
+        "CLAUDE.md",
+        &format!("{short}\n@.claude/rules/project-relearn.md\n"),
+    );
+    put(
+        &project,
+        ".claude/rules/project-relearn.md",
+        &format!("{short}\n{MARKER}"),
+    );
+    let set =
+        LoadSet::new(discover_load_set(&project, Some(&user), Ancestors::Skip).expect("walk"));
+    let a = assess(
+        &set,
+        &relearn(),
+        Coverage::Whole,
+        limits(10_000, 10_000),
+        None,
+    );
+    assert!(a.findings().is_empty(), "{:?}", a.findings());
+}
+
 #[test]
 fn over_limit_fires_on_the_total_and_on_a_single_file() {
     let (_tmp, user, project) = trees();

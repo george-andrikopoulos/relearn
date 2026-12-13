@@ -197,7 +197,7 @@ relearn build --targets claude-rules --rules-layer user --out rules-pack   # the
 #   claude-rules writes ONE destination: --rules-layer user | project=<name>,
 #   defaulting to the project the --out directory is named for
 relearn budget --project . --user ~/.claude           # what a session here loads, as the loader counts it
-#   0 clean / 1 OVER_LIMIT, OVER_BUDGET, DUPLICATE_LAYER or FOREIGN_PROJECT_LAYER /
+#   0 clean / 1 OVER_LIMIT, OVER_BUDGET, DUPLICATE_LAYER, FOREIGN_PROJECT_LAYER or HAND_COPY /
 #   2 user share UNCHECKED (no --user; --project-only says it is not the question)
 relearn check                                          # validate library, run every detector's
 #   fixtures and the self-exclusion sweep; no output written
@@ -205,7 +205,8 @@ relearn build --targets hooks --out hooks-pack         # detectors -> hook scrip
 bash hooks-pack/hooks/test-detectors.sh                # every fixture through the generated scripts
 relearn build --targets repo --out repo-pack           # repository gates -> scripts (explicit only)
 bash repo-pack/gates/test-gates.sh --trees tests/gates # every record fixture, and each gate whole
-#   over a synthetic checkout; a gate script exits 0 clean / 1 finding / 2 could not check;
+#   over a synthetic checkout; a gate script exits 0 clean / 1 finding / 2 could not check
+#   / 3 not applicable (lint-enabled with nothing in scope);
 #   and every commit-time fixture staged in a throwaway repository and run through
 bash repo-pack/gates/relearn-pre-commit.sh [name ...]  # 0 clean / 1 blocked / 2 could not check
 #   (a listed-path detector reads `git config --local relearn.<name>.list <file>`)
@@ -307,7 +308,7 @@ Before writing an incident, ask: **which repository's detector covers the file I
 - `load-log-pack/` — the explicit-only `load-log` target's emission: a hook logging every skill and instruction-file load to a local file, its fixture runner and settings snippet, and a README, not generated, saying what it cannot see. Rebuild with `relearn build --targets load-log --out load-log-pack`; `scripts/check.sh` verifies it and runs the runner. Installed by hand, never by relearn. `relearn loads --log <file> --since <date>` reads what it wrote.
 - `docs/manual.md` — the user manual: install, a first rule with real output, the rule-file reference, every target and command, detectors, probes, sharing, CI, exit codes and troubleshooting. Its rule samples are parsed by `tests/doc_samples.rs`. The README is the front page and links here for everything beyond the quick start.
 - `docs/adopting-relearn.md` — the adoption guide. Its premise: relearn is writing code with the rules already loaded, so each rule makes one bad practice less likely and the prompts only say *what*, never *how*. **Nobody copies rules into a project: the library is installed once per machine or account, and the model chooses the rules that apply** and names them by tag; a project carries only its own rules, written by the model with `relearn new`. **Choosing is not loading:** `global` and `domain-project-files` are skills, which load only when the model opens them, so the `CLAUDE.md` the model writes records its chosen layers and tells every session to open those skills — a pointer, never rule text. A **new project** is four prompts: describe it, the model chooses the rules, write the five documents, approve the milestones. An **existing project** is four prompts, one standing document each, in dependency order: the model chooses the rules and writes `ARCHITECTURE.md`, then `FEATURES.md`, `TODO.md`, then `CLAUDE.md`, which summarises the rest; its own conventions become project rules afterwards. Each prompt carries Expect and Check. Both end in milestones, worked one sub-task at a time under the definition of done. Its command outputs are real; its rule sample is parsed by `tests/doc_samples.rs`.
-- `docs/img/` — the README's three diagrams (`hero`, `new-project`, `error-loop`), hand-drawn SVG with an opaque panel and an in-file `prefers-color-scheme` palette. Not Mermaid, by George's call; GitHub strips inline `<svg>`, so they are image files. Nothing generates or checks them.
+- `docs/img/` — the README's three diagrams (`hero`, `new-project`, `error-loop`), hand-drawn SVG with an opaque panel and an in-file `prefers-color-scheme` palette. Not Mermaid, by George's call; GitHub strips inline `<svg>`, so they are image files. Nothing generates them; `tests/doc_diagrams.rs` reads their drawn text against the adoption guide (the new-project steps and their order, the five documents, the control ladder).
 - `docs/must-load-placement.md` — a dated snapshot: rules expensive to miss whose home loads on request or on read, with a recommendation each.
 - `docs/graduation-review-2026-11-02.md` — a dated decision sheet: every drafted detector, gate and ADOPT-EXISTING proposal with its fixture and real-code evidence and a recommendation, for George to answer per row.
 - `docs/control-triage.md` — a dated snapshot binning every `active` rule by the control that could hold it (MECHANICAL, TYPE, EVAL, JUDGMENT), with the detectors drafted from it. A snapshot states its own numbers; nothing else quotes them.

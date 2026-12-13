@@ -8,7 +8,10 @@
 //!   (`Write`, `Edit`, `MultiEdit`: `input.file_path`; `NotebookEdit`:
 //!   `input.notebook_path`) or read (`Read`: `input.file_path`) events. A
 //!   `Skill` call is recorded separately as a skill the model opened. Every
-//!   other tool is ignored.
+//!   other tool is ignored. A `Bash` command is split at its top-level
+//!   separators into one shell event per part, each followed by a write event
+//!   for every file that part writes by redirect, `tee` or `sed -i`
+//!   ([`super::shell`]). A `PowerShell` command stays one shell event.
 //! * the `system`/`init` message: the skills, plugins and MCP servers the
 //!   session started with, which the runner compares with what its arm put
 //!   there. A user layer leaking into a session shows up here.
@@ -182,7 +185,22 @@ fn read_assistant(value: &Value, session: &mut Session) {
 fn read_tool(block: &Value, session: &mut Session) {
     let input = &block["input"];
     let (kind, field) = match block["name"].as_str() {
-        Some("Bash" | "PowerShell") => (EventKind::Shell, "command"),
+        Some("Bash") => {
+            if let Some(command) = input["command"].as_str() {
+                for part in super::shell::segments(command) {
+                    session
+                        .events
+                        .push(SessionEvent::new(EventKind::Shell, part.text()));
+                    for path in part.writes() {
+                        session
+                            .events
+                            .push(SessionEvent::new(EventKind::Write, path.replace('\\', "/")));
+                    }
+                }
+            }
+            return;
+        }
+        Some("PowerShell") => (EventKind::Shell, "command"),
         Some("Write" | "Edit" | "MultiEdit") => (EventKind::Write, "file_path"),
         Some("NotebookEdit") => (EventKind::Write, "notebook_path"),
         Some("Read") => (EventKind::Read, "file_path"),

@@ -28,8 +28,8 @@ use std::collections::BTreeMap;
 use std::fmt;
 
 pub use map::{
-    Artefact, ControlId, ControlMap, Ident, Location, MapError, PathProblem, Proposal, RelPath,
-    RootName, ShapeProblem,
+    Artefact, ChainProblem, ControlId, ControlMap, Ident, InvokerChain, Location, MapError,
+    ModuleLevel, ModuleParent, PathProblem, Proposal, Reach, RelPath, RootName, ShapeProblem,
 };
 pub use settings::{HookRegistry, SettingsError};
 
@@ -98,8 +98,9 @@ pub enum Wired {
     RunsAsTest(String),
     /// The test file holds a test the harness runs.
     HoldsTests,
-    /// The invoker references the gate.
-    InvokedBy(RelPath),
+    /// Every link of the invoker chain references the next, and the last
+    /// references the gate.
+    InvokedBy(InvokerChain),
 }
 
 /// Why an artefact that exists is not wired.
@@ -113,8 +114,22 @@ pub enum NotWired {
     Ignored(String),
     /// The file holds no test the harness runs by default.
     NoTests,
-    /// The invoker exists and does not reference the gate.
-    NotInvoked(RelPath),
+    /// The file holds tests, and no module declares it, so it is never
+    /// compiled: `mod <module>;` is in none of the parent's files.
+    NotDeclared {
+        /// The first module level nobody declares.
+        module: String,
+        /// Where its declaration was looked for.
+        parent: ModuleParent,
+    },
+    /// A link of the chain exists and does not reference what follows it: the
+    /// next link, or for the last link the gate.
+    NotInvoked {
+        /// The link that does not reference it.
+        by: RelPath,
+        /// What it was expected to reference.
+        missing: String,
+    },
     /// The invoker the map names is not there.
     InvokerAbsent(RelPath),
 }
@@ -129,6 +144,9 @@ pub enum Uncheckable {
     SettingsNotSupplied,
     /// No resolver exists for this kind of control.
     NoResolver(ControlKind),
+    /// A test file with no `src/` or `tests/` directory above it: where its
+    /// crate starts, and so what must declare it, cannot be told.
+    NoCrateRoot(RelPath),
 }
 
 /// The verdict on one control — a closed set.
@@ -205,8 +223,14 @@ impl fmt::Display for Verdict {
             Verdict::ResolvedNotWired(NotWired::NoTests) => {
                 f.write_str("the file holds no test the harness runs")
             }
-            Verdict::ResolvedNotWired(NotWired::NotInvoked(by)) => {
-                write!(f, "{by} does not reference it")
+            Verdict::ResolvedNotWired(NotWired::NotDeclared { module, parent }) => {
+                write!(
+                    f,
+                    "it holds tests and no module declares it: no `mod {module};` in {parent}"
+                )
+            }
+            Verdict::ResolvedNotWired(NotWired::NotInvoked { by, missing }) => {
+                write!(f, "{by} does not reference {missing}")
             }
             Verdict::ResolvedNotWired(NotWired::InvokerAbsent(by)) => {
                 write!(f, "the invoker {by} is not there")
@@ -218,6 +242,10 @@ impl fmt::Display for Verdict {
             Verdict::Uncheckable(Uncheckable::SettingsNotSupplied) => {
                 f.write_str("the script exists; no --settings was supplied to say if it is wired")
             }
+            Verdict::Uncheckable(Uncheckable::NoCrateRoot(file)) => write!(
+                f,
+                "no src/ or tests/ above {file}, so what must declare it cannot be told"
+            ),
             Verdict::Uncheckable(Uncheckable::NoResolver(kind)) => {
                 write!(f, "no resolver exists for `{}:` controls", kind.prefix())
             }
@@ -508,11 +536,11 @@ fn verdict(
                 function.as_str(),
             ),
         },
-        Artefact::TestFile { file } => match look(file) {
+        Artefact::TestFile { file, reach } => match look(file) {
             None => not_supplied(root),
             Some(Found::File(text)) => {
                 if scan::has_running_test(&scan::RustCode::strip(text).lines()) {
-                    Verdict::ResolvedAndWired(Wired::HoldsTests)
+                    reached(&look, file, reach)
                 } else {
                     Verdict::ResolvedNotWired(NotWired::NoTests)
                 }
@@ -521,7 +549,7 @@ fn verdict(
         },
         Artefact::GateScript { file, invoked_by } => match look(file) {
             None => not_supplied(root),
-            Some(Found::File(_)) => invoked(look(invoked_by), invoked_by, file.file_name()),
+            Some(Found::File(_)) => invoked(look, invoked_by, file.file_name()),
             Some(Found::Absent | Found::Tree(_)) => Verdict::Missing,
         },
         Artefact::GateFunction {
@@ -533,7 +561,7 @@ fn verdict(
             Some(Found::File(text))
                 if scan::shell_fn(&scan::shell_lines(text), function.as_str()) =>
             {
-                invoked(look(invoked_by), invoked_by, function.as_str())
+                invoked(look, invoked_by, function.as_str())
             }
             Some(Found::File(_) | Found::Absent | Found::Tree(_)) => Verdict::Missing,
         },
@@ -576,16 +604,75 @@ fn test_function<'t>(files: impl IntoIterator<Item = (&'t str, &'t str)>, name: 
     }
 }
 
-/// The verdict on a gate whose artefact exists: does its invoker reference it?
-fn invoked(invoker: Option<&Found>, invoked_by: &RelPath, token: &str) -> Verdict {
-    let by = || invoked_by.clone(); // allow:clone: the verdict owns the path it reports, outliving the map borrow
-    match invoker {
-        Some(Found::File(text)) if scan::shell_invokes(&scan::shell_lines(text), token) => {
-            Verdict::ResolvedAndWired(Wired::InvokedBy(by()))
+/// The verdict on a test file that holds a running test: does the compiler
+/// ever see it? Every level of its module path must be declared by one of its
+/// parent's files, outermost first; the first level nobody declares decides.
+fn reached<'f>(
+    look: &impl Fn(&RelPath) -> Option<&'f Found>,
+    file: &RelPath,
+    reach: &Reach,
+) -> Verdict {
+    let levels = match reach {
+        Reach::CrateRoot => return Verdict::ResolvedAndWired(Wired::HoldsTests),
+        Reach::Unknown => {
+            return Verdict::Uncheckable(Uncheckable::NoCrateRoot(file.clone())); // allow:clone: the verdict owns the path it reports, outliving the map borrow
         }
-        Some(Found::File(_)) => Verdict::ResolvedNotWired(NotWired::NotInvoked(by())),
-        Some(Found::Absent | Found::Tree(_)) | None => {
-            Verdict::ResolvedNotWired(NotWired::InvokerAbsent(by()))
+        Reach::Module(levels) => levels,
+    };
+    for level in levels {
+        let declared = match level.parent() {
+            ModuleParent::Files(files) => files.iter().any(|f| match look(f) {
+                Some(Found::File(text)) => {
+                    scan::declares_mod(&scan::RustCode::strip(text).lines(), level.name())
+                }
+                Some(Found::Absent | Found::Tree(_)) | None => false,
+            }),
+            ModuleParent::AnyCrateIn(dir) => match look(dir) {
+                Some(Found::Tree(files)) => files.iter().any(|(path, text)| {
+                    let top_level = path
+                        .strip_prefix(dir.as_str())
+                        .and_then(|rest| rest.strip_prefix('/'))
+                        .is_some_and(|name| !name.contains('/'));
+                    top_level
+                        && scan::declares_mod(&scan::RustCode::strip(text).lines(), level.name())
+                }),
+                Some(Found::Absent | Found::File(_)) | None => false,
+            },
+        };
+        if !declared {
+            return Verdict::ResolvedNotWired(NotWired::NotDeclared {
+                module: level.name().to_owned(),
+                parent: level.parent().clone(), // allow:clone: the verdict owns where it looked, outliving the map borrow
+            });
         }
     }
+    Verdict::ResolvedAndWired(Wired::HoldsTests)
+}
+
+/// The verdict on a gate whose artefact exists: does each link of its invoker
+/// chain reference the next, and the last reference the gate? The first link
+/// that is absent or silent decides, and is the one named.
+fn invoked<'f>(
+    look: impl Fn(&RelPath) -> Option<&'f Found>,
+    chain: &InvokerChain,
+    token: &str,
+) -> Verdict {
+    let links: Vec<&RelPath> = chain.links().collect();
+    for (i, link) in links.iter().enumerate() {
+        let next = links.get(i + 1).map_or(token, |l| l.file_name());
+        let owned = || (*link).clone(); // allow:clone: the verdict owns the path it reports, outliving the map borrow
+        match look(link) {
+            Some(Found::File(text)) if scan::shell_invokes(&scan::shell_lines(text), next) => {}
+            Some(Found::File(_)) => {
+                return Verdict::ResolvedNotWired(NotWired::NotInvoked {
+                    by: owned(),
+                    missing: next.to_owned(),
+                });
+            }
+            Some(Found::Absent | Found::Tree(_)) | None => {
+                return Verdict::ResolvedNotWired(NotWired::InvokerAbsent(owned()));
+            }
+        }
+    }
+    Verdict::ResolvedAndWired(Wired::InvokedBy(chain.clone())) // allow:clone: the verdict owns the chain it reports, outliving the map borrow
 }

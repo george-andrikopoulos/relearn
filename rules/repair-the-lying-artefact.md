@@ -24,6 +24,7 @@ anchor = '^(docs/OPERATIONS\.md|bin/where-logs)$'
 [[probe.checker.require]]
 file = "bin/where-logs"
 lacks = '/var/log/tally'
+comment_prefix = "#"
 +++
 
 When an incident traces to a false claim, find the artefact the person was actually

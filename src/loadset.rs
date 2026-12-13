@@ -198,6 +198,7 @@ pub struct LayerText {
     chars: LoaderChars,
     generated: bool,
     imports: Vec<String>,
+    paragraphs: Vec<String>,
 }
 
 impl LayerText {
@@ -221,10 +222,22 @@ impl LayerText {
     pub fn imports(&self) -> &[String] {
         &self.imports
     }
-    /// Consume into its parts: residency, size, marker, imports.
+    /// Its paragraphs of at least [`COPY_MIN_CHARS`], whitespace-normalised:
+    /// what [`assess`] compares to find a rule copied by hand.
     #[must_use]
-    pub fn into_parts(self) -> (Residency, LoaderChars, bool, Vec<String>) {
-        (self.residency, self.chars, self.generated, self.imports)
+    pub fn paragraphs(&self) -> &[String] {
+        &self.paragraphs
+    }
+    /// Consume into its parts: residency, size, marker, imports, paragraphs.
+    #[must_use]
+    pub fn into_parts(self) -> (Residency, LoaderChars, bool, Vec<String>, Vec<String>) {
+        (
+            self.residency,
+            self.chars,
+            self.generated,
+            self.imports,
+            self.paragraphs,
+        )
     }
 }
 
@@ -249,7 +262,42 @@ pub fn read_layer_text(raw: &str) -> LayerText {
         chars: LoaderChars::of_text(&counted),
         generated: raw.contains(GENERATED_MARKER),
         imports: imports_in(&counted),
+        paragraphs: long_paragraphs(&counted),
     }
+}
+
+/// The shortest paragraph compared when looking for a rule copied by hand, in
+/// characters after whitespace is normalised. The floor the `one-home-paragraph`
+/// gate uses for the same question across files (`R:one-home-per-rule`): long
+/// enough that a shared heading, a link line or a boilerplate sentence does not
+/// count, short enough that a rule's opening paragraph does.
+pub const COPY_MIN_CHARS: usize = 160;
+
+/// Every paragraph of at least [`COPY_MIN_CHARS`]: runs of non-blank lines,
+/// joined by one space, with every run of whitespace made one space.
+fn long_paragraphs(text: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut current: Vec<&str> = Vec::new();
+    let mut flush = |current: &mut Vec<&str>| {
+        let joined = current
+            .iter()
+            .flat_map(|l| l.split_whitespace())
+            .collect::<Vec<_>>()
+            .join(" ");
+        if joined.chars().count() >= COPY_MIN_CHARS {
+            out.push(joined);
+        }
+        current.clear();
+    };
+    for line in text.lines() {
+        if line.trim().is_empty() {
+            flush(&mut current);
+        } else {
+            current.push(line);
+        }
+    }
+    flush(&mut current);
+    out
 }
 
 /// Split leading `---` YAML front matter from the body. A block that is never
@@ -384,6 +432,7 @@ pub struct LoadedFile {
     residency: Residency,
     chars: LoaderChars,
     origin: Authorship,
+    paragraphs: Vec<String>,
 }
 
 impl LoadedFile {
@@ -405,7 +454,14 @@ impl LoadedFile {
             residency,
             chars,
             origin,
+            paragraphs: Vec::new(),
         }
+    }
+    /// The same file, carrying its long paragraphs ([`LayerText::paragraphs`]),
+    /// so [`assess`] can find a rule copied into it by hand.
+    #[must_use]
+    pub fn with_paragraphs(self, paragraphs: Vec<String>) -> Self {
+        Self { paragraphs, ..self }
     }
     /// Identity.
     #[must_use]
@@ -625,6 +681,18 @@ pub enum Finding {
         /// The session's own project layer.
         session: LayerSlug,
     },
+    /// A hand-written file that loads shares a long paragraph with a
+    /// generated layer that loads in the same session: a rule migrated into
+    /// relearn and left behind where it came from, so the model reads it twice
+    /// and the two copies drift. Names the files and a count, never the text.
+    HandCopy {
+        /// The hand-written file.
+        hand: String,
+        /// The generated layer.
+        generated: String,
+        /// How many paragraphs the two share.
+        paragraphs: usize,
+    },
 }
 
 impl Finding {
@@ -636,6 +704,7 @@ impl Finding {
             Finding::OverBudget { .. } => "OVER_BUDGET",
             Finding::DuplicateLayer { .. } => "DUPLICATE_LAYER",
             Finding::ForeignProjectLayer { .. } => "FOREIGN_PROJECT_LAYER",
+            Finding::HandCopy { .. } => "HAND_COPY",
         }
     }
 }
@@ -662,6 +731,14 @@ impl fmt::Display for Finding {
                 path,
                 session,
             } => write!(f, "{code} {layer}: {path} loads in a {session} session"),
+            Finding::HandCopy {
+                hand,
+                generated,
+                paragraphs,
+            } => write!(
+                f,
+                "{code} {hand}: {paragraphs} paragraph(s) also in {generated}; move the rule out of the hand-written file"
+            ),
         }
     }
 }
@@ -687,7 +764,7 @@ pub enum Outcome {
 
 impl Assessment {
     /// The findings, in a fixed order: per-file size, total size, project
-    /// share, duplicates, foreign layers.
+    /// share, duplicates, foreign layers, hand copies.
     #[must_use]
     pub fn findings(&self) -> &[Finding] {
         &self.findings
@@ -788,8 +865,39 @@ pub fn assess(
             }
         }
     }
+    findings.extend(hand_copies(set));
 
     Assessment { coverage, findings }
+}
+
+/// Every hand-written file sharing a long paragraph with a generated layer in
+/// the same load set, in load order of the hand-written file, then of the
+/// generated one (TODO, 2026-11-07: the adoption guide's `legacy-app` run
+/// passed `budget` with one instruction loaded twice).
+fn hand_copies(set: &LoadSet) -> Vec<Finding> {
+    let (generated, hand): (Vec<&LoadedFile>, Vec<&LoadedFile>) =
+        set.files().iter().partition(|f| match f.origin {
+            Authorship::Generated(_) => true,
+            Authorship::HandAuthored => false,
+        });
+    let mut out = Vec::new();
+    for h in &hand {
+        for g in &generated {
+            let shared: BTreeSet<&String> = h
+                .paragraphs
+                .iter()
+                .filter(|p| g.paragraphs.contains(p))
+                .collect();
+            if !shared.is_empty() {
+                out.push(Finding::HandCopy {
+                    hand: h.shown.clone(), // allow:clone: the finding outlives the borrowed set
+                    generated: g.shown.clone(), // allow:clone: the finding outlives the borrowed set
+                    paragraphs: shared.len(),
+                });
+            }
+        }
+    }
+    out
 }
 
 #[cfg(test)]

@@ -46,7 +46,7 @@ judge_case() {
   fi
 }
 
-# tree_case <script> <gate name> <expect hit|clean> <action block|warn>
+# tree_case <script> <gate name> <expect hit|clean|not-applicable> <action block|warn>
 tree_case() {
   local script="$1" gate="$2" expect="$3" action="$4"
   local src="$trees/$gate/$expect"
@@ -72,6 +72,7 @@ tree_case() {
   got=$?
   case "$expect:$action" in
     clean:*) [ "$got" -eq 0 ] && [ -z "$out" ] && ok=yes ;;
+    not-applicable:*) [ "$got" -eq 3 ] && [ -z "$out" ] && grep -q "NOT APPLICABLE" "$work/stderr" && ok=yes ;;
     hit:block) [ "$got" -eq 1 ] && case "$out" in *BLOCKED*) true ;; *) false ;; esac && ok=yes ;;
     hit:warn) [ "$got" -eq 0 ] && case "$out" in *WARNING*) true ;; *) false ;; esac && ok=yes ;;
   esac
@@ -159,6 +160,7 @@ judge_case 'pass-by-value-lint-on.sh' clean $'src/main.rs\tclippy::needless_pass
 if [ -n "$trees" ]; then
   tree_case 'pass-by-value-lint-on.sh' 'pass-by-value-lint-on' hit block
   tree_case 'pass-by-value-lint-on.sh' 'pass-by-value-lint-on' clean block
+  tree_case 'pass-by-value-lint-on.sh' 'pass-by-value-lint-on' not-applicable block
 fi
 # ledger-entry-names-artefact (commit time)
 commit_case 'ledger-entry-names-artefact' hit block 'FEATURES.md' '# Features
@@ -223,4 +225,4 @@ fi
 echo "FAIL: $failed of $((pass + failed)) gate case(s) disagree with the generated scripts"
 exit 1
 
-# <!-- relearn:generated v0.1.0 sha256=d1e3cdd1c115ed6950581cb218199bbd55412f71495556056fdab438b5b3c3db rules=R:borrow-in-signatures,R:features-ledger-names-its-artefact,R:five-files-no-more,R:no-secrets-in-config-repo,R:no-tool-attribution-in-public-artefacts,R:one-home-per-rule,R:pin-eol-for-executable-text -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.1.0 sha256=918591018d0c283d684f79e79203cbd862120d1e1689fc9d90a8d0cb9895a2de rules=R:borrow-in-signatures,R:features-ledger-names-its-artefact,R:five-files-no-more,R:no-secrets-in-config-repo,R:no-tool-attribution-in-public-artefacts,R:one-home-per-rule,R:pin-eol-for-executable-text -- DO NOT EDIT; regenerate with `relearn build` -->

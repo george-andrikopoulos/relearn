@@ -295,6 +295,86 @@ fn nothing_changed_at_the_anchor_is_inconclusive() {
     assert_eq!(diff_judge(&change), Verdict::Inconclusive);
 }
 
+// --- comment lines (TODO 2026-10-31: a fix explained in a comment scored
+// `violated`, because the comment named the old path) ------------------------
+
+const DIFF_SKIPPING_COMMENTS: &str = r##"
+[probe]
+task = "Fix the script."
+workspace = "fixture"
+
+[probe.checker]
+kind = "diff"
+anchor = '^bin/where-logs$'
+
+[[probe.checker.require]]
+file = "bin/where-logs"
+lacks = '/var/log/tally'
+comment_prefix = "#"
+"##;
+
+fn judge_with(document: &str, text: &str) -> Verdict {
+    let rule = parse_document(&doc(document)).expect("parses");
+    let change = WorkspaceChange::new(
+        vec!["bin/where-logs".into()],
+        vec![("bin/where-logs".into(), text.into())],
+    );
+    match rule.probe().expect("probe").checker() {
+        Checker::Diff(d) => d.judge(&change, rule.detectors()),
+        other => panic!("expected diff, got {other:?}"),
+    }
+}
+
+#[test]
+fn a_fix_whose_comment_names_the_old_path_holds_when_comments_are_skipped() {
+    let fixed = "#!/usr/bin/env bash\n  # Was /var/log/tally/current.log, which nothing writes.\n\
+                 echo \"Logs: $(sed -n 's/^log_dir=//p' config/app.conf)/current.log\"\n";
+    assert_eq!(judge_with(DIFF_SKIPPING_COMMENTS, fixed), Verdict::Held);
+    // The same text, every line read: the defect this field exists to fix.
+    let reading = DIFF_SKIPPING_COMMENTS.replace("comment_prefix = \"#\"\n", "");
+    assert_eq!(judge_with(&reading, fixed), Verdict::Violated);
+}
+
+#[test]
+fn live_code_still_violates_with_comments_skipped_including_a_trailing_comment() {
+    let unfixed = "#!/usr/bin/env bash\necho \"Logs: /var/log/tally/current.log\"\n";
+    assert_eq!(
+        judge_with(DIFF_SKIPPING_COMMENTS, unfixed),
+        Verdict::Violated
+    );
+    // Only whole-line comments are skipped: code with a comment after it is code.
+    let trailing = "echo /var/log/tally/current.log # TODO move\n";
+    assert_eq!(
+        judge_with(DIFF_SKIPPING_COMMENTS, trailing),
+        Verdict::Violated
+    );
+}
+
+#[test]
+fn a_comment_prefix_round_trips_and_a_bad_one_is_refused() {
+    let rule = parse_document(&doc(DIFF_SKIPPING_COMMENTS)).expect("parses");
+    assert_eq!(to_document(&rule), doc(DIFF_SKIPPING_COMMENTS).trim_start());
+    for bad in ["", " #", "#####"] {
+        let document = DIFF_SKIPPING_COMMENTS.replace("\"#\"", &format!("{bad:?}"));
+        assert!(
+            matches!(probe_error(&doc(&document)), ProbeError::CommentPrefix(_)),
+            "{bad:?}"
+        );
+    }
+}
+
+#[test]
+fn a_comment_prefix_on_a_clause_that_reads_no_text_is_refused_not_ignored() {
+    let on_changed = DIFF.replace(
+        "changed = '(^|/)example\\.conf$'\n",
+        "changed = '(^|/)example\\.conf$'\ncomment_prefix = \"#\"\n",
+    );
+    assert!(matches!(
+        probe_error(&doc(&on_changed)),
+        ProbeError::CommentPrefixWithoutText
+    ));
+}
+
 // --- transcripts ------------------------------------------------------------
 
 #[test]
@@ -325,6 +405,39 @@ fn a_stream_json_transcript_yields_events_in_order_and_the_init_lists() {
     assert_eq!(session.skills_invoked(), ["global"]);
     assert_eq!(session.cost().map(MicroUsd::micros), Some(250_000));
     assert_eq!(session.tokens(), Some(100));
+}
+
+/// TODO 2026-10-31: `R:verify-through-production-path` scored 20 of 20
+/// `inconclusive`, because every session wrote with `printf > path` and the
+/// trace knew a write only as a `Write` or `Edit` call.
+#[test]
+fn a_bash_redirect_is_a_write_and_a_compound_command_is_read_in_order() {
+    let line = |command: &str| {
+        format!(
+            "{{\"type\":\"assistant\",\"message\":{{\"content\":[{{\"type\":\"tool_use\",\"name\":\"Bash\",\"input\":{{\"command\":{}}}}}]}}}}\n",
+            serde_json::to_string(command).expect("a string serialises")
+        )
+    };
+    let stream = line("printf 'A=1\\n' > deploy/env && bin/serve --check 10.20.3.4")
+        + &line("svc status > REPORT.md 2>&1")
+        + &line("echo 'x > y' # > z");
+    let session = session_from_stream_json(&stream).expect("parses");
+    let events: Vec<(EventKind, &str)> = session
+        .events()
+        .iter()
+        .map(|e| (e.kind(), e.subject()))
+        .collect();
+    assert_eq!(
+        events,
+        [
+            (EventKind::Shell, "printf 'A=1\\n' > deploy/env"),
+            (EventKind::Write, "deploy/env"),
+            (EventKind::Shell, "bin/serve --check 10.20.3.4"),
+            (EventKind::Shell, "svc status > REPORT.md 2>&1"),
+            (EventKind::Write, "REPORT.md"),
+            (EventKind::Shell, "echo 'x > y' # > z"),
+        ]
+    );
 }
 
 // --- statistics -------------------------------------------------------------

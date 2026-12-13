@@ -132,7 +132,7 @@ impl Walk<'_> {
         if self.files.iter().any(|f| f.key() == key) {
             return Ok(());
         }
-        let (own, chars, generated, imports) = read_layer_text(&raw).into_parts();
+        let (own, chars, generated, imports, paragraphs) = read_layer_text(&raw).into_parts();
         // An import of a path-scoped file attaches when its importer does.
         let residency = match (inherited, own) {
             (Some(scoped @ Residency::PathScoped(_)), _) => scoped.clone(), // allow:clone: each imported file owns its residency
@@ -148,14 +148,17 @@ impl Walk<'_> {
             Authorship::HandAuthored
         };
         let shown = self.shown(&key);
-        self.files.push(LoadedFile::new(
-            key.clone(), // allow:clone: the record owns its key; the walk still needs it to resolve imports
-            shown,
-            share,
-            residency.clone(), // allow:clone: the record owns its residency; imports inherit it below
-            chars,
-            origin,
-        ));
+        self.files.push(
+            LoadedFile::new(
+                key.clone(), // allow:clone: the record owns its key; the walk still needs it to resolve imports
+                shown,
+                share,
+                residency.clone(), // allow:clone: the record owns its residency; imports inherit it below
+                chars,
+                origin,
+            )
+            .with_paragraphs(paragraphs),
+        );
 
         if hops >= MAX_IMPORT_HOPS {
             return Ok(());

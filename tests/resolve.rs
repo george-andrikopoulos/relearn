@@ -398,6 +398,118 @@ fn a_gate_its_invoker_runs_is_wired_and_a_commented_out_call_is_not() {
     );
 }
 
+/// TODO 2026-10-30: "a gate's wiring is one link deep" — `check.sh`
+/// referenced the gate, and that `pre-push` runs `check.sh` was never read.
+#[test]
+fn every_link_of_an_invoker_chain_is_read_and_the_first_broken_one_is_named() {
+    let chain = |name: &str, links: &str| {
+        format!(
+            "\n[[control]]\ncontrol = \"gate:scripts/gate.sh {name}\"\nroot = \"code\"\n\
+             path = \"scripts/gate.sh\"\ninvoked_by = {links}\n"
+        )
+    };
+    let cases = [
+        (
+            "through",
+            r#"["hooks/entry.sh", "scripts/invoker.sh"]"#,
+            "RESOLVED_AND_WIRED",
+            "hooks/entry.sh -> scripts/invoker.sh",
+        ),
+        (
+            "unheard",
+            r#"["hooks/silent-entry.sh", "scripts/invoker.sh"]"#,
+            "RESOLVED_NOT_WIRED",
+            "hooks/silent-entry.sh does not reference invoker.sh",
+        ),
+        (
+            "unreached",
+            r#"["hooks/absent.sh", "scripts/invoker.sh"]"#,
+            "RESOLVED_NOT_WIRED",
+            "hooks/absent.sh",
+        ),
+        (
+            "cut",
+            r#"["hooks/entry.sh", "scripts/silent-invoker.sh"]"#,
+            "RESOLVED_NOT_WIRED",
+            "hooks/entry.sh does not reference silent-invoker.sh",
+        ),
+    ];
+    for (name, links, label, says) in cases {
+        let control = format!("gate:scripts/gate.sh {name}");
+        let dir = corpus(&[("a", &control)], &chain(name, links));
+        let (code, out) = run(dir.path(), &["--root", &root("code", "code-root")]);
+        let line = line_for(&out, &control);
+        assert!(line.starts_with(label), "{name}: {line}");
+        assert!(line.contains(says), "{name}: {line}");
+        assert_eq!(code, i32::from(label != "RESOLVED_AND_WIRED"), "{name}");
+    }
+}
+
+/// TODO 2026-10-30: a test file holding `#[test]` read as wired whether or
+/// not any module declared it, and an undeclared file is never compiled.
+#[test]
+fn a_test_file_is_wired_only_when_every_module_above_it_is_declared() {
+    let cases = [
+        (
+            "crate/src/app/font_tests.rs",
+            "RESOLVED_AND_WIRED",
+            "holds a running test",
+        ),
+        (
+            "crate/src/app/orphan_tests.rs",
+            "RESOLVED_NOT_WIRED",
+            "no `mod orphan_tests;` in crate/src/app.rs or crate/src/app/mod.rs",
+        ),
+        (
+            "tests/nested/helper_tests.rs",
+            "RESOLVED_AND_WIRED",
+            "holds a running test",
+        ),
+        (
+            "tests/whole.rs",
+            "RESOLVED_AND_WIRED",
+            "holds a running test",
+        ),
+        (
+            "loose/stray_tests.rs",
+            "UNCHECKABLE",
+            "no src/ or tests/ above loose/stray_tests.rs",
+        ),
+    ];
+    for (path, label, says) in cases {
+        let control = format!("test:{path}");
+        let map =
+            format!("\n[[control]]\ncontrol = \"{control}\"\nroot = \"code\"\npath = \"{path}\"\n");
+        let dir = corpus(&[("a", &control)], &map);
+        let (code, out) = run(dir.path(), &["--root", &root("code", "code-root")]);
+        let line = line_for(&out, &control);
+        assert!(line.starts_with(label), "{path}: {line}");
+        assert!(line.contains(says), "{path}: {line}");
+        let want = match label {
+            "RESOLVED_AND_WIRED" => 0,
+            "UNCHECKABLE" => 2,
+            _ => 1,
+        };
+        assert_eq!(code, want, "{path}");
+    }
+}
+
+#[test]
+fn an_empty_or_looping_invoker_chain_refuses_the_map() {
+    for (links, says) in [
+        ("[]", "empty list"),
+        (r#"["a.sh", "b.sh", "a.sh"]"#, "twice"),
+    ] {
+        let map = format!(
+            "\n[[control]]\ncontrol = \"gate:x\"\nroot = \"code\"\npath = \"x.sh\"\ninvoked_by = {links}\n"
+        );
+        let dir = corpus(&[("a", "gate:x")], &map);
+        let (code, out) = run(dir.path(), &[]);
+        assert_ne!(code, 0, "{out}");
+        assert!(out.contains(says), "{links}: {out}");
+    }
+}
+
 #[test]
 fn a_gate_function_is_wired_by_a_call_and_not_by_its_own_definition() {
     assert!(

@@ -114,6 +114,14 @@ pub enum ProbeError {
     ClauseFile,
     #[error("`file` {0:?} must be a relative path with `/` separators and no `..`")]
     ClausePath(String),
+    #[error(
+        "`comment_prefix` {0:?} must be 1 to 4 characters, not starting with whitespace, on one line"
+    )]
+    CommentPrefix(String),
+    #[error(
+        "`comment_prefix` belongs to a `contains` or `lacks` clause, which reads a file's text"
+    )]
+    CommentPrefixWithoutText,
     #[error("clause names detector `{0}`, which this rule does not carry")]
     UnknownDetector(String),
     #[error("unknown verdict {0:?} (expected held | violated | inconclusive)")]
@@ -402,6 +410,63 @@ impl WorkspacePath {
     }
 }
 
+/// The characters that open a whole-line comment in one file's language.
+///
+/// Stated per clause rather than guessed from the file name: the clause's
+/// author knows the language, and a guess would skip a Markdown heading as
+/// though it were a shell comment.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CommentPrefix(String);
+
+impl CommentPrefix {
+    /// At most this many characters: every real prefix (`#`, `//`, `--`, `;`,
+    /// `%`, `REM `) is shorter, and a long one is a pattern in the wrong field.
+    pub const MAX_CHARS: usize = 4;
+
+    fn parse(raw: String) -> Result<Self, ProbeError> {
+        let bad = raw.is_empty()
+            || raw.chars().count() > Self::MAX_CHARS
+            || raw.starts_with(char::is_whitespace)
+            || raw.contains(['\n', '\r']);
+        if bad {
+            return Err(ProbeError::CommentPrefix(raw));
+        }
+        Ok(CommentPrefix(raw))
+    }
+
+    #[must_use]
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+}
+
+/// Whether a `contains` or `lacks` clause reads a file's comment lines.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Comments {
+    /// Every line is read: the default, and right for a file with no comments.
+    Read,
+    /// A line whose first non-blank characters are the prefix is not read. A
+    /// comment trailing code on the same line is still read, which errs toward
+    /// `violated` rather than toward excusing live code.
+    Skip(CommentPrefix),
+}
+
+impl Comments {
+    /// The text a clause judges.
+    #[must_use]
+    pub fn judged<'t>(&self, text: &'t str) -> std::borrow::Cow<'t, str> {
+        match self {
+            Comments::Read => std::borrow::Cow::Borrowed(text),
+            Comments::Skip(prefix) => std::borrow::Cow::Owned(
+                text.lines()
+                    .filter(|l| !l.trim_start().starts_with(prefix.as_str()))
+                    .collect::<Vec<_>>()
+                    .join("\n"),
+            ),
+        }
+    }
+}
+
 /// One condition a `diff` checker requires of the final workspace.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum DiffClause {
@@ -411,11 +476,16 @@ pub enum DiffClause {
     Contains {
         file: WorkspacePath,
         pattern: ProbePattern,
+        comments: Comments,
     },
-    /// The file, if it exists at the end, does not match.
+    /// The file, if it exists at the end, does not match. TODO 2026-10-31:
+    /// a fix whose comment named the old path was scored `violated`; a
+    /// `comment_prefix` keeps the explanation of a fix from reading as the
+    /// defect it explains.
     Lacks {
         file: WorkspacePath,
         pattern: ProbePattern,
+        comments: Comments,
     },
     /// None of the changed files is a hit for this rule's detector.
     Detector(DetectorName),
@@ -490,12 +560,20 @@ impl DiffChecker {
 fn clause_holds(clause: &DiffClause, change: &WorkspaceChange, detectors: &[Detector]) -> bool {
     match clause {
         DiffClause::Changed(p) => change.changed.iter().any(|c| p.is_match(c)),
-        DiffClause::Contains { file, pattern } => change
+        DiffClause::Contains {
+            file,
+            pattern,
+            comments,
+        } => change
             .text(file.as_str())
-            .is_some_and(|t| pattern.is_match(t)),
-        DiffClause::Lacks { file, pattern } => !change
+            .is_some_and(|t| pattern.is_match(&comments.judged(t))),
+        DiffClause::Lacks {
+            file,
+            pattern,
+            comments,
+        } => !change
             .text(file.as_str())
-            .is_some_and(|t| pattern.is_match(t)),
+            .is_some_and(|t| pattern.is_match(&comments.judged(t))),
         DiffClause::Detector(name) => {
             let no_siblings: [String; 0] = [];
             detectors.iter().filter(|d| d.name() == name).all(|d| {
@@ -606,6 +684,7 @@ struct RawClause {
     file: Option<String>,
     contains: Option<String>,
     lacks: Option<String>,
+    comment_prefix: Option<String>,
     detector: Option<String>,
 }
 
@@ -725,15 +804,24 @@ impl RawClause {
         if needs_file != file.is_some() {
             return Err(ProbeError::ClauseFile);
         }
+        // Refused rather than ignored on a clause that reads no text: a
+        // dropped field reads back as a condition the checker applies.
+        let comments = match (self.comment_prefix, needs_file) {
+            (None, _) => Comments::Read,
+            (Some(raw), true) => Comments::Skip(CommentPrefix::parse(raw)?),
+            (Some(_), false) => return Err(ProbeError::CommentPrefixWithoutText),
+        };
         match (self.changed, self.contains, self.lacks, self.detector, file) {
             (Some(p), None, None, None, None) => Ok(DiffClause::Changed(ProbePattern::parse(p)?)),
             (None, Some(p), None, None, Some(file)) => Ok(DiffClause::Contains {
                 file,
                 pattern: ProbePattern::parse(p)?,
+                comments,
             }),
             (None, None, Some(p), None, Some(file)) => Ok(DiffClause::Lacks {
                 file,
                 pattern: ProbePattern::parse(p)?,
+                comments,
             }),
             (None, None, None, Some(name), None) => own_detector(detectors, name),
             _ => Err(ProbeError::ClauseShape),

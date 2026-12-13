@@ -11,6 +11,7 @@
 //! instruction layer depend on what a results directory happened to contain.
 
 mod results;
+mod shell;
 mod stats;
 mod transcript;
 

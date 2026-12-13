@@ -72,13 +72,15 @@ entry.
 ## Running a gate
 
 ```bash
-bash gates/<name>.sh <repository root>   # 0 clean, 1 finding, 2 could not check
+bash gates/<name>.sh <repository root>   # 0 clean, 1 finding, 2 could not check, 3 not applicable
 bash gates/<name>.sh --judge < records   # the judge alone, records on stdin
 ```
 
 Exit 2 is **not a pass**. It means the root is not a git checkout, `git` is missing, the
 collect stage failed, or the judge met a record it could not read. A `warn` gate prints
-its findings and exits 0. A `block` gate exits 1.
+its findings and exits 0. A `block` gate exits 1. A `lint-enabled` gate exits 3 when no
+tracked file matches its scope: a repository with no `Cargo.toml` is not its subject, and
+exit 3 says so rather than reporting a finding or passing.
 
 Each script has two stages. **Collect** asks `git` about the checkout: `ls-files`,
 `check-attr`, and the files themselves. It prints one tab-separated record per fact. **Judge** is `awk`

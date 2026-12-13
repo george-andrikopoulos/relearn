@@ -55,9 +55,9 @@ pub use origin::{
 };
 pub use parse::{ParseError, parse_document};
 pub use probe::{
-    Checker, DiffChecker, DiffClause, EventKind, EventPattern, Probe, ProbeError, ProbePattern,
-    ProbeTask, RunChecker, SessionEvent, TraceChecker, Verdict, Window, Workspace, WorkspaceChange,
-    WorkspacePath,
+    Checker, CommentPrefix, Comments, DiffChecker, DiffClause, EventKind, EventPattern, Probe,
+    ProbeError, ProbePattern, ProbeTask, RunChecker, SessionEvent, TraceChecker, Verdict, Window,
+    Workspace, WorkspaceChange, WorkspacePath,
 };
 pub use scope::{ScopeTag, ScopeTagError};
 pub use serialize::to_document;

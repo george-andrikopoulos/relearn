@@ -45,6 +45,10 @@ pub enum MapError {
     #[error("function `{0}` is not an identifier")]
     Function(String),
 
+    /// An `invoked_by` list that is not a chain.
+    #[error("{0}")]
+    InvokerChain(ChainProblem),
+
     /// The `control` field does not parse as a control.
     #[error("control `{value}`: {source}")]
     Control {
@@ -222,6 +226,227 @@ impl fmt::Display for RelPath {
     }
 }
 
+/// The files that run a gate, entry point first. Each references the next and
+/// the last references the gate, so a gate reached through `pre-push` →
+/// `check.sh` is checked at both links rather than at the last one alone
+/// (TODO, 2026-10-30: "a gate's wiring is one link deep"). Non-empty, with no
+/// file twice, by construction.
+///
+/// The entry point itself is still a claim: that git runs `.githooks/pre-push`
+/// depends on `core.hooksPath`, which lives in each clone's config and in no
+/// file a snapshot can read.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct InvokerChain {
+    entry: RelPath,
+    rest: Vec<RelPath>,
+}
+
+impl InvokerChain {
+    fn parse(links: Vec<String>) -> Result<Self, MapError> {
+        let mut parsed = links
+            .into_iter()
+            .map(RelPath::parse)
+            .collect::<Result<Vec<_>, _>>()?
+            .into_iter();
+        let entry = parsed
+            .next()
+            .ok_or(MapError::InvokerChain(ChainProblem::Empty))?;
+        let rest: Vec<RelPath> = parsed.collect();
+        let mut seen = BTreeSet::new();
+        for link in std::iter::once(&entry).chain(&rest) {
+            if !seen.insert(link.as_str()) {
+                return Err(MapError::InvokerChain(ChainProblem::Repeated(
+                    link.as_str().to_owned(),
+                )));
+            }
+        }
+        Ok(InvokerChain { entry, rest })
+    }
+
+    /// Every link, entry point first.
+    pub fn links(&self) -> impl Iterator<Item = &RelPath> {
+        std::iter::once(&self.entry).chain(&self.rest)
+    }
+}
+
+impl fmt::Display for InvokerChain {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let mut first = true;
+        for link in self.links() {
+            if !first {
+                f.write_str(" -> ")?;
+            }
+            first = false;
+            write!(f, "{link}")?;
+        }
+        Ok(())
+    }
+}
+
+/// Why an `invoked_by` list does not describe a chain.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum ChainProblem {
+    /// `invoked_by = []`: a gate nothing invokes.
+    #[error("`invoked_by` is an empty list; name the file that runs the gate")]
+    Empty,
+    /// A file named twice would be a loop, and proves nothing the first
+    /// mention did not.
+    #[error("`invoked_by` names {0:?} twice")]
+    Repeated(String),
+}
+
+/// Where the compiler learns a test file exists, read from its path once, at
+/// parse (TODO, 2026-10-30: a file holding `#[test]` was read as wired
+/// whether or not any module declared it, and an undeclared file is never
+/// compiled).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Reach {
+    /// Cargo builds it as a crate of its own: a file directly under `tests/`,
+    /// `examples/` or `benches/`, a crate root (`src/lib.rs`, `src/main.rs`),
+    /// or a binary under `src/bin/`.
+    CrateRoot,
+    /// A module of a crate: every level, outermost first, must be declared by
+    /// its parent.
+    Module(Vec<ModuleLevel>),
+    /// No `src/` or `tests/` directory above it, so where its crate starts
+    /// cannot be told from the path. Read as UNCHECKABLE, never as wired.
+    Unknown,
+}
+
+/// One level of a module path: the name, and where its `mod <name>;` may be.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ModuleLevel {
+    name: String,
+    parent: ModuleParent,
+}
+
+impl ModuleLevel {
+    /// The module's name, as `mod <name>;` declares it.
+    #[must_use]
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+
+    /// Where the declaration may be.
+    #[must_use]
+    pub fn parent(&self) -> &ModuleParent {
+        &self.parent
+    }
+}
+
+/// Where a module's declaration may be.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ModuleParent {
+    /// Any one of these files: `<dir>.rs` or `<dir>/mod.rs`, or a crate's
+    /// `lib.rs` or `main.rs`.
+    Files(Vec<RelPath>),
+    /// Any file directly inside this `tests/` directory, each a crate root of
+    /// its own; read as a tree.
+    AnyCrateIn(RelPath),
+}
+
+impl fmt::Display for ModuleParent {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            ModuleParent::Files(files) => {
+                let names: Vec<&str> = files.iter().map(RelPath::as_str).collect();
+                f.write_str(&names.join(" or "))
+            }
+            ModuleParent::AnyCrateIn(dir) => write!(f, "any file directly in {dir}/"),
+        }
+    }
+}
+
+impl Reach {
+    /// Read a test file's path. The file is a validated `.rs` [`RelPath`], so
+    /// every path built here is one too.
+    fn of(file: &RelPath) -> Self {
+        let segments: Vec<&str> = file.as_str().split('/').collect();
+        let Some((leaf, dirs)) = segments.split_last() else {
+            return Reach::Unknown;
+        };
+        let stem = leaf.strip_suffix(".rs").unwrap_or(leaf);
+        if dirs
+            .last()
+            .is_some_and(|d| matches!(*d, "tests" | "examples" | "benches"))
+        {
+            return Reach::CrateRoot;
+        }
+        let Some(k) = dirs.iter().rposition(|d| *d == "src" || *d == "tests") else {
+            return Reach::Unknown;
+        };
+        let base = dirs[..=k].join("/");
+        let in_src = dirs[k] == "src";
+        let mut names: Vec<&str> = dirs[k + 1..].to_vec();
+        if stem != "mod" {
+            names.push(stem);
+        }
+        let crate_root = match names.as_slice() {
+            [] => return Reach::Unknown,
+            ["lib" | "main"] => in_src && dirs.len() == k + 1,
+            ["bin", _] | ["bin", _, "main"] => in_src,
+            _ => false,
+        };
+        if crate_root {
+            return Reach::CrateRoot;
+        }
+        let levels = (0..names.len())
+            .map(|i| {
+                let parent = match (i, in_src) {
+                    (0, true) => ModuleParent::Files(vec![
+                        RelPath(format!("{base}/lib.rs")),
+                        RelPath(format!("{base}/main.rs")),
+                    ]),
+                    (0, false) => ModuleParent::AnyCrateIn(RelPath(base.clone())), // allow:clone: each level owns the base path it names
+                    _ => {
+                        let dir = format!("{base}/{}", names[..i].join("/"));
+                        ModuleParent::Files(vec![
+                            RelPath(format!("{dir}.rs")),
+                            RelPath(format!("{dir}/mod.rs")),
+                        ])
+                    }
+                };
+                ModuleLevel {
+                    name: names[i].to_owned(),
+                    parent,
+                }
+            })
+            .collect();
+        Reach::Module(levels)
+    }
+
+    /// Every path the reach needs read.
+    fn reads(&self) -> Vec<&RelPath> {
+        match self {
+            Reach::CrateRoot | Reach::Unknown => Vec::new(),
+            Reach::Module(levels) => levels
+                .iter()
+                .flat_map(|l| match &l.parent {
+                    ModuleParent::Files(files) => files.iter().collect::<Vec<_>>(),
+                    ModuleParent::AnyCrateIn(dir) => vec![dir],
+                })
+                .collect(),
+        }
+    }
+}
+
+/// `invoked_by` as written: one file, or a chain, entry point first.
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum RawInvokers {
+    One(String),
+    Chain(Vec<String>),
+}
+
+impl RawInvokers {
+    fn into_chain(self) -> Result<InvokerChain, MapError> {
+        match self {
+            RawInvokers::One(link) => InvokerChain::parse(vec![link]),
+            RawInvokers::Chain(links) => InvokerChain::parse(links),
+        }
+    }
+}
+
 /// A function name: `[A-Za-z_][A-Za-z0-9_]*`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Ident(String);
@@ -326,13 +551,15 @@ pub enum Artefact {
     TestFile {
         /// The file.
         file: RelPath,
+        /// Where the compiler learns it exists.
+        reach: Reach,
     },
     /// A gate script. Exists: the file. Wired: the invoker references it.
     GateScript {
         /// The script.
         file: RelPath,
-        /// The file that runs it.
-        invoked_by: RelPath,
+        /// The files that run it, entry point first.
+        invoked_by: InvokerChain,
     },
     /// A function inside a gate script. Exists: the shell function is defined
     /// in the file. Wired: the invoker calls it on a line that is not its
@@ -342,8 +569,8 @@ pub enum Artefact {
         file: RelPath,
         /// The function.
         function: Ident,
-        /// The file that calls it.
-        invoked_by: RelPath,
+        /// The files that run it, entry point first; the last calls it.
+        invoked_by: InvokerChain,
     },
 }
 
@@ -355,7 +582,7 @@ impl Artefact {
         match self {
             Artefact::HookScript { file }
             | Artefact::GeneratedHook { file, .. }
-            | Artefact::TestFile { file }
+            | Artefact::TestFile { file, .. }
             | Artefact::GateScript { file, .. }
             | Artefact::GateFunction { file, .. } => file,
             Artefact::TestFunction { within, .. } => within,
@@ -366,14 +593,15 @@ impl Artefact {
     #[must_use]
     pub fn reads(&self) -> Vec<&RelPath> {
         match self {
-            Artefact::HookScript { file }
-            | Artefact::GeneratedHook { file, .. }
-            | Artefact::TestFile { file } => vec![file],
+            Artefact::HookScript { file } | Artefact::GeneratedHook { file, .. } => vec![file],
+            Artefact::TestFile { file, reach } => {
+                std::iter::once(file).chain(reach.reads()).collect()
+            }
             Artefact::TestFunction { within, .. } => vec![within],
             Artefact::GateScript { file, invoked_by }
             | Artefact::GateFunction {
                 file, invoked_by, ..
-            } => vec![file, invoked_by],
+            } => std::iter::once(file).chain(invoked_by.links()).collect(),
         }
     }
 
@@ -398,7 +626,7 @@ impl Artefact {
         kind: ControlKind,
         path: RelPath,
         function: Option<Ident>,
-        invoked_by: Option<RelPath>,
+        invoked_by: Option<InvokerChain>,
     ) -> Result<Self, ShapeProblem> {
         match kind {
             ControlKind::Hook => match (function, invoked_by) {
@@ -411,9 +639,10 @@ impl Artefact {
                     within: path,
                     function,
                 }),
-                (None, None) if path.as_str().ends_with(".rs") => {
-                    Ok(Artefact::TestFile { file: path })
-                }
+                (None, None) if path.as_str().ends_with(".rs") => Ok(Artefact::TestFile {
+                    reach: Reach::of(&path),
+                    file: path,
+                }),
                 (None, None) => Err(ShapeProblem::TestFileNotRust),
             },
             ControlKind::Gate => match (function, invoked_by) {
@@ -503,7 +732,7 @@ struct RawProposal {
     root: String,
     path: String,
     function: Option<String>,
-    invoked_by: Option<String>,
+    invoked_by: Option<RawInvokers>,
 }
 
 impl RawProposal {
@@ -528,7 +757,7 @@ struct RawEntry {
     root: String,
     path: String,
     function: Option<String>,
-    invoked_by: Option<String>,
+    invoked_by: Option<RawInvokers>,
 }
 
 impl RawEntry {
@@ -541,7 +770,7 @@ impl RawEntry {
                 id.kind(),
                 RelPath::parse(self.path)?,
                 self.function.map(Ident::parse).transpose()?,
-                self.invoked_by.map(RelPath::parse).transpose()?,
+                self.invoked_by.map(RawInvokers::into_chain).transpose()?,
             )
             .map_err(|why| MapError::Shape {
                 control: self.control.clone(), // allow:clone: the error outlives the entry it names, which is consumed field by field above

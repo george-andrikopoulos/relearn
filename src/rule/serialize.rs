@@ -13,8 +13,8 @@
 //! survive the round trip.
 
 use super::{
-    Approval, Authority, Checker, Detector, DiffClause, Engine, EventPattern, FixtureInput, Gate,
-    GateEngine, Glob, Home, Probe, Rule, ScopeTag, Status,
+    Approval, Authority, Checker, Comments, Detector, DiffClause, Engine, EventPattern,
+    FixtureInput, Gate, GateEngine, Glob, Home, Probe, Rule, ScopeTag, Status,
 };
 
 /// Serialize a rule to its neutral document form (`+++` front-matter, then the
@@ -108,6 +108,14 @@ fn kv(key: &str, value: &str) -> String {
     format!("{key} = {}\n", toml_basic_string(value))
 }
 
+/// A text clause's `comment_prefix` line, or nothing when every line is read.
+fn comment_prefix_line(comments: &Comments) -> String {
+    match comments {
+        Comments::Read => String::new(),
+        Comments::Skip(prefix) => kv("comment_prefix", prefix.as_str()),
+    }
+}
+
 /// One `key = 'value'` line for text a person reads as code — a regex, a line
 /// of Rust — where a basic string's doubled backslashes would make the rule
 /// file harder to check than the hook it compiles to. Falls back to a basic
@@ -147,13 +155,23 @@ fn probe_tables(p: &Probe) -> String {
                 out.push_str("\n[[probe.checker.require]]\n");
                 match clause {
                     DiffClause::Changed(p) => out.push_str(&kv_code("changed", p.as_str())),
-                    DiffClause::Contains { file, pattern } => {
+                    DiffClause::Contains {
+                        file,
+                        pattern,
+                        comments,
+                    } => {
                         out.push_str(&kv("file", file.as_str()));
                         out.push_str(&kv_code("contains", pattern.as_str()));
+                        out.push_str(&comment_prefix_line(comments));
                     }
-                    DiffClause::Lacks { file, pattern } => {
+                    DiffClause::Lacks {
+                        file,
+                        pattern,
+                        comments,
+                    } => {
                         out.push_str(&kv("file", file.as_str()));
                         out.push_str(&kv_code("lacks", pattern.as_str()));
+                        out.push_str(&comment_prefix_line(comments));
                     }
                     DiffClause::Detector(name) => out.push_str(&kv("detector", name.as_str())),
                 }

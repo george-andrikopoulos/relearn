@@ -280,6 +280,36 @@ pub(super) fn has_running_test(lines: &[&str]) -> bool {
     })
 }
 
+/// Whether Rust lines declare the out-of-line module `name`: `mod name;`,
+/// with any visibility and any attributes on the same line before it
+/// (a test-only `cfg` attribute, then `mod name;`). An inline `mod name { … }` declares a module
+/// whose body is right there, not a file, and does not count. A `#[path]`
+/// attribute that points the module elsewhere is not followed.
+pub(super) fn declares_mod(lines: &[&str], name: &str) -> bool {
+    lines.iter().any(|line| {
+        let mut t = line.trim();
+        while let Some(rest) = t.strip_prefix("#[") {
+            match rest.find(']') {
+                Some(end) => t = rest[end + 1..].trim_start(),
+                None => return false,
+            }
+        }
+        if let Some(rest) = t.strip_prefix("pub") {
+            t = rest.trim_start();
+            if let Some(rest) = t.strip_prefix('(') {
+                match rest.find(')') {
+                    Some(end) => t = rest[end + 1..].trim_start(),
+                    None => return false,
+                }
+            }
+        }
+        t.strip_prefix("mod")
+            .filter(|rest| rest.starts_with(char::is_whitespace))
+            .and_then(|rest| rest.trim_start().strip_prefix(name))
+            .is_some_and(|rest| rest.trim_start().starts_with(';'))
+    })
+}
+
 /// Whether a shell line defines function `name`: `name()`, `name ()`, or
 /// `function name`.
 fn defines_shell_fn(line: &str, name: &str) -> bool {
@@ -319,6 +349,25 @@ mod tests {
 
     fn runs_a_test(src: &str) -> bool {
         has_running_test(&RustCode::strip(src).lines())
+    }
+
+    #[test]
+    fn a_module_declaration_is_read_in_its_spellings_and_not_elsewhere() {
+        let declares = |src: &str| declares_mod(&RustCode::strip(src).lines(), "font_tests");
+        assert!(declares("mod font_tests;\n"));
+        assert!(declares("#[cfg(any(test))] mod font_tests;\n"));
+        assert!(declares("  pub(crate) mod font_tests ;\n"));
+        assert!(declares(
+            "#[cfg(any(test))]\n#[path = \"x.rs\"]\nmod font_tests;\n"
+        ));
+        assert!(
+            !declares("mod font_tests { #[test] fn a() {} }\n"),
+            "inline, not a file"
+        );
+        assert!(!declares("// mod font_tests;\n"), "a comment");
+        assert!(!declares("mod font_tests_extra;\n"), "a longer name");
+        assert!(!declares("let s = \"mod font_tests;\";\n"), "a string");
+        assert!(!declares("module font_tests;\n"));
     }
 
     #[test]

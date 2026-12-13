@@ -65,6 +65,37 @@ fn the_user_layer_carries_domain_homes_and_nothing_else() {
     assert_eq!(paths(&files), [".claude/rules/domain-rust.md"]);
 }
 
+/// The gap `LoadSemantics::for_home`'s doc names (TODO, 2026-12-12): the home
+/// says `Always`, and on Claude Code a `Global` rule is the on-request skill
+/// and nothing else. If this changes, that doc is wrong.
+#[test]
+fn a_global_rule_reaches_claude_code_only_as_the_on_request_skill() {
+    use relearn::emit::{LoadSemantics, claude};
+    assert_eq!(
+        LoadSemantics::for_home(&Home::global()),
+        LoadSemantics::Always,
+        "the home's intent"
+    );
+    let layers = [
+        RulesLayer::User,
+        RulesLayer::project("alpha").expect("non-empty name"),
+    ];
+    for layer in &layers {
+        let files = claude_rules::emit(&library(), layer);
+        assert!(
+            !paths(&files).iter().any(|p| p.contains("global")),
+            "no rules-layer file carries the global home: {:?}",
+            paths(&files)
+        );
+    }
+    let skills = claude::emit(&library());
+    assert!(
+        paths(&skills).contains(&"skills/global/SKILL.md"),
+        "{:?}",
+        paths(&skills)
+    );
+}
+
 #[test]
 fn a_project_with_no_rules_emits_nothing() {
     let layer = RulesLayer::project("gamma").expect("non-empty name");
