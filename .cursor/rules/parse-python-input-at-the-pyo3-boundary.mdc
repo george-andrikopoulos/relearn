@@ -1,6 +1,6 @@
 ---
 description: Python input is parsed into Rust domain types at the PyO3 signature, and the core never sees the interpreter (Accepting `Bound<PyAny>`, `PyDict` or raw primitives in exposed functions and pulling fields out and checking them deep inside the Rust code -- so validation is scattered and repeated, the core depends on the interpreter and cannot be tested or reused without it, and a caller passing the wrong shape gets a failure from the middle of the computation instead of an exception at the call)
-globs: 
+globs: **/*.rs,**/*.py
 alwaysApply: false
 ---
 
@@ -41,4 +41,4 @@ fn schedule(name: &str, port: Option<u16>) -> PyResult<u64> {
 Failure-mode check: **where is the first line that refuses an ill-typed or out-of-range
 argument — and does the core crate depend on `pyo3`?**
 
-<!-- relearn:generated v0.1.0 sha256=b44d063a442c809e604446f6472841982df8ba11c5b4383f488add3bc9c0640e rules=R:parse-python-input-at-the-pyo3-boundary -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=f22a5a2faff52bc4b39a603bdf6e6bf37e1b14675f67b5ad87ac873fc3758a02 rules=R:parse-python-input-at-the-pyo3-boundary -- DO NOT EDIT; regenerate with `relearn build` -->

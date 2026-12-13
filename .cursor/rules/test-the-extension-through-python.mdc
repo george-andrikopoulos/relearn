@@ -1,6 +1,6 @@
 ---
 description: An extension is tested by importing the built module from Python, not only by cargo test (Treating `cargo test` on the core as verification of a PyO3 extension when the code Python runs is the built module, with its own build configuration, argument conversion, exception mapping and module registration -- so a function missing from the module, an argument that will not convert, an exception of the wrong type or a module that fails to import is found by the first user rather than by the gate; or fighting `cargo test` link failures caused by building the test binary as an extension module)
-globs: 
+globs: **/*.rs,**/*.py
 alwaysApply: false
 ---
 
@@ -38,4 +38,4 @@ Python loads.
 Failure-mode check: **which line of PyO3-generated code did my tests execute — and did they
 import the module the way a user will?**
 
-<!-- relearn:generated v0.1.0 sha256=e2b06a8bb8a547b00bf6dcc9861f51da6e18e4da889fd51d8eadf6dd29d10898 rules=R:test-the-extension-through-python -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=e2b4d1b6c6e60430cc1a5766148934ea77e4366b35d086a83a7e82c366046185 rules=R:test-the-extension-through-python -- DO NOT EDIT; regenerate with `relearn build` -->

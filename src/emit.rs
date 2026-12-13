@@ -324,6 +324,10 @@ fn domain_globs(name: &str) -> Vec<String> {
         "c" => &["**/*.c", "**/*.h"],
         "cpp" | "c++" => &["**/*.cpp", "**/*.hpp", "**/*.cc", "**/*.hh"],
         "ruby" | "rb" => &["**/*.rb"],
+        // Not a language but the seam between two: a PyO3 rule is about the
+        // Rust side and the Python side of one boundary, and reading either
+        // file is when it applies.
+        "pyo3" => &["**/*.rs", "**/*.py"],
         _ => &[],
     };
     patterns.iter().map(|p| (*p).to_owned()).collect()
@@ -798,6 +802,20 @@ mod tests {
         match scope {
             LoadSemantics::WhenReading(globs) => {
                 assert_eq!(globs.as_slice(), &["**/*.rs".to_owned()]);
+            }
+            other => panic!("expected WhenReading, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn the_pyo3_domain_scopes_to_both_sides_of_the_boundary() {
+        let scope = LoadSemantics::for_home(&Home::domain("pyo3").expect("non-empty domain"));
+        match scope {
+            LoadSemantics::WhenReading(globs) => {
+                assert_eq!(
+                    globs.as_slice(),
+                    &["**/*.rs".to_owned(), "**/*.py".to_owned()]
+                );
             }
             other => panic!("expected WhenReading, got {other:?}"),
         }

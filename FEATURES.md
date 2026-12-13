@@ -927,10 +927,15 @@ What: `rules/` grew 114 → 124 on 2026-12-12. `domain-pyo3` is a **new home** w
 rules, each with `applies_to = ["rust", "python"]` and a `source` naming the PyO3 page it was
 checked against (guide at pyo3.rs and the 0.30.1 API docs, read that day). The homing test: every
 error class needs **both** runtimes. Homing them in `domain-rust` would put them on every `.rs`
-read in projects with no Python, so they get their own home. `pyo3` is not in
-`emit::domain_globs`, so the home is `OnRequest`, like `domain-low-latency`: a skill reached by its
-description (456/1024 characters, all 10 named) or by a project charter naming it. There is no
-`rules-pack` file.
+read in projects with no Python, so they get their own home. Until 2026-12-13 `pyo3` was not in
+`emit::domain_globs`, so the home was `OnRequest`: a skill reached by its description (456/1024
+characters, all 10 named) or by a project charter naming it, with no `rules-pack` file. **Since
+2026-12-13 it scopes to `**/*.rs` and `**/*.py`** (George's call, on adding the Copilot
+path-scoped export): `WhenReading`, a `rules-pack/.claude/rules/domain-pyo3.md`, Cursor rules
+auto-attached on either extension, and a `copilot-paths` file with that `applyTo` rather than `**`.
+The cost the separate home avoided is back in one place: installed at user level, the file loads on
+any `.rs` or `.py` read, PyO3 crate or not. The home stays separate, so a project can still leave it
+out. **Enforced by:** `emit::tests::the_pyo3_domain_scopes_to_both_sides_of_the_boundary`.
 
 The set: failure (`a-panic-never-crosses-into-python`, `a-rust-error-maps-to-a-python-exception-type`),
 shape and cost (`parse-python-input-at-the-pyo3-boundary`, `a-boundary-crossing-is-not-free`), the

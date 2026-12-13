@@ -1,6 +1,6 @@
 ---
 description: A compiled extension ships type stubs, and the stubs are checked against the built module (Publishing a PyO3 module without a `.pyi` stub and a `py.typed` marker, so every Python type checker sees the module as untyped and every value from it as `Any` -- switching checking off for all the Python code that consumes it -- or shipping stubs written once by hand that drift from the Rust signatures, so the checker approves calls the extension rejects at runtime)
-globs: 
+globs: **/*.rs,**/*.py
 alwaysApply: false
 ---
 
@@ -33,4 +33,4 @@ Python side receives none of that precision.
 Failure-mode check: **if a Rust signature changes, what fails before a Python caller finds out
 at runtime?**
 
-<!-- relearn:generated v0.1.0 sha256=d728bc31883695f63bf009e7e6dbff5dcc1ce0398be07c0b39107fe3e9ca76a7 rules=R:ship-type-stubs-with-the-extension -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=bab0345a6bdfe3a1a3c8730e1479de921a4f49a98b8fe060f273705181979aed rules=R:ship-type-stubs-with-the-extension -- DO NOT EDIT; regenerate with `relearn build` -->

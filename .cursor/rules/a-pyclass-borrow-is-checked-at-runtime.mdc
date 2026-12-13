@@ -1,6 +1,6 @@
 ---
 description: A pyclass moves Rust's borrow check to runtime: keep borrows short, and prefer frozen (Holding a `PyRefMut` or a `&mut self` method's borrow across a call back into Python, or sharing a mutable `#[pyclass]` between Python threads, on the belief that Rust's borrow checker still guards it -- when PyO3 checks these borrows at runtime like a RefCell, so the conflict that would have been a compile error is a `RuntimeError: Already borrowed`, or a panic, in production, on the path where a callback or a second thread touches the same object)
-globs: 
+globs: **/*.rs,**/*.py
 alwaysApply: false
 ---
 
@@ -47,4 +47,4 @@ impl Pipeline {
 Failure-mode check, for every `&mut self` method and `PyRefMut`: **what Python code can run
 while this borrow is held, and can that code reach this object?**
 
-<!-- relearn:generated v0.1.0 sha256=eff8d3afa1d564b8bbad3f54ece5ea4e98c7d3d86ed46ed432ea27d3ae2cb4d6 rules=R:a-pyclass-borrow-is-checked-at-runtime -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=8891c8e3bc6e2eb97da1c6a1b1e3716fa24d2fae5a00eed53f2402a427d26876 rules=R:a-pyclass-borrow-is-checked-at-runtime -- DO NOT EDIT; regenerate with `relearn build` -->

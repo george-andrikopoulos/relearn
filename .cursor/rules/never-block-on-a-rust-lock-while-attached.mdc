@@ -1,6 +1,6 @@
 ---
 description: Never block on a Rust lock or one-time initialiser while attached to the interpreter (Acquiring a `Mutex`, waiting on a `OnceLock`, `LazyLock`, `lazy_static` or `once_cell` initialiser, or joining a thread while attached to the Python interpreter, when the thread holding that lock or running that initialiser must re-attach to finish -- so the two threads wait on each other: a deadlock that appears only under concurrency, typically when an initialiser imports a Python module)
-globs: 
+globs: **/*.rs,**/*.py
 alwaysApply: false
 ---
 
@@ -37,4 +37,4 @@ the same tools for the same cycle.
 Failure-mode check, for every lock or lazy initialiser reachable from an exposed function:
 **can the code holding it reach a Python call, and is anyone attached while waiting for it?**
 
-<!-- relearn:generated v0.1.0 sha256=f22b33c8268823f04900c4757ddfe09c625f206b069b22adb1d2f597cc681dc2 rules=R:never-block-on-a-rust-lock-while-attached -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=567e0b594b6654d20f11b14aa1f000ab377122696974dbb8cd6e0c6a3fc4a4c3 rules=R:never-block-on-a-rust-lock-while-attached -- DO NOT EDIT; regenerate with `relearn build` -->

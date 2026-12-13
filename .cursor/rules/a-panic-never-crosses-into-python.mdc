@@ -1,6 +1,6 @@
 ---
 description: A panic in a PyO3 function is a bug, never an error path: return PyResult (Letting Rust code called from Python panic on bad input or a failed operation -- `unwrap`, `expect`, indexing, an overflow in a debug build -- on the belief that Python will see an ordinary exception, when PyO3 raises `PanicException`, which derives from BaseException, so the calling code's `except Exception` does not catch it and a recoverable condition such as a malformed argument takes down the worker or the interpreter)
-globs: 
+globs: **/*.rs,**/*.py
 alwaysApply: false
 ---
 
@@ -43,4 +43,4 @@ fn parse_port(s: &str) -> PyResult<u16> {
 Failure-mode check, for every exposed function: **which argument values make this panic, and
 what does a Python `except Exception` around the call see?**
 
-<!-- relearn:generated v0.1.0 sha256=211e73f040fe98ccaa1f37398adf35a113dfba473031542b4bf42d947bcfcbfc rules=R:a-panic-never-crosses-into-python -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=c8aff0e13f48f1c63869867d02ce1c834b61cbe6d05ace108a70aacecd4c73ec rules=R:a-panic-never-crosses-into-python -- DO NOT EDIT; regenerate with `relearn build` -->

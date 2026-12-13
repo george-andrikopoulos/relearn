@@ -1,6 +1,6 @@
 ---
 description: Crossing the PyO3 boundary costs a call and a conversion: cross with batches, not elements (Calling a Rust function once per element from a Python loop, or passing large lists, dicts and strings that PyO3 converts by copying on every call -- so the per-call overhead and the conversions dominate, the extension is no faster than the Python it replaced, and the benchmark that justified it measured the Rust kernel without the crossing)
-globs: 
+globs: **/*.rs,**/*.py
 alwaysApply: false
 ---
 
@@ -34,4 +34,4 @@ total = rust_score_all(items)               # one crossing; the loop runs in Rus
 Failure-mode check: **per crossing, how much work runs in Rust compared with what is converted
 on the way in and on the way out?**
 
-<!-- relearn:generated v0.1.0 sha256=cd7872c0f4020ba54b129e596f59e6e596fde9343b44cfca54ff5e53b236f3b2 rules=R:a-boundary-crossing-is-not-free -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=4c45a1ac136266a7072ad9e1202d37b9bcf1ecd9f7822084895ed73fd43a03ba rules=R:a-boundary-crossing-is-not-free -- DO NOT EDIT; regenerate with `relearn build` -->

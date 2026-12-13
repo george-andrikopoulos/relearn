@@ -1,6 +1,6 @@
 ---
 description: Each Rust error variant maps to a named Python exception type, never to a message string (Converting every Rust error at the PyO3 boundary into one generic exception -- `PyRuntimeError::new_err(e.to_string())`, a `PyValueError` with a formatted message -- so the Python caller can tell failures apart only by parsing message text, a rewording breaks every handler that matched on it, and the typed error enum the Rust side was designed around stops at the boundary)
-globs: 
+globs: **/*.rs,**/*.py
 alwaysApply: false
 ---
 
@@ -48,4 +48,4 @@ impl From<ConfigError> for PyErr {
 Failure-mode check: **can a Python caller handle this failure differently from that one
 without reading the message?**
 
-<!-- relearn:generated v0.1.0 sha256=232d48fd0658b529c2cce24bf91f46e8eb5da360190bb46be42c42dc97552f80 rules=R:a-rust-error-maps-to-a-python-exception-type -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=4f93aefcf158b1d876c2d6b638c669f370bc91a17bdfa00b123849196ac1cce2 rules=R:a-rust-error-maps-to-a-python-exception-type -- DO NOT EDIT; regenerate with `relearn build` -->
