@@ -70,6 +70,12 @@ matcher), measurement that needs a month of data or a second install, or gaps al
 recorded with their exposure in FEATURES.md. They stay in their phase sections, where
 their provenance is, rather than being copied here.
 
+## Devin plugin — `devin-pack/` (2026-12-15)
+
+- [ ] `devin-pack/` is hand-authored and checked by nothing (FEATURES.md: `NOTHING YET — exposed`). Decide whether the loop gets one home that the Claude skill and this pack are both generated from, or whether the pack stays a port with a drift check.
+- [ ] A `devin` build target: Devin reads `AGENTS.md` and `SKILL.md` (Agent Skills standard), so the existing `agents` and `claude` emissions may install into a Devin plugin as they are. Confirm against Devin's plugin reference before adding a target.
+- [ ] First install: confirm whether a plugin installed **From repository** follows new commits on its branch, and record the answer in `devin-pack/README.md`.
+
 ## A Python discipline — `domain-python` (2026-12-12)
 
 - [x] **16 codified rules, corpus 98 → 114, `domain-python` created.** All packs and emitted

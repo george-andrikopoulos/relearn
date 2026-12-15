@@ -1,0 +1,7 @@
+{
+  "name": "relearn",
+  "version": "1.0.0",
+  "description": "Error-loop discipline: a correction becomes a durable, tagged, versioned control with a named enforcing artefact, instead of dying in the session.",
+  "author": { "name": "George Andrikopoulos" },
+  "keywords": ["relearn", "rules", "corrections", "error-loop"]
+}
