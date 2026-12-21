@@ -13,15 +13,15 @@ incident = "Codification-dated, not single-incident: written 2026-12-21 with the
 ```text
 Before: A check that is right, whose verdict arrives whole, and that changes nothing is read
         once out of novelty and never again -- and the condition it reports then degrades
-        quietly behind a line of text that says it is degrading.                  (43 words)
+        quietly behind a line of text that says it is degrading.                  (40 words)
 After:  A correct check that changes nothing is read once, then ignored. Meanwhile the
-        condition it reports gets worse.                                       (8 and 6 words)
+        condition it reports gets worse.                                      (11 and 7 words)
 ```
 
 * **Split at "and", "which", "so" and a dash.** Each is where one idea ends and the next begins.
   Make each part the subject of its own sentence.
 * **Keep a paragraph under 150 words**, in three to eight sentences, and never over 250. These are
-  the plain-language guide's numbers.
+  the numbers in digital.gov's plain language guide.
 * **Count ideas, not words.** A sentence that lists three short items reads fine. Length is a
   reason to look, not a verdict.
 * **Turn parallel ideas into a list.** Number it when the order matters, use bullets when it does

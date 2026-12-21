@@ -62,9 +62,9 @@ that tool everywhere it runs, and silently.
 * **Do not let the sums decide it.** The cost argument usually offered for the local model is the
   price-tier fallacy that `[R:measure-cost-per-task]` names. This rule is not an economic one, and it
   holds even when the sums come out in the local model's favour.
-* **Scope a mechanical, tool-restricted pass tightly**, and mark it with `allow:local-model` and
-  the reason. Such a pass is a different matter. The floor applies to work whose answer is a
-  judgement.
+* **A mechanical, tool-restricted pass can use a local model, scoped tightly.** Such a pass is a
+  different matter: the floor applies to work whose answer is a judgement. Mark the call with
+  `allow:local-model` and the reason, so the rule's detector passes it.
 
 Failure-mode check: **is the answer this model gives a judgement, and is it going to the capable model
 the tool already reaches?**

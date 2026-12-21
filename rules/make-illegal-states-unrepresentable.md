@@ -20,7 +20,7 @@ enum Job { Stopped, Running { pid: u32 } }       // a pid exists exactly when th
   type.
 * **Use a sum type in place of flags.** One enum variant per state replaces a bool and the fields
   that go with it.
-* **Redesign until no two fields can disagree.** Merge them into one value that holds both facts.
+* **Redesign until no two fields can disagree.** One way is a single value that holds both facts.
 * **Give an absent or stopped state its own variant** (`[R:no-sentinel-values]`). A magic value
   such as 0 is a state that the surrounding logic must remember to treat specially.
 

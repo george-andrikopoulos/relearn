@@ -38,4 +38,5 @@ Discriminating:  a heating burn under the cap                    needs the next 
 Failure-mode check: **what does the rival hypothesis predict for exactly this observation?** If
 the answer is "the same", you have not confirmed anything yet.
 
-`[R:repair-the-lying-artefact]` then has to undo an unearned recorded claim everywhere.
+`[R:repair-the-lying-artefact]` undoes an unearned claim once it is recorded, everywhere it was
+copied.

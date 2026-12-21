@@ -31,9 +31,9 @@ The unintended recipient:  a forward, an invite or a mention reaches someone the
   review: the evidence of success is also the cover for the side effect.
 * **Set the threshold by the cost, which is asymmetric.** A question costs one turn. A write to the
   wrong object is often irreversible, and it lands on someone who did not ask for anything.
-* **If the action is read-only or restorable, pick a reading and say so.** Restorable means
-  confined to files the session owns and version control can restore. Where the action reaches
-  other people or shared state, ask.
+* **If the action is read-only or restorable, you can pick a reading; say which one you
+  picked.** Restorable means confined to files the session owns and version control can
+  restore. Where the action reaches other people or shared state, ask.
 
 Failure-mode check, before the call: **which objects will this write touch, and where in the
 request is each one named?** If the honest answer for any of them is "it was the likely one", that
