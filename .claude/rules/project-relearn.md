@@ -2,6 +2,8 @@
 
 ## Write a rule as an example, bold actions and one check question [R:a-rule-is-example-actions-and-check]
 
+> Partly enforced by test:tests/house_form.rs::every_rule_not_exempted_reads_as_the_house_form (a bullet opening in bold, and a closing Failure-mode check whose bold text is a question, in every emitted rule not on its shrinking exemption list); the 53 rules still on that list, by tag; whether an example exists where one could, and comes first; whether the title states the claim and the error class names one mistake; whether the bold text is the action and the relations come last is held by this instruction alone.
+
 > Written down from This library's house form: the SQL, shell, JavaScript, Go and pyo3 sets in rules/ at commit 20920cc -- read 2026-12-21.
 
 ```text
@@ -42,4 +44,4 @@ A generator that writes into a directory shared with hand-authored files must ne
 
 When output has a meaningful order, derive it from an explicit rank that states the intent (general to specific, most to least severe), not from an incidental lexical sort of some string field. An alphabetical accident is not an ordering decision, and it changes silently the day the underlying strings change.
 
-<!-- relearn:generated v0.1.0 sha256=8993b1ab994ad8343282127f94226fda299848bfc29aabfeaaf84733b0898815 rules=R:a-rule-is-example-actions-and-check,R:generate-guards-unversioned,R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=de625a57524c212890dcdba8bf68a6de585c71fbc300357492119d7abe25f1f7 rules=R:a-rule-is-example-actions-and-check,R:generate-guards-unversioned,R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->

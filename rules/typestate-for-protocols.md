@@ -1,6 +1,6 @@
 +++
 tag = "R:typestate-for-protocols"
-title = "Typestate for protocols: out-of-order calls should not compile"
+title = "Typestate for protocols: out-of-order calls must not compile"
 error_class = "Encoding a protocol's stage as runtime data on one type, so a method invalid in the current stage still exists and must be rejected at runtime"
 home = { kind = "domain", name = "rust" }
 created = "2026-08-22"

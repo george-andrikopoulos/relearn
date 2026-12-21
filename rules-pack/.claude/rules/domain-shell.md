@@ -346,7 +346,7 @@ deploy || echo "failed"      # build fails, upload runs anyway
   own: `if bash deploy.sh` runs under that script's own `set -e`.
 * **Command substitution does not inherit it.** `x=$(false; echo still ran)` runs on. Bash 4.4 and
   later stop there with `shopt -s inherit_errexit`.
-* **A script that reports several failures should not use `set -e`.** Record each status and exit
+* **In a script that reports several failures, leave `set -e` off.** Record each status and exit
   non-zero at the end. Say so at the top of the file, so nobody adds it.
 
 ShellCheck reports this only with `enable=check-set-e-suppressed`.
@@ -443,4 +443,4 @@ Failure-mode check: **could a colleague say what this script does if its fifth c
 
 Failure-mode check: **which program will run this file on each machine it is meant for?**
 
-<!-- relearn:generated v0.1.0 sha256=fb55471fa258d60f4ad416c201c952c232925ce0e29e0dd86c1266e20a7bb3b0 rules=R:a-command-in-a-loop-eats-its-input,R:a-declaration-hides-its-commands-exit,R:a-destructive-path-is-proved-non-empty,R:a-failed-cd-stops-the-script,R:a-filename-can-be-anything,R:a-loop-over-nothing-is-not-a-pass,R:a-piped-loop-runs-in-a-subshell,R:a-pipeline-reports-its-last-command,R:a-process-substitution-loses-its-exit,R:a-redirect-empties-its-target-first,R:a-test-operator-is-not-arithmetic,R:an-unmatched-glob-is-its-own-text,R:cleanup-lives-in-an-exit-trap,R:errexit-is-off-inside-a-condition,R:never-build-a-command-from-text,R:quote-every-expansion,R:shell-stays-small-and-checked,R:the-shebang-names-the-shell-it-needs -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=40002229e062166701967b2e662b046093816a3691c28f74983dd2a592c8fdd3 rules=R:a-command-in-a-loop-eats-its-input,R:a-declaration-hides-its-commands-exit,R:a-destructive-path-is-proved-non-empty,R:a-failed-cd-stops-the-script,R:a-filename-can-be-anything,R:a-loop-over-nothing-is-not-a-pass,R:a-piped-loop-runs-in-a-subshell,R:a-pipeline-reports-its-last-command,R:a-process-substitution-loses-its-exit,R:a-redirect-empties-its-target-first,R:a-test-operator-is-not-arithmetic,R:an-unmatched-glob-is-its-own-text,R:cleanup-lives-in-an-exit-trap,R:errexit-is-off-inside-a-condition,R:never-build-a-command-from-text,R:quote-every-expansion,R:shell-stays-small-and-checked,R:the-shebang-names-the-shell-it-needs -- DO NOT EDIT; regenerate with `relearn build` -->

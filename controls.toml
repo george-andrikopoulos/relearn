@@ -83,6 +83,18 @@ root = "relearn"
 path = "repo-pack/gates/five-root-documents.sh"
 invoked_by = [".githooks/pre-push", "scripts/check.sh"]
 
+[[control]]
+control = "test:tests/house_form.rs::no_emitted_rule_hedges_a_requirement"
+root = "relearn"
+path = "tests/house_form.rs"
+function = "no_emitted_rule_hedges_a_requirement"
+
+[[control]]
+control = "test:tests/house_form.rs::every_rule_not_exempted_reads_as_the_house_form"
+root = "relearn"
+path = "tests/house_form.rs"
+function = "every_rule_not_exempted_reads_as_the_house_form"
+
 # --- stochos-lab (~/.claude): hook scripts and commit gate -------------------
 
 [[control]]

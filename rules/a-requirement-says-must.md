@@ -6,7 +6,7 @@ home = { kind = "domain", name = "prose" }
 created = "2026-12-21"
 origin = "codified"
 source = "Google developer documentation style guide, Word list (should, will, can, simple, easy), Procedures and Tone -- read 2026-12-21"
-status = { kind = "active" }
+status = { kind = "partial", by = "test:tests/house_form.rs::no_emitted_rule_hedges_a_requirement (should, please or simply used as a word in a title or the bold text of an action, in this corpus)", uncovered = "a hedge anywhere else in a rule -- the body around the bold text, the error class, an example; the word will, and easy; and every instruction written outside this corpus, which is where the rule is mostly read", date = "2026-12-21" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the prose set, after measuring rules/ at commit 20920cc. The rule bodies use should 21 times. Google's word list says of should: generally avoid, it is ambiguous by definition."
 +++
 

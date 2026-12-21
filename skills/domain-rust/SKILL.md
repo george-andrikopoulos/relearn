@@ -489,7 +489,7 @@ Failure-mode check: **if a caller leaves out a required field, does the call sti
 `[R:typestate-for-protocols]`: this rule applies the same remedy to construction rather than to
 sequence; a different illegal thing.
 
-## Typestate for protocols: out-of-order calls should not compile [R:typestate-for-protocols]
+## Typestate for protocols: out-of-order calls must not compile [R:typestate-for-protocols]
 
 Each step consumes the value in one state and produces it in the next. A method that is invalid
 in the current state does not exist, and calling it is a compile error. Run on rustc 1.99.1:
@@ -619,4 +619,4 @@ This rule is the in-flight half of a pair:
   in `.gitattributes`.
 * A repository can satisfy either and fail the other.
 
-<!-- relearn:generated v0.1.0 sha256=1d4d3cc7588c0d334513bf80e7a7f30c10667cf27811c194996005516befafb2 rules=R:a-rust-file-holds-more-than-rust,R:async-all-the-way,R:borrow-in-signatures,R:design-types-first,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=f7acd61f0422895b1ecac7b4631320b7ae4b4bcb681763e8de1e5a0f237841b6 rules=R:a-rust-file-holds-more-than-rust,R:async-all-the-way,R:borrow-in-signatures,R:design-types-first,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures -- DO NOT EDIT; regenerate with `relearn build` -->

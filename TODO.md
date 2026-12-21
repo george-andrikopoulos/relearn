@@ -236,9 +236,21 @@ their provenance is, rather than being copied here.
 - [ ] **`NOTHING YET — exposed`: whether the rewrites change behaviour.** `verify-through-production-path`
   and `signal-needs-a-consequence` have probes: run `scripts/probe-run.sh` on each, old wording against
   new (paid; `--dry-run` first for the estimate).
-- [ ] **`NOTHING YET — exposed`: no gate on prose.** Candidate stage of `scripts/check.sh`, report-only
-  at first: a body without `Failure-mode check`, a body without action bullets, `--` used as a dash, a
-  sentence over a length George sets. The limits are George's decision.
+- [x] **Done 2026-12-21: the house form and hedged requirements are read by relearn.**
+  `rule::form` reads a body for bold actions and a closing check question, and a title and bold actions
+  for `should`, `please` and `simply`; `lint` warns on both, and `tests/house_form.rs` holds every home
+  not on its shrinking exemption list and the whole corpus for hedges. `R:a-rule-is-example-actions-and-check`
+  and `R:a-requirement-says-must` are `partial`. Three hedges rewritten (`errexit-is-off-inside-a-condition`,
+  `rows-have-no-order-unless-asked`, `typestate-for-protocols`'s title).
+- [ ] **Shrink `NOT_YET_IN_THE_FORM`** in `tests/house_form.rs`: 53 rules, by tag, in 12 homes. Five homes are
+  one or two rules away: `domain-agent-tooling`, `domain-iam`, `domain-java` and `domain-rattle` (one each),
+  `domain-python` (two). `relearn lint` names each rule and its gaps. The test fails, by design, when a
+  listed rule is rewritten and its tag is still listed.
+- [x] **Ported onto the 298-rule corpus (2026-12-21):** the rewritten `global` rules and the four newer homes
+  (html, http-api, tokio, unsafe-rust) all read as the form, so the 53-tag list held unchanged.
+- [ ] **`NOTHING YET — exposed`: the rest of a prose gate.** `--` used as a dash, and a sentence over a
+  length George sets. The limits are George's decision; a lint warning first, a test once the corpus
+  complies.
 - [ ] **Read Gopen and Swan** when americanscientist.org answers, and decide whether its stress-position
   principle becomes a rule.
 - [x] **Installed 2026-12-21 before the push:** `domain-prose`, the rewritten `global` and the new

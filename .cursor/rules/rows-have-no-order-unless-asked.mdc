@@ -23,8 +23,8 @@ ORDER BY created_at DESC, id DESC LIMIT 50;
 * **"The latest row per group" needs a rule for ties**: `row_number() OVER (PARTITION BY g ORDER BY at DESC,
   id DESC)`, then keep 1.
 * **Clocks tie and go backwards.** If order matters, store a sequence.
-* **A test should compare sets, or sort first**, unless order is the thing under test.
+* **In a test, compare sets, or sort first**, unless order is the thing under test.
 
 Failure-mode check: **if two rows tie here, which one comes first, and who decided that?**
 
-<!-- relearn:generated v0.1.0 sha256=d6ff88ee2be375df4b215e024f89d6346e5758b2469d1bd2e14fc10103862e06 rules=R:rows-have-no-order-unless-asked -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=d03eaba412eb5bf172d78bdeb45622c79729d0cbee91bfc5468ea611efc4a01b rules=R:rows-have-no-order-unless-asked -- DO NOT EDIT; regenerate with `relearn build` -->

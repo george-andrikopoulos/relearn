@@ -362,7 +362,7 @@ relearn lint                         # fails on any warning
 relearn lint --deny error            # fails only on findings that make the emitted tree wrong
 ```
 
-`lint` reports overlapping scopes, home-slug collisions, dangling references (including references to atticked rules), unheld recurrences, graduation candidates (a rule whose detector passes but which its status does not name) and hooks that no detector or control map places. It writes nothing.
+`lint` reports overlapping scopes, home-slug collisions, dangling references (including references to atticked rules), unheld recurrences, graduation candidates (a rule whose detector passes but which its status does not name) and hooks that no detector or control map places. It also reads how each emitted rule is written: a body not in the house form (bold actions and a closing `Failure-mode check` question), and a title or bold action that hedges a requirement with `should`, `please` or `simply`. Both are warnings. It writes nothing.
 
 ### `controls`: is each named control real and running?
 

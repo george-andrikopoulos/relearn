@@ -26,7 +26,7 @@ deploy || echo "failed"      # build fails, upload runs anyway
   own: `if bash deploy.sh` runs under that script's own `set -e`.
 * **Command substitution does not inherit it.** `x=$(false; echo still ran)` runs on. Bash 4.4 and
   later stop there with `shopt -s inherit_errexit`.
-* **A script that reports several failures should not use `set -e`.** Record each status and exit
+* **In a script that reports several failures, leave `set -e` off.** Record each status and exit
   non-zero at the end. Say so at the top of the file, so nobody adds it.
 
 ShellCheck reports this only with `enable=check-set-e-suppressed`.
