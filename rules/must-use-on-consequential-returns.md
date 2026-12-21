@@ -1,7 +1,7 @@
 +++
 tag = "R:must-use-on-consequential-returns"
 title = "Mark consequential return values #[must_use]"
-error_class = "Leaving #[must_use] off a function, or off its return type, whose return is its outcome, such as a Result, a status or a freshly minted witness, so a bare call drops a failure, or the call's whole product, with no diagnostic"
+error_class = "Leaving #[must_use] off a function, or off its return type, whose return is its outcome, so a bare call drops a failure or the call's whole product with no diagnostic"
 home = { kind = "domain", name = "rust" }
 created = "2026-08-24"
 origin = "codified"
@@ -34,6 +34,7 @@ pub fn caller() {
   attribute's whole content. `Result` is already `#[must_use]`, so a bare attribute there adds
   nothing, and clippy's `double_must_use` refuses it.
 * **Put `#[must_use]` on every other function whose return value is the point of calling it.**
+  A status or a freshly minted witness is such a value.
 * **Prefer the attribute on the type to the attribute on the function.** `#[must_use] struct
   Receipt;` travels to every function that returns a `Receipt`. That includes the ones written
   later by someone who never read this rule. The function-level attribute must be remembered each

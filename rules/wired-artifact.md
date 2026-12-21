@@ -1,7 +1,7 @@
 +++
 tag = "R:wired-artifact"
 title = "A success check consumes a sentinel nothing else can produce"
-error_class = "Accepting forgeable evidence in a check, such as a date, a header, a log echo, a file's existence or a component's own tests, so its green conceals an inert or failed thing"
+error_class = "Accepting forgeable evidence in a check, so its green conceals an inert or failed thing"
 home = { kind = "global" }
 created = "2026-07-20"
 origin = "mined"

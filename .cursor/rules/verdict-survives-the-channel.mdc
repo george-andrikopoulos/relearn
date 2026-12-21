@@ -1,5 +1,5 @@
 ---
-description: A check's verdict reaches the decision intact, or the check did not run (Trusting a status that travelled beside a check, such as a pipeline's last stage or a no-op edit's zero exit, so a failing gate reads green and the guarded action runs)
+description: A check's verdict reaches the decision intact, or the check did not run (Trusting a status that travelled beside a check instead of its own verdict, so a failing gate reads green and the guarded action runs)
 globs: 
 alwaysApply: true
 ---
@@ -51,4 +51,4 @@ The same chain, broken at its neighbouring links:
 * `[R:wired-artifact]`: a check exists and accepts the wrong evidence.
 * This rule: a correct check's answer does not survive the trip to the reader.
 
-<!-- relearn:generated v0.1.0 sha256=48b47f76cf18aad97f8db85bf43033e574b03e482294b5cf1dcce78658d8d01f rules=R:verdict-survives-the-channel -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=f22d2a4643a55c6c1c34d5128262ceead01c622e5c00bc5c6af6459542e3f8f2 rules=R:verdict-survives-the-channel -- DO NOT EDIT; regenerate with `relearn build` -->

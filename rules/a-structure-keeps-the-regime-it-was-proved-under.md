@@ -1,7 +1,7 @@
 +++
 tag = "R:a-structure-keeps-the-regime-it-was-proved-under"
 title = "A structure is correct only under the concurrency regime its proof assumed"
-error_class = "Using a data structure outside the producer/consumer regime its correctness argument was written for, such as a second consumer on an MPSC queue, a second writer on an SPSC ring or a non-reentrant structure entered from a signal handler, so instead of failing loudly it silently duplicates, loses or corrupts under a race that only interleaves under load"
+error_class = "Using a data structure outside the concurrency regime its correctness argument assumed, so it silently duplicates, loses or corrupts data in a race that interleaves only under load"
 home = { kind = "domain", name = "low-latency" }
 applies_to = ["rust", "java"]
 created = "2026-09-18"

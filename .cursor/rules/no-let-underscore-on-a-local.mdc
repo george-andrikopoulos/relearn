@@ -1,5 +1,5 @@
 ---
-description: Do not silence an unused local with let _ =; use it, report it, or delete it (Binding a value computed to decide something or to report a failure, such as a parsed flag, a decoded mode or a caught error, then handing it to let _ = to silence the unused-binding warning, so the distinction or the failure is dropped with no diagnostic while the code reads as considered)
+description: Do not silence an unused local with let _ =; use it, report it, or delete it (Silencing the unused-binding warning with let _ = on a local computed to decide something or report a failure, so the distinction or the failure is silently dropped)
 globs: **/*.rs
 alwaysApply: false
 ---
@@ -48,4 +48,4 @@ warning was right.
 * `[R:guarantee-needs-a-reader]` relies on the compiler to catch unread bindings. `let _ =` is the
   one spelling the compiler cannot see.
 
-<!-- relearn:generated v0.1.0 sha256=9dafb156c3efa732d8d1c9e004c7ab4696359061aee91ec9f20693370c5b138e rules=R:no-let-underscore-on-a-local -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=dac7c878c1c1888fd33f459af51a241e91afa8be2f988b6b8d4ad30daf7946a0 rules=R:no-let-underscore-on-a-local -- DO NOT EDIT; regenerate with `relearn build` -->

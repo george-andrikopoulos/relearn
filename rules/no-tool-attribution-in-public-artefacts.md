@@ -1,7 +1,7 @@
 +++
 tag = "R:no-tool-attribution-in-public-artefacts"
 title = "Tool attribution is off by decision and verified, never off by assumption"
-error_class = "Assuming the authorship or attribution metadata a tool inserts by default is off, without reading the default, so a commit trailer, generated header or document property reaches a published artefact; a disclosure policy is breached by omission, and the artefact is public before anyone notices"
+error_class = "Assuming a tool's default authorship or attribution metadata is off without reading the setting, so it reaches a published artefact unnoticed and breaches a disclosure policy by omission"
 home = { kind = "domain", name = "disclosure" }
 created = "2026-09-20"
 origin = "mined"

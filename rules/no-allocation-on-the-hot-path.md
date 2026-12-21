@@ -1,7 +1,7 @@
 +++
 tag = "R:no-allocation-on-the-hot-path"
 title = "A latency-bounded path does not enter the allocator"
-error_class = "Calling the general-purpose allocator on a path with a stated latency bound, directly or through a growing collection, a boxed trait object, a formatted string or a per-message node, so the path's worst case becomes the allocator's: a lock, a page fault, an arena refill, or a managed runtime's collection pause"
+error_class = "Calling the general-purpose allocator on a path with a stated latency bound, directly or indirectly, so the path's worst case becomes the allocator's slow path"
 home = { kind = "domain", name = "low-latency" }
 applies_to = ["rust", "java"]
 created = "2026-09-18"
@@ -20,8 +20,8 @@ fn encode(m: &Msg, out: &mut [u8]) -> usize   // writes into the caller's buffer
 ```
 
 * **Allocate before the path starts, not on it.** The fast path of a modern allocator is a few
-  nanoseconds and a handful of instructions. Its slow path takes a lock, asks the kernel for
-  pages, faults them in on first touch, or, on a managed runtime, stops the application. These
+  nanoseconds and a handful of instructions. Its slow path takes a lock, refills an arena, asks
+  the kernel for pages, faults them in on first touch, or, on a managed runtime, stops the application. These
   are not rare events that an average can absorb. They are the tail, and the requirement was
   written about the tail.
 * **On a managed runtime, govern the path by the allocation rate it sustains, not by the

@@ -1,5 +1,5 @@
 ---
-description: A repository is created private; going public is an explicit decision (Creating a repository public by default, so it is published by omission rather than by decision; unlike privacy, publication has no undo, because clones and mirrors do not take a later visibility change with them)
+description: A repository is created private; going public is an explicit decision (Creating a repository public by default, so it is published by omission rather than by decision, and the publication cannot be undone)
 globs: 
 alwaysApply: false
 ---
@@ -33,4 +33,4 @@ Exception:  gh repo create my-tool --public --source . # allow:public-repo: the 
 
 Failure-mode check, at creation: **did I choose this visibility, or accept it?**
 
-<!-- relearn:generated v0.1.0 sha256=d611d5b7822d8d14bb965860099704580c3fbec0b8ac548922486261996eb797 rules=R:repository-private-by-default -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=d7145343c24d986023c24c359d57d5aa3fc4a561c1d8b073517fa588a40f5943 rules=R:repository-private-by-default -- DO NOT EDIT; regenerate with `relearn build` -->

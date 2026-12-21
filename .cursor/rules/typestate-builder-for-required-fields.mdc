@@ -1,5 +1,5 @@
 ---
-description: Builders make a missing required field a compile error (Writing a builder whose build() is always callable, so a missing required field surfaces at run time, as an error the caller may swallow or, worse, a silent default, though it was visible at compile time)
+description: Builders make a missing required field a compile error (Writing a builder whose build() is always callable, so a missing required field surfaces at run time instead of as a compile error)
 globs: **/*.rs
 alwaysApply: false
 ---
@@ -19,8 +19,9 @@ impl ServerBuilder<Present, Present> { pub fn build(self) -> Server { /* ... */ 
 * **Track each required field in a phantom type parameter.** `Missing` and `Present` record
   whether it is set.
 * **Implement `build()` only for the fully populated combination.** Compare the alternative:
-  `build()` returns `Result<_, MissingField>`, and every caller writes the same `?`. The one
-  caller who writes `unwrap_or_default()` ships a server pointing at nothing.
+  `build()` returns `Result<_, MissingField>`, and every caller writes the same `?`. One caller
+  may swallow the error outright. Worse, the one who writes `unwrap_or_default()` ships a server
+  pointing at nothing.
 * **Keep optional fields as plain setters.** Only what is genuinely required earns a parameter.
 * **Beyond three or four required fields, take a required-arguments struct in `new()` instead.**
   There the parameter list costs more than the problem. The same omission is still a compile
@@ -31,4 +32,4 @@ Failure-mode check: **if a caller leaves out a required field, does the call sti
 `[R:typestate-for-protocols]`: this rule applies the same remedy to construction rather than to
 sequence; a different illegal thing.
 
-<!-- relearn:generated v0.1.0 sha256=13c2bdef25bd9d95d9276c5cf3f7b49e56505d573c74ccf78409296fd0791e48 rules=R:typestate-builder-for-required-fields -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=97d7709f7a02ba76e17ef9b83a9f3f0410ca12a3a1ff7fa7cbb80abd258bc20b rules=R:typestate-builder-for-required-fields -- DO NOT EDIT; regenerate with `relearn build` -->

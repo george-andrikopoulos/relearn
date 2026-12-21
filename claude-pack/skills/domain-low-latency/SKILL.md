@@ -324,8 +324,8 @@ fn encode(m: &Msg, out: &mut [u8]) -> usize   // writes into the caller's buffer
 ```
 
 * **Allocate before the path starts, not on it.** The fast path of a modern allocator is a few
-  nanoseconds and a handful of instructions. Its slow path takes a lock, asks the kernel for
-  pages, faults them in on first touch, or, on a managed runtime, stops the application. These
+  nanoseconds and a handful of instructions. Its slow path takes a lock, refills an arena, asks
+  the kernel for pages, faults them in on first touch, or, on a managed runtime, stops the application. These
   are not rare events that an average can absorb. They are the tail, and the requirement was
   written about the tail.
 * **On a managed runtime, govern the path by the allocation rate it sustains, not by the
@@ -524,7 +524,7 @@ loop {
   measurement trap is what makes this a rule rather than a preference. A retry loop's mean is
   almost unaffected by contention, because most attempts succeed first time. What moves is the
   tail, and it moves superlinearly. A benchmark at two producers and a production deployment at
-  thirty-two are not the same experiment.
+  thirty-two are not the same experiment. A load test at a low producer count cannot see it.
 
 Failure-mode check, before adopting any lock-free structure on a contended path: **how many times
 can one writer go round before it succeeds, and what bounds that number?** If the answer is "in
@@ -845,4 +845,4 @@ passes locally, the ordering is unverified.
 * `[R:guarantee-needs-a-reader]` applies: an ordering that passes only locally is unverified,
   with the unread state being the hardware's.
 
-<!-- relearn:generated v0.1.0 sha256=709294e91d6099b51f4b245503a7aadd7d954bf4de1ee7713460481c9fe36902 rules=R:a-measurement-matches-the-regime-it-reports,R:a-queue-without-a-bound-has-no-overload-behaviour,R:a-structure-keeps-the-regime-it-was-proved-under,R:allocated-is-not-resident,R:answer-the-requirement-at-its-layer,R:attack-the-design-in-a-second-pass,R:no-allocation-on-the-hot-path,R:no-coordinated-omission,R:no-false-sharing-on-a-hot-line,R:no-retry-loop-on-a-contended-path,R:no-stall-inside-a-publication-window,R:no-syscall-on-a-bounded-path,R:profiler-samples-where-it-can-stop,R:transient-state-is-not-a-terminal-state,R:verify-ordering-on-the-weakest-target -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=f214d58c721a344f01f21882c6c4e921340703e5b0f8773db1fad05c419ae33f rules=R:a-measurement-matches-the-regime-it-reports,R:a-queue-without-a-bound-has-no-overload-behaviour,R:a-structure-keeps-the-regime-it-was-proved-under,R:allocated-is-not-resident,R:answer-the-requirement-at-its-layer,R:attack-the-design-in-a-second-pass,R:no-allocation-on-the-hot-path,R:no-coordinated-omission,R:no-false-sharing-on-a-hot-line,R:no-retry-loop-on-a-contended-path,R:no-stall-inside-a-publication-window,R:no-syscall-on-a-bounded-path,R:profiler-samples-where-it-can-stop,R:transient-state-is-not-a-terminal-state,R:verify-ordering-on-the-weakest-target -- DO NOT EDIT; regenerate with `relearn build` -->

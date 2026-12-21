@@ -1,5 +1,5 @@
 ---
-description: A latency-bounded path does not enter the allocator (Calling the general-purpose allocator on a path with a stated latency bound, directly or through a growing collection, a boxed trait object, a formatted string or a per-message node, so the path's worst case becomes the allocator's: a lock, a page fault, an arena refill, or a managed runtime's collection pause)
+description: A latency-bounded path does not enter the allocator (Calling the general-purpose allocator on a path with a stated latency bound, directly or indirectly, so the path's worst case becomes the allocator's slow path)
 globs: 
 alwaysApply: false
 ---
@@ -18,8 +18,8 @@ fn encode(m: &Msg, out: &mut [u8]) -> usize   // writes into the caller's buffer
 ```
 
 * **Allocate before the path starts, not on it.** The fast path of a modern allocator is a few
-  nanoseconds and a handful of instructions. Its slow path takes a lock, asks the kernel for
-  pages, faults them in on first touch, or, on a managed runtime, stops the application. These
+  nanoseconds and a handful of instructions. Its slow path takes a lock, refills an arena, asks
+  the kernel for pages, faults them in on first touch, or, on a managed runtime, stops the application. These
   are not rare events that an average can absorb. They are the tail, and the requirement was
   written about the tail.
 * **On a managed runtime, govern the path by the allocation rate it sustains, not by the
@@ -58,4 +58,4 @@ fn encode(m: &Msg, out: &mut [u8]) -> usize   // writes into the caller's buffer
 Failure-mode check, for every call on a bounded path: **what does this do when the allocator
 takes its slow path, and what proved this cannot reach the allocator at all?**
 
-<!-- relearn:generated v0.1.0 sha256=dcc0efb3e2c5e96365056f149476052e94424cf686f331885e085b372930d744 rules=R:no-allocation-on-the-hot-path -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=23db1ce3a991c40ca42394951be0d955055f4b6e317684a814331ec8047a1106 rules=R:no-allocation-on-the-hot-path -- DO NOT EDIT; regenerate with `relearn build` -->

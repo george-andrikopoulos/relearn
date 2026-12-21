@@ -1,7 +1,7 @@
 +++
 tag = "R:source-practice-from-its-artefact"
 title = "Describe a practice from the artefact that defines it, never from the genre"
-error_class = "Describing the user's own practice, system or process from convention or literature instead of the primary artefact that defines it, so the description is fluent, plausible and about the wrong thing"
+error_class = "Describing the user's own practice or system from convention or literature instead of the artefact that defines it, so the description is fluent, plausible and about the wrong thing"
 home = { kind = "global" }
 created = "2026-08-20"
 origin = "mined"

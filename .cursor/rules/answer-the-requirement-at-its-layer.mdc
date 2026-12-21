@@ -1,5 +1,5 @@
 ---
-description: Answer a requirement at the layer it lives at (Discharging a systems-level requirement (no perturbing a neighbouring isolated core, no page fault on the send path, no lock a real-time thread contends for) with a library-level choice, so it is recorded as satisfied while nothing in the system holds it)
+description: Answer a requirement at the layer it lives at (Discharging a systems-level requirement with a library-level choice, so it is recorded as satisfied while nothing in the system holds it)
 globs: 
 alwaysApply: false
 ---
@@ -45,4 +45,4 @@ Two rules meet here, and neither subsumes this one:
   reading the state it asserts. This rule is the shape that claim takes when the state is a
   property of the machine rather than of the code.
 
-<!-- relearn:generated v0.1.0 sha256=e5992e0ffe693424aad2a35a3f8cce715177c9085d1a93663167d417ab36b67f rules=R:answer-the-requirement-at-its-layer -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=01ff85dcbd9ed278b37756c1489ec1da9b2a36e1d10ed201e73b0e6045e7f59f rules=R:answer-the-requirement-at-its-layer -- DO NOT EDIT; regenerate with `relearn build` -->

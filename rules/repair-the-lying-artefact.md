@@ -1,7 +1,7 @@
 +++
 tag = "R:repair-the-lying-artefact"
 title = "Repair the artefact that made the false claim, not only the doc about it"
-error_class = "Closing an incident by writing or correcting a note, such as a doc paragraph or a scoped memory, while the artefact that misled, a printed path or an always-loaded instruction file, keeps emitting it"
+error_class = "Closing an incident by writing or correcting a note while the artefact that misled keeps emitting the false claim, so the next person is misled the same way"
 home = { kind = "global" }
 created = "2026-08-24"
 origin = "mined"

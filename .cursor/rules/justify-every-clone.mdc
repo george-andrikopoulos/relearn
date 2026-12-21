@@ -1,5 +1,5 @@
 ---
-description: Every clone() carries its reason, or the design is wrong (Reaching for clone() to silence the borrow checker, so an ownership problem is paid for in an allocation and a second copy of state that can drift from the original, instead of being designed out)
+description: Every clone() carries its reason, or the design is wrong (Reaching for clone() to silence the borrow checker, so an ownership problem is paid for in an allocation and a second copy of state that can drift)
 globs: **/*.rs
 alwaysApply: false
 ---
@@ -35,4 +35,4 @@ Failure-mode check: **what does this clone say about ownership that a borrow cou
 
 `[R:borrow-in-signatures]` is where the pressure to clone comes from.
 
-<!-- relearn:generated v0.1.0 sha256=b3d72c8c9a450b69c5f18cf4a4ee0883bab20542281fba8fd17a67393d570e17 rules=R:justify-every-clone -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=b03eefb4c4424374a604fe2462d926878914fc6be8f53172383132b29cafe064 rules=R:justify-every-clone -- DO NOT EDIT; regenerate with `relearn build` -->

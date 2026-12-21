@@ -135,8 +135,8 @@ pub enum ConnectError {
 * **Make each distinct failure a variant of a `thiserror` enum.** The caller can then `match`:
   retry a `Timeout`, surface a `Tcp`. A string leaves it parsing prose that changes the next time
   someone edits a message.
-* **Make every variant carry the values that identify the instance.** The message then names the
-  actual address. One log line is enough to act on, rather than the start of an investigation.
+* **Make every variant carry the values that identify the instance.** Such a value may be a path,
+  an address, a key or an elapsed time. The message then names the actual address. One log line is enough to act on, rather than the start of an investigation.
 * **Keep the cause in `#[source]`, not interpolated into the text.** The chain then prints once,
   at the edge. No layer restates the layer beneath it.
 * **Give one variant to each condition a caller could plausibly treat differently.** Collapsing
@@ -239,6 +239,7 @@ pub fn caller() {
   attribute's whole content. `Result` is already `#[must_use]`, so a bare attribute there adds
   nothing, and clippy's `double_must_use` refuses it.
 * **Put `#[must_use]` on every other function whose return value is the point of calling it.**
+  A status or a freshly minted witness is such a value.
 * **Prefer the attribute on the type to the attribute on the function.** `#[must_use] struct
   Receipt;` travels to every function that returns a `Receipt`. That includes the ones written
   later by someone who never read this rule. The function-level attribute must be remembered each
@@ -452,7 +453,8 @@ pub trait UnitKind: private::Sealed { fn path_suffix() -> &'static str; }
 * **Leave the trait open only where third-party implementations are a deliberate feature.** An
   unsealed trait can never gain a required method without a breaking change. It can never be
   reasoned about as a whole set. It can never assume it has seen every implementor, yet the code
-  around it is written as though it can.
+  around it is written as though it can. A match over the set, an invariant across its members or
+  an optimisation that assumes it fixed is then wrong, with no compile error to say so.
 * **Seal now rather than later.** Opening a sealed trait later is additive and painless. Closing
   an open one is a breaking change, which in practice means it never happens.
 
@@ -474,8 +476,9 @@ impl ServerBuilder<Present, Present> { pub fn build(self) -> Server { /* ... */ 
 * **Track each required field in a phantom type parameter.** `Missing` and `Present` record
   whether it is set.
 * **Implement `build()` only for the fully populated combination.** Compare the alternative:
-  `build()` returns `Result<_, MissingField>`, and every caller writes the same `?`. The one
-  caller who writes `unwrap_or_default()` ships a server pointing at nothing.
+  `build()` returns `Result<_, MissingField>`, and every caller writes the same `?`. One caller
+  may swallow the error outright. Worse, the one who writes `unwrap_or_default()` ships a server
+  pointing at nothing.
 * **Keep optional fields as plain setters.** Only what is genuinely required earns a parameter.
 * **Beyond three or four required fields, take a required-arguments struct in `new()` instead.**
   There the parameter list costs more than the problem. The same omission is still a compile
@@ -590,7 +593,8 @@ let bin = env!("CARGO_BIN_EXE_relearn");    // right on every OS
   not a missing-file error, so it reads as a broken binary rather than a broken path.
 * **Write a fixture that must run as a child process as a small program in the repository's
   language.** Compile it once per test run into `CARGO_TARGET_TMPDIR`, behind a `OnceLock`.
-  The toolchain is guaranteed present wherever the tests run; an interpreter is not.
+  The toolchain is guaranteed present wherever the tests run; an interpreter is not. A
+  shell-script stub runs only where its shell does.
 * **When generating that program's source, write the payload with a byte-level write.** A
   formatting macro parses braces in the payload as format placeholders.
 * **Canonicalize both sides before any path comparison.** On Windows, `canonicalize` returns
@@ -615,4 +619,4 @@ This rule is the in-flight half of a pair:
   in `.gitattributes`.
 * A repository can satisfy either and fail the other.
 
-<!-- relearn:generated v0.1.0 sha256=ce9e8630e9f926e9eb9b5f6c603558c49fa3e5ccebefb059168d6228a78b27e6 rules=R:a-rust-file-holds-more-than-rust,R:async-all-the-way,R:borrow-in-signatures,R:design-types-first,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=14e05a6a033739eb9dd710a64978933da3d5199a02ac0b0d52a6f45962ec8279 rules=R:a-rust-file-holds-more-than-rust,R:async-all-the-way,R:borrow-in-signatures,R:design-types-first,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -1,7 +1,7 @@
 +++
 tag = "R:xplat-fixtures"
 title = "A test fixture must work on every OS the repository runs on"
-error_class = "Writing a test fixture or verifier that passes only on the authoring OS, such as a hardcoded target path, a shell-script stub, a raw-versus-canonical path assertion or an unstripped CR in another tool's output, so a green run certifies one platform while claiming to certify the repository"
+error_class = "Writing a test fixture or verifier that passes only on the authoring OS, so a green run certifies one platform while claiming to certify the repository"
 home = { kind = "domain", name = "rust" }
 created = "2026-07-20"
 origin = "mined"
@@ -67,7 +67,8 @@ let bin = env!("CARGO_BIN_EXE_relearn");    // right on every OS
   not a missing-file error, so it reads as a broken binary rather than a broken path.
 * **Write a fixture that must run as a child process as a small program in the repository's
   language.** Compile it once per test run into `CARGO_TARGET_TMPDIR`, behind a `OnceLock`.
-  The toolchain is guaranteed present wherever the tests run; an interpreter is not.
+  The toolchain is guaranteed present wherever the tests run; an interpreter is not. A
+  shell-script stub runs only where its shell does.
 * **When generating that program's source, write the payload with a byte-level write.** A
   formatting macro parses braces in the payload as format placeholders.
 * **Canonicalize both sides before any path comparison.** On Windows, `canonicalize` returns

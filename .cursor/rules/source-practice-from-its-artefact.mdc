@@ -1,5 +1,5 @@
 ---
-description: Describe a practice from the artefact that defines it, never from the genre (Describing the user's own practice, system or process from convention or literature instead of the primary artefact that defines it, so the description is fluent, plausible and about the wrong thing)
+description: Describe a practice from the artefact that defines it, never from the genre (Describing the user's own practice or system from convention or literature instead of the artefact that defines it, so the description is fluent, plausible and about the wrong thing)
 globs: 
 alwaysApply: true
 ---
@@ -35,4 +35,4 @@ This is the reading half of the sibling rule on building: search the existing ar
 constructing something new. That rule prevents rebuilding what exists; this one prevents
 describing what does not.
 
-<!-- relearn:generated v0.1.0 sha256=05d82ff3bbe2eda09b9979fc32260878b0d379b0e34e4cc697af916884fc6c68 rules=R:source-practice-from-its-artefact -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=ca20c86c443abb2ae07d5cfed48985d033d931d998e2f5dba6715daf141d7783 rules=R:source-practice-from-its-artefact -- DO NOT EDIT; regenerate with `relearn build` -->

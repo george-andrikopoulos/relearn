@@ -1,5 +1,5 @@
 ---
-description: Memory ordering is verified on the weakest architecture it ships to (Choosing or omitting an atomic ordering, then exercising it only on a strongly-ordered processor where the wrong ordering and the right one are indistinguishable at runtime, so the tests certify a program that reorders on the machine it was actually written for)
+description: Memory ordering is verified on the weakest architecture it ships to (Verifying an atomic ordering only on a strongly-ordered processor, where a wrong one runs like the right one, so tests pass on code that reorders where it ships)
 globs: 
 alwaysApply: false
 ---
@@ -64,4 +64,4 @@ passes locally, the ordering is unverified.
 * `[R:guarantee-needs-a-reader]` applies: an ordering that passes only locally is unverified,
   with the unread state being the hardware's.
 
-<!-- relearn:generated v0.1.0 sha256=f54f285848f9e195be26ed217e32b5bce407a9a3273e1acdda121db4629c6d17 rules=R:verify-ordering-on-the-weakest-target -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=8cc77e45f8424097a76056d13e924e1a44ef954ea843c4e4b4ec3113dca10502 rules=R:verify-ordering-on-the-weakest-target -- DO NOT EDIT; regenerate with `relearn build` -->

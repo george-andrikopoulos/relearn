@@ -1,5 +1,5 @@
 ---
-description: Mark consequential return values #[must_use] (Leaving #[must_use] off a function, or off its return type, whose return is its outcome, such as a Result, a status or a freshly minted witness, so a bare call drops a failure, or the call's whole product, with no diagnostic)
+description: Mark consequential return values #[must_use] (Leaving #[must_use] off a function, or off its return type, whose return is its outcome, so a bare call drops a failure or the call's whole product with no diagnostic)
 globs: **/*.rs
 alwaysApply: false
 ---
@@ -30,6 +30,7 @@ pub fn caller() {
   attribute's whole content. `Result` is already `#[must_use]`, so a bare attribute there adds
   nothing, and clippy's `double_must_use` refuses it.
 * **Put `#[must_use]` on every other function whose return value is the point of calling it.**
+  A status or a freshly minted witness is such a value.
 * **Prefer the attribute on the type to the attribute on the function.** `#[must_use] struct
   Receipt;` travels to every function that returns a `Receipt`. That includes the ones written
   later by someone who never read this rule. The function-level attribute must be remembered each
@@ -41,4 +42,4 @@ pub fn caller() {
 
 Failure-mode check: **if a caller drops this return value, does the build fail?**
 
-<!-- relearn:generated v0.1.0 sha256=93f2d289aa9b62f6d0281f0aaaf9174f79c9ed88e3a961761e9fcab20d06c34e rules=R:must-use-on-consequential-returns -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=b350e884d3c55aa3502611a4b1036fec65552fb26fadd5758c07e2625ae5bc2e rules=R:must-use-on-consequential-returns -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -1,7 +1,7 @@
 +++
 tag = "R:async-all-the-way"
 title = "Async is async all the way down"
-error_class = "Making a blocking call inside an async context, such as block_on, a synchronous file or socket read, or a std Mutex guard held across an await, so a runtime worker thread parks and every unrelated task scheduled on it stalls"
+error_class = "Making a blocking call inside an async context, so a runtime worker thread parks and every unrelated task scheduled on it stalls"
 home = { kind = "domain", name = "rust" }
 created = "2026-08-24"
 origin = "codified"

@@ -1,5 +1,5 @@
 ---
-description: An employer name, internal product name or role title never reaches a public artefact (Letting an employer's name, an internal product name or a role title reach a public artefact, where it is a disclosure exposure rather than a detail, and a later deletion does not reach the clones that already have it)
+description: An employer name, internal product name or role title never reaches a public artefact (Letting an employer's name, internal product name or role title reach a public artefact, a disclosure exposure rather than a detail, which no later deletion removes from clones already taken)
 globs: 
 alwaysApply: false
 ---
@@ -40,4 +40,4 @@ Failure-mode check, before any artefact becomes public: **does the history conta
 repository's detector covers the destination?** If the answer to the second is the repository the
 text came from, nothing covers where it is going.
 
-<!-- relearn:generated v0.1.0 sha256=13e0d0d52e0073e595ab28a1a8aaf61a67721ac88eb28e012a9868445fa0765a rules=R:employer-identity-not-in-public-artefacts -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=fba7f4841e9f55d736d2c4baaa90c17bd85e44f501c65fe15218ccbefc82af71 rules=R:employer-identity-not-in-public-artefacts -- DO NOT EDIT; regenerate with `relearn build` -->

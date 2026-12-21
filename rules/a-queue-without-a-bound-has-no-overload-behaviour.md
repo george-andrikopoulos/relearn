@@ -1,7 +1,7 @@
 +++
 tag = "R:a-queue-without-a-bound-has-no-overload-behaviour"
 title = "An unbounded queue converts overload into latency instead of refusal"
-error_class = "Leaving a queue unbounded where consumption can fall behind production, so sustained overload becomes a growing backlog, every item late rather than some refused promptly, with no point to shed load until memory or the deadline fails instead"
+error_class = "Leaving a queue unbounded where consumption can fall behind production, so sustained overload makes every item late instead of refusing some promptly, until memory or the deadline fails"
 home = { kind = "domain", name = "low-latency" }
 applies_to = ["rust", "java"]
 created = "2026-09-18"

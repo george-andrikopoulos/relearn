@@ -1,5 +1,5 @@
 ---
-description: A syscall on a bounded path hands the deadline to the kernel (Making a system call on a latency-bounded path (a clock read, a log write, a socket operation, a contended lock), so its worst case includes a mode switch, the kernel's work and a partly evicted cache and TLB, unseen in review because a syscall looks like a function call)
+description: A syscall on a bounded path hands the deadline to the kernel (Making a system call on a latency-bounded path, so its worst case includes a mode switch, the kernel's work and a partly evicted cache and TLB)
 globs: 
 alwaysApply: false
 ---
@@ -51,4 +51,4 @@ Failure-mode check: **which of the calls on this path enters the kernel, and wha
 know that?** If the answer is that it looks like a library call, nothing has been established.
 The clock is the one that will be wrong.
 
-<!-- relearn:generated v0.1.0 sha256=0a1947bf1d256858a5ad03c5538c454ccd1b108e969c105a7e6a6fdcc113e4e8 rules=R:no-syscall-on-a-bounded-path -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=b51096ef34eb399db45ea2021d702a4b408004fd9dcb44a9c0ba6da008f166d7 rules=R:no-syscall-on-a-bounded-path -- DO NOT EDIT; regenerate with `relearn build` -->

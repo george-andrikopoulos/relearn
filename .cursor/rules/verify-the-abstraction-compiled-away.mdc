@@ -1,5 +1,5 @@
 ---
-description: Verify an absent cost; reputation and a fast benchmark both lie (Claiming an absent cost without reading the emitted code, from an abstraction's reputation or from a near-zero benchmark whose work was optimised away, so a real cost ships as a claimed absence, or absent work is reported as absent cost)
+description: Verify an absent cost; reputation and a fast benchmark both lie (Claiming an absent cost without reading the emitted code, so a real cost ships as a claimed absence, or work optimised away is reported as absent cost)
 globs: **/*.rs
 alwaysApply: false
 ---
@@ -49,4 +49,4 @@ this cost is absent?**
 `[R:verify-through-production-path]` applied to code generation: a claim measured on a build the
 user never runs is evidence about that build alone.
 
-<!-- relearn:generated v0.1.0 sha256=c1a0bf888c34d0aecdc558246fe807ff9485178e5378a9c8fa737e1c9827a08a rules=R:verify-the-abstraction-compiled-away -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=e259b326801f676011cd643e0496ef52fa2affdee969eb037508f9a249725d2f rules=R:verify-the-abstraction-compiled-away -- DO NOT EDIT; regenerate with `relearn build` -->

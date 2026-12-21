@@ -1,7 +1,7 @@
 +++
 tag = "R:verify-the-abstraction-compiled-away"
 title = "Verify an absent cost; reputation and a fast benchmark both lie"
-error_class = "Claiming an absent cost without reading the emitted code, from an abstraction's reputation or from a near-zero benchmark whose work was optimised away, so a real cost ships as a claimed absence, or absent work is reported as absent cost"
+error_class = "Claiming an absent cost without reading the emitted code, so a real cost ships as a claimed absence, or work optimised away is reported as absent cost"
 home = { kind = "domain", name = "rust" }
 created = "2026-08-24"
 origin = "codified"

@@ -1,7 +1,7 @@
 +++
 tag = "R:verdict-survives-the-channel"
 title = "A check's verdict reaches the decision intact, or the check did not run"
-error_class = "Trusting a status that travelled beside a check, such as a pipeline's last stage or a no-op edit's zero exit, so a failing gate reads green and the guarded action runs"
+error_class = "Trusting a status that travelled beside a check instead of its own verdict, so a failing gate reads green and the guarded action runs"
 home = { kind = "global" }
 created = "2026-09-03"
 origin = "mined"

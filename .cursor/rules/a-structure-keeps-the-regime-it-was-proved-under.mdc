@@ -1,5 +1,5 @@
 ---
-description: A structure is correct only under the concurrency regime its proof assumed (Using a data structure outside the producer/consumer regime its correctness argument was written for, such as a second consumer on an MPSC queue, a second writer on an SPSC ring or a non-reentrant structure entered from a signal handler, so instead of failing loudly it silently duplicates, loses or corrupts under a race that only interleaves under load)
+description: A structure is correct only under the concurrency regime its proof assumed (Using a data structure outside the concurrency regime its correctness argument assumed, so it silently duplicates, loses or corrupts data in a race that interleaves only under load)
 globs: 
 alwaysApply: false
 ---
@@ -62,4 +62,4 @@ Failure-mode check: **what regime does this structure's correctness argument ass
 would fail if I violated it right now?** If the honest answer is "the name says so" or "we are
 careful", the structure is unguarded. The next person to reach for it will not know.
 
-<!-- relearn:generated v0.1.0 sha256=5765dea50605e912042f7a1c7432b602724fcdf60211de288264da6abef451e1 rules=R:a-structure-keeps-the-regime-it-was-proved-under -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=5978f372475fff40b9ad3438adc6905ab5e5b2c5336352e33fc2d00ba056fc76 rules=R:a-structure-keeps-the-regime-it-was-proved-under -- DO NOT EDIT; regenerate with `relearn build` -->

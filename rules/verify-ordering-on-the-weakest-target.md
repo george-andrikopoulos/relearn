@@ -1,7 +1,7 @@
 +++
 tag = "R:verify-ordering-on-the-weakest-target"
 title = "Memory ordering is verified on the weakest architecture it ships to"
-error_class = "Choosing or omitting an atomic ordering, then exercising it only on a strongly-ordered processor where the wrong ordering and the right one are indistinguishable at runtime, so the tests certify a program that reorders on the machine it was actually written for"
+error_class = "Verifying an atomic ordering only on a strongly-ordered processor, where a wrong one runs like the right one, so tests pass on code that reorders where it ships"
 home = { kind = "domain", name = "low-latency" }
 applies_to = ["rust", "java"]
 created = "2026-09-18"

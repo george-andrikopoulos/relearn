@@ -1,7 +1,7 @@
 +++
 tag = "R:seal-closed-trait-sets"
 title = "Seal a trait whose set of implementors is closed"
-error_class = "Leaving a public trait for a closed family implementable outside the crate, so the set silently gains members, and every match, invariant or optimisation assuming it fixed is wrong with no compile error"
+error_class = "Leaving a public trait for a closed family implementable outside the crate, so the set silently gains members and code assuming it fixed is wrong with no compile error"
 home = { kind = "domain", name = "rust" }
 created = "2026-08-24"
 origin = "codified"
@@ -23,7 +23,8 @@ pub trait UnitKind: private::Sealed { fn path_suffix() -> &'static str; }
 * **Leave the trait open only where third-party implementations are a deliberate feature.** An
   unsealed trait can never gain a required method without a breaking change. It can never be
   reasoned about as a whole set. It can never assume it has seen every implementor, yet the code
-  around it is written as though it can.
+  around it is written as though it can. A match over the set, an invariant across its members or
+  an optimisation that assumes it fixed is then wrong, with no compile error to say so.
 * **Seal now rather than later.** Opening a sealed trait later is additive and painless. Closing
   an open one is a breaking change, which in practice means it never happens.
 

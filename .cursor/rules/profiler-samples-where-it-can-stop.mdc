@@ -1,5 +1,5 @@
 ---
-description: A sampling profiler reports where it was allowed to stop, not where the time went (Reading a sampling profile as a map of where time went, when the sampler samples only where the runtime permits, such as a JVM safepoint or a signal-deliverable instruction boundary, so time in code with no such point goes to the next one and the hottest loop in the program can be entirely absent from its own profile)
+description: A sampling profiler reports where it was allowed to stop, not where the time went (Reading a sampling profile as where time went, when the profiler samples only where the runtime lets it stop, so time in unsamplable code goes to whatever runs next)
 globs: 
 alwaysApply: false
 ---
@@ -58,4 +58,4 @@ where measuring is not sufficient, because the measurement itself carries the as
 `[R:no-coordinated-omission]` is the sibling in this domain. There the instrument fails to take
 samples during the events that matter; here it fails to take them in the code that matters.
 
-<!-- relearn:generated v0.1.0 sha256=22e08bc32e7d951aaf33e493a405cb80674e8bd2d3144cef4f1277213ebdbcc4 rules=R:profiler-samples-where-it-can-stop -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=d6c0e349928d9d16064a42fa0dcfd2d661b5823d6b7ab7cde6da4f2629b3e3a3 rules=R:profiler-samples-where-it-can-stop -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -1,5 +1,5 @@
 ---
-description: An unbounded queue converts overload into latency instead of refusal (Leaving a queue unbounded where consumption can fall behind production, so sustained overload becomes a growing backlog, every item late rather than some refused promptly, with no point to shed load until memory or the deadline fails instead)
+description: An unbounded queue converts overload into latency instead of refusal (Leaving a queue unbounded where consumption can fall behind production, so sustained overload makes every item late instead of refusing some promptly, until memory or the deadline fails)
 globs: 
 alwaysApply: false
 ---
@@ -55,4 +55,4 @@ Failure-mode check: **if consumption falls behind production for ten seconds, wh
 do and who finds out?** If the answer is "it grows" and "nobody", there is no overload behaviour
 here, only an overload symptom waiting.
 
-<!-- relearn:generated v0.1.0 sha256=ca240f6750d14389141771598e897b7670c208cf1c9fd541727b25a146686eb8 rules=R:a-queue-without-a-bound-has-no-overload-behaviour -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=efd97e4a438114407cf9ab80b3c617cfa24b7fb214df3aea8676ac22de496d43 rules=R:a-queue-without-a-bound-has-no-overload-behaviour -- DO NOT EDIT; regenerate with `relearn build` -->

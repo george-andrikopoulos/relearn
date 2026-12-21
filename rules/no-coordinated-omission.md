@@ -1,7 +1,7 @@
 +++
 tag = "R:no-coordinated-omission"
 title = "A load generator that waits for the system deletes the system's worst latencies"
-error_class = "Measuring latency with a closed-loop generator that waits for each response, so it stalls with the system and never sends the worst requests, the very events the measurement exists to find; the omission is systematic, always flattering, and worse the worse the system is"
+error_class = "Measuring latency with a closed-loop generator that waits for each response, so it stalls with the system and omits the worst samples the measurement exists to find"
 home = { kind = "domain", name = "low-latency" }
 applies_to = ["rust", "java"]
 created = "2026-09-18"

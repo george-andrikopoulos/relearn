@@ -1,7 +1,7 @@
 +++
 tag = "R:a-measurement-matches-the-regime-it-reports"
 title = "A measurement states whether it ran warm or cold, and matches production"
-error_class = "Timing a path in a thermal and cache regime other than the one it runs in: reporting a cold first execution as the steady state, or discarding warm-up on a path always cold in production and reporting a number no user has ever experienced"
+error_class = "Timing a path in a thermal or cache regime other than production's, warm for cold or cold for warm, so the number reported is one no user experiences"
 home = { kind = "domain", name = "low-latency" }
 applies_to = ["rust", "java"]
 created = "2026-09-18"

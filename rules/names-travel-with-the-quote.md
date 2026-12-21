@@ -1,7 +1,7 @@
 +++
 tag = "R:names-travel-with-the-quote"
 title = "Quoting an incident carries its names past the gate that was holding them"
-error_class = "Copying a private identifier (a product name, a customer, a hostname, a path) out of the repository that protects it into an artefact with a wider audience (a public rule corpus, a paper, an issue, a talk), while the source's detector stays correct and green, because a gate belongs to a repository and the quotation travelled without it"
+error_class = "Copying a private identifier out of the repository that protects it into an artefact with a wider audience, where the source's detector, still green, cannot follow"
 home = { kind = "domain", name = "disclosure" }
 created = "2026-09-06"
 origin = "mined"
@@ -12,7 +12,8 @@ published_incident = "A protected product name was found in a public repository:
 
 A detector for private identifiers is scoped to a tree. It is a list of names somebody
 enumerated, matched against the files of one repository, and it is correct exactly there. Every
-quotation moves content across that boundary, and none of it moves the check.
+quotation moves content across that boundary, and none of it moves the check. The identifier may
+be a product name, a customer, a hostname or a path.
 
 ```text
 Source:       a private repository with a working detector for the name, green throughout

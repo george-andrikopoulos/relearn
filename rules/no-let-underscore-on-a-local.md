@@ -1,7 +1,7 @@
 +++
 tag = "R:no-let-underscore-on-a-local"
 title = "Do not silence an unused local with let _ =; use it, report it, or delete it"
-error_class = "Binding a value computed to decide something or to report a failure, such as a parsed flag, a decoded mode or a caught error, then handing it to let _ = to silence the unused-binding warning, so the distinction or the failure is dropped with no diagnostic while the code reads as considered"
+error_class = "Silencing the unused-binding warning with let _ = on a local computed to decide something or report a failure, so the distinction or the failure is silently dropped"
 home = { kind = "domain", name = "rust" }
 created = "2026-09-26"
 origin = "mined"

@@ -22,8 +22,8 @@ With its why:     Decision: one parser reads the rule files.
   invariants that must never break, the commands to build, run and test, and pointers to the
   other standing documents.
 * **Write the reason beside every decision.** The reasons are the part that decays first and
-  matters most. A decision recorded without its why is indistinguishable from an accident. The
-  next reader then either reverses it or preserves it superstitiously, and both are expensive.
+  matters most. A decision recorded without its why is indistinguishable from an accident.
+  Its reasons then live only in the head of whoever made it. The next reader then either reverses it or preserves it superstitiously, and both are expensive.
 * **On every change that touches design, ask whether this file could still recreate the
   project.** Ask it explicitly, as a question rather than a glance. Skipping that check is how the
   standard becomes a lie. It happens not in one edit but in twenty, each individually defensible.
@@ -167,4 +167,4 @@ A project keeps exactly five standing documents, each with one job:
 Failure-mode check: **does this new knowledge fit into one of the five, or into a domain rule,
 before it gets a file of its own?**
 
-<!-- relearn:generated v0.1.0 sha256=425d688717b5f3c7d34c54e3b8ea588d4d15fbac602ff0ac8ec8ea93376fb37d rules=R:claude-md-recreates-the-project,R:decisions-log-records-rejected-alternatives,R:definition-of-done-every-change,R:features-ledger-names-its-artefact,R:five-files-no-more -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=3cd1c89f837a0c7a649f47ddd9f316e3ff753e38404b0ce84940bf6d55d5dc6a rules=R:claude-md-recreates-the-project,R:decisions-log-records-rejected-alternatives,R:definition-of-done-every-change,R:features-ledger-names-its-artefact,R:five-files-no-more -- DO NOT EDIT; regenerate with `relearn build` -->

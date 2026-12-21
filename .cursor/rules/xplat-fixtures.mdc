@@ -1,5 +1,5 @@
 ---
-description: A test fixture must work on every OS the repository runs on (Writing a test fixture or verifier that passes only on the authoring OS, such as a hardcoded target path, a shell-script stub, a raw-versus-canonical path assertion or an unstripped CR in another tool's output, so a green run certifies one platform while claiming to certify the repository)
+description: A test fixture must work on every OS the repository runs on (Writing a test fixture or verifier that passes only on the authoring OS, so a green run certifies one platform while claiming to certify the repository)
 globs: **/*.rs
 alwaysApply: false
 ---
@@ -29,7 +29,8 @@ let bin = env!("CARGO_BIN_EXE_relearn");    // right on every OS
   not a missing-file error, so it reads as a broken binary rather than a broken path.
 * **Write a fixture that must run as a child process as a small program in the repository's
   language.** Compile it once per test run into `CARGO_TARGET_TMPDIR`, behind a `OnceLock`.
-  The toolchain is guaranteed present wherever the tests run; an interpreter is not.
+  The toolchain is guaranteed present wherever the tests run; an interpreter is not. A
+  shell-script stub runs only where its shell does.
 * **When generating that program's source, write the payload with a byte-level write.** A
   formatting macro parses braces in the payload as format placeholders.
 * **Canonicalize both sides before any path comparison.** On Windows, `canonicalize` returns
@@ -54,4 +55,4 @@ This rule is the in-flight half of a pair:
   in `.gitattributes`.
 * A repository can satisfy either and fail the other.
 
-<!-- relearn:generated v0.1.0 sha256=5ae9656171871b227488a522381901a6c9cd20307850346bdf04d91db35772f2 rules=R:xplat-fixtures -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=0e597b853df219a767af7ffa4c13ad948e355e4b7285ba756bdcb70ec35c71dc rules=R:xplat-fixtures -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -1,7 +1,7 @@
 +++
 tag = "R:attack-the-design-in-a-second-pass"
 title = "Attack the design in a separate pass, and build nothing in it"
-error_class = "Reviewing a design in the pass that produced it, so the review inherits the assumptions it should test, and the component ships on its author's confidence with failure modes unwalked and the simpler alternative never weighed"
+error_class = "Reviewing a design in the pass that produced it, so the review inherits the assumptions it exists to test and the component ships on its author's confidence"
 home = { kind = "domain", name = "low-latency" }
 applies_to = ["rust", "java"]
 created = "2026-09-14"

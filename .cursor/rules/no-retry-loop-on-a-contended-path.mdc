@@ -1,5 +1,5 @@
 ---
-description: A contended path completes in a fixed number of steps, or its worst case is unbounded (Writing a hot path shared by N writers as a compare-and-swap retry loop, so a writer's attempts grow with the other writers present: the mean stays flat, the tail is set by contention, and low-producer load tests cannot see it)
+description: A contended path completes in a fixed number of steps, or its worst case is unbounded (Writing a hot path shared by N writers as a compare-and-swap retry loop, so a writer's attempts grow with the writers present and contention sets its tail)
 globs: 
 alwaysApply: false
 ---
@@ -59,7 +59,7 @@ loop {
   measurement trap is what makes this a rule rather than a preference. A retry loop's mean is
   almost unaffected by contention, because most attempts succeed first time. What moves is the
   tail, and it moves superlinearly. A benchmark at two producers and a production deployment at
-  thirty-two are not the same experiment.
+  thirty-two are not the same experiment. A load test at a low producer count cannot see it.
 
 Failure-mode check, before adopting any lock-free structure on a contended path: **how many times
 can one writer go round before it succeeds, and what bounds that number?** If the answer is "in
@@ -71,4 +71,4 @@ practice, not many", the path is unbounded and nothing holds it.
   producer path is a property of the algorithm. It does not survive being wrapped in something
   that allocates or takes a lock.
 
-<!-- relearn:generated v0.1.0 sha256=26fa112e25a53c86c5ae35c4cfa3239f75f4b2bfaf0b6a054fffa3e671f2ab71 rules=R:no-retry-loop-on-a-contended-path -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=b9f6dbb671a80f8f9c20782ec9dd1f1a96258780df750516ee87bd8c46fd76f8 rules=R:no-retry-loop-on-a-contended-path -- DO NOT EDIT; regenerate with `relearn build` -->

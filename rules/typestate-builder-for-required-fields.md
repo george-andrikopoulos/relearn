@@ -1,7 +1,7 @@
 +++
 tag = "R:typestate-builder-for-required-fields"
 title = "Builders make a missing required field a compile error"
-error_class = "Writing a builder whose build() is always callable, so a missing required field surfaces at run time, as an error the caller may swallow or, worse, a silent default, though it was visible at compile time"
+error_class = "Writing a builder whose build() is always callable, so a missing required field surfaces at run time instead of as a compile error"
 home = { kind = "domain", name = "rust" }
 created = "2026-08-24"
 origin = "codified"
@@ -23,8 +23,9 @@ impl ServerBuilder<Present, Present> { pub fn build(self) -> Server { /* ... */ 
 * **Track each required field in a phantom type parameter.** `Missing` and `Present` record
   whether it is set.
 * **Implement `build()` only for the fully populated combination.** Compare the alternative:
-  `build()` returns `Result<_, MissingField>`, and every caller writes the same `?`. The one
-  caller who writes `unwrap_or_default()` ships a server pointing at nothing.
+  `build()` returns `Result<_, MissingField>`, and every caller writes the same `?`. One caller
+  may swallow the error outright. Worse, the one who writes `unwrap_or_default()` ships a server
+  pointing at nothing.
 * **Keep optional fields as plain setters.** Only what is genuinely required earns a parameter.
 * **Beyond three or four required fields, take a required-arguments struct in `new()` instead.**
   There the parameter list costs more than the problem. The same omission is still a compile

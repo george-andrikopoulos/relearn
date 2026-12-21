@@ -1,7 +1,7 @@
 +++
 tag = "R:features-ledger-names-its-artefact"
 title = "Every feature-ledger entry names the artefact that enforces it, or declares itself exposed"
-error_class = "Recording a feature in the behaviour contract without naming its enforcing type, property or test, so a documented wish is indistinguishable from a documented guarantee and the ledger certifies coverage it does not have"
+error_class = "Recording a feature in the behaviour contract without naming its enforcing artefact, so a documented wish is indistinguishable from a documented guarantee and the ledger certifies coverage it lacks"
 home = { kind = "domain", name = "project-files" }
 created = "2026-08-25"
 origin = "codified"

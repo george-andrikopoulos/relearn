@@ -1,7 +1,7 @@
 +++
 tag = "R:employer-identity-not-in-public-artefacts"
 title = "An employer name, internal product name or role title never reaches a public artefact"
-error_class = "Letting an employer's name, an internal product name or a role title reach a public artefact, where it is a disclosure exposure rather than a detail, and a later deletion does not reach the clones that already have it"
+error_class = "Letting an employer's name, internal product name or role title reach a public artefact, a disclosure exposure rather than a detail, which no later deletion removes from clones already taken"
 home = { kind = "domain", name = "disclosure" }
 created = "2026-09-20"
 origin = "mined"

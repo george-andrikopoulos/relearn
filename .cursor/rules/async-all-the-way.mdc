@@ -1,5 +1,5 @@
 ---
-description: Async is async all the way down (Making a blocking call inside an async context, such as block_on, a synchronous file or socket read, or a std Mutex guard held across an await, so a runtime worker thread parks and every unrelated task scheduled on it stalls)
+description: Async is async all the way down (Making a blocking call inside an async context, so a runtime worker thread parks and every unrelated task scheduled on it stalls)
 globs: **/*.rs
 alwaysApply: false
 ---
@@ -40,4 +40,4 @@ removes the hiding place.
 Failure-mode check: **between two awaits in this async code, what can block the thread it runs
 on?**
 
-<!-- relearn:generated v0.1.0 sha256=d98fed9e3fe873002e3071183aa017ad3e608089bcc336f026ce39acb57f6372 rules=R:async-all-the-way -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=c87914c486ac9108bf56b9541cfcf2eaf26a9aa7dc7c61f4f2e57d3a1622ee32 rules=R:async-all-the-way -- DO NOT EDIT; regenerate with `relearn build` -->

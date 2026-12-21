@@ -1,5 +1,5 @@
 ---
-description: The definition of done runs on every change, and skips are declared (Calling a change complete when the code works, and leaving the enforcing test, the regression pass, the contract, the charter and the open-work list to a later pass that never comes, so the standing documents drift one defensible omission at a time)
+description: The definition of done runs on every change, and skips are declared (Calling a change complete when the code works, leaving its five checks to a later pass that never comes, so the standing documents drift one defensible omission at a time)
 globs: 
 alwaysApply: false
 ---
@@ -35,4 +35,4 @@ A change is done only when five checks pass, in order:
 Failure-mode check: **does the closing statement give all five results, with each skip and each
 inapplicable check named?**
 
-<!-- relearn:generated v0.1.0 sha256=db67a3bbac0a4091020f5b27e66e6dbe1c6489411837903e2e6da11939c3009a rules=R:definition-of-done-every-change -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=e91d6d25584b64ff280fba8b4513757f1453e6be7bd734f52dade77e35fefca7 rules=R:definition-of-done-every-change -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -1,5 +1,5 @@
 ---
-description: A load generator that waits for the system deletes the system's worst latencies (Measuring latency with a closed-loop generator that waits for each response, so it stalls with the system and never sends the worst requests, the very events the measurement exists to find; the omission is systematic, always flattering, and worse the worse the system is)
+description: A load generator that waits for the system deletes the system's worst latencies (Measuring latency with a closed-loop generator that waits for each response, so it stalls with the system and omits the worst samples the measurement exists to find)
 globs: 
 alwaysApply: false
 ---
@@ -63,4 +63,4 @@ does everything right. The scope looks identical, and the remedy is in the harne
 reasoning. Both are one family, a subset wearing the whole, with a different mechanism and a
 different fix.
 
-<!-- relearn:generated v0.1.0 sha256=ed0cc07831e067654d960cc5e9545a8be1304fae4a09e45b82fb8afe2ac99585 rules=R:no-coordinated-omission -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=6075e06939211736b01e5f415b64a4f94c862eb051d1b0574406abc22586055b rules=R:no-coordinated-omission -- DO NOT EDIT; regenerate with `relearn build` -->

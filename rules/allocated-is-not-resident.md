@@ -1,7 +1,7 @@
 +++
 tag = "R:allocated-is-not-resident"
 title = "Memory that has never been touched is not yet memory"
-error_class = "Treating a successful allocation as usable memory, so the first write on a latency-bounded path takes a page fault, once per page, on the first real message instead of at startup, unseen by every allocation-free check"
+error_class = "Treating a successful allocation as usable memory, so the first write to each page faults on the latency-bounded path instead of at startup"
 home = { kind = "domain", name = "low-latency" }
 applies_to = ["rust", "java"]
 created = "2026-09-18"

@@ -1,7 +1,7 @@
 +++
 tag = "R:claude-md-recreates-the-project"
 title = "The project charter is written to the recreation standard"
-error_class = "Writing the project charter to describe what the code is rather than what rebuilding it needs, so the decisions and their reasons live only in the head of whoever made them, and the next reader re-litigates or silently reverses them"
+error_class = "Writing the project charter as what the code is rather than what rebuilding it needs, so the next reader re-litigates or silently reverses decisions whose reasons it never recorded"
 home = { kind = "domain", name = "project-files" }
 created = "2026-08-25"
 origin = "codified"
@@ -25,8 +25,8 @@ With its why:     Decision: one parser reads the rule files.
   invariants that must never break, the commands to build, run and test, and pointers to the
   other standing documents.
 * **Write the reason beside every decision.** The reasons are the part that decays first and
-  matters most. A decision recorded without its why is indistinguishable from an accident. The
-  next reader then either reverses it or preserves it superstitiously, and both are expensive.
+  matters most. A decision recorded without its why is indistinguishable from an accident.
+  Its reasons then live only in the head of whoever made it. The next reader then either reverses it or preserves it superstitiously, and both are expensive.
 * **On every change that touches design, ask whether this file could still recreate the
   project.** Ask it explicitly, as a question rather than a glance. Skipping that check is how the
   standard becomes a lie. It happens not in one edit but in twenty, each individually defensible.

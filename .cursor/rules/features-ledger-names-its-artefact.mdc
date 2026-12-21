@@ -1,5 +1,5 @@
 ---
-description: Every feature-ledger entry names the artefact that enforces it, or declares itself exposed (Recording a feature in the behaviour contract without naming its enforcing type, property or test, so a documented wish is indistinguishable from a documented guarantee and the ledger certifies coverage it does not have)
+description: Every feature-ledger entry names the artefact that enforces it, or declares itself exposed (Recording a feature in the behaviour contract without naming its enforcing artefact, so a documented wish is indistinguishable from a documented guarantee and the ledger certifies coverage it lacks)
 globs: 
 alwaysApply: false
 ---
@@ -44,4 +44,4 @@ artefact?**
 `[R:definition-of-done-every-change]`: the ledger is load-bearing only if it is read before every
 change, and that is why it is that rule's second check rather than a courtesy.
 
-<!-- relearn:generated v0.1.0 sha256=9e94fca21633acc9b5f0b546c892dde8949d3c8ffad713b0e8bd5abf96af4b6c rules=R:features-ledger-names-its-artefact -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=410610d9d37d1eca069f65b049becc2c0e816007df0561c95da12950a78ea0cb rules=R:features-ledger-names-its-artefact -- DO NOT EDIT; regenerate with `relearn build` -->

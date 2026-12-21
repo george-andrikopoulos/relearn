@@ -1,7 +1,7 @@
 +++
 tag = "R:no-syscall-on-a-bounded-path"
 title = "A syscall on a bounded path hands the deadline to the kernel"
-error_class = "Making a system call on a latency-bounded path (a clock read, a log write, a socket operation, a contended lock), so its worst case includes a mode switch, the kernel's work and a partly evicted cache and TLB, unseen in review because a syscall looks like a function call"
+error_class = "Making a system call on a latency-bounded path, so its worst case includes a mode switch, the kernel's work and a partly evicted cache and TLB"
 home = { kind = "domain", name = "low-latency" }
 applies_to = ["rust", "java"]
 created = "2026-09-18"

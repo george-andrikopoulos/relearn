@@ -1,5 +1,5 @@
 ---
-description: Seal a trait whose set of implementors is closed (Leaving a public trait for a closed family implementable outside the crate, so the set silently gains members, and every match, invariant or optimisation assuming it fixed is wrong with no compile error)
+description: Seal a trait whose set of implementors is closed (Leaving a public trait for a closed family implementable outside the crate, so the set silently gains members and code assuming it fixed is wrong with no compile error)
 globs: **/*.rs
 alwaysApply: false
 ---
@@ -19,11 +19,12 @@ pub trait UnitKind: private::Sealed { fn path_suffix() -> &'static str; }
 * **Leave the trait open only where third-party implementations are a deliberate feature.** An
   unsealed trait can never gain a required method without a breaking change. It can never be
   reasoned about as a whole set. It can never assume it has seen every implementor, yet the code
-  around it is written as though it can.
+  around it is written as though it can. A match over the set, an invariant across its members or
+  an optimisation that assumes it fixed is then wrong, with no compile error to say so.
 * **Seal now rather than later.** Opening a sealed trait later is additive and painless. Closing
   an open one is a breaking change, which in practice means it never happens.
 
 Failure-mode check: **can a crate outside this one implement the trait, and does any code here
 assume it cannot?**
 
-<!-- relearn:generated v0.1.0 sha256=bd5aaff632cd0a911b9a07a3e36f9ca360354d8f5c7945ef85ac051739d4abeb rules=R:seal-closed-trait-sets -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=67919dda5a77b18ae561d41eac880480c77ffbd5bb976810ecd328413dc84079 rules=R:seal-closed-trait-sets -- DO NOT EDIT; regenerate with `relearn build` -->

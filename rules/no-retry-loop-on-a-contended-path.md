@@ -1,7 +1,7 @@
 +++
 tag = "R:no-retry-loop-on-a-contended-path"
 title = "A contended path completes in a fixed number of steps, or its worst case is unbounded"
-error_class = "Writing a hot path shared by N writers as a compare-and-swap retry loop, so a writer's attempts grow with the other writers present: the mean stays flat, the tail is set by contention, and low-producer load tests cannot see it"
+error_class = "Writing a hot path shared by N writers as a compare-and-swap retry loop, so a writer's attempts grow with the writers present and contention sets its tail"
 home = { kind = "domain", name = "low-latency" }
 applies_to = ["rust", "java"]
 created = "2026-09-18"
@@ -60,7 +60,7 @@ loop {
   measurement trap is what makes this a rule rather than a preference. A retry loop's mean is
   almost unaffected by contention, because most attempts succeed first time. What moves is the
   tail, and it moves superlinearly. A benchmark at two producers and a production deployment at
-  thirty-two are not the same experiment.
+  thirty-two are not the same experiment. A load test at a low producer count cannot see it.
 
 Failure-mode check, before adopting any lock-free structure on a contended path: **how many times
 can one writer go round before it succeeds, and what bounds that number?** If the answer is "in

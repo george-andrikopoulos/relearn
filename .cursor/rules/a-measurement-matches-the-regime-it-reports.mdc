@@ -1,5 +1,5 @@
 ---
-description: A measurement states whether it ran warm or cold, and matches production (Timing a path in a thermal and cache regime other than the one it runs in: reporting a cold first execution as the steady state, or discarding warm-up on a path always cold in production and reporting a number no user has ever experienced)
+description: A measurement states whether it ran warm or cold, and matches production (Timing a path in a thermal or cache regime other than production's, warm for cold or cold for warm, so the number reported is one no user experiences)
 globs: 
 alwaysApply: false
 ---
@@ -56,4 +56,4 @@ Two neighbours, deliberately separate:
 * `[R:verify-the-abstraction-compiled-away]`: the optimiser removed the work the benchmark was
   timing. That is a warm measurement of nothing at all.
 
-<!-- relearn:generated v0.1.0 sha256=96b9ec5b8880351dc132dabad3c541fab8135910d28428a4bda50cb2f4a08083 rules=R:a-measurement-matches-the-regime-it-reports -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=c691d530bb801fb0d1bb1ad3b4c0d833cb9c2e1bbab6c83360106213bd2f8f03 rules=R:a-measurement-matches-the-regime-it-reports -- DO NOT EDIT; regenerate with `relearn build` -->

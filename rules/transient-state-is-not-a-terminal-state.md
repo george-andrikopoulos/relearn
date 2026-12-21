@@ -1,7 +1,7 @@
 +++
 tag = "R:transient-state-is-not-a-terminal-state"
 title = "A window between two stores is not a state the reader may act on"
-error_class = "Treating the gap between a lock-free writer's two stores as a settled answer, such as reading a not-yet-linked successor as an empty queue and parking, so a published item waits until something unrelated wakes the reader"
+error_class = "Treating the gap between a lock-free writer's two stores as a settled answer, so a published item waits until something unrelated wakes the reader"
 home = { kind = "domain", name = "low-latency" }
 applies_to = ["rust", "java"]
 created = "2026-09-18"

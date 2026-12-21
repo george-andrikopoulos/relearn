@@ -1,7 +1,7 @@
 +++
 tag = "R:detector-excludes-own-definitions"
 title = "A detector excludes its own definitions from its scan"
-error_class = "Writing a check that scans a corpus holding its own text, so a file scan matches itself and is muted, or a process matcher kills or waits on its own shell"
+error_class = "Writing a check whose corpus holds its own text, so it matches itself and is muted, or kills or waits on its own shell"
 home = { kind = "global" }
 created = "2026-07-22"
 origin = "mined"

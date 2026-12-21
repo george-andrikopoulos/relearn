@@ -1,5 +1,5 @@
 ---
-description: Memory that has never been touched is not yet memory (Treating a successful allocation as usable memory, so the first write on a latency-bounded path takes a page fault, once per page, on the first real message instead of at startup, unseen by every allocation-free check)
+description: Memory that has never been touched is not yet memory (Treating a successful allocation as usable memory, so the first write to each page faults on the latency-bounded path instead of at startup)
 globs: 
 alwaysApply: false
 ---
@@ -64,4 +64,4 @@ a boot parameter: no choice of container or crate reaches this.
 `[R:no-stall-inside-a-publication-window]` is where it bites hardest. A page fault taken between
 a writer's two stores holds the window open for its whole duration.
 
-<!-- relearn:generated v0.1.0 sha256=c0a5e7dd6f436a290b2e6071e1df63cb472de3860fffddff5c035028f7f41390 rules=R:allocated-is-not-resident -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=3f45bf5e7ffeb54a8ef1b3a4942f5c01cb1b001ac947d4d6f410ea462cb7ac05 rules=R:allocated-is-not-resident -- DO NOT EDIT; regenerate with `relearn build` -->

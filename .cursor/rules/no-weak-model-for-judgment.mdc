@@ -1,5 +1,5 @@
 ---
-description: Never route judgment work to a weak model, and never embed a sub-tier local LLM (Wiring a meaningfully less capable model into a tool for work that needs judgment, because it is convenient or needs no key, so the tool degrades wherever that model runs)
+description: Never route judgment work to a weak model, and never embed a sub-tier local LLM (Wiring a meaningfully less capable model into a tool for work that needs judgment, for convenience or to avoid needing a key, so the tool degrades wherever it runs)
 globs: 
 alwaysApply: true
 ---
@@ -27,4 +27,4 @@ that tool everywhere it runs, and silently.
 Failure-mode check: **is the answer this model gives a judgement, and is it going to the capable model
 the tool already reaches?**
 
-<!-- relearn:generated v0.1.0 sha256=ff767cb179015479d81a23efebdb34d3ac2f7e1cc915339cc37f4008fe6cd2d4 rules=R:no-weak-model-for-judgment -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=f7e85950981d3bb5f0ca0e727befa2aa7b14edb6fd7d6651994242fc1f1e3dad rules=R:no-weak-model-for-judgment -- DO NOT EDIT; regenerate with `relearn build` -->

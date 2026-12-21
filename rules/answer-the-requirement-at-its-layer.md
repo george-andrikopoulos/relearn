@@ -1,7 +1,7 @@
 +++
 tag = "R:answer-the-requirement-at-its-layer"
 title = "Answer a requirement at the layer it lives at"
-error_class = "Discharging a systems-level requirement (no perturbing a neighbouring isolated core, no page fault on the send path, no lock a real-time thread contends for) with a library-level choice, so it is recorded as satisfied while nothing in the system holds it"
+error_class = "Discharging a systems-level requirement with a library-level choice, so it is recorded as satisfied while nothing in the system holds it"
 home = { kind = "domain", name = "low-latency" }
 applies_to = ["rust", "java"]
 created = "2026-09-14"

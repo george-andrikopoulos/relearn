@@ -1,7 +1,7 @@
 +++
 tag = "R:errors-name-what-failed"
 title = "Error enums carry the values that identify the failure"
-error_class = "Modelling an error as a string or a field-less variant, so the caller cannot match on what failed, and the message omits the path, address, key or elapsed time needed to act"
+error_class = "Modelling an error as a string or a field-less variant, so the caller cannot match on what failed and the message omits the values needed to act"
 home = { kind = "domain", name = "rust" }
 created = "2026-08-24"
 origin = "codified"
@@ -83,8 +83,8 @@ pub enum ConnectError {
 * **Make each distinct failure a variant of a `thiserror` enum.** The caller can then `match`:
   retry a `Timeout`, surface a `Tcp`. A string leaves it parsing prose that changes the next time
   someone edits a message.
-* **Make every variant carry the values that identify the instance.** The message then names the
-  actual address. One log line is enough to act on, rather than the start of an investigation.
+* **Make every variant carry the values that identify the instance.** Such a value may be a path,
+  an address, a key or an elapsed time. The message then names the actual address. One log line is enough to act on, rather than the start of an investigation.
 * **Keep the cause in `#[source]`, not interpolated into the text.** The chain then prints once,
   at the edge. No layer restates the layer beneath it.
 * **Give one variant to each condition a caller could plausibly treat differently.** Collapsing

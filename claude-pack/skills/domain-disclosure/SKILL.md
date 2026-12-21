@@ -47,7 +47,8 @@ text came from, nothing covers where it is going.
 
 A detector for private identifiers is scoped to a tree. It is a list of names somebody
 enumerated, matched against the files of one repository, and it is correct exactly there. Every
-quotation moves content across that boundary, and none of it moves the check.
+quotation moves content across that boundary, and none of it moves the check. The identifier may
+be a product name, a customer, a hostname or a path.
 
 ```text
 Source:       a private repository with a working detector for the name, green throughout
@@ -129,7 +130,7 @@ and have I looked at that rather than at a document about it?**
 > Has recurred 2 time(s) since it was written; most recently 2026-12-01.
 
 When you search for a thing whose whole problem is that it exists, your search output is another
-copy of it.
+copy of it. The thing may be a secret, a credential, a banned name or someone's personal data.
 
 ```text
 Leaks:  print the parent path of each match instead of the match. Where a directory's own
@@ -194,4 +195,4 @@ Exception:  gh repo create my-tool --public --source . # allow:public-repo: the 
 
 Failure-mode check, at creation: **did I choose this visibility, or accept it?**
 
-<!-- relearn:generated v0.1.0 sha256=a5275a66f6225a50dc257b6ae92128cd92d8b7eae2a93751f94b7edf0ee9f348 rules=R:employer-identity-not-in-public-artefacts,R:names-travel-with-the-quote,R:no-tool-attribution-in-public-artefacts,R:report-the-hit-not-the-match,R:repository-private-by-default -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=3b8d8c00519b1c3693e52935580d7605da787c7ccafd1184a06675021d3a6717 rules=R:employer-identity-not-in-public-artefacts,R:names-travel-with-the-quote,R:no-tool-attribution-in-public-artefacts,R:report-the-hit-not-the-match,R:repository-private-by-default -- DO NOT EDIT; regenerate with `relearn build` -->

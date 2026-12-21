@@ -1,7 +1,7 @@
 +++
 tag = "R:profiler-samples-where-it-can-stop"
 title = "A sampling profiler reports where it was allowed to stop, not where the time went"
-error_class = "Reading a sampling profile as a map of where time went, when the sampler samples only where the runtime permits, such as a JVM safepoint or a signal-deliverable instruction boundary, so time in code with no such point goes to the next one and the hottest loop in the program can be entirely absent from its own profile"
+error_class = "Reading a sampling profile as where time went, when the profiler samples only where the runtime lets it stop, so time in unsamplable code goes to whatever runs next"
 home = { kind = "domain", name = "low-latency" }
 applies_to = ["rust", "java"]
 created = "2026-09-18"

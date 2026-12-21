@@ -226,6 +226,13 @@ their provenance is, rather than being copied here.
   from the original. Disclosure bodies use nothing from any incident field, checked by counting 24
   private terms before and after. The three skills grew from 8.4, 12.6 and 51.1 KB to 10.2, 13.8 and
   56.1 KB. George reads the diff of every older set.
+- [x] **The long error classes shortened** (2026-12-21). 44 error classes across `global`,
+  `domain-rust`, `domain-project-files`, `domain-disclosure` and `domain-low-latency` ran past 30
+  words (up to 58); every error class in those sets is now one sentence of 30 words or fewer. The
+  lists of cases moved to the body, where most already were; 13 rules gained a sentence carrying a
+  case the body lacked. Two reviewers that did not write them found 13 problems (dropped qualifiers
+  such as "promptly", "silently" and "that never comes", dropped cases such as "thermal", and one
+  narrowed scope), all fixed. `no-weak-model-for-judgment` keeps "key", not "API key".
 - [ ] **`NOTHING YET — exposed`: whether the rewrites change behaviour.** `verify-through-production-path`
   and `signal-needs-a-consequence` have probes: run `scripts/probe-run.sh` on each, old wording against
   new (paid; `--dry-run` first for the estimate).

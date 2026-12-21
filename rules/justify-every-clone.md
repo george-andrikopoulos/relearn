@@ -1,7 +1,7 @@
 +++
 tag = "R:justify-every-clone"
 title = "Every clone() carries its reason, or the design is wrong"
-error_class = "Reaching for clone() to silence the borrow checker, so an ownership problem is paid for in an allocation and a second copy of state that can drift from the original, instead of being designed out"
+error_class = "Reaching for clone() to silence the borrow checker, so an ownership problem is paid for in an allocation and a second copy of state that can drift"
 home = { kind = "domain", name = "rust" }
 created = "2026-08-24"
 origin = "codified"

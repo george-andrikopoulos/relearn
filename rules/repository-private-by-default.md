@@ -1,7 +1,7 @@
 +++
 tag = "R:repository-private-by-default"
 title = "A repository is created private; going public is an explicit decision"
-error_class = "Creating a repository public by default, so it is published by omission rather than by decision; unlike privacy, publication has no undo, because clones and mirrors do not take a later visibility change with them"
+error_class = "Creating a repository public by default, so it is published by omission rather than by decision, and the publication cannot be undone"
 home = { kind = "domain", name = "disclosure" }
 created = "2026-09-20"
 origin = "codified"

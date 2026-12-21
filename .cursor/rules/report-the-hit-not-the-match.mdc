@@ -1,5 +1,5 @@
 ---
-description: Report the hit, never the match (Printing what a search found when its whole problem is that it exists (a secret, a credential, a banned name, someone's personal data) in any output field: the matched text, a context line, an error message, or a path whose last component is the name)
+description: Report the hit, never the match (Printing, in any output field, what a search found when its whole problem is that it exists, so the output becomes another copy of it)
 globs: 
 alwaysApply: false
 ---
@@ -11,7 +11,7 @@ alwaysApply: false
 > Has recurred 2 time(s) since it was written; most recently 2026-12-01.
 
 When you search for a thing whose whole problem is that it exists, your search output is another
-copy of it.
+copy of it. The thing may be a secret, a credential, a banned name or someone's personal data.
 
 ```text
 Leaks:  print the parent path of each match instead of the match. Where a directory's own
@@ -47,4 +47,4 @@ it?**
 * `[R:names-travel-with-the-quote]` is the third face of the same identifier: not printing it,
   but writing it down somewhere with a wider audience.
 
-<!-- relearn:generated v0.1.0 sha256=50108698ee69066ce4997ffec8027c069a53b128fcac916ee3217ec7de88cb57 rules=R:report-the-hit-not-the-match -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=0c8773be5656fc99a4056e5380c8db855194e328d146a9800e59f8e812c91451 rules=R:report-the-hit-not-the-match -- DO NOT EDIT; regenerate with `relearn build` -->

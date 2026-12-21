@@ -1,5 +1,5 @@
 ---
-description: Tool attribution is off by decision and verified, never off by assumption (Assuming the authorship or attribution metadata a tool inserts by default is off, without reading the default, so a commit trailer, generated header or document property reaches a published artefact; a disclosure policy is breached by omission, and the artefact is public before anyone notices)
+description: Tool attribution is off by decision and verified, never off by assumption (Assuming a tool's default authorship or attribution metadata is off without reading the setting, so it reaches a published artefact unnoticed and breaches a disclosure policy by omission)
 globs: 
 alwaysApply: false
 ---
@@ -46,4 +46,4 @@ git log --grep='Co-Authored-By' --oneline | wc -l                              #
 Failure-mode check, for any tool that can sign its own work: **what would I see if this were on,
 and have I looked at that rather than at a document about it?**
 
-<!-- relearn:generated v0.1.0 sha256=29b2c48951245d7efc9e74520ee889cd417aaf5a4b973b3d174dcf24fe9b4d20 rules=R:no-tool-attribution-in-public-artefacts -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=2acc450c7b5e05986545fa5bd0878af370b41ab326d8990990580e86978eaf11 rules=R:no-tool-attribution-in-public-artefacts -- DO NOT EDIT; regenerate with `relearn build` -->

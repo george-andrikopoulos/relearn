@@ -1,7 +1,7 @@
 +++
 tag = "R:definition-of-done-every-change"
 title = "The definition of done runs on every change, and skips are declared"
-error_class = "Calling a change complete when the code works, and leaving the enforcing test, the regression pass, the contract, the charter and the open-work list to a later pass that never comes, so the standing documents drift one defensible omission at a time"
+error_class = "Calling a change complete when the code works, leaving its five checks to a later pass that never comes, so the standing documents drift one defensible omission at a time"
 home = { kind = "domain", name = "project-files" }
 created = "2026-08-25"
 origin = "codified"

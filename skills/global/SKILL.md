@@ -318,7 +318,7 @@ Stale:   FEATURES.md still said "Nothing checks those numbers against the librar
 
 * **Update every list, example and doc snippet that describes what you changed, in the same
   change.** A doc that lags the code it describes is worse than no doc. A reader trusts it and acts
-  on stale guidance.
+  on stale guidance. A hygiene set and a format sample are such lists and examples.
 * **Keep the behaviour contract and its examples true.** They are load-bearing only while they are.
 
 Failure-mode check: **which checked-in text describes what this change just changed, and is it
@@ -379,7 +379,8 @@ Control:  a check that reads the state on every push
 ```
 
 * **Name the line, test or check that enforces each safety claim in prose, or delete the
-  sentence.** A guarantee with no reader is worse than no guarantee. It is read as coverage, and
+  sentence.** Such a claim may sit in a comment, a docstring, a readme promise or a ledger line.
+  A guarantee with no reader is worse than no guarantee. It is read as coverage, and
   it ends the inquiry.
 * **State what a completeness check consumed.** Write "verified by grepping `model:` across N
   agent files", not "verified". The gap between the scope of the check and the scope of the claim
@@ -739,7 +740,8 @@ end. A repository can satisfy either rule and fail the other.
 > Has recurred 1 time(s) since it was written; most recently 2026-09-26.
 
 When a class of mistake can be designed out, design it out, rather than adding a control that
-catches it after the fact. A control that catches a mistake still admits the mistake. A design
+catches it after the fact. A check, a guard and a review step are all such controls.
+A control that catches a mistake still admits the mistake. A design
 that cannot express the mistake retires the whole class.
 
 ```text
@@ -1162,4 +1164,4 @@ Failure-mode check: **what else in this system can produce the string my check a
 * `[R:guarantee-needs-a-reader]`: same family. That rule fires when nothing enforces the claim; this
   one fires when something does and accepts the wrong evidence.
 
-<!-- relearn:generated v0.1.0 sha256=8046883508f930a98c502c2fcb1577b2ab97bafc10e8c0ffceaf07e54e753b56 rules=R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=a51380a3e5ca084f7ef31bd0fb610544298cc3925ea3361ea15da05dc1a1c87e rules=R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact -- DO NOT EDIT; regenerate with `relearn build` -->

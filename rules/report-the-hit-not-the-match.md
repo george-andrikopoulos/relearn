@@ -1,7 +1,7 @@
 +++
 tag = "R:report-the-hit-not-the-match"
 title = "Report the hit, never the match"
-error_class = "Printing what a search found when its whole problem is that it exists (a secret, a credential, a banned name, someone's personal data) in any output field: the matched text, a context line, an error message, or a path whose last component is the name"
+error_class = "Printing, in any output field, what a search found when its whole problem is that it exists, so the output becomes another copy of it"
 home = { kind = "domain", name = "disclosure" }
 created = "2026-09-05"
 origin = "mined"
@@ -19,7 +19,7 @@ incident = "A web app's review server. Diagnosing why a reviewer could not sign 
 +++
 
 When you search for a thing whose whole problem is that it exists, your search output is another
-copy of it.
+copy of it. The thing may be a secret, a credential, a banned name or someone's personal data.
 
 ```text
 Leaks:  print the parent path of each match instead of the match. Where a directory's own

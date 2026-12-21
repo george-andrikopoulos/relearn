@@ -1,5 +1,5 @@
 ---
-description: A writer that can be stopped mid-publication makes the reader's latency the scheduler's (Publishing with two stores from a thread that can be cancelled, preempted, paused at a safepoint or faulted between them, so a blocked reader waits for whatever stopped the writer, bounded by the scheduler, the collector or the page cache, not the algorithm)
+description: A writer that can be stopped mid-publication makes the reader's latency the scheduler's (Publishing with two stores from a thread that can be stopped between them, so a blocked reader waits on whatever stopped the writer, not on the algorithm)
 globs: 
 alwaysApply: false
 ---
@@ -72,4 +72,4 @@ rule is the invoice.
 `[R:transient-state-is-not-a-terminal-state]` is the reader's obligation inside the same window.
 Satisfying it is necessary, and does nothing whatever about a writer that has stopped.
 
-<!-- relearn:generated v0.1.0 sha256=b3d372c33cea4c23706e56b07bdd592335714e87490b209da36159b6a40b9b6e rules=R:no-stall-inside-a-publication-window -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=9aeb5e619b414758eb49a513fbd6e0639fa5e3c7fe0a680d7903187d1a280814 rules=R:no-stall-inside-a-publication-window -- DO NOT EDIT; regenerate with `relearn build` -->

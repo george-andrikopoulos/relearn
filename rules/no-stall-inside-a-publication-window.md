@@ -1,7 +1,7 @@
 +++
 tag = "R:no-stall-inside-a-publication-window"
 title = "A writer that can be stopped mid-publication makes the reader's latency the scheduler's"
-error_class = "Publishing with two stores from a thread that can be cancelled, preempted, paused at a safepoint or faulted between them, so a blocked reader waits for whatever stopped the writer, bounded by the scheduler, the collector or the page cache, not the algorithm"
+error_class = "Publishing with two stores from a thread that can be stopped between them, so a blocked reader waits on whatever stopped the writer, not on the algorithm"
 home = { kind = "domain", name = "low-latency" }
 applies_to = ["rust", "java"]
 created = "2026-09-18"

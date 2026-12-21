@@ -1,7 +1,7 @@
 +++
 tag = "R:no-false-sharing-on-a-hot-line"
 title = "Two hot values on one cache line contend without sharing anything"
-error_class = "Placing independent values that different cores write within one cache line, so the coherence protocol serialises writes the program never made dependent, with no shared datum, no lock to find and nothing in the source that looks wrong"
+error_class = "Placing independent values that different cores write within one cache line, so coherence serialises writes the program never made dependent, with nothing in the source to show it"
 home = { kind = "domain", name = "low-latency" }
 applies_to = ["rust", "java"]
 created = "2026-09-18"

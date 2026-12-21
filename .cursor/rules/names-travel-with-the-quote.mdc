@@ -1,5 +1,5 @@
 ---
-description: Quoting an incident carries its names past the gate that was holding them (Copying a private identifier (a product name, a customer, a hostname, a path) out of the repository that protects it into an artefact with a wider audience (a public rule corpus, a paper, an issue, a talk), while the source's detector stays correct and green, because a gate belongs to a repository and the quotation travelled without it)
+description: Quoting an incident carries its names past the gate that was holding them (Copying a private identifier out of the repository that protects it into an artefact with a wider audience, where the source's detector, still green, cannot follow)
 globs: 
 alwaysApply: false
 ---
@@ -10,7 +10,8 @@ alwaysApply: false
 
 A detector for private identifiers is scoped to a tree. It is a list of names somebody
 enumerated, matched against the files of one repository, and it is correct exactly there. Every
-quotation moves content across that boundary, and none of it moves the check.
+quotation moves content across that boundary, and none of it moves the check. The identifier may
+be a product name, a customer, a hostname or a path.
 
 ```text
 Source:       a private repository with a working detector for the name, green throughout
@@ -43,4 +44,4 @@ FROM, nothing covers the destination.
   artefact, where it is committed, pushed, indexed and mirrored. The identifier is the same and
   the surface differs. The fixes do not substitute for one another.
 
-<!-- relearn:generated v0.1.0 sha256=4575d7be2cf68d733e95cbfdf8f0006ae74d86591dd7fadf7f8ffd8e441cfbbf rules=R:names-travel-with-the-quote -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=ee319fe9274d7bf58da4b84e78cee3041a3d98747a00ae98d3bdd22ef59e1c96 rules=R:names-travel-with-the-quote -- DO NOT EDIT; regenerate with `relearn build` -->
