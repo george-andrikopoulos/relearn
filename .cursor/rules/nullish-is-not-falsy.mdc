@@ -1,6 +1,6 @@
 ---
 description: Default with `??` and compare with `===`: falsy is not the same as absent (Writing `x || fallback`, `if (!x)` or loose `==` comparisons to mean 'no value', when 0, NaN, an empty string and false are valid values and `==` coerces across types -- so a quantity of 0 takes the default, an empty string is treated as missing, `"0" == 0` is true, and the branch taken depends on a coercion table nobody consulted)
-globs: **/*.ts,**/*.tsx
+globs: **/*.js,**/*.jsx,**/*.mjs,**/*.cjs,**/*.ts,**/*.tsx
 alwaysApply: false
 ---
 
@@ -35,4 +35,4 @@ const retries = opts.retries ?? 3;   // 0 stays 0
 Failure-mode check: **can this value legitimately be 0, "" or false — and if it is, which branch
 runs?**
 
-<!-- relearn:generated v0.1.0 sha256=c807b838a3c71cf2b82992ae210f27dcfeefd706313004cfedbf00bbc9b9147f rules=R:nullish-is-not-falsy -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=b248ac48d164a2a46a29469b4c32ac58339beac909e72a689f93b1b913038757 rules=R:nullish-is-not-falsy -- DO NOT EDIT; regenerate with `relearn build` -->

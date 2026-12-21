@@ -9,6 +9,7 @@ rules-pack/
 └── .claude/rules/
     ├── domain-go.md      paths: **/*.go
     ├── domain-java.md    paths: **/*.java
+    ├── domain-javascript.md  paths: **/*.js, **/*.jsx, **/*.mjs, **/*.cjs, **/*.ts, **/*.tsx
     ├── domain-pyo3.md    paths: **/*.rs, **/*.py
     ├── domain-python.md  paths: **/*.py
     ├── domain-rattle.md  paths: **/*.rt, **/*.antt

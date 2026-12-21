@@ -1,0 +1,34 @@
+---
+description: Plain JavaScript can still be checked: turn on checkJs and write the types in JSDoc (Leaving a JavaScript codebase with no checker because it has no TypeScript, so that a misspelled property is `undefined`, a wrong argument is converted, and both reach production, when the same compiler reads JavaScript without any build step)
+globs: **/*.js,**/*.jsx,**/*.mjs,**/*.cjs,**/*.ts,**/*.tsx
+alwaysApply: false
+---
+
+# Plain JavaScript can still be checked: turn on checkJs and write the types in JSDoc [R:plain-javascript-can-be-type-checked]
+
+```js
+// @ts-check
+/** @param {number} n */
+export function twice(n) { return n * 2; }
+
+twice("4");                                 // error: string is not assignable to number
+const o = { retries: 1 };  o.retires = 2;   // error: property 'retires' does not exist
+```
+
+Without the first line, both run, and the second quietly adds a property.
+
+* **Start with `// @ts-check`** in the files that matter most, then set `allowJs`, `checkJs` and
+  `noEmit` in a `tsconfig.json` for the rest. The code that ships does not change.
+* **Run it in the gate** as `tsc --noEmit`, not only in an editor
+  (`[R:a-bundler-strips-types-it-never-checks]`).
+* **Write types where values cross**: exported functions and what enters from outside. Inference does
+  the rest.
+* **Share a type** with `@typedef`, or import one: `/** @import { Order } from "./types.js" */`.
+* **Lint as well.** ESLint's recommended set finds what types do not: a variable that nothing reads, a `case` that
+  falls through, a condition that is always true.
+* **For a new program of any size, propose TypeScript.** Choose JSDoc where a build step is not
+  wanted: a script, a small library, a page with no bundler.
+
+Failure-mode check: **if I misspell a property name now, which command fails?**
+
+<!-- relearn:generated v0.1.0 sha256=4d833d14268814d5d36fc61d1c8ba10704efdd18cfda14a8e836295ea8f1ca0e rules=R:plain-javascript-can-be-type-checked -- DO NOT EDIT; regenerate with `relearn build` -->

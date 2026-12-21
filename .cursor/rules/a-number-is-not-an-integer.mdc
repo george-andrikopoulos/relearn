@@ -1,6 +1,6 @@
 ---
 description: A JavaScript number is a double: integers above 2^53 lose digits, and parsing a number is explicit (Treating `number` as an integer type -- holding 64-bit identifiers, database bigints, nanosecond timestamps or large counters in it, or letting `JSON.parse` turn them into numbers -- so values above Number.MAX_SAFE_INTEGER round silently to a neighbouring integer and two distinct IDs compare equal; or converting strings with `Number()`, `parseInt` or unary plus without checking, so `Number("")` is 0, `parseInt("12px")` is 12, and NaN propagates through arithmetic without an error)
-globs: **/*.ts,**/*.tsx
+globs: **/*.js,**/*.jsx,**/*.mjs,**/*.cjs,**/*.ts,**/*.tsx
 alwaysApply: false
 ---
 
@@ -32,4 +32,4 @@ JSON.parse('{"id": 9007199254740993}').id   // 9007199254740992: a different ID
 Failure-mode check, for every numeric value: **can it exceed 2^53, and if it arrived as text,
 what did the parse refuse?**
 
-<!-- relearn:generated v0.1.0 sha256=d038dc68c2d8d154f810d0070349844115db0eff9fa7753a43e44b5c1cb31dd5 rules=R:a-number-is-not-an-integer -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=f98fb629a9f7fe121cbcb8e90c8542de11fb58fe23ef0c8994818620b09e52be rules=R:a-number-is-not-an-integer -- DO NOT EDIT; regenerate with `relearn build` -->

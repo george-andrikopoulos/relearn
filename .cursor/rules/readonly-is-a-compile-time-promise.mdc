@@ -1,6 +1,6 @@
 ---
 description: `readonly` and `as const` are compile-time and shallow: share data immutably, and copy deliberately (Treating `readonly`, `Readonly<T>`, `ReadonlyArray` or `as const` as protection at runtime, or a spread `{ ...obj }` or `[...arr]` as an independent copy -- so a mutable alias elsewhere, an assertion, or a nested object changes data another part of the program holds, a function mutates the array it was passed, and a copied state object shares its nested arrays with the original)
-globs: **/*.ts,**/*.tsx
+globs: **/*.js,**/*.jsx,**/*.mjs,**/*.cjs,**/*.ts,**/*.tsx
 alwaysApply: false
 ---
 
@@ -35,4 +35,4 @@ next.items.push(item);           // mutates state.items as well
 Failure-mode check, for every object that crosses a function boundary: **if anything mutates a
 nested value through either reference, who else sees it?**
 
-<!-- relearn:generated v0.1.0 sha256=10d3d9aa8e427ccaaffcd6b5714a0e78bf4e3089b95a375a44d8eb9ae66b5c17 rules=R:readonly-is-a-compile-time-promise -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=a311cbfb3b6ece5dc05ef571b9e618b49804371a65873d5d3e716ef6a8d82725 rules=R:readonly-is-a-compile-time-promise -- DO NOT EDIT; regenerate with `relearn build` -->

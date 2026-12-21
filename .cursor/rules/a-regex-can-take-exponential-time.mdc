@@ -1,0 +1,36 @@
+---
+description: A regular expression applied to outside input can take exponential time, so bound the input and keep the pattern simple (Matching text from outside against a pattern with nested or overlapping repetition, such as `^(a+)+$` or `(\w+\s?)*$`, so that a short string that almost matches takes seconds or years and stops the whole process, or building a pattern from user text without escaping it)
+globs: **/*.js,**/*.jsx,**/*.mjs,**/*.cjs,**/*.ts,**/*.tsx
+alwaysApply: false
+---
+
+# A regular expression applied to outside input can take exponential time, so bound the input and keep the pattern simple [R:a-regex-can-take-exponential-time]
+
+The engine backtracks: when a match fails, it tries every other way to divide the text. Where one
+repetition sits inside another over the same characters, the number of ways doubles with each
+character.
+
+```js
+/^(a+)+$/.test("a".repeat(28) + "!")   // 1.4 s on one machine, and each further "a" about doubles it
+```
+
+Nothing can interrupt it, and it holds the only thread (`[R:a-long-task-blocks-every-other]`), so one
+request stops the server.
+
+* **Limit the length first**, before the pattern runs, to what the field can really hold.
+* **Avoid a repetition inside a repetition**, and neighbours that match the same characters:
+  `(\w+\s?)*`, `(a|a)*`, `.*.*`. Write the pattern so that each character can be consumed in only one
+  way.
+* **Anchor it** with `^` and `$`. An unanchored pattern is tried again from every position.
+* **Prefer a parser or plain string methods** for structured text: `new URL(s)`, `split`,
+  `startsWith`. An address is checked by sending mail to it, not by a page of pattern.
+* **Escape text that becomes part of a pattern** with `RegExp.escape(s)` where the runtime has it, as
+  Node 24 does. Never accept a whole pattern from a user, unless a linear-time engine such as RE2
+  runs it.
+* **Test the near miss.** A pattern is fast on what it accepts. The slow case is a long input that
+  fails at its last character.
+
+Failure-mode check, for each pattern that meets outside text: **how long does it take on the longest
+input allowed, when the last character is wrong?**
+
+<!-- relearn:generated v0.1.0 sha256=785e21308657c2da9eb8e3161fc6f12e8b028ff515e627b2d13373b12ba92ef8 rules=R:a-regex-can-take-exponential-time -- DO NOT EDIT; regenerate with `relearn build` -->

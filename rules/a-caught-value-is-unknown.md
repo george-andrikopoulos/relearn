@@ -2,7 +2,7 @@
 tag = "R:a-caught-value-is-unknown"
 title = "A caught value is unknown: narrow it, chain the cause, and throw Errors that name what failed"
 error_class = "Writing `catch (e: any)` or reading `e.message` from a caught value as if it were always an Error, when JavaScript can throw anything -- a string, a plain object, undefined -- so the handler itself throws; rethrowing a new error without `cause`, so the original stack is lost; or throwing strings and generic Errors whose message is the only description of what failed, so callers branch by parsing text"
-home = { kind = "domain", name = "typescript" }
+home = { kind = "domain", name = "javascript" }
 created = "2026-12-12"
 origin = "codified"
 status = { kind = "active" }

@@ -1,6 +1,6 @@
 ---
 description: A method passed as a value loses its `this`: pass an arrow, or bind it (Passing an object's method as a callback -- `addEventListener("click", this.handle)`, `promise.then(service.save)`, `emitter.on("done", job.finish)` -- when JavaScript decides `this` at the call, not at the definition, so the method runs with `this` undefined or set to the caller's object, and fails with 'cannot read properties of undefined' or, worse, reads and writes properties on the wrong object)
-globs: **/*.ts,**/*.tsx
+globs: **/*.js,**/*.jsx,**/*.mjs,**/*.cjs,**/*.ts,**/*.tsx
 alwaysApply: false
 ---
 
@@ -35,4 +35,4 @@ lost.
 Failure-mode check, for every method reference that is not called on the spot: **what will
 `this` be when it runs?**
 
-<!-- relearn:generated v0.1.0 sha256=fce400085b3cdfc16bdde3ec3eccf5bd4535bfbfc2f349017e4467e6bf6788e4 rules=R:a-method-passed-is-unbound -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=f7db4c09477230afdb5b0f1ddfa21f26251ab07862f8cc6777a1f4639af2acd7 rules=R:a-method-passed-is-unbound -- DO NOT EDIT; regenerate with `relearn build` -->

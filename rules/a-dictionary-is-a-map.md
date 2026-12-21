@@ -2,7 +2,7 @@
 tag = "R:a-dictionary-is-a-map"
 title = "Keyed data whose keys come from outside is a Map, never a plain object"
 error_class = "Using a plain object as a dictionary keyed by external input -- user names, tags, header names, JSON keys -- so a key such as `__proto__`, `constructor` or `toString` collides with inherited properties, `key in obj` is true for keys nobody stored, a recursive merge of attacker-controlled JSON pollutes Object.prototype for the whole process, and an index signature hides that a lookup can miss"
-home = { kind = "domain", name = "typescript" }
+home = { kind = "domain", name = "javascript" }
 created = "2026-12-12"
 origin = "codified"
 status = { kind = "active" }

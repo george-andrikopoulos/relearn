@@ -15,7 +15,8 @@ claude-pack/
     ├── domain-java/SKILL.md                     13 rules — the Java language discipline
     ├── domain-python/SKILL.md                   16 rules — the Python language discipline
     ├── domain-pyo3/SKILL.md                     10 rules — Rust extensions for Python (PyO3)
-    ├── domain-typescript/SKILL.md               15 rules — the TypeScript language discipline
+    ├── domain-javascript/SKILL.md               26 rules — the JavaScript runtime discipline; TypeScript needs it too
+    ├── domain-typescript/SKILL.md                6 rules — the TypeScript type discipline
     ├── domain-go/SKILL.md                       16 rules — the Go language discipline
     ├── domain-rattle/SKILL.md                   17 rules — the Rattle language discipline
     ├── domain-shell/SKILL.md                    18 rules — the shell scripting discipline
@@ -113,7 +114,7 @@ two layers into one file, or split one across several. Create no other files.
 STEP 4 — Report each destination path and its line count, and confirm that no existing
 file was modified or replaced. Expected line counts: global 721, domain-project-files 74,
 domain-disclosure 139, domain-rust 240, domain-low-latency 753, domain-java 535,
-domain-python 585, domain-pyo3 377, domain-typescript 489, domain-go 502, domain-rattle 494,
+domain-python 585, domain-pyo3 377, domain-javascript 740, domain-typescript 207, domain-go 502, domain-rattle 494,
 domain-shell 445, domain-sql 402, domain-iam 455, domain-agent-tooling 52, project-relearn 16, project-stochos-lab 24,
 project-design-architecture-tool 95.
 ```

@@ -1,0 +1,34 @@
+---
+description: An error event with no listener is thrown and ends the process, and a try around pipe does not catch it (Creating a stream, socket, server or child process with no `error` listener, or joining streams with `.pipe()` inside a `try`, so that a missing file or a reset connection is thrown later, outside the `try`, and ends a server that was handling other requests)
+globs: **/*.js,**/*.jsx,**/*.mjs,**/*.cjs,**/*.ts,**/*.tsx
+alwaysApply: false
+---
+
+# An error event with no listener is thrown and ends the process, and a try around pipe does not catch it [R:an-error-event-needs-a-listener]
+
+Node's emitters report failure as an event. With nobody listening for `error`, the event is thrown, and
+by then the `try` that started the work has ended.
+
+```js
+try { createReadStream(path).pipe(res); } catch { /* never runs for a missing file */ }
+
+import { pipeline } from "node:stream/promises";
+await pipeline(createReadStream(path), createGzip(), res);   // rejects, and closes all three
+```
+
+* **Join streams with `pipeline`**, never `.pipe()`. `.pipe()` passes data on and not errors, and it
+  leaves the other streams open when one fails.
+* **Give every long-lived emitter an `error` listener** where it is created: server, socket, database
+  client, child process, worker.
+* **A child process fails in two ways**: `error` when it could not start, and a non-zero code in
+  `close` when it did. Handle both.
+* **Do not carry on after `uncaughtException`.** Use it to log and exit, and let a supervisor restart
+  the process, because its state is unknown.
+* **Respect the pressure**: `write()` returning `false` asks you to wait for `drain`, and `pipeline`
+  does it for you.
+
+A rejected promise has the same fate (`[R:every-promise-is-awaited-or-handled]`).
+
+Failure-mode check, for each emitter created: **if it fails one second from now, which line runs?**
+
+<!-- relearn:generated v0.1.0 sha256=7e58842af234094676cfef8749032b440e44c37be4a25cb88d01bc0e21bc3efb rules=R:an-error-event-needs-a-listener -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -959,7 +959,8 @@ current — `NOTHING YET — exposed`, carried in `TODO.md`.
 ### The corpus carries a TypeScript discipline
 
 What: `rules/` grew 124 → 139 on 2026-12-12. `domain-typescript` is a **new home** with 15
-codified rules. Homing test as for Java and Python: the error class needs TypeScript or its
+codified rules. On 2026-12-21 the nine about runtime semantics moved to `domain-javascript`, and six
+remain here. Homing test as for Java and Python: the error class needs TypeScript or its
 JavaScript runtime to exist. The global and other-language rules it meets are cited, not
 restated.
 
@@ -975,7 +976,7 @@ checker does not see (`every-promise-is-awaited-or-handled`, `nullish-is-not-fal
 
 `typescript` was already in `emit::domain_globs`, so the home is `WhenReading` and
 `rules-pack/.claude/rules/domain-typescript.md` carries `paths: ["**/*.ts", "**/*.tsx"]`. The
-skill description is 521/1024 characters and names all 15.
+skill description names every rule in the home.
 
 **Enforced by:** `relearn check` (139 validated) + `relearn lint` (no new finding) + the 27
 distinct tags the bodies cite all resolve + `tests/corpus.rs::every_committed_rule_round_trips_byte_identically`
@@ -1130,6 +1131,41 @@ phrasings reworded, the real neighbours listed there.
 were reproduced once, by hand, on 2026-12-21; no test repeats them. No `[probe]`, no `[[detector]]`,
 and `a-schema-change-takes-a-lock` has not been run at all — `NOTHING YET — exposed`, carried in
 `TODO.md`.
+
+### The corpus carries a JavaScript discipline
+
+What: `rules/` grew 223 → 240 on 2026-12-21. `domain-javascript` is a **new home** with 26 codified
+rules: 17 new ones, and nine moved from `domain-typescript`. Homing test: the error class needs a
+JavaScript runtime to exist, with or without the type checker. The TypeScript, SQL and global rules it
+meets are cited, not restated.
+
+The new ones: the one thread (`a-long-task-blocks-every-other`, `a-regex-can-take-exponential-time`,
+`state-read-before-an-await-is-stale-after-it`, `a-delay-is-a-minimum-and-has-a-ceiling`); failures that
+say nothing (`a-fetch-resolves-on-an-error-status`, `an-error-event-needs-a-listener`,
+`json-drops-what-it-cannot-say`, `an-import-cycle-reads-a-name-too-early`,
+`a-listener-is-removed-by-its-owner`); the language (`a-binding-is-const-and-never-var`,
+`a-callback-receives-more-than-you-named`, `an-array-is-walked-with-for-of`,
+`a-global-regex-keeps-its-place`, `a-string-is-counted-in-code-units`,
+`plain-javascript-can-be-type-checked`); and security (`text-never-becomes-html`,
+`an-install-runs-other-peoples-code`).
+
+Moved, unchanged but for their home: `every-promise-is-awaited-or-handled`, `nullish-is-not-falsy`,
+`readonly-is-a-compile-time-promise`, `a-number-is-not-an-integer`, `a-caught-value-is-unknown`,
+`a-date-string-says-its-zone`, `sort-takes-a-comparator`, `a-method-passed-is-unbound` and
+`a-dictionary-is-a-map`.
+
+`javascript` was already in `emit::domain_globs`; it gained `**/*.mjs`, `**/*.cjs`, `**/*.ts` and
+`**/*.tsx`, so a TypeScript file loads both homes and lost nothing in the move.
+
+**Enforced by:** `relearn check` (240 validated) + `relearn lint` (no new finding) + every tag the
+bodies cite resolves + `emit::tests::the_javascript_domain_scopes_to_javascript_and_typescript` +
+`tests/corpus.rs::every_committed_rule_round_trips_byte_identically` +
+`tests/description_reaches_every_rule.rs` + `relearn verify` on every output root +
+`tests/pack_counts.rs`.
+
+**Not enforced:** whether the rules change what a model writes, and the behaviours they quote, which were
+run once, by hand, on Node 24.20 on 2026-12-21. `text-never-becomes-html` has not been run. No `[probe]`
+and no `[[detector]]` — `NOTHING YET — exposed`, carried in `TODO.md`.
 
 ### A skill description names every rule in its home, and no longer truncates
 

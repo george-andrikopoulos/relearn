@@ -1,6 +1,6 @@
 ---
 description: A Date is an instant: parse only strings that state their offset, and do calendar arithmetic deliberately (Constructing dates from strings without an offset, where `new Date("2026-12-12")` is read as UTC midnight but `new Date("2026-12-12T00:00")` as local midnight, using the zero-based month of `new Date(y, m, d)`, or doing calendar arithmetic in milliseconds -- so a date shifts by a day for every user west of UTC, December becomes January, and 'add one day' across a daylight-saving change is off by an hour)
-globs: **/*.ts,**/*.tsx
+globs: **/*.js,**/*.jsx,**/*.mjs,**/*.cjs,**/*.ts,**/*.tsx
 alwaysApply: false
 ---
 
@@ -37,4 +37,4 @@ Displayed in New York, the first is 11 December.
 Failure-mode check, for every date: **is this an instant or a calendar date, and in which zone
 will this line interpret it?**
 
-<!-- relearn:generated v0.1.0 sha256=a8dec7ad5109cd136dfdf1a730b130dca4bac21dcebf111b17dd8e257372b60f rules=R:a-date-string-says-its-zone -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=8431d877efa15916613d37f491b74ab1e7c0199d329c770cbe2a4bb0cfb5aa1a rules=R:a-date-string-says-its-zone -- DO NOT EDIT; regenerate with `relearn build` -->

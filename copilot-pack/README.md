@@ -9,7 +9,7 @@ as custom instructions. Download this folder, copy one file into your repository
 copilot-pack/
 ├── README.md                          this file
 └── .github/
-    └── copilot-instructions.md        223 rules, 6257 lines — the instruction file
+    └── copilot-instructions.md        240 rules, 6707 lines — the instruction file
 ```
 
 The instruction file is **generated** by `relearn build --targets copilot` from the
@@ -25,7 +25,8 @@ neutral rule library in [`rules/`](../rules). It carries every rule in the libra
 | `domain-java` | 13 | The Java language discipline — nullability, equality, sealed alternatives, safe publication, resource and inheritance rules |
 | `domain-python` | 16 | The Python language discipline — defaults and closures, aliasing and iterators, None and truthiness, a type checker in the gate, frozen value types, exceptions, resources, asyncio, threads, encodings, datetimes and subprocesses |
 | `domain-pyo3` | 10 | The boundary between the two — Rust extensions for Python with PyO3: panics and error mapping, parsing at the signature, crossing cost, detaching and lock ordering, pyclass borrows and GC, stubs and testing through Python |
-| `domain-typescript` | 15 | The TypeScript language discipline — tsc in the gate, `any`/`as`/`!`, parsing at the boundary, discriminated unions, brands, promises, nullish values, readonly, numbers, caught values, dates, module resolution, sorting, `this` and dictionaries |
+| `domain-javascript` | 26 | The JavaScript runtime discipline (browser and Node), which TypeScript needs too — promises, nullish values, numbers, sorting, dates, `this`, dictionaries, caught values, shallow copies, the event loop, slow and stateful patterns, listeners, HTML injection, `fetch`, races across `await`, `const` and strict mode, import cycles, text length, JSON, streams, extra arguments, arrays, timers, type-checking plain JavaScript, and installs |
+| `domain-typescript` | 6 | The TypeScript type discipline — tsc in the gate, `any`/`as`/`!`, parsing at the boundary, discriminated unions, brands and module resolution |
 | `domain-go` | 16 | The Go language discipline — vet, staticcheck and `-race` in the gate, errors, nil interfaces, goroutines, contexts, shared state, slices, the `go` directive, `defer`, channels, HTTP, zero values, `iota`, JSON decoding, panics and integer conversion |
 | `domain-rattle` | 17 | The Rattle language discipline (Anthropic's Rust-like verified language) — what counts as a verdict, contracts that say less than they read, AnTT inside clauses, operators as obligations, invariants, foreign axioms, resource limits, linear types, panics, the Rust dialect, proof order and research-preview status |
 | `domain-shell` | 18 | The shell scripting discipline (bash and POSIX sh) — pipelines and `pipefail`, where `set -e` does not apply, quoting, `cd` and destructive paths, subshells, globs, shared input, redirects, traps, file names, shebangs, injection, arithmetic, checks that found nothing, and ShellCheck |
@@ -157,19 +158,15 @@ are PyO3 0.26+ (`attach`/`detach`), checked against the 0.30.1 documentation.
 
 ### The TypeScript set
 
-All 15 are included, and like the other language sets they are the language discipline,
+All 6 are included, and like the other language sets they are the language discipline,
 not style. The first rule is the one the rest depend on:
 `a-bundler-strips-types-it-never-checks` (esbuild, swc, Vite, Bun and tsx erase types
 without checking, so `tsc --noEmit` in strict mode is a separate gate stage). The type
 discipline: `any-as-and-bang-switch-the-checker-off`, `a-response-is-unknown-until-parsed`
 (`JSON.parse` returns `any`, so a typed declaration is an unchecked claim; derive the type
 from a schema), `a-discriminated-union-ends-in-never`, `brand-a-domain-identifier` (structural
-typing makes a type alias protect nothing). Runtime semantics the checker does not see:
-`every-promise-is-awaited-or-handled`, `nullish-is-not-falsy`,
-`readonly-is-a-compile-time-promise`, `a-number-is-not-an-integer` (IDs above 2^53 round
-silently), `a-caught-value-is-unknown`, `a-date-string-says-its-zone`, `sort-takes-a-comparator`
-(`[10, 9, 1].sort()` is `[1, 10, 9]`), `a-method-passed-is-unbound`, `a-dictionary-is-a-map`
-(prototype pollution). Delivery: `test-the-javascript-you-ship`. Most bodies name the
+typing makes a type alias protect nothing). The runtime semantics the checker does not see are in
+the JavaScript set. Delivery: `test-the-javascript-you-ship`. Most bodies name the
 `typescript-eslint` rule that holds them mechanically.
 
 ### The Go set
@@ -202,6 +199,24 @@ any `Some`), `a-clause-is-antt-not-rust`, `a-fact-crosses-a-call-only-if-stated`
 `an-operator-is-an-obligation-not-a-check` (an unproved build has no bounds check),
 `a-value-is-linear-until-it-is-drop`, `a-rattle-panic-runs-no-destructor`,
 `the-rust-dialect-is-not-rust`. Order of work: `settle-the-design-before-proving`.
+
+### The JavaScript set
+
+All 26 are included, and a TypeScript project needs them too. Nine came from the TypeScript set on
+2026-12-21: `every-promise-is-awaited-or-handled`, `nullish-is-not-falsy`,
+`readonly-is-a-compile-time-promise`, `a-number-is-not-an-integer` (IDs above 2^53 round silently),
+`a-caught-value-is-unknown`, `a-date-string-says-its-zone`, `sort-takes-a-comparator`
+(`[10, 9, 1].sort()` is `[1, 10, 9]`), `a-method-passed-is-unbound` and `a-dictionary-is-a-map`
+(prototype pollution). The behaviours the other 17 quote were run on Node 24 first, except
+`text-never-becomes-html`, which needs a page. Start with `plain-javascript-can-be-type-checked`. The one thread: `a-long-task-blocks-every-other`,
+`a-regex-can-take-exponential-time`, `state-read-before-an-await-is-stale-after-it`,
+`a-delay-is-a-minimum-and-has-a-ceiling`. Failures that say nothing:
+`a-fetch-resolves-on-an-error-status`, `an-error-event-needs-a-listener`,
+`json-drops-what-it-cannot-say`, `an-import-cycle-reads-a-name-too-early`,
+`a-listener-is-removed-by-its-owner`. The language: `a-binding-is-const-and-never-var`,
+`a-callback-receives-more-than-you-named`, `an-array-is-walked-with-for-of`,
+`a-global-regex-keeps-its-place`, `a-string-is-counted-in-code-units`. Security:
+`text-never-becomes-html`, `an-install-runs-other-peoples-code`.
 
 ### The shell set
 
@@ -335,12 +350,12 @@ the body, and any edit makes the next regeneration a conflict and is silently re
 Add front-matter (applyTo:) only if the agreed path is a path-scoped *.instructions.md
 file, and only that one key.
 
-STEP 4 — Report the final path, the line count (expected: 6257), and confirm that no
+STEP 4 — Report the final path, the line count (expected: 6707), and confirm that no
 other file was created or modified.
 ```
 
 The expected line count belongs in the prompt because it is the one check the person
-pasting it can make without reading the file: 6257 for this pack. A single-home build is
+pasting it can make without reading the file: 6707 for this pack. A single-home build is
 shorter — 716 for `global` alone, 235 for `domain-rust` alone — so correct the number if
 you narrowed the set (see *Seven rules are about other repositories*, below). Every figure
 in this paragraph and in the prompt is read back by `tests/pack_counts.rs`, the single-home

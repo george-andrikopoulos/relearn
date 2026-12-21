@@ -1,6 +1,6 @@
 ---
 description: A caught value is unknown: narrow it, chain the cause, and throw Errors that name what failed (Writing `catch (e: any)` or reading `e.message` from a caught value as if it were always an Error, when JavaScript can throw anything -- a string, a plain object, undefined -- so the handler itself throws; rethrowing a new error without `cause`, so the original stack is lost; or throwing strings and generic Errors whose message is the only description of what failed, so callers branch by parsing text)
-globs: **/*.ts,**/*.tsx
+globs: **/*.js,**/*.jsx,**/*.mjs,**/*.cjs,**/*.ts,**/*.tsx
 alwaysApply: false
 ---
 
@@ -41,4 +41,4 @@ try {
 Failure-mode check, for every handler: **what can actually arrive in this binding, and what does
 the handler do if it is not an Error?**
 
-<!-- relearn:generated v0.1.0 sha256=7d502095ee565342fcfe0f2e99072f7ccc176d67ca277158b24ed8e70c1ea4a1 rules=R:a-caught-value-is-unknown -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=b256bfe23aa880c9dca229af856fe1692eeb02e40277fcc66ef3b7aed2fafa08 rules=R:a-caught-value-is-unknown -- DO NOT EDIT; regenerate with `relearn build` -->

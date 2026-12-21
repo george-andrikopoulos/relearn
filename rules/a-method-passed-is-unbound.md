@@ -2,7 +2,7 @@
 tag = "R:a-method-passed-is-unbound"
 title = "A method passed as a value loses its `this`: pass an arrow, or bind it"
 error_class = "Passing an object's method as a callback -- `addEventListener(\"click\", this.handle)`, `promise.then(service.save)`, `emitter.on(\"done\", job.finish)` -- when JavaScript decides `this` at the call, not at the definition, so the method runs with `this` undefined or set to the caller's object, and fails with 'cannot read properties of undefined' or, worse, reads and writes properties on the wrong object"
-home = { kind = "domain", name = "typescript" }
+home = { kind = "domain", name = "javascript" }
 created = "2026-12-12"
 origin = "codified"
 status = { kind = "active" }

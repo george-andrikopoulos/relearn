@@ -1,6 +1,6 @@
 ---
 description: Keyed data whose keys come from outside is a Map, never a plain object (Using a plain object as a dictionary keyed by external input -- user names, tags, header names, JSON keys -- so a key such as `__proto__`, `constructor` or `toString` collides with inherited properties, `key in obj` is true for keys nobody stored, a recursive merge of attacker-controlled JSON pollutes Object.prototype for the whole process, and an index signature hides that a lookup can miss)
-globs: **/*.ts,**/*.tsx
+globs: **/*.js,**/*.jsx,**/*.mjs,**/*.cjs,**/*.ts,**/*.tsx
 alwaysApply: false
 ---
 
@@ -36,4 +36,4 @@ process gains the property.
 Failure-mode check, for every object indexed by a value from outside: **what happens when the
 key is `__proto__`?**
 
-<!-- relearn:generated v0.1.0 sha256=09a28936483c96999c0ce1f96326ae36cbe22844d3e7f058c7e90f87de372056 rules=R:a-dictionary-is-a-map -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=95ca36d7328fa419854c0701520cf08a682748c53d2ccdfa74d0bff2ea83e8f1 rules=R:a-dictionary-is-a-map -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -2,7 +2,7 @@
 tag = "R:nullish-is-not-falsy"
 title = "Default with `??` and compare with `===`: falsy is not the same as absent"
 error_class = "Writing `x || fallback`, `if (!x)` or loose `==` comparisons to mean 'no value', when 0, NaN, an empty string and false are valid values and `==` coerces across types -- so a quantity of 0 takes the default, an empty string is treated as missing, `\"0\" == 0` is true, and the branch taken depends on a coercion table nobody consulted"
-home = { kind = "domain", name = "typescript" }
+home = { kind = "domain", name = "javascript" }
 created = "2026-12-12"
 origin = "codified"
 status = { kind = "active" }

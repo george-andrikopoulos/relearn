@@ -1,0 +1,32 @@
+---
+description: Pass an arrow that names its arguments, because the caller may send more than you expect (Passing an existing function straight to `map`, `forEach` or an event API, which also sends the index, the array or an event object, so that an optional parameter receives a value nobody meant -- and that begins to happen when a library adds a parameter)
+globs: **/*.js,**/*.jsx,**/*.mjs,**/*.cjs,**/*.ts,**/*.tsx
+alwaysApply: false
+---
+
+# Pass an arrow that names its arguments, because the caller may send more than you expect [R:a-callback-receives-more-than-you-named]
+
+JavaScript never checks how many arguments a call has. Extra ones are dropped, missing ones are
+`undefined`, and neither is an error.
+
+```js
+["1", "2", "3"].map(parseInt)              // [1, NaN, NaN]: the index arrives as the radix
+["1", "2", "3"].map((s) => parseInt(s, 10))
+```
+
+* **Write the arrow** when the function is not yours or has optional parameters. `map(String)` and
+  `filter(Boolean)` are safe because each reads only its first argument.
+* **An optional parameter added later is a breaking change** for each caller that passed the function
+  by name. `map(formatPrice)` works until `formatPrice` takes a currency.
+* **Take more than two parameters as one object**: `connect({ host, port, retry })`. A call then cannot
+  swap two of them, and a missing one can be named in the error.
+* **Refuse a missing required argument at the edge of a library**, where no type checker stands
+  between you and the caller: `throw new TypeError("host is required")`.
+* **A default applies only to `undefined`**, and not to `null` (`[R:nullish-is-not-falsy]`).
+
+A method passed the same way loses its object as well (`[R:a-method-passed-is-unbound]`).
+
+Failure-mode check, for each function passed by name: **what does the caller send as the second and
+third argument, and what would mine do with them?**
+
+<!-- relearn:generated v0.1.0 sha256=a18fbfc33efe4b334586558b735e7953b326adc77932d4d487e149d45728be43 rules=R:a-callback-receives-more-than-you-named -- DO NOT EDIT; regenerate with `relearn build` -->

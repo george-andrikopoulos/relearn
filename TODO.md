@@ -152,6 +152,15 @@ their provenance is, rather than being copied here.
   Cloud constraint `iam.disableServiceAccountKeyCreation`, and RFC 9700's retirement of the
   implicit and password grants.
 
+## A JavaScript discipline — `domain-javascript` (2026-12-21)
+
+- [x] **17 codified rules, corpus 223 → 240, `domain-javascript` created**, and the nine runtime rules
+  moved to it from `domain-typescript`, which keeps six. Path-scoped to `**/*.js`, `**/*.jsx`,
+  `**/*.mjs`, `**/*.cjs`, `**/*.ts` and `**/*.tsx`.
+- [ ] **`NOTHING YET — exposed`: `text-never-becomes-html` was written, not run.** It needs a browser.
+- [ ] **`NOTHING YET — exposed`: no detector, and the behaviours were run once, by hand**, on Node 24.20.
+  Several name an ESLint rule that could hold them.
+
 ## Shell and SQL disciplines — `domain-shell`, `domain-sql` (2026-12-21)
 
 - [x] **36 codified rules, corpus 187 → 223, both homes created**, path-scoped to `**/*.sh` and

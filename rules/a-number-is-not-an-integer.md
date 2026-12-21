@@ -2,7 +2,7 @@
 tag = "R:a-number-is-not-an-integer"
 title = "A JavaScript number is a double: integers above 2^53 lose digits, and parsing a number is explicit"
 error_class = "Treating `number` as an integer type -- holding 64-bit identifiers, database bigints, nanosecond timestamps or large counters in it, or letting `JSON.parse` turn them into numbers -- so values above Number.MAX_SAFE_INTEGER round silently to a neighbouring integer and two distinct IDs compare equal; or converting strings with `Number()`, `parseInt` or unary plus without checking, so `Number(\"\")` is 0, `parseInt(\"12px\")` is 12, and NaN propagates through arithmetic without an error"
-home = { kind = "domain", name = "typescript" }
+home = { kind = "domain", name = "javascript" }
 created = "2026-12-12"
 origin = "codified"
 status = { kind = "active" }

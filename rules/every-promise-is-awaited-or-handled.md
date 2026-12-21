@@ -2,7 +2,7 @@
 tag = "R:every-promise-is-awaited-or-handled"
 title = "Every promise is awaited, returned or explicitly handled, and an async callback is never given to code that ignores it"
 error_class = "Calling an async function without `await`, `return` or a `.catch` -- a floating promise -- or passing an async callback to `forEach`, an event emitter or a property expecting a void function, so the work runs unordered after the caller has moved on, its rejection becomes an unhandled rejection that terminates a Node process or vanishes into a browser console, and a `try/catch` around the call catches nothing"
-home = { kind = "domain", name = "typescript" }
+home = { kind = "domain", name = "javascript" }
 created = "2026-12-12"
 origin = "codified"
 status = { kind = "active" }

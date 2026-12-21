@@ -1,6 +1,6 @@
 ---
 description: `sort` compares as strings unless given a comparator, and it reorders in place (Calling `Array.prototype.sort()` without a comparator on numbers or mixed values, which converts each element to a string and compares UTF-16 code units -- so `[10, 9, 1].sort()` is `[1, 10, 9]`, negative numbers and dates order wrongly, and the result looks sorted enough to pass a glance -- or calling `sort` on an array the caller still holds, which it reorders in place)
-globs: **/*.ts,**/*.tsx
+globs: **/*.js,**/*.jsx,**/*.mjs,**/*.cjs,**/*.ts,**/*.tsx
 alwaysApply: false
 ---
 
@@ -32,4 +32,4 @@ comparator.
 Failure-mode check, for every sort: **what does this compare — and for numbers, negative values
 or accented names, is that the order I meant?**
 
-<!-- relearn:generated v0.1.0 sha256=e7246ee60dc408ac2dea01ac5e86e1679037c8ca7b1dbcc078b1ce98286381c0 rules=R:sort-takes-a-comparator -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=f6100986eecae421f088cc9ea62b137f3c681e1a8cfc2f8d4689984fd84d6dc1 rules=R:sort-takes-a-comparator -- DO NOT EDIT; regenerate with `relearn build` -->

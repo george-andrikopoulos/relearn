@@ -1,0 +1,32 @@
+---
+description: Walk an array with for...of, never for...in, and never leave holes in one (Using `for...in` on an array, which gives string keys and includes anything added to a prototype, or making holes with `delete` or `new Array(n)`, which `map` and `forEach` skip without a word)
+globs: **/*.js,**/*.jsx,**/*.mjs,**/*.cjs,**/*.ts,**/*.tsx
+alwaysApply: false
+---
+
+# Walk an array with for...of, never for...in, and never leave holes in one [R:an-array-is-walked-with-for-of]
+
+```js
+for (const i in [7, 8]) i + 1;             // "01", "11": the keys are strings
+new Array(3).map(() => 1);                 // three holes: the callback never ran
+Array.from({ length: 3 }, () => 1);        // [1, 1, 1]
+delete xs[1];                              // leaves a hole; the length is unchanged
+```
+
+* **`for (const x of xs)`** for the values, and `xs.entries()` where the index is needed too. It also
+  works on a `Map`, a `Set`, a string and a generator, and it allows `await`, `break` and `return`.
+* **`Object.entries(o)` for an object's own keys.** `for...in` also walks what it inherits.
+* **Remove with `filter` or `toSpliced`**, and not with `delete`.
+* **`new Array(n).fill([])` puts one array in every slot.** Use `Array.from` with a function when each
+  needs its own.
+* **Do not add or remove while walking.** `splice` inside the loop skips the next element. Build a new
+  array instead.
+* **An index out of range is not an error**: `xs[xs.length]` is `undefined`, and the fault shows up
+  somewhere else. Use `xs.at(-1)` for the last one, and check for an empty array.
+
+ESLint's `no-restricted-syntax` can refuse `ForInStatement`, and `no-sparse-arrays` refuses a hole in a
+literal.
+
+Failure-mode check, for each loop: **are these keys or values, and what happens with an empty array?**
+
+<!-- relearn:generated v0.1.0 sha256=0d7f65c38cc37d9b44dec2655e00084aff2a18d4e7e94fa3e2e0641eb036558a rules=R:an-array-is-walked-with-for-of -- DO NOT EDIT; regenerate with `relearn build` -->

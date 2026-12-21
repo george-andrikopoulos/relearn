@@ -1,0 +1,29 @@
+---
+description: Declare with const, use let to reassign, never var, and run everything in strict mode (Declaring with `var`, which belongs to the whole function, so that closures made in a loop all see its last value -- or, in a script that is not strict, assigning to a misspelled name and silently creating a global)
+globs: **/*.js,**/*.jsx,**/*.mjs,**/*.cjs,**/*.ts,**/*.tsx
+alwaysApply: false
+---
+
+# Declare with const, use let to reassign, never var, and run everything in strict mode [R:a-binding-is-const-and-never-var]
+
+```js
+for (var i = 0; i < 3; i++) later.push(() => i);   // 3, 3, 3: one variable
+for (let i = 0; i < 3; i++) later.push(() => i);   // 0, 1, 2: a new one each time
+
+function f() { totl = 5; }    // not strict: creates a global; strict: ReferenceError
+```
+
+* **`const` by default.** A reader then knows that the name never changes. It says nothing about the
+  object behind it (`[R:readonly-is-a-compile-time-promise]`).
+* **`let` where the name is really reassigned**, declared where it is first needed. Reading it before
+  that line throws, where a `var` would give `undefined`.
+* **Write modules.** An ES module and a class body are always strict. An old script or a CommonJS file
+  is not, until `"use strict"` is its first statement. Set `"type": "module"` in `package.json`.
+* **Do not start a value on the line after `return`.** The newline ends the statement, so
+  `return` followed by an object on the next line returns `undefined`.
+* **Let the linter hold it**: ESLint's `no-var`, `prefer-const`, `no-undef` and `no-unreachable`.
+
+Failure-mode check, for a function made in a loop: **which variable does it see when it runs, and is
+there one for each turn?**
+
+<!-- relearn:generated v0.1.0 sha256=be823290b7849d93afcf14b39f3a8d87c3f3812f11c2fa77bd9e697136c139d0 rules=R:a-binding-is-const-and-never-var -- DO NOT EDIT; regenerate with `relearn build` -->

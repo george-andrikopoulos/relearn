@@ -318,7 +318,12 @@ fn domain_globs(name: &str) -> Vec<String> {
         "rust" => &["**/*.rs"],
         "python" | "py" => &["**/*.py"],
         "typescript" | "ts" => &["**/*.ts", "**/*.tsx"],
-        "javascript" | "js" => &["**/*.js", "**/*.jsx"],
+        // `.mjs` and `.cjs` are how a file says which module system it is, so they
+        // are the same language under two more names. TypeScript is erased and runs
+        // as JavaScript, so its files load this home as well as their own.
+        "javascript" | "js" => &[
+            "**/*.js", "**/*.jsx", "**/*.mjs", "**/*.cjs", "**/*.ts", "**/*.tsx",
+        ],
         "go" | "golang" => &["**/*.go"],
         "java" => &["**/*.java"],
         "c" => &["**/*.c", "**/*.h"],
@@ -842,6 +847,19 @@ mod tests {
                     &["**/*.rt".to_owned(), "**/*.antt".to_owned()]
                 );
             }
+            other => panic!("expected WhenReading, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn the_javascript_domain_scopes_to_javascript_and_typescript() {
+        match LoadSemantics::for_home(&Home::domain("javascript").expect("non-empty domain")) {
+            LoadSemantics::WhenReading(globs) => assert_eq!(
+                globs.as_slice(),
+                [
+                    "**/*.js", "**/*.jsx", "**/*.mjs", "**/*.cjs", "**/*.ts", "**/*.tsx"
+                ]
+            ),
             other => panic!("expected WhenReading, got {other:?}"),
         }
     }

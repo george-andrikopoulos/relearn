@@ -1,6 +1,6 @@
 ---
 description: Every promise is awaited, returned or explicitly handled, and an async callback is never given to code that ignores it (Calling an async function without `await`, `return` or a `.catch` -- a floating promise -- or passing an async callback to `forEach`, an event emitter or a property expecting a void function, so the work runs unordered after the caller has moved on, its rejection becomes an unhandled rejection that terminates a Node process or vanishes into a browser console, and a `try/catch` around the call catches nothing)
-globs: **/*.ts,**/*.tsx
+globs: **/*.js,**/*.jsx,**/*.mjs,**/*.cjs,**/*.ts,**/*.tsx
 alwaysApply: false
 ---
 
@@ -35,4 +35,4 @@ void callback or a condition is expected). Turn both on, and fail the gate on th
 Failure-mode check, for every call that returns a promise: **who waits for this, and where does
 its rejection go?**
 
-<!-- relearn:generated v0.1.0 sha256=99e9b41c4de6ea4d2cd0ecdd3e745a2380d51b4bda50657b44fc1505b200cdb7 rules=R:every-promise-is-awaited-or-handled -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=8fcf9e0633fe5f337121205a5c2e25e1c9a0790c30559e25dbc8f60c5ed1da56 rules=R:every-promise-is-awaited-or-handled -- DO NOT EDIT; regenerate with `relearn build` -->

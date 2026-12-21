@@ -2,7 +2,7 @@
 tag = "R:readonly-is-a-compile-time-promise"
 title = "`readonly` and `as const` are compile-time and shallow: share data immutably, and copy deliberately"
 error_class = "Treating `readonly`, `Readonly<T>`, `ReadonlyArray` or `as const` as protection at runtime, or a spread `{ ...obj }` or `[...arr]` as an independent copy -- so a mutable alias elsewhere, an assertion, or a nested object changes data another part of the program holds, a function mutates the array it was passed, and a copied state object shares its nested arrays with the original"
-home = { kind = "domain", name = "typescript" }
+home = { kind = "domain", name = "javascript" }
 created = "2026-12-12"
 origin = "codified"
 status = { kind = "active" }

@@ -2,7 +2,7 @@
 tag = "R:a-date-string-says-its-zone"
 title = "A Date is an instant: parse only strings that state their offset, and do calendar arithmetic deliberately"
 error_class = "Constructing dates from strings without an offset, where `new Date(\"2026-12-12\")` is read as UTC midnight but `new Date(\"2026-12-12T00:00\")` as local midnight, using the zero-based month of `new Date(y, m, d)`, or doing calendar arithmetic in milliseconds -- so a date shifts by a day for every user west of UTC, December becomes January, and 'add one day' across a daylight-saving change is off by an hour"
-home = { kind = "domain", name = "typescript" }
+home = { kind = "domain", name = "javascript" }
 created = "2026-12-12"
 origin = "codified"
 status = { kind = "active" }

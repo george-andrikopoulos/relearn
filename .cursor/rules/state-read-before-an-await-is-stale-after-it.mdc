@@ -1,0 +1,40 @@
+---
+description: What was read before an await may have changed after it, so read again, or make the change in one step (Reading shared state, awaiting, and then writing a value computed from the old reading, on the belief that one thread means no races, so that two overlapping calls lose an update, or a slow early response overwrites a later one)
+globs: **/*.js,**/*.jsx,**/*.mjs,**/*.cjs,**/*.ts,**/*.tsx
+alwaysApply: false
+---
+
+# What was read before an await may have changed after it, so read again, or make the change in one step [R:state-read-before-an-await-is-stale-after-it]
+
+One thread means that no other code runs *between* awaits. At each `await`, any other handler may run
+to its own next one.
+
+```js
+async function pay(n) {
+  const b = balance;        // both calls read 100
+  await audit(n);
+  balance = b - n;          // the last to finish wins: 50, not 20
+}
+```
+
+* **Read, decide and write with no `await` between them.** `balance -= n` after the `await` is right.
+  `balance = balance - await cost()` is not: the left operand is read before the wait.
+* **Only the latest request may update the screen.** A search box that sends one request for each key
+  shows whichever answer comes last. Abort the previous request, or compare a sequence number before
+  using the answer.
+* **Store the promise, not the result, when filling a cache.** Between the miss and the answer, every
+  other caller also misses.
+
+```js
+let config;
+const getConfig = () => (config ??= load().catch((e) => { config = undefined; throw e; }));
+```
+
+* **Put a lock where a sequence must not overlap**, a small promise queue for example. Keep it narrow.
+* **Memory is not the only state.** Two server processes share a database and not a variable, so the
+  check belongs in the write (`[R:a-read-then-write-is-one-transaction]`).
+
+Failure-mode check, for each `await`: **which values read above it are used below it, and who could
+have changed them?**
+
+<!-- relearn:generated v0.1.0 sha256=fca8d86f2b6e1d64cb73497c63bab4f44ea8a89c15bd598fafe382227027e5bf rules=R:state-read-before-an-await-is-stale-after-it -- DO NOT EDIT; regenerate with `relearn build` -->

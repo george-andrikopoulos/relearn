@@ -2,7 +2,7 @@
 tag = "R:sort-takes-a-comparator"
 title = "`sort` compares as strings unless given a comparator, and it reorders in place"
 error_class = "Calling `Array.prototype.sort()` without a comparator on numbers or mixed values, which converts each element to a string and compares UTF-16 code units -- so `[10, 9, 1].sort()` is `[1, 10, 9]`, negative numbers and dates order wrongly, and the result looks sorted enough to pass a glance -- or calling `sort` on an array the caller still holds, which it reorders in place"
-home = { kind = "domain", name = "typescript" }
+home = { kind = "domain", name = "javascript" }
 created = "2026-12-12"
 origin = "codified"
 status = { kind = "active" }
