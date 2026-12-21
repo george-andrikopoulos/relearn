@@ -1,11 +1,25 @@
 ---
-description: Measure cost-per-completed-task; never choose by price tier (Selecting a mechanism or model by its reputation or price tier rather than its measured cost to complete the task)
+description: Measure cost-per-completed-task; never choose by price tier (Choosing a mechanism or model by its reputation or price tier rather than its measured cost to complete the task)
 globs: 
 alwaysApply: true
 ---
 
 # Measure cost-per-completed-task; never choose by price tier [R:measure-cost-per-task]
 
-Do not pick a mechanism or model by reputation or sticker price. State what it actually costs to complete the task -- tokens consumed times price, including retries -- and choose on that measured cost. After choosing, run one failure-mode check: under what configuration does this cause the exact harm it was chosen to prevent? Then bound that configuration.
+Choose a mechanism or model by what it costs to complete the task. Its reputation and its sticker
+price are not that cost.
 
-<!-- relearn:generated v0.1.0 sha256=5eaa7c96c08157ecc850c050c0f7a4674a08d6795e597eb2a1ce47364d856357 rules=R:measure-cost-per-task -- DO NOT EDIT; regenerate with `relearn build` -->
+```text
+Cheaper per token:  2 to 3 times the tokens per task
+Dearer per token:   fewer tokens and a better result: cheaper per completed task
+```
+
+* **Measure the cost to complete the task**: tokens consumed times price, retries included.
+  Choose on that measured cost, never on reputation or price tier.
+* **After choosing, find the configuration that defeats the choice, and bound it.** Ask the check
+  below of the mechanism you picked.
+
+Failure-mode check: **under what configuration does this cause the exact harm it was chosen to
+prevent?**
+
+<!-- relearn:generated v0.1.0 sha256=5119e779f7aab67ca6cc5f3d94342c8e4249e79e69ce4ef5428d03372e80b6ae rules=R:measure-cost-per-task -- DO NOT EDIT; regenerate with `relearn build` -->

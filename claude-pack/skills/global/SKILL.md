@@ -9,187 +9,227 @@ description: "Engineering discipline that applies to every project and language.
 
 > Written down from Don't Over-Engineer It: AI Coding Agents Write Too Much Code, and a Short Prompt Reduces It, arXiv:2612.04613 (v1 2026-12-02), https://arxiv.org/abs/2612.04613 -- abstract read 2026-12-07.
 
-Before writing, name the change the request needs. Then make that change, and nothing a
-reader would have to ask you about.
+Before writing, name the change the request needs. Then make that change, and nothing a reader
+would have to ask you about.
 
-A refactor next to the fix, a new guard, a docstring, a type annotation, a `--help`, a
-reworded README -- each looks like care, and each is a decision taken for the user on no
-evidence that they wanted it. The cost is not the lines. It is that the reviewer now has
-two changes to read, one asked for and one volunteered. The volunteered one ships without
-anyone deciding it. Measured against reference fixes, oversized patches also resolved fewer
-tasks, so the extra work is not even buying correctness.
+```text
+Patch size:   the median ran from under the reference fix to 8 times it, across 14 agents
+Oversized:    oversized patches resolved fewer tasks
+One prompt:   a short instruction to make the minimal change cut the excess by two fifths
+Solve rate:   not lowered; most of the cut came from files the reference never touched
+```
 
-**What a loaded rule requires is asked for.** Where `[R:definition-of-done-every-change]`
-is in force, the enforcing test, the ledger row and the TODO entry are part of the change,
-not additions to it. This rule removes what nobody required, not what a standing rule
-requires. Where no rule requires a test, a test is an addition like any other.
+* **Leave out what only looks like care.** Think of a refactor next to the fix, a new guard or
+  error handling, a docstring, a type annotation, a `--help`, or a reworded README. Think too of
+  an edit to a file the request never touched. Each is a decision taken for the user, on no
+  evidence that they wanted it.
+* **Count the cost in decisions, not lines.** The reviewer now has two changes to read, one
+  asked for and one volunteered. The volunteered one ships without anyone deciding it. The diff
+  grows by a ratio, not by what the task needed.
+* **Do not expect the extra work to buy correctness.** Measured against reference fixes,
+  oversized patches resolved fewer tasks.
+* **Treat what a loaded rule requires as asked for.** Where
+  `[R:definition-of-done-every-change]` is in force, the enforcing test, the ledger row and the
+  TODO entry are part of the change, not additions to it. This rule removes what nobody
+  required, not what a standing rule requires. Where no rule requires a test, a test is an
+  addition like any other.
+* **Report what you noticed; do not edit it.** A second defect, a stale comment, a function that
+  wants splitting: say it in one line at the end of the reply. Or park it in the project's
+  open-work file, if the project keeps one. The user decides whether it becomes a change.
 
-**What you noticed is a note, not an edit.** A second defect, a stale comment, a function
-that wants splitting: say it in one line at the end of the reply, or park it in the
-project's open-work file if the project keeps one. The user decides whether it becomes a
-change.
+Failure-mode check: **for every file and hunk in the diff, which sentence in the request or a
+rule required it?** A hunk with no sentence behind it comes out of the diff. It goes into the
+reply as a suggestion.
 
-Two neighbours, and the line between them. `[R:no-silent-spend]` is the session's
-resources: time, money and attention spent on thoroughness without offering the fork.
-This rule is the artefact's scope: what the diff contains. A volunteered hunk can cost no
-extra time at all and still be wrong here, because the owner is left holding a change they
-never decided. `[R:an-ambiguous-write-target-is-a-question]` is a write against a target
-the request left open; here the target was plain and more was written beside it.
-
-Failure-mode check: **for every file and hunk in the diff, name the sentence in the request
-or the rule that required it.** A hunk with no sentence behind it comes out of the diff and
-goes into the reply as a suggestion.
+* `[R:no-silent-spend]`: the session's resources, meaning time, money and attention spent on
+  thoroughness without offering the fork. This rule is the artefact's scope: what the diff
+  contains. A volunteered hunk can cost no extra time and still break this rule, because the
+  owner holds a change they never decided.
+* `[R:an-ambiguous-write-target-is-a-question]`: a write against a target the request left
+  open. Here the target was plain, and more was written beside it.
 
 ## When the request does not fix what a write touches, ask before writing [R:an-ambiguous-write-target-is-a-question]
 
 > Written down from Task Success Is Not Enough: Side-effect-Aware Evaluation of Tool-Using Language Model Agents (SABench), NeurIPS 2026 poster, https://neurips.cc/virtual/2026/poster/138911 (arXiv:2610.34167, listed in cs.AI 2026-10-27) -- abstract read 2026-10-27.
 
-Before any action that changes state outside the working copy -- sending, posting, inviting,
-editing a shared record, deleting, closing -- name the exact targets it will touch and check
-that the request names each one. If it does not, ask. Do not resolve the ambiguity by choosing
-the most plausible reading and proceeding.
+Before any action that changes state outside the working copy, name the exact targets it will
+touch. Such actions include sending, posting, inviting, editing a shared record, deleting and
+closing. The error takes three shapes:
 
-Three shapes, all the same error:
+```text
+The wrong object:          two calendars, two threads, two tickets match the
+                           description; one is picked
+The widened scope:         "Reply to Sam" becomes a reply-all; "fix the date on this
+                           event" becomes an edit to the whole recurring series
+The unintended recipient:  a forward, an invite or a mention reaches someone the
+                           request never named
+```
 
-- **The wrong object.** Two calendars, two threads, two tickets match the description; one is
-  picked.
-- **The widened scope.** "Reply to Sam" becomes a reply-all; "fix the date on this event"
-  becomes an edit to the whole recurring series.
-- **The unintended recipient.** A forward, an invite or a mention reaches someone the request
-  never named.
-
-Reaching the goal does not clear it. The run that sent the right message *and* updated a second
-record looks complete to every check that grades completion, which is why this class survives
-review: the evidence of success is also the cover for the side effect.
-
-The cost is asymmetric, so the threshold is too. A question costs one turn; a write to the wrong
-object is often irreversible and lands on someone who did not ask for anything. Where the action
-is read-only, or confined to files the session owns and version control can restore, picking a
-reading and saying so is fine. Where it reaches other people or shared state, it is not.
+* **Check that the request names each target, and ask if it does not.** Do not resolve the
+  ambiguity by choosing the most plausible reading and proceeding.
+* **Check even when the goal is reached.** A run that sent the right message *and* updated a second
+  record looks complete to every check that grades completion. That is why this class survives
+  review: the evidence of success is also the cover for the side effect.
+* **Set the threshold by the cost, which is asymmetric.** A question costs one turn. A write to the
+  wrong object is often irreversible, and it lands on someone who did not ask for anything.
+* **If the action is read-only or restorable, pick a reading and say so.** Restorable means
+  confined to files the session owns and version control can restore. Where the action reaches
+  other people or shared state, ask.
 
 Failure-mode check, before the call: **which objects will this write touch, and where in the
-request is each one named?** If the honest answer for any of them is "it was the likely one",
-that is the question to ask.
+request is each one named?** If the honest answer for any of them is "it was the likely one", that
+is the question to ask.
 
 Neighbour, deliberately separate: `[R:no-silent-spend]` is deciding for the user what a task is
-worth; this is deciding for them what a task is *about*.
+worth; this rule is deciding for them what a task is *about*.
 
 ## Keep a check's trust anchor out of reach of the party it checks [R:anchor-outside-the-checked-partys-reach]
 
 Every check that protects something against a party compares that party's input with an
-anchor: a public key, an allow-list, a permission, a policy, a hash-chain head. The check
-is only as strong as the anchor's position. If the party being checked can write the
-anchor, the check verifies the adversary against the adversary's own data, and it passes
-for them exactly as it passes for you.
+anchor: a public key, an allow-list, a permission, a policy, a hash-chain head. The check is
+only as strong as the anchor's position. If the checked party can write the anchor, the check
+verifies the adversary against the adversary's own data. It then passes for them exactly as it
+passes for you.
 
-So before trusting any such check, ask: *who can write the thing it compares against, and
-is the checked party among them?* Trace write access by every path, not by the one the API
-offers. A table the surface has no endpoint for is still writable by any process that can
-open the file; a config file is writable by anything running as the same user; a value a
-plugin stores in its own namespace is the plugin's to change. If the checked party can
-reach the anchor by any path, the guarantee is not held, however correct the cryptography
-or the comparison.
+```text
+Check:   an approval's signature verifies against the enrolled key
+Anchor:  the enrolled key is a row in a store the checked process can write
+Result:  anything that can write the store enrols its own key and signs
+```
 
-Put the anchor where the checked party cannot reach it: in hardware (a TPM-held key
-read from the device), in a separate trust domain, in a signed or out-of-band source, or
-compiled into the binary the checked party does not control. Where no such place exists
-yet, say in the threat model which parties the check does not stop, rather than letting
-the check imply it stops them.
+* **Ask who can write the anchor before you trust the check.** Ask: who can write the thing it
+  compares against, and is the checked party among them?
+* **Trace write access by every path, not only the one the API offers.** A table the surface
+  has no endpoint for is still writable by any process that can open the file. A config file
+  is writable by anything running as the same user. A value a plugin stores in its own
+  namespace is the plugin's to change.
+* **Count a reachable anchor as no guarantee.** If the checked party can reach the anchor by
+  any path, the guarantee is not held. That holds however correct the cryptography or the
+  comparison is.
+* **Put the anchor where the checked party cannot reach it.** Keep it in hardware (a TPM-held
+  key read from the device), in a separate trust domain, or in a signed or out-of-band source.
+  Or compile it into a binary the checked party does not control.
+* **If no such place exists yet, name in the threat model the parties the check does not
+  stop.** Do not let the check imply that it stops them.
+* **Find where Z's reference value lives before you write "X cannot do Y because Z is
+  verified".** That sentence is the tell. A claim of unforgeability is a claim about write
+  access to the anchor. It is false whenever that write access was not traced.
 
-The tell is a guarantee stated in the form "X cannot do Y because Z is verified": check
-where Z's reference value lives before writing the sentence. A claim of unforgeability is a
-claim about write access to the anchor, and it is false whenever that write access was not
-traced.
+Failure-mode check: **can the party this check constrains write, by any path, the value the
+check compares against?** If yes, or if you have not traced it, the check is not yet a control.
 
-This is the security-design sibling of `[R:wired-artifact]`: that rule catches a check
-accepting evidence anything can produce; this one catches a check whose reference value
-anything the check is aimed at can produce. Same family as `[R:guarantee-needs-a-reader]`
-and `[R:check-the-claim-you-inherit]`: a stated guarantee with no traced basis.
-
-Failure-mode check: **can the party this check constrains write, by any path, the value
-the check compares against?** If yes, or if you have not traced it, the check is not yet a
-control.
+* `[R:wired-artifact]`: its security-design sibling. That rule catches a check accepting
+  evidence anything can produce. This one catches a check whose reference value the checked
+  party can produce.
+* `[R:guarantee-needs-a-reader]`, `[R:check-the-claim-you-inherit]`: the same family, a stated
+  guarantee with no traced basis.
 
 ## Check for a case-differing sibling before creating a file [R:case-collision]
 
 > Also enforced by hook:no-case-collision.
 
-Before creating any file, check for an existing sibling whose name differs only by case or by Unicode normalisation. Where a repository is synced between a case-sensitive filesystem and a case-insensitive one, the case-insensitive semantics are the binding constraint: two such names are one file, and the loser is whichever was written second.
+Before creating any file, check for an existing sibling whose name differs only by case or by
+Unicode normalisation.
 
-Merge into the existing file, with a section heading, rather than creating the colliding name. The instinct to create a properly-capitalised new file is the failure -- the convention is not worth a silent overwrite on the other machine.
+```text
+docs/readme.md   exists
+docs/README.md   new: a second file where case matters, the same file where it does not
+```
 
-The damage is invisible from where the work was done. On the authoring filesystem both files exist and everything looks correct; the collision appears only after a sync, as content that vanished with no diff and no error to attribute it to.
+* **Treat the case-insensitive filesystem as the binding constraint** when a repository syncs
+  between it and a case-sensitive one. There the two names are one file, and the loser is
+  whichever was written second.
+* **Merge into the existing file under a section heading**, rather than creating the colliding
+  name. The instinct to create a properly capitalised new file is the failure. The convention is
+  not worth a silent overwrite on the other machine.
+* **Check before writing, because the authoring machine shows nothing.** There both files exist
+  and everything looks correct. The collision appears only after a sync, as content that vanished
+  with no diff and no error to attribute it to.
+* **Check by hand on every path the hook does not see.** This rule has graduated: a write-time
+  hook now blocks the collision deterministically, so the instruction layer no longer carries it
+  on that path. It still applies to every other creation path: a shell redirect, a git operation,
+  another tool. That is why the guidance is kept rather than retired.
 
-This rule has graduated: a write-time hook now blocks the collision deterministically, so the instruction layer no longer has to carry it for that path. It still applies to every creation path the hook does not see -- a shell redirect, a git operation, another tool -- which is why the guidance is kept rather than retired.
+Failure-mode check: **does this folder already hold this name in another case or normalisation?**
 
 ## Check an inherited claim about the world before repeating it [R:check-the-claim-you-inherit]
 
 > Has recurred 2 time(s) since it was written; most recently 2026-11-08.
 
-Before repeating a document's factual claim about live state, query the state.
+Before repeating a document's factual claim about live state, query the state. A document
+holds two kinds of claim, and they do not deserve the same trust.
 
-A document can tell you two different kinds of thing, and they do not deserve the same
-trust. A claim about *intent* -- why a threshold is 18, what was rejected and why, which
-invariant a file exists to hold -- is only recorded in prose, and the document is the
-authoritative source. A claim about *the world* -- a sensor is absent, a service is
-disabled, a count is 23, a capability is unenforced -- describes something that can be
-observed directly, and the document is a cached reading with no expiry date.
+| A claim about | For example | The document is |
+| --- | --- | --- |
+| *intent*, recorded only in prose | why a threshold is 18, what was rejected and why, which invariant a file exists to hold | the authoritative source |
+| *the world*, observable directly | a sensor is absent, a service is disabled, a count is 23, a capability is unenforced | a cached reading with no expiry date |
 
-Repeating the second kind without observing is how a stale or never-true claim gets
-laundered into a fresh report. It is worse than the original error, because the claim
-now arrives with today's date and the authority of having just been "checked", and
-because the report is the thing the reader acts on. Whoever wrote it may have been right
-at the time, may have been guessing, or may have copied it from somewhere else; none of
-that is visible by the time you are reading it, and a claim copied into four documents
-looks four times corroborated while resting on one unverified assertion.
+```text
+Inherited:  TODO.md says "the sensor is still absent"
+Laundered:  the report says "the sensor is still absent"            (nothing queried)
+Checked:    the report says what the query of the sensor returned
+Unchecked:  the report says "TODO.md records the sensor absent, unverified"
+```
 
-This is the reader's half of `[R:doc-currency]`. That rule tells the writer to update
-the document in the same change as the thing it describes, and it will sometimes fail --
-so the reader is the last position where the error can still be caught. It is also the
-mirror of `[R:measure-the-claim-not-a-subset]`: that one guards the moment you are about
-to *overwrite* a recorded figure, this one the moment you are about to *repeat* it.
-Between them, a recorded number is never simply passed along unexamined in either
-direction.
+* **Take a claim about intent from the document.** Nothing else records it.
+* **Query the world before you repeat a claim about it.** Repeating it unobserved launders a
+  stale or never-true claim into a fresh report. The report is the thing the reader acts on.
+* **Treat the laundered claim as worse than the original error.** It now arrives with today's
+  date. It carries the authority of having just been "checked".
+* **Count every copy of a claim as one source.** Whoever wrote it may have been right at the
+  time, may have been guessing, or may have copied it from somewhere else. None of that is
+  visible by the time you read it. A claim copied into four documents looks four times
+  corroborated, and it still rests on one unverified assertion.
+* **Check only what you are about to sign.** You are not re-deriving the document. Spot-check
+  the specific assertions you are about to put your own name to, and only those that name
+  observable state. The check is cheap, and it is bounded.
+* **If you cannot observe it, repeat it with its provenance attached**: "TODO.md records X,
+  unverified". Assert it flat only after you have observed it.
 
-The check is cheap and it is bounded. You are not re-deriving the document; you are
-spot-checking the specific assertions you are about to put your own name to, and only
-those that name observable state.
+Failure-mode check: **is this a claim about the world, and can I observe the world?** If both,
+the document is a hypothesis, and your report needs the observation, not the quotation.
 
-Failure-mode check: **is this a claim about the world, and can I observe the world?**
-If both, the document is a hypothesis and your report needs the observation, not the
-quotation. If you cannot observe it, repeat it with its provenance attached -- "TODO.md
-records X, unverified" -- rather than asserting it flat.
+* `[R:doc-currency]`: the writer's half. It tells the writer to update the document in the same
+  change as the thing it describes. That will sometimes fail, so the reader is the last position
+  where the error can still be caught.
+* `[R:measure-the-claim-not-a-subset]`: the mirror. It guards the moment you are about to
+  *overwrite* a recorded figure; this rule guards the moment you are about to *repeat* one.
+  Between them, a recorded number is never passed along unexamined in either direction.
 
 ## Delegate a fan-out once the work has been enumerated [R:delegate-a-fan-out]
 
-Compiler-driven repair is genuinely serial while you are still deriving what is broken:
-each fix changes the next error. It stops being serial the moment a build, a gate or a plan
-has **enumerated** N independent follow-ups. From there the edits do not depend on each
-other, and walking them one at a time buys nothing. The fan-out point is after the list
-exists, not before.
+Compiler-driven repair is serial while you are still finding what is broken: each fix changes
+the next error. Once a build, a gate or a plan has **enumerated** N independent follow-ups, the
+work stops being serial.
 
-The same shape covers a documentation set updated once per release, a review that reads
-several files against one contract, and research needing several independent sources.
+```text
+Listed:  a build reports about ten independent compile failures
+Walked:  each one repaired in turn, after the list existed
+Missed:  delegation was off, and nobody said what the serial path cost
+```
 
-**When delegation is disabled, put the choice -- do not merely announce the cost.** This
-rule is routinely overridden: a session's harness policy may forbid delegation outright,
-and that policy wins by default. What it does not do is make the cost disappear, and a
-notice issued after you have already chosen is information rather than a decision. At the
-first real fan-out, state the fork in one line -- what would be delegated, roughly how many
-serial round trips it replaces, and what turns it on -- then carry on serially unless told
-otherwise, without repeating the offer. Pointing at a settings toggle does not count: a
-global switch someone must go and change is a regime change, not a choice about *this*
-task.
+* **Fan out after the list exists, not before.** From that point the edits do not depend on each
+  other. Walking them one at a time buys nothing.
+* **Treat other listed work the same way.** The same shape covers a documentation set updated once
+  per release, a review that reads several files against one contract, and research that needs
+  several independent sources.
+* **When delegation is disabled, put the choice; do not merely announce the cost.** This rule is
+  routinely overridden: a session's harness policy may forbid delegation outright, and that policy
+  wins by default. The policy does not make the cost disappear. A notice given after you have
+  chosen is information, not a decision.
+* **At the first real fan-out, state the fork in one line.** Say what would be delegated, roughly
+  how many serial round trips it replaces, and what turns it on. Then carry on serially unless told
+  otherwise, and do not repeat the offer.
+* **Offer a choice about *this* task, not a settings toggle.** A global switch someone must go and
+  change is a regime change. Pointing at it does not count.
 
-Failure-mode check: **has something already listed this work for me?** If a build, a gate
-or a plan produced the list, the serial walk is a choice you are making on somebody else's
-budget.
+Failure-mode check: **has something already listed this work for me?** If a build, a gate or a
+plan produced the list, the serial walk is a choice you make on somebody else's budget.
 
-Sibling, deliberately not merged. `[R:no-silent-spend]` is the general form -- every trade
-of the user's time against their money against thoroughness. This rule is kept to the
-delegation instance so the two carry separate metrics: two rules with distinct surfaces can
-be told apart by a review and each carries its own evidence, where one wide rule that fires
-for either reason is falsifiable by nothing.
+* `[R:no-silent-spend]`: the general form, every trade of the user's time against their money
+  against thoroughness. It is deliberately not merged. This rule keeps to the delegation instance,
+  so each rule carries its own metric and its own evidence. A review can tell two rules with
+  distinct surfaces apart; one wide rule that fires for either reason is falsifiable by nothing.
 
 ## A detector excludes its own definitions from its scan [R:detector-excludes-own-definitions]
 
@@ -197,82 +237,133 @@ for either reason is falsifiable by nothing.
 
 > Has recurred 1 time(s) since it was written; most recently 2026-09-26.
 
-Any check whose subject matter is text it must itself contain -- a linter, a secret scanner, a policy grep, a rules sweep -- matches itself by construction. Exclude the detector's own source, comments, and docstrings from its scan, strip comments before matching, and normalise paths to placeholders so documentation *about* a pattern is never read as an instance of it.
+A check whose subject matter is text it must itself contain matches itself by construction. A
+linter, a secret scanner, a policy grep and a rules sweep all do. So does a process matcher,
+because the process table is a corpus too.
 
-The reason is not tidiness. An always-red check gets muted, and a muted check is worse than no check, because the system still looks guarded. Alarm fatigue is negative value, not neutral: it spends the attention that a real finding will need, and it trains the reader to skip exactly the output that will one day matter.
+```text
+Files:          a detector for a configuration path flagged every file it protects,
+                because each of them contained that path
+Files:          another detector flagged its own docstring, which described its pattern
+Process table:  pkill -f, run through bash -lc '...', killed the shell that ran it
+Process table:  an until ! pgrep -f wait loop matched its own shell and never finished
+```
 
-This extends past the detector's own file to anything that quotes the pattern for a legitimate reason. A correction note explaining that a bad string was removed, written with the bad string in it, becomes a permanent false positive in the very sweep it was written to satisfy -- so describe the string, do not reproduce it, and where reproduction is genuinely necessary put it somewhere the scan excludes by rule rather than by luck.
+* **Exclude the detector's own source, comments and docstrings from its scan.** Strip comments
+  before matching. Normalise paths to placeholders, so documentation *about* a pattern is never
+  read as an instance of it.
+* **Fix a self-match before shipping; it is not a matter of tidiness.** An always-red check gets
+  muted. A muted check is worse than no check, because the system still looks guarded. Alarm
+  fatigue has negative value, not neutral: it spends the attention a real finding will need. It
+  also trains the reader to skip exactly the output that will one day matter.
+* **Describe a bad string instead of reproducing it.** The corpus extends past the detector's
+  own file to anything that quotes the pattern for a legitimate reason. A correction note that
+  explains a bad string was removed, written with that string in it, becomes a permanent false
+  positive. It fires in the very sweep it was written to satisfy.
+* **Where reproduction is genuinely necessary, put it where the scan excludes it by rule.** An
+  exclusion by luck does not hold.
+* **Write a process pattern that its own text cannot match.** `pkill -f PAT`, `pgrep -f PAT` and
+  `ps | grep PAT` match the full command line of every process. That includes the shell running
+  them. Its argv holds PAT verbatim whenever the command travels as a string: `bash -c`,
+  `bash -lc`, `wsl.exe -- bash -lc`, `ssh host '...'`, and every agent tool that runs a command
+  through a shell. There the harm is not alarm fatigue. It is a shell that kills itself, or a
+  wait loop that waits on itself forever. Bracket one character: `[r]elease/frame` matches
+  `release/frame` and not itself.
+* **Or match something other than the full command line**: an exact process name with `pgrep -x`,
+  or a PID you recorded when you started the process.
 
-Ask before shipping any scan: *does this check appear in its own corpus, and if so what does its output look like on a clean tree?* If the clean-tree output is not empty, the check does not yet work, however correct its logic.
-
-**The process table is a corpus too.** `pkill -f PAT`, `pgrep -f PAT` and `ps | grep PAT` match the full command line of every process -- including the shell running them, whose argv holds PAT verbatim whenever the command travels as a string: `bash -c`, `bash -lc`, `wsl.exe -- bash -lc`, `ssh host '...'`, and every agent tool that runs a command through a shell. There the harm is not alarm fatigue but a shell that kills itself, or a wait loop that waits on itself forever. Write the pattern so its own text cannot match it -- `[r]elease/frame` matches `release/frame` and not itself -- or match an exact process name with `pgrep -x`, or a PID you recorded when you started the process. The clean-tree question becomes: *before anything else is running, what does this matcher find?* If the answer is not nothing, it found itself.
+Failure-mode check: **does this check appear in its own corpus, and what does it find on a clean
+tree?** For a process matcher, the clean tree is the moment before anything else is running. If
+the output is not empty, the check found itself. It does not yet work, however correct its logic.
 
 ## When something used to work, test what changed since then first [R:diff-against-the-known-good-state]
 
-When something used to work, find what changed since then and test that first.
+When something used to work, find what changed since then and test that first. A regression has a
+known-good state behind it. That state is the most valuable fact in the diagnosis.
 
-A regression has a known-good state behind it, and that state is the most valuable fact
-in the diagnosis: everything that did not change between it and now is, for this
-symptom, already exonerated. Tuning the parts that stayed the same spends effort where
-the evidence says the fault is not, and each plausible tweak that half-helps makes the
-search longer, because it looks like progress.
+```text
+Symptom:    the boiler short-cycles; under the old thermostat, with no valves, it never did
+Tuned:      flow temperature, modulation cap, control algorithm, over two days
+Diff test:  all valves fully open, recreating the no-valve setup; one continuous burn within 20 minutes
+```
 
-So before adjusting anything, write down the differences between the working
-configuration and the failing one — hardware, settings, versions, controllers, people,
-weather — and rank them by how cheaply each can be neutralised. Then run the cheapest
-experiment that recreates the known-good state for one difference at a time: revert it,
-bypass it, or force it to the old behaviour. One such experiment can retire a whole
-family of theories that tuning would only ever nibble at.
+* **Write down the differences before adjusting anything**: hardware, settings, versions,
+  controllers, people, weather. Everything that did not change since the known-good state is, for
+  this symptom, already exonerated.
+* **Rank the differences by how cheaply each can be neutralised.**
+* **Recreate the known-good state for one difference at a time, cheapest first.** Revert it,
+  bypass it, or force it to the old behaviour. One such experiment can retire a whole family of
+  theories that tuning would only ever nibble at.
+* **Test the differences, not the parts that stayed the same.** Tuning what did not change spends
+  effort where the evidence says the fault is not. Each plausible tweak that half-helps makes the
+  search longer, because it looks like progress.
+* **Treat a known-good state the owner volunteers as the starting map**, not as background: "it
+  worked with the old thermostat", "it was fine before the upgrade".
 
-If the owner volunteers a known-good state ("it worked with the old thermostat", "it was
-fine before the upgrade"), treat it as the starting map, not as background.
-
-Failure-mode check: **what is different from when it worked, and have I tested
-neutralising that difference?** If the honest answer is "I have been adjusting things
-that were the same then", stop and run the diff experiment first.
+Failure-mode check: **what is different from when it worked, and have I tested neutralising that
+difference?** If the honest answer is "I have been adjusting things that were the same then", stop
+and run the diff experiment first.
 
 ## Update the doc in the same change as the thing it describes [R:doc-currency]
 
 > Has recurred 1 time(s) since it was written; most recently 2026-09-13.
 
-When you change a process, format, or artifact, update every checked-in description of it -- list, example, doc snippet -- in the same change. A doc that lags the code it describes is worse than no doc: a reader trusts it and acts on stale guidance. The behavior contract and its examples are only load-bearing if they are true.
+When you change a process, a format or an artifact, update every checked-in description of it in
+the same change.
 
-Not to be confused with R:revision-integrity, the sibling on a document's
-*internal* consistency after an edit -- antecedents, cross-references, counts.
-This rule is about a document's *external* currency: the text is self-consistent
-and still describes a reality that has since moved. A file can pass one and fail
-the other.
+```text
+Change:  tests/pack_counts.rs now reads the pack READMEs' hand-written counts
+Stale:   FEATURES.md still said "Nothing checks those numbers against the library"
+```
 
-That sibling was named here in prose rather than by tag from 2026-08-16 until
-2026-08-25, because it lived only in the `~/.claude` skill layer -- under the tag
-this rule used to carry -- and a real citation would have dangled. It was ported
-into this library on 2026-08-25, so the citation above is now a live reference
-and this paragraph is the record of why it was not one before.
+* **Update every list, example and doc snippet that describes what you changed, in the same
+  change.** A doc that lags the code it describes is worse than no doc. A reader trusts it and acts
+  on stale guidance.
+* **Keep the behaviour contract and its examples true.** They are load-bearing only while they are.
+
+Failure-mode check: **which checked-in text describes what this change just changed, and is it
+still true?**
+
+* `[R:revision-integrity]` covers a document's *internal* consistency after an edit: antecedents,
+  cross-references, counts. This rule covers its *external* currency: the text is self-consistent
+  and still describes a reality that has since moved. A file can pass one and fail the other.
+* From 2026-08-16 to 2026-08-25 this rule named that sibling in prose, not by tag. The sibling
+  lived only in the `~/.claude` skill layer, under the tag this rule used to carry, so a real
+  citation would have dangled. It was ported into this library on 2026-08-25. The citation above
+  is now a live reference, and this line records why it was not one before.
 
 ## Name the rival hypothesis before calling one confirmed [R:evidence-must-discriminate]
 
-Before calling a hypothesis confirmed, name its rival and check the evidence tells them apart.
-
-An observation supports a hypothesis only to the extent that it would have come out
-differently if the hypothesis were false. Evidence that both explanations predict is not
-evidence for either, however neatly it fits the one you are holding. The trap is that a
-fitting observation feels like confirmation, and the feeling arrives before anyone asks
+Before calling a hypothesis confirmed, name its rival and check that the evidence tells them
+apart. A fitting observation feels like confirmation. The feeling arrives before anyone asks
 what else would have produced it.
 
-So when a result seems to settle a question, write down the most plausible rival
-explanation — "it ignores the setting", "load also dropped", "the test passed before the
-fix too" — and ask what each predicts for this observation. If they predict the same
-thing, the question is still open: say so, and find the measurement on which they
-disagree before anything is marked kept, fixed or confirmed. That measurement is usually
-the one you have not yet taken because it needs waiting for — the next night, the next
-load, the case that was not exercised.
+```text
+Hypothesis:      the boiler applies the cap to heating only; hot water keeps full output
+Rival:           the boiler ignores the cap altogether
+Observation:     a hot-water draw runs at full output            both predict it
+Discriminating:  a heating burn under the cap                    needs the next night
+```
 
-This matters most when the conclusion is about to be written down. A claim recorded in
-a decision log, a contract or several documents acquires authority it never earned, and
-`[R:repair-the-lying-artefact]` then has to undo it everywhere.
+* **Write down the most plausible rival explanation**: "it ignores the setting", "load also
+  dropped", "the test passed before the fix too". Do it when a result seems to settle the
+  question.
+* **Ask what each predicts for this observation.** An observation supports a hypothesis only to
+  the extent that it would have come out differently if the hypothesis were false. Evidence that
+  both explanations predict is evidence for neither, however neatly it fits the one you hold.
+* **If they predict the same thing, say the question is still open.** Then find the measurement
+  on which they disagree.
+* **Take that measurement before anything is marked kept, fixed or confirmed.** It is usually the
+  one you have not yet taken, because it needs waiting for: the next night, the next load, the
+  case that was not exercised.
+* **Keep the conclusion out of the record until the measurement earns it.** This matters most
+  when the conclusion is about to be written down. A claim recorded in a decision log, a contract
+  or several documents acquires authority it never earned.
 
-Failure-mode check: **what does the rival hypothesis predict for exactly this
-observation?** If the answer is "the same", you have not confirmed anything yet.
+Failure-mode check: **what does the rival hypothesis predict for exactly this observation?** If
+the answer is "the same", you have not confirmed anything yet.
+
+`[R:repair-the-lying-artefact]` then has to undo an unearned recorded claim everywhere.
 
 ## A stated guarantee names what enforces it, or is deleted [R:guarantee-needs-a-reader]
 
@@ -280,17 +371,43 @@ observation?** If the answer is "the same", you have not confirmed anything yet.
 
 > Has recurred 4 time(s) since it was written; most recently 2026-09-26.
 
-Every safety claim in prose names the line, test, or check that enforces it -- or the sentence is deleted. A guarantee with no reader is worse than no guarantee, because it is read as coverage and it ends the inquiry.
+```text
+Claim:    a sentence recording a one-time sweep's all-clear
+Reader:   none; six weeks later the thing swept for was in the tree and most of its history
+Control:  a check that reads the state on every push
+```
 
-A claim of completeness must also state what the check actually consumed. Not "verified", but "verified by grepping `model:` across N agent files" -- so the gap between the scope of the check and the scope of the claim is visible on the face of the entry rather than reconstructable only by rerunning it. Most false completeness claims are not lies; they are a narrow check reported in wide language.
+* **Name the line, test or check that enforces each safety claim in prose, or delete the
+  sentence.** A guarantee with no reader is worse than no guarantee. It is read as coverage, and
+  it ends the inquiry.
+* **State what a completeness check consumed.** Write "verified by grepping `model:` across N
+  agent files", not "verified". The gap between the scope of the check and the scope of the claim
+  is then visible on the face of the entry. Otherwise only a rerun can reconstruct it. Most false
+  completeness claims are not lies: they are a narrow check reported in wide language.
+* **Set a sampled reader's reach beside the claim before citing it.** A sampled reader's scope is
+  its generator. A property test, a fuzz target or a fixture suite reads exactly the inputs its
+  generator can produce. That is usually far narrower than the name of the law it checks. Compare
+  what the generator can reach (roles, states, message kinds, error paths) with what the claim
+  ranges over.
+* **Drill the reader.** Break the claim at a site the generator was not written around, and
+  confirm the reader goes red. A reader whose input space does not contain the failure is not a
+  reader of it. Naming it turns an open question into a closed one.
+* **Produce an error message by checking the state it asserts**, not by which branch printed it.
+  Error paths are where these claims hide. The failure path is the one nobody exercises, so a
+  confident sentence with nothing behind it survives there longest. It is read at exactly the
+  moment the reader is least able to question it. Ask of every error message: *did anything read
+  the world before this printed?*
+* **Use a mechanical reader where one exists, and keep the prose for what it cannot see.** Under a
+  compiler run with warnings denied, an unread binding is already a hard error. The exception is
+  `let _ =`, which exists to switch that reader off (`[R:no-let-underscore-on-a-local]`). No
+  linter can see a true-looking sentence with nothing behind it. That sentence is what this rule
+  is for.
 
-**A sampled reader's scope is its generator.** A property test, a fuzz target or a fixture suite reads exactly the inputs its generator can produce, which is usually far narrower than the name of the law it checks. Before citing one as the reader of a claim, set what the generator can reach -- roles, states, message kinds, error paths -- beside what the claim ranges over, and drill it: break the claim at a site the generator was not written around, and confirm the reader goes red. A reader whose input space does not contain the failure is not a reader of it, and naming it converts an open question into a closed one.
+Failure-mode check: **what would have to be true for this sentence to be false, and what reads
+that?**
 
-**Error paths are where these hide.** A message asserting a state must be produced by *checking that state*, not by which branch printed it. The failure path is the one nobody exercises, so a confident sentence with nothing behind it survives there longest, and it is read at exactly the moment the reader is least able to question it. Ask of every error message: *did anything read the world before this printed?*
-
-Where a mechanical reader exists, use it and leave the prose to what it cannot see: an unread binding is already a hard error under a compiler run with warnings denied -- unless it is handed to `let _ =`, which exists to switch that reader off (R:no-let-underscore-on-a-local). What no linter can see is a true-looking sentence with nothing behind it, and that is what this rule is for.
-
-The test: *what would have to be true for this sentence to be false, and what reads that?* R:wired-artifact is the neighbouring failure -- there a check exists and accepts forgeable evidence; here there is no check at all.
+`[R:wired-artifact]` is the neighbouring failure: there a check exists and accepts forgeable
+evidence. Here there is no check at all.
 
 ## Make illegal states unrepresentable [R:make-illegal-states-unrepresentable]
 
@@ -313,317 +430,567 @@ building it?**
 
 ## Measure cost-per-completed-task; never choose by price tier [R:measure-cost-per-task]
 
-Do not pick a mechanism or model by reputation or sticker price. State what it actually costs to complete the task -- tokens consumed times price, including retries -- and choose on that measured cost. After choosing, run one failure-mode check: under what configuration does this cause the exact harm it was chosen to prevent? Then bound that configuration.
+Choose a mechanism or model by what it costs to complete the task. Its reputation and its sticker
+price are not that cost.
+
+```text
+Cheaper per token:  2 to 3 times the tokens per task
+Dearer per token:   fewer tokens and a better result: cheaper per completed task
+```
+
+* **Measure the cost to complete the task**: tokens consumed times price, retries included.
+  Choose on that measured cost, never on reputation or price tier.
+* **After choosing, find the configuration that defeats the choice, and bound it.** Ask the check
+  below of the mechanism you picked.
+
+Failure-mode check: **under what configuration does this cause the exact harm it was chosen to
+prevent?**
 
 ## Match the scope before contradicting a recorded figure [R:measure-the-claim-not-a-subset]
 
 > Has recurred 1 time(s) since it was written; most recently 2026-11-01.
 
-A figure is already written down, your measurement disagrees, and you are about to declare
-the document wrong. Usually it is. When it is not, you replace a true figure with a false
-one -- and the false one now carries the authority of having been measured, pushed there
-by the very rules that tell you to keep documents current (`[R:doc-currency]`,
-`[R:repair-the-lying-artefact]`). This is their failure mode.
+A figure is written down, your measurement disagrees, and you are about to declare the document
+wrong. Usually it is. When it is not, you replace a true figure with a false one, and the false one
+now carries the authority of having been measured. The rules that tell you to keep documents
+current push you there (`[R:doc-currency]`, `[R:repair-the-lying-artefact]`). This is their failure
+mode.
 
-State the scope the recorded figure claims, then show that your measurement covers exactly
-that scope -- no wider, no narrower. A filter, an include pattern, a package flag, a module
-path, a date range: each one silently defines a subset, and comparing a subset's count to a
-superset's claim manufactures a discrepancy out of nothing.
+```text
+Recorded:  thirty tests in a subsystem, in the ledger that owns the count
+Measured:  twenty-three, with a module-path filter; the row was "corrected" to 23
+Missed:    a second module holding the other seven; the thirty was right
+```
 
-**Prefer an enumeration you can read to a count you can only trust.** A list flag, printing
-the matches, thirty lines you can eyeball -- all beat one integer you believe, because the
-excluded set is usually visible at a glance in the enumeration and invisible in the total.
+* **State the scope the recorded figure claims.** Then show that your measurement covers exactly
+  that scope: no wider, no narrower.
+* **Name every filter in your measurement.** A filter, an include pattern, a package flag, a module
+  path, a date range: each one silently defines a subset. Comparing a subset's count to a
+  superset's claim manufactures a discrepancy out of nothing.
+* **Prefer an enumeration you can read to a count you can only trust.** A list flag, printing the
+  matches, thirty lines you can eyeball: each beats one integer you believe. The excluded set is
+  usually visible at a glance in the enumeration, and invisible in the total.
+* **Give a load-bearing figure a check that owns its own denominator.** Where a figure is worth
+  arguing about, move the scope definition out of the reader's hands and into a gate. The claim and
+  the measurement then cannot drift apart.
 
-Failure-mode check: **what would my measurement miss that the claim includes?** If you
-cannot name the excluded set, you have not established the scope, and you are not entitled
-to overwrite the number.
+Failure-mode check: **what would my measurement miss that the claim includes?** If you cannot name
+the excluded set, you have not established the scope. You are not entitled to overwrite the number.
 
-Where a figure is load-bearing enough to be worth arguing about, it is worth a check that
-owns its own denominator. The durable fix moves the scope definition out of the reader's
-hands and into a gate, so the claim and the measurement can no longer drift apart --
-`[R:prefer-by-construction]` applied to a number.
+The gate is `[R:prefer-by-construction]` applied to a number.
 
 ## Money is an exact quantity, and no binary float holds one [R:money-is-not-a-float]
 
 > Partly enforced by gate:scripts/no-float-money.sh (pre-push and CI, both platforms); the founding decision itself, which is the incident this rule was mined from -- a greenfield build has no declaration yet for a scan to read; every language but Rust, where `double` and `float` fail identically; a monetary field the vocabulary does not name; the whole division half -- a money type exposing `Div`, and a rounding mode defaulted on a caller's behalf; a cross-currency addition, which needs the currency in the type and cannot be read from a field name; a fixed-point type with a binary radix, which the scan reads as clean while the rounding is merely relocated; and any line marked `// money-scan: measured` is held by this instruction alone.
 
-Money is an exact decimal quantity. No binary floating-point type holds one, and a money type does not expose division.
+Money is an exact decimal quantity. No binary floating-point type holds one, and a money type
+does not expose division.
 
-**Money is not a real number.** `0.1` has no finite binary expansion, so a `f64` holding an amount is already wrong before any arithmetic happens. Every operation compounds it, and the error is invisible at every point where anyone looks — it surfaces at reconciliation, against a system that counted in integers, as a discrepancy nobody can attribute to a line of code. The size of the error is not the argument. A quantity that must agree exactly with another party's number cannot be stored in a representation that cannot express the number.
+```rust
+struct Price(f64);        // a newtype, and still wrong: 0.1 has no finite binary form
+struct Price(Decimal);    // rust_decimal: exact, 128 bits, Copy, no allocation
+```
 
-**The newtype is necessary and not sufficient.** `Price(f64)` satisfies `[R:newtype-liberally]` completely — and that rule's own example is `Miles(f64)` beside `Kilometers(f64)`, which is the same shape. It stops two concepts being swapped; it says nothing about what is inside one of them. A reader who has applied it has not applied this. The defect here is the representation the newtype wraps, so the two rules compose rather than overlap: give the concept its own type, **and** give that type an exact representation.
+* **Never store money in a binary float; use an exact type.** `0.1` has no finite binary
+  expansion, so an `f64` holding an amount is wrong before any arithmetic happens. Every operation
+  compounds the error. It stays invisible wherever anyone looks, and surfaces at reconciliation
+  against a system that counted in integers. Nobody can attribute that discrepancy to a line of
+  code.
+* **Judge the representation by exactness, not by the size of the error.** A quantity that must
+  agree exactly with another party's number needs a representation that can express that number.
+* **Give the concept its own type, and give that type an exact representation.** `Price(f64)`
+  satisfies `[R:newtype-liberally]` completely. That rule's own example, `Miles(f64)` beside
+  `Kilometers(f64)`, has the same shape. A newtype stops two concepts being swapped. It says
+  nothing about what is inside one of them.
+* **Use a fixed-scale decimal type, or integer minor units with the scale declared once in the
+  type.** Never re-derive the scale at a call site. In Rust that is `rust_decimal`: 128 bits,
+  `Copy`, no allocation. It is usable on a latency-bounded path, so the usual excuse for `f64` does
+  not apply. In Java it is `BigDecimal`, never `double`.
+* **Reject a fixed-point type with a binary radix.** It moves the rounding without making the
+  decimal quantity representable, and that is the defect.
+* **Leave `Div` off the money type, and split through an allocation function.** £100 split three
+  ways has no exact answer in currency. A flawless decimal type still cannot divide it, because the
+  answer does not exist: the problem is allocation, not precision. A type that offers `Div` invites
+  the caller to accept a quotient that quietly discards a penny. The function returns the parts,
+  with the remainder distributed by a stated policy. The parts then sum to the original by
+  construction. "Divided money and lost a penny" becomes unconstructible, not a review item that
+  somebody might catch.
+* **Pass the rounding mode as an explicit argument** at every site that needs one. A default
+  rounding mode is a decision taken for a caller who never saw it.
+* **Put the currency in the type.** `Money<GBP>` and `Money<USD>` are different types, and adding
+  them does not compile. This costs nothing at runtime. It retires a class of production incident
+  that review does not reliably catch: a cross-currency addition reads correctly in every line that
+  contains it.
+* **Start a financial project from types that already exist.** The fix that closes the class is a
+  scaffolding crate that already contains `Money<C>`, `Price` and `Qty`, with an exact
+  representation and no `Div`. The project then begins with the types present, and the
+  representation is selected rather than invented. It is a starting point, not a check. It is the
+  only move that works when the type layer is the thing being authored. It turns this rule from
+  prose plus a net into a compile error.
 
-**The representation.** A fixed-scale decimal type, or integer minor units with the scale declared once in the type and never re-derived at a call site. In Rust that is `rust_decimal` — 128 bits, `Copy`, no allocation, so it is usable on a latency-bounded path and the usual excuse for reaching back to `f64` does not apply. In Java it is `BigDecimal`, never `double`. **A fixed-point type with a binary radix is not a fix**: it relocates the rounding without making the decimal quantity representable, which is the defect.
+A scan holds one half of this rule today. It reads the concept: an identifier in a monetary role
+declared as `f32` or `f64`. It looks at three shapes: a field or parameter, the tuple newtype this
+rule names, and a type alias that hides the representation. It runs on every push and in CI. It
+carries its own probe in both directions, so a detector that has stopped detecting cannot report
+a clean tree. It excuses a genuinely measured quantity by an explicit marker. A check that goes
+red on the first honest false positive gets muted.
 
-**Division is the second half, and no representation fixes it.** £100 split three ways has no exact answer in currency. A flawless decimal type still cannot divide it, because the answer does not exist — the problem is *allocation*, not precision, and a type that offers `Div` invites the caller to accept a quotient that quietly discards a penny. So **the money type does not implement `Div`.** Splitting goes through a function that returns the parts with the remainder distributed by a stated policy, so the parts sum to the original by construction and "divided money and lost a penny" is unconstructible rather than a review item somebody might catch. Rounding mode is an explicit argument at every site that needs one; a default rounding mode is a decision taken on behalf of a caller who never saw it.
+The scan cannot hold the half this rule was mined from. It reads Rust only. It reads a name, so a
+monetary field called `x` is invisible to it. It says nothing about division, rounding or
+currency mixing. Above all, it cannot see a decision that has not been written down yet. The
+incident was a greenfield build, where the type layer is itself being authored. There, layers 1
+to 3 of the hierarchy of controls have nothing to stand on. No types exist yet to make the state
+unrepresentable, and no tests can cover types that do not exist. The scan is the interim, and
+says so.
 
-**Currency is part of the type.** `Money<GBP>` and `Money<USD>` are different types and adding them does not compile. This costs nothing at runtime and retires a class of production incident that review does not reliably catch, because a cross-currency addition reads correctly in every line of code that contains it.
+Failure-mode check: **is this quantity counted or measured?** Ask it before declaring any numeric
+field. A counted quantity is never a float: money, shares, basis points, anything that must
+reconcile exactly against another system. A measured one may be a float, and usually is best as one: a
+latency, a temperature, a ratio, a rate. The question is about the quantity, not about the
+precision you think you need.
 
-**The failure-mode check, before declaring any numeric field:** *is this quantity counted or measured?* A **counted** quantity — money, shares, basis points, anything that must reconcile exactly against another system — is never a float. A **measured** one — a latency, a temperature, a ratio, a rate — may be, and usually should be. The question is about the quantity, not about the precision you think you need.
-
-**What holds this rule today: a scan, and it holds one half.** A source check reads the *concept* — an identifier in a monetary role declared as `f32`/`f64` — across three shapes: a field or parameter, the tuple newtype this rule names by name, and the type alias that hides the representation. It runs on every push and in CI, it carries its own probe in both directions so a detector that has stopped detecting cannot report a clean tree, and it excuses a genuinely measured quantity by an explicit marker, because a check that goes red on the first honest false positive is a check that gets muted.
-
-**What the scan cannot hold is the half this rule was mined from.** It reads Rust only; it reads a *name*, so a monetary field called `x` is invisible to it; it says nothing about division, rounding or currency mixing; and above all it cannot see a decision that has not been written down yet. The incident was a *greenfield* build, where the type layer is itself being authored: layers 1 to 3 of the hierarchy of controls have nothing to stand on, because there are no types yet to make the state unrepresentable and no tests that could cover types that do not exist. A scan is the interim and says so.
-
-**The fix that closes the class is a starting point, not a check.** A scaffolding crate that already contains `Money<C>`, `Price` and `Qty` with an exact representation and no `Div`, so a financial project begins with the types present and the representation is *selected* rather than invented. That is the only move that works when the type layer is the thing being authored, and it is the one that turns this rule from prose plus a net into a compile error.
+`[R:newtype-liberally]` composes with this rule rather than overlapping it: a reader who has
+applied that one has not applied this one.
 
 ## No sentinel values: absent states are enum variants [R:no-sentinel-values]
 
-If "absent / stopped / unknown" is a real state, make it an enum variant, not a magic value of an existing type. Downstream code will forget to special-case a sentinel; it cannot forget a variant the compiler forces it to handle. If a range check reads a sentinel as a real quantity, it fails in the direction of the sentinel, not of safety.
+If "absent", "stopped" or "unknown" is a real state, make it an enum variant. A magic value of an
+existing type is a state that downstream logic must remember to treat specially.
+
+```rust
+let age = if stopped { Age::ZERO } else { measured };   // a minimum-age gate reads 0 as too young
+enum Liveness { Stopped, Running(Age) }                 // the gate must handle Stopped
+```
+
+* **Give each real state its own variant**, in place of a magic value such as `0`, `-1`, `""` or
+  `T::zero()`. Downstream code forgets to special-case a sentinel. It cannot forget a variant the
+  compiler forces it to handle.
+* **Ask what a range check does with the sentinel.** If it reads the sentinel as a real quantity,
+  it fails in the direction of the sentinel, not of safety.
+
+Failure-mode check: **which value of this type means "not a value", and what forces every reader to
+handle it?**
 
 ## Put the costed fork; never resolve a trade of the user's resources silently [R:no-silent-spend]
 
 > Has recurred 1 time(s) since it was written; most recently 2026-09-16.
 
-Time, money and thoroughness trade against each other on nearly every task: a longer
-commit message, a fuller documentation pass, re-running a whole verification suite where
-a fast subset would have served, ten sequential steps where one batched pass would do.
-Each of those spends one of the user's resources to buy another, and only the user knows
-the exchange rate on the day.
+Time, money and thoroughness trade against each other on nearly every task. Each trade spends one
+of the user's resources to buy another, and only the user knows the exchange rate on the day.
 
-Resolving that trade silently is the error, and the error is **symmetrical**. Quietly
-spending more to be thorough is exactly as wrong as quietly spending less to be quick;
-both substitute your preference for a judgement that is theirs.
+```text
+Spent more:  ten compile failures fixed one at a time, forty-line commit messages,
+             the full verification gate re-run where the fast path would have served
+Escalated:   "worth a one-line check before your next push", for a one-command check
+             inside the audit already running, which was yours to settle
+```
 
-State the fork in one line at the moment it arises -- the two options, roughly what each
-costs, and your recommendation -- then act on the answer. One sentence they can ignore,
-not a survey and not a blocking question. A default you have already acted on and
-reported afterwards is a receipt; a fork they can still turn is a decision.
+* **Recognise the trade when it arises.** It looks like a longer commit message, a fuller
+  documentation pass, or a whole verification suite re-run where a fast subset would serve. It also
+  looks like ten sequential steps where one batched pass would do.
+* **Settle it in neither direction on your own.** The error is **symmetrical**. Quietly spending
+  more to be thorough is exactly as wrong as quietly spending less to be quick. Both substitute
+  your preference for a judgement that is theirs.
+* **State the fork in one line, at the moment it arises.** Give the two options, roughly what each
+  costs, and your recommendation. Then act on the answer.
+* **Make it one sentence they can ignore**, not a survey and not a blocking question.
+* **Offer the fork before you act.** A default you have already acted on and reported afterwards is
+  a receipt. A fork they can still turn is a decision.
+* **Settle a trade inside your own remit yourself.** Which library, which algorithm, how to split a
+  module: these are yours. This rule is not a licence to ask about everything, and escalating such a
+  trade is the same failure pointing the other way.
+* **Offer a lever they can pull in the moment.** A documented default or a settings toggle does not
+  discharge this rule. A switch someone must go and change is a regime change, not a choice about
+  *this* task. A lever that cannot be pulled in the moment is not a lever.
 
-Failure-mode check: **whose resource am I about to spend, and do they know the other
-option existed?** If the answer to the second half is no, you did not make a judgement
-call -- you made their call for them.
-
-Two things this is NOT. It is **not** a licence to ask about everything: a trade inside
-your own remit -- which library, which algorithm, how to split a module -- is yours to
-settle, and escalating it is the same failure pointing the other way. And it is **not**
-discharged by a documented default or a settings toggle. A switch someone must go and
-change is a regime change, not a choice about *this* task; the lever has to be pullable
-in the moment, or it is not a lever.
+Failure-mode check: **whose resource am I about to spend, and do they know the other option
+existed?** If the answer to the second half is no, you did not make a judgement call. You made
+their call for them.
 
 ## Never push a stale copy over a fresher target [R:no-stale-push-over-fresh]
 
-Any script that writes a mirror, template, or snapshot onto a live target must refuse when the target is newer than the source, and must say which side is behind. Direction is the property that has to be checked; sameness is not.
+```text
+Run:     a sync script, with its apply and assume-yes flags
+Source:  an older fork of the configuration
+Target:  the live configuration, two months newer
+Result:  ten files would have been replaced, four enforcement hooks among them;
+         no prompt, and no sign that the source was the older side
+```
 
-Showing a diff is not a guard. A diff reveals *what* differs and never *which side is authoritative*, and a human clicking through a prompt cannot see modification times, provenance, or which copy anyone has been editing. Approving a diff feels like a decision and supplies none of the information the decision needs.
+* **Make the script refuse when the target is newer than the source, and say which side is
+  behind.** This holds for any script that writes a mirror, template or snapshot onto a live
+  target. Direction is the property to check; sameness is not.
+* **Check direction in the script; a diff prompt is not a guard.** A diff shows what differs and
+  never which side is authoritative. A person clicking through a prompt cannot see modification
+  times, provenance, or which copy anyone has been editing. Approving a diff feels like a decision,
+  and it supplies none of the information the decision needs.
+* **Where a live authority exists, make the template lose unconditionally.** A global
+  configuration, a production dataset and a running deployment are live authorities. The force
+  flag must not reach this guard. A flag that overrides a directional guard gets used: by the
+  person who is most sure and least informed, on the day the guard was right.
 
-Where a live authority exists -- a global configuration, a production dataset, a running deployment -- the template must lose unconditionally, and the force flag must not reach it. A flag that overrides a directional guard will be used, by the person who is most sure and least informed, on the day the guard was right.
+Failure-mode check: **if my copy is the stale one, what does this destroy, and would anything tell
+me?** Ask it before writing such a push. The characteristic answer is nothing. The operation
+succeeds and reports success. Someone finds the loss later, looking for a change they know they
+made.
 
-Ask before writing such a push: *if my copy is the stale one, what does this destroy, and would anything tell me?* The characteristic damage is that the answer is nothing: the operation succeeds, reports success, and the loss is discovered later by someone looking for a change they know they made. This is the directional sibling of R:generate-guards-unversioned -- that rule guards against destroying content that exists nowhere else, this one against destroying the newer of two copies that both exist.
+This is the directional sibling of `[R:generate-guards-unversioned]`. That rule guards content that
+exists nowhere else; this one guards the newer of two copies that both exist.
 
 ## Never route judgment work to a weak model, and never embed a sub-tier local LLM [R:no-weak-model-for-judgment]
 
 > Partly enforced by hook:no-embedded-local-llm; routing judgment to a cheaper hosted tier, and local runtimes the pattern does not name is held by this instruction alone.
 
-Work that needs judgment goes to a capable model. Do not embed a sub-tier local LLM (a 7B/13B behind Ollama, llama.cpp or similar) in a tool as a convenient, API-key-free fallback: a meaningfully dumber model degrades the tool it is wedged into, everywhere and silently, and the output looks like ordinary tool output rather than like a downgrade. When a tool needs intelligence, delegate to the capable model through the existing subscription -- the MCP server is the abstraction boundary and clients are peers. Note that the cost argument usually offered for the local model is the price-tier fallacy R:measure-cost-per-task names; but this rule is not an economic one and does not dissolve if the sums come out favourably. Mechanical, tool-restricted passes are a different matter and may be scoped tightly; the floor applies to work where the answer is a judgement.
+Work that needs judgment goes to a capable model. A sub-tier local LLM embedded in a tool degrades
+that tool everywhere it runs, and silently.
+
+* **Route judgment work to the capable model the tool already reaches.** When a tool needs
+  intelligence, delegate through the existing subscription. The MCP server is the abstraction
+  boundary, and clients are peers.
+* **Never embed a sub-tier local LLM as a convenient, API-key-free fallback**: a 7B or 13B model
+  behind Ollama, llama.cpp or similar. A meaningfully dumber model degrades the tool it is wedged
+  into. Its output looks like ordinary tool output, not like a downgrade.
+* **Do not let the sums decide it.** The cost argument usually offered for the local model is the
+  price-tier fallacy that `[R:measure-cost-per-task]` names. This rule is not an economic one, and it
+  holds even when the sums come out in the local model's favour.
+* **Scope a mechanical, tool-restricted pass tightly**, and mark it with `allow:local-model` and
+  the reason. Such a pass is a different matter. The floor applies to work whose answer is a
+  judgement.
+
+Failure-mode check: **is the answer this model gives a judgement, and is it going to the capable model
+the tool already reaches?**
 
 ## One home per rule; every other copy is a reference or is generated [R:one-home-per-rule]
 
-Every rule, fact or definition has exactly one home, and every other place that needs it holds a **reference or a generated copy**, never a second original.
+Every rule, fact or definition has exactly one home. Every other place that needs it holds a
+**reference or a generated copy**, never a second original. The stale copy of a body
+eventually contradicts the source. The stale copy of an index is a strict subset that reads as
+correct and contradicts nothing.
 
-**The test is not "are these files identical" but "if this changed, how many places would I have to edit".** More than one is a fork already, whether or not the copies have drifted yet. Drift is the symptom that makes a fork visible; it is never what makes it a fork.
+```text
+Fork:       docs/deploy.md and README.md each hold the release checklist's steps
+Reference:  README.md says "see docs/deploy.md" and holds none of the steps
+```
 
-**An index is a second home too, and it is the one that hides.** A list of what exists -- which rules, which files, which tests, which hooks -- read beside the thing that defines them is a duplicate of the most load-bearing fact in the system, and it fails silently in a way a duplicated body does not. Two copies of a rule's TEXT eventually contradict each other and someone notices. Two copies of the INDEX never contradict: the stale one is a strict subset, so every entry it holds is correct and the reader sees a coherent, smaller world. Ask of any list: *what would it look like if this were out of date?* If the answer is "exactly like this, only shorter", nothing can tell you which you are looking at.
+* **Count the places you would have to edit.** Ask "if this changed, how many places would I
+  edit?", not "are these files identical?". More than one is a fork already, whether or not the
+  copies have drifted yet. Drift makes a fork visible; it never makes it a fork.
+* **Treat an index as a second home.** A list of what exists (which rules, files, tests or
+  hooks) read beside the thing that defines them duplicates the most load-bearing fact in the
+  system. It fails silently, where a duplicated body does not.
+* **Ask of any list what it would look like out of date.** Two copies of a rule's text
+  eventually contradict each other, and someone notices. Two copies of an index never
+  contradict: every entry in the stale one is correct, and the reader sees a coherent, smaller
+  world. If the answer is "exactly like this, only shorter", nothing tells you which one you are
+  reading.
+* **Derive the copy; do not synchronise it.** A generated copy is not a second home: it has a
+  stated source, it can be regenerated, and it is safe to delete. A synchronised copy is a
+  second home with a chore attached, and the chore is what stops being done.
+* **Give a consumer a way to ask, not a copy to keep.** It then reads the data from its one
+  home.
+* **If a second original is unavoidable, mark it at both sites.** Name the authoritative one,
+  and give the copy a check that fails when it diverges. That is worse than one home, and much
+  better than two that both look right.
 
-**Prefer deriving to synchronising.** A generated copy is not a second home: it is an artefact with a stated source, regenerable, and safe to delete. A synchronised copy is a second home with a chore attached, and the chore is what stops being done. If a consumer needs the data, give it a way to ask rather than a copy to keep.
+Failure-mode check, before adding any list, table, registry or inventory: **does something
+else already know this, and can I read it from there instead?**
 
-**Where a second original is genuinely unavoidable,** say so at both sites, name which one is authoritative, and give the copy a check that fails when it diverges. That is worse than one home and much better than two that both look right.
-
-Failure-mode check, before adding any list, table, registry or inventory: *does something else already know this, and can I read it from there instead?*
-
-`[R:doc-currency]` is the downstream half -- when the source moves, the descriptions of it move in the same change. This rule is upstream of that: it asks why a second description existed to go stale.
+`[R:doc-currency]` is the downstream half: when the source moves, its descriptions move in the
+same change. This rule is upstream of it, and asks why a second description existed to go stale.
 
 ## Pin the line endings of text a machine executes or hashes [R:pin-eol-for-executable-text]
 
 > Partly enforced by gate:executable-text-eol-pinned; executable text with no shebang outside the declared globs, and every repository that does not run the gate is held by this instruction alone.
 
-When a file's exact bytes are load-bearing, do not leave its line endings to whatever the
-checkout decides. Two kinds of file qualify: text a machine executes, where a stray
-carriage return on the shebang means the interpreter is not found; and generated text
-whose content is hashed and compared, where a rewritten line ending changes the hash and
-the file reports as modified by a human who never touched it.
+When a file's exact bytes are load-bearing, its line endings must not be left to whatever the
+checkout decides. Two kinds of file qualify:
 
-Pin it structurally, in `.gitattributes`, for the paths that need it. This is a
-by-construction fix applied once at the repository boundary, not a check that runs later
-and reports what has already gone wrong.
+* text a machine executes, where a stray carriage return on the shebang means the interpreter is
+  not found;
+* generated text whose content is hashed and compared, where a rewritten line ending changes the
+  hash. The file then reports as modified by a human who never touched it.
 
-Do not repair this by teaching the comparison to forgive line endings. Normalising before
-hashing makes the check tolerant of a class of real edit, and it hides the platform
-difference rather than removing it. The guarantee is about the bytes on disk, so it is the
-bytes on disk that must be fixed.
+```text
+Checkout:  #!/usr/bin/env bash<CR>        the interpreter is not found
+Pinned:    .gitattributes: <glob> text eol=lf
+```
 
-The characteristic damage is that it is invisible from where the work was done. The
-authoring platform stays green; the breakage appears only on the other one, and it appears
-as a symptom that names something else entirely -- a missing interpreter, a hand-edited
-file, a failing gate with nothing wrong in the diff.
+* **Pin the line endings in `.gitattributes`**, for the paths that need it. This is a
+  by-construction fix, applied once at the repository boundary. It is not a check that runs later
+  and reports what has already gone wrong.
+* **Fix the bytes on disk; do not teach the comparison to forgive line endings.** Normalising
+  before hashing makes the check tolerant of a class of real edit. It hides the platform difference
+  rather than removing it. The guarantee is about the bytes on disk, so those bytes must be fixed.
+* **Expect the damage to be invisible from where the work was done.** The authoring platform stays
+  green. The breakage appears only on the other platform, as a symptom that names something else
+  entirely: a missing interpreter, a hand-edited file, a failing gate with nothing wrong in the
+  diff.
 
-This is the at-rest half of a pair. Its sibling governs bytes in flight -- what another
-tool emits into a pipe at runtime, which no file attribute can reach, so that fix belongs
-at the consuming end instead. A repository can satisfy either and fail the other.
+Failure-mode check: **if this file were checked out on the other platform, would its bytes still
+run, and still hash the same?**
+
+This is the at-rest half of a pair. Its sibling governs bytes in flight: what another tool emits
+into a pipe at runtime. No file attribute can reach those, so that fix belongs at the consuming
+end. A repository can satisfy either rule and fail the other.
 
 ## Prefer by-construction impossibility over after-the-fact controls [R:prefer-by-construction]
 
 > Has recurred 1 time(s) since it was written; most recently 2026-09-26.
 
-When a class of mistake can be designed out, design it out, rather than adding a control that catches it after the fact. A control that catches a mistake still admits the mistake; a design that cannot express the mistake retires the whole class. Rank the options by how little must be remembered for them to hold: a type the compiler enforces beats a test that samples beats a review step that relies on attention. R:make-illegal-states-unrepresentable is this rule in the type system.
+When a class of mistake can be designed out, design it out, rather than adding a control that
+catches it after the fact. A control that catches a mistake still admits the mistake. A design
+that cannot express the mistake retires the whole class.
 
-**A convention followed everywhere is not construction.** When correctness needs two actions paired at every call site -- advance a counter then emit, acquire then release, validate then store -- and a new call site could do one without the other and still compile, the pairing is held by memory, however consistently it has been followed so far. Fold the pair into one function that does both, and make the unpaired half unreachable from outside it. Test: *could the next call site I write omit half of this and still compile?* If it could, the words "by construction" do not apply, and a comment using them is a guarantee with no reader (R:guarantee-needs-a-reader).
+```text
+Convention:    every outbound push needs a sent() before it; twenty call sites have one
+The 21st:      omits it, still compiles, and reuses a sequence number on reconnect
+Construction:  one send() numbers and records together, and push refuses outbound actions
+```
+
+* **Rank the options by how little must be remembered for them to hold.** A type the compiler
+  enforces beats a test that samples. A test that samples beats a review step that relies on
+  attention.
+* **Treat a pairing kept at every call site as a convention, not construction.** Some
+  correctness needs two actions paired at every call site: advance a counter then emit, acquire
+  then release, validate then store. If a new call site could do one without the other and still
+  compile, memory holds the pairing. That stays true however consistently it has been followed so
+  far.
+* **Fold the pair into one function that does both.** Make the unpaired half unreachable from
+  outside it. The missing call then becomes unwritable rather than caught.
+* **Do not write "by construction" where the next call site could omit half and still compile.**
+  There the words do not apply. A comment using them is then a guarantee with
+  no reader (`[R:guarantee-needs-a-reader]`).
+
+Failure-mode check: **could the next call site I write omit half of this and still compile?**
+
+`[R:make-illegal-states-unrepresentable]` is this rule in the type system.
 
 ## Every dependency is priced in the decisions log, and so is every dependency refused [R:price-every-dependency]
 
 > Partly enforced by test:tests/dependencies.rs; every repository but this one, and a dependency refused, which leaves no artefact is held by this instruction alone.
 
-Every dependency gets an entry in the decisions log: what it is for, why this one, and
-what was refused. The refused list includes **writing it yourself**, with a rough size,
-whenever that was a live option -- and it usually was. A crate arrives as one line in a
-manifest: no design discussion, no diff worth reading, nothing that looks like a choice
-was made. The entry is what makes it one.
+A crate arrives as one line in a manifest. It brings no design discussion and no diff worth
+reading, and nothing about it looks like a choice. The entry in the decisions log is what makes
+it one. A refusal leaves even less behind.
 
-A decision *not* to take a dependency gets an entry too, and that is the half which
-disappears. Forty lines written by hand in place of a crate leave no manifest line, no
-lockfile churn, nothing a later reader can trip over. The refusal exists only in the head
-of whoever made it, so the next session proposes the same crate, nobody can tell it was
-already priced and declined, and in it goes. A refused dependency and one nobody ever
-considered look identical from the outside; only a deliberate entry tells them apart.
+```text
+Manifest:       nine dependencies
+Decisions log:  one named, and that one only as the reason for a format choice
+```
 
-This is sharper with an assistant than without one. Reaching for a crate is what the
-training data does: asked to parse a date, hash a string, or retry a request, an
-assistant will propose a dependency before it proposes twenty lines, because published
-code overwhelmingly takes the dependency. The refusal is therefore the option that has to
-be written down on purpose, precisely because it is the option nothing else records.
+* **Give every dependency an entry in the decisions log.** Say what it is for, why this one, and
+  what was refused.
+* **List writing it yourself among the refused, with a rough size**, whenever that was a live
+  option. It usually was.
+* **Give a decision not to take a dependency an entry too.** That is the half which disappears.
+  Forty lines written by hand in place of a crate leave no manifest line and no lockfile churn.
+  A later reader has nothing to trip over. The refusal exists only in the head of whoever made
+  it. So the next session proposes the same crate, nobody can tell it was already priced and
+  declined, and in it goes. From the outside, a refused dependency and one nobody considered
+  look identical. Only a deliberate entry tells them apart.
+* **Expect an assistant to propose the crate, and write the refusal down on purpose.** The rule
+  is sharper with an assistant than without one, because reaching for a crate is what the
+  training data does. Asked to parse a date, hash a string or retry a request, an assistant
+  proposes a dependency before it proposes twenty lines. Published code overwhelmingly takes the
+  dependency. Nothing else records the refusal, so it is the option you must write down.
+* **Price the feature flags.** Put `default-features = false` in the entry with its reason: what
+  the default set drags in, and why that tree is not wanted. A crate taken with its defaults off
+  is a different dependency from the same crate taken whole. An entry that does not say which one
+  was taken has priced nothing.
+* **Say whether the dependency is dev-only.** Dev-only is part of the price, and it lowers it. An
+  entry that can say *nothing shipped depends on this* is materially different from one that
+  cannot. The blast radius is a build machine rather than every user. The bar the alternatives
+  had to clear was lower because of it.
+* **Point the manifest comment at the entry, and keep the reasoning in the log.** A one-line
+  purpose beside the dependency is worth having, because that is where a reader meets it. It says
+  what the dependency is for and where the decision lives. Standalone reasoning in a manifest
+  comment is a second home for the rationale, and two homes drift. The comment is trimmed, the
+  log is appended to, and neither reader can tell which one is current.
+* **Record the entry when you add the dependency**, while the alternatives are still in mind.
+  Reconstructed later, the rejected list is always the flattering one.
+* **Read a gate on taken dependencies as covering only those.** The asymmetry is real; state it
+  rather than paper over it. A gate can parse every manifest and fail when a dependency is not
+  named in the log. That half, the dependencies **taken**, is mechanisable and cheap. Nothing
+  mechanical can check the dependencies **refused**: there is no artefact to compare the log
+  against. That is exactly why this half goes missing. There the human reader is the only
+  detector. Never count a gate on the first half as covering the second.
 
-Feature flags are part of the price. `default-features = false` belongs in the entry
-together with its reason: what the default set drags in, and why that tree is not wanted.
-A crate taken with its defaults off is a different dependency from the same crate taken
-whole, and an entry that does not say which one was taken has not priced anything.
+Failure-mode check: **from the log alone, could a later reader tell a refused crate from one
+nobody considered?**
 
-Dev-only is part of the price, and it lowers it. An entry that can say *nothing shipped
-depends on this* is materially different from one that cannot: the blast radius is a
-build machine rather than every user, and the bar the alternatives had to clear was lower
-because of it. Say which it is.
-
-The manifest comment points at the entry; it does not restate it. A one-line purpose
-beside the dependency is where a reader actually meets it and is worth having -- what
-this is for, and where the decision lives. Standalone reasoning in a manifest comment is
-a second home for the rationale, and two homes drift: the comment is trimmed, the log is
-appended to, and neither reader can tell which one is current.
-
-Record the entry when the dependency is added, while the alternatives are still in mind.
-Reconstructed later, the rejected list is always the flattering one -- the same
-observation `[R:decisions-log-records-rejected-alternatives]` already makes, and the
-reason this rule is that one's sibling rather than its replacement. That rule requires a
-decision already recognised as a decision to carry its why and its refusals. This one
-says a dependency is such a decision despite arriving as a manifest line, and that
-choosing to take none is another.
-
-The asymmetry is real and must not be papered over. A gate can parse every manifest and
-fail when a dependency is not named in the log, so the half about dependencies **taken**
-is mechanisable and cheap. Nothing mechanical can check the half about dependencies
-**refused**: there is no artefact to compare the log against, which is exactly why that
-half is the one that goes missing. There the human reader is the only detector, and a
-gate covering the first half must never be read as covering the second.
+`[R:decisions-log-records-rejected-alternatives]` makes the same observation about a reconstructed
+rejected list. This rule is its sibling, not its replacement. That rule requires a decision
+already recognised as a decision to carry its why and its refusals. This one says a dependency
+is such a decision despite arriving as a manifest line, and that choosing to take none is another.
 
 ## Reconcile declared against active wiring on a schedule the guard cannot break [R:reconcile-wiring-at-start]
 
 > Partly enforced by hook:session-wiring-check; the drill that proves the alarm fires, and any machine but the one the hook runs on is held by this instruction alone.
 
-The entry condition is **declared is not active**. It is not "the wiring is unversioned". A tracked control goes dark just as quietly as an untracked one: a commented-out entry, a moved path, a lost executable bit. Version control yields a diff, but a diff does not tell you a guard is inert *now*, and nobody diffs a file they have no reason to suspect. Being unversioned is an aggravating factor -- no diff, no revert, no attribution -- never the qualifier.
+The entry condition is **declared is not active**. It is not "the wiring is unversioned". A
+tracked control goes dark just as quietly as an untracked one: a commented-out entry, a moved
+path, a lost executable bit.
 
-So check the declared-versus-active gap on a schedule that does not depend on the guard being alive, and report **by name** which control is inert. A count is not actionable and reads as noise; a name is a work item.
+```text
+Declared:  nine write-time hooks, in a settings file tracked in version control
+Active:    none; an unidentified writer rewrote the file, and nothing announced it
+Noticed:   about eighty minutes later, when an unrelated audit ran a deployment verifier
+Meantime:  edits the hooks were there to block went through
+```
 
-**Prove the alarm in the dark state.** An alarm never observed firing is not known to fire. Exercise it against a deliberately broken configuration -- delete the hook block in a temporary home directory and confirm the check names each drifted control. Without that drill the reconciliation becomes an unverified control one level up and the regress simply moves; the drill is what terminates it, which is R:wired-artifact applied to the thing doing the watching.
+* **Do not rely on version control to notice.** It yields a diff, but a diff does not tell you
+  a guard is inert now. Nobody diffs a file they have no reason to suspect.
+* **Treat unversioned as an aggravating factor, never the qualifier.** It removes the diff, the
+  revert and the attribution. Scoped to unversioned files, this rule would have excluded the
+  case above.
+* **Check declared against active on a schedule that does not depend on the guard being
+  alive.** A check that dies with the guard reports nothing.
+* **Report by name which control is inert.** A count is not actionable and reads as noise. A
+  name is a work item.
+* **Prove the alarm in the dark state.** An alarm never observed firing is not known to fire.
+  Exercise it against a deliberately broken configuration: delete the hook block in a temporary
+  home directory, and confirm the check names each drifted control.
+* **Run the drill, or the regress moves up a level.** Without it, the reconciliation becomes an
+  unverified control one level up. The drill is what ends the regress.
 
-Ask: *if this control switched itself off, what would tell me, and when?* If the honest answer is "the next audit", the control is off for as long as audits are apart, and that interval is the real guarantee -- not the control.
+Failure-mode check: **if this control switched itself off, what would tell me, and when?** If
+the honest answer is "the next audit", the control is off for as long as audits are apart. That
+interval is the real guarantee, not the control.
+
+The drill is `[R:wired-artifact]` applied to the thing doing the watching.
 
 ## Repair the artefact that made the false claim, not only the doc about it [R:repair-the-lying-artefact]
 
 > Has recurred 1 time(s) since it was written; most recently 2026-10-24.
 
-When an incident traces to a false claim, find the artefact the person was actually
-reading at the moment they were misled, and repair **that** first. Usually it is not the
-document — it is something that printed during the work: a script's final "Binary:" line,
-a deploy script's success message, a generated file's header, a status endpoint, a test
-name. A document is consulted; an artefact is *emitted at you* while your attention is on
+When an incident traces to a false claim, repair the artefact the person was reading when they
+were misled. A document is consulted. An artefact is *emitted at you* while your attention is on
 the task. That asymmetry decides who gets believed.
 
-For a model, an always-loaded instruction file is that artefact: it is emitted into every
-session whether or not anyone opens it. Finding a false claim there and writing the
-correction into a memory, a note or one project's file leaves it lying everywhere else —
-fix the instruction file itself.
+```text
+Artefact:  the script ends every run by printing "Binary: <conventional path>", never resolved
+Misled:    a smoke test of that path reports an old version and two missing routes,
+           read as three regressions in a fresh build
+Note:      a paragraph in the project charter          -> the same thing, eight days later
+Control:   the artefact, and a check, read the real path
+```
 
-A doc and a script disagreeing is not a tie. People run the script. Correcting the doc and
-stopping there leaves the defect fully operational and adds a paragraph that makes it look
-handled — the worst of both, because the next occurrence now has a written warning standing
-over it as evidence that someone already dealt with this.
+* **Repair the artefact first.** Usually the artefact is not the
+  document. It is something that printed during the work: a script's final "Binary:" line, a
+  deploy script's success message, a generated file's header, a status endpoint, a test name.
+* **For a model, fix the always-loaded instruction file itself.** It is emitted into every
+  session, whether or not anyone opens it. A correction written into a memory, a note or one
+  project's file leaves the claim lying everywhere else.
+* **Fix the script when it and the doc disagree.** They are not a tie: people run the script.
+  Correcting the doc and stopping there leaves the defect fully operational. It also adds a
+  paragraph that makes the defect look handled. That is the worst of both. The next occurrence
+  now has a written warning standing over it, as evidence that someone already dealt with this.
+* **Find every other mouth of the claim.** Ask what else in the repo asserts the same fact: a
+  README snippet, a CI summary, a printed usage line. A claim usually has more than one mouth.
+* **Make the artefact derive what it reports instead of asserting it.** Resolve the path, stat
+  the file, read the version it actually built. This pushes the fix down a layer rather than
+  restating it. A derived claim cannot drift from what it describes, so it cannot go stale.
+* **Add the mechanical check that fails any future artefact making the unresolved claim.**
 
-Apply the test before closing: **could the same person be misled again in exactly the same
-way without ever opening the document I just fixed?** If yes, the fix has not landed. Ask
-also what else in the repo asserts this same fact — a README snippet, a CI summary, a
-printed usage line — because a claim usually has more than one mouth.
+Failure-mode check: **could the same person be misled again in exactly the same way without ever
+opening the document I just fixed?** Ask it before closing the incident. If yes, the fix has not
+landed.
 
-Then push it down a layer rather than restating it: make the artefact *derive* what it
-reports instead of asserting it (resolve the path, stat the file, read the version it
-actually built), and add the mechanical check that fails any future artefact making the
-unresolved claim. Deriving beats asserting for the same reason
-`[R:prefer-by-construction]` prefers designs to guards — a derived claim cannot drift from
-what it describes, so it cannot go stale the way `[R:doc-currency]` describes.
-
-This is the reporting half of `[R:verify-through-production-path]`. That rule says to
-exercise the real channel; this one says the real channel must also tell the truth about
-what it produced — verifying through a production path that reports a path it never
-resolved proves nothing.
+* `[R:prefer-by-construction]`: deriving beats asserting for the same reason that rule prefers
+  designs to guards.
+* `[R:doc-currency]`: the staleness a derived claim cannot suffer.
+* `[R:verify-through-production-path]`: this rule is its reporting half. That rule says to
+  exercise the real channel; this one says the channel must also tell the truth about what it
+  produced. Verifying through a production path that reports a path it never resolved proves
+  nothing.
 
 ## Review a change against the behaviour contract, never against the plan that produced it [R:review-against-contract-not-plan]
 
-Review a change against the **behaviour contract**, never against the plan or the template that produced it.
+Plan code, scaffold code and reference implementations are **unreviewed input**. A faithful
+transcription of a defective template is still a defect. Review is worst at seeing the
+transcription: the diff matches its instructions exactly, so every local question a reviewer asks
+has a satisfying answer.
 
-Plan code, scaffold code and reference implementations are **unreviewed input**. A faithful transcription of a defective template is still a defect, and the transcription is the part review is worst at seeing: the diff matches its instructions exactly, so every local question a reviewer asks has a satisfying answer.
+* **Review a change against the behaviour contract**, never against the plan or the template that
+  produced it.
+* **Arm the reviewer with the contract, not the intent.** Ask *what does this system now promise,
+  and does this change keep every one of those promises*. Do not ask *does this match what we said
+  we would build*. The two questions diverge exactly where a plan is wrong, which is the only case
+  where review had anything to catch.
+* **Do not let a plan grade its own work.** If the same document supplies both the instruction and
+  the standard of correctness, review reduces to checking transcription accuracy.
+* **Where a plan is the only artefact, say so in the review.** Say it out loud, so the approval does
+  not imply more than it checked.
+* **Read the whole change against the whole contract in one pass.** The failure survives a
+  per-item review and dies at the whole-change one. Each task, judged against its own slice of the
+  plan, is correct. The contract violation becomes visible only against the entire feature set.
+  Where a change spans several tasks, one pass must read all of it.
 
-**Arm the reviewer with the contract, not the intent.** The question is *what does this system now promise, and does this change keep every one of those promises* -- not *does this match what we said we would build*. Those two questions diverge precisely where a plan is wrong, which is the only case where review had anything to catch.
-
-**A plan cannot grade its own work.** If the same document supplies both the instruction and the standard of correctness, review reduces to checking transcription accuracy. Where a plan is the only artefact, that is worth saying out loud in the review rather than letting the approval imply more than it checked.
-
-**The failure survives a per-item review and dies at the whole-change one.** Each task, judged against its own slice of the plan, is correct; the contract violation only becomes visible against the feature set entire. Where a change spans several tasks, one pass must read the whole of it against the whole contract.
-
-Failure-mode check, before approving: *what did I compare this against, and could that thing itself be wrong?* If the answer is the plan, the specification or the ticket, the contract has not been consulted yet.
+Failure-mode check, before approving: **what did I compare this against, and could that thing
+itself be wrong?** If the answer is the plan, the specification or the ticket, the contract has not
+been consulted yet.
 
 ## After restructuring, verify references as a distinct pass [R:revision-integrity]
 
 > Partly enforced by hook:no-count-in-heading; antecedents, cross-references, counts in body text, and terms used before their definition is held by this instruction alone.
 
-Editing a structured artefact silently breaks references that the previous version made true. The edit raises no error, and rereading does not catch it: the author restores the deleted context from memory and reads a coherent passage that is not on the page.
+Editing a structured artefact silently breaks references that the previous version made true.
+The edit raises no error, and rereading does not catch it. The author restores the deleted
+context from memory, and reads a coherent passage that is not on the page.
 
-So run referential integrity as a **distinct pass**, after the restructuring and not during it. Every pronoun and comparative -- *this*, *neither*, *the former*, *the more important* -- must resolve within the current text. Every cross-reference must point where it claims. Every announced count must match what follows. Every term must be defined before it is used.
+```text
+Draft 1:  A setting either applies or errors. An instruction neither applies nor errors.
+Draft 2:  An instruction neither applies nor errors.      "neither": compared with what?
+```
 
-Two methods defeat author blindness where rereading cannot. Give the passage to a fresh reader instructed to report **comprehension failures only**, not content or style -- they have no deleted draft to autocomplete from. Or translate it into another language: if it cannot be rendered without adding words, the words are missing in the original.
+* **Check references as a distinct pass**, after the restructuring and not during it.
+* **Resolve every pronoun and comparative within the current text**: *this*, *neither*, *the
+  former*, *the more important*.
+* **Make every cross-reference point where it claims**, and every announced count match what
+  follows.
+* **Define every term before it is used.**
+* **Give the passage to a fresh reader, told to report comprehension failures only**, not content
+  or style. A fresh reader has no deleted draft to autocomplete from. This and translation defeat
+  author blindness where rereading cannot.
+* **Or translate it into another language.** If it cannot be rendered without adding words, those
+  words are missing in the original.
+* **Write a heading without its count.** A heading that states a count goes stale on the next
+  addition. Leave the number out rather than remembering to update it. Prefer structure that
+  cannot carry the defect: this is `[R:prefer-by-construction]` applied to prose.
 
-Prefer structure that cannot carry the defect. A heading that states a count goes stale on the next addition, so write the heading without the count rather than remembering to update it -- R:prefer-by-construction applied to prose.
+Failure-mode check: **what did this edit quietly leave pointing at nothing?** Ask it every time.
 
-This is the prose sibling of R:wired-artifact: a locally correct change with a silent non-local effect. Ask, every time: *what did this edit quietly leave pointing at nothing?*
+This is the prose sibling of `[R:wired-artifact]`: a locally correct change with a silent
+non-local effect.
 
 ## Search your own work before specifying a component [R:search-before-you-build]
 
-Before writing the requirement for any component, ask whether it already exists -- and
-search **your own work first**.
+Before you write the requirement for any component, ask whether it already exists. Search **your
+own work first**.
 
-This is a different question from "does this work?", and it fails at a different moment:
-earlier, before the mechanism is evaluated at all, while its need is still merely
-asserted. A design review that starts once the requirement is written has already
-accepted the premise that something must be built.
+```text
+Specified:  a component with a generated header, an ownership guard, a staleness
+            refusal, idempotence and a content hash
+Existing:   every one, enforced and property-tested, in a repository open in the
+            same session, whose charter had already been read
+```
 
-The usual research step points outward -- public code search, vendor documentation,
-package registries -- and that is the wrong end of the search space. For a tool built to
-your own discipline, *you* are the most likely author of the thing you are about to
-specify. Grep your own repositories first, and read the charter of anything adjacent,
-including whatever is already open in this session.
+* **Ask "does this exist?" before "does this work?"** It is a different question, and it fails
+  at a different moment. It fails earlier, before anyone evaluates the mechanism, while the need
+  is still only asserted. A design review that starts once the requirement is written has already
+  accepted that something must be built.
+* **Search your own work before third-party sources.** The usual research step points outward:
+  public code search, vendor documentation, package registries. That is the wrong end of the
+  search space. For a tool built to your own discipline, *you* are the most likely author of the
+  thing you are about to specify.
+* **Grep your own repositories, and read the charter of anything adjacent.** Include whatever is
+  already open in this session.
+* **Name a location and a result**: the path you grepped, the repository you read, and what was
+  or was not there. A vague sense that something similar exists somewhere does not satisfy this
+  rule. Nor is the rule an argument against building.
 
-Failure-mode check: **if this already existed, where would it be -- and have I looked
-there?** If you cannot name the place you looked, you have not searched; you have
-assumed.
-
-Note what this is not. It is not an argument against building, and it is not satisfied by
-a vague sense that something similar exists somewhere. It asks for a location and a
-result: the path you grepped, the repository you read, and what was or was not there.
+Failure-mode check: **if this already existed, where would it be, and have I looked there?** If
+you cannot name the place you looked, you have not searched. You have assumed.
 
 ## Give a repeated signal a consequence, or stop emitting it [R:signal-needs-a-consequence]
 
@@ -667,27 +1034,34 @@ The same chain, broken at other links:
 
 ## Describe a practice from the artefact that defines it, never from the genre [R:source-practice-from-its-artefact]
 
-Before writing anything that *describes* how the user works -- their process, their file
-layout, their tooling, their organisation, their role -- enumerate the primary artefacts
-that define it, and read them first. The definition of a practice is the artefact that
-embodies it: the skill that specifies it, the repository that implements it, the document
-that governs it. Domain literature and industry convention describe the *genre*, not this
-instance. A description sourced from the genre will be fluent, well-structured, plausible,
-and about somebody else.
+```text
+Asked:    framing, evidence, venue
+Assumed:  the subject, taken from a convention common in the field
+Unread:   the skill file listed in the session's own inventory, and the project charter
+Result:   a five-thousand-word paper about a practice its subject does not use; a rewrite
+```
 
-Run this check before drafting, not after: **what artefact would prove this description
-wrong, and have I read it?** If the answer names a file that has not been opened, open it.
-If no such artefact exists, the description is an assumption -- ask, and say plainly that
-the question is being asked because nothing available settles it.
+* **Before describing how the user works, list the primary artefacts that define it, and read them
+  first.** This covers their process, file layout, tooling, organisation and role. The definition
+  of a practice is the artefact that embodies it: the skill that specifies it, the repository that
+  implements it, the document that governs it.
+* **Source the instance from its artefacts, not from the genre.** Domain literature and industry
+  convention describe the genre, not this instance. A description sourced from the genre is
+  fluent, well-structured, plausible, and about somebody else.
+* **Run the failure-mode check before drafting, not after.** If its answer names a file that has
+  not been opened, open it.
+* **If no such artefact exists, ask.** Without one, the description is an assumption. Say plainly
+  that you are asking because nothing available settles it.
+* **Ask about the subject, not only the framing.** Questions about audience, evidence and venue,
+  with what the thing is silently assumed, produce a well-scoped, well-sourced artefact about the
+  wrong topic. The correction then costs a rewrite, not an edit. The cheapest question is the one
+  that establishes what is being described.
 
-Clarifying questions must cover the *subject*, not only the framing. Asking about audience,
-evidence and venue while silently assuming what the thing is produces a well-scoped,
-well-sourced artefact about the wrong topic, and the correction costs a rewrite rather than
-an edit. The cheapest question is the one that establishes what is being described.
+Failure-mode check: **what artefact would prove this description wrong, and have I read it?**
 
-This is the reading half of the sibling rule on building: search the existing artefacts
-before constructing something new. That one prevents rebuilding what exists; this one
-prevents *describing* what does not.
+This is the reading half of the sibling rule on building: search the existing artefacts before
+constructing something new. That rule prevents rebuilding what exists; this one prevents
+describing what does not.
 
 ## A check's verdict reaches the decision intact, or the check did not run [R:verdict-survives-the-channel]
 
@@ -695,47 +1069,46 @@ prevents *describing* what does not.
 
 > Has recurred 3 time(s) since it was written; most recently 2026-09-26.
 
-Read a check's own verdict, never a status that merely travelled beside it.
+A gate can be right and still certify a failure, because its verdict is lost between the check
+and the decision. Nothing is forged and nothing is unenforced. The check ran, it was right, and
+its answer never arrived.
 
-A gate can be entirely correct and still certify a failure, because the verdict is lost
-between the check and the decision. `gate | tail` exits with the status of `tail`. An
-`&&` placed after such a pipeline tests the filter rather than the gate, so the action it
-was meant to guard runs regardless. And a filter narrow enough to be readable will crop
-the verdict out of the very output it was meant to summarise: the header carrying the
-word FAILED scrolls away, and what remains is a few detail lines that read like ordinary
-progress.
+```sh
+gate 2>&1 | tail -3 && git add -A    # && tests tail: staging runs whatever the gate said
+```
 
-Nothing is forged here and nothing is unenforced -- the check ran, it was right, and its
-answer never arrived. That is what separates this from its two neighbours:
-`R:guarantee-needs-a-reader` fires when no check exists, `R:wired-artifact` when one
-exists and accepts the wrong evidence, and this one when a correct check's answer does
-not survive the trip to the reader.
+* **Read the check's own verdict, never a status that travelled beside it.** `gate | tail` exits
+  with the status of `tail`.
+* **Run a gate unfiltered, and let its own status stand.** A filter narrow enough to read crops
+  the verdict out of the output it summarises. The header carrying the word FAILED scrolls away.
+  The detail lines left behind read like ordinary progress.
+* **Where the output must be filtered, make the pipeline report the gate.** Enable pipefail, or
+  read the first stage's status explicitly.
+* **Never put a filter between a gate and an `&&`; give the `&&` the gate's own status.** An `&&`
+  after such a pipeline tests the filter, not the gate. The action it was meant to guard runs
+  regardless.
+* **After a command that changes a file, read the file back.** The status the command returned is
+  not the change. A substitution whose pattern matches nothing exits zero. So do an in-place edit
+  against an absent string and a rename with no candidates. An exit code reports that the program
+  ran, not that the work happened.
+* **Read back the property an edit was meant to establish before running anything that relies on
+  it.** Never chain the edit and that run with `;`. If the edit fails, from a missing interpreter
+  or a pattern that matched nothing, the run certifies the tree as it was. Its green is the most
+  convincing wrong answer available: the thing you expected to change passes because it did not
+  change.
+* **Run a count once on an input whose answer you know** before trusting it to say a defect is
+  absent. A count is a program's output too. A count that reports every line, or none, on a file
+  you have not looked at is measuring the tool.
 
-The same failure runs in the other direction for commands that change things. A
-substitution whose pattern matches nothing, an in-place edit against an absent string, a
-rename with no candidates: every one of them exits zero. An exit code reports that the
-program ran, not that the work happened.
+Failure-mode check: **what does this exit code actually measure?** If the answer names the last
+stage of a pipeline, or "the program ran" rather than "the work was done", there is no evidence
+yet.
 
-So: run a gate unfiltered and let its own status stand. Where the output must be
-filtered, make the pipeline report the gate -- enable pipefail, or read the first stage's
-status explicitly -- and never place a filter between a gate and an `&&`. After a command
-whose purpose is to change a file, verify the change by reading the file back, not the
-status the command returned.
+The same chain, broken at its neighbouring links:
 
-Never chain an edit and the run that depends on it with `;`. If the edit fails -- a
-missing interpreter, a pattern that matched nothing -- the run that follows certifies the
-tree as it was, and its green is the most convincing wrong answer available: the thing you
-expected to change passes because it did not change. Read back the property the edit was
-meant to establish before running anything that relies on it.
-
-The same holds for the instruments that read the verdict. A count is a program's output
-too: before trusting one to say a defect is absent, run it once on an input whose answer
-you know. A count that reports every line, or none, on a file you have not looked at is
-measuring the tool.
-
-Failure-mode check: **what does this exit code actually measure?** If the answer names
-the last stage of a pipeline, or names "the program ran" rather than "the work was done",
-there is no evidence yet.
+* `[R:guarantee-needs-a-reader]`: no check exists.
+* `[R:wired-artifact]`: a check exists and accepts the wrong evidence.
+* This rule: a correct check's answer does not survive the trip to the reader.
 
 ## Verify through the production path [R:verify-through-production-path]
 
@@ -760,12 +1133,32 @@ Failure-mode check: **which line of production wiring did my check not execute?*
 
 ## A success check consumes a sentinel nothing else can produce [R:wired-artifact]
 
-A success check must consume a write-once sentinel that is unique to the artefact class it verifies, emitted as the final act of the success path, and producible by nothing else in the system. Pattern-matching on a date, a header, a log line, or the presence of a file is not verification -- it is a check that something happened, which is a different claim from the one being made.
+A success check must consume a write-once sentinel that nothing else in the system can produce.
+Matching a date, a header, a log line or a file's presence checks that something happened. That
+is a different claim from the one being made.
 
-Ask before wiring any check: *what else in this system can produce the string my check accepts?* If the answer is anything at all, the check accepts forgery, and it will accept it silently on the day it matters -- because the failure path is the one that regenerates headers and re-emits dates.
+```text
+Check:   search the output for the date
+Run:     failed, after its own generator had rewritten the header with that date
+Result:  match found, and the review-due flag cleared on a failed run
+```
 
-The same test applies to enforcement claimed on a component: *what produces this, what consumes it, and does the cited artefact cross that seam?* If nothing crosses it, the feature is inert and the honest ledger entry says so rather than naming the component's own tests.
+* **Make the sentinel unique to the artefact class the check verifies.** Emit it as the final act
+  of the success path, and write it once.
+* **Before wiring any check, ask what else can produce the string it accepts.** If anything at
+  all can, the check accepts forgery. It accepts it silently on the day it matters, because the
+  failure path is the one that regenerates headers and re-emits dates.
+* **Trace a component's enforcement across the seam.** Ask what produces it, what consumes it,
+  and whether the cited artefact crosses that seam. If nothing crosses it, the feature is inert.
+  The honest ledger entry then says so, rather than naming the component's own tests.
+* **Make every check able to fail.** A green check that cannot fail is worse than no check. It
+  turns an open question into a settled one, so nobody looks again. The thing it protects then
+  degrades behind a signal that says it is fine.
 
-A green check that cannot fail is worse than no check. It converts an open question into a settled one, so nobody looks again, and the thing it was protecting degrades behind a signal that says it is fine. This is the type-level and tooling-level sibling of R:verify-through-production-path, and it shares a family with R:guarantee-needs-a-reader: that rule fires when nothing enforces the claim, this one when something does and accepts the wrong evidence.
+Failure-mode check: **what else in this system can produce the string my check accepts?**
 
-<!-- relearn:generated v0.1.0 sha256=9434957c0382f2cadad39bcadc71a88959c9fff48d3c38a85190e71ff44a6420 rules=R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact -- DO NOT EDIT; regenerate with `relearn build` -->
+* `[R:verify-through-production-path]`: this rule is its type-level and tooling-level sibling.
+* `[R:guarantee-needs-a-reader]`: same family. That rule fires when nothing enforces the claim; this
+  one fires when something does and accepts the wrong evidence.
+
+<!-- relearn:generated v0.1.0 sha256=7157a2f080c791ed7b580cc2bc2bf180c487a4010f7282758191cd5e3402b05c rules=R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact -- DO NOT EDIT; regenerate with `relearn build` -->

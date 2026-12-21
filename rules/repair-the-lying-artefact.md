@@ -1,7 +1,7 @@
 +++
 tag = "R:repair-the-lying-artefact"
 title = "Repair the artefact that made the false claim, not only the doc about it"
-error_class = "Closing an incident by writing or correcting prose while the artefact that actually misled — a script's printed path, a status line, a generated header, a success message, an always-loaded instruction file — goes on emitting the same false claim, so the defect stays fully operational behind a note (a doc paragraph, a memory scoped to one project) that makes it look handled"
+error_class = "Closing an incident by writing or correcting a note, such as a doc paragraph or a scoped memory, while the artefact that misled, a printed path or an always-loaded instruction file, keeps emitting it"
 home = { kind = "global" }
 created = "2026-08-24"
 origin = "mined"
@@ -27,36 +27,43 @@ lacks = '/var/log/tally'
 comment_prefix = "#"
 +++
 
-When an incident traces to a false claim, find the artefact the person was actually
-reading at the moment they were misled, and repair **that** first. Usually it is not the
-document — it is something that printed during the work: a script's final "Binary:" line,
-a deploy script's success message, a generated file's header, a status endpoint, a test
-name. A document is consulted; an artefact is *emitted at you* while your attention is on
+When an incident traces to a false claim, repair the artefact the person was reading when they
+were misled. A document is consulted. An artefact is *emitted at you* while your attention is on
 the task. That asymmetry decides who gets believed.
 
-For a model, an always-loaded instruction file is that artefact: it is emitted into every
-session whether or not anyone opens it. Finding a false claim there and writing the
-correction into a memory, a note or one project's file leaves it lying everywhere else —
-fix the instruction file itself.
+```text
+Artefact:  the script ends every run by printing "Binary: <conventional path>", never resolved
+Misled:    a smoke test of that path reports an old version and two missing routes,
+           read as three regressions in a fresh build
+Note:      a paragraph in the project charter          -> the same thing, eight days later
+Control:   the artefact, and a check, read the real path
+```
 
-A doc and a script disagreeing is not a tie. People run the script. Correcting the doc and
-stopping there leaves the defect fully operational and adds a paragraph that makes it look
-handled — the worst of both, because the next occurrence now has a written warning standing
-over it as evidence that someone already dealt with this.
+* **Repair the artefact first.** Usually the artefact is not the
+  document. It is something that printed during the work: a script's final "Binary:" line, a
+  deploy script's success message, a generated file's header, a status endpoint, a test name.
+* **For a model, fix the always-loaded instruction file itself.** It is emitted into every
+  session, whether or not anyone opens it. A correction written into a memory, a note or one
+  project's file leaves the claim lying everywhere else.
+* **Fix the script when it and the doc disagree.** They are not a tie: people run the script.
+  Correcting the doc and stopping there leaves the defect fully operational. It also adds a
+  paragraph that makes the defect look handled. That is the worst of both. The next occurrence
+  now has a written warning standing over it, as evidence that someone already dealt with this.
+* **Find every other mouth of the claim.** Ask what else in the repo asserts the same fact: a
+  README snippet, a CI summary, a printed usage line. A claim usually has more than one mouth.
+* **Make the artefact derive what it reports instead of asserting it.** Resolve the path, stat
+  the file, read the version it actually built. This pushes the fix down a layer rather than
+  restating it. A derived claim cannot drift from what it describes, so it cannot go stale.
+* **Add the mechanical check that fails any future artefact making the unresolved claim.**
 
-Apply the test before closing: **could the same person be misled again in exactly the same
-way without ever opening the document I just fixed?** If yes, the fix has not landed. Ask
-also what else in the repo asserts this same fact — a README snippet, a CI summary, a
-printed usage line — because a claim usually has more than one mouth.
+Failure-mode check: **could the same person be misled again in exactly the same way without ever
+opening the document I just fixed?** Ask it before closing the incident. If yes, the fix has not
+landed.
 
-Then push it down a layer rather than restating it: make the artefact *derive* what it
-reports instead of asserting it (resolve the path, stat the file, read the version it
-actually built), and add the mechanical check that fails any future artefact making the
-unresolved claim. Deriving beats asserting for the same reason
-`[R:prefer-by-construction]` prefers designs to guards — a derived claim cannot drift from
-what it describes, so it cannot go stale the way `[R:doc-currency]` describes.
-
-This is the reporting half of `[R:verify-through-production-path]`. That rule says to
-exercise the real channel; this one says the real channel must also tell the truth about
-what it produced — verifying through a production path that reports a path it never
-resolved proves nothing.
+* `[R:prefer-by-construction]`: deriving beats asserting for the same reason that rule prefers
+  designs to guards.
+* `[R:doc-currency]`: the staleness a derived claim cannot suffer.
+* `[R:verify-through-production-path]`: this rule is its reporting half. That rule says to
+  exercise the real channel; this one says the channel must also tell the truth about what it
+  produced. Verifying through a production path that reports a path it never resolved proves
+  nothing.

@@ -1,5 +1,5 @@
 ---
-description: A check's verdict reaches the decision intact, or the check did not run (A correct check's verdict lost between the check and the decision that depends on it -- a pipeline reporting its last stage's status, a filter cropping the verdict out of the output it summarises, a no-op edit exiting zero -- so a failing gate reads as green and the action it guards proceeds)
+description: A check's verdict reaches the decision intact, or the check did not run (Trusting a status that travelled beside a check, such as a pipeline's last stage or a no-op edit's zero exit, so a failing gate reads green and the guarded action runs)
 globs: 
 alwaysApply: true
 ---
@@ -10,46 +10,45 @@ alwaysApply: true
 
 > Has recurred 3 time(s) since it was written; most recently 2026-09-26.
 
-Read a check's own verdict, never a status that merely travelled beside it.
+A gate can be right and still certify a failure, because its verdict is lost between the check
+and the decision. Nothing is forged and nothing is unenforced. The check ran, it was right, and
+its answer never arrived.
 
-A gate can be entirely correct and still certify a failure, because the verdict is lost
-between the check and the decision. `gate | tail` exits with the status of `tail`. An
-`&&` placed after such a pipeline tests the filter rather than the gate, so the action it
-was meant to guard runs regardless. And a filter narrow enough to be readable will crop
-the verdict out of the very output it was meant to summarise: the header carrying the
-word FAILED scrolls away, and what remains is a few detail lines that read like ordinary
-progress.
+```sh
+gate 2>&1 | tail -3 && git add -A    # && tests tail: staging runs whatever the gate said
+```
 
-Nothing is forged here and nothing is unenforced -- the check ran, it was right, and its
-answer never arrived. That is what separates this from its two neighbours:
-`R:guarantee-needs-a-reader` fires when no check exists, `R:wired-artifact` when one
-exists and accepts the wrong evidence, and this one when a correct check's answer does
-not survive the trip to the reader.
+* **Read the check's own verdict, never a status that travelled beside it.** `gate | tail` exits
+  with the status of `tail`.
+* **Run a gate unfiltered, and let its own status stand.** A filter narrow enough to read crops
+  the verdict out of the output it summarises. The header carrying the word FAILED scrolls away.
+  The detail lines left behind read like ordinary progress.
+* **Where the output must be filtered, make the pipeline report the gate.** Enable pipefail, or
+  read the first stage's status explicitly.
+* **Never put a filter between a gate and an `&&`; give the `&&` the gate's own status.** An `&&`
+  after such a pipeline tests the filter, not the gate. The action it was meant to guard runs
+  regardless.
+* **After a command that changes a file, read the file back.** The status the command returned is
+  not the change. A substitution whose pattern matches nothing exits zero. So do an in-place edit
+  against an absent string and a rename with no candidates. An exit code reports that the program
+  ran, not that the work happened.
+* **Read back the property an edit was meant to establish before running anything that relies on
+  it.** Never chain the edit and that run with `;`. If the edit fails, from a missing interpreter
+  or a pattern that matched nothing, the run certifies the tree as it was. Its green is the most
+  convincing wrong answer available: the thing you expected to change passes because it did not
+  change.
+* **Run a count once on an input whose answer you know** before trusting it to say a defect is
+  absent. A count is a program's output too. A count that reports every line, or none, on a file
+  you have not looked at is measuring the tool.
 
-The same failure runs in the other direction for commands that change things. A
-substitution whose pattern matches nothing, an in-place edit against an absent string, a
-rename with no candidates: every one of them exits zero. An exit code reports that the
-program ran, not that the work happened.
+Failure-mode check: **what does this exit code actually measure?** If the answer names the last
+stage of a pipeline, or "the program ran" rather than "the work was done", there is no evidence
+yet.
 
-So: run a gate unfiltered and let its own status stand. Where the output must be
-filtered, make the pipeline report the gate -- enable pipefail, or read the first stage's
-status explicitly -- and never place a filter between a gate and an `&&`. After a command
-whose purpose is to change a file, verify the change by reading the file back, not the
-status the command returned.
+The same chain, broken at its neighbouring links:
 
-Never chain an edit and the run that depends on it with `;`. If the edit fails -- a
-missing interpreter, a pattern that matched nothing -- the run that follows certifies the
-tree as it was, and its green is the most convincing wrong answer available: the thing you
-expected to change passes because it did not change. Read back the property the edit was
-meant to establish before running anything that relies on it.
+* `[R:guarantee-needs-a-reader]`: no check exists.
+* `[R:wired-artifact]`: a check exists and accepts the wrong evidence.
+* This rule: a correct check's answer does not survive the trip to the reader.
 
-The same holds for the instruments that read the verdict. A count is a program's output
-too: before trusting one to say a defect is absent, run it once on an input whose answer
-you know. A count that reports every line, or none, on a file you have not looked at is
-measuring the tool.
-
-Failure-mode check: **what does this exit code actually measure?** If the answer names
-the last stage of a pipeline, or names "the program ran" rather than "the work was done",
-there is no evidence yet.
-
-<!-- relearn:generated v0.1.0 sha256=a2ad07271d6d2b12b851d5683c531404d7d30d79667db1cd0da06d39ff50e509 rules=R:verdict-survives-the-channel -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=48b47f76cf18aad97f8db85bf43033e574b03e482294b5cf1dcce78658d8d01f rules=R:verdict-survives-the-channel -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -1,11 +1,26 @@
 ---
-description: No sentinel values: absent states are enum variants (Encoding a distinct state as a magic value of an existing type (0, -1, "", T::zero()) that downstream logic must remember to special-case)
+description: No sentinel values: absent states are enum variants (Encoding a distinct state as a magic value of an existing type (0, -1, "", T::zero()), so downstream logic must remember to special-case it)
 globs: 
 alwaysApply: true
 ---
 
 # No sentinel values: absent states are enum variants [R:no-sentinel-values]
 
-If "absent / stopped / unknown" is a real state, make it an enum variant, not a magic value of an existing type. Downstream code will forget to special-case a sentinel; it cannot forget a variant the compiler forces it to handle. If a range check reads a sentinel as a real quantity, it fails in the direction of the sentinel, not of safety.
+If "absent", "stopped" or "unknown" is a real state, make it an enum variant. A magic value of an
+existing type is a state that downstream logic must remember to treat specially.
 
-<!-- relearn:generated v0.1.0 sha256=93ee2608e5c254003d87332902094bab2955de3bbccb760679ef745ac9087b7d rules=R:no-sentinel-values -- DO NOT EDIT; regenerate with `relearn build` -->
+```rust
+let age = if stopped { Age::ZERO } else { measured };   // a minimum-age gate reads 0 as too young
+enum Liveness { Stopped, Running(Age) }                 // the gate must handle Stopped
+```
+
+* **Give each real state its own variant**, in place of a magic value such as `0`, `-1`, `""` or
+  `T::zero()`. Downstream code forgets to special-case a sentinel. It cannot forget a variant the
+  compiler forces it to handle.
+* **Ask what a range check does with the sentinel.** If it reads the sentinel as a real quantity,
+  it fails in the direction of the sentinel, not of safety.
+
+Failure-mode check: **which value of this type means "not a value", and what forces every reader to
+handle it?**
+
+<!-- relearn:generated v0.1.0 sha256=2ca033f15cddc246dbd3ee0cdb9a8e1fd88c804cc8740ad89c685862750f567f rules=R:no-sentinel-values -- DO NOT EDIT; regenerate with `relearn build` -->

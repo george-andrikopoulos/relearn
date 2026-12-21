@@ -1,7 +1,7 @@
 +++
 tag = "R:one-home-per-rule"
 title = "One home per rule; every other copy is a reference or is generated"
-error_class = "The same rule, fact or index kept as an original in more than one place, so a correction applied to one copy silently leaves the others authoritative -- and where the duplicate is an INDEX rather than a body, the stale copy is a strict subset that reads as correct and never contradicts anything"
+error_class = "Keeping the same rule, fact or index as an original in more than one place, so a correction to one copy silently leaves the others read as authoritative"
 home = { kind = "global" }
 created = "2026-09-19"
 origin = "mined"
@@ -31,16 +31,38 @@ records = ["docs/deploy.md\tThe release checklist lives in one place only, and e
 expect = "clean"
 +++
 
-Every rule, fact or definition has exactly one home, and every other place that needs it holds a **reference or a generated copy**, never a second original.
+Every rule, fact or definition has exactly one home. Every other place that needs it holds a
+**reference or a generated copy**, never a second original. The stale copy of a body
+eventually contradicts the source. The stale copy of an index is a strict subset that reads as
+correct and contradicts nothing.
 
-**The test is not "are these files identical" but "if this changed, how many places would I have to edit".** More than one is a fork already, whether or not the copies have drifted yet. Drift is the symptom that makes a fork visible; it is never what makes it a fork.
+```text
+Fork:       docs/deploy.md and README.md each hold the release checklist's steps
+Reference:  README.md says "see docs/deploy.md" and holds none of the steps
+```
 
-**An index is a second home too, and it is the one that hides.** A list of what exists -- which rules, which files, which tests, which hooks -- read beside the thing that defines them is a duplicate of the most load-bearing fact in the system, and it fails silently in a way a duplicated body does not. Two copies of a rule's TEXT eventually contradict each other and someone notices. Two copies of the INDEX never contradict: the stale one is a strict subset, so every entry it holds is correct and the reader sees a coherent, smaller world. Ask of any list: *what would it look like if this were out of date?* If the answer is "exactly like this, only shorter", nothing can tell you which you are looking at.
+* **Count the places you would have to edit.** Ask "if this changed, how many places would I
+  edit?", not "are these files identical?". More than one is a fork already, whether or not the
+  copies have drifted yet. Drift makes a fork visible; it never makes it a fork.
+* **Treat an index as a second home.** A list of what exists (which rules, files, tests or
+  hooks) read beside the thing that defines them duplicates the most load-bearing fact in the
+  system. It fails silently, where a duplicated body does not.
+* **Ask of any list what it would look like out of date.** Two copies of a rule's text
+  eventually contradict each other, and someone notices. Two copies of an index never
+  contradict: every entry in the stale one is correct, and the reader sees a coherent, smaller
+  world. If the answer is "exactly like this, only shorter", nothing tells you which one you are
+  reading.
+* **Derive the copy; do not synchronise it.** A generated copy is not a second home: it has a
+  stated source, it can be regenerated, and it is safe to delete. A synchronised copy is a
+  second home with a chore attached, and the chore is what stops being done.
+* **Give a consumer a way to ask, not a copy to keep.** It then reads the data from its one
+  home.
+* **If a second original is unavoidable, mark it at both sites.** Name the authoritative one,
+  and give the copy a check that fails when it diverges. That is worse than one home, and much
+  better than two that both look right.
 
-**Prefer deriving to synchronising.** A generated copy is not a second home: it is an artefact with a stated source, regenerable, and safe to delete. A synchronised copy is a second home with a chore attached, and the chore is what stops being done. If a consumer needs the data, give it a way to ask rather than a copy to keep.
+Failure-mode check, before adding any list, table, registry or inventory: **does something
+else already know this, and can I read it from there instead?**
 
-**Where a second original is genuinely unavoidable,** say so at both sites, name which one is authoritative, and give the copy a check that fails when it diverges. That is worse than one home and much better than two that both look right.
-
-Failure-mode check, before adding any list, table, registry or inventory: *does something else already know this, and can I read it from there instead?*
-
-`[R:doc-currency]` is the downstream half -- when the source moves, the descriptions of it move in the same change. This rule is upstream of that: it asks why a second description existed to go stale.
+`[R:doc-currency]` is the downstream half: when the source moves, its descriptions move in the
+same change. This rule is upstream of it, and asks why a second description existed to go stale.

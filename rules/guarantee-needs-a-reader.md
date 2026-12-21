@@ -1,7 +1,7 @@
 +++
 tag = "R:guarantee-needs-a-reader"
 title = "A stated guarantee names what enforces it, or is deleted"
-error_class = "A safety claim written in prose -- a header comment, a docstring, a promise in a readme, a ledger line -- with nothing in the system reading the state it asserts, so the sentence stops people looking at the very thing it fails to protect"
+error_class = "Writing a safety claim in prose, such as a comment, docstring, readme promise or ledger line, with nothing reading the state it asserts, so the sentence stops anyone looking at what it fails to protect"
 home = { kind = "global" }
 created = "2026-08-16"
 origin = "mined"
@@ -26,14 +26,40 @@ date = "2026-09-26"
 incident = "fix-gateway. The doc comment on `Action::is_outbound` said the session consumes exactly one outbound sequence number per outbound action 'by construction', and named the property `one_outbound_sequence_number_is_consumed_per_outbound_action` as what made that safe; FEATURES.md credited the same property. Its generator drove an initiator only and never sent a Logon, so the acceptor's case-E10 branch -- which sent two messages and consumed one number -- lay outside its input space for its whole life. In production that ended every acceptor reconnect following a heartbeat, reported as a peer closing at Info. The narrow-check-wide-language half again, in a new form: a reader existed and was named, and the law it was named for ranged over every role and message kind while its generator reached one role and two kinds. Found by a different property written the same day, whose generator happened to reach the branch; widened to both roles and three more message kinds, the old property failed on a single Logon. The ledger check that holds this rule's covered half verifies that a named artefact exists, not that its input space covers the claim."
 +++
 
-Every safety claim in prose names the line, test, or check that enforces it -- or the sentence is deleted. A guarantee with no reader is worse than no guarantee, because it is read as coverage and it ends the inquiry.
+```text
+Claim:    a sentence recording a one-time sweep's all-clear
+Reader:   none; six weeks later the thing swept for was in the tree and most of its history
+Control:  a check that reads the state on every push
+```
 
-A claim of completeness must also state what the check actually consumed. Not "verified", but "verified by grepping `model:` across N agent files" -- so the gap between the scope of the check and the scope of the claim is visible on the face of the entry rather than reconstructable only by rerunning it. Most false completeness claims are not lies; they are a narrow check reported in wide language.
+* **Name the line, test or check that enforces each safety claim in prose, or delete the
+  sentence.** A guarantee with no reader is worse than no guarantee. It is read as coverage, and
+  it ends the inquiry.
+* **State what a completeness check consumed.** Write "verified by grepping `model:` across N
+  agent files", not "verified". The gap between the scope of the check and the scope of the claim
+  is then visible on the face of the entry. Otherwise only a rerun can reconstruct it. Most false
+  completeness claims are not lies: they are a narrow check reported in wide language.
+* **Set a sampled reader's reach beside the claim before citing it.** A sampled reader's scope is
+  its generator. A property test, a fuzz target or a fixture suite reads exactly the inputs its
+  generator can produce. That is usually far narrower than the name of the law it checks. Compare
+  what the generator can reach (roles, states, message kinds, error paths) with what the claim
+  ranges over.
+* **Drill the reader.** Break the claim at a site the generator was not written around, and
+  confirm the reader goes red. A reader whose input space does not contain the failure is not a
+  reader of it. Naming it turns an open question into a closed one.
+* **Produce an error message by checking the state it asserts**, not by which branch printed it.
+  Error paths are where these claims hide. The failure path is the one nobody exercises, so a
+  confident sentence with nothing behind it survives there longest. It is read at exactly the
+  moment the reader is least able to question it. Ask of every error message: *did anything read
+  the world before this printed?*
+* **Use a mechanical reader where one exists, and keep the prose for what it cannot see.** Under a
+  compiler run with warnings denied, an unread binding is already a hard error. The exception is
+  `let _ =`, which exists to switch that reader off (`[R:no-let-underscore-on-a-local]`). No
+  linter can see a true-looking sentence with nothing behind it. That sentence is what this rule
+  is for.
 
-**A sampled reader's scope is its generator.** A property test, a fuzz target or a fixture suite reads exactly the inputs its generator can produce, which is usually far narrower than the name of the law it checks. Before citing one as the reader of a claim, set what the generator can reach -- roles, states, message kinds, error paths -- beside what the claim ranges over, and drill it: break the claim at a site the generator was not written around, and confirm the reader goes red. A reader whose input space does not contain the failure is not a reader of it, and naming it converts an open question into a closed one.
+Failure-mode check: **what would have to be true for this sentence to be false, and what reads
+that?**
 
-**Error paths are where these hide.** A message asserting a state must be produced by *checking that state*, not by which branch printed it. The failure path is the one nobody exercises, so a confident sentence with nothing behind it survives there longest, and it is read at exactly the moment the reader is least able to question it. Ask of every error message: *did anything read the world before this printed?*
-
-Where a mechanical reader exists, use it and leave the prose to what it cannot see: an unread binding is already a hard error under a compiler run with warnings denied -- unless it is handed to `let _ =`, which exists to switch that reader off (R:no-let-underscore-on-a-local). What no linter can see is a true-looking sentence with nothing behind it, and that is what this rule is for.
-
-The test: *what would have to be true for this sentence to be false, and what reads that?* R:wired-artifact is the neighbouring failure -- there a check exists and accepts forgeable evidence; here there is no check at all.
+`[R:wired-artifact]` is the neighbouring failure: there a check exists and accepts forgeable
+evidence. Here there is no check at all.

@@ -1,7 +1,7 @@
 +++
 tag = "R:doc-currency"
 title = "Update the doc in the same change as the thing it describes"
-error_class = "A checked-in list or example (hygiene set, format sample, doc snippet) drifting from the reality it describes, so a reader trusts it and acts on stale guidance"
+error_class = "A checked-in list or example (a hygiene set, a format sample, a doc snippet) drifting from the reality it describes, so a reader trusts the stale description and acts on it"
 home = { kind = "global" }
 created = "2026-07-16"
 origin = "mined"
@@ -30,16 +30,26 @@ file = "examples/rotate.conf"
 contains = '(?m)^retain='
 +++
 
-When you change a process, format, or artifact, update every checked-in description of it -- list, example, doc snippet -- in the same change. A doc that lags the code it describes is worse than no doc: a reader trusts it and acts on stale guidance. The behavior contract and its examples are only load-bearing if they are true.
+When you change a process, a format or an artifact, update every checked-in description of it in
+the same change.
 
-Not to be confused with R:revision-integrity, the sibling on a document's
-*internal* consistency after an edit -- antecedents, cross-references, counts.
-This rule is about a document's *external* currency: the text is self-consistent
-and still describes a reality that has since moved. A file can pass one and fail
-the other.
+```text
+Change:  tests/pack_counts.rs now reads the pack READMEs' hand-written counts
+Stale:   FEATURES.md still said "Nothing checks those numbers against the library"
+```
 
-That sibling was named here in prose rather than by tag from 2026-08-16 until
-2026-08-25, because it lived only in the `~/.claude` skill layer -- under the tag
-this rule used to carry -- and a real citation would have dangled. It was ported
-into this library on 2026-08-25, so the citation above is now a live reference
-and this paragraph is the record of why it was not one before.
+* **Update every list, example and doc snippet that describes what you changed, in the same
+  change.** A doc that lags the code it describes is worse than no doc. A reader trusts it and acts
+  on stale guidance.
+* **Keep the behaviour contract and its examples true.** They are load-bearing only while they are.
+
+Failure-mode check: **which checked-in text describes what this change just changed, and is it
+still true?**
+
+* `[R:revision-integrity]` covers a document's *internal* consistency after an edit: antecedents,
+  cross-references, counts. This rule covers its *external* currency: the text is self-consistent
+  and still describes a reality that has since moved. A file can pass one and fail the other.
+* From 2026-08-16 to 2026-08-25 this rule named that sibling in prose, not by tag. The sibling
+  lived only in the `~/.claude` skill layer, under the tag this rule used to carry, so a real
+  citation would have dangled. It was ported into this library on 2026-08-25. The citation above
+  is now a live reference, and this line records why it was not one before.

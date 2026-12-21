@@ -1,7 +1,7 @@
 +++
 tag = "R:measure-the-claim-not-a-subset"
 title = "Match the scope before contradicting a recorded figure"
-error_class = "Measuring a subset, comparing it to a claim about the superset, and overwriting a true recorded figure with a false one that now carries the authority of having been measured"
+error_class = "Measuring a subset, comparing it to a claim about the superset, and overwriting a true recorded figure with a false one that now carries a measurement's authority"
 home = { kind = "global" }
 created = "2026-08-30"
 origin = "mined"
@@ -14,26 +14,31 @@ date = "2026-11-01"
 incident = "stochos-lab, cutting seven hand-written hooks over to relearn's generated scripts by moving them from hooks/ into hooks/relearn/. The gate that had owned this figure's denominator since 2026-08-31 -- verify-deploy.sh's documented hook-suite check, written so it would 'never take a number from a document' -- defined its denominator with a flat glob, hooks/*.sh, and counted with find -maxdepth 1. After the move it measured '95 assertions across 7 of the 8 hooks' and failed FEATURES.md, README.md and CLAUDE.md for stating '14 of the 15', which was still exactly true. The red gate was an instruction to overwrite three true figures with a subset's. The same glob made it resolve 8 of 15 wired paths and pass seven new hook files as tracked when they were not, so the subset was blind in four checks, not one. Caught by asking what the measurement excluded before touching the documents; fixed by making every hook check in the gate read one list, hooks/*.sh plus hooks/relearn/*.sh, proven by a planted unwired file there failing all four. A gate that owns its denominator holds the scope only as long as the scope's shape does not change: a move into a subdirectory narrows a glob without any edit to the gate."
 +++
 
-A figure is already written down, your measurement disagrees, and you are about to declare
-the document wrong. Usually it is. When it is not, you replace a true figure with a false
-one -- and the false one now carries the authority of having been measured, pushed there
-by the very rules that tell you to keep documents current (`[R:doc-currency]`,
-`[R:repair-the-lying-artefact]`). This is their failure mode.
+A figure is written down, your measurement disagrees, and you are about to declare the document
+wrong. Usually it is. When it is not, you replace a true figure with a false one, and the false one
+now carries the authority of having been measured. The rules that tell you to keep documents
+current push you there (`[R:doc-currency]`, `[R:repair-the-lying-artefact]`). This is their failure
+mode.
 
-State the scope the recorded figure claims, then show that your measurement covers exactly
-that scope -- no wider, no narrower. A filter, an include pattern, a package flag, a module
-path, a date range: each one silently defines a subset, and comparing a subset's count to a
-superset's claim manufactures a discrepancy out of nothing.
+```text
+Recorded:  thirty tests in a subsystem, in the ledger that owns the count
+Measured:  twenty-three, with a module-path filter; the row was "corrected" to 23
+Missed:    a second module holding the other seven; the thirty was right
+```
 
-**Prefer an enumeration you can read to a count you can only trust.** A list flag, printing
-the matches, thirty lines you can eyeball -- all beat one integer you believe, because the
-excluded set is usually visible at a glance in the enumeration and invisible in the total.
+* **State the scope the recorded figure claims.** Then show that your measurement covers exactly
+  that scope: no wider, no narrower.
+* **Name every filter in your measurement.** A filter, an include pattern, a package flag, a module
+  path, a date range: each one silently defines a subset. Comparing a subset's count to a
+  superset's claim manufactures a discrepancy out of nothing.
+* **Prefer an enumeration you can read to a count you can only trust.** A list flag, printing the
+  matches, thirty lines you can eyeball: each beats one integer you believe. The excluded set is
+  usually visible at a glance in the enumeration, and invisible in the total.
+* **Give a load-bearing figure a check that owns its own denominator.** Where a figure is worth
+  arguing about, move the scope definition out of the reader's hands and into a gate. The claim and
+  the measurement then cannot drift apart.
 
-Failure-mode check: **what would my measurement miss that the claim includes?** If you
-cannot name the excluded set, you have not established the scope, and you are not entitled
-to overwrite the number.
+Failure-mode check: **what would my measurement miss that the claim includes?** If you cannot name
+the excluded set, you have not established the scope. You are not entitled to overwrite the number.
 
-Where a figure is load-bearing enough to be worth arguing about, it is worth a check that
-owns its own denominator. The durable fix moves the scope definition out of the reader's
-hands and into a gate, so the claim and the measurement can no longer drift apart --
-`[R:prefer-by-construction]` applied to a number.
+The gate is `[R:prefer-by-construction]` applied to a number.

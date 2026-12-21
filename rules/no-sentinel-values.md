@@ -1,7 +1,7 @@
 +++
 tag = "R:no-sentinel-values"
 title = "No sentinel values: absent states are enum variants"
-error_class = "Encoding a distinct state as a magic value of an existing type (0, -1, \"\", T::zero()) that downstream logic must remember to special-case"
+error_class = "Encoding a distinct state as a magic value of an existing type (0, -1, \"\", T::zero()), so downstream logic must remember to special-case it"
 home = { kind = "global" }
 created = "2026-07-16"
 origin = "mined"
@@ -10,4 +10,19 @@ incident = "mesh-watchdog (2026-07-16): a stopped Windows service was mapped to 
 published_incident = "A distinct state -- a service being stopped -- was encoded as the zero value of an existing numeric type. A downstream anti-thrash gate compared that zero against a minimum age, read it as too young, and suppressed forever the exact recovery the tool existed to perform. Every per-task review passed it; only a review of the whole change against the behaviour contract caught it. The fix was an enum in which the stopped state is its own variant, so no downstream reader can mistake it for an age."
 +++
 
-If "absent / stopped / unknown" is a real state, make it an enum variant, not a magic value of an existing type. Downstream code will forget to special-case a sentinel; it cannot forget a variant the compiler forces it to handle. If a range check reads a sentinel as a real quantity, it fails in the direction of the sentinel, not of safety.
+If "absent", "stopped" or "unknown" is a real state, make it an enum variant. A magic value of an
+existing type is a state that downstream logic must remember to treat specially.
+
+```rust
+let age = if stopped { Age::ZERO } else { measured };   // a minimum-age gate reads 0 as too young
+enum Liveness { Stopped, Running(Age) }                 // the gate must handle Stopped
+```
+
+* **Give each real state its own variant**, in place of a magic value such as `0`, `-1`, `""` or
+  `T::zero()`. Downstream code forgets to special-case a sentinel. It cannot forget a variant the
+  compiler forces it to handle.
+* **Ask what a range check does with the sentinel.** If it reads the sentinel as a real quantity,
+  it fails in the direction of the sentinel, not of safety.
+
+Failure-mode check: **which value of this type means "not a value", and what forces every reader to
+handle it?**
