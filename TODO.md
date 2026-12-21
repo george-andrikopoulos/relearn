@@ -223,8 +223,21 @@ their provenance is, rather than being copied here.
   sentence over a length George sets. The limits are George's decision.
 - [ ] **Read Gopen and Swan** when americanscientist.org answers, and decide whether its stress-position
   principle becomes a rule.
-- [ ] **Before this corpus is pushed:** `domain-prose` installed into `~/.claude` and recorded in
-  stochos-lab, as the push gate requires for a new home.
+- [x] **Installed 2026-12-21 before the push:** `domain-prose`, the rewritten `global` and the new
+  `project-relearn` rule are in `~/.claude`, and recorded in stochos-lab.
+- [x] **A second review of the 33 rewrites against 20920cc** (2026-12-21, after the merge onto the async,
+  HTTP, unsafe Rust and HTML corpus): front matter but the error class, cited tags and code spans all
+  kept. Three meanings had moved and two rules had errors; all five fixed. The three commits were
+  recreated without the assistant attribution trailer they carried.
+- [ ] **The rest of that review, form only:** six rules open on the example with no sentence first
+  (`guarantee-needs-a-reader`, `make-illegal-states-unrepresentable`, `no-stale-push-over-fresh`,
+  `signal-needs-a-consequence`, `source-practice-from-its-artefact`, `verify-through-production-path`);
+  two bold bullets state a fact, not an action (`signal-needs-a-consequence`,
+  `verify-through-production-path`); `money-is-not-a-float` has two paragraphs between its bullets and
+  its check; five bold actions are a "Do not" (`add-only-what-was-asked`, `reconcile-wiring-at-start`,
+  `review-against-contract-not-plan`, `prefer-by-construction`, `no-weak-model-for-judgment`).
+  `signal-needs-a-consequence` and `prefer-by-construction` draw example details from `incident`, not
+  `published_incident`.
 
 ## A Rattle discipline — `domain-rattle` (2026-12-21)
 
