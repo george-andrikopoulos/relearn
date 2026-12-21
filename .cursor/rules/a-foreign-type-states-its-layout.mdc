@@ -1,0 +1,33 @@
+---
+description: A type shared with foreign code states its layout, and accepts every value the other side can send (Passing a Rust struct with the default layout to C, or receiving a C integer as a Rust `bool` or `enum`, when Rust may reorder the fields and a value outside the listed ones is undefined behaviour at the moment it arrives)
+globs: 
+alwaysApply: false
+---
+
+# A type shared with foreign code states its layout, and accepts every value the other side can send [R:a-foreign-type-states-its-layout]
+
+```rust
+#[repr(C)]
+pub struct RawReply { kind: u32, length: u32 }          // plain numbers: any bits are valid
+
+impl Reply { fn from_raw(raw: RawReply) -> Result<Self, UnknownKind> { Kind::known(raw.kind).map(Self) } }
+```
+
+* **`#[repr(C)]` on every struct that crosses**, and `#[repr(transparent)]` on a newtype around one
+  field.
+* **Receive numbers and make enums afterwards.** A Rust `enum` or `bool` with a value it does not list is
+  undefined behaviour before any `match` runs. This is `[R:parse-dont-validate]` at the last edge there
+  is.
+* **Check the size at compile time**: `const _: () = assert!(size_of::<RawReply>() == 8);`, against the
+  number from the C side.
+* **Use `c_int`, `c_long` and `c_char`** where the header does. `c_long` has 32 bits on 64-bit Windows and
+  64 on Linux, and `c_char` is signed on some machines and not on others.
+* **Generate the declarations** with `bindgen`, or take them from `windows-sys` or `libc`. A wrong
+  hand-written signature links without complaint.
+* **Fill in the size field.** Many Windows structures begin with `cbSize`, and the call fails without it.
+* **`Option<extern "C" fn()>` is the nullable function pointer.** A plain one may never be null.
+
+Failure-mode check, for each field that arrives from outside: **which bit pattern would be invalid here,
+and who rules it out?**
+
+<!-- relearn:generated v0.1.0 sha256=4204e844dff21562b22c5bfd6da3dd5da8e75fb159970b1ada937f33474a2342 rules=R:a-foreign-type-states-its-layout -- DO NOT EDIT; regenerate with `relearn build` -->

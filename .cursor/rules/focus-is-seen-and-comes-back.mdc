@@ -1,0 +1,29 @@
+---
+description: Keyboard focus is always visible, follows the reading order, and returns where it came from (Removing the outline because it is ugly, setting positive `tabindex` values, or building an overlay by hand, so that a keyboard user cannot see where they are, or tabs through the page behind a dialog)
+globs: **/*.html,**/*.htm,**/*.css
+alwaysApply: false
+---
+
+# Keyboard focus is always visible, follows the reading order, and returns where it came from [R:focus-is-seen-and-comes-back]
+
+```css
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+```
+
+* **Never write `outline: none` without a replacement** as visible as the original. `:focus-visible` shows
+  it to keyboard users and not on each click.
+* **Only `tabindex="0"` and `"-1"`.** A positive number jumps ahead of everything else on the page. The
+  order comes from the source.
+* **Use `<dialog>` with `showModal()`.** It handles focus, Escape, and the page behind, which can then
+  not be reached. A `<div>` with a high `z-index` does none of that.
+* **When content changes, move the focus or announce it.** After a page change in a single-page app, focus
+  the new heading. After something is deleted, focus its neighbour, since focus otherwise falls back to
+  the beginning. For a message use `role="status"`, which has to be in the page before its text.
+* **Do not hide the focused element** under a fixed header: `scroll-padding-top`.
+* **Hide things completely**: `hidden`, `display: none` or `inert`. With `opacity: 0` they can still be
+  reached with Tab.
+* **Make targets at least 24 by 24 pixels**, better 44 on a touch screen.
+
+Failure-mode check: **press Tab from top to bottom. Is it clear at every moment where you are?**
+
+<!-- relearn:generated v0.1.0 sha256=8486dcad865e6372ec500f24d08a78a9105100d38cc16670c932a9202469d4a0 rules=R:focus-is-seen-and-comes-back -- DO NOT EDIT; regenerate with `relearn build` -->

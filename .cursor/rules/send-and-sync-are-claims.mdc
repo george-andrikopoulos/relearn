@@ -1,0 +1,34 @@
+---
+description: Implement Send or Sync by hand only with the reason written down, because the compiler had refused for one (Adding `unsafe impl Send` or `Sync` to make an error go away, when the type holds a raw pointer or a handle that belongs to one thread, so that a data race is now possible from safe code)
+globs: 
+alwaysApply: false
+---
+
+# Implement Send or Sync by hand only with the reason written down, because the compiler had refused for one [R:send-and-sync-are-claims]
+
+Raw pointers are neither `Send` nor `Sync`, so that whoever builds on one has to decide. The error is a
+question: may another thread use this, and drop it?
+
+```rust
+// SAFETY: the pointer is the only one to its allocation, as in `Box<T>`, so moving
+// the owner to another thread moves the data with it.
+unsafe impl<T: Send> Send for Buffer<T> {}
+```
+
+* **`Send`: another thread may own it and drop it.** False for a window, a COM object in an apartment, and
+  a lock guard that must be released where it was taken.
+* **`Sync`: two threads may use `&T` at once.** False as soon as a `&self` method changes something without
+  a lock or an atomic.
+* **Carry the bound over**: `T: Send` for `Send`, and usually `T: Sync` for `Sync`. Without it, your type
+  smuggles an `Rc` across.
+* **Decide the two separately.** Many foreign handles may move and may not be shared.
+* **State "never" as well.** A `PhantomData` of `*const ()` as a field makes a type stay on its thread, whatever
+  its other fields are.
+* **Pin the decision with a test**: `const fn send<T: Send>() {} const _: () = send::<Buffer<u8>>();`.
+* **Ask the library's documentation** which threads may call it. "Thread-safe" and "may be used from any
+  one thread" are different promises.
+
+Failure-mode check, for each such `impl`: **two threads hold this at the same moment and both call every
+method: what goes wrong?**
+
+<!-- relearn:generated v0.1.0 sha256=3bb753c0d13596d843a49cb463426160972a793560498c0dbdcbb0657a2ec0c8 rules=R:send-and-sync-are-claims -- DO NOT EDIT; regenerate with `relearn build` -->

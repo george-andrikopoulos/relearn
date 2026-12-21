@@ -344,6 +344,11 @@ fn domain_globs(name: &str) -> Vec<String> {
         // Schema and migration files. SQL inside another language's strings does
         // not load it: claiming `*.rs` or `*.py` would load it in every project.
         "sql" => &["**/*.sql"],
+        // A library and not a language, and it has no file of its own: any `.rs` file
+        // can await. `http-api` and `unsafe-rust` are on request instead, since few
+        // files hold either, and `R:a-rust-file-holds-more-than-rust` names them.
+        "tokio" => &["**/*.rs"],
+        "html" => &["**/*.html", "**/*.htm", "**/*.css"],
         _ => &[],
     };
     patterns.iter().map(|p| (*p).to_owned()).collect()
@@ -861,6 +866,18 @@ mod tests {
                 ]
             ),
             other => panic!("expected WhenReading, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn tokio_loads_with_rust_and_the_rarer_rust_subjects_wait_to_be_asked_for() {
+        assert_eq!(domain_globs("tokio"), domain_globs("rust"));
+        assert_eq!(domain_globs("html"), ["**/*.html", "**/*.htm", "**/*.css"]);
+        for name in ["http-api", "unsafe-rust"] {
+            assert!(
+                domain_globs(name).is_empty(),
+                "{name} would load for every Rust file"
+            );
         }
     }
 

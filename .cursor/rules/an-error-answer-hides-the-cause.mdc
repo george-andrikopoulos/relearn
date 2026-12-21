@@ -1,0 +1,29 @@
+---
+description: An error answer carries a code and a reference, and the cause goes to the log (Returning the text of an internal error to the client -- a SQL message, a file path, an upstream address, a backtrace -- because it was easy to pass on, which shows an attacker the inside and gives a user nothing to do)
+globs: 
+alwaysApply: false
+---
+
+# An error answer carries a code and a reference, and the cause goes to the log [R:an-error-answer-hides-the-cause]
+
+```json
+{ "type": "https://api.example.com/errors/out-of-stock", "title": "Out of stock",
+  "status": 409, "code": "out_of_stock", "reference": "01JF8Q3W" }
+```
+
+* **Write the cause to the log and give the client the reference** that finds it. Support then asks for
+  eight characters and not for a screenshot.
+* **Use one format for every error**, the framework's own included. RFC 9457 defines a common one,
+  `application/problem+json`.
+* **Make the safe way the only way.** The error type that becomes a response has a variant such as
+  `Internal { reference }` with no field for a message, so there is no place for a database error's
+  text to go.
+* **Tell the client everything about its own mistake**: which field, and what was expected. Hiding
+  that protects nobody. All wrong fields at once are better than one at a time.
+* **Answer the same for "no such user" and "wrong password"**, and in about the same time.
+* **Catch a panic at the edge**, with `tower_http`'s `CatchPanicLayer`, so that the client gets a 500
+  and not a closed connection. Then count it as a bug.
+
+Failure-mode check, for each error response: **which words in it came from a library?**
+
+<!-- relearn:generated v0.1.0 sha256=29fe2f524ce1a87a0e0c4ac02175c25e693e8da82c851a9e7485d8726b0c6cbf rules=R:an-error-answer-hides-the-cause -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -152,12 +152,30 @@ their provenance is, rather than being copied here.
   Cloud constraint `iam.disableServiceAccountKeyCreation`, and RFC 9700's retirement of the
   implicit and password grants.
 
+## Async, HTTP, unsafe Rust and HTML disciplines (2026-12-21)
+
+- [x] **50 codified rules, corpus 240 → 290; `domain-tokio`, `domain-http-api`, `domain-unsafe-rust` and
+  `domain-html` created**, and `a-rust-file-holds-more-than-rust` added to `domain-rust`.
+- [ ] **Install, once George has reviewed the branch.** The push gate requires the new layers in `~/.claude`
+  first. stochos-lab's `usage/rule-annotations.tsv` needs three neighbours: `async-tests-run-on-paused-time` for
+  `xplat-fixtures`, `blocking-work-cannot-be-cancelled` for `async-all-the-way`, and
+  `shutdown-waits-for-what-was-started` for `close-what-you-open`.
+- [ ] **`NOTHING YET — exposed`: nothing shows that the pointer rule is followed.** The load-log hook records
+  skill loads, so after some weeks `relearn loads` can say whether `domain-sql` opens when a `.rs` file
+  with SQL in it is edited.
+- [ ] **`NOTHING YET — exposed`: no detector.** The cheapest are clippy's `await_holding_lock` and
+  `undocumented_unsafe_blocks` in each consuming repository, a search for a bare `tokio::spawn(..);`, and
+  Miri as a step of the gate of a crate with `unsafe` in it.
+- [ ] **`NOTHING YET — exposed`: the quoted behaviours and samples are not tests here.** They need tokio, axum
+  and `windows-sys`, which this repository does not depend on `[R:price-every-dependency]`.
+
 ## A JavaScript discipline — `domain-javascript` (2026-12-21)
 
 - [x] **17 codified rules, corpus 223 → 240, `domain-javascript` created**, and the nine runtime rules
   moved to it from `domain-typescript`, which keeps six. Path-scoped to `**/*.js`, `**/*.jsx`,
   `**/*.mjs`, `**/*.cjs`, `**/*.ts` and `**/*.tsx`.
-- [ ] **`NOTHING YET — exposed`: `text-never-becomes-html` was written, not run.** It needs a browser.
+- [x] **`text-never-becomes-html` run in Edge 159 (2026-12-21).** Through `innerHTML` a `<script>` did not run and
+  an `onerror` did; through `textContent` nothing did.
 - [ ] **`NOTHING YET — exposed`: no detector, and the behaviours were run once, by hand**, on Node 24.20.
   Several name an ESLint rule that could hold them.
 

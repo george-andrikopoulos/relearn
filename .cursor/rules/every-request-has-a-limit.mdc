@@ -1,0 +1,31 @@
+---
+description: Every request is limited in size, time and number before any work is done for it (Serving requests with the framework's defaults and assuming that they limit something, so that one slow, large or repeated request uses the memory, connections or time of all the others)
+globs: 
+alwaysApply: false
+---
+
+# Every request is limited in size, time and number before any work is done for it [R:every-request-has-a-limit]
+
+```rust
+let app = routes
+    .layer(RequestBodyLimitLayer::new(MAX_BODY_BYTES))
+    .layer(TimeoutLayer::with_status_code(StatusCode::SERVICE_UNAVAILABLE, REQUEST_LIMIT));
+```
+
+* **Size.** Axum's 2 MiB default holds for extractors such as `Json` and `Bytes`. A handler that takes
+  the raw `Request` or streams the body has none, and `tower_http`'s `RequestBodyLimitLayer` covers
+  both. Set it near what the route needs.
+* **Inner sizes as well.** A small body can ask for much: a list of 100,000 IDs, a page size of a
+  million, a deeply nested or compressed document. Put the maximum in the type.
+* **Time.** Axum sets none. A `TimeoutLayer` drops the handler, so read
+  `[R:a-handler-stops-when-its-client-leaves]` first.
+* **Number.** Limit requests in progress, and refuse beyond that with 503. A fast refusal keeps the
+  service alive, and a growing queue does not.
+* **Per client.** Limit the expensive and the guessable -- login, search, export -- by account and by
+  address, with 429 and `Retry-After`.
+* **Header and idle time** are the reverse proxy's part, if there is one. Know whether it sets them.
+
+Failure-mode check, for each route: **what is the most that one request may cost, and which line says
+so?**
+
+<!-- relearn:generated v0.1.0 sha256=e48d234174ffa5281b57f68abc0e9d9806379dc6ba1e51c212da212f1a315316 rules=R:every-request-has-a-limit -- DO NOT EDIT; regenerate with `relearn build` -->

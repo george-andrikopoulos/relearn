@@ -8,6 +8,7 @@ a session that never reads one.
 rules-pack/
 └── .claude/rules/
     ├── domain-go.md      paths: **/*.go
+    ├── domain-html.md    paths: **/*.html, **/*.htm, **/*.css
     ├── domain-java.md    paths: **/*.java
     ├── domain-javascript.md  paths: **/*.js, **/*.jsx, **/*.mjs, **/*.cjs, **/*.ts, **/*.tsx
     ├── domain-pyo3.md    paths: **/*.rs, **/*.py
@@ -16,6 +17,7 @@ rules-pack/
     ├── domain-rust.md    paths: **/*.rs
     ├── domain-shell.md   paths: **/*.sh, **/*.bash
     ├── domain-sql.md     paths: **/*.sql
+    ├── domain-tokio.md   paths: **/*.rs
     └── domain-typescript.md  paths: **/*.ts, **/*.tsx
 ```
 
@@ -31,8 +33,8 @@ repository — every time it read a `.rs` file. `relearn budget` reports that as
 `DUPLICATE_LAYER`. A repository's own `.claude/rules/` now carries its own project layer and
 nothing else, and the domain layers live here.
 
-Domain homes with no language glob (`low-latency`, `iam`, `disclosure`, `project-files`,
-`agent-tooling`) are not here: a rules file can only be always-resident or path-scoped,
+Domain homes with no language glob (`low-latency`, `iam`, `http-api`, `unsafe-rust`,
+`disclosure`, `project-files`, `agent-tooling`) are not here: a rules file can only be always-resident or path-scoped,
 and "load when the task is about this" is what a skill's description does. They ship in
 `claude-pack/` as skills.
 

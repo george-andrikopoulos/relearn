@@ -1,0 +1,35 @@
+---
+description: Read the operating system's last error on the line after the call that failed (Reading `GetLastError` or `errno` after another call -- a log line, an allocation, a destructor -- which may have replaced it, or reading it when the function did not fail or reports errors in another way)
+globs: 
+alwaysApply: false
+---
+
+# Read the operating system's last error on the line after the call that failed [R:a-last-error-is-read-at-once]
+
+```rust
+// SAFETY: `handle` is open and owned by us.
+if unsafe { FlushFileBuffers(handle) } == 0 {
+    return Err(io::Error::last_os_error());   // nothing between the call and this
+}
+```
+
+The last error is one number for each thread, and any call may write to it, successful or not.
+Formatting a message, dropping a `File` and allocating memory are calls.
+
+* **Take it first, and do everything else afterwards.** `let error = io::Error::last_os_error();` comes
+  before the log line that uses it.
+* **Read it only after a failure.** After a success it is an old value or nothing.
+* **Know how this function reports.** Some return the code itself (the registry functions and most
+  `pthread_*` calls), COM returns an `HRESULT`, and Winsock has `WSAGetLastError`. For those the last
+  error says nothing.
+* **Where 0 is also a proper result**, as in `SetWindowLongPtrW`, set the last error to 0 before the
+  call, and read it when 0 comes back.
+* **On Unix, `EINTR` means "try again"** for most calls that wait. The standard library does that for
+  its own calls and not for yours.
+* **Name the call in the error**, with the number (`[R:errors-name-what-failed]`): "access denied" alone
+  does not say to what.
+
+Failure-mode check, for each `last_os_error`: **what runs between the failing call and this line,
+destructors included?**
+
+<!-- relearn:generated v0.1.0 sha256=433a60c44b1fe47f2af2f03dc5fa9f8ed02fc3db8e1cb6d240deb34c5c7831b2 rules=R:a-last-error-is-read-at-once -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -1,0 +1,31 @@
+---
+description: Keep the owner of a string or buffer in a variable for as long as foreign code uses its pointer (Writing `CString::new(text)?.as_ptr()` in one expression, which frees the string at the end of the statement and leaves the pointer dangling, or passing a Rust `&str` to code that expects a terminating NUL)
+globs: 
+alwaysApply: false
+---
+
+# Keep the owner of a string or buffer in a variable for as long as foreign code uses its pointer [R:a-c-string-outlives-its-pointer]
+
+```rust
+let name = CString::new(name).map_err(|_| OpenError::NulInName)?;   // lives until the end of the scope
+// SAFETY: `name` ends in a NUL and outlives the call, which does not keep the pointer.
+let handle = unsafe { open_device(name.as_ptr()) };
+```
+
+* **A pointer keeps nothing alive.** The same holds for `Vec::as_ptr` and `Box`. A vector that grows also
+  moves, which leaves earlier pointers dangling.
+* **A `&str` has no NUL at its end.** Use `CString`, or a literal: `c"text"`.
+* **A NUL inside the text cuts it short on the other side.** `CString::new` refuses it. For Windows
+  strings check it yourself: a path checked as `ok.txt\0.exe` is not the path that is opened.
+* **Windows takes UTF-16 with a NUL.** Use `OsStr::encode_wide().chain([0])`, not `str::encode_utf16`,
+  for paths, since a path may hold what a `str` cannot. Call the `W` functions and not the `A` ones.
+* **Text that arrives may be invalid.** Use `CStr::from_ptr(p).to_str()` and handle the error.
+* **Read whether the function keeps the pointer.** If it does, the owner has to live as long, in a field
+  beside the handle.
+* **Who allocates also frees.** Return C's memory to C's `free`, and `CString::into_raw` to
+  `CString::from_raw`.
+
+Failure-mode check, for each `.as_ptr()`: **which variable owns this memory, and on which line does it
+end?**
+
+<!-- relearn:generated v0.1.0 sha256=ad94bef07ccf9f07e9d06505aa67f021287ee009ebe714e864fbd41f5739c674 rules=R:a-c-string-outlives-its-pointer -- DO NOT EDIT; regenerate with `relearn build` -->

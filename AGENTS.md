@@ -1382,6 +1382,629 @@ directive to fix it.
 Failure-mode check, for every closure created in a loop: **which `go` version does this
 module's go.mod declare?**
 
+## What can be clicked is a button, a link or an input, never a div with a handler [R:a-control-is-a-native-element]
+
+```html
+<button type="button" class="quiet">Cancel</button>   <!-- does something here -->
+<a href="/orders/1823">Order 1823</a>                  <!-- goes somewhere -->
+```
+
+A native element brings focus, Enter and Space, a name for screen readers, the disabled state and its
+look in high-contrast mode. `role="button"` brings only the announcement, which is then untrue.
+
+* **A button acts and a link goes.** If it can be opened in a new tab, it is an `<a href>`. A link with no
+  `href`, or with `href="#"`, is a button in disguise.
+* **Write the type on every button.** Inside a form the default is `submit`, so "Cancel" saves.
+* **Use what the browser has**: `<details>` to unfold, `<dialog>` for a dialog, `<select>`, and
+  `<input type="date">`. Each is hard to rebuild completely.
+* **Restyle the native element** rather than replace it: `appearance: none`, or `accent-color`.
+* **An icon alone needs a name**: `aria-label="Delete order 1823"`. "Delete" twenty times is no help.
+* **The first rule of ARIA is not to use it** where an element does the job. Wrong ARIA is worse than
+  none.
+* **Never put one control in another**, such as a button inside a link.
+
+Failure-mode check: **unplug the mouse. Can everything still be reached, seen and pressed?**
+
+## The page works at 320 pixels wide and at 400% zoom, and only wide content scrolls sideways [R:a-layout-holds-at-320-pixels]
+
+```css
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.layout > * { min-width: 0; }
+.scroll { overflow-x: auto; }        /* around a wide table or code, never around the page */
+```
+
+A window 1280 pixels wide at 400% zoom is 320 pixels wide to the page. One rule serves both phones and
+people who enlarge.
+
+* **`min-width: auto` is the surprise.** A flex or grid item is never narrower than its longest word or
+  its `<pre>`, whatever `overflow` its child has.
+* **Let long words break**: `overflow-wrap: anywhere` for addresses, hashes and file names.
+* **Limit, and do not fix**: `max-width: 70ch`, `width: min(100%, 60rem)`. Leave the height to the content.
+* **Sizes in `rem`** follow the reader's font size, and `px` does not. Never set the root in `px`.
+* **Start with the narrow layout**, and add columns with `min-width` queries, or without any:
+  `repeat(auto-fit, minmax(min(16rem, 100%), 1fr))`.
+* **A component that is used in several places asks its container**, with `@container`, and not the window.
+* **Use `dvh`, not `vh`**, for full height on phones, where the address bar comes and goes.
+* **Test with the longest real text**, and with a German translation.
+
+Failure-mode check: **at 320 pixels, does the page itself scroll sideways?**
+
+## Dark mode, reduced motion and font size come from the reader's settings [R:a-page-follows-the-readers-settings]
+
+```css
+:root { color-scheme: light dark; --page: light-dark(#fff, #16181d); --text: light-dark(#1b1e24, #e8eaee); }
+body { background: var(--page); color: var(--text); }
+
+@media (prefers-reduced-motion: no-preference) { .panel { transition: transform 200ms; } }
+```
+
+* **State `color-scheme`.** It turns the scrollbars, form fields and default colours as well. Without it a
+  dark page has white inputs.
+* **Always set text and background together.** With only one of them set, somebody's default makes the
+  other the same colour.
+* **Name colours by their job**, so that a theme is one set of values. A button that overrides the choice
+  sets `color-scheme` on the root, and remembers it.
+* **Add motion where it is welcome** and do not remove it where it is not. What someone forgets is then
+  still.
+* **Nothing moves by itself for more than five seconds** without a way to stop it, and nothing flashes more
+  than three times a second.
+* **Leave the root font size alone.** `html { font-size: 62.5% }` or a size in `px` changes or ignores what
+  the reader chose.
+* **Support `forced-colors`** by using real borders and native controls. Backgrounds and shadows vanish
+  there.
+* **Give a report a print style**: black on white, no navigation, and `break-inside: avoid` on tables and
+  figures.
+
+Failure-mode check: **with the system on dark, large text and no motion, does the page look intended?**
+
+## Every page states its doctype, language, encoding, viewport and title [R:a-page-starts-with-five-lines]
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orders, September 2026 -- Example Ltd</title>
+</head>
+```
+
+| Without it | What happens |
+|---|---|
+| doctype | quirks mode: other box sizes and line heights than the ones you tested |
+| `lang` | the wrong voice reads it, and the wrong hyphenation and translation are offered |
+| `charset`, within the first 1024 bytes | "caf&#233;" can become two wrong characters |
+| `viewport` | a phone draws a page about 980 pixels wide and shrinks it |
+| `title` | the tab, the bookmark and the search result have no name |
+
+* **Put the particular part of the title first.** A tab shows about twenty characters.
+* **Never add `user-scalable=no` or `maximum-scale=1`.** It takes zooming from those who need it.
+* **Mark a passage in another language** with its own `lang`.
+* **Send the encoding in the header as well**: `Content-Type: text/html; charset=utf-8`.
+* **Generated reports are pages too.** They are the ones that usually lack these lines, since nobody opens
+  them on a phone before sending them.
+
+Failure-mode check, for each template: **do these five come from one shared place, or from memory?**
+
+## A page names the sources it may load and run, so that injected code does nothing [R:a-page-states-what-it-may-load]
+
+```http
+Content-Security-Policy: default-src 'self'; script-src 'self'; object-src 'none';
+  base-uri 'none'; frame-ancestors 'none'; form-action 'self'
+```
+
+This is the second defence. The first is that text never becomes markup
+(`[R:text-never-becomes-html]`, and a template engine that escapes by default).
+
+* **Never add `'unsafe-inline'` for scripts.** It allows exactly what an attacker inserts. Use files, or
+  a new nonce for each response, or a hash.
+* **So write no `onclick=".."` and no `javascript:` address.** Neither works under a policy that helps.
+* **Start with `Content-Security-Policy-Report-Only`**, read the reports, then enforce.
+* **Send it as a header.** In a `<meta>` tag it works too, but not for `frame-ancestors`, and not for what
+  comes before the tag.
+* **Host libraries yourself**, at a fixed version. A script from elsewhere needs `integrity` and
+  `crossorigin`, and then cannot change unnoticed.
+* **Load scripts with `defer`** or as modules, so that they wait for the page and do not hold it up.
+* **Send `X-Content-Type-Options: nosniff`** and a `Referrer-Policy`.
+* **A report made to be sent as one file loads nothing.** Embed its styles and images, so that it opens
+  offline and tells nobody that it was opened.
+
+Failure-mode check: **if an attacker could add one tag to this page, what would it be able to do?**
+
+## Data goes in a real table with header cells, and a layout never does [R:a-table-holds-data-and-names-its-headers]
+
+```html
+<table>
+  <caption>Orders by month, 2026</caption>
+  <thead><tr><th scope="col">Month</th><th scope="col">Orders</th></tr></thead>
+  <tbody><tr><th scope="row">September</th><td>1,900</td></tr></tbody>
+</table>
+```
+
+* **`<th>` with `scope`** for the headers of columns *and* rows. Each number is then announced with both.
+* **A `<caption>` names the table**, and says the unit and the date.
+* **Align numbers to the right**, with `font-variant-numeric: tabular-nums`, one number of decimals per
+  column, and the unit in the header.
+* **Say "none" and "not measured" differently.** An empty cell could be either
+  (`[R:no-sentinel-values]`).
+* **Let a wide table scroll within its own box**, which can take focus (`tabindex="0"`) and has a name, so
+  that a keyboard can scroll it. Do not turn rows into cards with `display: block`: some browsers then no
+  longer treat it as a table.
+* **Keep the header in view** in a long one: `position: sticky; top: 0`, with a background.
+* **A sortable column has a `<button>` in its header**, and `aria-sort` on the `<th>`.
+* **Offer the data as a file** if anyone will compute with it.
+
+Failure-mode check, for one cell in the middle: **read alone, does it still say which row and column it
+belongs to?**
+
+## Every image has an alt text for its purpose, or an empty one, and states its size [R:an-image-says-what-it-is-for]
+
+```html
+<img src="q3.svg" alt="Orders rose from 1,200 in July to 1,900 in September" width="640" height="360">
+<img src="divider.svg" alt="" width="640" height="8">
+```
+
+* **Write what it tells the reader.** For a chart that is the finding and not "a bar chart". The numbers
+  belong in a table nearby.
+* **Decoration has `alt=""`**, which says "skip this". Leaving the attribute out says nothing, and the
+  file name may be read instead.
+* **An image that is a link or a button is named by what it does**: "Search", not "magnifying glass".
+* **Do not repeat the caption.** If the text beside it says everything, the alt text is empty.
+* **State `width` and `height`.** The browser keeps the space free, and with `height: auto` in the CSS the
+  image still scales.
+* **An inline `<svg>` that means something** needs `role="img"` and an `aria-label`. One that does not
+  gets `aria-hidden="true"`.
+* **No text inside images.** It cannot be searched, translated, enlarged or read aloud.
+* **Load what is far down with `loading="lazy"`**, and never the first large image.
+
+Failure-mode check, for each image: **if it did not load, what would the reader miss?**
+
+## Text has enough contrast, and nothing is said by colour alone [R:colour-is-never-the-only-signal]
+
+| What | Least contrast with its background |
+|---|---|
+| Text | 4.5 : 1 |
+| Large text: 24 px, or 18.7 px bold | 3 : 1 |
+| Borders of inputs, icons, focus rings, lines in a chart | 3 : 1 |
+
+* **Compute the ratio and do not judge by eye.** The browser's developer tools show it in the colour
+  picker, and `axe` or Lighthouse check a whole page.
+* **Check every state**: hover, visited, disabled, selected, placeholder, and text over an image.
+* **Check both themes.** A colour that works on white often fails on black.
+* **Add a second sign**: a word, an icon, a shape, a dash pattern. "Failed" in red, not only red. Links
+  within text are underlined.
+* **Label the lines of a chart directly** rather than through a legend of colours.
+* **Name colours by their job**, `--text-muted` and `--danger`, in one place. The pair of text and
+  background is then checked once and not on each page.
+* **Look at it in grey.** Print it, or use the developer tools to emulate colour blindness.
+
+Failure-mode check: **on a black-and-white print, which information is gone?**
+
+## Every input has a visible label tied to it, and an error that says what to do [R:every-field-has-a-label]
+
+```html
+<label for="email">Email</label>
+<input id="email" name="email" type="email" autocomplete="email" required
+       aria-describedby="email-error">
+<p id="email-error">Enter an address such as name@example.com</p>
+```
+
+* **Connect them** with `for` and `id`, or put the input inside the label. A click on the text then puts
+  the cursor in the field, which is a quick test.
+* **A placeholder is an example**, not a label. It disappears when it is needed, and is usually too pale.
+* **Give the field its `name`.** Without one it is not submitted, and nothing reports it.
+* **Choose the type and `autocomplete`.** They decide the keyboard on a phone, the browser's own check and
+  whether a password manager works. Never block pasting.
+* **Put the error beside the field, in words that help**, connect it with `aria-describedby`, and set
+  `aria-invalid="true"`. A red border says nothing to many people.
+* **Keep what was typed** when the form comes back with an error.
+* **Group radio buttons** in a `<fieldset>` with a `<legend>`, which asks the question.
+* **The browser's check is a courtesy.** Anyone can send the request without it, so the server decides
+  (`[R:a-request-is-parsed-before-the-handler]`).
+
+Failure-mode check, for each input: **does a click on its label put the cursor in it?**
+
+## Keyboard focus is always visible, follows the reading order, and returns where it came from [R:focus-is-seen-and-comes-back]
+
+```css
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+```
+
+* **Never write `outline: none` without a replacement** as visible as the original. `:focus-visible` shows
+  it to keyboard users and not on each click.
+* **Only `tabindex="0"` and `"-1"`.** A positive number jumps ahead of everything else on the page. The
+  order comes from the source.
+* **Use `<dialog>` with `showModal()`.** It handles focus, Escape, and the page behind, which can then
+  not be reached. A `<div>` with a high `z-index` does none of that.
+* **When content changes, move the focus or announce it.** After a page change in a single-page app, focus
+  the new heading. After something is deleted, focus its neighbour, since focus otherwise falls back to
+  the beginning. For a message use `role="status"`, which has to be in the page before its text.
+* **Do not hide the focused element** under a fixed header: `scroll-padding-top`.
+* **Hide things completely**: `hidden`, `display: none` or `inert`. With `opacity: 0` they can still be
+  reached with Tab.
+* **Make targets at least 24 by 24 pixels**, better 44 on a touch screen.
+
+Failure-mode check: **press Tab from top to bottom. Is it clear at every moment where you are?**
+
+## Headings and landmarks describe the page's structure, and are never chosen for their size [R:headings-and-landmarks-are-the-outline]
+
+Sighted readers skim. Screen-reader users do the same with a key that jumps from heading to heading,
+and that works only if the headings are real.
+
+* **One `<h1>`, and no level skipped on the way down.** Read the headings alone: they should make a table
+  of contents.
+* **Set the size in CSS.** A heading that is too large needs a style, not another level.
+* **Use the landmarks**: `<header>`, `<nav>`, one `<main>`, `<aside>`, `<footer>`. Name two of a kind with
+  `aria-label`.
+* **Begin with a link to the content** where a long navigation comes first.
+* **A list is a `<ul>` or `<ol>`.** It is announced with its length.
+* **Put things in reading order in the source.** `order` and grid placement move what is seen, and
+  neither the keyboard nor a screen reader follows.
+* **Mind the parser.** It repairs without telling you: a `<div>` inside a `<p>` ends the paragraph, and a
+  `<table>` gets a `<tbody>`. A selector or a script then finds another tree than the one written. Run a
+  validator in the build.
+* **Give each heading an `id`** in a long document, so that a section can be linked.
+
+Failure-mode check: **with every style removed, is the page still in order and easy to skim?**
+
+## Style with single classes in ordered layers, and never win an argument with !important [R:specificity-stays-flat-with-layers]
+
+```css
+@layer reset, base, components, utilities;
+@layer base       { a { color: var(--link); } }
+@layer components { .card { padding: 1rem; } }
+```
+
+With layers, the order in the first line decides, and the selector's weight counts only within a layer.
+
+* **Declare the order once, at the top.** A later layer wins.
+* **What is in no layer wins over all of them.** Put a library's CSS in a layer when you import it,
+  `@import url("lib.css") layer(vendor);`, and your own code overrides it without effort.
+* **`!important` turns the order around**, so the earliest layer wins and unlayered code loses. It is for
+  what must never be overridden, such as `[hidden]`, and for nothing else.
+* **One class per rule.** No IDs, no `div.card > ul li a`. Such a selector fixes the HTML in place as well.
+* **Use `:where(..)`** for defaults: it adds no weight. `:is(..)` and `:not(..)` take that of their
+  heaviest argument.
+* **Values that repeat are custom properties**: colours, spaces, sizes, layers of `z-index`. A misspelled
+  name is no error. The property then behaves as if unset, so let a linter check them.
+* **Delete styles with the thing they styled.** Keep both in one place, so that this is possible.
+
+Failure-mode check, for each new rule: **what must the next person write to override this?**
+
+## Allow named origins to read your answers, and never mistake CORS for access control [R:a-cross-origin-grant-names-its-origins]
+
+A browser already refuses to let one site read another's answers. CORS headers *remove* that
+protection for the sites they name.
+
+* **List the origins**, complete with scheme and port, in the configuration. Compare whole strings:
+  `ends_with("example.com")` accepts `evilexample.com`.
+* **Never echo the request's `Origin` with `Access-Control-Allow-Credentials: true`.** The standard
+  forbids `*` there, and echoing is the same thing in disguise.
+* **`*` is right for public data** read without cookies or tokens, and only there.
+* **Send `Vary: Origin`** when the answer depends on it, or a cache gives one site's permission to
+  another.
+* **It stops reading and not sending.** A simple POST from another site still arrives and still acts.
+  That needs the protection in `[R:a-get-changes-nothing]`.
+* **It binds browsers only.** Any other program ignores it, so every request is still authenticated
+  and authorised.
+* **Do not allow `null`**, which sandboxed frames and local files send.
+* **Serve the page and the API from one origin where possible.** Then none of this is needed.
+
+Failure-mode check, for each allowed origin: **if that site were taken over tomorrow, what could it
+read as my users?**
+
+## Headers such as X-Forwarded-For are claims, believed only when your own proxy wrote them [R:a-forwarded-address-is-a-claim]
+
+A header is text from whoever is at the other end. `X-Forwarded-For: 127.0.0.1` costs an attacker
+nothing, and defeats an allowlist that believes it.
+
+* **Trust it only if the connection itself comes from your proxy.** Compare the peer's address with a
+  configured list, and ignore the header otherwise.
+* **Count from the right.** Each proxy appends the address that it saw, so with one trusted proxy the
+  last entry is true and everything before it is a claim. The first entry is the easiest to forge.
+* **Have the proxy overwrite the header, not append**, where it is the only one, and make sure that
+  the service cannot be reached around it.
+* **Make the two different types**: `PeerAddr` from the socket, `ClientAddr` from a function that has
+  checked the peer. Rate limits and logs take the second.
+* **Build links from a configured address, never from `Host`.** A password-reset mail built from it
+  sends the token to whoever wrote the header.
+* **An address is not an identity.** Many users share one, and one user has many. It is good for
+  limits, and not for access.
+* **A header that carries a user name from an identity proxy** is the same claim with more at stake.
+  Verify the signed form that the proxy offers.
+
+Failure-mode check, for each header read: **what happens if I send it myself with curl?**
+
+## GET and HEAD change nothing, because browsers, caches and crawlers send them unasked [R:a-get-changes-nothing]
+
+A GET is a question. Mail scanners open the links in a message, chat programs fetch a preview, browsers
+load what they expect to be clicked, and any page can put your address in an `<img>`. None of them
+means to act.
+
+* **Every change is a POST, PUT, PATCH or DELETE.** A link in a mail opens a page with a button, and
+  the button sends the POST.
+* **A cookie travels with another site's request**, unless it is `SameSite=Lax` or `Strict`. `Lax` still
+  sends it with a GET that opens the page, so a GET that acts has no protection at all.
+* **For cookie sessions, protect the other methods too**: `SameSite`, and a check of `Origin` or a
+  token. A plain form cannot send a JSON content type, so checking that type also helps.
+* **Keep secrets out of the address.** It is stored in history, logs and `Referer`. A one-time token
+  in a link is used once, soon, and by a POST.
+* **Counting and logging are fine.** The client did not ask for them and is not answerable for them.
+* **State what may be cached.** An answer about one user carries `Cache-Control: private` or `no-store`.
+* **A search too large for an address may be a POST**, documented as one that changes nothing.
+
+Failure-mode check, for each GET route: **if a robot opens it a thousand times tonight, what is
+different tomorrow?**
+
+## A handler is dropped at its next await when the client disconnects, so a change that must finish runs in its own task [R:a-handler-stops-when-its-client-leaves]
+
+```rust
+async fn pay(State(app): State<App>, Json(order): Json<PayOrder>) -> Result<Json<Paid>, ApiError> {
+    let paid = app.tasks.spawn(charge_and_record(app.orders, order)).await??;
+    Ok(Json(paid))
+}
+```
+
+A user who closes the tab, a phone that changes network and a proxy that gives up all do this. It
+happens every day, and never in a test with a patient client.
+
+* **Give what must finish its own task**, and let the handler wait for that. Dropping the handler then
+  drops the wait and not the work. The task has an owner, here a `TaskTracker`, so that shutdown waits
+  for it (`[R:a-spawned-task-has-an-owner]`).
+* **One database transaction needs no task.** Dropped before its commit, it rolls back.
+* **Two systems do.** Better still, record the intention first and let a worker carry it out, which
+  survives a crash as well.
+* **For a pure read, being dropped is a gain**: the work stops when nobody wants the answer.
+* **A `TimeoutLayer` drops in the same way**, so a limit on requests makes this more frequent.
+* **The client does not know what happened.** It will ask again (`[R:a-retried-request-acts-once]`).
+
+It is the general rule `[R:a-dropped-future-stops-at-its-await]`, with a stranger holding the switch.
+
+Failure-mode check, for each `.await` in a handler that changes something: **if the client leaves here,
+who finishes?**
+
+## Every list has a largest page from its first version, and continues from the last item seen [R:a-list-comes-in-pages]
+
+```json
+{ "items": [ ], "next": "b3JkZXJzOjE4MjM" }
+```
+
+A limit is easy to have from the beginning and hard to add. A client that has always received
+everything takes the first page for everything, and reports nothing.
+
+* **Set a default and a maximum**, and document what a larger request gets: the maximum or a 422. Parse
+  it into a type that cannot hold more.
+* **Continue from the last item**: `WHERE (created_at, id) < (?, ?) ORDER BY created_at DESC, id DESC`
+  with a `LIMIT`. An offset counts rows again on each page, and shifts when one is added or removed.
+* **Order by something unique**, with the ID last (`[R:rows-have-no-order-unless-asked]`).
+* **Make the cursor opaque**, and check it like any other input. A client that builds its own has
+  fixed your schema.
+* **Return an object, never a bare array.** An array has no place for `next`.
+* **End with an absent `next`**, not with a short page. A page can be short because rows were filtered
+  out.
+* **Leave out the total** unless someone needs it. Counting can cost more than the page.
+* **Page inside the server too.** A handler that loads all rows and then cuts has saved only the
+  network.
+
+Failure-mode check, for each list: **with a million rows, what does this request read, and what does
+it send?**
+
+## A request becomes a domain type before the handler runs, and unknown fields are refused [R:a-request-is-parsed-before-the-handler]
+
+```rust
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PlaceOrder { customer: CustomerId, lines: NonEmpty<OrderLine> }
+
+async fn place_order(Json(order): Json<PlaceOrder>) -> Result<Json<Placed>, ApiError> {
+    place(order).await
+}
+```
+
+The handler's signature then states what it needs, and a request that does not fit never reaches it.
+`CustomerId` checks itself while it is read (`#[serde(try_from = "String")]`), so there is no other way
+to make one. This is `[R:parse-dont-validate]` at the edge of an HTTP service.
+
+* **Refuse unknown fields in what you accept.** A client that sends `quantitiy` learns of it now.
+  Ignore unknown fields in an answer that you receive, so that the other side can add some.
+* **Parse the path, the query and the headers too**, into the same types: `Path<OrderId>`, not
+  `Path<String>`.
+* **Keep absent and null apart** where a partial update needs it: "not mentioned" leaves a value alone,
+  and `null` clears it.
+* **Turn the framework's refusals into your error format.** Axum answers 415, 400 or 422 with plain
+  text of its own, unless the extractor is wrapped.
+* **Never let a client's field reach a query as a column, a sort order or a file path.** Parse it into
+  an enum of what is allowed.
+
+Failure-mode check, for each handler: **which `if` in its body is about the shape of the request?**
+
+## A request that changes something can be sent twice and still acts once [R:a-retried-request-acts-once]
+
+A lost answer and a lost request look the same to the client. Whoever retries for safety then acts
+twice, and whoever does not retry may not have acted at all. Only the server can settle it.
+
+* **Let the client name the attempt**: an `Idempotency-Key` header, one random value per intention and
+  the same on every retry. Require it for whatever costs money or leaves the system.
+* **Store the key with the effect, in one transaction**, under a unique constraint. A key checked
+  first and stored later lets two parallel retries through (`[R:a-read-then-write-is-one-transaction]`).
+* **Answer the repeat with the first answer**, status included, and not with an error.
+* **Same key, other body: refuse** with 422. It is a bug in the client. Keep a hash of the body to see
+  it.
+* **Scope the key to the user**, and state how long it is kept.
+* **Prefer an operation that repeats naturally**: `PUT /orders/{id}` with an ID made by the client,
+  "set to 5" and not "add 1". Then no key is needed.
+* **Pass the key on.** If the handler calls a payment service, that call can be repeated too.
+* **PUT and DELETE are promised to be idempotent**, and proxies and libraries may repeat them unasked.
+  Deleting what is already gone is a success, or a 404 that changes nothing.
+
+Failure-mode check, for each request that changes something: **the answer was lost and the client sent
+it again: how many are there now?**
+
+## A server that is told to stop stops accepting, finishes what it has, and gives up after a limit [R:a-server-finishes-what-it-accepted]
+
+```rust
+let serve = axum::serve(listener, app).with_graceful_shutdown(stop.child_token().cancelled_owned());
+tokio::select! {
+    ended = serve.into_future() => ended?,
+    () = async { stop.cancelled().await; tokio::time::sleep(GRACE).await } => {
+        tracing::error!("requests were still open at the limit");
+    }
+}
+```
+
+* **`with_graceful_shutdown` waits without a limit.** Event streams, WebSockets and long polls do not
+  end on their own. Give them the same stop signal, and put a limit around the whole.
+* **Be reported unready first.** A load balancer goes on sending for a few seconds after the stop
+  signal, so fail the readiness check, wait for it to notice, and then stop accepting.
+* **Keep live and ready apart.** *Live* fails only when a restart would help. *Ready* says that it can
+  serve now. A liveness check that asks the database restarts every instance when the database is
+  slow.
+* **Then finish the background work** that the requests left behind
+  (`[R:shutdown-waits-for-what-was-started]`), and close the database last.
+* **Start in the opposite order**: configuration, database and migrations first, and the port last. An
+  open port means ready to whoever looks.
+
+Failure-mode check: **during a deployment under load, what does a request see that arrived one
+millisecond before the signal?**
+
+## A handler that needs a user takes one as an argument, and the check cannot be left out [R:a-signed-in-user-is-a-type]
+
+```rust
+async fn cancel(
+    user: SignedIn,
+    Path(id): Path<OrderId>,
+    State(app): State<App>,
+) -> Result<StatusCode, ApiError> {
+    let order = app.orders.owned_by(&user, id).await?;   // needs the user, finds only their order
+    order.cancel().await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+```
+
+`SignedIn` has a private field, and only its `FromRequestParts` can make one, from a verified session
+or token (`[R:a-token-is-verified-not-decoded]`). A handler that leaves it out has nothing to pass to
+`owned_by`, so it does not compile.
+
+* **In axum, `.layer` covers only the routes already added.** Put public and protected routes in two
+  routers, add the layer to the finished protected one, and merge. `route_layer` does the same, and
+  leaves an unknown path a 404 and not a 401.
+* **Use the middleware as well as the type.** The layer refuses early, and the type proves that it was
+  there.
+* **Make a role a type too**: `Admin` in the signature, made only from a `SignedIn` who is one.
+* **Being signed in is not being allowed.** Load by owner, not by ID with a check afterwards
+  (`[R:authorization-is-per-object-and-fails-closed]`).
+* **Test every route without credentials**, from a list of the routes, and name the public ones. A new
+  route then fails the test until somebody has decided.
+
+Failure-mode check, for each route: **if I delete the authentication middleware, does this still
+compile and answer?**
+
+## The status code tells the client whether to fix the request, to try again, or to give up [R:a-status-says-who-must-act]
+
+Software reads the number. A retry library repeats a 503 and not a 400, a cache may keep a 200, and an
+alert counts the 500s. The text in the body reaches none of them.
+
+| Status | It tells the client |
+|---|---|
+| 400, 422 | the request is wrong: change it, and do not repeat it |
+| 401 / 403 | say who you are / you may not |
+| 404 | not here, also for what this user may not know of |
+| 409, 412 | it conflicts with the current state: read again, then decide |
+| 429, 503 | not now: come back after `Retry-After` |
+| 500 | our fault, and someone should look |
+| 502, 504 | a service behind us failed, or did not answer in time |
+
+* **Decide it in one place**: one error enum for the API, and one exhaustive `match` from its variants
+  to a status, with no `_` arm. A new failure then cannot compile until someone has chosen.
+* **Give each error a stable code** in the body, such as `"code": "out_of_stock"`, for the cases that
+  share a status. Clients must not compare messages.
+* **A 500 means a bug or an outage.** If a client can cause one with a bad request, it is a missing
+  4xx, and it hides the real ones.
+* **201 with `Location`** for something made, **202** for something only accepted, **204** for nothing
+  to say.
+* **Send `Retry-After` with 429 and 503**, or each client invents a delay.
+
+Failure-mode check, for each error a handler can return: **reading only the number, would a client do
+the right thing next?**
+
+## What the API sends is a type of its own, and a published field never changes its meaning [R:an-answer-is-not-the-database-row]
+
+```rust
+#[derive(serde::Serialize)]
+struct OrderView { id: OrderIdView, state: OrderStateView, total: MoneyView }
+
+impl From<&Order> for OrderView {
+    fn from(order: &Order) -> Self {
+        Self { id: order.id().into(), state: order.state().into(), total: order.total().into() }
+    }
+}
+```
+
+With `Serialize` on the row itself, whoever adds `password_hash` or `internal_note` to the table has
+published it, and no line of the API changed.
+
+* **Derive `Serialize` only on types made to be sent.** A row or a domain type without it cannot be
+  returned at all, so the mistake does not compile.
+* **Within a version, only add**: optional request fields, and new response fields. Removing,
+  renaming, requiring, or changing a unit or a meaning is a new version or a new field.
+* **A new value of an enum can break clients too.** Document from the beginning that values may be
+  added, and have your own clients keep an `Unknown` case.
+* **Send an amount as an integer or a string, with its currency** (`[R:money-is-not-a-float]`), and an
+  ID that can exceed 2^53 as a string (`[R:a-number-is-not-an-integer]`).
+* **Send times in RFC 3339, with their offset**, and put the unit in the name of a duration:
+  `timeout_ms`.
+* **Pin the shape with a test** that compares the JSON with a stored copy, so that a change of
+  contract shows in the diff.
+
+Failure-mode check, for each response type: **if someone adds a field to the table today, does a
+client see it tomorrow?**
+
+## An error answer carries a code and a reference, and the cause goes to the log [R:an-error-answer-hides-the-cause]
+
+```json
+{ "type": "https://api.example.com/errors/out-of-stock", "title": "Out of stock",
+  "status": 409, "code": "out_of_stock", "reference": "01JF8Q3W" }
+```
+
+* **Write the cause to the log and give the client the reference** that finds it. Support then asks for
+  eight characters and not for a screenshot.
+* **Use one format for every error**, the framework's own included. RFC 9457 defines a common one,
+  `application/problem+json`.
+* **Make the safe way the only way.** The error type that becomes a response has a variant such as
+  `Internal { reference }` with no field for a message, so there is no place for a database error's
+  text to go.
+* **Tell the client everything about its own mistake**: which field, and what was expected. Hiding
+  that protects nobody. All wrong fields at once are better than one at a time.
+* **Answer the same for "no such user" and "wrong password"**, and in about the same time.
+* **Catch a panic at the edge**, with `tower_http`'s `CatchPanicLayer`, so that the client gets a 500
+  and not a closed connection. Then count it as a bug.
+
+Failure-mode check, for each error response: **which words in it came from a library?**
+
+## Every request is limited in size, time and number before any work is done for it [R:every-request-has-a-limit]
+
+```rust
+let app = routes
+    .layer(RequestBodyLimitLayer::new(MAX_BODY_BYTES))
+    .layer(TimeoutLayer::with_status_code(StatusCode::SERVICE_UNAVAILABLE, REQUEST_LIMIT));
+```
+
+* **Size.** Axum's 2 MiB default holds for extractors such as `Json` and `Bytes`. A handler that takes
+  the raw `Request` or streams the body has none, and `tower_http`'s `RequestBodyLimitLayer` covers
+  both. Set it near what the route needs.
+* **Inner sizes as well.** A small body can ask for much: a list of 100,000 IDs, a page size of a
+  million, a deeply nested or compressed document. Put the maximum in the type.
+* **Time.** Axum sets none. A `TimeoutLayer` drops the handler, so read
+  `[R:a-handler-stops-when-its-client-leaves]` first.
+* **Number.** Limit requests in progress, and refuse beyond that with 503. A fast refusal keeps the
+  service alive, and a growing queue does not.
+* **Per client.** Limit the expensive and the guessable -- login, search, export -- by account and by
+  address, with 429 and `Retry-After`.
+* **Header and idle time** are the reverse proxy's part, if there is one. Know whether it sets them.
+
+Failure-mode check, for each route: **what is the most that one request may cost, and which line says
+so?**
+
 ## Every credential that cannot be federated expires, has a named owner, and can be revoked without an outage [R:a-credential-expires-and-has-an-owner]
 
 > Written down from NIST SP 800-57 Part 1, Recommendation for Key Management (cryptoperiods); OWASP Secrets Management Cheat Sheet.
@@ -5333,6 +5956,30 @@ observed from this build, not from the original toolchain's test run.
 Failure-mode check: **which test ran the same input through `rustc` and through Rattle and compared
 the answers?**
 
+## Before editing SQL, an HTTP handler or unsafe code in a Rust file, open the rule set for it [R:a-rust-file-holds-more-than-rust]
+
+Rule sets load by file name, and a `.rs` file loads the ones for Rust. What is inside the file can belong
+to another subject, and nothing announces that its rules were not loaded.
+
+| The Rust file has | Open |
+|---|---|
+| SQL in a string, `sqlx::query!`, `rusqlite` | `domain-sql` |
+| a route, a handler, an extractor, a middleware | `domain-http-api` |
+| `unsafe`, `extern`, a raw pointer, `windows-sys` or `libc` | `domain-unsafe-rust` |
+| tokens, sessions, passkeys, permissions | `domain-iam` |
+| a hot path with a latency bound | `domain-low-latency` |
+| HTML or CSS, in a template or a string | `domain-html` |
+
+* **Open it before the first edit**, not after the review. If a set is not installed, say so and go on.
+* **Only the ones that the change touches.** Loading all of them costs attention that the task needs.
+* **In a new project, name the chosen sets in its `CLAUDE.md`**, so that each session opens them without
+  having to notice.
+* **Better: move the subject into its own file.** `include_str!("orders.sql")` and
+  `sqlx::query_file!` put SQL where its rules load by themselves, and where its own tools can check it.
+
+Failure-mode check, for each Rust file about to change: **which language or protocol other than Rust is
+written in it?**
+
 ## Async is async all the way down [R:async-all-the-way]
 
 > Partly enforced by hook:no-block-on-in-async; every other way a runtime thread is blocked inside async -- synchronous file and network I/O, a std::sync lock held across an await, a long CPU section never handed to spawn_blocking -- and any Rust file outside a `src/` tree is held by this instruction alone.
@@ -6396,6 +7043,346 @@ ORDER BY created_at DESC, id DESC LIMIT 50;
 
 Failure-mode check: **if two rows tie here, which one comes first, and who decided that?**
 
+## A future can be dropped at any await, so whatever must finish together never spans one [R:a-dropped-future-stops-at-its-await]
+
+Cancelling in async Rust is dropping. `select!` drops the branches that lost, `timeout` drops what was
+too slow, and `abort` drops the task. The code stops at the `.await` it was waiting in: nothing after
+it runs, and only destructors do.
+
+```rust
+tokio::select! {
+    read = stream.read_exact(&mut header) => read?,   // loses: the bytes so far are gone
+    () = stop.cancelled() => return Ok(()),
+};
+```
+
+* **Look up "Cancel safety"** in the documentation of each call used as a `select!` branch.
+  `mpsc::Receiver::recv` and `read` are safe. `read_exact`, `read_to_end`, `write_all` and a lock's
+  place in the queue are not.
+* **Keep the state outside the future.** A framed reader (`tokio_util::codec`) owns its buffer, so a
+  dropped `next()` loses nothing. A future that must go on is pinned outside the loop and polled as
+  `&mut future`.
+* **`send(value)` that is cancelled drops the value.** Take the place first with `reserve().await`,
+  then send, which cannot wait.
+* **Give a change that must finish its own task**, and wait on its handle. Dropping the handle does
+  not stop the task, so the waiter may be cancelled and the work is not.
+* **Clean up in `Drop`, not on the last line.** `Drop` cannot wait, so it hands over anything slow.
+* **Database transactions roll back when dropped.** Calls to other systems do not.
+
+Failure-mode check, for each `.await` inside a future that can be dropped: **if this is the last line
+that ever runs, what is left half done?**
+
+## Work started for each item of a list has a limit on how many run at once [R:a-fan-out-has-a-limit]
+
+A task is cheap, and what it holds is not. Ten thousand tasks are fine. Ten thousand connections are an
+outage, and it happens at the other end.
+
+```rust
+let results: Vec<_> = futures::stream::iter(ids)
+    .map(|id| fetch(&client, id))
+    .buffer_unordered(MAX_AT_ONCE)
+    .collect()
+    .await;
+```
+
+* **Use `buffer_unordered(n)`** for a list, and `buffered(n)` where the results must keep their order.
+* **Use a `Semaphore` where the work begins in many places**: `acquire_owned().await`, and move the
+  permit into the task, so that it is given back however the task ends.
+* **Take the permit before the spawn** where the tasks themselves would use too much memory. Taken
+  inside, it limits the work and not the number of waiting tasks.
+* **Set the number from what is being protected**, such as the size of a connection pool or a quota,
+  and name it. It is a decision, not a detail.
+* **Decide what one failure does.** `try_join_all` and `try_buffer_unordered` drop the rest, which
+  stops them half way (`[R:a-dropped-future-stops-at-its-await]`).
+* **An `await` in a `for` loop is a limit of one.** If that is meant, it is the simplest form.
+
+Failure-mode check, for each fan-out: **with a list a thousand times longer, what runs out first?**
+
+## Choose a channel by what happens when the reader falls behind, and handle each way that a receive ends [R:a-lagging-receiver-is-not-a-closed-one]
+
+```rust
+loop {
+    match events.recv().await {
+        Ok(event) => apply(event),
+        Err(RecvError::Lagged(missed)) => { warn(missed); reload().await?; }
+        Err(RecvError::Closed) => break,
+    }
+}
+```
+
+`while let Ok(..)` treats both errors as the end. The first burst that outruns the reader then stops
+it, with no message, and the service goes on without it.
+
+| Channel | A reader that is too slow means |
+|---|---|
+| `mpsc`, bounded | the sender waits, so the delay reaches whoever produces |
+| `broadcast` | the oldest messages are lost, and the reader is told how many |
+| `watch` | only the newest value is seen, and the rest never existed for this reader |
+| `oneshot` | does not apply: one value, or the sender was dropped |
+
+* **State and events are different.** "The current configuration" is a `watch`. "An order arrived" is
+  an `mpsc`. An event sent through a `watch` is lost, and state sent through an `mpsc` arrives stale.
+* **After `Lagged`, reload the whole state**, since the changes that would have led to it are gone.
+* **Handle a failed `send`.** It means that no receiver exists any more, which is often the only sign
+  that a worker died.
+* **Bound it, and choose what a full channel does**
+  (`[R:a-queue-without-a-bound-has-no-overload-behaviour]`): wait, refuse with `try_send`, or drop
+  and count.
+
+Failure-mode check, for each `recv` loop: **which of its exits means that everything is finished, and
+which means that something went wrong?**
+
+## Put a lock inside a type whose methods are not async, so that no guard can cross an await [R:a-lock-is-hidden-behind-sync-methods]
+
+Whether a guard crosses an `.await` is a property of every place that locks. Hide the lock, and it
+becomes a property of one small type.
+
+```rust
+#[derive(Clone, Default)]
+pub struct Sessions(Arc<std::sync::Mutex<Vec<Session>>>);
+
+impl Sessions {
+    pub fn add(&self, session: Session) {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner).push(session);
+    }
+}
+```
+
+No method is `async` and none returns a guard, so a caller has nothing to hold across a wait.
+
+* **Use the standard mutex for data in memory.** It is held for a few instructions, and that is not
+  blocking in any sense that matters.
+* **Use `tokio::sync::Mutex` only where the wait is the point**, as with one connection used in
+  turns. A task that owns the connection and takes commands by channel is often simpler, and it can
+  be asked to stop.
+* **Never hold either across a call to another service.** Everyone who needs the lock then waits for
+  that service.
+* **Read, release, wait, then lock again and check**: after the wait the data may have changed.
+* **Do not call back into your own type, or run a caller's closure that can, with the lock held.**
+  Neither mutex can be locked twice by one owner.
+* **Turn on `clippy::await_holding_lock`** for the code that still locks directly.
+
+Failure-mode check, for each lock: **can a caller of this type hold the guard while it waits?**
+
+## Every spawned task has an owner that waits for it, and its result is read [R:a-spawned-task-has-an-owner]
+
+Dropping a `JoinHandle` does not stop the task. It detaches it: the task runs on, and its panic or its
+`Err` goes to nobody. A consumer loop that died this way looks exactly like one with nothing to do.
+
+```rust
+tokio::spawn(consume(queue));                  // detached: who learns that it ended?
+
+let mut tasks = tokio::task::JoinSet::new();   // owned: dropping the set aborts what is left
+tasks.spawn(consume(queue));
+while let Some(ended) = tasks.join_next().await {
+    ended??;                                   // a panic, then the task's own error
+}
+```
+
+* **Keep tasks in a `JoinSet`**, a field of the type that started them, so that their life cannot be
+  longer than their owner's. For tasks that end on their own by the thousand, a `TaskTracker` from
+  `tokio-util` counts them without keeping each result.
+* **Read both layers of the result.** The outer `Err` is a panic or an abort, the inner one is yours.
+* **Decide what a dead task means.** For a loop that should never end, any return is a failure: stop
+  the process, or restart the loop with a delay and a count.
+* **Make detaching a named act.** Where nobody needs the outcome, call one function, such as
+  `detach(name, future)`, that logs an error or a panic. A bare `tokio::spawn(..);` is then always a
+  mistake that a search finds.
+
+Failure-mode check, for each `spawn`: **if this task panics now, which line finds out?**
+
+## A spawned task inherits neither the tracing span nor the task-locals, so pass them on [R:a-spawned-task-loses-its-context]
+
+```rust
+use tracing::Instrument;
+
+let span = tracing::info_span!("send_receipt", %order_id);
+tasks.spawn(send_receipt(order_id).instrument(span));
+```
+
+Without `.instrument`, the lines are written, and nothing links them to the request. That is noticed
+during an incident, when they are needed.
+
+* **Instrument at the spawn.** Use `.in_current_span()` for work that is part of the request, and a
+  new span that names the task for work that outlives it.
+* **Never hold `span.enter()` across an `.await`.** The guard stays entered while other tasks run on
+  the thread, and their lines get this span. Use `.instrument`, or `#[instrument]` on the function.
+* **`#[instrument]` records every argument** unless told `skip(..)`. Skip secrets and large values.
+* **Pass what the work needs as arguments**: the user, the tenant, the deadline. A task-local is
+  invisible in the signature, so its absence is found at run time.
+* **Blocking closures and new threads lose both as well.** Enter the span inside the closure, where
+  there is no `.await`.
+
+Failure-mode check, for each `spawn`: **from one log line of this task, can the request that caused it
+be found?**
+
+## A future written inside a select loop starts again on every turn, so pin what must last outside it [R:a-timer-in-a-select-loop-starts-again]
+
+```rust
+let limit = tokio::time::sleep(SESSION_LIMIT);
+tokio::pin!(limit);
+loop {
+    tokio::select! {
+        message = inbox.recv() => match message { Some(m) => handle(m).await?, None => break },
+        () = &mut limit => return Err(SessionError::TooLong),
+    }
+}
+```
+
+`select!` evaluates each branch's expression every time it is reached. A timer inside therefore
+measures the time since the last event, and a timer outside measures the time since the start.
+
+* **Both are useful, so say which one it is**: `IDLE_LIMIT` inside, `SESSION_LIMIT` outside. To restart
+  a pinned timer on purpose, call `limit.as_mut().reset(deadline)`.
+* **The same holds for any future with progress in it.** A request started inside the loop is dropped
+  and sent again on each turn. Start it once, outside.
+* **A finished future must not be polled again.** Leave the loop, or guard the branch with
+  `, if !done`.
+* **Branches are tried in random order.** Add `biased;` where one must win, such as shutdown, and put
+  it first.
+* **While a handler runs, no branch is watched.** `handle(m).await` above delays the limit and
+  shutdown for as long as it takes, so a slow handler goes to a task.
+
+Failure-mode check, for each branch of a `select!` in a loop: **should this start again whenever
+another branch fires?**
+
+## An interval makes up missed ticks at once, so choose its missed-tick behaviour [R:an-interval-catches-up-in-a-burst]
+
+```rust
+let mut every = tokio::time::interval(POLL_EVERY);
+every.set_missed_tick_behavior(MissedTickBehavior::Delay);
+loop {
+    every.tick().await;
+    poll().await;
+}
+```
+
+The default is `Burst`: the interval owes one tick per period, and pays its debt immediately. That is
+right for counting periods, and wrong for calling anyone.
+
+* **`Delay`** waits a whole period after a late tick. Use it for polling and for retries.
+* **`Skip`** drops the missed ticks and keeps the original rhythm. Use it for work that belongs to
+  the clock, such as one sample on each second.
+* **`Burst`** is a choice as well, so write it down where it is meant.
+* **The first tick is immediate.** Call `tick()` once before the loop, or use `interval_at`, if the
+  first turn should come after a period.
+* **A `sleep` at the end of the loop is not an interval**: its period is the delay plus the work.
+* **Spread many instances out** with a random first delay, or all of them call on the same second.
+
+Failure-mode check, for each interval: **after ten missed periods, what does the next second look
+like to whoever is called?**
+
+## A test of timeouts and retries pauses the clock, and never sleeps for real [R:async-tests-run-on-paused-time]
+
+```rust
+#[tokio::test(start_paused = true)]
+async fn gives_up_after_the_limit() {
+    let started = tokio::time::Instant::now();
+    let answer = lookup(&Silent).await;
+    assert!(matches!(answer, Err(LookupError::TooSlow { .. })));
+    assert_eq!(started.elapsed(), LOOKUP_LIMIT);
+}
+```
+
+With the clock paused, time stands still while any task can run, and jumps to the next timer when all
+are waiting. The test is exact and takes no time. It needs tokio's `test-util` feature, for tests only.
+
+* **Use `tokio::time::Instant`** in the code under test. `std::time::Instant` is not paused.
+* **Never wait for "long enough".** Wait for the event itself: a `oneshot`, a `Notify`, a joined
+  handle. A `sleep` in a test is a guess about someone else's machine.
+* **Do not pause the clock around real I/O.** While a socket is waited for, the runtime looks idle,
+  so time jumps and the timeout fires. Use `tokio::io::duplex` or `tokio_test::io::Builder` instead.
+* **`#[tokio::test]` runs on one thread.** Races between threads do not appear there. Use
+  `flavor = "multi_thread"` for them, and `loom` for code that has its own atomics.
+* **Test the cancelled path as well**: poll the future once, drop it, and check what is left
+  (`[R:a-dropped-future-stops-at-its-await]`).
+
+Failure-mode check, for each test with a duration in it: **would it still pass on a machine ten times
+slower?**
+
+## A timeout or an abort acts only at an await, so blocking work needs its own way to stop [R:blocking-work-cannot-be-cancelled]
+
+The runtime regains control only when a future returns `Pending`. Until then it cannot check a timer,
+switch task or stop this one.
+
+* **`timeout` over code with no `.await` never fires.** It even reports success, late.
+* **`spawn_blocking` moves the wait and does not make it stoppable.** Once the closure has started,
+  `abort` has no effect, and a `timeout` around the handle abandons the closure without ending it. It
+  keeps its thread, and the runtime waits for it at shutdown unless `shutdown_timeout` is used.
+* **Give the closure a way to stop**: a `CancellationToken` or an `AtomicBool` that it checks in its
+  loop, and a time limit of the blocking call's own, such as a socket or a busy timeout.
+* **Limit how many run.** The blocking pool allows 512 threads, which suits waiting and not
+  computing. Put a `Semaphore` of about the number of cores before computation, or use a pool made
+  for it, such as `rayon`, and send the result back on a `oneshot`.
+* **`join!` does not make computation parallel.** Its branches share one task: two busy branches of
+  50 ms took 100. Only separate tasks can run on separate threads.
+* **Split a long loop** with `tokio::task::yield_now().await` every few hundred microseconds, if it
+  must stay in async code.
+
+What may block at all inside async code is `[R:async-all-the-way]`.
+
+Failure-mode check, for each computation and `spawn_blocking`: **what makes this stop early, and how
+long after it is asked to?**
+
+## Every wait on something outside the process has a deadline, set where the request begins [R:every-outside-wait-has-a-deadline]
+
+Tokio adds no deadline of its own. A peer that disappears without closing the connection leaves a read
+waiting until something else ends it, and nothing else may exist.
+
+```rust
+let answer = tokio::time::timeout(LOOKUP_LIMIT, client.lookup(id))
+    .await
+    .map_err(|_| LookupError::TooSlow { limit: LOOKUP_LIMIT })??;
+```
+
+* **Put the limit in the client's constructor**, so that every call has one, and a caller that needs
+  another says so. Check what the client's own default is: for many it is none.
+* **Pass a deadline, not a duration, through nested calls.** Three calls with ten seconds each are
+  thirty. Take an `Instant` where the request begins, and use `timeout_at`.
+* **Make the wait for a permit, a pooled connection or a lock part of the limit.** Under load that is
+  where the time goes.
+* **A timeout is an answer of its own**: a variant that carries the limit
+  (`[R:errors-name-what-failed]`). It does not say that the other side did nothing, so a change that
+  timed out is asked about or repeated safely, never assumed to have failed.
+* **Retry with a growing, random delay and a limit on attempts**, and only what is safe to repeat.
+* **A timeout works only at an `.await`** (`[R:blocking-work-cannot-be-cancelled]`).
+
+Failure-mode check, for each call that leaves the process: **if no answer ever comes, which line gives
+up, and after how long?**
+
+## Shutdown is a request that every task hears and a wait for them to finish, with a limit [R:shutdown-waits-for-what-was-started]
+
+When the runtime is dropped, every task is dropped at its next `.await`. The buffer is not flushed and
+the message is not acknowledged. The process still exits with 0.
+
+```rust
+let stop = CancellationToken::new();
+let work = TaskTracker::new();
+work.spawn(consume_until(queue, stop.child_token()));
+
+stop_requested().await;              // SIGTERM or Ctrl-C
+stop.cancel();
+work.close();
+if tokio::time::timeout(GRACE, work.wait()).await.is_err() {
+    tracing::error!(left = work.len(), "stopped before all work had finished");
+}
+```
+
+* **Three steps, in this order**: stop accepting, tell everyone, wait. The wait has a limit shorter
+  than the one of whoever sends the kill (10 seconds for Docker, 30 for Kubernetes, 90 for systemd,
+  unless set).
+* **Each loop has a branch for `stop.cancelled()`** where it is safe to stop: between two messages
+  and not within one.
+* **Listen for SIGTERM on Unix** as well as Ctrl-C. A service manager sends the first.
+* **Give each task a child token**, as above, so that a part can be stopped alone, and stopping the whole stops
+  the parts.
+* **Make the wait visible.** Log what was still running at the limit.
+* **Still survive `kill -9`.** A graceful stop saves time. It is not what makes data safe.
+
+An HTTP server's half of this is `[R:a-server-finishes-what-it-accepted]`.
+
+Failure-mode check: **if SIGTERM arrives while this line runs, what is lost?**
+
 ## Types are checked by tsc in the gate, in strict mode; the bundler only strips them [R:a-bundler-strips-types-it-never-checks]
 
 TypeScript's types exist only for the checker. The tools that turn `.ts` into running
@@ -6595,6 +7582,318 @@ So:
 Failure-mode check: **which file and which resolver does production load — and did any test go
 through them?**
 
+## Keep the owner of a string or buffer in a variable for as long as foreign code uses its pointer [R:a-c-string-outlives-its-pointer]
+
+```rust
+let name = CString::new(name).map_err(|_| OpenError::NulInName)?;   // lives until the end of the scope
+// SAFETY: `name` ends in a NUL and outlives the call, which does not keep the pointer.
+let handle = unsafe { open_device(name.as_ptr()) };
+```
+
+* **A pointer keeps nothing alive.** The same holds for `Vec::as_ptr` and `Box`. A vector that grows also
+  moves, which leaves earlier pointers dangling.
+* **A `&str` has no NUL at its end.** Use `CString`, or a literal: `c"text"`.
+* **A NUL inside the text cuts it short on the other side.** `CString::new` refuses it. For Windows
+  strings check it yourself: a path checked as `ok.txt\0.exe` is not the path that is opened.
+* **Windows takes UTF-16 with a NUL.** Use `OsStr::encode_wide().chain([0])`, not `str::encode_utf16`,
+  for paths, since a path may hold what a `str` cannot. Call the `W` functions and not the `A` ones.
+* **Text that arrives may be invalid.** Use `CStr::from_ptr(p).to_str()` and handle the error.
+* **Read whether the function keeps the pointer.** If it does, the owner has to live as long, in a field
+  beside the handle.
+* **Who allocates also frees.** Return C's memory to C's `free`, and `CString::into_raw` to
+  `CString::from_raw`.
+
+Failure-mode check, for each `.as_ptr()`: **which variable owns this memory, and on which line does it
+end?**
+
+## A type shared with foreign code states its layout, and accepts every value the other side can send [R:a-foreign-type-states-its-layout]
+
+```rust
+#[repr(C)]
+pub struct RawReply { kind: u32, length: u32 }          // plain numbers: any bits are valid
+
+impl Reply { fn from_raw(raw: RawReply) -> Result<Self, UnknownKind> { Kind::known(raw.kind).map(Self) } }
+```
+
+* **`#[repr(C)]` on every struct that crosses**, and `#[repr(transparent)]` on a newtype around one
+  field.
+* **Receive numbers and make enums afterwards.** A Rust `enum` or `bool` with a value it does not list is
+  undefined behaviour before any `match` runs. This is `[R:parse-dont-validate]` at the last edge there
+  is.
+* **Check the size at compile time**: `const _: () = assert!(size_of::<RawReply>() == 8);`, against the
+  number from the C side.
+* **Use `c_int`, `c_long` and `c_char`** where the header does. `c_long` has 32 bits on 64-bit Windows and
+  64 on Linux, and `c_char` is signed on some machines and not on others.
+* **Generate the declarations** with `bindgen`, or take them from `windows-sys` or `libc`. A wrong
+  hand-written signature links without complaint.
+* **Fill in the size field.** Many Windows structures begin with `cbSize`, and the call fails without it.
+* **`Option<extern "C" fn()>` is the nullable function pointer.** A plain one may never be null.
+
+Failure-mode check, for each field that arrives from outside: **which bit pattern would be invalid here,
+and who rules it out?**
+
+## A handle from the operating system is owned by a type that closes it once, and knows which value means failure [R:a-handle-closes-itself]
+
+```rust
+// SAFETY: `path` ends in a NUL and outlives the call. The other pointers may be null.
+let raw = unsafe { CreateFileW(path.as_ptr(), GENERIC_READ, 0, null(), OPEN_EXISTING, 0, null_mut()) };
+if raw == INVALID_HANDLE_VALUE { return Err(io::Error::last_os_error()); }
+// SAFETY: `raw` was just returned to us, is valid, and nobody else owns it.
+let file = unsafe { OwnedHandle::from_raw_handle(raw) };
+```
+
+* **Wrap it on the next line**, in `OwnedHandle` on Windows or `OwnedFd` on Unix. Every `?` after that
+  closes it.
+* **Read what failure looks like, for each function.** `CreateFileW` returns -1, `OpenProcess` and
+  `CreateEventW` return null. The wrong test passes a failure on as a handle.
+* **-1 is also a valid pseudo-handle**: the current process. A failed open passed on without a check can
+  therefore act on your own process.
+* **Match the closing call**: `CloseHandle`, `FindClose`, `RegCloseKey`, `CloseServiceHandle` and
+  `closesocket` are different. Make a type for each, with a `Drop` that calls its own.
+* **Never close what you only borrowed.** `BorrowedHandle<'_>` in a signature says so. A handle closed
+  twice may by then belong to someone else.
+* **Neither `Copy` nor `Clone`** for an owner. Duplicate with `try_clone`.
+* **Do not let children inherit it**, unless that is the purpose.
+
+Failure-mode check, for each raw handle: **what closes this if the next line returns early, and what
+does its failure value look like?**
+
+## Read the operating system's last error on the line after the call that failed [R:a-last-error-is-read-at-once]
+
+```rust
+// SAFETY: `handle` is open and owned by us.
+if unsafe { FlushFileBuffers(handle) } == 0 {
+    return Err(io::Error::last_os_error());   // nothing between the call and this
+}
+```
+
+The last error is one number for each thread, and any call may write to it, successful or not.
+Formatting a message, dropping a `File` and allocating memory are calls.
+
+* **Take it first, and do everything else afterwards.** `let error = io::Error::last_os_error();` comes
+  before the log line that uses it.
+* **Read it only after a failure.** After a success it is an old value or nothing.
+* **Know how this function reports.** Some return the code itself (the registry functions and most
+  `pthread_*` calls), COM returns an `HRESULT`, and Winsock has `WSAGetLastError`. For those the last
+  error says nothing.
+* **Where 0 is also a proper result**, as in `SetWindowLongPtrW`, set the last error to 0 before the
+  call, and read it when 0 comes back.
+* **On Unix, `EINTR` means "try again"** for most calls that wait. The standard library does that for
+  its own calls and not for yours.
+* **Name the call in the error**, with the number (`[R:errors-name-what-failed]`): "access denied" alone
+  does not say to what.
+
+Failure-mode check, for each `last_os_error`: **what runs between the failing call and this line,
+destructors included?**
+
+## A callback given to foreign code catches its own panics, because one that escapes ends the process [R:a-panic-stops-at-a-foreign-caller]
+
+```rust
+extern "system" fn on_event(context: *mut c_void, code: u32) -> u32 {
+    let outcome = std::panic::catch_unwind(AssertUnwindSafe(|| {
+        // SAFETY: `context` is the `&Handler` registered below, which outlives the registration.
+        let handler = unsafe { &*context.cast::<Handler>() };
+        handler.event(code)
+    }));
+    outcome.unwrap_or(ERROR_UNHANDLED_EXCEPTION)
+}
+```
+
+A panic cannot travel through frames that Rust did not build. Since Rust 1.81 it aborts at the edge of
+an `extern "C"` function. Before that, it was undefined behaviour.
+
+* **Catch it in the outermost function**, and return the error value that the other side understands.
+* **Put no logic there.** Convert the arguments, call a safe function that returns `Result`, and convert
+  the answer. Then there is little that can panic.
+* **Record the panic**, since the caller learns only a number.
+* **`extern "C-unwind"`** exists for the case where both sides agree to let it pass.
+* **With `panic = "abort"` nothing is caught.** The process ends at the first panic, so the rule is then
+  not to panic at all.
+* **The context pointer must outlive the last callback.** Unregister, wait until none is running, and
+  only then free it.
+* **A callback may arrive on another thread**, so what it reaches must be `Sync`.
+
+For Python the same edge is `[R:a-panic-never-crosses-into-python]`.
+
+Failure-mode check, for each `extern` function: **which line in it can panic, and what does the caller
+receive then?**
+
+## Make a reference only when all its promises hold; until then stay with raw pointers [R:a-reference-promises-more-than-a-pointer]
+
+A `&T` promises that the address is aligned and not null, that a valid `T` is there, and that nobody
+changes it while the reference lives. A `&mut T` promises that nobody else even looks. The optimiser
+relies on all of this, whether or not you read anything.
+
+* **Use `&raw const` and `&raw mut`** for the address of a field, so that no reference exists on the
+  way: `&raw mut (*header).length`.
+* **Read a packed or received structure with `read_unaligned`**, by value. A reference to a packed
+  field does not compile (E0793).
+* **Never have two `&mut` to one place**, not even briefly or on one thread. Get several from a slice
+  with `split_at_mut`.
+* **Memory that others change is never behind a plain reference**: shared memory, a buffer the kernel
+  is still filling, a device register. Use atomics or raw pointers.
+* **A reference to a `static mut` is refused by edition 2024.** Use an atomic, a `Mutex` or a
+  `OnceLock`.
+* **A slice needs a valid pointer even when it is empty.** `slice::from_raw_parts(null(), 0)` is
+  undefined behaviour, and C often passes exactly that, so test for null first.
+* **A lifetime made from a raw pointer is invented.** Tie it to something real in the signature, or the
+  compiler accepts any.
+
+Failure-mode check, for each `&*pointer`: **who else can write here while this reference lives?**
+
+## Check a length returned by foreign code against the buffer, in the right unit, before using it [R:a-returned-length-is-checked-against-the-buffer]
+
+```rust
+loop {
+    let capacity = u32::try_from(buffer.len())?;
+    // SAFETY: the pointer and the capacity describe `buffer`, counted in UTF-16 units.
+    let returned = unsafe { GetSystemDirectoryW(buffer.as_mut_ptr(), capacity) };
+    if returned == 0 { return Err(io::Error::last_os_error().into()); }
+    if returned < capacity { return Ok(OsString::from_wide(&buffer[..returned as usize])); }
+    buffer.resize(returned as usize, 0);
+}
+```
+
+* **Three answers in one number**: failure, written, or needed. Read the documentation for each function
+  and handle all three.
+* **Ask, allocate, and ask again, in a loop.** What is measured can grow between the two calls.
+* **Characters or bytes?** Most `W` functions count UTF-16 units. The registry functions and many
+  structures count bytes. Off by a factor of two is an overflow.
+* **With the NUL or without?** Often with it when it says what it needs, and without it when it says what
+  it wrote.
+* **Slice with bounds checks**, `&buffer[..n]`, and never with `get_unchecked` or `from_raw_parts` on a
+  number from outside. A wrong length is then a panic and not a leak of memory.
+* **Convert lengths with `try_from`**, and compute sizes with `checked_mul`.
+* **Give the pair to one function**: a slice in the signature makes a pointer with the wrong length
+  impossible to pass.
+
+Failure-mode check, for each returned length: **if this number were the largest possible, what would the
+next line do?**
+
+## Every unsafe block says why it is sound, and holds one operation [R:an-unsafe-block-states-its-proof]
+
+`unsafe` does not switch checks off. It moves them from the compiler to you. The comment is the check.
+
+```rust
+// SAFETY: `index < self.len` was tested above, and the first `len` slots are
+// initialised, which is this type's invariant.
+let value = unsafe { self.slots.get_unchecked(index).assume_init_ref() };
+```
+
+* **Answer the callee's `# Safety` section point by point.** "The pointer is valid" repeats the
+  question. Say which line made it valid, and what keeps it so.
+* **One operation to a block**, so that each reason belongs to one act.
+* **An `unsafe fn` lists what its caller must guarantee**, under `# Safety`. Its body still uses
+  `unsafe` blocks. Edition 2024 warns where they are missing.
+* **Mark a function `unsafe` if any argument can make it unsound**, even when every caller today is
+  careful. A safe function must be sound for everything that compiles.
+* **Turn the lints on**: `clippy::undocumented_unsafe_blocks`,
+  `clippy::multiple_unsafe_ops_per_block`, and `unsafe_code = "forbid"` in each crate that needs none.
+* **Speed is a reason only with a measurement** (`[R:verify-the-abstraction-compiled-away]`). Often the
+  optimiser had already removed the bounds check.
+
+Failure-mode check, for each block: **which later change elsewhere would make this comment false, and
+would whoever makes it see it?**
+
+## Reserved memory is not a value until it has been written, so hold it as MaybeUninit [R:memory-is-written-before-it-is-read]
+
+```rust
+let mut buffer: Vec<u8> = Vec::with_capacity(size);
+// SAFETY: `read_into` writes at most `size` bytes to this address and returns how many.
+let written = unsafe { read_into(buffer.as_mut_ptr(), size) };
+assert!(written <= size);
+// SAFETY: the first `written` bytes were initialised by the call above.
+unsafe { buffer.set_len(written) };
+```
+
+* **`set_len` comes after the write**, with the number of bytes that were really written.
+* **Start with `vec![0; n]`.** Zeroing is usually too cheap to notice, and nothing needs to be proved.
+  Go on only with a measurement.
+* **Use `MaybeUninit<T>`** for one value, or `[MaybeUninit<T>; N]` for an array, and `assume_init` once
+  everything is written. `mem::uninitialized` is never right.
+* **`mem::zeroed` is valid only where all zeros are a value.** References, `NonNull`, `Box` and function
+  pointers have none. For a plain Windows structure it is the usual way.
+* **Padding is uninitialised too.** Viewing a struct as bytes to write or to hash reads it. `zerocopy` and
+  `bytemuck` refuse such types at compile time.
+* **It can also leak.** Sending a buffer that was never filled sends old memory.
+* **If a panic can happen half way**, the elements written so far are not dropped, or are dropped twice,
+  unless a guard counts them.
+
+Failure-mode check, for each `set_len` and `assume_init`: **which line wrote the last byte, and what if it
+wrote fewer?**
+
+## Implement Send or Sync by hand only with the reason written down, because the compiler had refused for one [R:send-and-sync-are-claims]
+
+Raw pointers are neither `Send` nor `Sync`, so that whoever builds on one has to decide. The error is a
+question: may another thread use this, and drop it?
+
+```rust
+// SAFETY: the pointer is the only one to its allocation, as in `Box<T>`, so moving
+// the owner to another thread moves the data with it.
+unsafe impl<T: Send> Send for Buffer<T> {}
+```
+
+* **`Send`: another thread may own it and drop it.** False for a window, a COM object in an apartment, and
+  a lock guard that must be released where it was taken.
+* **`Sync`: two threads may use `&T` at once.** False as soon as a `&self` method changes something without
+  a lock or an atomic.
+* **Carry the bound over**: `T: Send` for `Send`, and usually `T: Sync` for `Sync`. Without it, your type
+  smuggles an `Rc` across.
+* **Decide the two separately.** Many foreign handles may move and may not be shared.
+* **State "never" as well.** A `PhantomData` of `*const ()` as a field makes a type stay on its thread, whatever
+  its other fields are.
+* **Pin the decision with a test**: `const fn send<T: Send>() {} const _: () = send::<Buffer<u8>>();`.
+* **Ask the library's documentation** which threads may call it. "Thread-safe" and "may be used from any
+  one thread" are different promises.
+
+Failure-mode check, for each such `impl`: **two threads hold this at the same moment and both call every
+method: what goes wrong?**
+
+## Tests over unsafe code run under Miri, because a passing test proves nothing about undefined behaviour [R:unsafe-code-runs-under-miri]
+
+```bash
+rustup +nightly component add miri
+cargo +nightly miri test -p the-crate-with-unsafe
+```
+
+Miri interprets the program and checks each access: bounds, alignment, initialisation, aliasing, data
+races and leaks. It sees only what a test executes.
+
+* **Run it on every change to the crate with the unsafe code**, as its own step of the gate. It is far
+  slower than a normal run, so keep that crate small (`[R:unsafe-stays-behind-a-safe-type]`).
+* **Miri cannot call most foreign functions.** Put them behind a trait or a `cfg(miri)` stub, and test the
+  code around them. For the calls themselves use AddressSanitizer
+  (`-Zsanitizer=address`, on Linux and macOS).
+* **Try several schedules** for code with threads: `MIRIFLAGS="-Zmiri-many-seeds"`. Use `loom` to try all
+  of them for a small structure.
+* **Test another target** with `--target`: a big-endian and a 32-bit one find assumptions about layout.
+* **Write tests for the edges**: empty, one element, full, a panic in the middle, a drop half way.
+* **No report is not a proof.** It says that these runs were clean.
+
+Failure-mode check: **which unsafe block does no Miri test execute?**
+
+## Put unsafe code in one small module behind a type that cannot be misused [R:unsafe-stays-behind-a-safe-type]
+
+An unsafe block relies on facts made true elsewhere: a length, a non-null pointer, a lock that is held.
+Whoever can change those facts can cause undefined behaviour from safe code.
+
+* **The module is the boundary.** Private fields limit who can break the invariant to this file
+  (`[R:private-fields-only]`). A `len` that the crate can set, beside a raw pointer, has made every line of the
+  crate part of the proof.
+* **Wrap each foreign function once**, in a safe function that takes and returns Rust types: a slice
+  and not a pointer with a length, `Result` and not a code, an owned handle and not an integer.
+* **Write the invariant on the type**, and let each `SAFETY` comment cite it.
+* **Let types carry the conditions.** `NonNull<T>` for "never null", `&mut self` for "nobody else is
+  using it", a lifetime for "not longer than the buffer", a typestate for "only after open"
+  (`[R:typestate-for-protocols]`). Each is one sentence fewer to prove.
+* **Look for a crate first.** `zerocopy`, `bytemuck`, `rustix`, `socket2` and `windows` have done many of
+  these wrappers, and others have read them.
+* **Keep it small enough to read in one sitting.** If a change to logic requires a look at unsafe
+  code, the boundary is in the wrong place.
+
+Failure-mode check, for each type that uses `unsafe`: **can I cause undefined behaviour from outside
+this module without writing `unsafe`?**
+
 ## A role belongs to an edge endpoint, never to the thing at the end of it [R:role-is-an-edge-property]
 
 > Also enforced by test:the_repository_derives_no_queue_role_from_a_spin_mode (documents) + test:spin_mode_does_not_change_a_single_queue_end_letter (renderers).
@@ -6706,4 +8005,4 @@ Failure-mode check: *what did this correct change quietly stop tracking?*
 
 (Clause recovered 2026-09-27. It survived only in the rules ledger's 2026-07-22 entry, in neither rule home, until the 2026-08-16 audit found it and the port to this corpus did not carry it.)
 
-<!-- relearn:generated v0.1.0 sha256=8543fa91ada0fcc44bdf15ef914af66370f7e5ca6d9f745dcf251bea9961bc99 rules=R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact,R:a-model-turn-is-for-judgment,R:employer-identity-not-in-public-artefacts,R:names-travel-with-the-quote,R:no-tool-attribution-in-public-artefacts,R:report-the-hit-not-the-match,R:repository-private-by-default,R:a-context-is-passed-and-honoured,R:a-nil-pointer-in-an-interface-is-not-nil,R:a-panic-stays-inside-its-package,R:a-slice-shares-its-backing-array,R:a-zero-value-is-a-state,R:an-http-call-has-a-timeout-and-closes-its-body,R:an-integer-conversion-wraps-silently,R:an-iota-constant-is-not-a-closed-set,R:decoded-json-is-not-validated,R:defer-runs-when-the-function-returns,R:every-error-is-checked-and-wrapped,R:every-goroutine-has-a-way-to-stop,R:only-the-sender-closes-a-channel,R:shared-state-is-locked-or-owned,R:the-go-compiler-is-not-the-whole-checker,R:the-go-directive-decides-loop-semantics,R:a-credential-expires-and-has-an-owner,R:a-federated-trust-pins-the-subject,R:a-grant-ends-when-its-reason-ends,R:a-grant-is-derived-from-use,R:a-passkey-is-two-factors-only-with-uv,R:a-principal-is-one-human-or-one-workload,R:a-token-is-verified-not-decoded,R:a-webauthn-ceremony-is-verified-server-side,R:a-workload-holds-no-stored-key,R:an-iam-change-is-reviewed-as-code,R:an-oauth-client-uses-pkce-and-exact-redirects,R:authorization-is-per-object-and-fails-closed,R:phishing-resistant-means-origin-bound,R:recovery-is-the-weakest-authenticator,R:standing-privilege-is-elevation-that-expires,R:a-speculated-path-deoptimises-when-the-input-changes,R:a-view-is-not-a-copy,R:a-wrapper-type-is-not-free-here,R:close-what-you-open,R:design-for-inheritance-or-forbid-it,R:equality-is-one-contract,R:exceptions-name-what-failed,R:identity-is-not-equality-for-boxes,R:no-reference-to-internals-escapes,R:null-is-not-a-value,R:publish-safely-or-not-at-all,R:seal-the-alternatives,R:serializable-is-a-second-constructor,R:a-binding-is-const-and-never-var,R:a-callback-receives-more-than-you-named,R:a-caught-value-is-unknown,R:a-date-string-says-its-zone,R:a-delay-is-a-minimum-and-has-a-ceiling,R:a-dictionary-is-a-map,R:a-fetch-resolves-on-an-error-status,R:a-global-regex-keeps-its-place,R:a-listener-is-removed-by-its-owner,R:a-long-task-blocks-every-other,R:a-method-passed-is-unbound,R:a-number-is-not-an-integer,R:a-regex-can-take-exponential-time,R:a-string-is-counted-in-code-units,R:an-array-is-walked-with-for-of,R:an-error-event-needs-a-listener,R:an-import-cycle-reads-a-name-too-early,R:an-install-runs-other-peoples-code,R:every-promise-is-awaited-or-handled,R:json-drops-what-it-cannot-say,R:nullish-is-not-falsy,R:plain-javascript-can-be-type-checked,R:readonly-is-a-compile-time-promise,R:sort-takes-a-comparator,R:state-read-before-an-await-is-stale-after-it,R:text-never-becomes-html,R:a-measurement-matches-the-regime-it-reports,R:a-queue-without-a-bound-has-no-overload-behaviour,R:a-structure-keeps-the-regime-it-was-proved-under,R:allocated-is-not-resident,R:answer-the-requirement-at-its-layer,R:attack-the-design-in-a-second-pass,R:no-allocation-on-the-hot-path,R:no-coordinated-omission,R:no-false-sharing-on-a-hot-line,R:no-retry-loop-on-a-contended-path,R:no-stall-inside-a-publication-window,R:no-syscall-on-a-bounded-path,R:profiler-samples-where-it-can-stop,R:transient-state-is-not-a-terminal-state,R:verify-ordering-on-the-weakest-target,R:claude-md-recreates-the-project,R:decisions-log-records-rejected-alternatives,R:definition-of-done-every-change,R:features-ledger-names-its-artefact,R:five-files-no-more,R:a-boundary-crossing-is-not-free,R:a-panic-never-crosses-into-python,R:a-pyclass-borrow-is-checked-at-runtime,R:a-pyclass-holding-python-objects-traverses-them,R:a-rust-error-maps-to-a-python-exception-type,R:detach-from-the-interpreter-for-long-rust-work,R:never-block-on-a-rust-lock-while-attached,R:parse-python-input-at-the-pyo3-boundary,R:ship-type-stubs-with-the-extension,R:test-the-extension-through-python,R:a-closure-binds-the-name-not-the-value,R:a-copy-is-one-level-deep,R:a-coroutine-never-blocks-the-loop,R:a-datetime-carries-its-zone,R:a-default-argument-is-evaluated-once,R:a-match-ends-in-assert-never,R:a-type-hint-is-checked-or-it-is-a-comment,R:a-value-type-is-frozen-and-validated,R:a-with-block-owns-the-resource,R:an-iterator-is-consumed-once,R:catch-only-what-you-can-handle,R:every-task-has-an-owner,R:open-names-its-encoding,R:subprocess-run-checks-its-exit,R:the-gil-is-not-a-lock,R:truthiness-is-not-presence,R:a-clause-is-antt-not-rust,R:a-fact-crosses-a-call-only-if-stated,R:a-foreign-contract-is-an-axiom,R:a-name-in-a-clause-pattern-binds,R:a-proof-never-weakens-the-claim,R:a-rattle-name-is-copied-not-guessed,R:a-rattle-panic-runs-no-destructor,R:a-value-is-linear-until-it-is-drop,R:a-verdict-bounds-no-stack-or-time,R:a-verdict-is-of-the-sources-it-read,R:an-operator-is-an-obligation-not-a-check,R:break-the-body-to-test-the-contract,R:only-a-program-build-gives-a-verdict,R:proved-safe-is-not-proved-correct,R:rattle-is-a-research-preview,R:settle-the-design-before-proving,R:the-rust-dialect-is-not-rust,R:async-all-the-way,R:borrow-in-signatures,R:design-types-first,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures,R:a-command-in-a-loop-eats-its-input,R:a-declaration-hides-its-commands-exit,R:a-destructive-path-is-proved-non-empty,R:a-failed-cd-stops-the-script,R:a-filename-can-be-anything,R:a-loop-over-nothing-is-not-a-pass,R:a-piped-loop-runs-in-a-subshell,R:a-pipeline-reports-its-last-command,R:a-process-substitution-loses-its-exit,R:a-redirect-empties-its-target-first,R:a-test-operator-is-not-arithmetic,R:an-unmatched-glob-is-its-own-text,R:cleanup-lives-in-an-exit-trap,R:errexit-is-off-inside-a-condition,R:never-build-a-command-from-text,R:quote-every-expansion,R:shell-stays-small-and-checked,R:the-shebang-names-the-shell-it-needs,R:a-column-type-is-a-hint-unless-strict,R:a-constraint-admits-null,R:a-foreign-key-is-checked-only-if-switched-on,R:a-join-multiplies-before-it-sums,R:a-migration-is-tested-on-old-data,R:a-migration-runs-whole-or-not-at-all,R:a-read-then-write-is-one-transaction,R:a-schema-change-takes-a-lock,R:a-table-rebuild-can-delete-the-children,R:a-value-is-bound-never-spliced,R:a-write-checks-how-many-rows-it-changed,R:a-write-transaction-says-so-at-the-start,R:an-aggregate-over-nothing-is-null,R:an-index-is-used-only-if-the-plan-says-so,R:an-outer-join-is-undone-by-where,R:not-in-with-a-null-matches-nothing,R:replace-is-a-delete,R:rows-have-no-order-unless-asked,R:a-bundler-strips-types-it-never-checks,R:a-discriminated-union-ends-in-never,R:a-response-is-unknown-until-parsed,R:any-as-and-bang-switch-the-checker-off,R:brand-a-domain-identifier,R:test-the-javascript-you-ship,R:role-is-an-edge-property,R:seeded-data-needs-a-migration,R:verify-the-glyph-exists,R:generate-guards-unversioned,R:order-by-explicit-rank,R:no-secrets-in-config-repo,R:verify-tracked-after-move -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=408d518010af482890b36ea7e4d7c3320d867f95d22a106619ec205d8e813490 rules=R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact,R:a-model-turn-is-for-judgment,R:employer-identity-not-in-public-artefacts,R:names-travel-with-the-quote,R:no-tool-attribution-in-public-artefacts,R:report-the-hit-not-the-match,R:repository-private-by-default,R:a-context-is-passed-and-honoured,R:a-nil-pointer-in-an-interface-is-not-nil,R:a-panic-stays-inside-its-package,R:a-slice-shares-its-backing-array,R:a-zero-value-is-a-state,R:an-http-call-has-a-timeout-and-closes-its-body,R:an-integer-conversion-wraps-silently,R:an-iota-constant-is-not-a-closed-set,R:decoded-json-is-not-validated,R:defer-runs-when-the-function-returns,R:every-error-is-checked-and-wrapped,R:every-goroutine-has-a-way-to-stop,R:only-the-sender-closes-a-channel,R:shared-state-is-locked-or-owned,R:the-go-compiler-is-not-the-whole-checker,R:the-go-directive-decides-loop-semantics,R:a-control-is-a-native-element,R:a-layout-holds-at-320-pixels,R:a-page-follows-the-readers-settings,R:a-page-starts-with-five-lines,R:a-page-states-what-it-may-load,R:a-table-holds-data-and-names-its-headers,R:an-image-says-what-it-is-for,R:colour-is-never-the-only-signal,R:every-field-has-a-label,R:focus-is-seen-and-comes-back,R:headings-and-landmarks-are-the-outline,R:specificity-stays-flat-with-layers,R:a-cross-origin-grant-names-its-origins,R:a-forwarded-address-is-a-claim,R:a-get-changes-nothing,R:a-handler-stops-when-its-client-leaves,R:a-list-comes-in-pages,R:a-request-is-parsed-before-the-handler,R:a-retried-request-acts-once,R:a-server-finishes-what-it-accepted,R:a-signed-in-user-is-a-type,R:a-status-says-who-must-act,R:an-answer-is-not-the-database-row,R:an-error-answer-hides-the-cause,R:every-request-has-a-limit,R:a-credential-expires-and-has-an-owner,R:a-federated-trust-pins-the-subject,R:a-grant-ends-when-its-reason-ends,R:a-grant-is-derived-from-use,R:a-passkey-is-two-factors-only-with-uv,R:a-principal-is-one-human-or-one-workload,R:a-token-is-verified-not-decoded,R:a-webauthn-ceremony-is-verified-server-side,R:a-workload-holds-no-stored-key,R:an-iam-change-is-reviewed-as-code,R:an-oauth-client-uses-pkce-and-exact-redirects,R:authorization-is-per-object-and-fails-closed,R:phishing-resistant-means-origin-bound,R:recovery-is-the-weakest-authenticator,R:standing-privilege-is-elevation-that-expires,R:a-speculated-path-deoptimises-when-the-input-changes,R:a-view-is-not-a-copy,R:a-wrapper-type-is-not-free-here,R:close-what-you-open,R:design-for-inheritance-or-forbid-it,R:equality-is-one-contract,R:exceptions-name-what-failed,R:identity-is-not-equality-for-boxes,R:no-reference-to-internals-escapes,R:null-is-not-a-value,R:publish-safely-or-not-at-all,R:seal-the-alternatives,R:serializable-is-a-second-constructor,R:a-binding-is-const-and-never-var,R:a-callback-receives-more-than-you-named,R:a-caught-value-is-unknown,R:a-date-string-says-its-zone,R:a-delay-is-a-minimum-and-has-a-ceiling,R:a-dictionary-is-a-map,R:a-fetch-resolves-on-an-error-status,R:a-global-regex-keeps-its-place,R:a-listener-is-removed-by-its-owner,R:a-long-task-blocks-every-other,R:a-method-passed-is-unbound,R:a-number-is-not-an-integer,R:a-regex-can-take-exponential-time,R:a-string-is-counted-in-code-units,R:an-array-is-walked-with-for-of,R:an-error-event-needs-a-listener,R:an-import-cycle-reads-a-name-too-early,R:an-install-runs-other-peoples-code,R:every-promise-is-awaited-or-handled,R:json-drops-what-it-cannot-say,R:nullish-is-not-falsy,R:plain-javascript-can-be-type-checked,R:readonly-is-a-compile-time-promise,R:sort-takes-a-comparator,R:state-read-before-an-await-is-stale-after-it,R:text-never-becomes-html,R:a-measurement-matches-the-regime-it-reports,R:a-queue-without-a-bound-has-no-overload-behaviour,R:a-structure-keeps-the-regime-it-was-proved-under,R:allocated-is-not-resident,R:answer-the-requirement-at-its-layer,R:attack-the-design-in-a-second-pass,R:no-allocation-on-the-hot-path,R:no-coordinated-omission,R:no-false-sharing-on-a-hot-line,R:no-retry-loop-on-a-contended-path,R:no-stall-inside-a-publication-window,R:no-syscall-on-a-bounded-path,R:profiler-samples-where-it-can-stop,R:transient-state-is-not-a-terminal-state,R:verify-ordering-on-the-weakest-target,R:claude-md-recreates-the-project,R:decisions-log-records-rejected-alternatives,R:definition-of-done-every-change,R:features-ledger-names-its-artefact,R:five-files-no-more,R:a-boundary-crossing-is-not-free,R:a-panic-never-crosses-into-python,R:a-pyclass-borrow-is-checked-at-runtime,R:a-pyclass-holding-python-objects-traverses-them,R:a-rust-error-maps-to-a-python-exception-type,R:detach-from-the-interpreter-for-long-rust-work,R:never-block-on-a-rust-lock-while-attached,R:parse-python-input-at-the-pyo3-boundary,R:ship-type-stubs-with-the-extension,R:test-the-extension-through-python,R:a-closure-binds-the-name-not-the-value,R:a-copy-is-one-level-deep,R:a-coroutine-never-blocks-the-loop,R:a-datetime-carries-its-zone,R:a-default-argument-is-evaluated-once,R:a-match-ends-in-assert-never,R:a-type-hint-is-checked-or-it-is-a-comment,R:a-value-type-is-frozen-and-validated,R:a-with-block-owns-the-resource,R:an-iterator-is-consumed-once,R:catch-only-what-you-can-handle,R:every-task-has-an-owner,R:open-names-its-encoding,R:subprocess-run-checks-its-exit,R:the-gil-is-not-a-lock,R:truthiness-is-not-presence,R:a-clause-is-antt-not-rust,R:a-fact-crosses-a-call-only-if-stated,R:a-foreign-contract-is-an-axiom,R:a-name-in-a-clause-pattern-binds,R:a-proof-never-weakens-the-claim,R:a-rattle-name-is-copied-not-guessed,R:a-rattle-panic-runs-no-destructor,R:a-value-is-linear-until-it-is-drop,R:a-verdict-bounds-no-stack-or-time,R:a-verdict-is-of-the-sources-it-read,R:an-operator-is-an-obligation-not-a-check,R:break-the-body-to-test-the-contract,R:only-a-program-build-gives-a-verdict,R:proved-safe-is-not-proved-correct,R:rattle-is-a-research-preview,R:settle-the-design-before-proving,R:the-rust-dialect-is-not-rust,R:a-rust-file-holds-more-than-rust,R:async-all-the-way,R:borrow-in-signatures,R:design-types-first,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures,R:a-command-in-a-loop-eats-its-input,R:a-declaration-hides-its-commands-exit,R:a-destructive-path-is-proved-non-empty,R:a-failed-cd-stops-the-script,R:a-filename-can-be-anything,R:a-loop-over-nothing-is-not-a-pass,R:a-piped-loop-runs-in-a-subshell,R:a-pipeline-reports-its-last-command,R:a-process-substitution-loses-its-exit,R:a-redirect-empties-its-target-first,R:a-test-operator-is-not-arithmetic,R:an-unmatched-glob-is-its-own-text,R:cleanup-lives-in-an-exit-trap,R:errexit-is-off-inside-a-condition,R:never-build-a-command-from-text,R:quote-every-expansion,R:shell-stays-small-and-checked,R:the-shebang-names-the-shell-it-needs,R:a-column-type-is-a-hint-unless-strict,R:a-constraint-admits-null,R:a-foreign-key-is-checked-only-if-switched-on,R:a-join-multiplies-before-it-sums,R:a-migration-is-tested-on-old-data,R:a-migration-runs-whole-or-not-at-all,R:a-read-then-write-is-one-transaction,R:a-schema-change-takes-a-lock,R:a-table-rebuild-can-delete-the-children,R:a-value-is-bound-never-spliced,R:a-write-checks-how-many-rows-it-changed,R:a-write-transaction-says-so-at-the-start,R:an-aggregate-over-nothing-is-null,R:an-index-is-used-only-if-the-plan-says-so,R:an-outer-join-is-undone-by-where,R:not-in-with-a-null-matches-nothing,R:replace-is-a-delete,R:rows-have-no-order-unless-asked,R:a-dropped-future-stops-at-its-await,R:a-fan-out-has-a-limit,R:a-lagging-receiver-is-not-a-closed-one,R:a-lock-is-hidden-behind-sync-methods,R:a-spawned-task-has-an-owner,R:a-spawned-task-loses-its-context,R:a-timer-in-a-select-loop-starts-again,R:an-interval-catches-up-in-a-burst,R:async-tests-run-on-paused-time,R:blocking-work-cannot-be-cancelled,R:every-outside-wait-has-a-deadline,R:shutdown-waits-for-what-was-started,R:a-bundler-strips-types-it-never-checks,R:a-discriminated-union-ends-in-never,R:a-response-is-unknown-until-parsed,R:any-as-and-bang-switch-the-checker-off,R:brand-a-domain-identifier,R:test-the-javascript-you-ship,R:a-c-string-outlives-its-pointer,R:a-foreign-type-states-its-layout,R:a-handle-closes-itself,R:a-last-error-is-read-at-once,R:a-panic-stops-at-a-foreign-caller,R:a-reference-promises-more-than-a-pointer,R:a-returned-length-is-checked-against-the-buffer,R:an-unsafe-block-states-its-proof,R:memory-is-written-before-it-is-read,R:send-and-sync-are-claims,R:unsafe-code-runs-under-miri,R:unsafe-stays-behind-a-safe-type,R:role-is-an-edge-property,R:seeded-data-needs-a-migration,R:verify-the-glyph-exists,R:generate-guards-unversioned,R:order-by-explicit-rank,R:no-secrets-in-config-repo,R:verify-tracked-after-move -- DO NOT EDIT; regenerate with `relearn build` -->

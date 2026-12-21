@@ -1,0 +1,37 @@
++++
+tag = "R:a-dropped-future-stops-at-its-await"
+title = "A future can be dropped at any await, so whatever must finish together never spans one"
+error_class = "Using a future in `select!`, `timeout` or an abortable task as though it either ran to the end or never started, so that dropping it at an `.await` loses bytes already read or a message already taken, or leaves half of a change made"
+home = { kind = "domain", name = "tokio" }
+created = "2026-12-21"
+origin = "codified"
+status = { kind = "active" }
+incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the tokio set. With tokio 1.55, a `read_exact` that lost a `select!` had consumed three bytes, and the next `read_exact` returned \"LOwor\" where the stream said \"HELLOworld\"."
++++
+
+Cancelling in async Rust is dropping. `select!` drops the branches that lost, `timeout` drops what was
+too slow, and `abort` drops the task. The code stops at the `.await` it was waiting in: nothing after
+it runs, and only destructors do.
+
+```rust
+tokio::select! {
+    read = stream.read_exact(&mut header) => read?,   // loses: the bytes so far are gone
+    () = stop.cancelled() => return Ok(()),
+};
+```
+
+* **Look up "Cancel safety"** in the documentation of each call used as a `select!` branch.
+  `mpsc::Receiver::recv` and `read` are safe. `read_exact`, `read_to_end`, `write_all` and a lock's
+  place in the queue are not.
+* **Keep the state outside the future.** A framed reader (`tokio_util::codec`) owns its buffer, so a
+  dropped `next()` loses nothing. A future that must go on is pinned outside the loop and polled as
+  `&mut future`.
+* **`send(value)` that is cancelled drops the value.** Take the place first with `reserve().await`,
+  then send, which cannot wait.
+* **Give a change that must finish its own task**, and wait on its handle. Dropping the handle does
+  not stop the task, so the waiter may be cancelled and the work is not.
+* **Clean up in `Drop`, not on the last line.** `Drop` cannot wait, so it hands over anything slow.
+* **Database transactions roll back when dropped.** Calls to other systems do not.
+
+Failure-mode check, for each `.await` inside a future that can be dropped: **if this is the last line
+that ever runs, what is left half done?**

@@ -5,6 +5,30 @@ paths:
 
 # Rules for domain: rust
 
+## Before editing SQL, an HTTP handler or unsafe code in a Rust file, open the rule set for it [R:a-rust-file-holds-more-than-rust]
+
+Rule sets load by file name, and a `.rs` file loads the ones for Rust. What is inside the file can belong
+to another subject, and nothing announces that its rules were not loaded.
+
+| The Rust file has | Open |
+|---|---|
+| SQL in a string, `sqlx::query!`, `rusqlite` | `domain-sql` |
+| a route, a handler, an extractor, a middleware | `domain-http-api` |
+| `unsafe`, `extern`, a raw pointer, `windows-sys` or `libc` | `domain-unsafe-rust` |
+| tokens, sessions, passkeys, permissions | `domain-iam` |
+| a hot path with a latency bound | `domain-low-latency` |
+| HTML or CSS, in a template or a string | `domain-html` |
+
+* **Open it before the first edit**, not after the review. If a set is not installed, say so and go on.
+* **Only the ones that the change touches.** Loading all of them costs attention that the task needs.
+* **In a new project, name the chosen sets in its `CLAUDE.md`**, so that each session opens them without
+  having to notice.
+* **Better: move the subject into its own file.** `include_str!("orders.sql")` and
+  `sqlx::query_file!` put SQL where its rules load by themselves, and where its own tools can check it.
+
+Failure-mode check, for each Rust file about to change: **which language or protocol other than Rust is
+written in it?**
+
 ## Async is async all the way down [R:async-all-the-way]
 
 > Partly enforced by hook:no-block-on-in-async; every other way a runtime thread is blocked inside async -- synchronous file and network I/O, a std::sync lock held across an await, a long CPU section never handed to spawn_blocking -- and any Rust file outside a `src/` tree is held by this instruction alone.
@@ -237,4 +261,4 @@ puts on disk, fixed once and structurally in `.gitattributes`. This rule governs
 flight, what a tool emits into a pipe at runtime, which no file attribute can reach, so
 the fix belongs at the consuming end. A repository can satisfy either and fail the other.
 
-<!-- relearn:generated v0.1.0 sha256=539c4c21c2a9aba74b68af5f2af49d16dfbb34dff01326590676122a340f8e99 rules=R:async-all-the-way,R:borrow-in-signatures,R:design-types-first,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=6a8e2cf70f4916a1950de6120e8312d0c49f8c108d0a488ff88b33ee8790b2f2 rules=R:a-rust-file-holds-more-than-rust,R:async-all-the-way,R:borrow-in-signatures,R:design-types-first,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures -- DO NOT EDIT; regenerate with `relearn build` -->

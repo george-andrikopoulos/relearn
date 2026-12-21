@@ -1,0 +1,33 @@
+---
+description: An interval makes up missed ticks at once, so choose its missed-tick behaviour (Using `tokio::time::interval` with its default for polling, flushing or heartbeats, so that after one slow turn or a suspended machine it fires all the missed ticks back to back, against a system that was already slow)
+globs: **/*.rs
+alwaysApply: false
+---
+
+# An interval makes up missed ticks at once, so choose its missed-tick behaviour [R:an-interval-catches-up-in-a-burst]
+
+```rust
+let mut every = tokio::time::interval(POLL_EVERY);
+every.set_missed_tick_behavior(MissedTickBehavior::Delay);
+loop {
+    every.tick().await;
+    poll().await;
+}
+```
+
+The default is `Burst`: the interval owes one tick per period, and pays its debt immediately. That is
+right for counting periods, and wrong for calling anyone.
+
+* **`Delay`** waits a whole period after a late tick. Use it for polling and for retries.
+* **`Skip`** drops the missed ticks and keeps the original rhythm. Use it for work that belongs to
+  the clock, such as one sample on each second.
+* **`Burst`** is a choice as well, so write it down where it is meant.
+* **The first tick is immediate.** Call `tick()` once before the loop, or use `interval_at`, if the
+  first turn should come after a period.
+* **A `sleep` at the end of the loop is not an interval**: its period is the delay plus the work.
+* **Spread many instances out** with a random first delay, or all of them call on the same second.
+
+Failure-mode check, for each interval: **after ten missed periods, what does the next second look
+like to whoever is called?**
+
+<!-- relearn:generated v0.1.0 sha256=78fa5b39bcf25c91c86a5e5c240e611690238fcbb8b64834312a271fa2fec79f rules=R:an-interval-catches-up-in-a-burst -- DO NOT EDIT; regenerate with `relearn build` -->

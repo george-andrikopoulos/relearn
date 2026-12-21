@@ -1,0 +1,29 @@
+---
+description: Every image has an alt text for its purpose, or an empty one, and states its size (Leaving `alt` out, so that a screen reader may read the file name aloud, filling it with "image of", or leaving out the size, so that the text jumps when the image arrives)
+globs: **/*.html,**/*.htm,**/*.css
+alwaysApply: false
+---
+
+# Every image has an alt text for its purpose, or an empty one, and states its size [R:an-image-says-what-it-is-for]
+
+```html
+<img src="q3.svg" alt="Orders rose from 1,200 in July to 1,900 in September" width="640" height="360">
+<img src="divider.svg" alt="" width="640" height="8">
+```
+
+* **Write what it tells the reader.** For a chart that is the finding and not "a bar chart". The numbers
+  belong in a table nearby.
+* **Decoration has `alt=""`**, which says "skip this". Leaving the attribute out says nothing, and the
+  file name may be read instead.
+* **An image that is a link or a button is named by what it does**: "Search", not "magnifying glass".
+* **Do not repeat the caption.** If the text beside it says everything, the alt text is empty.
+* **State `width` and `height`.** The browser keeps the space free, and with `height: auto` in the CSS the
+  image still scales.
+* **An inline `<svg>` that means something** needs `role="img"` and an `aria-label`. One that does not
+  gets `aria-hidden="true"`.
+* **No text inside images.** It cannot be searched, translated, enlarged or read aloud.
+* **Load what is far down with `loading="lazy"`**, and never the first large image.
+
+Failure-mode check, for each image: **if it did not load, what would the reader miss?**
+
+<!-- relearn:generated v0.1.0 sha256=a725dca312c879324f5f758e33568d1bd18f9b36c0c5d3ceb21ff1083f43e61c rules=R:an-image-says-what-it-is-for -- DO NOT EDIT; regenerate with `relearn build` -->

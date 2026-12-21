@@ -10,7 +10,10 @@ claude-pack/
     ├── global/SKILL.md                          33 rules — every project, every language
     ├── domain-project-files/SKILL.md             5 rules — the standing project documents
     ├── domain-disclosure/SKILL.md                5 rules — what may leave for a public audience
-    ├── domain-rust/SKILL.md                     19 rules — the Rust type-driven discipline
+    ├── domain-rust/SKILL.md                     20 rules — the Rust type-driven discipline
+    ├── domain-tokio/SKILL.md                    12 rules — async Rust on tokio
+    ├── domain-http-api/SKILL.md                 13 rules — HTTP services, with axum for the examples
+    ├── domain-unsafe-rust/SKILL.md              12 rules — unsafe Rust, FFI and Windows calls
     ├── domain-low-latency/SKILL.md              15 rules — latency-sensitive systems work
     ├── domain-java/SKILL.md                     13 rules — the Java language discipline
     ├── domain-python/SKILL.md                   16 rules — the Python language discipline
@@ -21,6 +24,7 @@ claude-pack/
     ├── domain-rattle/SKILL.md                   17 rules — the Rattle language discipline
     ├── domain-shell/SKILL.md                    18 rules — the shell scripting discipline
     ├── domain-sql/SKILL.md                      18 rules — the SQL and migrations discipline
+    ├── domain-html/SKILL.md                     12 rules — HTML and CSS
     ├── domain-iam/SKILL.md                      15 rules — identity and access management
     ├── domain-agent-tooling/SKILL.md             1 rule  — building tools and tool loops for agents
     ├── project-relearn/SKILL.md                  2 rules — the relearn repository
@@ -113,7 +117,7 @@ two layers into one file, or split one across several. Create no other files.
 
 STEP 4 — Report each destination path and its line count, and confirm that no existing
 file was modified or replaced. Expected line counts: global 721, domain-project-files 74,
-domain-disclosure 139, domain-rust 240, domain-low-latency 753, domain-java 535,
+domain-disclosure 139, domain-rust 264, domain-tokio 348, domain-http-api 342, domain-unsafe-rust 320, domain-html 297, domain-low-latency 753, domain-java 535,
 domain-python 585, domain-pyo3 377, domain-javascript 740, domain-typescript 207, domain-go 502, domain-rattle 496,
 domain-shell 445, domain-sql 402, domain-iam 455, domain-agent-tooling 52, project-relearn 16, project-stochos-lab 24,
 project-design-architecture-tool 95.

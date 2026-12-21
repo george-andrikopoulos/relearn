@@ -1,0 +1,34 @@
+---
+description: Every spawned task has an owner that waits for it, and its result is read (Calling `tokio::spawn` as a statement and dropping the `JoinHandle`, so that the task outlives whatever started it, nobody can stop it, and a panic or an error inside it ends the work without the program noticing)
+globs: **/*.rs
+alwaysApply: false
+---
+
+# Every spawned task has an owner that waits for it, and its result is read [R:a-spawned-task-has-an-owner]
+
+Dropping a `JoinHandle` does not stop the task. It detaches it: the task runs on, and its panic or its
+`Err` goes to nobody. A consumer loop that died this way looks exactly like one with nothing to do.
+
+```rust
+tokio::spawn(consume(queue));                  // detached: who learns that it ended?
+
+let mut tasks = tokio::task::JoinSet::new();   // owned: dropping the set aborts what is left
+tasks.spawn(consume(queue));
+while let Some(ended) = tasks.join_next().await {
+    ended??;                                   // a panic, then the task's own error
+}
+```
+
+* **Keep tasks in a `JoinSet`**, a field of the type that started them, so that their life cannot be
+  longer than their owner's. For tasks that end on their own by the thousand, a `TaskTracker` from
+  `tokio-util` counts them without keeping each result.
+* **Read both layers of the result.** The outer `Err` is a panic or an abort, the inner one is yours.
+* **Decide what a dead task means.** For a loop that should never end, any return is a failure: stop
+  the process, or restart the loop with a delay and a count.
+* **Make detaching a named act.** Where nobody needs the outcome, call one function, such as
+  `detach(name, future)`, that logs an error or a panic. A bare `tokio::spawn(..);` is then always a
+  mistake that a search finds.
+
+Failure-mode check, for each `spawn`: **if this task panics now, which line finds out?**
+
+<!-- relearn:generated v0.1.0 sha256=d64819c916c507860e3bbc4361265cf811e5e9700ce038e547b7ed12fa1396c7 rules=R:a-spawned-task-has-an-owner -- DO NOT EDIT; regenerate with `relearn build` -->

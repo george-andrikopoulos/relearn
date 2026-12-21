@@ -1,0 +1,31 @@
++++
+tag = "R:a-reference-promises-more-than-a-pointer"
+title = "Make a reference only when all its promises hold; until then stay with raw pointers"
+error_class = "Turning a raw pointer into `&T` or `&mut T` for convenience when it may be misaligned, uninitialised, aliased or changed by someone else, which is undefined behaviour even if nothing reads through it"
+home = { kind = "domain", name = "unsafe-rust" }
+created = "2026-12-21"
+origin = "codified"
+status = { kind = "active" }
+incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the unsafe Rust set. With Rust 1.96, a test that wrote through two `&mut` to one byte passed in a normal run, and Miri reported undefined behaviour in it."
++++
+
+A `&T` promises that the address is aligned and not null, that a valid `T` is there, and that nobody
+changes it while the reference lives. A `&mut T` promises that nobody else even looks. The optimiser
+relies on all of this, whether or not you read anything.
+
+* **Use `&raw const` and `&raw mut`** for the address of a field, so that no reference exists on the
+  way: `&raw mut (*header).length`.
+* **Read a packed or received structure with `read_unaligned`**, by value. A reference to a packed
+  field does not compile (E0793).
+* **Never have two `&mut` to one place**, not even briefly or on one thread. Get several from a slice
+  with `split_at_mut`.
+* **Memory that others change is never behind a plain reference**: shared memory, a buffer the kernel
+  is still filling, a device register. Use atomics or raw pointers.
+* **A reference to a `static mut` is refused by edition 2024.** Use an atomic, a `Mutex` or a
+  `OnceLock`.
+* **A slice needs a valid pointer even when it is empty.** `slice::from_raw_parts(null(), 0)` is
+  undefined behaviour, and C often passes exactly that, so test for null first.
+* **A lifetime made from a raw pointer is invented.** Tie it to something real in the signature, or the
+  compiler accepts any.
+
+Failure-mode check, for each `&*pointer`: **who else can write here while this reference lives?**

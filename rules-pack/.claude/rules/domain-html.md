@@ -1,0 +1,299 @@
+---
+paths:
+  - "**/*.html"
+  - "**/*.htm"
+  - "**/*.css"
+---
+
+# Rules for domain: html
+
+## What can be clicked is a button, a link or an input, never a div with a handler [R:a-control-is-a-native-element]
+
+```html
+<button type="button" class="quiet">Cancel</button>   <!-- does something here -->
+<a href="/orders/1823">Order 1823</a>                  <!-- goes somewhere -->
+```
+
+A native element brings focus, Enter and Space, a name for screen readers, the disabled state and its
+look in high-contrast mode. `role="button"` brings only the announcement, which is then untrue.
+
+* **A button acts and a link goes.** If it can be opened in a new tab, it is an `<a href>`. A link with no
+  `href`, or with `href="#"`, is a button in disguise.
+* **Write the type on every button.** Inside a form the default is `submit`, so "Cancel" saves.
+* **Use what the browser has**: `<details>` to unfold, `<dialog>` for a dialog, `<select>`, and
+  `<input type="date">`. Each is hard to rebuild completely.
+* **Restyle the native element** rather than replace it: `appearance: none`, or `accent-color`.
+* **An icon alone needs a name**: `aria-label="Delete order 1823"`. "Delete" twenty times is no help.
+* **The first rule of ARIA is not to use it** where an element does the job. Wrong ARIA is worse than
+  none.
+* **Never put one control in another**, such as a button inside a link.
+
+Failure-mode check: **unplug the mouse. Can everything still be reached, seen and pressed?**
+
+## The page works at 320 pixels wide and at 400% zoom, and only wide content scrolls sideways [R:a-layout-holds-at-320-pixels]
+
+```css
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.layout > * { min-width: 0; }
+.scroll { overflow-x: auto; }        /* around a wide table or code, never around the page */
+```
+
+A window 1280 pixels wide at 400% zoom is 320 pixels wide to the page. One rule serves both phones and
+people who enlarge.
+
+* **`min-width: auto` is the surprise.** A flex or grid item is never narrower than its longest word or
+  its `<pre>`, whatever `overflow` its child has.
+* **Let long words break**: `overflow-wrap: anywhere` for addresses, hashes and file names.
+* **Limit, and do not fix**: `max-width: 70ch`, `width: min(100%, 60rem)`. Leave the height to the content.
+* **Sizes in `rem`** follow the reader's font size, and `px` does not. Never set the root in `px`.
+* **Start with the narrow layout**, and add columns with `min-width` queries, or without any:
+  `repeat(auto-fit, minmax(min(16rem, 100%), 1fr))`.
+* **A component that is used in several places asks its container**, with `@container`, and not the window.
+* **Use `dvh`, not `vh`**, for full height on phones, where the address bar comes and goes.
+* **Test with the longest real text**, and with a German translation.
+
+Failure-mode check: **at 320 pixels, does the page itself scroll sideways?**
+
+## Dark mode, reduced motion and font size come from the reader's settings [R:a-page-follows-the-readers-settings]
+
+```css
+:root { color-scheme: light dark; --page: light-dark(#fff, #16181d); --text: light-dark(#1b1e24, #e8eaee); }
+body { background: var(--page); color: var(--text); }
+
+@media (prefers-reduced-motion: no-preference) { .panel { transition: transform 200ms; } }
+```
+
+* **State `color-scheme`.** It turns the scrollbars, form fields and default colours as well. Without it a
+  dark page has white inputs.
+* **Always set text and background together.** With only one of them set, somebody's default makes the
+  other the same colour.
+* **Name colours by their job**, so that a theme is one set of values. A button that overrides the choice
+  sets `color-scheme` on the root, and remembers it.
+* **Add motion where it is welcome** and do not remove it where it is not. What someone forgets is then
+  still.
+* **Nothing moves by itself for more than five seconds** without a way to stop it, and nothing flashes more
+  than three times a second.
+* **Leave the root font size alone.** `html { font-size: 62.5% }` or a size in `px` changes or ignores what
+  the reader chose.
+* **Support `forced-colors`** by using real borders and native controls. Backgrounds and shadows vanish
+  there.
+* **Give a report a print style**: black on white, no navigation, and `break-inside: avoid` on tables and
+  figures.
+
+Failure-mode check: **with the system on dark, large text and no motion, does the page look intended?**
+
+## Every page states its doctype, language, encoding, viewport and title [R:a-page-starts-with-five-lines]
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orders, September 2026 -- Example Ltd</title>
+</head>
+```
+
+| Without it | What happens |
+|---|---|
+| doctype | quirks mode: other box sizes and line heights than the ones you tested |
+| `lang` | the wrong voice reads it, and the wrong hyphenation and translation are offered |
+| `charset`, within the first 1024 bytes | "caf&#233;" can become two wrong characters |
+| `viewport` | a phone draws a page about 980 pixels wide and shrinks it |
+| `title` | the tab, the bookmark and the search result have no name |
+
+* **Put the particular part of the title first.** A tab shows about twenty characters.
+* **Never add `user-scalable=no` or `maximum-scale=1`.** It takes zooming from those who need it.
+* **Mark a passage in another language** with its own `lang`.
+* **Send the encoding in the header as well**: `Content-Type: text/html; charset=utf-8`.
+* **Generated reports are pages too.** They are the ones that usually lack these lines, since nobody opens
+  them on a phone before sending them.
+
+Failure-mode check, for each template: **do these five come from one shared place, or from memory?**
+
+## A page names the sources it may load and run, so that injected code does nothing [R:a-page-states-what-it-may-load]
+
+```http
+Content-Security-Policy: default-src 'self'; script-src 'self'; object-src 'none';
+  base-uri 'none'; frame-ancestors 'none'; form-action 'self'
+```
+
+This is the second defence. The first is that text never becomes markup
+(`[R:text-never-becomes-html]`, and a template engine that escapes by default).
+
+* **Never add `'unsafe-inline'` for scripts.** It allows exactly what an attacker inserts. Use files, or
+  a new nonce for each response, or a hash.
+* **So write no `onclick=".."` and no `javascript:` address.** Neither works under a policy that helps.
+* **Start with `Content-Security-Policy-Report-Only`**, read the reports, then enforce.
+* **Send it as a header.** In a `<meta>` tag it works too, but not for `frame-ancestors`, and not for what
+  comes before the tag.
+* **Host libraries yourself**, at a fixed version. A script from elsewhere needs `integrity` and
+  `crossorigin`, and then cannot change unnoticed.
+* **Load scripts with `defer`** or as modules, so that they wait for the page and do not hold it up.
+* **Send `X-Content-Type-Options: nosniff`** and a `Referrer-Policy`.
+* **A report made to be sent as one file loads nothing.** Embed its styles and images, so that it opens
+  offline and tells nobody that it was opened.
+
+Failure-mode check: **if an attacker could add one tag to this page, what would it be able to do?**
+
+## Data goes in a real table with header cells, and a layout never does [R:a-table-holds-data-and-names-its-headers]
+
+```html
+<table>
+  <caption>Orders by month, 2026</caption>
+  <thead><tr><th scope="col">Month</th><th scope="col">Orders</th></tr></thead>
+  <tbody><tr><th scope="row">September</th><td>1,900</td></tr></tbody>
+</table>
+```
+
+* **`<th>` with `scope`** for the headers of columns *and* rows. Each number is then announced with both.
+* **A `<caption>` names the table**, and says the unit and the date.
+* **Align numbers to the right**, with `font-variant-numeric: tabular-nums`, one number of decimals per
+  column, and the unit in the header.
+* **Say "none" and "not measured" differently.** An empty cell could be either
+  (`[R:no-sentinel-values]`).
+* **Let a wide table scroll within its own box**, which can take focus (`tabindex="0"`) and has a name, so
+  that a keyboard can scroll it. Do not turn rows into cards with `display: block`: some browsers then no
+  longer treat it as a table.
+* **Keep the header in view** in a long one: `position: sticky; top: 0`, with a background.
+* **A sortable column has a `<button>` in its header**, and `aria-sort` on the `<th>`.
+* **Offer the data as a file** if anyone will compute with it.
+
+Failure-mode check, for one cell in the middle: **read alone, does it still say which row and column it
+belongs to?**
+
+## Every image has an alt text for its purpose, or an empty one, and states its size [R:an-image-says-what-it-is-for]
+
+```html
+<img src="q3.svg" alt="Orders rose from 1,200 in July to 1,900 in September" width="640" height="360">
+<img src="divider.svg" alt="" width="640" height="8">
+```
+
+* **Write what it tells the reader.** For a chart that is the finding and not "a bar chart". The numbers
+  belong in a table nearby.
+* **Decoration has `alt=""`**, which says "skip this". Leaving the attribute out says nothing, and the
+  file name may be read instead.
+* **An image that is a link or a button is named by what it does**: "Search", not "magnifying glass".
+* **Do not repeat the caption.** If the text beside it says everything, the alt text is empty.
+* **State `width` and `height`.** The browser keeps the space free, and with `height: auto` in the CSS the
+  image still scales.
+* **An inline `<svg>` that means something** needs `role="img"` and an `aria-label`. One that does not
+  gets `aria-hidden="true"`.
+* **No text inside images.** It cannot be searched, translated, enlarged or read aloud.
+* **Load what is far down with `loading="lazy"`**, and never the first large image.
+
+Failure-mode check, for each image: **if it did not load, what would the reader miss?**
+
+## Text has enough contrast, and nothing is said by colour alone [R:colour-is-never-the-only-signal]
+
+| What | Least contrast with its background |
+|---|---|
+| Text | 4.5 : 1 |
+| Large text: 24 px, or 18.7 px bold | 3 : 1 |
+| Borders of inputs, icons, focus rings, lines in a chart | 3 : 1 |
+
+* **Compute the ratio and do not judge by eye.** The browser's developer tools show it in the colour
+  picker, and `axe` or Lighthouse check a whole page.
+* **Check every state**: hover, visited, disabled, selected, placeholder, and text over an image.
+* **Check both themes.** A colour that works on white often fails on black.
+* **Add a second sign**: a word, an icon, a shape, a dash pattern. "Failed" in red, not only red. Links
+  within text are underlined.
+* **Label the lines of a chart directly** rather than through a legend of colours.
+* **Name colours by their job**, `--text-muted` and `--danger`, in one place. The pair of text and
+  background is then checked once and not on each page.
+* **Look at it in grey.** Print it, or use the developer tools to emulate colour blindness.
+
+Failure-mode check: **on a black-and-white print, which information is gone?**
+
+## Every input has a visible label tied to it, and an error that says what to do [R:every-field-has-a-label]
+
+```html
+<label for="email">Email</label>
+<input id="email" name="email" type="email" autocomplete="email" required
+       aria-describedby="email-error">
+<p id="email-error">Enter an address such as name@example.com</p>
+```
+
+* **Connect them** with `for` and `id`, or put the input inside the label. A click on the text then puts
+  the cursor in the field, which is a quick test.
+* **A placeholder is an example**, not a label. It disappears when it is needed, and is usually too pale.
+* **Give the field its `name`.** Without one it is not submitted, and nothing reports it.
+* **Choose the type and `autocomplete`.** They decide the keyboard on a phone, the browser's own check and
+  whether a password manager works. Never block pasting.
+* **Put the error beside the field, in words that help**, connect it with `aria-describedby`, and set
+  `aria-invalid="true"`. A red border says nothing to many people.
+* **Keep what was typed** when the form comes back with an error.
+* **Group radio buttons** in a `<fieldset>` with a `<legend>`, which asks the question.
+* **The browser's check is a courtesy.** Anyone can send the request without it, so the server decides
+  (`[R:a-request-is-parsed-before-the-handler]`).
+
+Failure-mode check, for each input: **does a click on its label put the cursor in it?**
+
+## Keyboard focus is always visible, follows the reading order, and returns where it came from [R:focus-is-seen-and-comes-back]
+
+```css
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+```
+
+* **Never write `outline: none` without a replacement** as visible as the original. `:focus-visible` shows
+  it to keyboard users and not on each click.
+* **Only `tabindex="0"` and `"-1"`.** A positive number jumps ahead of everything else on the page. The
+  order comes from the source.
+* **Use `<dialog>` with `showModal()`.** It handles focus, Escape, and the page behind, which can then
+  not be reached. A `<div>` with a high `z-index` does none of that.
+* **When content changes, move the focus or announce it.** After a page change in a single-page app, focus
+  the new heading. After something is deleted, focus its neighbour, since focus otherwise falls back to
+  the beginning. For a message use `role="status"`, which has to be in the page before its text.
+* **Do not hide the focused element** under a fixed header: `scroll-padding-top`.
+* **Hide things completely**: `hidden`, `display: none` or `inert`. With `opacity: 0` they can still be
+  reached with Tab.
+* **Make targets at least 24 by 24 pixels**, better 44 on a touch screen.
+
+Failure-mode check: **press Tab from top to bottom. Is it clear at every moment where you are?**
+
+## Headings and landmarks describe the page's structure, and are never chosen for their size [R:headings-and-landmarks-are-the-outline]
+
+Sighted readers skim. Screen-reader users do the same with a key that jumps from heading to heading,
+and that works only if the headings are real.
+
+* **One `<h1>`, and no level skipped on the way down.** Read the headings alone: they should make a table
+  of contents.
+* **Set the size in CSS.** A heading that is too large needs a style, not another level.
+* **Use the landmarks**: `<header>`, `<nav>`, one `<main>`, `<aside>`, `<footer>`. Name two of a kind with
+  `aria-label`.
+* **Begin with a link to the content** where a long navigation comes first.
+* **A list is a `<ul>` or `<ol>`.** It is announced with its length.
+* **Put things in reading order in the source.** `order` and grid placement move what is seen, and
+  neither the keyboard nor a screen reader follows.
+* **Mind the parser.** It repairs without telling you: a `<div>` inside a `<p>` ends the paragraph, and a
+  `<table>` gets a `<tbody>`. A selector or a script then finds another tree than the one written. Run a
+  validator in the build.
+* **Give each heading an `id`** in a long document, so that a section can be linked.
+
+Failure-mode check: **with every style removed, is the page still in order and easy to skim?**
+
+## Style with single classes in ordered layers, and never win an argument with !important [R:specificity-stays-flat-with-layers]
+
+```css
+@layer reset, base, components, utilities;
+@layer base       { a { color: var(--link); } }
+@layer components { .card { padding: 1rem; } }
+```
+
+With layers, the order in the first line decides, and the selector's weight counts only within a layer.
+
+* **Declare the order once, at the top.** A later layer wins.
+* **What is in no layer wins over all of them.** Put a library's CSS in a layer when you import it,
+  `@import url("lib.css") layer(vendor);`, and your own code overrides it without effort.
+* **`!important` turns the order around**, so the earliest layer wins and unlayered code loses. It is for
+  what must never be overridden, such as `[hidden]`, and for nothing else.
+* **One class per rule.** No IDs, no `div.card > ul li a`. Such a selector fixes the HTML in place as well.
+* **Use `:where(..)`** for defaults: it adds no weight. `:is(..)` and `:not(..)` take that of their
+  heaviest argument.
+* **Values that repeat are custom properties**: colours, spaces, sizes, layers of `z-index`. A misspelled
+  name is no error. The property then behaves as if unset, so let a linter check them.
+* **Delete styles with the thing they styled.** Keep both in one place, so that this is possible.
+
+Failure-mode check, for each new rule: **what must the next person write to override this?**
+
+<!-- relearn:generated v0.1.0 sha256=16767ae1afdff1375924d549a3a7b84697872684de41646c62587552a564c369 rules=R:a-control-is-a-native-element,R:a-layout-holds-at-320-pixels,R:a-page-follows-the-readers-settings,R:a-page-starts-with-five-lines,R:a-page-states-what-it-may-load,R:a-table-holds-data-and-names-its-headers,R:an-image-says-what-it-is-for,R:colour-is-never-the-only-signal,R:every-field-has-a-label,R:focus-is-seen-and-comes-back,R:headings-and-landmarks-are-the-outline,R:specificity-stays-flat-with-layers -- DO NOT EDIT; regenerate with `relearn build` -->

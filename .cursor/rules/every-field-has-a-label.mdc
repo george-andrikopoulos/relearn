@@ -1,0 +1,31 @@
+---
+description: Every input has a visible label tied to it, and an error that says what to do (Using a placeholder as the label, or placing label text near an input without connecting them, so that the hint is gone once typing starts, and a screen reader announces a field with no name)
+globs: **/*.html,**/*.htm,**/*.css
+alwaysApply: false
+---
+
+# Every input has a visible label tied to it, and an error that says what to do [R:every-field-has-a-label]
+
+```html
+<label for="email">Email</label>
+<input id="email" name="email" type="email" autocomplete="email" required
+       aria-describedby="email-error">
+<p id="email-error">Enter an address such as name@example.com</p>
+```
+
+* **Connect them** with `for` and `id`, or put the input inside the label. A click on the text then puts
+  the cursor in the field, which is a quick test.
+* **A placeholder is an example**, not a label. It disappears when it is needed, and is usually too pale.
+* **Give the field its `name`.** Without one it is not submitted, and nothing reports it.
+* **Choose the type and `autocomplete`.** They decide the keyboard on a phone, the browser's own check and
+  whether a password manager works. Never block pasting.
+* **Put the error beside the field, in words that help**, connect it with `aria-describedby`, and set
+  `aria-invalid="true"`. A red border says nothing to many people.
+* **Keep what was typed** when the form comes back with an error.
+* **Group radio buttons** in a `<fieldset>` with a `<legend>`, which asks the question.
+* **The browser's check is a courtesy.** Anyone can send the request without it, so the server decides
+  (`[R:a-request-is-parsed-before-the-handler]`).
+
+Failure-mode check, for each input: **does a click on its label put the cursor in it?**
+
+<!-- relearn:generated v0.1.0 sha256=107642cc8ec1829c2714e71bb3c4f53e8ed81e40be4e31e95f0b3c0f25f68868 rules=R:every-field-has-a-label -- DO NOT EDIT; regenerate with `relearn build` -->

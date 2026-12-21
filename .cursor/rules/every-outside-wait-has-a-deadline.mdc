@@ -1,0 +1,33 @@
+---
+description: Every wait on something outside the process has a deadline, set where the request begins (Awaiting a connection, a read, a database or another service with no time limit, because the happy path returns quickly, so that one peer that stops answering holds the task, its connection and its permit for ever)
+globs: **/*.rs
+alwaysApply: false
+---
+
+# Every wait on something outside the process has a deadline, set where the request begins [R:every-outside-wait-has-a-deadline]
+
+Tokio adds no deadline of its own. A peer that disappears without closing the connection leaves a read
+waiting until something else ends it, and nothing else may exist.
+
+```rust
+let answer = tokio::time::timeout(LOOKUP_LIMIT, client.lookup(id))
+    .await
+    .map_err(|_| LookupError::TooSlow { limit: LOOKUP_LIMIT })??;
+```
+
+* **Put the limit in the client's constructor**, so that every call has one, and a caller that needs
+  another says so. Check what the client's own default is: for many it is none.
+* **Pass a deadline, not a duration, through nested calls.** Three calls with ten seconds each are
+  thirty. Take an `Instant` where the request begins, and use `timeout_at`.
+* **Make the wait for a permit, a pooled connection or a lock part of the limit.** Under load that is
+  where the time goes.
+* **A timeout is an answer of its own**: a variant that carries the limit
+  (`[R:errors-name-what-failed]`). It does not say that the other side did nothing, so a change that
+  timed out is asked about or repeated safely, never assumed to have failed.
+* **Retry with a growing, random delay and a limit on attempts**, and only what is safe to repeat.
+* **A timeout works only at an `.await`** (`[R:blocking-work-cannot-be-cancelled]`).
+
+Failure-mode check, for each call that leaves the process: **if no answer ever comes, which line gives
+up, and after how long?**
+
+<!-- relearn:generated v0.1.0 sha256=514457ef0ff5b6cf0b84bb3e6004c3ed83e462ccd76aa3a7ae042d00d2408ea6 rules=R:every-outside-wait-has-a-deadline -- DO NOT EDIT; regenerate with `relearn build` -->

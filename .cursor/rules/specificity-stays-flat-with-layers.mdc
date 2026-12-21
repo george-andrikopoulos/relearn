@@ -1,0 +1,31 @@
+---
+description: Style with single classes in ordered layers, and never win an argument with !important (Overriding a style with a longer selector, an ID or `!important`, each of which has to be beaten by the next, until no rule can be changed without searching for what it was meant to defeat)
+globs: **/*.html,**/*.htm,**/*.css
+alwaysApply: false
+---
+
+# Style with single classes in ordered layers, and never win an argument with !important [R:specificity-stays-flat-with-layers]
+
+```css
+@layer reset, base, components, utilities;
+@layer base       { a { color: var(--link); } }
+@layer components { .card { padding: 1rem; } }
+```
+
+With layers, the order in the first line decides, and the selector's weight counts only within a layer.
+
+* **Declare the order once, at the top.** A later layer wins.
+* **What is in no layer wins over all of them.** Put a library's CSS in a layer when you import it,
+  `@import url("lib.css") layer(vendor);`, and your own code overrides it without effort.
+* **`!important` turns the order around**, so the earliest layer wins and unlayered code loses. It is for
+  what must never be overridden, such as `[hidden]`, and for nothing else.
+* **One class per rule.** No IDs, no `div.card > ul li a`. Such a selector fixes the HTML in place as well.
+* **Use `:where(..)`** for defaults: it adds no weight. `:is(..)` and `:not(..)` take that of their
+  heaviest argument.
+* **Values that repeat are custom properties**: colours, spaces, sizes, layers of `z-index`. A misspelled
+  name is no error. The property then behaves as if unset, so let a linter check them.
+* **Delete styles with the thing they styled.** Keep both in one place, so that this is possible.
+
+Failure-mode check, for each new rule: **what must the next person write to override this?**
+
+<!-- relearn:generated v0.1.0 sha256=4eabdcfc85b15e35040d6cb478331e1c03b3af1b3d98aa0b3790d830677bc6a5 rules=R:specificity-stays-flat-with-layers -- DO NOT EDIT; regenerate with `relearn build` -->

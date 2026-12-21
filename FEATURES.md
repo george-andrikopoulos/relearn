@@ -1174,8 +1174,57 @@ bodies cite resolves + `emit::tests::the_javascript_domain_scopes_to_javascript_
 `tests/pack_counts.rs`.
 
 **Not enforced:** whether the rules change what a model writes, and the behaviours they quote, which were
-run once, by hand, on Node 24.20 on 2026-12-21. `text-never-becomes-html` has not been run. No `[probe]`
+run once, by hand, on Node 24.20 on 2026-12-21, and `text-never-becomes-html` in Edge 159. No `[probe]`
 and no `[[detector]]` — `NOTHING YET — exposed`, carried in `TODO.md`.
+
+### The corpus carries async, HTTP, unsafe Rust and HTML disciplines
+
+What: `rules/` grew 240 → 290 on 2026-12-21. Four **new homes**: `domain-tokio` (12), `domain-http-api` (13),
+`domain-unsafe-rust` (12) and `domain-html` (12), and one more rule in `domain-rust`. Homing test: the error
+class needs an async runtime, an HTTP server, an `unsafe` block or foreign call, or a page to exist. They were
+chosen by what George's repositories hold and not by what is popular.
+
+`tokio`: `a-spawned-task-has-an-owner`, `a-dropped-future-stops-at-its-await`,
+`every-outside-wait-has-a-deadline`, `blocking-work-cannot-be-cancelled`,
+`a-lock-is-hidden-behind-sync-methods`, `a-lagging-receiver-is-not-a-closed-one`,
+`an-interval-catches-up-in-a-burst`, `a-fan-out-has-a-limit`,
+`a-timer-in-a-select-loop-starts-again`, `shutdown-waits-for-what-was-started`,
+`a-spawned-task-loses-its-context`, `async-tests-run-on-paused-time`.
+
+`http-api`: `a-request-is-parsed-before-the-handler`, `a-status-says-who-must-act`,
+`an-error-answer-hides-the-cause`, `a-retried-request-acts-once`, `a-get-changes-nothing`,
+`every-request-has-a-limit`, `a-handler-stops-when-its-client-leaves`,
+`a-server-finishes-what-it-accepted`, `a-list-comes-in-pages`, `an-answer-is-not-the-database-row`,
+`a-signed-in-user-is-a-type`, `a-cross-origin-grant-names-its-origins`,
+`a-forwarded-address-is-a-claim`.
+
+`unsafe-rust`: `an-unsafe-block-states-its-proof`, `unsafe-stays-behind-a-safe-type`, `a-handle-closes-itself`,
+`a-last-error-is-read-at-once`, `a-panic-stops-at-a-foreign-caller`,
+`a-reference-promises-more-than-a-pointer`, `a-foreign-type-states-its-layout`,
+`a-c-string-outlives-its-pointer`, `memory-is-written-before-it-is-read`,
+`unsafe-code-runs-under-miri`, `send-and-sync-are-claims`,
+`a-returned-length-is-checked-against-the-buffer`.
+
+`html`: `a-control-is-a-native-element`, `every-field-has-a-label`, `an-image-says-what-it-is-for`,
+`a-page-starts-with-five-lines`, `headings-and-landmarks-are-the-outline`,
+`colour-is-never-the-only-signal`, `focus-is-seen-and-comes-back`, `a-layout-holds-at-320-pixels`,
+`specificity-stays-flat-with-layers`, `a-page-follows-the-readers-settings`,
+`a-page-states-what-it-may-load`, `a-table-holds-data-and-names-its-headers`.
+
+`tokio` joined `emit::domain_globs` with `**/*.rs`, and `html` with `**/*.html`, `**/*.htm` and `**/*.css`.
+`http-api` and `unsafe-rust` load on request. `a-rust-file-holds-more-than-rust`, in `domain-rust`, names them
+and `domain-sql`, whose rules no `.rs` file loads.
+
+**Enforced by:** `relearn check` (290 validated) + `relearn lint` (no new finding) + every tag the bodies cite
+resolves + `emit::tests::tokio_loads_with_rust_and_the_rarer_rust_subjects_wait_to_be_asked_for` +
+`tests/corpus.rs::every_committed_rule_round_trips_byte_identically` +
+`tests/description_reaches_every_rule.rs` + `relearn verify` on every output root + `tests/pack_counts.rs`.
+
+**Not enforced:** whether the rules change what a model writes, whether the pointer rule is followed, and the
+behaviours they quote. Those were run once, by hand, on 2026-12-21: tokio 1.55, axum 0.8.9, Rust 1.96 with
+Miri, Windows 11 and Edge 159. The longer Rust samples were compiled the same day. The rules whose incident
+names a standard or no run at all were not run. No `[probe]` and no `[[detector]]` — `NOTHING YET — exposed`,
+carried in `TODO.md`.
 
 ### A skill description names every rule in its home, and no longer truncates
 

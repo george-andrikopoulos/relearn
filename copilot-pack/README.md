@@ -9,7 +9,7 @@ as custom instructions. Download this folder, copy one file into your repository
 copilot-pack/
 ├── README.md                          this file
 └── .github/
-    └── copilot-instructions.md        240 rules, 6709 lines — the instruction file
+    └── copilot-instructions.md        290 rules, 8008 lines — the instruction file
 ```
 
 The instruction file is **generated** by `relearn build --targets copilot` from the
@@ -20,7 +20,10 @@ neutral rule library in [`rules/`](../rules). It carries every rule in the libra
 | `global` | 33 | The controls that keep the repository discipline honest, plus language-agnostic verification, provenance and cost reasoning — see below |
 | `domain-project-files` | 5 | The repository discipline's standing documents: the five-file set, the charter, the decisions log, the regression ledger and the definition of done — see below |
 | `domain-disclosure` | 5 | What may leave for a public audience: employer identity, tool attribution, repository visibility, quoting an incident, and reporting a hit without reprinting it |
-| `domain-rust` | 19 | The complete Rust type-driven design discipline — see below |
+| `domain-rust` | 20 | The complete Rust type-driven design discipline — see below |
+| `domain-tokio` | 12 | Async Rust on tokio — who owns a task, what a dropped future leaves behind, deadlines, blocking work, locks, channels, intervals, fan-out, select loops, shutdown, tracing across tasks and paused time in tests |
+| `domain-http-api` | 13 | HTTP services, with axum for the examples — parsing, status codes, error answers, retries, safe methods, limits, disconnecting clients, shutdown, paging, response types, authentication as a type, CORS and forwarded headers |
+| `domain-unsafe-rust` | 12 | Unsafe Rust, FFI and Windows calls — safety comments, safe wrappers, handles, last errors, panics in callbacks, references, layout, strings, uninitialised memory, Miri, `Send` and `Sync`, and returned lengths |
 | `domain-low-latency` | 15 | Mechanism and measurement discipline for latency-sensitive work: contended paths, publication windows, memory ordering, and the instruments that report confidently wrong numbers |
 | `domain-java` | 13 | The Java language discipline — nullability, equality, sealed alternatives, safe publication, resource and inheritance rules |
 | `domain-python` | 16 | The Python language discipline — defaults and closures, aliasing and iterators, None and truthiness, a type checker in the gate, frozen value types, exceptions, resources, asyncio, threads, encodings, datetimes and subprocesses |
@@ -31,6 +34,7 @@ neutral rule library in [`rules/`](../rules). It carries every rule in the libra
 | `domain-rattle` | 17 | The Rattle language discipline (Anthropic's Rust-like verified language) — what counts as a verdict, contracts that say less than they read, AnTT inside clauses, operators as obligations, invariants, foreign axioms, resource limits, linear types, panics, the Rust dialect, proof order and research-preview status |
 | `domain-shell` | 18 | The shell scripting discipline (bash and POSIX sh) — pipelines and `pipefail`, where `set -e` does not apply, quoting, `cd` and destructive paths, subshells, globs, shared input, redirects, traps, file names, shebangs, injection, arithmetic, checks that found nothing, and ShellCheck |
 | `domain-sql` | 18 | SQL and schema migrations, with SQLite and PostgreSQL named where they differ — bound values, nulls in filters, constraints and aggregates, joins, ordering, upserts, lost updates, write transactions, query plans, migrations and locks |
+| `domain-html` | 12 | HTML and CSS — native controls, labels, images, the page's first lines, headings, contrast, focus, narrow layouts, layers, the reader's settings, content policy and tables |
 | `domain-iam` | 15 | Identity and access management — workload identity federation and its trust conditions, token verification, credential lifetime, FIDO2/WebAuthn and passkeys, recovery, least privilege, object-level authorization, principals, just-in-time elevation, deprovisioning, OAuth and IAM as reviewed code |
 | `domain-agent-tooling` | 1 | Building tools and tool loops for agents: where a model turn earns its round trip and where a script should carry the chain instead |
 | `project-*` | 7 | Rules belonging to the `relearn`, `stochos-lab` and `design-architecture-tool` repositories specifically |
@@ -83,18 +87,43 @@ is exactly as wrong as quietly spending less to be quick.
 
 ### The Rust set
 
-All 18 Rust rules are included. Types and boundaries: `design-types-first`,
+All 20 Rust rules are included. Types and boundaries: `design-types-first`,
 `newtype-liberally`, `parse-dont-validate`, `parse-wide-then-range-check`,
 `private-fields-only`, `typestate-for-protocols`, `typestate-builder-for-required-fields`,
 `seal-closed-trait-sets`, `module-visibility-is-deliberate`. Errors and outcomes:
 `errors-name-what-failed`, `no-anyhow-in-libraries`, `no-unwrap-in-production`,
-`must-use-on-consequential-returns`. Ownership and cost: `justify-every-clone`,
+`must-use-on-consequential-returns`, `no-let-underscore-on-a-local`. Ownership and cost: `justify-every-clone`,
 `borrow-in-signatures`, `async-all-the-way`, `verify-the-abstraction-compiled-away`.
-Testing: `xplat-fixtures`.
+Testing: `xplat-fixtures`. And `a-rust-file-holds-more-than-rust` says which other set to open for SQL, an
+HTTP handler or `unsafe` code inside a `.rs` file.
 
 Together with the global rules on illegal states and sentinel values, this is the
 whole discipline: the type system carries the guarantee, property tests carry the
 behavioural laws types cannot encode, and unit tests are regression pins.
+
+### The tokio, HTTP and unsafe Rust sets
+
+All 37 are included. The behaviours they quote were run first, on tokio 1.55, axum 0.8.9 and Rust 1.96, on
+Windows 11, and their Rust samples compile. Tokio: `a-spawned-task-has-an-owner`, `a-dropped-future-stops-at-its-await`,
+`every-outside-wait-has-a-deadline`, `blocking-work-cannot-be-cancelled`,
+`a-lock-is-hidden-behind-sync-methods`, `a-lagging-receiver-is-not-a-closed-one`,
+`an-interval-catches-up-in-a-burst`, `a-fan-out-has-a-limit`,
+`a-timer-in-a-select-loop-starts-again`, `shutdown-waits-for-what-was-started`,
+`a-spawned-task-loses-its-context`, `async-tests-run-on-paused-time`.
+
+HTTP: `a-request-is-parsed-before-the-handler`, `a-status-says-who-must-act`,
+`an-error-answer-hides-the-cause`, `a-retried-request-acts-once`, `a-get-changes-nothing`,
+`every-request-has-a-limit`, `a-handler-stops-when-its-client-leaves`,
+`a-server-finishes-what-it-accepted`, `a-list-comes-in-pages`, `an-answer-is-not-the-database-row`,
+`a-signed-in-user-is-a-type`, `a-cross-origin-grant-names-its-origins`,
+`a-forwarded-address-is-a-claim`.
+
+Unsafe: `an-unsafe-block-states-its-proof`, `unsafe-stays-behind-a-safe-type`, `a-handle-closes-itself`,
+`a-last-error-is-read-at-once`, `a-panic-stops-at-a-foreign-caller`,
+`a-reference-promises-more-than-a-pointer`, `a-foreign-type-states-its-layout`,
+`a-c-string-outlives-its-pointer`, `memory-is-written-before-it-is-read`,
+`unsafe-code-runs-under-miri`, `send-and-sync-are-claims`,
+`a-returned-length-is-checked-against-the-buffer`.
 
 ### The Java set
 
@@ -207,8 +236,8 @@ All 26 are included, and a TypeScript project needs them too. Nine came from the
 `readonly-is-a-compile-time-promise`, `a-number-is-not-an-integer` (IDs above 2^53 round silently),
 `a-caught-value-is-unknown`, `a-date-string-says-its-zone`, `sort-takes-a-comparator`
 (`[10, 9, 1].sort()` is `[1, 10, 9]`), `a-method-passed-is-unbound` and `a-dictionary-is-a-map`
-(prototype pollution). The behaviours the other 17 quote were run on Node 24 first, except
-`text-never-becomes-html`, which needs a page. Start with `plain-javascript-can-be-type-checked`. The one thread: `a-long-task-blocks-every-other`,
+(prototype pollution). The behaviours the other 17 quote were run on Node 24 first, and
+`text-never-becomes-html` in Edge 159. Start with `plain-javascript-can-be-type-checked`. The one thread: `a-long-task-blocks-every-other`,
 `a-regex-can-take-exponential-time`, `state-read-before-an-await-is-stale-after-it`,
 `a-delay-is-a-minimum-and-has-a-ceiling`. Failures that say nothing:
 `a-fetch-resolves-on-an-error-status`, `an-error-event-needs-a-listener`,
@@ -245,6 +274,15 @@ PostgreSQL and was read, not run. Values and nulls: `a-value-is-bound-never-spli
 `a-foreign-key-is-checked-only-if-switched-on`, `a-column-type-is-a-hint-unless-strict`.
 Migrations: `a-migration-runs-whole-or-not-at-all`, `a-migration-is-tested-on-old-data`,
 `a-table-rebuild-can-delete-the-children`, `a-schema-change-takes-a-lock`.
+
+### The HTML and CSS set
+
+All 12 are included. What they say about a browser was run in Edge 159, and what they say about people comes
+from WCAG 2.2: `a-control-is-a-native-element`, `every-field-has-a-label`, `an-image-says-what-it-is-for`,
+`a-page-starts-with-five-lines`, `headings-and-landmarks-are-the-outline`,
+`colour-is-never-the-only-signal`, `focus-is-seen-and-comes-back`, `a-layout-holds-at-320-pixels`,
+`specificity-stays-flat-with-layers`, `a-page-follows-the-readers-settings`,
+`a-page-states-what-it-may-load`, `a-table-holds-data-and-names-its-headers`.
 
 ### The IAM set
 
@@ -350,13 +388,13 @@ the body, and any edit makes the next regeneration a conflict and is silently re
 Add front-matter (applyTo:) only if the agreed path is a path-scoped *.instructions.md
 file, and only that one key.
 
-STEP 4 — Report the final path, the line count (expected: 6709), and confirm that no
+STEP 4 — Report the final path, the line count (expected: 8008), and confirm that no
 other file was created or modified.
 ```
 
 The expected line count belongs in the prompt because it is the one check the person
-pasting it can make without reading the file: 6709 for this pack. A single-home build is
-shorter — 716 for `global` alone, 235 for `domain-rust` alone — so correct the number if
+pasting it can make without reading the file: 8008 for this pack. A single-home build is
+shorter — 716 for `global` alone, 259 for `domain-rust` alone — so correct the number if
 you narrowed the set (see *Seven rules are about other repositories*, below). Every figure
 in this paragraph and in the prompt is read back by `tests/pack_counts.rs`, the single-home
 ones by building that home alone.
