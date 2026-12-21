@@ -27,7 +27,8 @@ claude-pack/
     ├── domain-html/SKILL.md                     12 rules — HTML and CSS
     ├── domain-iam/SKILL.md                      15 rules — identity and access management
     ├── domain-agent-tooling/SKILL.md             1 rule  — building tools and tool loops for agents
-    ├── project-relearn/SKILL.md                  2 rules — the relearn repository
+    ├── domain-prose/SKILL.md                     7 rules — writing instructions and rules
+    ├── project-relearn/SKILL.md                  3 rules — the relearn repository
     ├── project-stochos-lab/SKILL.md              2 rules — the stochos-lab repository
     └── project-design-architecture-tool/SKILL.md  3 rules — that repository
 ```
@@ -116,10 +117,10 @@ the body. Do not reformat, reflow, re-order, summarise, rewrite in your own word
 two layers into one file, or split one across several. Create no other files.
 
 STEP 4 — Report each destination path and its line count, and confirm that no existing
-file was modified or replaced. Expected line counts: global 721, domain-project-files 74,
+file was modified or replaced. Expected line counts: global 1164, domain-project-files 74,
 domain-disclosure 139, domain-rust 264, domain-tokio 348, domain-http-api 342, domain-unsafe-rust 320, domain-html 297, domain-low-latency 753, domain-java 535,
 domain-python 585, domain-pyo3 377, domain-javascript 740, domain-typescript 207, domain-go 502, domain-rattle 496,
-domain-shell 445, domain-sql 402, domain-iam 455, domain-agent-tooling 52, project-relearn 16, project-stochos-lab 24,
+domain-shell 445, domain-sql 402, domain-iam 455, domain-agent-tooling 52, domain-prose 161, project-relearn 50, project-stochos-lab 24,
 project-design-architecture-tool 95.
 ```
 

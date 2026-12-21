@@ -1,5 +1,5 @@
 ---
-description: Give a repeated signal a consequence, or stop emitting it (A check that is correct and whose verdict arrives intact, but that gates nothing -- so it prints into a stream a person must choose to read, is read once, and becomes invisible while the condition it reports goes on degrading)
+description: Give a repeated signal a consequence, or stop emitting it (Emitting a correct signal that gates nothing, so it is read once, then ignored, while the condition it reports gets worse)
 globs: 
 alwaysApply: true
 ---
@@ -8,18 +8,40 @@ alwaysApply: true
 
 > Has recurred 1 time(s) since it was written; most recently 2026-09-20.
 
-Attach a consequence to a signal, or stop emitting it. A check that is right, whose verdict arrives whole, and that changes nothing is read once out of novelty and never again -- and the condition it reports then degrades quietly behind a line of text that says it is degrading.
+```text
+Signal:   a session-start hook prints "relearn cannot parse the rule library"
+Result:   nobody acts for five days; every session runs on rules five days stale
+Control:  `relearn lint` fails CI on an unheld recurrence, and has always been acted on
+```
 
-**The consequence is what makes a signal a control.** Exit non-zero. Fail the build. Block the write. Refuse the push. Until one of those is attached, what exists is a description of a problem, and a ledger that counts it as coverage is overstating what the system holds.
+* **Attach a consequence, or stop emitting the signal.** A correct signal that changes nothing is
+  read once, then ignored. Meanwhile the condition it reports gets worse.
+* **The consequence is what makes a signal a control.** Make it a state change: exit non-zero,
+  fail the build, block the write, refuse the push. Until then the signal describes a problem. Do
+  not count it as coverage.
+* **Fire it on an event that already happens**: a commit, a push, a build, a test run. A gate that
+  someone must remember to run is the same defect one level up. The gate that would have caught
+  this rule's incident existed, and nobody ran it. If what fires it is a person's intention,
+  nothing is attached yet.
+* **If the signal must stay advisory, name its reader.** Some must: the judgement is a person's,
+  or the input comes from strangers, and failing CI on it would hand them your build. Then say
+  whose job it is to read it, how often, and what they do with it. "It prints at startup" names
+  nobody.
+* **Say what advisory costs, and who pays.** It spends someone's attention on every run, for as
+  long as it exists. A blocking rule is decided once.
+* **Treat a signal that always fires like one that never fires.** One is invisible and the other
+  is furniture: an always-red gate is as muted as a never-red one. Neither changes a state that
+  costs anyone anything.
 
-**Attach it to something that already must happen.** A commit, a push, a build, a test run. A consequence bolted to a command someone has to remember to invoke is the same defect one level up, and it fails the same way: the gate that would have caught the incident behind this rule existed and was not run, because running it was also a choice. Ask which unavoidable event this fires on. If the answer names a person's intention rather than an event, nothing has been attached yet.
+Failure-mode check: **what breaks if nobody reads this?** If the answer is "nothing breaks, it
+just stays wrong", it is not a control. Do not count it as one.
 
-**Advisory is a legitimate design, and it is the expensive one.** Sometimes a signal must not block: the judgement is genuinely human, or the input comes from strangers and failing CI on it would hand them your build. Then the consequence is a *named reader on a schedule* -- whose job, how often, and what they do with it. "It is printed at startup" is not a reader; nobody is on the hook for a line of output. Choosing advisory means choosing to spend somebody's attention every time, forever, rather than deciding the escalation rule once. Say so when you choose it, and say who pays.
+The same chain, broken at other links:
 
-**Two shapes, one cause.** A signal that never fires is ignored because it is invisible; a signal that always fires is ignored because it is furniture. An always-red gate is a muted gate exactly as a never-red one is. What both lack is a state change that costs somebody something.
+* `[R:guarantee-needs-a-reader]`: nothing checks the claim.
+* `[R:wired-artifact]`: the check accepts evidence that anything could produce.
+* `[R:verdict-survives-the-channel]`: the verdict is lost in transit.
+* `[R:reconcile-wiring-at-start]`: the control goes dark without saying so.
+* This rule: every link holds, and the chain still ends at a person with nothing at stake.
 
-The test, at the moment you write the warning: *what breaks if nobody reads this?* If the answer is "nothing breaks, it just stays wrong", it is not a control and must not be counted as one.
-
-Fourth position in an existing family, and the one where every link holds. `[R:guarantee-needs-a-reader]` -- nothing checks the claim. `[R:wired-artifact]` -- something checks it and accepts evidence anything could produce. `[R:verdict-survives-the-channel]` -- the check is right and its verdict is destroyed in transit. `[R:reconcile-wiring-at-start]` -- the control goes dark without announcing it. Here the check is correct, the wiring is live, the verdict is intact and delivered, and the chain still ends, because its last link was a person with nothing at stake.
-
-<!-- relearn:generated v0.1.0 sha256=e6c65925174754c022b15e0a64c51ed109074cd477813085d871b975fe6aff75 rules=R:signal-needs-a-consequence -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=a1582efd13ad604855d7df80dd9e40daf9ddf52ddd065b80161eb82c2526d0f4 rules=R:signal-needs-a-consequence -- DO NOT EDIT; regenerate with `relearn build` -->

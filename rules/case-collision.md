@@ -1,7 +1,7 @@
 +++
 tag = "R:case-collision"
 title = "Check for a case-differing sibling before creating a file"
-error_class = "Creating a file whose name differs from an existing one only by case or Unicode normalisation, which are two files on a case-sensitive filesystem and one file on a case-insensitive one -- so a repository synced across both silently merges or shadows content with no error"
+error_class = "Creating a file whose name differs from an existing one only by case or Unicode normalisation, so a repository synced to a case-insensitive filesystem silently merges or shadows the two"
 home = { kind = "global" }
 created = "2026-07-20"
 origin = "mined"
@@ -33,10 +33,26 @@ siblings = ["readme.md"]
 expect = "clean"
 +++
 
-Before creating any file, check for an existing sibling whose name differs only by case or by Unicode normalisation. Where a repository is synced between a case-sensitive filesystem and a case-insensitive one, the case-insensitive semantics are the binding constraint: two such names are one file, and the loser is whichever was written second.
+Before creating any file, check for an existing sibling whose name differs only by case or by
+Unicode normalisation.
 
-Merge into the existing file, with a section heading, rather than creating the colliding name. The instinct to create a properly-capitalised new file is the failure -- the convention is not worth a silent overwrite on the other machine.
+```text
+docs/readme.md   exists
+docs/README.md   new: a second file where case matters, the same file where it does not
+```
 
-The damage is invisible from where the work was done. On the authoring filesystem both files exist and everything looks correct; the collision appears only after a sync, as content that vanished with no diff and no error to attribute it to.
+* **Treat the case-insensitive filesystem as the binding constraint** when a repository syncs
+  between it and a case-sensitive one. There the two names are one file, and the loser is
+  whichever was written second.
+* **Merge into the existing file under a section heading**, rather than creating the colliding
+  name. The instinct to create a properly capitalised new file is the failure. The convention is
+  not worth a silent overwrite on the other machine.
+* **Check before writing, because the authoring machine shows nothing.** There both files exist
+  and everything looks correct. The collision appears only after a sync, as content that vanished
+  with no diff and no error to attribute it to.
+* **Check by hand on every path the hook does not see.** This rule has graduated: a write-time
+  hook now blocks the collision deterministically, so the instruction layer no longer carries it
+  on that path. It still applies to every other creation path: a shell redirect, a git operation,
+  another tool. That is why the guidance is kept rather than retired.
 
-This rule has graduated: a write-time hook now blocks the collision deterministically, so the instruction layer no longer has to carry it for that path. It still applies to every creation path the hook does not see -- a shell redirect, a git operation, another tool -- which is why the guidance is kept rather than retired.
+Failure-mode check: **does this folder already hold this name in another case or normalisation?**

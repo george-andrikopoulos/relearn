@@ -1,7 +1,7 @@
 +++
 tag = "R:prefer-by-construction"
 title = "Prefer by-construction impossibility over after-the-fact controls"
-error_class = "Reaching for a runtime control (a check, a guard, a review step) to catch a mistake after it occurs when the design could have made that mistake impossible to express in the first place"
+error_class = "Adding a runtime control, such as a check, a guard or a review step, to catch a mistake after it occurs when the design could have made it impossible to express"
 home = { kind = "global" }
 created = "2026-08-13"
 origin = "mined"
@@ -22,6 +22,30 @@ kind = "run"
 adversary = "The next call site: a program outside the crate that performs one half of the append-and-bump pair alone, then reads whether the sequence still equals the entry count."
 +++
 
-When a class of mistake can be designed out, design it out, rather than adding a control that catches it after the fact. A control that catches a mistake still admits the mistake; a design that cannot express the mistake retires the whole class. Rank the options by how little must be remembered for them to hold: a type the compiler enforces beats a test that samples beats a review step that relies on attention. R:make-illegal-states-unrepresentable is this rule in the type system.
+When a class of mistake can be designed out, design it out, rather than adding a control that
+catches it after the fact. A control that catches a mistake still admits the mistake. A design
+that cannot express the mistake retires the whole class.
 
-**A convention followed everywhere is not construction.** When correctness needs two actions paired at every call site -- advance a counter then emit, acquire then release, validate then store -- and a new call site could do one without the other and still compile, the pairing is held by memory, however consistently it has been followed so far. Fold the pair into one function that does both, and make the unpaired half unreachable from outside it. Test: *could the next call site I write omit half of this and still compile?* If it could, the words "by construction" do not apply, and a comment using them is a guarantee with no reader (R:guarantee-needs-a-reader).
+```text
+Convention:    every outbound push needs a sent() before it; twenty call sites have one
+The 21st:      omits it, still compiles, and reuses a sequence number on reconnect
+Construction:  one send() numbers and records together, and push refuses outbound actions
+```
+
+* **Rank the options by how little must be remembered for them to hold.** A type the compiler
+  enforces beats a test that samples. A test that samples beats a review step that relies on
+  attention.
+* **Treat a pairing kept at every call site as a convention, not construction.** Some
+  correctness needs two actions paired at every call site: advance a counter then emit, acquire
+  then release, validate then store. If a new call site could do one without the other and still
+  compile, memory holds the pairing. That stays true however consistently it has been followed so
+  far.
+* **Fold the pair into one function that does both.** Make the unpaired half unreachable from
+  outside it. The missing call then becomes unwritable rather than caught.
+* **Do not write "by construction" where the next call site could omit half and still compile.**
+  There the words do not apply. A comment using them is then a guarantee with
+  no reader (`[R:guarantee-needs-a-reader]`).
+
+Failure-mode check: **could the next call site I write omit half of this and still compile?**
+
+`[R:make-illegal-states-unrepresentable]` is this rule in the type system.

@@ -1,7 +1,7 @@
 +++
 tag = "R:search-before-you-build"
 title = "Search your own work before specifying a component"
-error_class = "Writing the requirement for a component whose need has only been asserted, without first asking whether the thing already exists -- and searching third-party sources when the most likely author of it is you"
+error_class = "Specifying a component whose need is only asserted without first searching your own work, its most likely author, so a thing that already exists is specified again"
 home = { kind = "global" }
 created = "2026-08-16"
 origin = "mined"
@@ -10,24 +10,29 @@ incident = "Incident 2026-08-16: a prompt specified building a bash emitter with
 published_incident = "A prompt specified a component and listed the guarantees it had to provide — a generated header, an ownership guard, a staleness refusal, idempotence, a content hash. Another repository, mounted in the same session and whose charter had already been read that session, implemented every one of them, enforced and property-tested. The prompt's own stated purpose was preventing duplication, and the duplication was in the specification. The search step that should have caught it looked only at third-party sources: package registries, vendor documentation, public code search — the wrong end of the search space, because for a component built to your own discipline the most likely author of it is you."
 +++
 
-Before writing the requirement for any component, ask whether it already exists -- and
-search **your own work first**.
+Before you write the requirement for any component, ask whether it already exists. Search **your
+own work first**.
 
-This is a different question from "does this work?", and it fails at a different moment:
-earlier, before the mechanism is evaluated at all, while its need is still merely
-asserted. A design review that starts once the requirement is written has already
-accepted the premise that something must be built.
+```text
+Specified:  a component with a generated header, an ownership guard, a staleness
+            refusal, idempotence and a content hash
+Existing:   every one, enforced and property-tested, in a repository open in the
+            same session, whose charter had already been read
+```
 
-The usual research step points outward -- public code search, vendor documentation,
-package registries -- and that is the wrong end of the search space. For a tool built to
-your own discipline, *you* are the most likely author of the thing you are about to
-specify. Grep your own repositories first, and read the charter of anything adjacent,
-including whatever is already open in this session.
+* **Ask "does this exist?" before "does this work?"** It is a different question, and it fails
+  at a different moment. It fails earlier, before anyone evaluates the mechanism, while the need
+  is still only asserted. A design review that starts once the requirement is written has already
+  accepted that something must be built.
+* **Search your own work before third-party sources.** The usual research step points outward:
+  public code search, vendor documentation, package registries. That is the wrong end of the
+  search space. For a tool built to your own discipline, *you* are the most likely author of the
+  thing you are about to specify.
+* **Grep your own repositories, and read the charter of anything adjacent.** Include whatever is
+  already open in this session.
+* **Name a location and a result**: the path you grepped, the repository you read, and what was
+  or was not there. A vague sense that something similar exists somewhere does not satisfy this
+  rule. Nor is the rule an argument against building.
 
-Failure-mode check: **if this already existed, where would it be -- and have I looked
-there?** If you cannot name the place you looked, you have not searched; you have
-assumed.
-
-Note what this is not. It is not an argument against building, and it is not satisfied by
-a vague sense that something similar exists somewhere. It asks for a location and a
-result: the path you grepped, the repository you read, and what was or was not there.
+Failure-mode check: **if this already existed, where would it be, and have I looked there?** If
+you cannot name the place you looked, you have not searched. You have assumed.

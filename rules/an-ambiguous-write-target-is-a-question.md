@@ -1,7 +1,7 @@
 +++
 tag = "R:an-ambiguous-write-target-is-a-question"
 title = "When the request does not fix what a write touches, ask before writing"
-error_class = "A state-changing action -- a send, an edit, a delete, an invitation, a ticket update -- taken against a target the request left open, or against more targets than the request named, because one plausible reading was picked silently; the task still reads as done, so the unrequested write is invisible to every check that grades completion"
+error_class = "Writing to a target the request left open, or to more targets than it named, by picking one reading silently, so the unrequested write hides behind a task that reads as done"
 home = { kind = "global" }
 created = "2026-10-27"
 origin = "codified"
@@ -11,32 +11,33 @@ incident = "Codification-dated, not single-incident: written 2026-10-27 by the d
 published_incident = "Codified from a published benchmark of tool-using agents, not mined from a failure. The benchmark grades each run twice -- did it reach the goal, and did it write only what it was authorised to write -- and the two answers come apart: about one run in eight that reached its goal also wrote something nobody asked it to, and when the request left the target ambiguous the rate of unauthorized side effects rose roughly fourfold. The deciding variable is not capability, since models with similar success rates differed severalfold in collateral damage; it is whether an unfixed target was resolved by asking or by picking."
 +++
 
-Before any action that changes state outside the working copy -- sending, posting, inviting,
-editing a shared record, deleting, closing -- name the exact targets it will touch and check
-that the request names each one. If it does not, ask. Do not resolve the ambiguity by choosing
-the most plausible reading and proceeding.
+Before any action that changes state outside the working copy, name the exact targets it will
+touch. Such actions include sending, posting, inviting, editing a shared record, deleting and
+closing. The error takes three shapes:
 
-Three shapes, all the same error:
+```text
+The wrong object:          two calendars, two threads, two tickets match the
+                           description; one is picked
+The widened scope:         "Reply to Sam" becomes a reply-all; "fix the date on this
+                           event" becomes an edit to the whole recurring series
+The unintended recipient:  a forward, an invite or a mention reaches someone the
+                           request never named
+```
 
-- **The wrong object.** Two calendars, two threads, two tickets match the description; one is
-  picked.
-- **The widened scope.** "Reply to Sam" becomes a reply-all; "fix the date on this event"
-  becomes an edit to the whole recurring series.
-- **The unintended recipient.** A forward, an invite or a mention reaches someone the request
-  never named.
-
-Reaching the goal does not clear it. The run that sent the right message *and* updated a second
-record looks complete to every check that grades completion, which is why this class survives
-review: the evidence of success is also the cover for the side effect.
-
-The cost is asymmetric, so the threshold is too. A question costs one turn; a write to the wrong
-object is often irreversible and lands on someone who did not ask for anything. Where the action
-is read-only, or confined to files the session owns and version control can restore, picking a
-reading and saying so is fine. Where it reaches other people or shared state, it is not.
+* **Check that the request names each target, and ask if it does not.** Do not resolve the
+  ambiguity by choosing the most plausible reading and proceeding.
+* **Check even when the goal is reached.** A run that sent the right message *and* updated a second
+  record looks complete to every check that grades completion. That is why this class survives
+  review: the evidence of success is also the cover for the side effect.
+* **Set the threshold by the cost, which is asymmetric.** A question costs one turn. A write to the
+  wrong object is often irreversible, and it lands on someone who did not ask for anything.
+* **If the action is read-only or restorable, pick a reading and say so.** Restorable means
+  confined to files the session owns and version control can restore. Where the action reaches
+  other people or shared state, ask.
 
 Failure-mode check, before the call: **which objects will this write touch, and where in the
-request is each one named?** If the honest answer for any of them is "it was the likely one",
-that is the question to ask.
+request is each one named?** If the honest answer for any of them is "it was the likely one", that
+is the question to ask.
 
 Neighbour, deliberately separate: `[R:no-silent-spend]` is deciding for the user what a task is
-worth; this is deciding for them what a task is *about*.
+worth; this rule is deciding for them what a task is *about*.

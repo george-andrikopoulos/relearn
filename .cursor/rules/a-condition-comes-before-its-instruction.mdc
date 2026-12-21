@@ -1,0 +1,28 @@
+---
+description: Put the condition, goal or place before the instruction it governs (Writing an instruction first and its condition after it, so a reader it does not concern has already acted before learning that)
+globs: 
+alwaysApply: false
+---
+
+# Put the condition, goal or place before the instruction it governs [R:a-condition-comes-before-its-instruction]
+
+> Written down from Google developer documentation style guide, Sentence structure and Procedures; digital.gov Plain language guide, Writing (the current adaptation of the Federal Plain Language Guidelines; the 2011 PDF now redirects to it), Avoid exceptions to exceptions -- read 2026-12-21.
+
+```text
+Before: Click Delete if you want to delete the entire document.
+After:  To delete the entire document, click Delete.
+
+Before: Add the feature flag in Cargo.toml.
+After:  In Cargo.toml, add the feature flag.
+```
+
+* **Put the "if", "when" or "to" clause first.** A reader it does not concern can then skip the
+  instruction.
+* **Put the place before the action**: the file, the screen or the shell, then what to do there.
+* **One condition per instruction.** An exception that contains an exception is a double negative in
+  disguise: write two instructions, or a table with one row per case
+  (`[R:say-what-to-do]`).
+
+Failure-mode check: **can a reader this does not apply to tell that before acting on it?**
+
+<!-- relearn:generated v0.1.0 sha256=34ae5de8e4fa8f4fdfdf9cef16d9686b822a1f12ece80d7b456dbbdbb3727030 rules=R:a-condition-comes-before-its-instruction -- DO NOT EDIT; regenerate with `relearn build` -->

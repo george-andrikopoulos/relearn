@@ -1100,6 +1100,23 @@ Not covered: `a-proof-never-weakens-the-claim`, `settle-the-design-before-provin
 `a-verdict-is-of-the-sources-it-read` and `rattle-is-a-research-preview`, which are about practice, and
 within the other rules what was not tried, such as stack use at O3.
 
+### The corpus carries a prose discipline
+
+What: `rules/` grew 290 → 298 on 2026-12-21. `domain-prose` is a **new home** with 7 codified rules on
+writing instructions: `the-action-comes-before-the-reason`, `a-condition-comes-before-its-instruction`,
+`one-idea-per-sentence`, `say-what-to-do`, `the-verb-names-the-action`, `a-requirement-says-must` and
+`an-example-carries-the-claim`. `project-relearn` gains `a-rule-is-example-actions-and-check`, the house
+form of a rule. The home has no glob, so it loads by its skill's description only. Three `global` rules
+were rewritten to the house form as samples.
+
+**Enforced by:** `relearn check` (298 validated) + `relearn lint` (no new finding) + every tag the
+bodies cite resolves + `tests/corpus.rs::every_committed_rule_round_trips_byte_identically` +
+`tests/description_reaches_every_rule.rs` + `relearn verify` on every output root +
+`tests/pack_counts.rs`.
+
+**Not enforced:** whether the rules or the rewrites change what a model writes. No `[probe]` on the new
+rules, no gate on prose — `NOTHING YET — exposed`, carried in `TODO.md`.
+
 ### The corpus carries shell and SQL disciplines
 
 What: `rules/` grew 187 → 223 on 2026-12-21. `domain-shell` and `domain-sql` are **new homes** with

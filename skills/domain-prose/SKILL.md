@@ -1,0 +1,161 @@
+---
+name: domain-prose
+description: "Engineering discipline for working in prose. Covers: a condition comes before its instruction; a requirement says must; an example carries the claim; one idea per sentence; say what to do; the action comes before the reason; the verb names the action"
+---
+
+# domain: prose rules
+
+## Put the condition, goal or place before the instruction it governs [R:a-condition-comes-before-its-instruction]
+
+> Written down from Google developer documentation style guide, Sentence structure and Procedures; digital.gov Plain language guide, Writing (the current adaptation of the Federal Plain Language Guidelines; the 2011 PDF now redirects to it), Avoid exceptions to exceptions -- read 2026-12-21.
+
+```text
+Before: Click Delete if you want to delete the entire document.
+After:  To delete the entire document, click Delete.
+
+Before: Add the feature flag in Cargo.toml.
+After:  In Cargo.toml, add the feature flag.
+```
+
+* **Put the "if", "when" or "to" clause first.** A reader it does not concern can then skip the
+  instruction.
+* **Put the place before the action**: the file, the screen or the shell, then what to do there.
+* **One condition per instruction.** An exception that contains an exception is a double negative in
+  disguise: write two instructions, or a table with one row per case
+  (`[R:say-what-to-do]`).
+
+Failure-mode check: **can a reader this does not apply to tell that before acting on it?**
+
+## State a requirement as a command or with must, never with should [R:a-requirement-says-must]
+
+> Written down from Google developer documentation style guide, Word list (should, will, can, simple, easy), Procedures and Tone -- read 2026-12-21.
+
+```text
+Before: The helper should return the row count.
+After:  Make the helper return the row count.     (or: The helper must return the row count.)
+
+Before: Please simply run the migration first.
+After:  Run the migration first.
+```
+
+* **Write a requirement as a command, or with "must".** Either one tells the reader there is no
+  choice.
+* **Use "can" only for a real choice**: permission, ability, or a step the reader may skip.
+* **Drop "should".** It does not say whether the reader may skip the step.
+* **Describe what happens in the present tense**, not with "will": "The build fails", not "The
+  build will fail".
+* **Leave out "please", "simply" and "easy".** They add no instruction, and "easy" tells a reader
+  who is stuck that the fault is theirs.
+
+Failure-mode check: **from the verb alone, can the reader tell whether this is required, allowed or
+forbidden?**
+
+## Show the claim in a short example that ran, before explaining it [R:an-example-carries-the-claim]
+
+> Written down from digital.gov Plain language guide, Writing (the current adaptation of the Federal Plain Language Guidelines; the 2011 PDF now redirects to it), Use examples; Google developer documentation style guide, Code samples; and this library's house form, rules/ at commit 20920cc, where the shell and SQL examples were run before they were written -- read 2026-12-21.
+
+```js
+for (var i = 0; i < 3; i++) later.push(() => i);   // 3, 3, 3: one variable
+for (let i = 0; i < 3; i++) later.push(() => i);   // 0, 1, 2: a new one each time
+```
+
+* **Show the smallest case that fails, and beside it the one that works.** Put the result on the
+  line, as a comment.
+* **Quote a result only if it ran**, and say on what. A result written from memory is what the
+  writer expects, not what happens.
+* **Introduce the example**: with the title, or a sentence just above it.
+* **Mark what is left out with a comment in the language**, not with "..." or an ellipsis.
+* **Keep its lines to 80 characters**, so it reads without scrolling.
+
+Failure-mode check: **does the page show the case that fails, and did that case run?**
+
+## Give each sentence one idea, and each paragraph one point [R:one-idea-per-sentence]
+
+> Written down from digital.gov Plain language guide, Writing (the current adaptation of the Federal Plain Language Guidelines; the 2011 PDF now redirects to it), Write short sentences, and Paragraphs; Google developer documentation style guide, Lists -- read 2026-12-21.
+
+```text
+Before: A check that is right, whose verdict arrives whole, and that changes nothing is read
+        once out of novelty and never again -- and the condition it reports then degrades
+        quietly behind a line of text that says it is degrading.                  (43 words)
+After:  A correct check that changes nothing is read once, then ignored. Meanwhile the
+        condition it reports gets worse.                                       (8 and 6 words)
+```
+
+* **Split at "and", "which", "so" and a dash.** Each is where one idea ends and the next begins.
+  Make each part the subject of its own sentence.
+* **Keep a paragraph under 150 words**, in three to eight sentences, and never over 250. These are
+  the plain-language guide's numbers.
+* **Count ideas, not words.** A sentence that lists three short items reads fine. Length is a
+  reason to look, not a verdict.
+* **Turn parallel ideas into a list.** Number it when the order matters, use bullets when it does
+  not, and introduce it with a full sentence.
+
+Failure-mode check: **how many things does this sentence ask the reader to hold at once?**
+
+## Say what to do, not only what to avoid [R:say-what-to-do]
+
+> Written down from digital.gov Plain language guide, Writing (the current adaptation of the Federal Plain Language Guidelines; the 2011 PDF now redirects to it), Use positive language, Avoid double negatives, and Avoid exceptions to exceptions -- read 2026-12-21.
+
+```text
+Before: Do not merge unless the build is not red.
+After:  Merge only if the build is green.
+
+Before: No fewer than two reviewers.
+After:  At least two reviewers.
+```
+
+* **Lead with the action that is right.** A reader acts on what the sentence tells them to do. A
+  negative leaves them to work out the positive.
+* **Replace double negatives**: "at least" for "no fewer than", "only if" for "not ... unless".
+* **Rewrite an exception to an exception** as separate positive cases, or as a table with one row per
+  case.
+* **Keep "never" for a hard line, and give the replacement beside it**: "Never splice a value into
+  SQL; bind it." A rule about a mistake needs one negative. It rarely needs three.
+
+Failure-mode check: **after one reading, can the reader say what to do, and not only what to avoid?**
+
+## Put the action first and the reason after it [R:the-action-comes-before-the-reason]
+
+> Written down from Google developer documentation style guide, Procedures; and this library's house form, the SQL, shell and JavaScript sets in rules/ at commit 20920cc -- read 2026-12-21.
+
+```text
+Before: Pages are supplied lazily, and the first write to each one traps into the kernel,
+        so on a path with a deadline, write to every page at startup.
+After:  At startup, write to every page the path will use. The first write to a page traps
+        into the kernel, and on a path with a deadline that trap is the delay.
+```
+
+* **Open with what to do.** The first sentence of a step, an instruction or a reply is the action. A reader
+  who stops there still knows what to do.
+* **Give the reason next, in its own sentence.** Google's example: "Store the private key in a
+  secure location. You need it later."
+* **In a rule, the title and the bold text carry the actions.** The body may open with a
+  sentence or two about the behaviour. The reader has already met the action, in the title.
+* **Put a condition before the action** when it decides whether the action applies
+  (`[R:a-condition-comes-before-its-instruction]`). It is the one thing that goes first.
+
+Failure-mode check: **if the reader stops after the first sentence, do they know what to do?**
+
+## Make the actor the subject and the action the verb [R:the-verb-names-the-action]
+
+> Written down from digital.gov Plain language guide, Writing (the current adaptation of the Federal Plain Language Guidelines; the 2011 PDF now redirects to it), Use the active voice, Avoid hidden verbs, and Use the present tense; Google developer documentation style guide, Voice -- read 2026-12-21.
+
+```text
+Before: Verification of the allowlist is performed by the smoke tests.
+After:  The smoke tests verify the allowlist.
+
+Before: A decision must be made about the retry budget before deployment.
+After:  Before you deploy, decide the retry budget.
+```
+
+* **Make the one who acts the subject**, and what they do the verb. In an instruction the subject
+  is the reader, so write the command.
+* **Turn hidden verbs back into verbs**: "make a decision" is "decide", "perform validation of" is
+  "validate", "conduct an analysis of" is "analyse".
+* **Write in the present tense** unless accuracy needs another.
+* **Use the passive when the actor does not matter**: to put the object first ("The file is saved."),
+  or when nobody needs to know who acted ("The database was purged in January.").
+
+Failure-mode check: **who does what in this sentence, and are they its subject and its verb?**
+
+<!-- relearn:generated v0.1.0 sha256=6c471589112c625348b89386f46f566b6fd69892988dd646345a6223b815afb2 rules=R:a-condition-comes-before-its-instruction,R:a-requirement-says-must,R:an-example-carries-the-claim,R:one-idea-per-sentence,R:say-what-to-do,R:the-action-comes-before-the-reason,R:the-verb-names-the-action -- DO NOT EDIT; regenerate with `relearn build` -->

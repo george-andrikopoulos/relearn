@@ -1,5 +1,5 @@
 ---
-description: Check an inherited claim about the world before repeating it (A document's factual assertion about observable live state -- an absence, a status, a count, a capability -- repeated as a fresh finding without querying the state, so a stale or never-true claim is laundered into a current report and acted on, with the repetition adding false corroboration)
+description: Check an inherited claim about the world before repeating it (Repeating a document's claim about live state, such as an absence, a status or a count, as a fresh finding without observing it, so a stale claim gets acted on)
 globs: 
 alwaysApply: true
 ---
@@ -8,38 +8,44 @@ alwaysApply: true
 
 > Has recurred 2 time(s) since it was written; most recently 2026-11-08.
 
-Before repeating a document's factual claim about live state, query the state.
+Before repeating a document's factual claim about live state, query the state. A document
+holds two kinds of claim, and they do not deserve the same trust.
 
-A document can tell you two different kinds of thing, and they do not deserve the same
-trust. A claim about *intent* -- why a threshold is 18, what was rejected and why, which
-invariant a file exists to hold -- is only recorded in prose, and the document is the
-authoritative source. A claim about *the world* -- a sensor is absent, a service is
-disabled, a count is 23, a capability is unenforced -- describes something that can be
-observed directly, and the document is a cached reading with no expiry date.
+| A claim about | For example | The document is |
+| --- | --- | --- |
+| *intent*, recorded only in prose | why a threshold is 18, what was rejected and why, which invariant a file exists to hold | the authoritative source |
+| *the world*, observable directly | a sensor is absent, a service is disabled, a count is 23, a capability is unenforced | a cached reading with no expiry date |
 
-Repeating the second kind without observing is how a stale or never-true claim gets
-laundered into a fresh report. It is worse than the original error, because the claim
-now arrives with today's date and the authority of having just been "checked", and
-because the report is the thing the reader acts on. Whoever wrote it may have been right
-at the time, may have been guessing, or may have copied it from somewhere else; none of
-that is visible by the time you are reading it, and a claim copied into four documents
-looks four times corroborated while resting on one unverified assertion.
+```text
+Inherited:  TODO.md says "the sensor is still absent"
+Laundered:  the report says "the sensor is still absent"            (nothing queried)
+Checked:    the report says what the query of the sensor returned
+Unchecked:  the report says "TODO.md records the sensor absent, unverified"
+```
 
-This is the reader's half of `[R:doc-currency]`. That rule tells the writer to update
-the document in the same change as the thing it describes, and it will sometimes fail --
-so the reader is the last position where the error can still be caught. It is also the
-mirror of `[R:measure-the-claim-not-a-subset]`: that one guards the moment you are about
-to *overwrite* a recorded figure, this one the moment you are about to *repeat* it.
-Between them, a recorded number is never simply passed along unexamined in either
-direction.
+* **Take a claim about intent from the document.** Nothing else records it.
+* **Query the world before you repeat a claim about it.** Repeating it unobserved launders a
+  stale or never-true claim into a fresh report. The report is the thing the reader acts on.
+* **Treat the laundered claim as worse than the original error.** It now arrives with today's
+  date. It carries the authority of having just been "checked".
+* **Count every copy of a claim as one source.** Whoever wrote it may have been right at the
+  time, may have been guessing, or may have copied it from somewhere else. None of that is
+  visible by the time you read it. A claim copied into four documents looks four times
+  corroborated, and it still rests on one unverified assertion.
+* **Check only what you are about to sign.** You are not re-deriving the document. Spot-check
+  the specific assertions you are about to put your own name to, and only those that name
+  observable state. The check is cheap, and it is bounded.
+* **If you cannot observe it, repeat it with its provenance attached**: "TODO.md records X,
+  unverified". Assert it flat only after you have observed it.
 
-The check is cheap and it is bounded. You are not re-deriving the document; you are
-spot-checking the specific assertions you are about to put your own name to, and only
-those that name observable state.
+Failure-mode check: **is this a claim about the world, and can I observe the world?** If both,
+the document is a hypothesis, and your report needs the observation, not the quotation.
 
-Failure-mode check: **is this a claim about the world, and can I observe the world?**
-If both, the document is a hypothesis and your report needs the observation, not the
-quotation. If you cannot observe it, repeat it with its provenance attached -- "TODO.md
-records X, unverified" -- rather than asserting it flat.
+* `[R:doc-currency]`: the writer's half. It tells the writer to update the document in the same
+  change as the thing it describes. That will sometimes fail, so the reader is the last position
+  where the error can still be caught.
+* `[R:measure-the-claim-not-a-subset]`: the mirror. It guards the moment you are about to
+  *overwrite* a recorded figure; this rule guards the moment you are about to *repeat* one.
+  Between them, a recorded number is never passed along unexamined in either direction.
 
-<!-- relearn:generated v0.1.0 sha256=a4cfa4025895919a8486b56b3cbcb5f1eecb4ffef91a59edffae5f0274c9a415 rules=R:check-the-claim-you-inherit -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=042465187ecd0f77b643ea9a9b10b76a42ee607eb5c817b3fd98f0a387518d80 rules=R:check-the-claim-you-inherit -- DO NOT EDIT; regenerate with `relearn build` -->

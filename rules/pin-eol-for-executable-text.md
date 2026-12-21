@@ -1,7 +1,7 @@
 +++
 tag = "R:pin-eol-for-executable-text"
 title = "Pin the line endings of text a machine executes or hashes"
-error_class = "Leaving line endings to the checkout for a file whose bytes are load-bearing -- a script an interpreter runs, or generated content whose hash is compared -- so a clone on one platform silently produces a file that no longer works or no longer matches"
+error_class = "Leaving line endings to the checkout for a file whose bytes are load-bearing, so a clone on another platform silently breaks a script or changes a compared hash"
 home = { kind = "global" }
 created = "2026-07-22"
 origin = "mined"
@@ -34,26 +34,33 @@ records = ["bin/tool\t#!/bin/sh\tunset\tunspecified"]
 expect = "clean"
 +++
 
-When a file's exact bytes are load-bearing, do not leave its line endings to whatever the
-checkout decides. Two kinds of file qualify: text a machine executes, where a stray
-carriage return on the shebang means the interpreter is not found; and generated text
-whose content is hashed and compared, where a rewritten line ending changes the hash and
-the file reports as modified by a human who never touched it.
+When a file's exact bytes are load-bearing, its line endings must not be left to whatever the
+checkout decides. Two kinds of file qualify:
 
-Pin it structurally, in `.gitattributes`, for the paths that need it. This is a
-by-construction fix applied once at the repository boundary, not a check that runs later
-and reports what has already gone wrong.
+* text a machine executes, where a stray carriage return on the shebang means the interpreter is
+  not found;
+* generated text whose content is hashed and compared, where a rewritten line ending changes the
+  hash. The file then reports as modified by a human who never touched it.
 
-Do not repair this by teaching the comparison to forgive line endings. Normalising before
-hashing makes the check tolerant of a class of real edit, and it hides the platform
-difference rather than removing it. The guarantee is about the bytes on disk, so it is the
-bytes on disk that must be fixed.
+```text
+Checkout:  #!/usr/bin/env bash<CR>        the interpreter is not found
+Pinned:    .gitattributes: <glob> text eol=lf
+```
 
-The characteristic damage is that it is invisible from where the work was done. The
-authoring platform stays green; the breakage appears only on the other one, and it appears
-as a symptom that names something else entirely -- a missing interpreter, a hand-edited
-file, a failing gate with nothing wrong in the diff.
+* **Pin the line endings in `.gitattributes`**, for the paths that need it. This is a
+  by-construction fix, applied once at the repository boundary. It is not a check that runs later
+  and reports what has already gone wrong.
+* **Fix the bytes on disk; do not teach the comparison to forgive line endings.** Normalising
+  before hashing makes the check tolerant of a class of real edit. It hides the platform difference
+  rather than removing it. The guarantee is about the bytes on disk, so those bytes must be fixed.
+* **Expect the damage to be invisible from where the work was done.** The authoring platform stays
+  green. The breakage appears only on the other platform, as a symptom that names something else
+  entirely: a missing interpreter, a hand-edited file, a failing gate with nothing wrong in the
+  diff.
 
-This is the at-rest half of a pair. Its sibling governs bytes in flight -- what another
-tool emits into a pipe at runtime, which no file attribute can reach, so that fix belongs
-at the consuming end instead. A repository can satisfy either and fail the other.
+Failure-mode check: **if this file were checked out on the other platform, would its bytes still
+run, and still hash the same?**
+
+This is the at-rest half of a pair. Its sibling governs bytes in flight: what another tool emits
+into a pipe at runtime. No file attribute can reach those, so that fix belongs at the consuming
+end. A repository can satisfy either rule and fail the other.

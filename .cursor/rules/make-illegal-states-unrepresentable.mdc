@@ -1,11 +1,26 @@
 ---
-description: Make illegal states unrepresentable (Designing types that permit contradictory or invalid states -- a bool beside an Option that can disagree, two fields that can contradict -- so the logic must defensively guard what the type should have forbidden)
+description: Make illegal states unrepresentable (Designing types that allow contradictory states, such as a bool beside an Option that can disagree, so the logic must guard what the type could have forbidden)
 globs: 
 alwaysApply: true
 ---
 
 # Make illegal states unrepresentable [R:make-illegal-states-unrepresentable]
 
-Before writing logic, design the types so invalid states cannot be constructed: sum types over boolean flags, one field that cannot contradict another. If two fields can disagree, redesign until they cannot. R:no-sentinel-values is the corollary -- an absent or stopped state is an enum variant, not a magic value the surrounding logic must remember to special-case.
+```rust
+struct Job { running: bool, pid: Option<u32> }   // running: false, pid: Some(7) -- which is true?
 
-<!-- relearn:generated v0.1.0 sha256=771e3f2f40746d7217702f09a4dc687a2a49ae5c432e51b67728f30b67b0e476 rules=R:make-illegal-states-unrepresentable -- DO NOT EDIT; regenerate with `relearn build` -->
+enum Job { Stopped, Running { pid: u32 } }       // a pid exists exactly when the job runs
+```
+
+* **Design the types before the logic.** Every state the program can be in is one value of one
+  type.
+* **Use a sum type in place of flags.** One enum variant per state replaces a bool and the fields
+  that go with it.
+* **Redesign until no two fields can disagree.** Merge them into one value that holds both facts.
+* **Give an absent or stopped state its own variant** (`[R:no-sentinel-values]`). A magic value
+  such as 0 is a state that the surrounding logic must remember to treat specially.
+
+Failure-mode check: **which combination of these fields means nothing, and what stops the code
+building it?**
+
+<!-- relearn:generated v0.1.0 sha256=8a4c66c32b034bb65a6d14d5b30bbc993ae8ac7a11eb2dbd970543789b059ef3 rules=R:make-illegal-states-unrepresentable -- DO NOT EDIT; regenerate with `relearn build` -->

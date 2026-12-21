@@ -194,6 +194,38 @@ their provenance is, rather than being copied here.
 - [ ] **`NOTHING YET — exposed`: `a-schema-change-takes-a-lock` was read, not run.** It needs a
   PostgreSQL server with two sessions.
 
+## A prose discipline — `domain-prose` (2026-12-21)
+
+- [x] **Seven codified rules in a new home, `prose`, with no glob**, and
+  `R:a-rule-is-example-actions-and-check` in `project-relearn`. Corpus 290 → 298.
+- [x] **Three `global` rules rewritten to the house form as samples**: `make-illegal-states-unrepresentable`,
+  `verify-through-production-path` and `signal-needs-a-consequence`. Front matter kept but for the error
+  class; incidents, recurrences and probes unchanged.
+- [ ] **George: judge the voice of the three samples** before the rest of `global` is rewritten.
+- [x] **The other 30 `global` rules rewritten to the house form** (2026-12-21), in six parallel batches.
+  Each kept its front matter but for the error class, its cited tags and every code line (checked by
+  script), and was then compared with its original by a reviewer that did not write it: 18 findings
+  (lost or shifted claims, one example mislabelled), all fixed. `global` grew from 65.3 KB to 75.4 KB
+  (words about 1 percent; the rest is examples and line breaks).
+- [ ] **George: decide whether two examples may stay.** `diff-against-the-known-good-state` and
+  `evidence-must-discriminate` have no `published_incident`; their new examples generalise the heating
+  incident in their own `incident` field (no brand, product or numbers but one 20-minute figure). The
+  same facts are already in each file's front matter.
+- [ ] **Rewrite the older sets to the house form**, in this order: `domain-rust`,
+  `domain-project-files`, `domain-disclosure`, `domain-low-latency`. Every rewrite keeps
+  each claim, example and cross-reference; a reviewer that did not write it compares it with the original, and
+  George reads the diff.
+- [ ] **`NOTHING YET — exposed`: whether the rewrites change behaviour.** `verify-through-production-path`
+  and `signal-needs-a-consequence` have probes: run `scripts/probe-run.sh` on each, old wording against
+  new (paid; `--dry-run` first for the estimate).
+- [ ] **`NOTHING YET — exposed`: no gate on prose.** Candidate stage of `scripts/check.sh`, report-only
+  at first: a body without `Failure-mode check`, a body without action bullets, `--` used as a dash, a
+  sentence over a length George sets. The limits are George's decision.
+- [ ] **Read Gopen and Swan** when americanscientist.org answers, and decide whether its stress-position
+  principle becomes a rule.
+- [ ] **Before this corpus is pushed:** `domain-prose` installed into `~/.claude` and recorded in
+  stochos-lab, as the push gate requires for a new home.
+
 ## A Rattle discipline — `domain-rattle` (2026-12-21)
 
 - [x] **17 codified rules, corpus 170 → 187, `domain-rattle` created**, path-scoped to `**/*.rt`

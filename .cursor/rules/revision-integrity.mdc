@@ -1,5 +1,5 @@
 ---
-description: After restructuring, verify references as a distinct pass (A restructuring edit silently invalidating references that were correct in the previous version -- antecedents, cross-references, counts, enumerations, promises -- with no error raised, and the author least able to see it because they autocomplete the missing text from memory of the draft they deleted)
+description: After restructuring, verify references as a distinct pass (Restructuring a text without rechecking its references, so antecedents, cross-references, counts, enumerations and promises that were true now point at nothing, unseen by the author)
 globs: 
 alwaysApply: true
 ---
@@ -8,14 +8,33 @@ alwaysApply: true
 
 > Partly enforced by hook:no-count-in-heading; antecedents, cross-references, counts in body text, and terms used before their definition is held by this instruction alone.
 
-Editing a structured artefact silently breaks references that the previous version made true. The edit raises no error, and rereading does not catch it: the author restores the deleted context from memory and reads a coherent passage that is not on the page.
+Editing a structured artefact silently breaks references that the previous version made true.
+The edit raises no error, and rereading does not catch it. The author restores the deleted
+context from memory, and reads a coherent passage that is not on the page.
 
-So run referential integrity as a **distinct pass**, after the restructuring and not during it. Every pronoun and comparative -- *this*, *neither*, *the former*, *the more important* -- must resolve within the current text. Every cross-reference must point where it claims. Every announced count must match what follows. Every term must be defined before it is used.
+```text
+Draft 1:  A setting either applies or errors. An instruction neither applies nor errors.
+Draft 2:  An instruction neither applies nor errors.      "neither": compared with what?
+```
 
-Two methods defeat author blindness where rereading cannot. Give the passage to a fresh reader instructed to report **comprehension failures only**, not content or style -- they have no deleted draft to autocomplete from. Or translate it into another language: if it cannot be rendered without adding words, the words are missing in the original.
+* **Check references as a distinct pass**, after the restructuring and not during it.
+* **Resolve every pronoun and comparative within the current text**: *this*, *neither*, *the
+  former*, *the more important*.
+* **Make every cross-reference point where it claims**, and every announced count match what
+  follows.
+* **Define every term before it is used.**
+* **Give the passage to a fresh reader, told to report comprehension failures only**, not content
+  or style. A fresh reader has no deleted draft to autocomplete from. This and translation defeat
+  author blindness where rereading cannot.
+* **Or translate it into another language.** If it cannot be rendered without adding words, those
+  words are missing in the original.
+* **Write a heading without its count.** A heading that states a count goes stale on the next
+  addition. Leave the number out rather than remembering to update it. Prefer structure that
+  cannot carry the defect: this is `[R:prefer-by-construction]` applied to prose.
 
-Prefer structure that cannot carry the defect. A heading that states a count goes stale on the next addition, so write the heading without the count rather than remembering to update it -- R:prefer-by-construction applied to prose.
+Failure-mode check: **what did this edit quietly leave pointing at nothing?** Ask it every time.
 
-This is the prose sibling of R:wired-artifact: a locally correct change with a silent non-local effect. Ask, every time: *what did this edit quietly leave pointing at nothing?*
+This is the prose sibling of `[R:wired-artifact]`: a locally correct change with a silent
+non-local effect.
 
-<!-- relearn:generated v0.1.0 sha256=8a6470a3a95ab2fb78f8c27b1d70c5baec2e6683390e8ec77c532d6665cb902e rules=R:revision-integrity -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=c12003bd2fbf6189f427ab2278b84b620787028e2c03f65e592081c90d595987 rules=R:revision-integrity -- DO NOT EDIT; regenerate with `relearn build` -->

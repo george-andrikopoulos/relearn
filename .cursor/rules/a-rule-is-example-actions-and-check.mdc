@@ -1,0 +1,41 @@
+---
+description: Write a rule as an example, bold actions and one check question (Writing a rule as an essay, so its action is buried in argument and the reader acts on what it remembers rather than on what the rule says)
+globs: 
+alwaysApply: true
+---
+
+# Write a rule as an example, bold actions and one check question [R:a-rule-is-example-actions-and-check]
+
+> Written down from This library's house form: the SQL, shell, JavaScript, Go and pyo3 sets in rules/ at commit 20920cc -- read 2026-12-21.
+
+```text
+<front matter: the title is the claim; the error class is the mistake>
+
+<a sentence or two stating the behaviour>
+
+<an example that ran, where the rule has one>
+
+* **The action, in bold.** One or two sentences of why.
+* **The next action.** ...
+
+Failure-mode check: **one question the reader can ask of their own work?**
+
+<how this rule relates to others, one line each>
+```
+
+* **State the claim in the title**, as a sentence. The tag is its short name.
+* **Name one mistake in the error class**, in one sentence: what the reader does, and what it
+  causes. The explanation goes in the body.
+* **Open the body with a sentence or two stating the behaviour, then an example** where one
+  exists (`[R:an-example-carries-the-claim]`).
+* **Give one action per bullet, opening with the action in bold**
+  (`[R:the-action-comes-before-the-reason]`).
+* **End with "Failure-mode check:"** and one bold question.
+* **Put relations to other rules last**, one line each. Cite a rule; do not restate it
+  (`[R:one-home-per-rule]`).
+* **Write the sentences to the prose rules**: `[R:one-idea-per-sentence]`, `[R:say-what-to-do]`,
+  `[R:the-verb-names-the-action]`, `[R:a-requirement-says-must]`.
+
+Failure-mode check: **can a reader act on this rule from its title and its bold text alone?**
+
+<!-- relearn:generated v0.1.0 sha256=12b20e8a987d52ed1a4d4c1cd30929e30beb7d748c3bd82162ced0dfbdd49bd5 rules=R:a-rule-is-example-actions-and-check -- DO NOT EDIT; regenerate with `relearn build` -->

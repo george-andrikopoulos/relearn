@@ -1,7 +1,7 @@
 +++
 tag = "R:revision-integrity"
 title = "After restructuring, verify references as a distinct pass"
-error_class = "A restructuring edit silently invalidating references that were correct in the previous version -- antecedents, cross-references, counts, enumerations, promises -- with no error raised, and the author least able to see it because they autocomplete the missing text from memory of the draft they deleted"
+error_class = "Restructuring a text without rechecking its references, so antecedents, cross-references, counts, enumerations and promises that were true now point at nothing, unseen by the author"
 home = { kind = "global" }
 created = "2026-08-11"
 origin = "mined"
@@ -60,12 +60,31 @@ input = '## The three guarantees'
 expect = "clean"
 +++
 
-Editing a structured artefact silently breaks references that the previous version made true. The edit raises no error, and rereading does not catch it: the author restores the deleted context from memory and reads a coherent passage that is not on the page.
+Editing a structured artefact silently breaks references that the previous version made true.
+The edit raises no error, and rereading does not catch it. The author restores the deleted
+context from memory, and reads a coherent passage that is not on the page.
 
-So run referential integrity as a **distinct pass**, after the restructuring and not during it. Every pronoun and comparative -- *this*, *neither*, *the former*, *the more important* -- must resolve within the current text. Every cross-reference must point where it claims. Every announced count must match what follows. Every term must be defined before it is used.
+```text
+Draft 1:  A setting either applies or errors. An instruction neither applies nor errors.
+Draft 2:  An instruction neither applies nor errors.      "neither": compared with what?
+```
 
-Two methods defeat author blindness where rereading cannot. Give the passage to a fresh reader instructed to report **comprehension failures only**, not content or style -- they have no deleted draft to autocomplete from. Or translate it into another language: if it cannot be rendered without adding words, the words are missing in the original.
+* **Check references as a distinct pass**, after the restructuring and not during it.
+* **Resolve every pronoun and comparative within the current text**: *this*, *neither*, *the
+  former*, *the more important*.
+* **Make every cross-reference point where it claims**, and every announced count match what
+  follows.
+* **Define every term before it is used.**
+* **Give the passage to a fresh reader, told to report comprehension failures only**, not content
+  or style. A fresh reader has no deleted draft to autocomplete from. This and translation defeat
+  author blindness where rereading cannot.
+* **Or translate it into another language.** If it cannot be rendered without adding words, those
+  words are missing in the original.
+* **Write a heading without its count.** A heading that states a count goes stale on the next
+  addition. Leave the number out rather than remembering to update it. Prefer structure that
+  cannot carry the defect: this is `[R:prefer-by-construction]` applied to prose.
 
-Prefer structure that cannot carry the defect. A heading that states a count goes stale on the next addition, so write the heading without the count rather than remembering to update it -- R:prefer-by-construction applied to prose.
+Failure-mode check: **what did this edit quietly leave pointing at nothing?** Ask it every time.
 
-This is the prose sibling of R:wired-artifact: a locally correct change with a silent non-local effect. Ask, every time: *what did this edit quietly leave pointing at nothing?*
+This is the prose sibling of `[R:wired-artifact]`: a locally correct change with a silent
+non-local effect.
