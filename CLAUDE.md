@@ -179,6 +179,9 @@ bash scripts/no-float-money.sh --self-test  # the detector's own probe, both dir
 # pack — claude-pack/, rules-pack/ — that a pushed commit touches. It never refuses.
 bash scripts/pack-sync-reminder.sh --self-test   # each pack's line on its push, silent otherwise
 
+# The gate's scratch repositories leave the one GIT_DIR names alone (a push from a linked worktree).
+bash scripts/git-env-isolation.sh   # 0 isolated / 1 a decoy changed / 2 could not check
+
 # The loader constants `relearn budget` assumes (src/loadset.rs), re-read from the
 # installed Claude Code by the formula's shape. scripts/check.sh runs both; with no
 # install found, or a compiled one (2.1.346 on), it prints UNCHECKED rather than passing.

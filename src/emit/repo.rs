@@ -830,6 +830,17 @@ esac
   echo "DISARMED (exit 2, not a pass): git is not on PATH, so no tree or commit case ran"
   exit 2
 fi
+# Git exports GIT_DIR to a hook run from a linked worktree. Inherited here, it
+# would point every `git init`, `config` and `add` below at that repository
+# instead of the scratch one, so git's own list of such variables is cleared.
+if [ -n "$need_git" ]; then
+  local_env="$(git rev-parse --local-env-vars)" && [ -n "$local_env" ] || {
+    echo "DISARMED (exit 2, not a pass): git did not list its repository variables"
+    exit 2
+  }
+  # shellcheck disable=SC2086 # one variable name per word, split on purpose
+  unset $local_env
+fi
 work="$(mktemp -d)" || { echo "FAIL: no scratch directory"; exit 1; }
 trap 'rm -rf "$work"' EXIT
 : > "$work/empty-config" || { echo "FAIL: no scratch config"; exit 1; }

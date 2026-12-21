@@ -79,7 +79,13 @@ remind() {
 }
 
 self_test() {
-    local tmp failed=0
+    local tmp failed=0 local_env
+    # Git exports GIT_DIR to a hook run from a linked worktree. Inherited here,
+    # it would send the commits below to that repository, not the throwaway one.
+    # Normal mode keeps it: the pushed repository is the one it asks about.
+    local_env=$(git rev-parse --local-env-vars) && [ -n "$local_env" ] || return 2
+    # shellcheck disable=SC2086 # one variable name per word, split on purpose
+    unset $local_env
     tmp=$(mktemp -d) || return 2
     trap 'rm -rf "$tmp"' RETURN
     mkdir -p "$tmp/repo" "$tmp/nohooks"

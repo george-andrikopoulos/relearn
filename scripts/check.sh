@@ -63,6 +63,9 @@ stage hooks-pack-fixtures bash hooks-pack/hooks/test-detectors.sh
 # The load-log hook on the production path: synthetic payloads through the
 # generated script. Exit 2 means jq is missing, which is DISARMED, not a pass.
 stage load-log-fixtures bash load-log-pack/hooks/test-load-log.sh
+# The fixture repositories the stages below make, with GIT_DIR naming a decoy, as
+# git sets it for a push from a linked worktree. The decoy must not change.
+stage git-env-isolation bash scripts/git-env-isolation.sh
 # Repository gates on the production path: every fixture's records through the
 # generated awk judge, and every gate run whole over a synthetic checkout built
 # from tests/gates/. Exit 2 means git is missing: no tree ran, not a pass.
@@ -105,7 +108,7 @@ fi
 stage probe-self-test bash scripts/probe-run.sh --self-test
 
 if [ "${#failed[@]}" -eq 0 ]; then
-    echo "PASS: rustfmt, clippy, test, verify x7, hook fixtures, load-log fixtures, gate fixtures, eol gate, root-documents gate, lint, money-scan, pack-sync, ${loader_verdict:+$loader_verdict, }probe self-test, load budget"
+    echo "PASS: rustfmt, clippy, test, verify x7, hook fixtures, load-log fixtures, git-env isolation, gate fixtures, eol gate, root-documents gate, lint, money-scan, pack-sync, ${loader_verdict:+$loader_verdict, }probe self-test, load budget"
     [ -n "$loader_verdict" ] || echo "UNCHECKED, not a pass: loader constants"
     exit 0
 fi

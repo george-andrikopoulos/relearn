@@ -1630,6 +1630,23 @@ flagged, and passed. The loader-constants stage read the Windows install through
 macOS is not run. This is one observation, not a standing gate: a push still grades only the
 platform it is made from.
 
+### The gate's throwaway repositories never touch the one being pushed (added 2026-12-21)
+
+**What.** Git exports `GIT_DIR` to a hook run from a linked worktree. The gate's fixture runners
+make scratch repositories, and with `GIT_DIR` inherited their `git init`, `config` and `commit`
+went to the repository being pushed: on 2026-12-21 that left it with `core.bare = true`, a stray
+config entry and four fixture commits on the pushed branch. `test-gates.sh`,
+`pack-sync-reminder.sh --self-test` and `probe-run.sh` now clear every variable
+`git rev-parse --local-env-vars` lists before making a repository. `test-gates.sh` is DISARMED
+(exit 2) if git lists none.
+
+**Enforced by:** `scripts/git-env-isolation.sh`, a stage of `scripts/check.sh`. It runs the first
+two with `GIT_DIR` naming a decoy repository and fails if the decoy's config, refs, index or log
+changed, after a known-bad runner has shown that it sees such a change. Red-checked 2026-12-21
+against the unfixed `test-gates.sh`. `probe-run.sh` makes its repositories only in a paid run, so
+it is held by its text: a script in the scripts or pack folders that runs `git init` must also
+clear the variables. That text check does not see the order of the two.
+
 ### A push that changes `claude-pack/` says the account copies are behind (added 2026-10-27)
 
 **What.** Once every pre-push gate has passed, `.githooks/pre-push` hands the refs being pushed

@@ -24,6 +24,17 @@ if [ -n "$need_git" ] && ! command -v git >/dev/null 2>&1; then
   echo "DISARMED (exit 2, not a pass): git is not on PATH, so no tree or commit case ran"
   exit 2
 fi
+# Git exports GIT_DIR to a hook run from a linked worktree. Inherited here, it
+# would point every `git init`, `config` and `add` below at that repository
+# instead of the scratch one, so git's own list of such variables is cleared.
+if [ -n "$need_git" ]; then
+  local_env="$(git rev-parse --local-env-vars)" && [ -n "$local_env" ] || {
+    echo "DISARMED (exit 2, not a pass): git did not list its repository variables"
+    exit 2
+  }
+  # shellcheck disable=SC2086 # one variable name per word, split on purpose
+  unset $local_env
+fi
 work="$(mktemp -d)" || { echo "FAIL: no scratch directory"; exit 1; }
 trap 'rm -rf "$work"' EXIT
 : > "$work/empty-config" || { echo "FAIL: no scratch config"; exit 1; }
@@ -225,4 +236,4 @@ fi
 echo "FAIL: $failed of $((pass + failed)) gate case(s) disagree with the generated scripts"
 exit 1
 
-# <!-- relearn:generated v0.1.0 sha256=918591018d0c283d684f79e79203cbd862120d1e1689fc9d90a8d0cb9895a2de rules=R:borrow-in-signatures,R:features-ledger-names-its-artefact,R:five-files-no-more,R:no-secrets-in-config-repo,R:no-tool-attribution-in-public-artefacts,R:one-home-per-rule,R:pin-eol-for-executable-text -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.1.0 sha256=62bc271e85dc938e24d75457790cbbc731acc4aa21d087847a2e41b812c9b050 rules=R:borrow-in-signatures,R:features-ledger-names-its-artefact,R:five-files-no-more,R:no-secrets-in-config-repo,R:no-tool-attribution-in-public-artefacts,R:one-home-per-rule,R:pin-eol-for-executable-text -- DO NOT EDIT; regenerate with `relearn build` -->

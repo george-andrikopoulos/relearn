@@ -45,6 +45,15 @@
 
 set -u
 
+# Every `git init` below is for a scratch workspace. Git exports GIT_DIR to a hook
+# run from a linked worktree, and inherited it would name that repository instead.
+local_env=$(git rev-parse --local-env-vars) && [ -n "$local_env" ] || {
+    echo "probe-run: git did not list its repository variables" >&2
+    exit 2
+}
+# shellcheck disable=SC2086 # one variable name per word, split on purpose
+unset $local_env
+
 repo=$(cd "$(dirname "$0")/.." && pwd)
 rules="$repo/rules"
 probes="$repo/tests/probes"
