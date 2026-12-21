@@ -12,14 +12,14 @@ in the current state does not exist, and calling it is a compile error. Run on r
 ```rust
 struct Connection<S> { stage: S }
 impl Connection<Connected> {
-    fn authenticate(self, token: &str) -> Connection<Authenticated> { todo!() }
+    fn authenticate(self) -> Connection<Authenticated> { todo!() }
 }
 impl Connection<Authenticated> {
-    fn query(&self, sql: &str) { todo!() }
+    fn send(&self, msg: &[u8]) { todo!() }
 }
 
-conn.query("select 1");  // conn: Connection<Connected>
-// error[E0599]: no method named `query` found for struct
+conn.send(b"ping");  // conn: Connection<Connected>
+// error[E0599]: no method named `send` found for struct
 //   `Connection<Connected>` in the current scope
 ```
 
@@ -38,4 +38,4 @@ the call impossible?**
 thing is an operation at the wrong moment, not a contradictory pair of fields. The remedy is the
 same: make it unrepresentable rather than guarded.
 
-<!-- relearn:generated v0.1.0 sha256=e5633dadc73876e82062a0efbf004f177e2a6135353b25624f5339c7d1d64755 rules=R:typestate-for-protocols -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=7979fe94716e894eeae3af7798896d1a761b7c246beac5ca9bb2b11c07f93c7a rules=R:typestate-for-protocols -- DO NOT EDIT; regenerate with `relearn build` -->

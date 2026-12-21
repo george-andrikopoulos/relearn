@@ -16,14 +16,14 @@ in the current state does not exist, and calling it is a compile error. Run on r
 ```rust
 struct Connection<S> { stage: S }
 impl Connection<Connected> {
-    fn authenticate(self, token: &str) -> Connection<Authenticated> { todo!() }
+    fn authenticate(self) -> Connection<Authenticated> { todo!() }
 }
 impl Connection<Authenticated> {
-    fn query(&self, sql: &str) { todo!() }
+    fn send(&self, msg: &[u8]) { todo!() }
 }
 
-conn.query("select 1");  // conn: Connection<Connected>
-// error[E0599]: no method named `query` found for struct
+conn.send(b"ping");  // conn: Connection<Connected>
+// error[E0599]: no method named `send` found for struct
 //   `Connection<Connected>` in the current scope
 ```
 

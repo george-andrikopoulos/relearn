@@ -183,12 +183,12 @@ Visibility is the statement of what may still be changed freely. It is the only 
 compiler can check, so it is not paperwork.
 
 ```rust
-pub use store::Store; // the crate root: the public API is a list someone wrote
+pub use store::Registry; // the crate root: the public API is a list someone wrote
 
 mod store {
-    pub struct Store { rows: Vec<String> }
-    pub(crate) fn migrate(s: &mut Store) { s.rows.clear(); } // crate-wide
-    fn append(s: &mut Store, row: String) { s.rows.push(row); } // after a check
+    pub struct Registry { entries: Vec<String> }
+    pub(crate) fn reset(r: &mut Registry) { r.entries.clear(); } // crate-wide
+    fn add(r: &mut Registry, entry: String) { r.entries.push(entry); } // after a check
 }
 ```
 
@@ -497,14 +497,14 @@ in the current state does not exist, and calling it is a compile error. Run on r
 ```rust
 struct Connection<S> { stage: S }
 impl Connection<Connected> {
-    fn authenticate(self, token: &str) -> Connection<Authenticated> { todo!() }
+    fn authenticate(self) -> Connection<Authenticated> { todo!() }
 }
 impl Connection<Authenticated> {
-    fn query(&self, sql: &str) { todo!() }
+    fn send(&self, msg: &[u8]) { todo!() }
 }
 
-conn.query("select 1");  // conn: Connection<Connected>
-// error[E0599]: no method named `query` found for struct
+conn.send(b"ping");  // conn: Connection<Connected>
+// error[E0599]: no method named `send` found for struct
 //   `Connection<Connected>` in the current scope
 ```
 
@@ -619,4 +619,4 @@ This rule is the in-flight half of a pair:
   in `.gitattributes`.
 * A repository can satisfy either and fail the other.
 
-<!-- relearn:generated v0.1.0 sha256=d718216e89253c4c356b57d975817a7f3e6ce28a0638cd10034a92bbb87510fa rules=R:a-rust-file-holds-more-than-rust,R:async-all-the-way,R:borrow-in-signatures,R:design-types-first,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=e323fc5d929050081a1255ecd8d6b39819e95fbd958c139dc0517c97acf020a8 rules=R:a-rust-file-holds-more-than-rust,R:async-all-the-way,R:borrow-in-signatures,R:design-types-first,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures -- DO NOT EDIT; regenerate with `relearn build` -->

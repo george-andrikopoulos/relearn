@@ -10,12 +10,12 @@ Visibility is the statement of what may still be changed freely. It is the only 
 compiler can check, so it is not paperwork.
 
 ```rust
-pub use store::Store; // the crate root: the public API is a list someone wrote
+pub use store::Registry; // the crate root: the public API is a list someone wrote
 
 mod store {
-    pub struct Store { rows: Vec<String> }
-    pub(crate) fn migrate(s: &mut Store) { s.rows.clear(); } // crate-wide
-    fn append(s: &mut Store, row: String) { s.rows.push(row); } // after a check
+    pub struct Registry { entries: Vec<String> }
+    pub(crate) fn reset(r: &mut Registry) { r.entries.clear(); } // crate-wide
+    fn add(r: &mut Registry, entry: String) { r.entries.push(entry); } // after a check
 }
 ```
 
@@ -40,4 +40,4 @@ that?**
 item. The two are separable: a private field on a `pub` type leaks structure, and a `pub(crate)`
 type with public fields leaks none. Satisfying either says nothing about the other.
 
-<!-- relearn:generated v0.1.0 sha256=b68ae9859ca697158fa8b5f9e92c44b4d90f611197a36c6c8334fc5b3c47d318 rules=R:module-visibility-is-deliberate -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=14b7624642338b1c1663d465f0e4983de8faee095ab2e4f7dfb2606eef971da9 rules=R:module-visibility-is-deliberate -- DO NOT EDIT; regenerate with `relearn build` -->

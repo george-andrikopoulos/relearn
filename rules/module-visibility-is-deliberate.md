@@ -14,12 +14,12 @@ Visibility is the statement of what may still be changed freely. It is the only 
 compiler can check, so it is not paperwork.
 
 ```rust
-pub use store::Store; // the crate root: the public API is a list someone wrote
+pub use store::Registry; // the crate root: the public API is a list someone wrote
 
 mod store {
-    pub struct Store { rows: Vec<String> }
-    pub(crate) fn migrate(s: &mut Store) { s.rows.clear(); } // crate-wide
-    fn append(s: &mut Store, row: String) { s.rows.push(row); } // after a check
+    pub struct Registry { entries: Vec<String> }
+    pub(crate) fn reset(r: &mut Registry) { r.entries.clear(); } // crate-wide
+    fn add(r: &mut Registry, entry: String) { r.entries.push(entry); } // after a check
 }
 ```
 
