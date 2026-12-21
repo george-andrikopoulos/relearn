@@ -1,7 +1,7 @@
 +++
 tag = "R:make-illegal-states-unrepresentable"
 title = "Make illegal states unrepresentable"
-error_class = "Designing types that permit contradictory or invalid states -- a bool beside an Option that can disagree, two fields that can contradict -- so the logic must defensively guard what the type should have forbidden"
+error_class = "Designing types that allow contradictory states, such as a bool beside an Option that can disagree, so the logic must guard what the type could have forbidden"
 home = { kind = "global" }
 created = "2026-07-16"
 origin = "mined"
@@ -10,4 +10,19 @@ incident = "The foundation of the type-driven discipline; the recurring class is
 published_incident = "The recurring class is a type that admits states the surrounding logic must remember to guard, so every guard is a place the next reader can forget. Its sharpest instance was a service's stopped state encoded as a zero value of an existing numeric type: a downstream gate read that zero as an ordinary measurement, compared it against a minimum, and suppressed forever the recovery the system existed to perform."
 +++
 
-Before writing logic, design the types so invalid states cannot be constructed: sum types over boolean flags, one field that cannot contradict another. If two fields can disagree, redesign until they cannot. R:no-sentinel-values is the corollary -- an absent or stopped state is an enum variant, not a magic value the surrounding logic must remember to special-case.
+```rust
+struct Job { running: bool, pid: Option<u32> }   // running: false, pid: Some(7) -- which is true?
+
+enum Job { Stopped, Running { pid: u32 } }       // a pid exists exactly when the job runs
+```
+
+* **Design the types before the logic.** Every state the program can be in is one value of one
+  type.
+* **Use a sum type in place of flags.** One enum variant per state replaces a bool and the fields
+  that go with it.
+* **Redesign until no two fields can disagree.** Merge them into one value that holds both facts.
+* **Give an absent or stopped state its own variant** (`[R:no-sentinel-values]`). A magic value
+  such as 0 is a state that the surrounding logic must remember to treat specially.
+
+Failure-mode check: **which combination of these fields means nothing, and what stops the code
+building it?**

@@ -1,0 +1,30 @@
+---
+description: Give each sentence one idea, and each paragraph one point (Joining several ideas into one sentence with commas, dashes and which-clauses, so the reader must hold them all at once and drops one)
+globs: 
+alwaysApply: false
+---
+
+# Give each sentence one idea, and each paragraph one point [R:one-idea-per-sentence]
+
+> Written down from digital.gov Plain language guide, Writing (the current adaptation of the Federal Plain Language Guidelines; the 2011 PDF now redirects to it), Write short sentences, and Paragraphs; Google developer documentation style guide, Lists -- read 2026-12-21.
+
+```text
+Before: A check that is right, whose verdict arrives whole, and that changes nothing is read
+        once out of novelty and never again -- and the condition it reports then degrades
+        quietly behind a line of text that says it is degrading.                  (43 words)
+After:  A correct check that changes nothing is read once, then ignored. Meanwhile the
+        condition it reports gets worse.                                       (8 and 6 words)
+```
+
+* **Split at "and", "which", "so" and a dash.** Each is where one idea ends and the next begins.
+  Make each part the subject of its own sentence.
+* **Keep a paragraph under 150 words**, in three to eight sentences, and never over 250. These are
+  the plain-language guide's numbers.
+* **Count ideas, not words.** A sentence that lists three short items reads fine. Length is a
+  reason to look, not a verdict.
+* **Turn parallel ideas into a list.** Number it when the order matters, use bullets when it does
+  not, and introduce it with a full sentence.
+
+Failure-mode check: **how many things does this sentence ask the reader to hold at once?**
+
+<!-- relearn:generated v0.1.0 sha256=833a052e8f7007b5cc6fc342ea2cf42ea533e2bcf0b987689b7cf939cc6dea3e rules=R:one-idea-per-sentence -- DO NOT EDIT; regenerate with `relearn build` -->

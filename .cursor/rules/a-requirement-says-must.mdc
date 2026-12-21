@@ -1,0 +1,31 @@
+---
+description: State a requirement as a command or with must, never with should (Writing a requirement with should, will or please, so the reader cannot tell whether it is required, and may treat it as optional)
+globs: 
+alwaysApply: false
+---
+
+# State a requirement as a command or with must, never with should [R:a-requirement-says-must]
+
+> Written down from Google developer documentation style guide, Word list (should, will, can, simple, easy), Procedures and Tone -- read 2026-12-21.
+
+```text
+Before: The helper should return the row count.
+After:  Make the helper return the row count.     (or: The helper must return the row count.)
+
+Before: Please simply run the migration first.
+After:  Run the migration first.
+```
+
+* **Write a requirement as a command, or with "must".** Either one tells the reader there is no
+  choice.
+* **Use "can" only for a real choice**: permission, ability, or a step the reader may skip.
+* **Drop "should".** It does not say whether the reader may skip the step.
+* **Describe what happens in the present tense**, not with "will": "The build fails", not "The
+  build will fail".
+* **Leave out "please", "simply" and "easy".** They add no instruction, and "easy" tells a reader
+  who is stuck that the fault is theirs.
+
+Failure-mode check: **from the verb alone, can the reader tell whether this is required, allowed or
+forbidden?**
+
+<!-- relearn:generated v0.1.0 sha256=8b1dfeec7d852d270556ba520d82b2594e65ea50a506af0b1b5a664eb024e3df rules=R:a-requirement-says-must -- DO NOT EDIT; regenerate with `relearn build` -->

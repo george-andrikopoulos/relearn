@@ -1,7 +1,7 @@
 +++
 tag = "R:verify-through-production-path"
 title = "Verify through the production path"
-error_class = "Verifying a feature through a stand-in wiring (dev override, mock transport, alternate config channel) instead of the exact channel production uses"
+error_class = "Verifying a feature through a stand-in, such as a dev override, a mock transport or another config channel, instead of the channel production uses"
 home = { kind = "global" }
 created = "2026-07-16"
 origin = "mined"
@@ -28,6 +28,19 @@ window = "after-last"
 anchor = { event = "write", pattern = '(^|/)(deploy/env|dev/allow\.txt|dev/run-local\.sh|lib/allowlist\.sh|bin/serve)$' }
 +++
 
-Before declaring anything verified, run at least one check through the exact channel production uses: same env var, same startup script, same config file, same transport. A test that exercises a stand-in is evidence the stand-in works, not that the feature does. Ask: which line of production wiring did my test NOT execute? That line is where it breaks.
+```text
+Smoke test:  dev OPTIONS_FILE override -> allowlist    pass
+Production:  run.sh -> ALLOWED_CIDRS -> allowlist     not JSON: disabled, fails open
+```
 
-Instructions you hand someone to run are production wiring too. They run in that person's shell, against their files, not the shell you verified in. Run them as written, in that shell, against the real artefact before handing them over, or say plainly that they are untested.
+* **Run at least one check through the channel production uses** before calling anything
+  verified: the same environment variable, startup script, config file and transport.
+* **Take a stand-in's pass as a pass for the stand-in.** It is not evidence for the path it
+  replaced.
+* **Find the line the tests skipped.** Ask which line of production wiring no check executed. That
+  line is where it breaks.
+* **Run what you hand over.** Commands you give someone run in their shell, against their files,
+  not in the shell you verified in. Run them as written, in that shell, against the real artefact.
+  Otherwise, say plainly that they are untested.
+
+Failure-mode check: **which line of production wiring did my check not execute?**

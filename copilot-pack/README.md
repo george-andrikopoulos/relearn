@@ -9,7 +9,7 @@ as custom instructions. Download this folder, copy one file into your repository
 copilot-pack/
 ├── README.md                          this file
 └── .github/
-    └── copilot-instructions.md        240 rules, 6709 lines — the instruction file
+    └── copilot-instructions.md        248 rules, 6945 lines — the instruction file
 ```
 
 The instruction file is **generated** by `relearn build --targets copilot` from the
@@ -33,7 +33,8 @@ neutral rule library in [`rules/`](../rules). It carries every rule in the libra
 | `domain-sql` | 18 | SQL and schema migrations, with SQLite and PostgreSQL named where they differ — bound values, nulls in filters, constraints and aggregates, joins, ordering, upserts, lost updates, write transactions, query plans, migrations and locks |
 | `domain-iam` | 15 | Identity and access management — workload identity federation and its trust conditions, token verification, credential lifetime, FIDO2/WebAuthn and passkeys, recovery, least privilege, object-level authorization, principals, just-in-time elevation, deprovisioning, OAuth and IAM as reviewed code |
 | `domain-agent-tooling` | 1 | Building tools and tool loops for agents: where a model turn earns its round trip and where a script should carry the chain instead |
-| `project-*` | 7 | Rules belonging to the `relearn`, `stochos-lab` and `design-architecture-tool` repositories specifically |
+| `domain-prose` | 7 | Writing instructions and rules for people and models — the action first, conditions before instructions, one idea per sentence, positive instructions, actors as subjects, must for requirements, examples that ran |
+| `project-*` | 8 | Rules belonging to the `relearn`, `stochos-lab` and `design-architecture-tool` repositories specifically |
 
 These counts are hand-written, and they went wrong exactly as you would expect while
 nothing read them: this table said 27 / 18 / 7 for long enough to sum to 52 while the
@@ -350,13 +351,13 @@ the body, and any edit makes the next regeneration a conflict and is silently re
 Add front-matter (applyTo:) only if the agreed path is a path-scoped *.instructions.md
 file, and only that one key.
 
-STEP 4 — Report the final path, the line count (expected: 6709), and confirm that no
+STEP 4 — Report the final path, the line count (expected: 6945), and confirm that no
 other file was created or modified.
 ```
 
 The expected line count belongs in the prompt because it is the one check the person
-pasting it can make without reading the file: 6709 for this pack. A single-home build is
-shorter — 716 for `global` alone, 235 for `domain-rust` alone — so correct the number if
+pasting it can make without reading the file: 6945 for this pack. A single-home build is
+shorter — 765 for `global` alone, 235 for `domain-rust` alone — so correct the number if
 you narrowed the set (see *Seven rules are about other repositories*, below). Every figure
 in this paragraph and in the prompt is read back by `tests/pack_counts.rs`, the single-home
 ones by building that home alone.

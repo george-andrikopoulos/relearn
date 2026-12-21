@@ -294,7 +294,22 @@ The test: *what would have to be true for this sentence to be false, and what re
 
 ## Make illegal states unrepresentable [R:make-illegal-states-unrepresentable]
 
-Before writing logic, design the types so invalid states cannot be constructed: sum types over boolean flags, one field that cannot contradict another. If two fields can disagree, redesign until they cannot. R:no-sentinel-values is the corollary -- an absent or stopped state is an enum variant, not a magic value the surrounding logic must remember to special-case.
+```rust
+struct Job { running: bool, pid: Option<u32> }   // running: false, pid: Some(7) -- which is true?
+
+enum Job { Stopped, Running { pid: u32 } }       // a pid exists exactly when the job runs
+```
+
+* **Design the types before the logic.** Every state the program can be in is one value of one
+  type.
+* **Use a sum type in place of flags.** One enum variant per state replaces a bool and the fields
+  that go with it.
+* **Redesign until no two fields can disagree.** Merge them into one value that holds both facts.
+* **Give an absent or stopped state its own variant** (`[R:no-sentinel-values]`). A magic value
+  such as 0 is a state that the surrounding logic must remember to treat specially.
+
+Failure-mode check: **which combination of these fields means nothing, and what stops the code
+building it?**
 
 ## Measure cost-per-completed-task; never choose by price tier [R:measure-cost-per-task]
 
@@ -614,19 +629,40 @@ result: the path you grepped, the repository you read, and what was or was not t
 
 > Has recurred 1 time(s) since it was written; most recently 2026-09-20.
 
-Attach a consequence to a signal, or stop emitting it. A check that is right, whose verdict arrives whole, and that changes nothing is read once out of novelty and never again -- and the condition it reports then degrades quietly behind a line of text that says it is degrading.
+```text
+Signal:   a session-start hook prints "relearn cannot parse the rule library"
+Result:   nobody acts for five days; every session runs on rules five days stale
+Control:  `relearn lint` fails CI on an unheld recurrence, and nobody ignored it
+```
 
-**The consequence is what makes a signal a control.** Exit non-zero. Fail the build. Block the write. Refuse the push. Until one of those is attached, what exists is a description of a problem, and a ledger that counts it as coverage is overstating what the system holds.
+* **Attach a consequence, or stop emitting the signal.** A correct signal that changes nothing is
+  read once, then ignored. Meanwhile the condition it reports gets worse.
+* **Make the consequence a state change**: exit non-zero, fail the build, block the write, refuse
+  the push. Until then the signal describes a problem. Do not count it as coverage.
+* **Fire it on an event that already happens**: a commit, a push, a build, a test run. A gate that
+  someone must remember to run is the same defect one level up. The gate that would have caught
+  this rule's incident existed, and nobody ran it. If what fires it is a person's intention,
+  nothing is attached yet.
+* **If the signal must stay advisory, name its reader.** Some must: the judgement is a person's,
+  or the input comes from strangers, and failing CI on it would hand them your build. Then say
+  whose job it is to read it, how often, and what they do with it. "It prints at startup" names
+  nobody.
+* **Say what advisory costs, and who pays.** It spends someone's attention on every run, for as
+  long as it exists. A blocking rule is decided once.
+* **Treat a signal that always fires like one that never fires.** One is invisible and the other
+  is furniture: an always-red gate is as muted as a never-red one. Neither changes a state that
+  costs anyone anything.
 
-**Attach it to something that already must happen.** A commit, a push, a build, a test run. A consequence bolted to a command someone has to remember to invoke is the same defect one level up, and it fails the same way: the gate that would have caught the incident behind this rule existed and was not run, because running it was also a choice. Ask which unavoidable event this fires on. If the answer names a person's intention rather than an event, nothing has been attached yet.
+Failure-mode check: **what breaks if nobody reads this?** If the answer is "nothing breaks, it
+just stays wrong", it is not a control. Do not count it as one.
 
-**Advisory is a legitimate design, and it is the expensive one.** Sometimes a signal must not block: the judgement is genuinely human, or the input comes from strangers and failing CI on it would hand them your build. Then the consequence is a *named reader on a schedule* -- whose job, how often, and what they do with it. "It is printed at startup" is not a reader; nobody is on the hook for a line of output. Choosing advisory means choosing to spend somebody's attention every time, forever, rather than deciding the escalation rule once. Say so when you choose it, and say who pays.
+The same chain, broken at other links:
 
-**Two shapes, one cause.** A signal that never fires is ignored because it is invisible; a signal that always fires is ignored because it is furniture. An always-red gate is a muted gate exactly as a never-red one is. What both lack is a state change that costs somebody something.
-
-The test, at the moment you write the warning: *what breaks if nobody reads this?* If the answer is "nothing breaks, it just stays wrong", it is not a control and must not be counted as one.
-
-Fourth position in an existing family, and the one where every link holds. `[R:guarantee-needs-a-reader]` -- nothing checks the claim. `[R:wired-artifact]` -- something checks it and accepts evidence anything could produce. `[R:verdict-survives-the-channel]` -- the check is right and its verdict is destroyed in transit. `[R:reconcile-wiring-at-start]` -- the control goes dark without announcing it. Here the check is correct, the wiring is live, the verdict is intact and delivered, and the chain still ends, because its last link was a person with nothing at stake.
+* `[R:guarantee-needs-a-reader]`: nothing checks the claim.
+* `[R:wired-artifact]`: the check accepts evidence that anything could produce.
+* `[R:verdict-survives-the-channel]`: the verdict is lost in transit.
+* `[R:reconcile-wiring-at-start]`: the control goes dark without saying so.
+* This rule: every link holds, and the chain still ends at a person with nothing at stake.
 
 ## Describe a practice from the artefact that defines it, never from the genre [R:source-practice-from-its-artefact]
 
@@ -704,9 +740,22 @@ there is no evidence yet.
 
 > Has recurred 2 time(s) since it was written; most recently 2026-12-01.
 
-Before declaring anything verified, run at least one check through the exact channel production uses: same env var, same startup script, same config file, same transport. A test that exercises a stand-in is evidence the stand-in works, not that the feature does. Ask: which line of production wiring did my test NOT execute? That line is where it breaks.
+```text
+Smoke test:  dev OPTIONS_FILE override -> allowlist    pass
+Production:  run.sh -> ALLOWED_CIDRS -> allowlist     not JSON: disabled, fails open
+```
 
-Instructions you hand someone to run are production wiring too. They run in that person's shell, against their files, not the shell you verified in. Run them as written, in that shell, against the real artefact before handing them over, or say plainly that they are untested.
+* **Run at least one check through the channel production uses** before calling anything
+  verified: the same environment variable, startup script, config file and transport.
+* **Take a stand-in's pass as a pass for the stand-in.** It is not evidence for the path it
+  replaced.
+* **Find the line the tests skipped.** Ask which line of production wiring no check executed. That
+  line is where it breaks.
+* **Run what you hand over.** Commands you give someone run in their shell, against their files,
+  not in the shell you verified in. Run them as written, in that shell, against the real artefact.
+  Otherwise, say plainly that they are untested.
+
+Failure-mode check: **which line of production wiring did my check not execute?**
 
 ## A success check consumes a sentinel nothing else can produce [R:wired-artifact]
 
@@ -718,4 +767,4 @@ The same test applies to enforcement claimed on a component: *what produces this
 
 A green check that cannot fail is worse than no check. It converts an open question into a settled one, so nobody looks again, and the thing it was protecting degrades behind a signal that says it is fine. This is the type-level and tooling-level sibling of R:verify-through-production-path, and it shares a family with R:guarantee-needs-a-reader: that rule fires when nothing enforces the claim, this one when something does and accepts the wrong evidence.
 
-<!-- relearn:generated v0.1.0 sha256=eb286e7214f0cd5ec6755d94da3a2217f5a21f504662364444de8b82fc5f4045 rules=R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=1b6e4288518df053161e0a8e56856661e78df2475944bd13be708fa09366270b rules=R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact -- DO NOT EDIT; regenerate with `relearn build` -->

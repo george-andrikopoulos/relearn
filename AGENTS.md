@@ -289,7 +289,22 @@ The test: *what would have to be true for this sentence to be false, and what re
 
 ## Make illegal states unrepresentable [R:make-illegal-states-unrepresentable]
 
-Before writing logic, design the types so invalid states cannot be constructed: sum types over boolean flags, one field that cannot contradict another. If two fields can disagree, redesign until they cannot. R:no-sentinel-values is the corollary -- an absent or stopped state is an enum variant, not a magic value the surrounding logic must remember to special-case.
+```rust
+struct Job { running: bool, pid: Option<u32> }   // running: false, pid: Some(7) -- which is true?
+
+enum Job { Stopped, Running { pid: u32 } }       // a pid exists exactly when the job runs
+```
+
+* **Design the types before the logic.** Every state the program can be in is one value of one
+  type.
+* **Use a sum type in place of flags.** One enum variant per state replaces a bool and the fields
+  that go with it.
+* **Redesign until no two fields can disagree.** Merge them into one value that holds both facts.
+* **Give an absent or stopped state its own variant** (`[R:no-sentinel-values]`). A magic value
+  such as 0 is a state that the surrounding logic must remember to treat specially.
+
+Failure-mode check: **which combination of these fields means nothing, and what stops the code
+building it?**
 
 ## Measure cost-per-completed-task; never choose by price tier [R:measure-cost-per-task]
 
@@ -609,19 +624,40 @@ result: the path you grepped, the repository you read, and what was or was not t
 
 > Has recurred 1 time(s) since it was written; most recently 2026-09-20.
 
-Attach a consequence to a signal, or stop emitting it. A check that is right, whose verdict arrives whole, and that changes nothing is read once out of novelty and never again -- and the condition it reports then degrades quietly behind a line of text that says it is degrading.
+```text
+Signal:   a session-start hook prints "relearn cannot parse the rule library"
+Result:   nobody acts for five days; every session runs on rules five days stale
+Control:  `relearn lint` fails CI on an unheld recurrence, and nobody ignored it
+```
 
-**The consequence is what makes a signal a control.** Exit non-zero. Fail the build. Block the write. Refuse the push. Until one of those is attached, what exists is a description of a problem, and a ledger that counts it as coverage is overstating what the system holds.
+* **Attach a consequence, or stop emitting the signal.** A correct signal that changes nothing is
+  read once, then ignored. Meanwhile the condition it reports gets worse.
+* **Make the consequence a state change**: exit non-zero, fail the build, block the write, refuse
+  the push. Until then the signal describes a problem. Do not count it as coverage.
+* **Fire it on an event that already happens**: a commit, a push, a build, a test run. A gate that
+  someone must remember to run is the same defect one level up. The gate that would have caught
+  this rule's incident existed, and nobody ran it. If what fires it is a person's intention,
+  nothing is attached yet.
+* **If the signal must stay advisory, name its reader.** Some must: the judgement is a person's,
+  or the input comes from strangers, and failing CI on it would hand them your build. Then say
+  whose job it is to read it, how often, and what they do with it. "It prints at startup" names
+  nobody.
+* **Say what advisory costs, and who pays.** It spends someone's attention on every run, for as
+  long as it exists. A blocking rule is decided once.
+* **Treat a signal that always fires like one that never fires.** One is invisible and the other
+  is furniture: an always-red gate is as muted as a never-red one. Neither changes a state that
+  costs anyone anything.
 
-**Attach it to something that already must happen.** A commit, a push, a build, a test run. A consequence bolted to a command someone has to remember to invoke is the same defect one level up, and it fails the same way: the gate that would have caught the incident behind this rule existed and was not run, because running it was also a choice. Ask which unavoidable event this fires on. If the answer names a person's intention rather than an event, nothing has been attached yet.
+Failure-mode check: **what breaks if nobody reads this?** If the answer is "nothing breaks, it
+just stays wrong", it is not a control. Do not count it as one.
 
-**Advisory is a legitimate design, and it is the expensive one.** Sometimes a signal must not block: the judgement is genuinely human, or the input comes from strangers and failing CI on it would hand them your build. Then the consequence is a *named reader on a schedule* -- whose job, how often, and what they do with it. "It is printed at startup" is not a reader; nobody is on the hook for a line of output. Choosing advisory means choosing to spend somebody's attention every time, forever, rather than deciding the escalation rule once. Say so when you choose it, and say who pays.
+The same chain, broken at other links:
 
-**Two shapes, one cause.** A signal that never fires is ignored because it is invisible; a signal that always fires is ignored because it is furniture. An always-red gate is a muted gate exactly as a never-red one is. What both lack is a state change that costs somebody something.
-
-The test, at the moment you write the warning: *what breaks if nobody reads this?* If the answer is "nothing breaks, it just stays wrong", it is not a control and must not be counted as one.
-
-Fourth position in an existing family, and the one where every link holds. `[R:guarantee-needs-a-reader]` -- nothing checks the claim. `[R:wired-artifact]` -- something checks it and accepts evidence anything could produce. `[R:verdict-survives-the-channel]` -- the check is right and its verdict is destroyed in transit. `[R:reconcile-wiring-at-start]` -- the control goes dark without announcing it. Here the check is correct, the wiring is live, the verdict is intact and delivered, and the chain still ends, because its last link was a person with nothing at stake.
+* `[R:guarantee-needs-a-reader]`: nothing checks the claim.
+* `[R:wired-artifact]`: the check accepts evidence that anything could produce.
+* `[R:verdict-survives-the-channel]`: the verdict is lost in transit.
+* `[R:reconcile-wiring-at-start]`: the control goes dark without saying so.
+* This rule: every link holds, and the chain still ends at a person with nothing at stake.
 
 ## Describe a practice from the artefact that defines it, never from the genre [R:source-practice-from-its-artefact]
 
@@ -699,9 +735,22 @@ there is no evidence yet.
 
 > Has recurred 2 time(s) since it was written; most recently 2026-12-01.
 
-Before declaring anything verified, run at least one check through the exact channel production uses: same env var, same startup script, same config file, same transport. A test that exercises a stand-in is evidence the stand-in works, not that the feature does. Ask: which line of production wiring did my test NOT execute? That line is where it breaks.
+```text
+Smoke test:  dev OPTIONS_FILE override -> allowlist    pass
+Production:  run.sh -> ALLOWED_CIDRS -> allowlist     not JSON: disabled, fails open
+```
 
-Instructions you hand someone to run are production wiring too. They run in that person's shell, against their files, not the shell you verified in. Run them as written, in that shell, against the real artefact before handing them over, or say plainly that they are untested.
+* **Run at least one check through the channel production uses** before calling anything
+  verified: the same environment variable, startup script, config file and transport.
+* **Take a stand-in's pass as a pass for the stand-in.** It is not evidence for the path it
+  replaced.
+* **Find the line the tests skipped.** Ask which line of production wiring no check executed. That
+  line is where it breaks.
+* **Run what you hand over.** Commands you give someone run in their shell, against their files,
+  not in the shell you verified in. Run them as written, in that shell, against the real artefact.
+  Otherwise, say plainly that they are untested.
+
+Failure-mode check: **which line of production wiring did my check not execute?**
 
 ## A success check consumes a sentinel nothing else can produce [R:wired-artifact]
 
@@ -3899,6 +3948,159 @@ The two failure classes the set exists to kill are staleness and unenforced guar
 
 Do not duplicate domain rules into the project layer. Reference them. A rule stated in two places forks and rots, and the copy is always the one someone reads.
 
+## Put the condition, goal or place before the instruction it governs [R:a-condition-comes-before-its-instruction]
+
+> Written down from Google developer documentation style guide, Sentence structure and Procedures; digital.gov Plain language guide, Writing (the current adaptation of the Federal Plain Language Guidelines; the 2011 PDF now redirects to it), Avoid exceptions to exceptions -- read 2026-12-21.
+
+```text
+Before: Click Delete if you want to delete the entire document.
+After:  To delete the entire document, click Delete.
+
+Before: Add the feature flag in Cargo.toml.
+After:  In Cargo.toml, add the feature flag.
+```
+
+* **Put the "if", "when" or "to" clause first.** A reader it does not concern can then skip the
+  instruction.
+* **Put the place before the action**: the file, the screen or the shell, then what to do there.
+* **One condition per instruction.** An exception that contains an exception is a double negative in
+  disguise: write two instructions, or a table with one row per case
+  (`[R:say-what-to-do]`).
+
+Failure-mode check: **can a reader this does not apply to tell that before acting on it?**
+
+## State a requirement as a command or with must, never with should [R:a-requirement-says-must]
+
+> Written down from Google developer documentation style guide, Word list (should, will, can, simple, easy), Procedures and Tone -- read 2026-12-21.
+
+```text
+Before: The helper should return the row count.
+After:  Make the helper return the row count.     (or: The helper must return the row count.)
+
+Before: Please simply run the migration first.
+After:  Run the migration first.
+```
+
+* **Write a requirement as a command, or with "must".** Either one tells the reader there is no
+  choice.
+* **Use "can" only for a real choice**: permission, ability, or a step the reader may skip.
+* **Drop "should".** It does not say whether the reader may skip the step.
+* **Describe what happens in the present tense**, not with "will": "The build fails", not "The
+  build will fail".
+* **Leave out "please", "simply" and "easy".** They add no instruction, and "easy" tells a reader
+  who is stuck that the fault is theirs.
+
+Failure-mode check: **from the verb alone, can the reader tell whether this is required, allowed or
+forbidden?**
+
+## Show the claim in a short example that ran, before explaining it [R:an-example-carries-the-claim]
+
+> Written down from digital.gov Plain language guide, Writing (the current adaptation of the Federal Plain Language Guidelines; the 2011 PDF now redirects to it), Use examples; Google developer documentation style guide, Code samples; and this library's house form, rules/ at commit 20920cc, where the shell and SQL examples were run before they were written -- read 2026-12-21.
+
+```js
+for (var i = 0; i < 3; i++) later.push(() => i);   // 3, 3, 3: one variable
+for (let i = 0; i < 3; i++) later.push(() => i);   // 0, 1, 2: a new one each time
+```
+
+* **Show the smallest case that fails, and beside it the one that works.** Put the result on the
+  line, as a comment.
+* **Quote a result only if it ran**, and say on what. A result written from memory is what the
+  writer expects, not what happens.
+* **Introduce the example**: with the title, or a sentence just above it.
+* **Mark what is left out with a comment in the language**, not with "..." or an ellipsis.
+* **Keep its lines to 80 characters**, so it reads without scrolling.
+
+Failure-mode check: **does the page show the case that fails, and did that case run?**
+
+## Give each sentence one idea, and each paragraph one point [R:one-idea-per-sentence]
+
+> Written down from digital.gov Plain language guide, Writing (the current adaptation of the Federal Plain Language Guidelines; the 2011 PDF now redirects to it), Write short sentences, and Paragraphs; Google developer documentation style guide, Lists -- read 2026-12-21.
+
+```text
+Before: A check that is right, whose verdict arrives whole, and that changes nothing is read
+        once out of novelty and never again -- and the condition it reports then degrades
+        quietly behind a line of text that says it is degrading.                  (43 words)
+After:  A correct check that changes nothing is read once, then ignored. Meanwhile the
+        condition it reports gets worse.                                       (8 and 6 words)
+```
+
+* **Split at "and", "which", "so" and a dash.** Each is where one idea ends and the next begins.
+  Make each part the subject of its own sentence.
+* **Keep a paragraph under 150 words**, in three to eight sentences, and never over 250. These are
+  the plain-language guide's numbers.
+* **Count ideas, not words.** A sentence that lists three short items reads fine. Length is a
+  reason to look, not a verdict.
+* **Turn parallel ideas into a list.** Number it when the order matters, use bullets when it does
+  not, and introduce it with a full sentence.
+
+Failure-mode check: **how many things does this sentence ask the reader to hold at once?**
+
+## Say what to do, not only what to avoid [R:say-what-to-do]
+
+> Written down from digital.gov Plain language guide, Writing (the current adaptation of the Federal Plain Language Guidelines; the 2011 PDF now redirects to it), Use positive language, Avoid double negatives, and Avoid exceptions to exceptions -- read 2026-12-21.
+
+```text
+Before: Do not merge unless the build is not red.
+After:  Merge only if the build is green.
+
+Before: No fewer than two reviewers.
+After:  At least two reviewers.
+```
+
+* **Lead with the action that is right.** A reader acts on what the sentence tells them to do. A
+  negative leaves them to work out the positive.
+* **Replace double negatives**: "at least" for "no fewer than", "only if" for "not ... unless".
+* **Rewrite an exception to an exception** as separate positive cases, or as a table with one row per
+  case.
+* **Keep "never" for a hard line, and give the replacement beside it**: "Never splice a value into
+  SQL; bind it." A rule about a mistake needs one negative. It rarely needs three.
+
+Failure-mode check: **after one reading, can the reader say what to do, and not only what to avoid?**
+
+## Put the action first and the reason after it [R:the-action-comes-before-the-reason]
+
+> Written down from Google developer documentation style guide, Procedures; and this library's house form, the SQL, shell and JavaScript sets in rules/ at commit 20920cc -- read 2026-12-21.
+
+```text
+Before: Pages are supplied lazily, and the first write to each one traps into the kernel,
+        so on a path with a deadline, write to every page at startup.
+After:  At startup, write to every page the path will use. The first write to a page traps
+        into the kernel, and on a path with a deadline that trap is the delay.
+```
+
+* **Open with what to do.** The first sentence of a step, an instruction or a reply is the action. A reader
+  who stops there still knows what to do.
+* **Give the reason next, in its own sentence.** Google's example: "Store the private key in a
+  secure location. You need it later."
+* **In a rule, the title and the bold text carry the actions.** The body may open with a
+  sentence or two about the behaviour. The reader has already met the action, in the title.
+* **Put a condition before the action** when it decides whether the action applies
+  (`[R:a-condition-comes-before-its-instruction]`). It is the one thing that goes first.
+
+Failure-mode check: **if the reader stops after the first sentence, do they know what to do?**
+
+## Make the actor the subject and the action the verb [R:the-verb-names-the-action]
+
+> Written down from digital.gov Plain language guide, Writing (the current adaptation of the Federal Plain Language Guidelines; the 2011 PDF now redirects to it), Use the active voice, Avoid hidden verbs, and Use the present tense; Google developer documentation style guide, Voice -- read 2026-12-21.
+
+```text
+Before: Verification of the allowlist is performed by the smoke tests.
+After:  The smoke tests verify the allowlist.
+
+Before: A decision must be made about the retry budget before deployment.
+After:  Before you deploy, decide the retry budget.
+```
+
+* **Make the one who acts the subject**, and what they do the verb. In an instruction the subject
+  is the reader, so write the command.
+* **Turn hidden verbs back into verbs**: "make a decision" is "decide", "perform validation of" is
+  "validate", "conduct an analysis of" is "analyse".
+* **Write in the present tense** unless accuracy needs another.
+* **Use the passive when the actor does not matter**: to put the object first ("The file is saved."),
+  or when nobody needs to know who acted ("The database was purged in January.").
+
+Failure-mode check: **who does what in this sentence, and are they its subject and its verb?**
+
 ## Crossing the PyO3 boundary costs a call and a conversion: cross with batches, not elements [R:a-boundary-crossing-is-not-free]
 
 > Written for the rust and python audiences.
@@ -6682,6 +6884,40 @@ Failure-mode check, before any non-ASCII character reaches a widget: **which of 
 loaded faces has this glyph, and what asserted that?** If the answer is that it looked
 fine where it was typed, nothing has been verified.
 
+## Write a rule as an example, bold actions and one check question [R:a-rule-is-example-actions-and-check]
+
+> Written down from This library's house form: the SQL, shell, JavaScript, Go and pyo3 sets in rules/ at commit 20920cc -- read 2026-12-21.
+
+```text
+<front matter: the title is the claim; the error class is the mistake>
+
+<a sentence or two stating the behaviour>
+
+<an example that ran, where the rule has one>
+
+* **The action, in bold.** One or two sentences of why.
+* **The next action.** ...
+
+Failure-mode check: **one question the reader can ask of their own work?**
+
+<how this rule relates to others, one line each>
+```
+
+* **State the claim in the title**, as a sentence. The tag is its short name.
+* **Name one mistake in the error class**, in one sentence: what the reader does, and what it
+  causes. The explanation goes in the body.
+* **Open the body with a sentence or two stating the behaviour, then an example** where one
+  exists (`[R:an-example-carries-the-claim]`).
+* **Give one action per bullet, opening with the action in bold**
+  (`[R:the-action-comes-before-the-reason]`).
+* **End with "Failure-mode check:"** and one bold question.
+* **Put relations to other rules last**, one line each. Cite a rule; do not restate it
+  (`[R:one-home-per-rule]`).
+* **Write the sentences to the prose rules**: `[R:one-idea-per-sentence]`, `[R:say-what-to-do]`,
+  `[R:the-verb-names-the-action]`, `[R:a-requirement-says-must]`.
+
+Failure-mode check: **can a reader act on this rule from its title and its bold text alone?**
+
 ## A generator never overwrites content it did not generate [R:generate-guards-unversioned]
 
 A generator that writes into a directory shared with hand-authored files must never overwrite a file it did not itself generate. Stamp every generated file with a marker the generator can recognise on the next run, refuse to overwrite any target lacking it, and make the check all-or-nothing: abort the whole write before touching disk if any target is unversioned, rather than leave a half-generated tree. A dropped rule is a lost correction; a clobbered human file is a lost correction the tool itself destroyed.
@@ -6706,4 +6942,4 @@ Failure-mode check: *what did this correct change quietly stop tracking?*
 
 (Clause recovered 2026-09-27. It survived only in the rules ledger's 2026-07-22 entry, in neither rule home, until the 2026-08-16 audit found it and the port to this corpus did not carry it.)
 
-<!-- relearn:generated v0.1.0 sha256=8543fa91ada0fcc44bdf15ef914af66370f7e5ca6d9f745dcf251bea9961bc99 rules=R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact,R:a-model-turn-is-for-judgment,R:employer-identity-not-in-public-artefacts,R:names-travel-with-the-quote,R:no-tool-attribution-in-public-artefacts,R:report-the-hit-not-the-match,R:repository-private-by-default,R:a-context-is-passed-and-honoured,R:a-nil-pointer-in-an-interface-is-not-nil,R:a-panic-stays-inside-its-package,R:a-slice-shares-its-backing-array,R:a-zero-value-is-a-state,R:an-http-call-has-a-timeout-and-closes-its-body,R:an-integer-conversion-wraps-silently,R:an-iota-constant-is-not-a-closed-set,R:decoded-json-is-not-validated,R:defer-runs-when-the-function-returns,R:every-error-is-checked-and-wrapped,R:every-goroutine-has-a-way-to-stop,R:only-the-sender-closes-a-channel,R:shared-state-is-locked-or-owned,R:the-go-compiler-is-not-the-whole-checker,R:the-go-directive-decides-loop-semantics,R:a-credential-expires-and-has-an-owner,R:a-federated-trust-pins-the-subject,R:a-grant-ends-when-its-reason-ends,R:a-grant-is-derived-from-use,R:a-passkey-is-two-factors-only-with-uv,R:a-principal-is-one-human-or-one-workload,R:a-token-is-verified-not-decoded,R:a-webauthn-ceremony-is-verified-server-side,R:a-workload-holds-no-stored-key,R:an-iam-change-is-reviewed-as-code,R:an-oauth-client-uses-pkce-and-exact-redirects,R:authorization-is-per-object-and-fails-closed,R:phishing-resistant-means-origin-bound,R:recovery-is-the-weakest-authenticator,R:standing-privilege-is-elevation-that-expires,R:a-speculated-path-deoptimises-when-the-input-changes,R:a-view-is-not-a-copy,R:a-wrapper-type-is-not-free-here,R:close-what-you-open,R:design-for-inheritance-or-forbid-it,R:equality-is-one-contract,R:exceptions-name-what-failed,R:identity-is-not-equality-for-boxes,R:no-reference-to-internals-escapes,R:null-is-not-a-value,R:publish-safely-or-not-at-all,R:seal-the-alternatives,R:serializable-is-a-second-constructor,R:a-binding-is-const-and-never-var,R:a-callback-receives-more-than-you-named,R:a-caught-value-is-unknown,R:a-date-string-says-its-zone,R:a-delay-is-a-minimum-and-has-a-ceiling,R:a-dictionary-is-a-map,R:a-fetch-resolves-on-an-error-status,R:a-global-regex-keeps-its-place,R:a-listener-is-removed-by-its-owner,R:a-long-task-blocks-every-other,R:a-method-passed-is-unbound,R:a-number-is-not-an-integer,R:a-regex-can-take-exponential-time,R:a-string-is-counted-in-code-units,R:an-array-is-walked-with-for-of,R:an-error-event-needs-a-listener,R:an-import-cycle-reads-a-name-too-early,R:an-install-runs-other-peoples-code,R:every-promise-is-awaited-or-handled,R:json-drops-what-it-cannot-say,R:nullish-is-not-falsy,R:plain-javascript-can-be-type-checked,R:readonly-is-a-compile-time-promise,R:sort-takes-a-comparator,R:state-read-before-an-await-is-stale-after-it,R:text-never-becomes-html,R:a-measurement-matches-the-regime-it-reports,R:a-queue-without-a-bound-has-no-overload-behaviour,R:a-structure-keeps-the-regime-it-was-proved-under,R:allocated-is-not-resident,R:answer-the-requirement-at-its-layer,R:attack-the-design-in-a-second-pass,R:no-allocation-on-the-hot-path,R:no-coordinated-omission,R:no-false-sharing-on-a-hot-line,R:no-retry-loop-on-a-contended-path,R:no-stall-inside-a-publication-window,R:no-syscall-on-a-bounded-path,R:profiler-samples-where-it-can-stop,R:transient-state-is-not-a-terminal-state,R:verify-ordering-on-the-weakest-target,R:claude-md-recreates-the-project,R:decisions-log-records-rejected-alternatives,R:definition-of-done-every-change,R:features-ledger-names-its-artefact,R:five-files-no-more,R:a-boundary-crossing-is-not-free,R:a-panic-never-crosses-into-python,R:a-pyclass-borrow-is-checked-at-runtime,R:a-pyclass-holding-python-objects-traverses-them,R:a-rust-error-maps-to-a-python-exception-type,R:detach-from-the-interpreter-for-long-rust-work,R:never-block-on-a-rust-lock-while-attached,R:parse-python-input-at-the-pyo3-boundary,R:ship-type-stubs-with-the-extension,R:test-the-extension-through-python,R:a-closure-binds-the-name-not-the-value,R:a-copy-is-one-level-deep,R:a-coroutine-never-blocks-the-loop,R:a-datetime-carries-its-zone,R:a-default-argument-is-evaluated-once,R:a-match-ends-in-assert-never,R:a-type-hint-is-checked-or-it-is-a-comment,R:a-value-type-is-frozen-and-validated,R:a-with-block-owns-the-resource,R:an-iterator-is-consumed-once,R:catch-only-what-you-can-handle,R:every-task-has-an-owner,R:open-names-its-encoding,R:subprocess-run-checks-its-exit,R:the-gil-is-not-a-lock,R:truthiness-is-not-presence,R:a-clause-is-antt-not-rust,R:a-fact-crosses-a-call-only-if-stated,R:a-foreign-contract-is-an-axiom,R:a-name-in-a-clause-pattern-binds,R:a-proof-never-weakens-the-claim,R:a-rattle-name-is-copied-not-guessed,R:a-rattle-panic-runs-no-destructor,R:a-value-is-linear-until-it-is-drop,R:a-verdict-bounds-no-stack-or-time,R:a-verdict-is-of-the-sources-it-read,R:an-operator-is-an-obligation-not-a-check,R:break-the-body-to-test-the-contract,R:only-a-program-build-gives-a-verdict,R:proved-safe-is-not-proved-correct,R:rattle-is-a-research-preview,R:settle-the-design-before-proving,R:the-rust-dialect-is-not-rust,R:async-all-the-way,R:borrow-in-signatures,R:design-types-first,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures,R:a-command-in-a-loop-eats-its-input,R:a-declaration-hides-its-commands-exit,R:a-destructive-path-is-proved-non-empty,R:a-failed-cd-stops-the-script,R:a-filename-can-be-anything,R:a-loop-over-nothing-is-not-a-pass,R:a-piped-loop-runs-in-a-subshell,R:a-pipeline-reports-its-last-command,R:a-process-substitution-loses-its-exit,R:a-redirect-empties-its-target-first,R:a-test-operator-is-not-arithmetic,R:an-unmatched-glob-is-its-own-text,R:cleanup-lives-in-an-exit-trap,R:errexit-is-off-inside-a-condition,R:never-build-a-command-from-text,R:quote-every-expansion,R:shell-stays-small-and-checked,R:the-shebang-names-the-shell-it-needs,R:a-column-type-is-a-hint-unless-strict,R:a-constraint-admits-null,R:a-foreign-key-is-checked-only-if-switched-on,R:a-join-multiplies-before-it-sums,R:a-migration-is-tested-on-old-data,R:a-migration-runs-whole-or-not-at-all,R:a-read-then-write-is-one-transaction,R:a-schema-change-takes-a-lock,R:a-table-rebuild-can-delete-the-children,R:a-value-is-bound-never-spliced,R:a-write-checks-how-many-rows-it-changed,R:a-write-transaction-says-so-at-the-start,R:an-aggregate-over-nothing-is-null,R:an-index-is-used-only-if-the-plan-says-so,R:an-outer-join-is-undone-by-where,R:not-in-with-a-null-matches-nothing,R:replace-is-a-delete,R:rows-have-no-order-unless-asked,R:a-bundler-strips-types-it-never-checks,R:a-discriminated-union-ends-in-never,R:a-response-is-unknown-until-parsed,R:any-as-and-bang-switch-the-checker-off,R:brand-a-domain-identifier,R:test-the-javascript-you-ship,R:role-is-an-edge-property,R:seeded-data-needs-a-migration,R:verify-the-glyph-exists,R:generate-guards-unversioned,R:order-by-explicit-rank,R:no-secrets-in-config-repo,R:verify-tracked-after-move -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=04aed7230137ed67f5edff0d219f1ff8e0ece9cb1053a3e64374b1e23107372f rules=R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact,R:a-model-turn-is-for-judgment,R:employer-identity-not-in-public-artefacts,R:names-travel-with-the-quote,R:no-tool-attribution-in-public-artefacts,R:report-the-hit-not-the-match,R:repository-private-by-default,R:a-context-is-passed-and-honoured,R:a-nil-pointer-in-an-interface-is-not-nil,R:a-panic-stays-inside-its-package,R:a-slice-shares-its-backing-array,R:a-zero-value-is-a-state,R:an-http-call-has-a-timeout-and-closes-its-body,R:an-integer-conversion-wraps-silently,R:an-iota-constant-is-not-a-closed-set,R:decoded-json-is-not-validated,R:defer-runs-when-the-function-returns,R:every-error-is-checked-and-wrapped,R:every-goroutine-has-a-way-to-stop,R:only-the-sender-closes-a-channel,R:shared-state-is-locked-or-owned,R:the-go-compiler-is-not-the-whole-checker,R:the-go-directive-decides-loop-semantics,R:a-credential-expires-and-has-an-owner,R:a-federated-trust-pins-the-subject,R:a-grant-ends-when-its-reason-ends,R:a-grant-is-derived-from-use,R:a-passkey-is-two-factors-only-with-uv,R:a-principal-is-one-human-or-one-workload,R:a-token-is-verified-not-decoded,R:a-webauthn-ceremony-is-verified-server-side,R:a-workload-holds-no-stored-key,R:an-iam-change-is-reviewed-as-code,R:an-oauth-client-uses-pkce-and-exact-redirects,R:authorization-is-per-object-and-fails-closed,R:phishing-resistant-means-origin-bound,R:recovery-is-the-weakest-authenticator,R:standing-privilege-is-elevation-that-expires,R:a-speculated-path-deoptimises-when-the-input-changes,R:a-view-is-not-a-copy,R:a-wrapper-type-is-not-free-here,R:close-what-you-open,R:design-for-inheritance-or-forbid-it,R:equality-is-one-contract,R:exceptions-name-what-failed,R:identity-is-not-equality-for-boxes,R:no-reference-to-internals-escapes,R:null-is-not-a-value,R:publish-safely-or-not-at-all,R:seal-the-alternatives,R:serializable-is-a-second-constructor,R:a-binding-is-const-and-never-var,R:a-callback-receives-more-than-you-named,R:a-caught-value-is-unknown,R:a-date-string-says-its-zone,R:a-delay-is-a-minimum-and-has-a-ceiling,R:a-dictionary-is-a-map,R:a-fetch-resolves-on-an-error-status,R:a-global-regex-keeps-its-place,R:a-listener-is-removed-by-its-owner,R:a-long-task-blocks-every-other,R:a-method-passed-is-unbound,R:a-number-is-not-an-integer,R:a-regex-can-take-exponential-time,R:a-string-is-counted-in-code-units,R:an-array-is-walked-with-for-of,R:an-error-event-needs-a-listener,R:an-import-cycle-reads-a-name-too-early,R:an-install-runs-other-peoples-code,R:every-promise-is-awaited-or-handled,R:json-drops-what-it-cannot-say,R:nullish-is-not-falsy,R:plain-javascript-can-be-type-checked,R:readonly-is-a-compile-time-promise,R:sort-takes-a-comparator,R:state-read-before-an-await-is-stale-after-it,R:text-never-becomes-html,R:a-measurement-matches-the-regime-it-reports,R:a-queue-without-a-bound-has-no-overload-behaviour,R:a-structure-keeps-the-regime-it-was-proved-under,R:allocated-is-not-resident,R:answer-the-requirement-at-its-layer,R:attack-the-design-in-a-second-pass,R:no-allocation-on-the-hot-path,R:no-coordinated-omission,R:no-false-sharing-on-a-hot-line,R:no-retry-loop-on-a-contended-path,R:no-stall-inside-a-publication-window,R:no-syscall-on-a-bounded-path,R:profiler-samples-where-it-can-stop,R:transient-state-is-not-a-terminal-state,R:verify-ordering-on-the-weakest-target,R:claude-md-recreates-the-project,R:decisions-log-records-rejected-alternatives,R:definition-of-done-every-change,R:features-ledger-names-its-artefact,R:five-files-no-more,R:a-condition-comes-before-its-instruction,R:a-requirement-says-must,R:an-example-carries-the-claim,R:one-idea-per-sentence,R:say-what-to-do,R:the-action-comes-before-the-reason,R:the-verb-names-the-action,R:a-boundary-crossing-is-not-free,R:a-panic-never-crosses-into-python,R:a-pyclass-borrow-is-checked-at-runtime,R:a-pyclass-holding-python-objects-traverses-them,R:a-rust-error-maps-to-a-python-exception-type,R:detach-from-the-interpreter-for-long-rust-work,R:never-block-on-a-rust-lock-while-attached,R:parse-python-input-at-the-pyo3-boundary,R:ship-type-stubs-with-the-extension,R:test-the-extension-through-python,R:a-closure-binds-the-name-not-the-value,R:a-copy-is-one-level-deep,R:a-coroutine-never-blocks-the-loop,R:a-datetime-carries-its-zone,R:a-default-argument-is-evaluated-once,R:a-match-ends-in-assert-never,R:a-type-hint-is-checked-or-it-is-a-comment,R:a-value-type-is-frozen-and-validated,R:a-with-block-owns-the-resource,R:an-iterator-is-consumed-once,R:catch-only-what-you-can-handle,R:every-task-has-an-owner,R:open-names-its-encoding,R:subprocess-run-checks-its-exit,R:the-gil-is-not-a-lock,R:truthiness-is-not-presence,R:a-clause-is-antt-not-rust,R:a-fact-crosses-a-call-only-if-stated,R:a-foreign-contract-is-an-axiom,R:a-name-in-a-clause-pattern-binds,R:a-proof-never-weakens-the-claim,R:a-rattle-name-is-copied-not-guessed,R:a-rattle-panic-runs-no-destructor,R:a-value-is-linear-until-it-is-drop,R:a-verdict-bounds-no-stack-or-time,R:a-verdict-is-of-the-sources-it-read,R:an-operator-is-an-obligation-not-a-check,R:break-the-body-to-test-the-contract,R:only-a-program-build-gives-a-verdict,R:proved-safe-is-not-proved-correct,R:rattle-is-a-research-preview,R:settle-the-design-before-proving,R:the-rust-dialect-is-not-rust,R:async-all-the-way,R:borrow-in-signatures,R:design-types-first,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures,R:a-command-in-a-loop-eats-its-input,R:a-declaration-hides-its-commands-exit,R:a-destructive-path-is-proved-non-empty,R:a-failed-cd-stops-the-script,R:a-filename-can-be-anything,R:a-loop-over-nothing-is-not-a-pass,R:a-piped-loop-runs-in-a-subshell,R:a-pipeline-reports-its-last-command,R:a-process-substitution-loses-its-exit,R:a-redirect-empties-its-target-first,R:a-test-operator-is-not-arithmetic,R:an-unmatched-glob-is-its-own-text,R:cleanup-lives-in-an-exit-trap,R:errexit-is-off-inside-a-condition,R:never-build-a-command-from-text,R:quote-every-expansion,R:shell-stays-small-and-checked,R:the-shebang-names-the-shell-it-needs,R:a-column-type-is-a-hint-unless-strict,R:a-constraint-admits-null,R:a-foreign-key-is-checked-only-if-switched-on,R:a-join-multiplies-before-it-sums,R:a-migration-is-tested-on-old-data,R:a-migration-runs-whole-or-not-at-all,R:a-read-then-write-is-one-transaction,R:a-schema-change-takes-a-lock,R:a-table-rebuild-can-delete-the-children,R:a-value-is-bound-never-spliced,R:a-write-checks-how-many-rows-it-changed,R:a-write-transaction-says-so-at-the-start,R:an-aggregate-over-nothing-is-null,R:an-index-is-used-only-if-the-plan-says-so,R:an-outer-join-is-undone-by-where,R:not-in-with-a-null-matches-nothing,R:replace-is-a-delete,R:rows-have-no-order-unless-asked,R:a-bundler-strips-types-it-never-checks,R:a-discriminated-union-ends-in-never,R:a-response-is-unknown-until-parsed,R:any-as-and-bang-switch-the-checker-off,R:brand-a-domain-identifier,R:test-the-javascript-you-ship,R:role-is-an-edge-property,R:seeded-data-needs-a-migration,R:verify-the-glyph-exists,R:a-rule-is-example-actions-and-check,R:generate-guards-unversioned,R:order-by-explicit-rank,R:no-secrets-in-config-repo,R:verify-tracked-after-move -- DO NOT EDIT; regenerate with `relearn build` -->
