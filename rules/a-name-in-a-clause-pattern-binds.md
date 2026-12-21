@@ -19,12 +19,14 @@ constructor in scope **binds**:
 | `Some 1u8 ↦ ..`, `Some -1 ↦ ..`, `Some 'a' ↦ ..` | any `Some`: a suffix, a sign or quotes make it a name |
 | `Some Color::Red ↦ ..` on an `Option<&Color>` | any `Some`: the value is a reference, not the enum |
 | `x∷[]` with no spaces | any list: it is one variable |
-| a constructor that is misspelled or not imported | everything left: it is a variable |
+| a constructor misspelled or not imported, after the first case | everything left: it is a variable |
 
 * **Compare, don't match, against a known value**: `result ≡ Some types.LIMIT`, or bind on purpose
   and then compare, `Some k ↦ k ≡ types.LIMIT`.
 * **Constants come from `types`**, by module path: the crate root's is `types.LIMIT`, a module's is
   `types.window-LIMIT`. `types.LIMIT` written inside `window` is still the root's.
+* **Write a constructor by its path**, `types.Green`. A misspelled path is an error in any case; a
+  misspelled bare name is refused only in the first.
 * **Put spaces around every operator**, in patterns and in expressions. `n+1` is a name.
 * **Suspect the arm that proved for free.** Nothing warns, so the test is
   `[R:break-the-body-to-test-the-contract]`: return the wrong constant and expect a refusal.

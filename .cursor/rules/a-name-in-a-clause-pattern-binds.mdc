@@ -17,12 +17,14 @@ constructor in scope **binds**:
 | `Some 1u8 ↦ ..`, `Some -1 ↦ ..`, `Some 'a' ↦ ..` | any `Some`: a suffix, a sign or quotes make it a name |
 | `Some Color::Red ↦ ..` on an `Option<&Color>` | any `Some`: the value is a reference, not the enum |
 | `x∷[]` with no spaces | any list: it is one variable |
-| a constructor that is misspelled or not imported | everything left: it is a variable |
+| a constructor misspelled or not imported, after the first case | everything left: it is a variable |
 
 * **Compare, don't match, against a known value**: `result ≡ Some types.LIMIT`, or bind on purpose
   and then compare, `Some k ↦ k ≡ types.LIMIT`.
 * **Constants come from `types`**, by module path: the crate root's is `types.LIMIT`, a module's is
   `types.window-LIMIT`. `types.LIMIT` written inside `window` is still the root's.
+* **Write a constructor by its path**, `types.Green`. A misspelled path is an error in any case; a
+  misspelled bare name is refused only in the first.
 * **Put spaces around every operator**, in patterns and in expressions. `n+1` is a name.
 * **Suspect the arm that proved for free.** Nothing warns, so the test is
   `[R:break-the-body-to-test-the-contract]`: return the wrong constant and expect a refusal.
@@ -30,4 +32,4 @@ constructor in scope **binds**:
 Failure-mode check, for every name in a clause's pattern: **did I mean to introduce it, or to
 compare with it?**
 
-<!-- relearn:generated v0.1.0 sha256=9a8af139896f0974b89a797fba0f696ab364c343d2876a013dbd2ffaaca11c38 rules=R:a-name-in-a-clause-pattern-binds -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=5d234832deceb52097c1213ea47e809caa7624241e5d210b9d1ceca47f31cec6 rules=R:a-name-in-a-clause-pattern-binds -- DO NOT EDIT; regenerate with `relearn build` -->

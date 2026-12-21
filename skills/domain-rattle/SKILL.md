@@ -72,8 +72,8 @@ Every foreign function is a hole in the proof, exactly as wide as its declared c
 
 * **Silence is a claim.** A safe foreign function with no clause is assumed to be safe for all
   arguments, to return valid values of its types and not to exit. One that takes a raw pointer with
-  no starred clause is assumed to touch nothing there. So `memset` declared `safe` lets a caller
-  prove that the buffer kept its old contents.
+  no starred clause is assumed to touch nothing there. So with `memset` declared `safe`, a
+  caller that passes a `MaybeUninit`'s `as_mut_ptr()` can prove that it kept its old contents.
 * **Take a `&mut` where C writes**, or ask for the bytes with `requires*`. Do not pass a bare
   pointer and leave the rest to a comment.
 * **Write only what the C documentation guarantees**, called from any threads at once, including on
@@ -105,12 +105,14 @@ constructor in scope **binds**:
 | `Some 1u8 ↦ ..`, `Some -1 ↦ ..`, `Some 'a' ↦ ..` | any `Some`: a suffix, a sign or quotes make it a name |
 | `Some Color::Red ↦ ..` on an `Option<&Color>` | any `Some`: the value is a reference, not the enum |
 | `x∷[]` with no spaces | any list: it is one variable |
-| a constructor that is misspelled or not imported | everything left: it is a variable |
+| a constructor misspelled or not imported, after the first case | everything left: it is a variable |
 
 * **Compare, don't match, against a known value**: `result ≡ Some types.LIMIT`, or bind on purpose
   and then compare, `Some k ↦ k ≡ types.LIMIT`.
 * **Constants come from `types`**, by module path: the crate root's is `types.LIMIT`, a module's is
   `types.window-LIMIT`. `types.LIMIT` written inside `window` is still the root's.
+* **Write a constructor by its path**, `types.Green`. A misspelled path is an error in any case; a
+  misspelled bare name is refused only in the first.
 * **Put spaces around every operator**, in patterns and in expressions. `n+1` is a name.
 * **Suspect the arm that proved for free.** Nothing warns, so the test is
   `[R:break-the-body-to-test-the-contract]`: return the wrong constant and expect a refusal.
@@ -491,4 +493,4 @@ observed from this build, not from the original toolchain's test run.
 Failure-mode check: **which test ran the same input through `rustc` and through Rattle and compared
 the answers?**
 
-<!-- relearn:generated v0.1.0 sha256=9befba1c16ed0d69faf200cd47abd4f43c8d4e397f2f55c80d327c9d2ee47949 rules=R:a-clause-is-antt-not-rust,R:a-fact-crosses-a-call-only-if-stated,R:a-foreign-contract-is-an-axiom,R:a-name-in-a-clause-pattern-binds,R:a-proof-never-weakens-the-claim,R:a-rattle-name-is-copied-not-guessed,R:a-rattle-panic-runs-no-destructor,R:a-value-is-linear-until-it-is-drop,R:a-verdict-bounds-no-stack-or-time,R:a-verdict-is-of-the-sources-it-read,R:an-operator-is-an-obligation-not-a-check,R:break-the-body-to-test-the-contract,R:only-a-program-build-gives-a-verdict,R:proved-safe-is-not-proved-correct,R:rattle-is-a-research-preview,R:settle-the-design-before-proving,R:the-rust-dialect-is-not-rust -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=05ae35ec196afeeadba3bb643e1eb478feabcf5167fd96211eace8fe900296fb rules=R:a-clause-is-antt-not-rust,R:a-fact-crosses-a-call-only-if-stated,R:a-foreign-contract-is-an-axiom,R:a-name-in-a-clause-pattern-binds,R:a-proof-never-weakens-the-claim,R:a-rattle-name-is-copied-not-guessed,R:a-rattle-panic-runs-no-destructor,R:a-value-is-linear-until-it-is-drop,R:a-verdict-bounds-no-stack-or-time,R:a-verdict-is-of-the-sources-it-read,R:an-operator-is-an-obligation-not-a-check,R:break-the-body-to-test-the-contract,R:only-a-program-build-gives-a-verdict,R:proved-safe-is-not-proved-correct,R:rattle-is-a-research-preview,R:settle-the-design-before-proving,R:the-rust-dialect-is-not-rust -- DO NOT EDIT; regenerate with `relearn build` -->

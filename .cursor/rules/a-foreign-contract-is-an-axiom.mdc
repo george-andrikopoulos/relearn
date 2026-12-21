@@ -12,8 +12,8 @@ Every foreign function is a hole in the proof, exactly as wide as its declared c
 
 * **Silence is a claim.** A safe foreign function with no clause is assumed to be safe for all
   arguments, to return valid values of its types and not to exit. One that takes a raw pointer with
-  no starred clause is assumed to touch nothing there. So `memset` declared `safe` lets a caller
-  prove that the buffer kept its old contents.
+  no starred clause is assumed to touch nothing there. So with `memset` declared `safe`, a
+  caller that passes a `MaybeUninit`'s `as_mut_ptr()` can prove that it kept its old contents.
 * **Take a `&mut` where C writes**, or ask for the bytes with `requires*`. Do not pass a bare
   pointer and leave the rest to a comment.
 * **Write only what the C documentation guarantees**, called from any threads at once, including on
@@ -32,4 +32,4 @@ Keep foreign calls in one small crate, so there is one place to read.
 
 Failure-mode check: **for each line of the axiom list, what would I show a sceptic to justify it?**
 
-<!-- relearn:generated v0.1.0 sha256=2a22052e679724f264ebd441f6f2d230dd859b8f2fa7ac7f56e3588818c4918c rules=R:a-foreign-contract-is-an-axiom -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=b4ecf364911dcefad2a641f298d8e19c79e6390bb1abcfc46a5888b9abd65481 rules=R:a-foreign-contract-is-an-axiom -- DO NOT EDIT; regenerate with `relearn build` -->

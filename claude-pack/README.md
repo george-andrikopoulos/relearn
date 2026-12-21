@@ -114,7 +114,7 @@ two layers into one file, or split one across several. Create no other files.
 STEP 4 — Report each destination path and its line count, and confirm that no existing
 file was modified or replaced. Expected line counts: global 721, domain-project-files 74,
 domain-disclosure 139, domain-rust 240, domain-low-latency 753, domain-java 535,
-domain-python 585, domain-pyo3 377, domain-javascript 740, domain-typescript 207, domain-go 502, domain-rattle 494,
+domain-python 585, domain-pyo3 377, domain-javascript 740, domain-typescript 207, domain-go 502, domain-rattle 496,
 domain-shell 445, domain-sql 402, domain-iam 455, domain-agent-tooling 52, project-relearn 16, project-stochos-lab 24,
 project-design-architecture-tool 95.
 ```

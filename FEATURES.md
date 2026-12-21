@@ -1086,9 +1086,19 @@ bodies cite resolves +
 incidental phrasings reworded, no known match added.
 
 **Not enforced:** whether the rules change what a model writes in Rattle, and whether the
-statements still hold at a later commit. They were read from the documentation: no Rattle program
-was built or proved here. No `[probe]`, no `[[detector]]` — `NOTHING YET — exposed`, carried in
-`TODO.md`.
+statements still hold at a later commit. No `[probe]`, no `[[detector]]` — `NOTHING YET — exposed`,
+carried in `TODO.md`.
+
+**Tested once, by hand (2026-12-21).** The rules were written from the documentation, then 87 small
+programs, each with a predicted result and most with a control beside them, were built and run with a
+stage 2 compiler bootstrapped from `3237c14`. 82 came out as predicted. Of the other five, two showed a
+rule that said too much, and both rules are corrected: a misspelled constructor is refused in the first
+case of a match, and binds only in a later one; and `memset` declared `safe` proves the false claim of a
+`MaybeUninit`, not of an array. One showed that a misspelled path is always an error, now in the rule.
+Two were wrong predictions about programs, and changed nothing. The programs cover 13 of the 17 rules.
+Not covered: `a-proof-never-weakens-the-claim`, `settle-the-design-before-proving`,
+`a-verdict-is-of-the-sources-it-read` and `rattle-is-a-research-preview`, which are about practice, and
+within the other rules what was not tried, such as stack use at O3.
 
 ### The corpus carries shell and SQL disciplines
 

@@ -14,8 +14,8 @@ Every foreign function is a hole in the proof, exactly as wide as its declared c
 
 * **Silence is a claim.** A safe foreign function with no clause is assumed to be safe for all
   arguments, to return valid values of its types and not to exit. One that takes a raw pointer with
-  no starred clause is assumed to touch nothing there. So `memset` declared `safe` lets a caller
-  prove that the buffer kept its old contents.
+  no starred clause is assumed to touch nothing there. So with `memset` declared `safe`, a
+  caller that passes a `MaybeUninit`'s `as_mut_ptr()` can prove that it kept its old contents.
 * **Take a `&mut` where C writes**, or ask for the bytes with `requires*`. Do not pass a bare
   pointer and leave the rest to a comment.
 * **Write only what the C documentation guarantees**, called from any threads at once, including on
