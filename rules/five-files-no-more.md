@@ -1,7 +1,7 @@
 +++
 tag = "R:five-files-no-more"
 title = "A project carries five standing documents, and resists a sixth"
-error_class = "Standing project documents accumulating one reasonable addition at a time, so attention is spread across a set nobody re-reads, and the files that are load-bearing decay behind the ones that are merely present"
+error_class = "Adding standing project documents one reasonable file at a time, so attention spreads across a set nobody re-reads, and the load-bearing files decay behind the ones that are merely present"
 home = { kind = "domain", name = "project-files" }
 created = "2026-08-25"
 origin = "codified"
@@ -37,14 +37,24 @@ expect = "clean"
 
 A project keeps exactly five standing documents, each with one job:
 
-- `CLAUDE.md` — the recreation standard: purpose, design decisions with their *why*, invariants, build and test commands.
-- `ARCHITECTURE.md` — modules, data flow, perimeter, and an append-only decisions log.
-- `FEATURES.md` — the regression ledger, every entry naming the artefact that enforces it.
-- `TODO.md` — open work, including every unenforced gap the ledger declares.
-- `README.md` — the public face, and the only one of the five written for outsiders. Keep the other four written for the maintainer and the machine.
+- `CLAUDE.md`: the recreation standard. Purpose, design decisions with their *why*, invariants,
+  build and test commands.
+- `ARCHITECTURE.md`: modules, data flow, perimeter, and an append-only decisions log.
+- `FEATURES.md`: the regression ledger, every entry naming the artefact that enforces it.
+- `TODO.md`: open work, including every unenforced gap the ledger declares.
+- `README.md`: the public face, and the only one of the five written for outsiders.
 
-Resist the sixth. Every resident document taxes attention on the others, and the tax is paid by the documents that matter most, because they are the longest. New standing knowledge goes *into* one of the five, or into a domain rule if it generalises past this project -- never into a new file whose creation felt tidy at the time.
+* **Write the other four for the maintainer and the machine.**
+* **Resist the sixth.** Every resident document taxes attention on the others. The documents
+  that matter most pay the tax, because they are the longest.
+* **Put new standing knowledge into one of the five**, or into a domain rule if it generalises
+  past this project. Never put it into a new file, however tidy creating one feels at the time.
+* **Kill the two failure classes the set exists for: staleness and unenforced guarantees.**
+  A file that claims completeness and has drifted is a confident lie. Confident stale context is read and acted on. A documented feature
+  with no executable check is shipped, and is inert. Both are worse than no document at all,
+  because both stop people looking.
+* **Reference domain rules from the project layer; never duplicate them into it.** A rule stated
+  in two places forks and rots, and the copy is always the one someone reads.
 
-The two failure classes the set exists to kill are staleness and unenforced guarantees. A file claiming completeness that has drifted is a confident lie, and confident stale context is read and acted on; a documented feature with no executable check is shipped and inert. Both are worse than the absence of the document, because both stop people looking.
-
-Do not duplicate domain rules into the project layer. Reference them. A rule stated in two places forks and rots, and the copy is always the one someone reads.
+Failure-mode check: **does this new knowledge fit into one of the five, or into a domain rule,
+before it gets a file of its own?**

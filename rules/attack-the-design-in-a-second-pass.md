@@ -1,7 +1,7 @@
 +++
 tag = "R:attack-the-design-in-a-second-pass"
 title = "Attack the design in a separate pass, and build nothing in it"
-error_class = "Reviewing a design in the same pass that produced it, so the review inherits every assumption it was supposed to test -- the failure modes are never walked, the simpler alternative is never justified against, and the component ships with its author's confidence standing in for evidence"
+error_class = "Reviewing a design in the pass that produced it, so the review inherits the assumptions it should test, and the component ships on its author's confidence with failure modes unwalked and the simpler alternative never weighed"
 home = { kind = "domain", name = "low-latency" }
 applies_to = ["rust", "java"]
 created = "2026-09-14"
@@ -15,32 +15,39 @@ date = "2026-09-14"
 incident = "The rule's own porting session, within the hour. Two verification steps were taken as evidence without a second look: `cargo install --quiet` into a directory already holding a four-month-old binary printed nothing, and the stale executable was read as a successful install; then a clean retry reported a 0.28-second build and produced a binary missing half the subcommands, which was very nearly recorded as a broken pin. Neither was checked by asking what the evidence would look like if the opposite were true -- which is what the separate pass is for. Both were instances of `[R:verdict-survives-the-channel]`, caught only by a third look."
 +++
 
-When a component is finished, do a second pass whose only job is to attack it. Build
-nothing in that pass.
+The pass that produced a design cannot review it. It carries every assumption that went into the
+design, including the ones nobody stated. It reads the output as confirmation, because
+confirmation is what it was optimising for. A review folded into the build is not a weak review.
+It is the build, wearing a different label.
 
-The pass that produced a design cannot review it. It carries every assumption that went
-into the design, including the ones nobody stated, and it will read the output as
-confirmation because that is what it was optimising for. A review folded into the build
-is not a weak review; it is the build, wearing a different label.
+```text
+Evidence:  the install command exited zero and printed nothing
+Read as:   a successful install
+Opposite:  the old binary was already there, and nothing was rebuilt
+```
 
-So separate it in time and in intent, and give it something to do:
+* **When a component is finished, do a second pass whose only job is to attack it.** Build
+  nothing in that pass. Separate it from the build in time and in intent, and give it the four
+  jobs below.
+* **Justify the choice against the simpler alternative that was not taken.** Ask "why not the
+  obvious thing", not "is this good". If the obvious thing was never considered, that is the
+  finding.
+* **Walk the failure modes out loud.** Under what configuration does this do the thing it was
+  chosen to prevent? What does it do under saturation, on a cold cache, on the first message
+  after an idle period, and when the peer is slow rather than absent?
+* **Prove the stated constraint; do not restate it.** "It does not perturb the isolated cores" is
+  a claim. The affinity mask, the thread inventory and the measurement are the proof.
+  `[R:answer-the-requirement-at-its-layer]` is what this pass is usually checking.
+* **Ask what the evidence would look like if the opposite were true.** An artefact that exists, a
+  command that exited zero and a test that passed are all compatible with the work never having
+  happened. That is `[R:verdict-survives-the-channel]`, and it is the single most common thing
+  this pass catches.
+* **Make the pass mandatory for anything latency-sensitive.** There the failure does not announce
+  itself. A design that perturbs a neighbouring core, allocates on a send path, or faults a page
+  under load still passes every functional test. The cost appears as unexplained tail latency
+  somewhere else entirely. Somebody who was not there meets it days later, and can attribute it
+  to nothing.
 
-- **Justify the choice against the simpler alternative that was not taken.** Not "is this
-  good" but "why not the obvious thing" -- and if the answer is that the obvious thing was
-  never considered, that is the finding.
-- **Walk the failure modes out loud.** Under what configuration does this do the thing it
-  was chosen to prevent? What does it do under saturation, on a cold cache, on the first
-  message after an idle period, when the peer is slow rather than absent?
-- **Prove the stated constraint, do not restate it.** "It does not perturb the isolated
-  cores" is a claim; the affinity mask, the thread inventory and the measurement are the
-  proof. `[R:answer-the-requirement-at-its-layer]` is what this pass is usually checking.
-- **Ask what the evidence would look like if the opposite were true.** An artefact that
-  exists, a command that exited zero and a test that passed are all compatible with the
-  work never having happened -- which is `[R:verdict-survives-the-channel]`, and it is the
-  single most common thing this pass catches.
-
-**Mandatory for anything latency-sensitive.** In that domain the failure does not announce
-itself: a design that perturbs a neighbouring core, allocates on a send path, or faults a
-page under load still passes every functional test, and the cost appears as unexplained
-tail latency somewhere else entirely -- attributable to nothing, days later, by somebody
-who was not there.
+Failure-mode check: **did a separate pass that built nothing walk the failure modes, justify the
+choice against the simpler alternative, and ask what the evidence would show if the opposite were
+true?**

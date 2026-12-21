@@ -218,10 +218,14 @@ their provenance is, rather than being copied here.
   its own rule on negative input, a narrowed error class, mode names echoing a private incident), all
   fixed. The skill grew from 26.8 KB to 34.5 KB (words in the 19 rules up 16 percent: examples
   and failure-mode checks were added).
-- [ ] **Rewrite the older sets to the house form**, in this order:
-  `domain-project-files`, `domain-disclosure`, `domain-low-latency`. Every rewrite keeps
-  each claim, example and cross-reference; a reviewer that did not write it compares it with the original, and
-  George reads the diff.
+- [x] **`domain-project-files`, `domain-disclosure` and `domain-low-latency` rewritten to the house
+  form** (2026-12-21), 25 rules in six parallel batches. Three reviewers that did not write them
+  found 15 problems, all fixed: an example built from a recurrence's private incident field, an
+  x86 comment that dropped the compiler half of the defect, a Rust block defining one struct twice,
+  a ledger example that named no command, and eleven instructions or qualifiers that had drifted
+  from the original. Disclosure bodies use nothing from any incident field, checked by counting 24
+  private terms before and after. The three skills grew from 8.4, 12.6 and 51.1 KB to 10.2, 13.8 and
+  56.1 KB. George reads the diff of every older set.
 - [ ] **`NOTHING YET — exposed`: whether the rewrites change behaviour.** `verify-through-production-path`
   and `signal-needs-a-consequence` have probes: run `scripts/probe-run.sh` on each, old wording against
   new (paid; `--dry-run` first for the estimate).

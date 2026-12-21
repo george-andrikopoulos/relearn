@@ -1,5 +1,5 @@
 ---
-description: Answer a requirement at the layer it lives at (A requirement stated at the systems level -- do not perturb a neighbouring isolated core, do not fault a page on the send path, do not take a lock a real-time thread contends for -- discharged by a library-level choice, so the constraint is recorded as satisfied while nothing in the system actually holds it)
+description: Answer a requirement at the layer it lives at (Discharging a systems-level requirement (no perturbing a neighbouring isolated core, no page fault on the send path, no lock a real-time thread contends for) with a library-level choice, so it is recorded as satisfied while nothing in the system holds it)
 globs: 
 alwaysApply: false
 ---
@@ -8,36 +8,41 @@ alwaysApply: false
 
 > Written for the rust and java audiences.
 
-State which layer a requirement lives at before choosing anything, and satisfy it there.
+A requirement about the machine is not answered by picking a faster crate, a better-reputed
+transport, or an asynchronous API. Those are library-level decisions. They may be correct, and
+they may even help. But they do not *hold* a systems-level constraint. Treating them as though
+they do converts an open question into a closed one with nothing behind it.
 
-A requirement about the machine -- do not perturb a neighbouring isolated core, do not
-fault a page on the send path, do not take a lock a real-time thread contends for -- is
-not answered by picking a faster crate, a better-reputed transport, or an asynchronous
-API. Those are library-level decisions. They may be correct and they may even help, but
-they do not *hold* a systems-level constraint, and treating them as though they do
-converts an open question into a closed one with nothing behind it.
+```text
+Requirement:  do not fault a page on the send path
+Not held by:  a faster crate, a better-reputed transport, an asynchronous API
+Held by:      a pre-faulted and locked mapping
+```
 
-The failure is not the wrong choice; it is the wrong ledger entry. A constraint marked
-satisfied stops being examined. An open constraint is still visible to the next person,
-which makes leaving it open strictly better than closing it at a layer that cannot keep
-it.
+* **Before choosing anything, state which layer the requirement lives at, and satisfy it there.**
+  Requirements about the machine include: do not perturb a neighbouring isolated core, do not
+  fault a page on the send path, do not take a lock a real-time thread contends for.
+* **Name what holds the requirement at that layer**: a CPU affinity mask, an isolated core list,
+  a memory policy, a pre-faulted and locked mapping, a thread priority, a cgroup. If the answer to
+  "what holds this?" is the name of a library, the requirement is unheld.
+* **Leave a requirement open rather than close it at a layer that cannot keep it.** The failure is
+  not the wrong choice; it is the wrong ledger entry. A constraint marked satisfied stops being
+  examined. An open constraint is still visible to the next person. So leaving it open is
+  strictly better.
+* **Then run the second pass.** `[R:attack-the-design-in-a-second-pass]` exists because the
+  person who chose the mechanism is the last person able to see that they answered at the wrong
+  layer.
 
-So name the layer explicitly, then name what holds the requirement there: a CPU affinity
-mask, an isolated core list, a memory policy, a pre-faulted and locked mapping, a thread
-priority, a cgroup. If the answer to "what holds this?" is the name of a library, the
-requirement is unheld.
+Failure-mode check: **what holds this requirement, and is the answer the name of a library?**
 
-Two rules meet here and neither subsumes this one. `[R:measure-cost-per-task]` governs
-*how to choose* a mechanism -- by what it actually costs and touches, never by
-reputation -- and its failure-mode check asks under what configuration the mechanism
-causes the exact harm it was chosen to prevent. That check is necessary and it is not
-sufficient: a mechanism can pass it and still be the wrong layer to have asked at.
-`[R:guarantee-needs-a-reader]` is the general form of the ledger failure -- a claim with
-nothing reading the state it asserts -- and this is the shape that claim takes when the
-state in question is a property of the machine rather than of the code.
+Two rules meet here, and neither subsumes this one:
 
-Then run the pass the sibling rule requires: `[R:attack-the-design-in-a-second-pass]`
-exists because the person who chose the mechanism is the last person able to see that
-they answered at the wrong layer.
+* `[R:measure-cost-per-task]` governs *how to choose* a mechanism: by what it actually costs and
+  touches, never by reputation. Its failure-mode check asks under what configuration the mechanism
+  causes the exact harm it was chosen to prevent. That check is necessary and not sufficient: a
+  mechanism can pass it and still be the wrong layer to have asked at.
+* `[R:guarantee-needs-a-reader]` is the general form of the ledger failure: a claim with nothing
+  reading the state it asserts. This rule is the shape that claim takes when the state is a
+  property of the machine rather than of the code.
 
-<!-- relearn:generated v0.1.0 sha256=f2b72164aea59b9a56e094856439266955f0c31a92971b97539f147b3da6543a rules=R:answer-the-requirement-at-its-layer -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=e5992e0ffe693424aad2a35a3f8cce715177c9085d1a93663167d417ab36b67f rules=R:answer-the-requirement-at-its-layer -- DO NOT EDIT; regenerate with `relearn build` -->
