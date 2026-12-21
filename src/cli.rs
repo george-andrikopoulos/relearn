@@ -36,7 +36,7 @@ use clap::{Parser, Subcommand, ValueEnum};
 
 use crate::aggregate::{Aggregate, AggregateError};
 use crate::contribute::{self, Contribution, NotContributable, NotSuperseding, SupersedingVersion};
-use crate::emit::claude_rules::RulesLayer;
+use crate::emit::claude_rules::{RulesForm, RulesLayer};
 use crate::emit::{self, HomeSlug, OutputFile};
 use crate::fsio::{self, ControlReadError, LoadError, RuleWriteError, VerifyError, WriteError};
 use crate::library::{Library, Validated, ValidationError};
@@ -126,6 +126,11 @@ enum Command {
         /// own layer and never another project's.
         #[arg(long)]
         rules_layer: Option<String>,
+        /// How much of each rule the `claude-rules` target writes: `full` (the
+        /// default) or `digest`, each house-form rule as its actions and its
+        /// check, with the example and the reasons left to the home's skill.
+        #[arg(long)]
+        rules_form: Option<String>,
     },
     /// List rules, optionally filtered by home layer (its slug).
     List {
@@ -492,6 +497,10 @@ enum Command {
         /// own layer and never another project's.
         #[arg(long)]
         rules_layer: Option<String>,
+        /// `full` or `digest`: must match the `--rules-form` the paired `build`
+        /// used, or the two disagree about what should be on disk.
+        #[arg(long)]
+        rules_form: Option<String>,
     },
     /// Resolve every control a `partial` or `graduated` rule names — does the
     /// hook, test or gate exist, and does anything run it? Reads only.
@@ -693,6 +702,12 @@ pub enum CliError {
     /// `--rules-layer` is neither `user` nor `project=<name>`.
     #[error("--rules-layer `{given}`: expected `user` or `project=<name>`")]
     RulesLayerArg {
+        /// What was given.
+        given: String,
+    },
+    /// `--rules-form` is neither `full` nor `digest`.
+    #[error("--rules-form `{given}`: expected `full` or `digest`")]
+    RulesFormArg {
         /// What was given.
         given: String,
     },
@@ -1090,9 +1105,19 @@ fn dispatch(command: Command) -> Result<ExitCode, CliError> {
             home,
             scope,
             rules_layer,
+            rules_form,
         } => {
             let layer = rules_layer_for(rules_layer.as_deref(), &out, &targets)?;
-            build(&rules, &out, &targets, home.as_deref(), &scope, &layer)?;
+            let form = rules_form_for(rules_form.as_deref())?;
+            build(
+                &rules,
+                &out,
+                &targets,
+                home.as_deref(),
+                &scope,
+                &layer,
+                form,
+            )?;
             Ok(ExitCode::SUCCESS)
         }
         Command::List {
@@ -1200,9 +1225,19 @@ fn dispatch(command: Command) -> Result<ExitCode, CliError> {
             home,
             scope,
             rules_layer,
+            rules_form,
         } => {
             let layer = rules_layer_for(rules_layer.as_deref(), &out, &targets)?;
-            verify(&rules, &out, &targets, home.as_deref(), &scope, &layer)
+            let form = rules_form_for(rules_form.as_deref())?;
+            verify(
+                &rules,
+                &out,
+                &targets,
+                home.as_deref(),
+                &scope,
+                &layer,
+                form,
+            )
         }
         Command::Controls {
             rules,
@@ -1372,7 +1407,9 @@ fn check(rules: &Path) -> Result<(), CliError> {
         .filter(|t| *t != Target::Hooks && *t != Target::Repo)
         .collect();
     let every_layer = emit::claude_rules::layers_of(&validated);
-    let emitted = emit_selected(&validated, &other_targets, &every_layer);
+    // The full form: the sweep reads the most text any destination can receive,
+    // and a digest's text is a subset of it.
+    let emitted = emit_selected(&validated, &other_targets, &every_layer, RulesForm::Full);
     let hooks = emit::hooks::emit_with_roles(&validated);
     let repo = emit::repo::emit_with_roles(&validated);
     let mut files: Vec<emit::hooks::Swept<'_>> = sources
@@ -1465,6 +1502,16 @@ fn rules_layer_for(
     })
 }
 
+/// `--rules-form`, absent meaning `full`.
+fn rules_form_for(given: Option<&str>) -> Result<RulesForm, CliError> {
+    match given {
+        None => Ok(RulesForm::Full),
+        Some(text) => RulesForm::parse(text).ok_or_else(|| CliError::RulesFormArg {
+            given: text.to_owned(),
+        }),
+    }
+}
+
 /// Emit the deduplicated set of files for the selected targets. Shared by
 /// `build` (which writes them) and `verify` (which compares them to disk), so
 /// the two commands can never disagree about what the emitted set is.
@@ -1472,6 +1519,7 @@ fn emit_selected(
     validated: &Library<Validated>,
     targets: &[Target],
     layers: &[RulesLayer],
+    form: RulesForm,
 ) -> Vec<OutputFile> {
     // Deduplicate so `--targets claude,claude` does not emit the same file twice.
     let unique: BTreeSet<Target> = targets.iter().copied().collect();
@@ -1485,7 +1533,7 @@ fn emit_selected(
             Target::Agents => files.extend(emit::agents::emit(validated)),
             Target::ClaudeRules => {
                 for layer in layers {
-                    files.extend(emit::claude_rules::emit(validated, layer));
+                    files.extend(emit::claude_rules::emit_as(validated, layer, form));
                 }
             }
             Target::Hooks => files.extend(emit::hooks::emit(validated)),
@@ -1576,10 +1624,11 @@ fn build(
     home: Option<&str>,
     scope: &[String],
     layer: &[RulesLayer],
+    form: RulesForm,
 ) -> Result<(), CliError> {
     let validated = restrict_to_home(&fsio::load_rules(rules)?.validate()?, home)?;
     let validated = restrict_to_scopes(&validated, scope)?;
-    let files = emit_selected(&validated, targets, layer);
+    let files = emit_selected(&validated, targets, layer, form);
     refuse_an_empty_rules_layer(targets, home, layer, &files)?;
     let written = fsio::write_all(out, &files)?;
     println!("wrote {written} file(s) under {}", out.display());
@@ -1597,10 +1646,11 @@ fn verify(
     home: Option<&str>,
     scope: &[String],
     layer: &[RulesLayer],
+    form: RulesForm,
 ) -> Result<ExitCode, CliError> {
     let validated = restrict_to_home(&fsio::load_rules(rules)?.validate()?, home)?;
     let validated = restrict_to_scopes(&validated, scope)?;
-    let files = emit_selected(&validated, targets, layer);
+    let files = emit_selected(&validated, targets, layer, form);
     refuse_an_empty_rules_layer(targets, home, layer, &files)?;
     let reports = fsio::verify_all(out, &files)?;
 
@@ -2744,6 +2794,7 @@ mod tests {
                 None,
                 &audience,
                 &[],
+                RulesForm::Full,
             )
             .expect("build succeeds");
 
@@ -2777,6 +2828,7 @@ mod tests {
             None,
             &["rsut".to_owned()],
             &[],
+            RulesForm::Full,
         )
         .expect_err("an unknown scope must fail");
 
@@ -2812,6 +2864,7 @@ mod tests {
             None,
             &["rust".to_owned()],
             &[],
+            RulesForm::Full,
         )
         .expect_err("an unknown scope must fail");
         assert!(
@@ -2834,6 +2887,7 @@ mod tests {
             None,
             &["Rust".to_owned()],
             &[],
+            RulesForm::Full,
         )
         .expect_err("a malformed scope must fail");
         assert!(matches!(err, CliError::Scope(_)), "got {err:?}");
@@ -2868,7 +2922,16 @@ mod tests {
             &rule_doc("R:r", "{ kind = \"domain\", name = \"rust\" }", "Rust rule"),
         );
 
-        build(rules.path(), out.path(), &[Target::Claude], None, &[], &[]).expect("build succeeds");
+        build(
+            rules.path(),
+            out.path(),
+            &[Target::Claude],
+            None,
+            &[],
+            &[],
+            RulesForm::Full,
+        )
+        .expect("build succeeds");
 
         let skill = std::fs::read_to_string(out.path().join("skills/domain-rust/SKILL.md"))
             .expect("the rust skill was written");
@@ -2910,6 +2973,7 @@ mod tests {
             Some("domain-rust"),
             &[],
             &[RulesLayer::User],
+            RulesForm::Full,
         )
         .expect("build succeeds");
 
@@ -2941,6 +3005,7 @@ mod tests {
             Some("domain-rust"),
             &[],
             &[layer],
+            RulesForm::Full,
         )
         .expect_err("an empty claude-rules build is refused");
         assert!(
@@ -2969,6 +3034,7 @@ mod tests {
             Some("domain-cobol"),
             &[],
             &[RulesLayer::User],
+            RulesForm::Full,
         )
         .expect_err("an unknown home must fail");
 
@@ -2999,7 +3065,16 @@ mod tests {
             ),
         );
 
-        build(rules.path(), out.path(), &[Target::Cursor], None, &[], &[]).expect("build succeeds");
+        build(
+            rules.path(),
+            out.path(),
+            &[Target::Cursor],
+            None,
+            &[],
+            &[],
+            RulesForm::Full,
+        )
+        .expect("build succeeds");
 
         let mdc = std::fs::read_to_string(out.path().join(".cursor/rules/parse-wide.mdc"))
             .expect("the cursor rule was written");
@@ -3054,7 +3129,15 @@ mod tests {
         std::fs::write(&target, "human authored\n").expect("seed human file");
 
         assert!(matches!(
-            build(rules.path(), out.path(), &[Target::Claude], None, &[], &[]),
+            build(
+                rules.path(),
+                out.path(),
+                &[Target::Claude],
+                None,
+                &[],
+                &[],
+                RulesForm::Full
+            ),
             Err(CliError::Write(WriteError::WouldClobberUnversioned { .. }))
         ));
         assert_eq!(
@@ -3074,10 +3157,27 @@ mod tests {
             &rule_doc("R:g", "{ kind = \"global\" }", "Global rule"),
         );
 
-        build(rules.path(), out.path(), &[Target::Agents], None, &[], &[]).expect("build succeeds");
+        build(
+            rules.path(),
+            out.path(),
+            &[Target::Agents],
+            None,
+            &[],
+            &[],
+            RulesForm::Full,
+        )
+        .expect("build succeeds");
         assert_eq!(
-            verify(rules.path(), out.path(), &[Target::Agents], None, &[], &[])
-                .expect("verify runs"),
+            verify(
+                rules.path(),
+                out.path(),
+                &[Target::Agents],
+                None,
+                &[],
+                &[],
+                RulesForm::Full
+            )
+            .expect("verify runs"),
             ExitCode::SUCCESS,
             "a freshly built tree verifies clean"
         );
@@ -3090,8 +3190,16 @@ mod tests {
         );
         std::fs::write(&agents, edited).expect("tamper");
         assert_eq!(
-            verify(rules.path(), out.path(), &[Target::Agents], None, &[], &[])
-                .expect("verify runs"),
+            verify(
+                rules.path(),
+                out.path(),
+                &[Target::Agents],
+                None,
+                &[],
+                &[],
+                RulesForm::Full
+            )
+            .expect("verify runs"),
             ExitCode::FAILURE,
             "a hand-edited generated file fails verification"
         );
@@ -3108,8 +3216,16 @@ mod tests {
         );
         // Never built: the expected AGENTS.md is absent.
         assert_eq!(
-            verify(rules.path(), out.path(), &[Target::Agents], None, &[], &[])
-                .expect("verify runs"),
+            verify(
+                rules.path(),
+                out.path(),
+                &[Target::Agents],
+                None,
+                &[],
+                &[],
+                RulesForm::Full
+            )
+            .expect("verify runs"),
             ExitCode::FAILURE,
             "a never-built (missing) target fails verification"
         );

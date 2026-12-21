@@ -49,7 +49,7 @@ use super::{
     recurrence_note, source_note, yaml_double_quote,
 };
 use crate::library::{Library, Validated};
-use crate::rule::{EmptyText, Home, Rule, RuleTag};
+use crate::rule::{EmptyText, Home, HouseForm, Rule, RuleTag};
 
 /// The directory this emitter owns. Every file it writes lives here, named by
 /// the home slug — see the module docs for why this is not the repository root.
@@ -100,6 +100,35 @@ impl RulesLayer {
     }
 }
 
+/// How much of each rule a rules-layer file carries (2026-12-21; ARCHITECTURE
+/// decisions log). A rules layer attaches by path, so every rule in it is
+/// resident whenever one matching file is read — the layer where the size of a
+/// rule costs most. The skill of the same home carries every rule whole, so a
+/// layer can carry less and point at it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum RulesForm {
+    /// Every rule's whole body. The default, and the form the probes measured.
+    #[default]
+    Full,
+    /// A rule in the house form (`[R:a-rule-is-example-actions-and-check]`)
+    /// as its bold actions and its check question; the example and the reasons
+    /// stay in the home's skill, which the file names. A rule **not** in the
+    /// house form is carried whole, so a digest never drops a rule's content.
+    Digest,
+}
+
+impl RulesForm {
+    /// The spelling the CLI takes: `full` or `digest`.
+    #[must_use]
+    pub fn parse(s: &str) -> Option<Self> {
+        match s {
+            "full" => Some(Self::Full),
+            "digest" => Some(Self::Digest),
+            _ => None,
+        }
+    }
+}
+
 /// Every layer a library could fill: the user's, and each project's that has a
 /// rule. For `relearn check`, which asks what any destination would receive;
 /// no destination receives the union, so nothing writes it.
@@ -128,6 +157,17 @@ pub(crate) fn layers_of(library: &Library<Validated>) -> Vec<RulesLayer> {
 /// this type, so emitting unchecked rules is a compile error.
 #[must_use]
 pub fn emit(library: &Library<Validated>, layer: &RulesLayer) -> Vec<OutputFile> {
+    emit_as(library, layer, RulesForm::Full)
+}
+
+/// [`emit`], with each rule carried in `form`. The paths, the front matter and
+/// the set of rules are the same in every form: only a rule's body changes.
+#[must_use]
+pub fn emit_as(
+    library: &Library<Validated>,
+    layer: &RulesLayer,
+    form: RulesForm,
+) -> Vec<OutputFile> {
     // Group the emittable (active + graduated) rules by home, so each home's file
     // carries its own rules and no others. Atticked guidance is suppressed here
     // too: a retired rule never reaches the layer.
@@ -161,7 +201,7 @@ pub fn emit(library: &Library<Validated>, layer: &RulesLayer) -> Vec<OutputFile>
         // Every rule in a group shares a home (they were grouped by its slug), so
         // the first rule's home speaks for the group.
         let home = rules[0].home();
-        let contents = render_layer(home, &rules);
+        let contents = render_layer(home, &slug, &rules, form);
         // The path is a function of the home, not a constant: `HomeSlug` is
         // `[a-z0-9-]+` by construction, so no rule's project path can steer
         // this emitter at a hand-authored file.
@@ -189,7 +229,7 @@ pub fn emit(library: &Library<Validated>, layer: &RulesLayer) -> Vec<OutputFile>
 /// of what an empty glob list reads as anywhere else. `OnRequest` never reaches
 /// this function; `emit` filters it out, because this target has no spelling for
 /// it at all.
-fn render_layer(home: &Home, rules: &[&Rule]) -> String {
+fn render_layer(home: &Home, slug: &HomeSlug, rules: &[&Rule], form: RulesForm) -> String {
     let mut out = String::new();
     if let LoadSemantics::WhenReading(globs) = LoadSemantics::for_home(home) {
         out.push_str("---\npaths:\n");
@@ -199,6 +239,9 @@ fn render_layer(home: &Home, rules: &[&Rule]) -> String {
         out.push_str("---\n\n");
     }
     out.push_str(&format!("# {}\n", layer_heading(home)));
+    if form == RulesForm::Digest {
+        out.push_str(&digest_note(slug));
+    }
     for r in rules {
         out.push_str(&format!(
             "\n## {} [{}]\n\n",
@@ -217,8 +260,40 @@ fn render_layer(home: &Home, rules: &[&Rule]) -> String {
         if let Some(note) = source_note(r) {
             out.push_str(&note);
         }
-        out.push_str(&format!("{}\n", r.body().as_str()));
+        out.push_str(&format!("{}\n", body_in(r, form)));
     }
+    out
+}
+
+/// The note a digest opens with: what it holds, and where the rest is.
+fn digest_note(slug: &HomeSlug) -> String {
+    format!(
+        "\n> A digest: each rule's actions and its failure-mode check. Before you act on a rule here, \
+         open the `{}` skill for its example and its reasons. A rule shown whole is not yet in the \
+         house form.\n",
+        slug.as_str()
+    )
+}
+
+/// A rule's body in `form`. A digest is read from the parsed body, so a rule the
+/// house form cannot read falls back to its whole body rather than to nothing.
+fn body_in(rule: &Rule, form: RulesForm) -> String {
+    match form {
+        RulesForm::Full => rule.body().as_str().to_owned(),
+        RulesForm::Digest => match HouseForm::read(rule.body()) {
+            Ok(house) => render_digest(&house),
+            Err(_) => rule.body().as_str().to_owned(),
+        },
+    }
+}
+
+/// The bold actions as a list, then the check's question.
+fn render_digest(house: &HouseForm) -> String {
+    let mut out = String::new();
+    for action in house.actions() {
+        out.push_str(&format!("* **{}**{}\n", action.as_str(), action.tail()));
+    }
+    out.push_str(&format!("\nFailure-mode check: **{}**", house.question()));
     out
 }
 
@@ -478,6 +553,111 @@ mod tests {
             files.is_empty(),
             "a global home and an on-request domain both stay out of this layer"
         );
+    }
+
+    /// A body in the house form: an example, two bold actions with reasons, and
+    /// a check whose question is bold.
+    const HOUSE_BODY: &str = "Shared state drifts.\n\n```text\nBefore: an example line\n```\n\n\
+        * **Lock the map.** A reason that is not carried.\n* **Release it** on every path, including `Err(e).` returns. Why it matters.\n\n\
+        Failure-mode check: **which path returns while the lock is held?** More reasons.";
+
+    fn rust_rule(tag: &str, body: &str) -> Rule {
+        rule(
+            tag,
+            Home::domain("rust").expect("non-empty domain"),
+            "A rust rule",
+            "dc",
+            body,
+        )
+    }
+
+    /// The digest of a rule in the house form is its actions and its question;
+    /// the example and the reasons are left to the skill the file names.
+    #[test]
+    fn a_digest_carries_the_actions_and_the_question_and_names_the_skill() {
+        let lib = validated(vec![rust_rule("R:d", HOUSE_BODY)]);
+        let files = emit_as(&lib, &RulesLayer::User, RulesForm::Digest);
+        let c = files[0].contents();
+        assert!(
+            c.contains("* **Lock the map.**\n* **Release it** on every path, including `Err(e).` returns.\n"),
+            "got: {c}"
+        );
+        assert!(c.contains("Failure-mode check: **which path returns while the lock is held?**"));
+        assert!(
+            c.contains("open the `domain-rust` skill"),
+            "the digest names where the rest is"
+        );
+        assert!(
+            !c.contains("an example line"),
+            "the example stays in the skill"
+        );
+        assert!(
+            !c.contains("A reason that is not carried"),
+            "the reasons stay in the skill"
+        );
+        assert!(!c.contains("More reasons"));
+        assert!(
+            !c.contains("Why it matters"),
+            "a tail stops at the end of its sentence"
+        );
+    }
+
+    /// A rule the house form cannot read is carried whole: a digest never drops
+    /// a rule's content for want of a shorter spelling.
+    #[test]
+    fn a_rule_not_in_the_house_form_is_carried_whole_in_a_digest() {
+        let essay = "An essay with no bold actions and no closing check.";
+        let lib = validated(vec![rust_rule("R:e", essay), rust_rule("R:h", HOUSE_BODY)]);
+        let c = emit_as(&lib, &RulesLayer::User, RulesForm::Digest)[0]
+            .contents()
+            .to_owned();
+        assert!(c.contains(essay), "got: {c}");
+        assert!(
+            c.contains("[R:e]") && c.contains("[R:h]"),
+            "both rules reach the digest"
+        );
+    }
+
+    /// The default form is the full one, byte for byte: adding the digest
+    /// changes nothing a caller who never asks for it receives.
+    #[test]
+    fn the_default_form_is_full_and_unchanged() {
+        let lib = validated(vec![rust_rule("R:h", HOUSE_BODY)]);
+        assert_eq!(RulesForm::default(), RulesForm::Full);
+        assert_eq!(
+            emit(&lib, &RulesLayer::User),
+            emit_as(&lib, &RulesLayer::User, RulesForm::Full)
+        );
+        let c = emit(&lib, &RulesLayer::User)[0].contents().to_owned();
+        assert!(
+            c.contains("an example line") && !c.contains("A digest:"),
+            "got: {c}"
+        );
+    }
+
+    /// Only a body changes between forms: the path, the front matter and the
+    /// set of rules are the same, so `verify` and `budget` see the same files.
+    #[test]
+    fn a_digest_keeps_the_paths_and_the_front_matter_of_the_full_layer() {
+        let lib = validated(vec![rust_rule("R:h", HOUSE_BODY)]);
+        let full = emit_as(&lib, &RulesLayer::User, RulesForm::Full);
+        let digest = emit_as(&lib, &RulesLayer::User, RulesForm::Digest);
+        assert_eq!(full.len(), digest.len());
+        assert_eq!(full[0].path(), digest[0].path());
+        assert_eq!(full[0].sources(), digest[0].sources());
+        assert!(
+            digest[0]
+                .contents()
+                .starts_with("---\npaths:\n  - \"**/*.rs\"\n---\n\n")
+        );
+    }
+
+    #[test]
+    fn a_rules_form_parses_only_its_two_spellings() {
+        assert_eq!(RulesForm::parse("full"), Some(RulesForm::Full));
+        assert_eq!(RulesForm::parse("digest"), Some(RulesForm::Digest));
+        assert_eq!(RulesForm::parse("Digest"), None);
+        assert_eq!(RulesForm::parse(""), None);
     }
 
     #[test]

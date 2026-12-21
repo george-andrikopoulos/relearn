@@ -31,14 +31,52 @@ const CHECK_OPENING: &str = "Failure-mode check";
 /// The bold text that opens one bullet: the action a reader acts on. A bold
 /// span that wraps onto the bullet's next lines is joined with single spaces.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ActionText(String);
+pub struct ActionText {
+    bold: String,
+    tail: String,
+}
 
 impl ActionText {
     /// The bold text, without its `**` delimiters.
     #[must_use]
     pub fn as_str(&self) -> &str {
-        &self.0
+        &self.bold
     }
+
+    /// What completes the bold text's sentence, when the bold part is not a
+    /// sentence of its own: `**Use buffer_unordered(n)**` is half an action
+    /// without ` for a list, and buffered(n) ...`. Empty when the bold text
+    /// ends its sentence. Read by the digest, which carries the whole action.
+    #[must_use]
+    pub fn tail(&self) -> &str {
+        &self.tail
+    }
+}
+
+/// Whether bold text already ends its sentence.
+fn ends_a_sentence(text: &str) -> bool {
+    text.trim_end().ends_with(['.', '?', '!', ':'])
+}
+
+/// The byte length of `text` up to and including the end of its first
+/// sentence: a `.`, `?` or `!` outside backticks, followed by whitespace or the
+/// end. The whole text when no sentence ends in it.
+fn first_sentence_len(text: &str) -> usize {
+    let mut in_code = false;
+    let mut chars = text.char_indices().peekable();
+    while let Some((at, c)) = chars.next() {
+        match c {
+            '`' => in_code = !in_code,
+            '.' | '?' | '!' if !in_code => {
+                let ends = chars.peek().is_none_or(|&(_, next)| next.is_whitespace());
+                if ends {
+                    return at + c.len_utf8();
+                }
+            }
+            _ => {}
+        }
+    }
+    text.len()
 }
 
 /// The paragraph that opens with `Failure-mode check`, its lines joined by
@@ -163,7 +201,20 @@ fn action_of(bullet: &str) -> Option<ActionText> {
         .find_map(|marker| bullet.strip_prefix(marker))?;
     let end = rest.find("**")?;
     let text = rest.get(..end)?.trim();
-    (!text.is_empty()).then(|| ActionText(text.to_owned()))
+    let after = rest.get(end + 2..).unwrap_or_default();
+    let tail = if ends_a_sentence(text) {
+        String::new()
+    } else {
+        after
+            .get(..first_sentence_len(after))
+            .unwrap_or(after)
+            .trim_end()
+            .to_owned()
+    };
+    (!text.is_empty()).then(|| ActionText {
+        bold: text.to_owned(),
+        tail,
+    })
 }
 
 /// Every `**…**` span in `text`, in order, without delimiters.
@@ -422,6 +473,24 @@ mod tests {
         assert_eq!(form.actions().len(), 2);
         assert_eq!(form.actions()[0].as_str(), "Do the thing.");
         assert_eq!(form.question(), "did you do the thing?");
+    }
+
+    /// The bold part of a bullet is often half its action; the tail is the rest
+    /// of that sentence, and nothing after it.
+    #[test]
+    fn an_action_carries_the_rest_of_its_sentence_and_no_more() {
+        let b = body(
+            "* **Use `buffered(n)`** where order matters, as in `a.b()`. A reason.\n\
+             * **Bound it.** A reason.\n* **Ask** first\n\nFailure-mode check: **why?**",
+        );
+        let form = HouseForm::read(&b).expect("in the form");
+        let tails: Vec<&str> = form.actions().iter().map(ActionText::tail).collect();
+        assert_eq!(
+            tails,
+            [" where order matters, as in `a.b()`.", "", " first"],
+            "a full stop inside backticks ends nothing; a bold sentence needs no tail"
+        );
+        assert_eq!(form.actions()[0].as_str(), "Use `buffered(n)`");
     }
 
     #[test]

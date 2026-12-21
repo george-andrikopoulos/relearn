@@ -317,6 +317,12 @@ relearn build --targets claude-rules --rules-layer user --out ~
 
 Do not write another project's home into this tree. Claude Code would load it in every session here. Do not write domain homes into a project either: they already load from the user layer, so they would load twice. `relearn budget` reports both mistakes.
 
+To write a smaller layer, add `--rules-form digest`. Each rule in the house form is then written as its bold actions, each with the rest of its first sentence, and its failure-mode question. The file opens with a note that sends the reader to the home's skill for the examples and the reasons, so install the `claude` target as well. A rule not yet in the house form is written whole. `verify` takes the same flag, and must be given the form `build` was given. The default is `full`: the digest has not yet been measured against the full layer.
+
+```sh
+relearn build --targets claude-rules --rules-layer user --rules-form digest --out ~
+```
+
 ### Generated files are safe to share a directory with
 
 - Every emitted file carries a generated-by marker and a content hash.

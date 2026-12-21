@@ -233,6 +233,15 @@ their provenance is, rather than being copied here.
 - [ ] **`NOTHING YET — exposed`: the rest of a prose gate.** `--` used as a dash, and a sentence over a
   length George sets. The limits are George's decision; a lint warning first, a test once the corpus
   complies.
+- [x] **Done 2026-12-21: a digest form of the rules layer** (`--rules-form digest` on `build`, `verify` and
+  `probe-run.sh`). The user layer is 51% of its full size as a digest; a Rust session's three layers
+  (`domain-rust`, `domain-tokio`, `domain-pyo3`) go from 66 KB to 43 KB, and lower once `domain-rust` is in
+  the house form. `full` stays the default.
+- [ ] **`NOTHING YET — exposed`: whether a digest changes behaviour.** Write a probe for one path-scoped
+  rule in the house form (a `domain-shell` or `domain-sql` rule, whose checker needs no toolchain), then run
+  it three ways: without the layer, with the full layer, with `--rules-form digest` (paid; `--dry-run`
+  first). Read `relearn loads` for whether the digest's sessions open the skill it names. Make the digest
+  the default only if it holds the rule as well as the full layer. George's call on the spend.
 - [ ] **Read Gopen and Swan** when americanscientist.org answers, and decide whether its stress-position
   principle becomes a rule.
 - [x] **Installed 2026-12-21 before the push:** `domain-prose`, the rewritten `global` and the new

@@ -5,7 +5,7 @@
 #   bash scripts/probe-run.sh --self-test
 #   bash scripts/probe-run.sh --dry-run --model <m> [--samples N] [--tag R:x ...]
 #   bash scripts/probe-run.sh --model <m> --samples N --budget-usd X \
-#        --out <results-dir> [--work-root <dir>] [--tag R:x ...]
+#        --out <results-dir> [--work-root <dir>] [--tag R:x ...] [--rules-form full|digest]
 #
 # THIS IS THE ONLY THING IN THE REPOSITORY THAT STARTS A MODEL. relearn itself
 # opens no socket and spawns no process (`tests/solo_mode.rs`); it owns what a
@@ -91,7 +91,7 @@ relearn() { cargo run --quiet --manifest-path "$repo/Cargo.toml" -- "$@"; }
 native() { if command -v cygpath > /dev/null; then cygpath -w "$1"; else printf '%s' "$1"; fi; }
 
 # --- arguments ---------------------------------------------------------------
-mode=run model="" samples=10 max_samples=20 budget="" out="" tags=()
+mode=run model="" samples=10 max_samples=20 budget="" out="" tags=() rules_form=full
 per_session=2.00
 case "$(uname -s)" in
     MINGW* | MSYS* | CYGWIN*) work_root=/c/relearn-probes ;;
@@ -109,11 +109,13 @@ while [ $# -gt 0 ]; do
         --out) out=${2:?--out needs a value}; shift ;;
         --work-root) work_root=${2:?--work-root needs a value}; shift ;;
         --tag) tags+=("${2:?--tag needs a value}"); shift ;;
+        --rules-form) rules_form=${2:?--rules-form needs a value}; shift ;;
         *) die "unknown argument $1" ;;
     esac
     shift
 done
 
+case $rules_form in full | digest) ;; *) die "--rules-form $rules_form: expected full or digest" ;; esac
 command -v jq > /dev/null || die "jq is required"
 plan=$(relearn probe list --rules "$rules") || die "relearn probe list failed"
 plan=$(printf '%s\n' "$plan" | grep -v '^#')
@@ -400,7 +402,14 @@ for ((i = 1; i <= samples; i++)); do
                             project-*) rl="project=${home#project-}" ;;
                             *) rl=user ;;
                         esac
-                        relearn build --rules "$rules" --targets claude-rules --rules-layer "$rl" --home "$home" --out "$ws" > /dev/null ;;
+                        relearn build --rules "$rules" --targets claude-rules --rules-layer "$rl" --home "$home" --rules-form "$rules_form" --out "$ws" > /dev/null &&
+                        # A digest names the home's skill as where the rest is, so
+                        # the arm that measures it carries that skill as well:
+                        # without it the digest would be measured with its
+                        # pointer dangling, which no install ever ships.
+                        if [ "$rules_form" = digest ]; then
+                            relearn build --rules "$rules" --targets claude --home "$home" --out "$ws/.claude" > /dev/null
+                        fi ;;
                 esac || { echo "probe-run: could not emit $home for $tag" >&2; failed=1; continue; }
                 allowed=$home
             fi

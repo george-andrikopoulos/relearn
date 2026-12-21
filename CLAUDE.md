@@ -197,6 +197,8 @@ relearn new --tag R:x --title "..." --error-class "..." --home domain=low-latenc
 
 relearn build --targets claude,cursor,copilot,agents   # compile rules to all targets
 relearn build --targets claude-rules --rules-layer user --out rules-pack   # the user-level domain layers
+#   --rules-form digest writes each house-form rule as its actions and its check, pointing
+#   at the home's skill for the rest; `full` is the default, and verify takes the same flag
 #   claude-rules writes ONE destination: --rules-layer user | project=<name>,
 #   defaulting to the project the --out directory is named for
 relearn budget --project . --user ~/.claude           # what a session here loads, as the loader counts it
