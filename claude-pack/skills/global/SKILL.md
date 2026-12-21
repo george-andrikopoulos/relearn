@@ -632,13 +632,14 @@ result: the path you grepped, the repository you read, and what was or was not t
 ```text
 Signal:   a session-start hook prints "relearn cannot parse the rule library"
 Result:   nobody acts for five days; every session runs on rules five days stale
-Control:  `relearn lint` fails CI on an unheld recurrence, and nobody ignored it
+Control:  `relearn lint` fails CI on an unheld recurrence, and has always been acted on
 ```
 
 * **Attach a consequence, or stop emitting the signal.** A correct signal that changes nothing is
   read once, then ignored. Meanwhile the condition it reports gets worse.
-* **Make the consequence a state change**: exit non-zero, fail the build, block the write, refuse
-  the push. Until then the signal describes a problem. Do not count it as coverage.
+* **The consequence is what makes a signal a control.** Make it a state change: exit non-zero,
+  fail the build, block the write, refuse the push. Until then the signal describes a problem. Do
+  not count it as coverage.
 * **Fire it on an event that already happens**: a commit, a push, a build, a test run. A gate that
   someone must remember to run is the same defect one level up. The gate that would have caught
   this rule's incident existed, and nobody ran it. If what fires it is a person's intention,
@@ -747,8 +748,8 @@ Production:  run.sh -> ALLOWED_CIDRS -> allowlist     not JSON: disabled, fails 
 
 * **Run at least one check through the channel production uses** before calling anything
   verified: the same environment variable, startup script, config file and transport.
-* **Take a stand-in's pass as a pass for the stand-in.** It is not evidence for the path it
-  replaced.
+* **A stand-in's pass shows that the stand-in works, not that the feature does.** It is not
+  evidence for the path it replaced.
 * **Find the line the tests skipped.** Ask which line of production wiring no check executed. That
   line is where it breaks.
 * **Run what you hand over.** Commands you give someone run in their shell, against their files,
@@ -767,4 +768,4 @@ The same test applies to enforcement claimed on a component: *what produces this
 
 A green check that cannot fail is worse than no check. It converts an open question into a settled one, so nobody looks again, and the thing it was protecting degrades behind a signal that says it is fine. This is the type-level and tooling-level sibling of R:verify-through-production-path, and it shares a family with R:guarantee-needs-a-reader: that rule fires when nothing enforces the claim, this one when something does and accepts the wrong evidence.
 
-<!-- relearn:generated v0.1.0 sha256=1b6e4288518df053161e0a8e56856661e78df2475944bd13be708fa09366270b rules=R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=9434957c0382f2cadad39bcadc71a88959c9fff48d3c38a85190e71ff44a6420 rules=R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact -- DO NOT EDIT; regenerate with `relearn build` -->

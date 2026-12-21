@@ -11,13 +11,14 @@ alwaysApply: true
 ```text
 Signal:   a session-start hook prints "relearn cannot parse the rule library"
 Result:   nobody acts for five days; every session runs on rules five days stale
-Control:  `relearn lint` fails CI on an unheld recurrence, and nobody ignored it
+Control:  `relearn lint` fails CI on an unheld recurrence, and has always been acted on
 ```
 
 * **Attach a consequence, or stop emitting the signal.** A correct signal that changes nothing is
   read once, then ignored. Meanwhile the condition it reports gets worse.
-* **Make the consequence a state change**: exit non-zero, fail the build, block the write, refuse
-  the push. Until then the signal describes a problem. Do not count it as coverage.
+* **The consequence is what makes a signal a control.** Make it a state change: exit non-zero,
+  fail the build, block the write, refuse the push. Until then the signal describes a problem. Do
+  not count it as coverage.
 * **Fire it on an event that already happens**: a commit, a push, a build, a test run. A gate that
   someone must remember to run is the same defect one level up. The gate that would have caught
   this rule's incident existed, and nobody ran it. If what fires it is a person's intention,
@@ -43,4 +44,4 @@ The same chain, broken at other links:
 * `[R:reconcile-wiring-at-start]`: the control goes dark without saying so.
 * This rule: every link holds, and the chain still ends at a person with nothing at stake.
 
-<!-- relearn:generated v0.1.0 sha256=c4b3b8c558d0b7f62fde8d9368a06fdcafcc055718cadbd18bbcd7243d85a7d7 rules=R:signal-needs-a-consequence -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=a1582efd13ad604855d7df80dd9e40daf9ddf52ddd065b80161eb82c2526d0f4 rules=R:signal-needs-a-consequence -- DO NOT EDIT; regenerate with `relearn build` -->

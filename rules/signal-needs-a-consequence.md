@@ -24,13 +24,14 @@ adversary = "A config file carrying a TODO placeholder, then .githooks/pre-push,
 ```text
 Signal:   a session-start hook prints "relearn cannot parse the rule library"
 Result:   nobody acts for five days; every session runs on rules five days stale
-Control:  `relearn lint` fails CI on an unheld recurrence, and nobody ignored it
+Control:  `relearn lint` fails CI on an unheld recurrence, and has always been acted on
 ```
 
 * **Attach a consequence, or stop emitting the signal.** A correct signal that changes nothing is
   read once, then ignored. Meanwhile the condition it reports gets worse.
-* **Make the consequence a state change**: exit non-zero, fail the build, block the write, refuse
-  the push. Until then the signal describes a problem. Do not count it as coverage.
+* **The consequence is what makes a signal a control.** Make it a state change: exit non-zero,
+  fail the build, block the write, refuse the push. Until then the signal describes a problem. Do
+  not count it as coverage.
 * **Fire it on an event that already happens**: a commit, a push, a build, a test run. A gate that
   someone must remember to run is the same defect one level up. The gate that would have caught
   this rule's incident existed, and nobody ran it. If what fires it is a person's intention,

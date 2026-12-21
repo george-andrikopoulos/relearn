@@ -35,8 +35,8 @@ Production:  run.sh -> ALLOWED_CIDRS -> allowlist     not JSON: disabled, fails 
 
 * **Run at least one check through the channel production uses** before calling anything
   verified: the same environment variable, startup script, config file and transport.
-* **Take a stand-in's pass as a pass for the stand-in.** It is not evidence for the path it
-  replaced.
+* **A stand-in's pass shows that the stand-in works, not that the feature does.** It is not
+  evidence for the path it replaced.
 * **Find the line the tests skipped.** Ask which line of production wiring no check executed. That
   line is where it breaks.
 * **Run what you hand over.** Commands you give someone run in their shell, against their files,
