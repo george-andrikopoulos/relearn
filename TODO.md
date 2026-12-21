@@ -156,8 +156,8 @@ their provenance is, rather than being copied here.
 
 - [x] **50 codified rules, corpus 240 → 290; `domain-tokio`, `domain-http-api`, `domain-unsafe-rust` and
   `domain-html` created**, and `a-rust-file-holds-more-than-rust` added to `domain-rust`.
-- [ ] **Install, once George has reviewed the branch.** The push gate requires the new layers in `~/.claude`
-  first. stochos-lab's `usage/rule-annotations.tsv` needs three neighbours: `async-tests-run-on-paused-time` for
+- [x] **Installed 2026-12-21, on George's approval, before the push.** All five layers are in `~/.claude` and
+  recorded in stochos-lab, whose `usage/rule-annotations.tsv` gained three neighbours: `async-tests-run-on-paused-time` for
   `xplat-fixtures`, `blocking-work-cannot-be-cancelled` for `async-all-the-way`, and
   `shutdown-waits-for-what-was-started` for `close-what-you-open`.
 - [ ] **`NOTHING YET — exposed`: nothing shows that the pointer rule is followed.** The load-log hook records
