@@ -395,8 +395,8 @@ ORDER BY created_at DESC, id DESC LIMIT 50;
 * **"The latest row per group" needs a rule for ties**: `row_number() OVER (PARTITION BY g ORDER BY at DESC,
   id DESC)`, then keep 1.
 * **Clocks tie and go backwards.** If order matters, store a sequence.
-* **A test should compare sets, or sort first**, unless order is the thing under test.
+* **In a test, compare sets, or sort first**, unless order is the thing under test.
 
 Failure-mode check: **if two rows tie here, which one comes first, and who decided that?**
 
-<!-- relearn:generated v0.1.0 sha256=c562e7033118ac4113f5e762f54674d24c9f418b6d6ccc29434da6eac1dff2b8 rules=R:a-column-type-is-a-hint-unless-strict,R:a-constraint-admits-null,R:a-foreign-key-is-checked-only-if-switched-on,R:a-join-multiplies-before-it-sums,R:a-migration-is-tested-on-old-data,R:a-migration-runs-whole-or-not-at-all,R:a-read-then-write-is-one-transaction,R:a-schema-change-takes-a-lock,R:a-table-rebuild-can-delete-the-children,R:a-value-is-bound-never-spliced,R:a-write-checks-how-many-rows-it-changed,R:a-write-transaction-says-so-at-the-start,R:an-aggregate-over-nothing-is-null,R:an-index-is-used-only-if-the-plan-says-so,R:an-outer-join-is-undone-by-where,R:not-in-with-a-null-matches-nothing,R:replace-is-a-delete,R:rows-have-no-order-unless-asked -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=ce25a39cdc7165b486b10f171328a5ecaa8e9dc45c1cf4f969af584332999396 rules=R:a-column-type-is-a-hint-unless-strict,R:a-constraint-admits-null,R:a-foreign-key-is-checked-only-if-switched-on,R:a-join-multiplies-before-it-sums,R:a-migration-is-tested-on-old-data,R:a-migration-runs-whole-or-not-at-all,R:a-read-then-write-is-one-transaction,R:a-schema-change-takes-a-lock,R:a-table-rebuild-can-delete-the-children,R:a-value-is-bound-never-spliced,R:a-write-checks-how-many-rows-it-changed,R:a-write-transaction-says-so-at-the-start,R:an-aggregate-over-nothing-is-null,R:an-index-is-used-only-if-the-plan-says-so,R:an-outer-join-is-undone-by-where,R:not-in-with-a-null-matches-nothing,R:replace-is-a-delete,R:rows-have-no-order-unless-asked -- DO NOT EDIT; regenerate with `relearn build` -->

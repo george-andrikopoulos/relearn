@@ -25,6 +25,6 @@ ORDER BY created_at DESC, id DESC LIMIT 50;
 * **"The latest row per group" needs a rule for ties**: `row_number() OVER (PARTITION BY g ORDER BY at DESC,
   id DESC)`, then keep 1.
 * **Clocks tie and go backwards.** If order matters, store a sequence.
-* **A test should compare sets, or sort first**, unless order is the thing under test.
+* **In a test, compare sets, or sort first**, unless order is the thing under test.
 
 Failure-mode check: **if two rows tie here, which one comes first, and who decided that?**

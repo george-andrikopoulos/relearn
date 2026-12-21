@@ -6,6 +6,8 @@ alwaysApply: false
 
 # State a requirement as a command or with must, never with should [R:a-requirement-says-must]
 
+> Partly enforced by test:tests/house_form.rs::no_emitted_rule_hedges_a_requirement (should, please or simply used as a word in a title or the bold text of an action, in this corpus); a hedge anywhere else in a rule -- the body around the bold text, the error class, an example; the word will, and easy; and every instruction written outside this corpus, which is where the rule is mostly read is held by this instruction alone.
+
 > Written down from Google developer documentation style guide, Word list (should, will, can, simple, easy), Procedures and Tone -- read 2026-12-21.
 
 ```text
@@ -28,4 +30,4 @@ After:  Run the migration first.
 Failure-mode check: **from the verb alone, can the reader tell whether this is required, allowed or
 forbidden?**
 
-<!-- relearn:generated v0.1.0 sha256=8b1dfeec7d852d270556ba520d82b2594e65ea50a506af0b1b5a664eb024e3df rules=R:a-requirement-says-must -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=73bf8845c060e8fb94d5357b91aefe2b92c8e9222f045cdd8f5dd42a0d86468c rules=R:a-requirement-says-must -- DO NOT EDIT; regenerate with `relearn build` -->

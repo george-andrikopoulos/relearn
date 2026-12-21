@@ -23,7 +23,10 @@ use std::fmt;
 use crate::emit::HomeSlug;
 use crate::library::{Library, Validated};
 use crate::resolve::ControlMap;
-use crate::rule::{ControlKind, Date, Event, Home, ProseCoverage, Rule, RuleTag, ScopeTag, Status};
+use crate::rule::{
+    ControlKind, Date, Emittability, Event, FormGap, HedgeSite, HedgedRequirement, Home, HouseForm,
+    ProseCoverage, Rule, RuleTag, ScopeTag, Status,
+};
 
 /// How much a finding matters. Ordered so `Error > Warning > Info`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -164,6 +167,25 @@ pub enum Finding {
         /// The hook's name, without `hook:`.
         hook: String,
     },
+    /// A rule's body does not read as the house form
+    /// (`[R:a-rule-is-example-actions-and-check]`): bold actions and a closing
+    /// check question. `Warning`: the emitted tree is correct, and much of the
+    /// corpus predates the form; `tests/house_form.rs` is what holds the homes
+    /// already in it.
+    HouseFormGap {
+        /// The rule whose body falls short.
+        tag: RuleTag,
+        /// Every gap, in the order the form reads.
+        gaps: Vec<FormGap>,
+    },
+    /// A rule's title or bold action uses a word that hedges a requirement
+    /// (`[R:a-requirement-says-must]`). `Warning`, for the reason above.
+    HedgedRequirement {
+        /// The rule carrying the hedge.
+        tag: RuleTag,
+        /// Where, and which word.
+        hedge: HedgedRequirement,
+    },
 }
 
 impl Finding {
@@ -183,7 +205,9 @@ impl Finding {
             | Finding::ScopeNearDuplicate { .. }
             | Finding::DanglingReference { .. }
             | Finding::UnheldRecurrence { .. }
-            | Finding::UnplacedHook { .. } => Severity::Warning,
+            | Finding::UnplacedHook { .. }
+            | Finding::HouseFormGap { .. }
+            | Finding::HedgedRequirement { .. } => Severity::Warning,
             Finding::RetiredReference { .. } | Finding::GraduationCandidate { .. } => Severity::Info,
         }
     }
@@ -271,6 +295,27 @@ impl fmt::Display for Finding {
                 "unplaced hook: {} names hook:{hook}, which no detector in this corpus defines and the control map does not place. Add a `[[detector]]` to the rule, or a `[[control]]` entry saying where the hook lives",
                 tag.as_str()
             ),
+            Finding::HouseFormGap { tag, gaps } => write!(
+                f,
+                "house form: {} is not written as bold actions and a closing check question ({}). Rewrite it to `[R:a-rule-is-example-actions-and-check]`",
+                tag.as_str(),
+                gaps.iter()
+                    .map(|gap| gap.label())
+                    .collect::<Vec<_>>()
+                    .join("; ")
+            ),
+            Finding::HedgedRequirement { tag, hedge } => {
+                let site = match hedge.site() {
+                    HedgeSite::Title => "its title".to_owned(),
+                    HedgeSite::Action(n) => format!("the bold text of action {n}"),
+                };
+                write!(
+                    f,
+                    "hedged requirement: {} uses {:?} in {site}, so a reader cannot tell whether the step is required. State it as a command or with must (`[R:a-requirement-says-must]`)",
+                    tag.as_str(),
+                    hedge.hedge().word()
+                )
+            }
         }
     }
 }
@@ -674,6 +719,35 @@ impl Tally {
     pub fn evidential(self) -> usize {
         self.total - self.mandated
     }
+}
+
+/// How each emitted rule is written: the house form and hedged requirements
+/// (`src/rule/form.rs`). Separate from [`lint`] because it reads the prose of
+/// every rule rather than the library's structure, and the CLI adds it the way
+/// it adds [`unplaced_hooks`]. An atticked rule is skipped: it is not emitted,
+/// so nobody reads it as an instruction.
+#[must_use]
+pub fn writing(library: &Library<Validated>) -> Vec<Finding> {
+    let mut findings = Vec::new();
+    for rule in library.rules() {
+        match rule.status().emittability() {
+            Emittability::Emit => {}
+            Emittability::Suppress => continue,
+        }
+        if let Err(gaps) = HouseForm::read(rule.body()) {
+            findings.push(Finding::HouseFormGap {
+                tag: rule.tag().clone(), // allow:clone: the finding owns its tag, outliving the &Library borrow
+                gaps: gaps.gaps().to_vec(),
+            });
+        }
+        for hedge in HedgedRequirement::find(rule.title(), rule.body()) {
+            findings.push(Finding::HedgedRequirement {
+                tag: rule.tag().clone(), // allow:clone: as above
+                hedge,
+            });
+        }
+    }
+    findings
 }
 
 /// Count the library's recurred and inert fractions, and the mandated rules

@@ -6,6 +6,8 @@ alwaysApply: true
 
 # Write a rule as an example, bold actions and one check question [R:a-rule-is-example-actions-and-check]
 
+> Partly enforced by test:tests/house_form.rs::every_rule_not_exempted_reads_as_the_house_form (a bullet opening in bold, and a closing Failure-mode check whose bold text is a question, in every emitted rule not on its shrinking exemption list); the 53 rules still on that list, by tag; whether an example exists where one could, and comes first; whether the title states the claim and the error class names one mistake; whether the bold text is the action and the relations come last is held by this instruction alone.
+
 > Written down from This library's house form: the SQL, shell, JavaScript, Go and pyo3 sets in rules/ at commit 20920cc -- read 2026-12-21.
 
 ```text
@@ -38,4 +40,4 @@ Failure-mode check: **one question the reader can ask of their own work?**
 
 Failure-mode check: **can a reader act on this rule from its title and its bold text alone?**
 
-<!-- relearn:generated v0.1.0 sha256=12b20e8a987d52ed1a4d4c1cd30929e30beb7d748c3bd82162ced0dfbdd49bd5 rules=R:a-rule-is-example-actions-and-check -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=0a694f4e93a84903075f672688739e2bbc6d22944ebf44ddaaed76358e498e61 rules=R:a-rule-is-example-actions-and-check -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -120,7 +120,7 @@ STEP 4 — Report each destination path and its line count, and confirm that no 
 file was modified or replaced. Expected line counts: global 1165, domain-project-files 74,
 domain-disclosure 139, domain-rust 264, domain-tokio 348, domain-http-api 342, domain-unsafe-rust 320, domain-html 297, domain-low-latency 753, domain-java 535,
 domain-python 585, domain-pyo3 377, domain-javascript 740, domain-typescript 207, domain-go 502, domain-rattle 496,
-domain-shell 445, domain-sql 402, domain-iam 455, domain-agent-tooling 52, domain-prose 161, project-relearn 50, project-stochos-lab 24,
+domain-shell 445, domain-sql 402, domain-iam 455, domain-agent-tooling 52, domain-prose 163, project-relearn 52, project-stochos-lab 24,
 project-design-architecture-tool 95.
 ```
 

@@ -793,7 +793,9 @@ status = {{ kind = "active" }}
 incident = "The triggering incident."
 {extra}+++
 
-Do the thing.
+* **Do the thing.** A clean library is one in the house form.
+
+Failure-mode check: **was the thing done?**
 "#
     );
     fs::write(dir.join(format!("{}.md", tag.replace("R:", ""))), doc).expect("write the rule");

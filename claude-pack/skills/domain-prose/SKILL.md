@@ -1,6 +1,6 @@
 ---
 name: domain-prose
-description: "Engineering discipline for working in prose. Covers: a condition comes before its instruction; a requirement says must; an example carries the claim; one idea per sentence; say what to do; the action comes before the reason; the verb names the action"
+description: "Engineering discipline for working in prose. Covers: a condition comes before its instruction; an example carries the claim; one idea per sentence; say what to do; the action comes before the reason; the verb names the action; a requirement says must"
 ---
 
 # domain: prose rules
@@ -27,6 +27,8 @@ After:  In Cargo.toml, add the feature flag.
 Failure-mode check: **can a reader this does not apply to tell that before acting on it?**
 
 ## State a requirement as a command or with must, never with should [R:a-requirement-says-must]
+
+> Partly enforced by test:tests/house_form.rs::no_emitted_rule_hedges_a_requirement (should, please or simply used as a word in a title or the bold text of an action, in this corpus); a hedge anywhere else in a rule -- the body around the bold text, the error class, an example; the word will, and easy; and every instruction written outside this corpus, which is where the rule is mostly read is held by this instruction alone.
 
 > Written down from Google developer documentation style guide, Word list (should, will, can, simple, easy), Procedures and Tone -- read 2026-12-21.
 
@@ -158,4 +160,4 @@ After:  Before you deploy, decide the retry budget.
 
 Failure-mode check: **who does what in this sentence, and are they its subject and its verb?**
 
-<!-- relearn:generated v0.1.0 sha256=dc86c309488b68f231d1f3447d83d4d9637dee0321ef31a2f30c4264452d8322 rules=R:a-condition-comes-before-its-instruction,R:a-requirement-says-must,R:an-example-carries-the-claim,R:one-idea-per-sentence,R:say-what-to-do,R:the-action-comes-before-the-reason,R:the-verb-names-the-action -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=5435f56b1d24a7c5dccbd6efcc1943bac8bf0926b0a3c92a10713fb2d505e04d rules=R:a-condition-comes-before-its-instruction,R:a-requirement-says-must,R:an-example-carries-the-claim,R:one-idea-per-sentence,R:say-what-to-do,R:the-action-comes-before-the-reason,R:the-verb-names-the-action -- DO NOT EDIT; regenerate with `relearn build` -->

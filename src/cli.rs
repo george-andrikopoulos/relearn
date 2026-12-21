@@ -2524,6 +2524,7 @@ fn lint_rules(
     };
     let mut findings = lint::lint(&validated);
     findings.extend(lint::unplaced_hooks(&validated, map.as_ref()));
+    findings.extend(lint::writing(&validated));
     findings.sort_by_key(|finding| std::cmp::Reverse(finding.severity()));
     let t = lint::tally(&validated);
     let summary = format!(

@@ -26,6 +26,7 @@ mod control;
 mod date;
 mod def;
 mod detector;
+mod form;
 mod home;
 mod origin;
 mod parse;
@@ -48,6 +49,10 @@ pub use detector::{
     FixturePath, Gate, GateEngine, GateFixture, Glob, GlobProblem, HeadingLevel, LintDefault,
     LintLevel, LintName, MinBytes, PathScope, Pattern, PatternProblem, RecordProblem,
     SELF_EXCLUDES, Subject, Token,
+};
+pub use form::{
+    ActionText, CheckParagraph, FormGap, FormGaps, Hedge, HedgeSite, HedgedRequirement, HouseForm,
+    Outline,
 };
 pub use home::{DomainName, Federation, Home, OrgName, ProjectPath};
 pub use origin::{
