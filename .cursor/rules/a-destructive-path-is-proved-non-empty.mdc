@@ -1,0 +1,28 @@
+---
+description: Before `rm -rf` under a variable, prove the variable is not empty (Building the target of a delete, a move or a recursive chown from a variable that can be empty, so `rm -rf $dir/*` becomes `rm -rf /*` -- and trusting `set -u` to stop it, which catches an unset variable and not an empty one)
+globs: **/*.sh,**/*.bash
+alwaysApply: false
+---
+
+# Before `rm -rf` under a variable, prove the variable is not empty [R:a-destructive-path-is-proved-non-empty]
+
+> Written down from ShellCheck SC2115; bash(1) 5.2, Parameter Expansion -- read, and the examples run on bash 5.2.21, 2026-12-21.
+
+* **`"${dir:?}"` on the line that deletes.** It stops the script when the variable is unset **or**
+  empty. `set -u` only sees unset, and a failed `$(...)` gives you empty
+  (`[R:a-declaration-hides-its-commands-exit]`).
+
+```bash
+rm -rf "$dir/"*              # empty dir: everything under /
+rm -rf -- "${dir:?}/"*       # empty dir: the script stops
+```
+
+* **Delete only what you made.** Create it with `mktemp -d`, keep that one variable, and remove it in
+  the exit trap (`[R:cleanup-lives-in-an-exit-trap]`). Do not rebuild the path from its parts.
+* **For a path that came from outside**, check that it is where you expect: resolve it with
+  `realpath` and compare the prefix, slash included, before touching it.
+* **Print the target first** when a person is running it, and offer a dry run.
+
+Failure-mode check: **what is the largest thing this line deletes if one variable is empty?**
+
+<!-- relearn:generated v0.1.0 sha256=86e6f7f3f4d4796463f406ec1b9fe810ba9096b9a4f394d742af7fccbd89b9cb rules=R:a-destructive-path-is-proved-non-empty -- DO NOT EDIT; regenerate with `relearn build` -->

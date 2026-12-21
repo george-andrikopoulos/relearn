@@ -1,0 +1,33 @@
+---
+description: A pipeline's status is its last command's, and `pipefail` has a trap of its own (Reading the status of `build | tee log` or `producer | filter` as the producer's, so a failure upstream passes -- or switching on `pipefail` and then trusting `producer | grep -q x`, where grep's early exit kills the producer and a match is reported as no match)
+globs: **/*.sh,**/*.bash
+alwaysApply: false
+---
+
+# A pipeline's status is its last command's, and `pipefail` has a trap of its own [R:a-pipeline-reports-its-last-command]
+
+> Written down from bash(1) 5.2, Pipelines and SIGPIPE; ShellCheck SC2312 -- read, and the examples run on bash 5.2.21, 2026-12-21.
+
+`a | b` exits with the status of `b`. The global rule about checks is
+`[R:verdict-survives-the-channel]`; this is how to write the pipeline.
+
+* **Put `set -o pipefail` at the top of a bash script.** The status becomes that of the rightmost
+  command that failed. It is off by default, and older `sh` implementations refuse it
+  (`[R:the-shebang-names-the-shell-it-needs]`).
+* **With `pipefail`, never end a pipeline in a command that stops reading early.** `grep -q`,
+  `head` and `sed q` exit at their answer, the producer is killed by SIGPIPE, and the pipeline
+  reports 141. It depends on how much was still to be written, so it passes on a small input.
+
+```bash
+if producer | grep -q x; then ...          # a match can take the else branch
+out=$(producer) || exit                    # the producer's own status
+if grep -q x <<<"$out"; then ...           # and then the question
+```
+
+* **When each stage matters, read `PIPESTATUS`** on the very next line, copied whole:
+  `st=("${PIPESTATUS[@]}")`. Any command in between replaces it.
+* **Do not answer 141 with `|| true`.** That hides the producer's real failures as well.
+
+Failure-mode check: **if the first command of this pipeline failed, which line would notice?**
+
+<!-- relearn:generated v0.1.0 sha256=64426d6b378ba2409a3e37d5e9ab5fb7e47d365ef0a652903aa638d74e20054d rules=R:a-pipeline-reports-its-last-command -- DO NOT EDIT; regenerate with `relearn build` -->

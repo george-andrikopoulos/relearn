@@ -13,6 +13,8 @@ rules-pack/
     ├── domain-python.md  paths: **/*.py
     ├── domain-rattle.md  paths: **/*.rt, **/*.antt
     ├── domain-rust.md    paths: **/*.rs
+    ├── domain-shell.md   paths: **/*.sh, **/*.bash
+    ├── domain-sql.md     paths: **/*.sql
     └── domain-typescript.md  paths: **/*.ts, **/*.tsx
 ```
 

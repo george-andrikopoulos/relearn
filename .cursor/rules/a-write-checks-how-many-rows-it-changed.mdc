@@ -1,0 +1,28 @@
+---
+description: An `UPDATE` that matched nothing succeeds: check the count, and put the condition in it (Treating a successful `UPDATE` or `DELETE` as done when it matched no row, because the id was wrong or another request got there first -- or running one with a missing or wrong WHERE and changing them all)
+globs: **/*.sql
+alwaysApply: false
+---
+
+# An `UPDATE` that matched nothing succeeds: check the count, and put the condition in it [R:a-write-checks-how-many-rows-it-changed]
+
+> Written down from PostgreSQL 19 documentation, UPDATE, Outputs -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+
+* **Name the count you expect.** For one row, anything but 1 is an error with the id in it. In code, make
+  the helper that runs a write return the count and mark it as must-use.
+* **Put the business condition in the statement**, and let the count be the answer:
+
+```sql
+UPDATE shift SET booked_by = ?1 WHERE id = ?2 AND booked_by IS NULL;   -- 1: yours. 0: taken.
+```
+
+  That needs no earlier read, so there is no gap for someone else to act in
+  (`[R:a-read-then-write-is-one-transaction]`).
+* **`RETURNING` gives you the row as it was written** and saves a second read.
+* **By hand, start with `BEGIN`**, run the `SELECT count(*)` with the same `WHERE`, then the write, compare
+  the two numbers, and only then commit.
+* **MySQL counts rows changed, not rows matched, by default**, so writing the same value reports 0.
+
+Failure-mode check: **what does the caller see if this matched no row, and if it matched them all?**
+
+<!-- relearn:generated v0.1.0 sha256=de0b1077138ceaea27fb9695dd02d86dfea990cb3e66c0207a7c411f33085404 rules=R:a-write-checks-how-many-rows-it-changed -- DO NOT EDIT; regenerate with `relearn build` -->

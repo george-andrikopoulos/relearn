@@ -1,0 +1,30 @@
+---
+description: `NOT IN` over a set holding one null returns no rows: use `NOT EXISTS` (Filtering with `NOT IN (SELECT ...)`, or with `<>`, over a nullable column -- one null makes the whole `NOT IN` null, so every row is dropped, and `status <> 'done'` leaves out the rows with no status)
+globs: **/*.sql
+alwaysApply: false
+---
+
+# `NOT IN` over a set holding one null returns no rows: use `NOT EXISTS` [R:not-in-with-a-null-matches-nothing]
+
+> Written down from PostgreSQL 19 documentation, Subquery Expressions, NOT IN -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+
+A comparison with null is neither true nor false, and `WHERE` keeps only true.
+
+```sql
+-- one order with a null customer_id, and this finds nobody
+SELECT id FROM customer WHERE id NOT IN (SELECT customer_id FROM orders);
+
+SELECT id FROM customer c
+WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id);
+```
+
+* **`NOT EXISTS` for "has none"**, always. It is right whether or not the column can be null today.
+* **Say what a null means in any `<>` or `NOT`.** `IS DISTINCT FROM` compares nulls as values; it is in
+  PostgreSQL, and in SQLite from 3.39 (`IS NOT` in any version).
+* **`= NULL` is never true.** Use `IS NULL`. A bound parameter that is null has the same problem.
+* **Make the column `NOT NULL`** unless absence means something, and then write down what it means
+  (`[R:a-constraint-admits-null]`).
+
+Failure-mode check: **what does this filter do with a row where the column is null?**
+
+<!-- relearn:generated v0.1.0 sha256=ac904345227b171f3bf7655164aae0d731ed9e28164bddc4e972a58807db58f8 rules=R:not-in-with-a-null-matches-nothing -- DO NOT EDIT; regenerate with `relearn build` -->

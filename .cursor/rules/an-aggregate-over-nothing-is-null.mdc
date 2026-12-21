@@ -1,0 +1,24 @@
+---
+description: `sum` over no rows is null, and a grouped query over no rows is no row at all (Reading `sum`, `max` or `avg` as a number when nothing matched, so a new account's balance is null and every sum built on it is null too -- or expecting a zero for each group when a group with no rows does not appear)
+globs: **/*.sql
+alwaysApply: false
+---
+
+# `sum` over no rows is null, and a grouped query over no rows is no row at all [R:an-aggregate-over-nothing-is-null]
+
+> Written down from PostgreSQL 19 documentation, Aggregate Functions; SQLite Built-in Aggregate Functions -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+
+* **`COALESCE(sum(x), 0)`** where zero is the true answer. For `max`, `min` and `avg` there usually is no
+  answer, so read the null into an optional type and say so.
+* **Null spreads through arithmetic.** `balance - NULL` is null, and a check that compares it passes
+  (`[R:a-constraint-admits-null]`).
+* **`count` is the only one that gives 0.** `count(*)` counts rows and `count(x)` counts rows where `x` is
+  not null.
+* **`avg(x)` leaves the nulls out of both halves.** If they mean zero, average `COALESCE(x, 0)`.
+* **To report a zero for each day or practice, start from the list of them** and left join the facts
+  (`[R:an-outer-join-is-undone-by-where]`).
+* **In SQLite `total(x)` gives 0.0**, a float: not for money.
+
+Failure-mode check: **what does this return on the first day, before there is any data?**
+
+<!-- relearn:generated v0.1.0 sha256=9e1791e6bd5313bf7df59c5af943f961b603b2b406af66eba644e720442e98ac rules=R:an-aggregate-over-nothing-is-null -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -1,0 +1,26 @@
++++
+tag = "R:a-migration-runs-whole-or-not-at-all"
+title = "A migration and its version number commit together, and a shipped one never changes"
+error_class = "Running a migration file statement by statement with no transaction, so a failure halfway leaves some tables made and the version unmoved, and the next start fails on the first line -- or editing a migration that some database has already run"
+home = { kind = "domain", name = "sql" }
+created = "2026-12-21"
+origin = "codified"
+source = "SQLite Transaction; PostgreSQL 19 documentation, CREATE INDEX; SQLite PRAGMA user_version -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21"
+status = { kind = "active" }
+incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the SQL set. Reproduced on SQLite: a script of three statements that failed on its second left the first table behind. The same script between BEGIN and COMMIT, rolled back, left nothing."
++++
+
+* **One transaction holds the changes and the new version.** SQLite and PostgreSQL can both roll back
+  schema changes. MySQL commits at each one, so there keep one change to a migration.
+* **After an error the transaction may still be open.** Roll it back explicitly, and stop the program: do not
+  serve requests on a schema you could not reach.
+* **A migration is frozen once any database but yours has run it.** Fix it with the next one. Store a hash of
+  each and refuse to start when a past one has changed.
+* **Refuse a database newer than the program**, with a message that says so. The old program does not know
+  what the new columns mean.
+* **Two copies starting together must not both migrate.** Take the write lock, then read the version again.
+* **Take a backup first, and try restoring it once.** A down-migration cannot bring back a dropped column.
+* **What cannot run in a transaction gets a migration of its own**, written so it can be run again:
+  PostgreSQL's `CREATE INDEX CONCURRENTLY`, which can leave an invalid index behind.
+
+Failure-mode check: **if the power fails at the third statement, what does the next start do?**

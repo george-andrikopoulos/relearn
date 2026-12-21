@@ -4831,6 +4831,837 @@ puts on disk, fixed once and structurally in `.gitattributes`. This rule governs
 flight, what a tool emits into a pipe at runtime, which no file attribute can reach, so
 the fix belongs at the consuming end. A repository can satisfy either and fail the other.
 
+## A command inside `while read` shares its standard input and can swallow the rest of the list [R:a-command-in-a-loop-eats-its-input]
+
+> Written down from ShellCheck SC2095; bash(1) 5.2, REDIRECTION -- read, and the examples run on bash 5.2.21, 2026-12-21.
+
+The loop and every command in its body read the same descriptor. The first one that reads it wins.
+
+* **Close it for the command**: `ssh -n host cmd`, `ffmpeg -nostdin`, or `cmd </dev/null` for
+  anything else.
+* **Or give the list a descriptor of its own**, which protects against every command in the body,
+  including the one added next year:
+
+```bash
+while read -r -u 3 host; do
+    ssh "$host" uptime
+done 3< hosts.txt
+```
+
+* **Count.** Print how many items were processed and compare with how many there were. The symptom is
+  "only the first host was updated", and the exit status is 0.
+* **ShellCheck knows only a few commands by name.** A function or a script of yours that calls `ssh`
+  is not flagged.
+* **`read` needs `-r`**, or it eats backslashes, and `IFS=` in front when leading spaces matter. A last
+  line with no newline is skipped unless the loop is `while read -r x || [ -n "$x" ]`.
+
+Failure-mode check: **does anything in this body, or anything it calls, read standard input?**
+
+## `local x=$(cmd)` succeeds whatever `cmd` did: declare first, then assign [R:a-declaration-hides-its-commands-exit]
+
+> Written down from ShellCheck SC2155 and SC2312 (optional check); bash(1) 5.2, SIMPLE COMMAND EXPANSION -- read, and the examples run on bash 5.2.21, 2026-12-21.
+
+A plain assignment carries the status of its command substitution. Add `local` in front and the
+status is that of `local`.
+
+```bash
+local dir=$(mktemp -d)       # mktemp fails, dir is empty, the script goes on
+rm -rf "$dir/"*              # and this is now the root directory
+
+local dir
+dir=$(mktemp -d) || return   # the failure is seen
+```
+
+* **Two statements, always**, for `local`, `export`, `readonly`, `declare` and `typeset`. A constant
+  (`local n=0`) is fine on one line.
+* **Never put a command that can fail inside another command's arguments.** `echo "at $(git rev-parse
+  HEAD)"` prints an empty string and exits 0. Assign it, check it, then print it.
+* **An empty result is not an error either.** If the value must exist, say so on use with
+  `"${dir:?}"` (`[R:a-destructive-path-is-proved-non-empty]`).
+
+ShellCheck holds the first by default. The second needs `enable=check-extra-masked-returns`.
+
+Failure-mode check: **if this command printed nothing and failed, what would the variable hold?**
+
+## Before `rm -rf` under a variable, prove the variable is not empty [R:a-destructive-path-is-proved-non-empty]
+
+> Written down from ShellCheck SC2115; bash(1) 5.2, Parameter Expansion -- read, and the examples run on bash 5.2.21, 2026-12-21.
+
+* **`"${dir:?}"` on the line that deletes.** It stops the script when the variable is unset **or**
+  empty. `set -u` only sees unset, and a failed `$(...)` gives you empty
+  (`[R:a-declaration-hides-its-commands-exit]`).
+
+```bash
+rm -rf "$dir/"*              # empty dir: everything under /
+rm -rf -- "${dir:?}/"*       # empty dir: the script stops
+```
+
+* **Delete only what you made.** Create it with `mktemp -d`, keep that one variable, and remove it in
+  the exit trap (`[R:cleanup-lives-in-an-exit-trap]`). Do not rebuild the path from its parts.
+* **For a path that came from outside**, check that it is where you expect: resolve it with
+  `realpath` and compare the prefix, slash included, before touching it.
+* **Print the target first** when a person is running it, and offer a dry run.
+
+Failure-mode check: **what is the largest thing this line deletes if one variable is empty?**
+
+## A `cd` that fails leaves the script in the old folder: check it on the same line [R:a-failed-cd-stops-the-script]
+
+> Written down from ShellCheck SC2164 -- read, and the examples run on bash 5.2.21, 2026-12-21.
+
+* **`cd "$dir" || exit`** in a script, `|| return` in a function. Do it under `set -e` too: a caller
+  can have switched that off (`[R:errexit-is-off-inside-a-condition]`), and ShellCheck stops reporting
+  an unchecked `cd` as soon as the file says `set -e`.
+* **Do it in a subshell when the change is temporary**, so there is no way back to get wrong:
+
+```bash
+( cd "$dir" && make )       # the script itself never moved
+```
+
+* **Prefer not to move at all.** `git -C "$dir"`, `make -C`, `tar -C` and a full path say on the line
+  itself where the work happens.
+* **A script that reads its own neighbours starts from its own folder**, not from wherever it was
+  called: `cd "$(dirname "$0")/.." || exit 2`.
+* **Unset `CDPATH`, or write `cd ./name`,** in a script that others run: with it set, `cd name` can go
+  to another tree and print the path into a `$(...)`.
+
+Failure-mode check: **if this folder did not exist, what would the next line touch?**
+
+## A file name can hold spaces, newlines and a leading dash: never parse `ls`, and end the options [R:a-filename-can-be-anything]
+
+> Written down from ShellCheck SC2045 and SC2035; bash(1) 5.2, Pathname Expansion -- read, and the examples run on bash 5.2.21, 2026-12-21.
+
+Only `/` and the NUL byte are ruled out in a name. Every text list of names is ambiguous.
+
+* **Use a glob, not `ls`**: `for f in ./*`. The `./` also means that no name can start with a dash.
+* **For a tree, use NUL-ended names from end to end:**
+
+```bash
+find . -name '*.log' -print0 | xargs -0 rm --
+find . -name '*.log' -exec rm -- {} +        # or without the pipe
+while IFS= read -r -d '' f; do ...; done < <(find . -print0)
+```
+
+* **`--` before any name that came from outside**: `rm -- "$f"`, `grep -e "$pat" -- "$f"`,
+  `git checkout -- "$f"`.
+* **`git` and others quote unusual names in their output.** Use the `-z` form: `git ls-files -z`.
+* **Someone else may choose the name**: an upload, an archive, a branch. Treat it as input, and never
+  put it in a string that is run (`[R:never-build-a-command-from-text]`).
+
+Failure-mode check: **what happens here to a file named `-rf`, and to one named `a b`?**
+
+## A script that checks things fails when it found nothing to check, or a tool it needs is missing [R:a-loop-over-nothing-is-not-a-pass]
+
+> Written down from relearn scripts/check.sh, which exits 2 for a missing jq; bash(1) 5.2, Shell Function Definitions and exit -- read, and the examples run on bash 5.2.21, 2026-12-21.
+
+* **Count, print the count, and refuse zero:**
+
+```bash
+checked=0; failed=0
+for f in ./tests/*.sh; do
+    [ -e "$f" ] || continue
+    bash "$f" || failed=$((failed+1))
+    checked=$((checked+1))
+done
+echo "checked $checked, failed $failed"
+[ "$checked" -gt 0 ] || { echo "nothing was checked" >&2; exit 2; }
+[ "$failed" -eq 0 ]
+```
+
+* **Check for the tools at the top**: `command -v jq >/dev/null || { echo "jq is missing" >&2; exit 2; }`.
+  Status 127 in the middle of a pipeline is easy to lose.
+* **Keep "could not check" apart from "failed".** One status for each, both non-zero.
+* **Return the count of failures as 0 or 1, never as the status.** A status is one byte, so 256 failures
+  exit 0.
+* **Prove it can fail** by feeding it one known-bad input, once, on every run or in its own test
+  (`[R:evidence-must-discriminate]`).
+
+Failure-mode check: **if every path in this script were wrong, what would it exit with?**
+
+## A loop at the end of a pipe runs in a subshell: its variables and its `exit` stay there [R:a-piped-loop-runs-in-a-subshell]
+
+> Written down from bash(1) 5.2, Pipelines and shopt lastpipe; ShellCheck SC2030 and SC2031; Google Shell Style Guide, Pipes to While -- read, and the examples run on bash 5.2.21, 2026-12-21.
+
+Each command in a pipeline runs in its own subshell. Nothing it sets comes back.
+
+```bash
+failed=0
+list | while read -r f; do check "$f" || failed=1; done
+exit "$failed"                                   # always 0
+
+while read -r f; do check "$f" || failed=1; done < <(list)
+exit "$failed"                                   # right, but list's own status is lost
+```
+
+* **Feed the loop by redirection**: from a file, `<<<"$out"`, or `< <(cmd)`. Capturing first keeps the
+  producer's status too: `out=$(list) || exit`.
+* **An empty here-string is still one line.** `<<<""` runs the loop once with an empty value, so skip
+  it: `[ -n "$f" ] || continue`.
+* **`exit` inside a piped loop ends the loop**, not the script. So does `return`.
+* **A flag that guards a verdict is the dangerous case**: it fails towards green.
+
+Failure-mode check: **is anything set inside this loop read after `done`?**
+
+## A pipeline's status is its last command's, and `pipefail` has a trap of its own [R:a-pipeline-reports-its-last-command]
+
+> Written down from bash(1) 5.2, Pipelines and SIGPIPE; ShellCheck SC2312 -- read, and the examples run on bash 5.2.21, 2026-12-21.
+
+`a | b` exits with the status of `b`. The global rule about checks is
+`[R:verdict-survives-the-channel]`; this is how to write the pipeline.
+
+* **Put `set -o pipefail` at the top of a bash script.** The status becomes that of the rightmost
+  command that failed. It is off by default, and older `sh` implementations refuse it
+  (`[R:the-shebang-names-the-shell-it-needs]`).
+* **With `pipefail`, never end a pipeline in a command that stops reading early.** `grep -q`,
+  `head` and `sed q` exit at their answer, the producer is killed by SIGPIPE, and the pipeline
+  reports 141. It depends on how much was still to be written, so it passes on a small input.
+
+```bash
+if producer | grep -q x; then ...          # a match can take the else branch
+out=$(producer) || exit                    # the producer's own status
+if grep -q x <<<"$out"; then ...           # and then the question
+```
+
+* **When each stage matters, read `PIPESTATUS`** on the very next line, copied whole:
+  `st=("${PIPESTATUS[@]}")`. Any command in between replaces it.
+* **Do not answer 141 with `|| true`.** That hides the producer's real failures as well.
+
+Failure-mode check: **if the first command of this pipeline failed, which line would notice?**
+
+## The command inside `<(...)` can fail and nothing sees it: capture it, or `wait` for it [R:a-process-substitution-loses-its-exit]
+
+> Written down from bash(1) 5.2, Process Substitution; ShellCheck SC2312 (optional check) -- read, and the examples run on bash 5.2.21, 2026-12-21.
+
+This is the other side of `[R:a-piped-loop-runs-in-a-subshell]`: the usual fix for the lost variable
+loses the status.
+
+* **If the output fits in memory, capture it first:**
+
+```bash
+out=$(find_targets) || exit
+while read -r t; do ...; done <<<"$out"
+```
+
+* **If it does not, collect the status after the loop** (bash 4.4 and later):
+
+```bash
+while read -r t; do ...; done < <(find_targets)
+wait $! || exit                  # find_targets' own status
+```
+
+  It must be the next command, since `$!` is only the most recent one. With two substitutions on a line,
+  as in `diff <(a) <(b)`, write the first to a temporary file.
+* **`diff <(a) <(b)` of two failures is `diff` of two empty inputs**, which is "no difference". A
+  comparison used as a check needs both producers' statuses.
+* **NUL bytes cannot be held in a variable**, so `find -print0` needs the second form.
+
+Failure-mode check: **if this command printed nothing because it failed, how would the script know?**
+
+## `>` truncates before the command starts: write to a new file, then rename it [R:a-redirect-empties-its-target-first]
+
+> Written down from bash(1) 5.2, REDIRECTION; ShellCheck SC2094 and SC2069 -- read, and the examples run on bash 5.2.21, 2026-12-21.
+
+The shell opens the redirections, left to right, and then runs the command.
+
+* **Never name one file on both sides.** That includes the hidden forms: `grep -v x f | tee f` and
+  `cmd < f > f`.
+* **Replace a file by renaming**, in the same folder, and only if the command succeeded:
+
+```bash
+tmp=$(mktemp "$file.XXXXXX") || exit
+sort "$file" > "$tmp" && mv -- "$tmp" "$file" || { rm -f -- "$tmp"; exit 1; }
+```
+
+  A reader sees the old file or the new one, never half of either. `mktemp` makes the file private to
+  you, so set the mode if others read it.
+* **`sort -o f f` and `sed -i`** handle the sort and simple edits. `sed -i` exits 0 when it matched
+  nothing (`[R:verdict-survives-the-channel]`).
+* **Order matters**: `cmd >log 2>&1` sends both to the log. `cmd 2>&1 >log` sends errors where output
+  used to go.
+* **`set -o noclobber`** makes `>` refuse an existing file. Use `>|` where you mean it.
+
+Failure-mode check: **if this is killed halfway, what is in the file?**
+
+## `[ a > b ]` writes a file, `((n++))` can fail, and `08` is not a number [R:a-test-operator-is-not-arithmetic]
+
+> Written down from ShellCheck SC2071 and SC2080; bash(1) 5.2, CONDITIONAL EXPRESSIONS and ARITHMETIC EVALUATION -- read, and the examples run on bash 5.2.21, 2026-12-21.
+
+| You wrote | What it does | Write |
+|---|---|---|
+| `[ "$a" > 9 ]` | creates a file named `9`, true | `[ "$a" -gt 9 ]` |
+| `[[ $a > 9 ]]` | compares as text | `(( a > 9 ))` |
+| `((n++))` | status 1 when `n` was 0 | `n=$((n+1))` |
+| `$((08 + 1))` | error: 08 is octal | `$((10#$x + 1))` |
+
+* **`(( ))` returns 1 when the result is 0.** That is right in an `if` and wrong as a statement
+  under `set -e`.
+* **`010` is worse than `08`**, because it is accepted and means 8. Months, days and version parts come
+  zero-padded.
+* **There are no fractions.** `$((1/2))` is 0. Do money and ratios elsewhere, in whole units
+  (`[R:money-is-not-a-float]`).
+* **Check that a value is a number before comparing it.** `[ "$x" -gt 9 ]` on an empty value prints an
+  error and is false, so a guard written that way lets it through.
+
+Failure-mode check: **is this comparing numbers or text, and what is its status when the answer is zero?**
+
+## A pattern that matches nothing is passed on as itself: decide what no files means [R:an-unmatched-glob-is-its-own-text]
+
+> Written down from bash(1) 5.2, Pathname Expansion, shopt nullglob and failglob -- read, and the examples run on bash 5.2.21, 2026-12-21.
+
+* **In a loop, test before use.** It is right in every shell and changes nothing else:
+
+```bash
+for f in ./*.log; do
+    [ -e "$f" ] || continue
+    ...
+done
+```
+
+* **When files must exist, `shopt -s failglob`** makes an unmatched pattern an error and the command
+  does not run. That is the right default for a check: no input is not a pass.
+* **Set `nullglob` around the one line that needs it**, filling an array, and never for a script. With
+  it, `ls *.log`, `cat *.log` and `grep x *.log` with no match lose their argument, and the last two
+  wait on standard input.
+* **Say what zero means.** A test runner that found no tests, or a gate that found no files, should fail
+  or say so (`[R:a-loop-over-nothing-is-not-a-pass]`).
+* **Write `./*.log`, not `*.log`**, so a name that starts with `-` cannot become an option
+  (`[R:a-filename-can-be-anything]`).
+
+Failure-mode check: **what does this line do in an empty folder?**
+
+## Clean up in one `trap ... EXIT`, set as soon as there is something to clean [R:cleanup-lives-in-an-exit-trap]
+
+> Written down from bash(1) 5.2, trap -- read, and the examples run on bash 5.2.21, 2026-12-21.
+
+```bash
+work=$(mktemp -d) || exit
+trap 'rm -rf -- "${work:?}"' EXIT
+```
+
+* **Set it on the next line** after the thing exists. Single quotes, so the variable is read when the
+  trap runs.
+* **One trap per signal.** A second `trap ... EXIT` replaces the first, so a script with several things
+  to clean calls one `cleanup` function and adds to that.
+* **It runs on `exit`, on a `set -e` stop and, in bash, on Ctrl-C and SIGTERM.** Under dash a signal
+  skips it, so an `sh` script also needs `trap 'exit 143' TERM` and `trap 'exit 130' INT`. Nothing
+  runs on SIGKILL or a power cut, so the next start must cope with leftovers.
+* **The script keeps its exit status**, unless the trap calls `exit` itself. Do not.
+* **Kill what you started, by its id**: `kill "$pid"`, never by name, which also hits someone else's
+  process. Then `wait` for it.
+* **A subshell does not run its parent's trap**, and `exec` replaces the script, so the trap never runs.
+
+Failure-mode check: **if line three fails, what is left behind?**
+
+## `set -e` is off inside anything whose status is tested, all the way down [R:errexit-is-off-inside-a-condition]
+
+> Written down from bash(1) 5.2, SHELL BUILTIN COMMANDS, set -e, and shopt inherit_errexit; ShellCheck SC2310 (optional check) -- read, and the examples run on bash 5.2.21, 2026-12-21.
+
+`set -e` is a backstop, not error handling. It is ignored in the test of an `if`, `while` or
+`until`, before `&&` or `||`, after `!`, and in every command of a pipeline but the last. Inside a
+function called there it is ignored for the **whole body**, and setting it again has no effect.
+
+```bash
+set -e
+deploy() { build; upload; }
+deploy || echo "failed"      # build fails, upload runs anyway
+```
+
+* **Handle a failure where it happens.** Write `build || return` inside the function; that works
+  however the function is called.
+* **To test a function, run it plainly and test its result afterwards**, or make it a script of its
+  own: `if bash deploy.sh` runs under that script's own `set -e`.
+* **Command substitution does not inherit it.** `x=$(false; echo still ran)` runs on. Bash 4.4 and
+  later stop there with `shopt -s inherit_errexit`.
+* **A script that reports several failures should not use `set -e`.** Record each status and exit
+  non-zero at the end. Say so at the top of the file, so nobody adds it.
+
+ShellCheck reports this only with `enable=check-set-e-suppressed`.
+
+Failure-mode check: **is anything on the call path testing this function's status?**
+
+## Pass values as arguments, never pasted into a string that a shell will run [R:never-build-a-command-from-text]
+
+> Written down from Google Shell Style Guide, Eval; bash(1) 5.2, OPTIONS, -c, and Parameter transformation -- read, and the examples run on bash 5.2.21, 2026-12-21.
+
+```bash
+bash -c "process $f"                     # f is now code
+bash -c 'process "$1"' _ "$f"            # f is a value; _ fills $0
+find . -exec sh -c 'process "$1"' _ {} ';'
+```
+
+* **No `eval`.** For a command in pieces use an array (`[R:quote-every-expansion]`). For a variable
+  chosen by name use an associative array or `declare -n`.
+* **`ssh host cmd "$x"` is text too.** ssh joins its arguments with spaces and the remote shell parses the
+  result again. Quote for it with `${x@Q}` or `printf %q` when the far shell is bash, or send the
+  value on standard input.
+* **`trap`, `xargs sh -c`, `watch`, `su -c`, cron and CI templating** all run strings. A CI expression
+  pasted into a script body is the same hole: put it in the environment and read `"$VAR"`.
+* **Arithmetic evaluates its text.** `$((x))` and `[[ $x -eq 1 ]]` can run code from an array subscript in
+  `x`, so check that it is digits first.
+* **Quoting protects the parse, not the meaning.** `--` still matters
+  (`[R:a-filename-can-be-anything]`).
+
+Failure-mode check: **who can choose this value, and how many shells will read it?**
+
+## Quote every expansion, and keep a list in an array, never in a string [R:quote-every-expansion]
+
+> Written down from bash(1) 5.2, Word Splitting and Pathname Expansion; ShellCheck SC2086 and SC2068; Google Shell Style Guide, Arrays -- read, and the examples run on bash 5.2.21, 2026-12-21.
+
+An unquoted expansion is a request to split and glob. It is almost never the request you meant.
+
+* **`"$x"`, `"$(cmd)"`, `"${a[@]}"` and `"$@"`**, everywhere. `$@` and `$*` unquoted split again;
+  `"$*"` joins everything into one word. Only `"$@"` passes arguments on as they came.
+* **An empty unquoted value disappears.** `[ $x = a ]` becomes a syntax error, and `[ -n $x ]` is
+  **true** when `x` is empty.
+* **A list is an array:**
+
+```bash
+opts="--name 'my file'"; cmd $opts            # the quotes are passed as characters
+opts=(--name "my file"); cmd "${opts[@]}"     # two arguments, as written
+```
+
+* **Read lines into an array** with `mapfile -t files < <(cmd)`, not `files=($(cmd))`, and mind what
+  that does to the status (`[R:a-process-substitution-loses-its-exit]`).
+* **Splitting on purpose is rare enough to mark**: a `# shellcheck disable=SC2086` with its reason.
+
+Failure-mode check: **what does this line do if the value holds a space, a `*`, or nothing?**
+
+## Shell is for short glue: ShellCheck every script, and rewrite one that has grown logic [R:shell-stays-small-and-checked]
+
+> Written down from Google Shell Style Guide, When to use Shell; ShellCheck 0.9.0, run over one bad example of each rule in this set -- read, and the examples run on bash 5.2.21, 2026-12-21.
+
+* **Run `shellcheck` on every script, in the same gate as the other linters.** Turn on the two optional
+  checks that matter, in `.shellcheckrc`:
+
+```
+enable=check-set-e-suppressed
+enable=check-extra-masked-returns
+```
+
+* **Suppress one line at a time, with a reason**: `# shellcheck disable=SC2086 # split on purpose`.
+* **A clean run is not a correct script.** It does not see `eval`, a missing tool, an empty folder, a
+  loop that ran zero times, or `pipefail` turning a `grep -q` match into a failure.
+* **Google's limit is 100 lines, or any control flow that is not straightforward.** Past that, rewrite now,
+  while it is short. Sooner if it needs nested data, JSON beyond one `jq` call, fractions, parallel jobs
+  with results, or recovery halfway through.
+* **Start every bash script the same way**: the shebang, `set -uo pipefail`, and either `set -e` or a line
+  saying why not (`[R:errexit-is-off-inside-a-condition]`).
+* **Put the body in `main` and call it on the last line** with `main "$@"; exit`, so an edit to the file
+  during a long run cannot change what runs next.
+
+Failure-mode check: **could a colleague say what this script does if its fifth command fails?**
+
+## A script that uses bash says so, is run as bash, and has Unix line endings [R:the-shebang-names-the-shell-it-needs]
+
+> Written down from ShellCheck SC3010, SC3040 and SC3043; Google Shell Style Guide, Which Shell to Use -- read, and the examples run on bash 5.2.21, 2026-12-21.
+
+* **`#!/usr/bin/env bash`** when the script uses anything bash adds. `#!/bin/sh` is a promise to use
+  only POSIX, and ShellCheck then holds you to it.
+* **`sh script` ignores the shebang.** Call it as `bash script` or run the file itself. Check the
+  callers: `package.json`, `Makefile` (whose recipes use `/bin/sh`), Docker `RUN`, cron, CI steps.
+* **A bashism inside a condition fails quietly.** The error goes to stderr and the test is just false.
+* **Know which bash.** macOS ships 3.2, with no `mapfile`, no associative arrays and no
+  `inherit_errexit`. Check `BASH_VERSINFO` at the top if you need more.
+* **`grep`, `sed -i`, `date -d`, `readlink -f` and `stat` differ too**, between GNU and BSD. The shell is
+  the smaller half of portability.
+* **A CRLF in the first line asks for an interpreter that does not exist**, and the message names the
+  script. Pin the endings (`[R:pin-eol-for-executable-text]`).
+
+Failure-mode check: **which program will run this file on each machine it is meant for?**
+
+## In SQLite a column's type is a hint: create every table `STRICT` [R:a-column-type-is-a-hint-unless-strict]
+
+> Written down from SQLite STRICT Tables; SQLite Quirks, Double-quoted String Literals Are Accepted -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+
+```sql
+CREATE TABLE shift (
+    id        INTEGER PRIMARY KEY,
+    starts_at TEXT    NOT NULL,      -- RFC 3339, UTC
+    pay_pence INTEGER NOT NULL
+) STRICT;
+```
+
+* **`STRICT` on every new table**, from SQLite 3.37. It still converts what converts without loss, so
+  `'12'` becomes 12, and refuses the rest.
+* **It is chosen at creation.** An existing table has to be rebuilt
+  (`[R:a-table-rebuild-can-delete-the-children]`), and its bad values found first with
+  `SELECT id FROM t WHERE typeof(n) <> 'integer'`.
+* **Strict types are still only five.** There is no date, boolean or decimal, so write the format in a
+  comment and parse on read (`[R:parse-dont-validate]`). Money is whole units
+  (`[R:money-is-not-a-float]`).
+* **Single quotes for strings, double quotes for names.** Compile or configure SQLite with double-quoted
+  strings off where you can (`SQLITE_DBCONFIG_DQS_DML` and `SQLITE_DBCONFIG_DQS_DDL`).
+
+Failure-mode check: **what stops a string being stored in this number column?**
+
+## `CHECK` and `UNIQUE` let null through: say `NOT NULL` as well [R:a-constraint-admits-null]
+
+> Written down from PostgreSQL 19 documentation, Constraints; SQLite CREATE TABLE -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+
+* **Write `NOT NULL` first, then the check.** `amount INTEGER NOT NULL CHECK (amount > 0)`.
+* **For "one live row per user", use a partial unique index**, which says exactly that:
+
+```sql
+CREATE UNIQUE INDEX one_live_booking ON booking (shift_id) WHERE cancelled_at IS NULL;
+```
+
+* **To count nulls as equal**, PostgreSQL 15 and later take `UNIQUE NULLS NOT DISTINCT`. Elsewhere put a
+  unique index on an expression that replaces the null.
+* **A foreign key with a null is not checked either.** If the parent is required, say `NOT NULL`.
+* **Where the program owns the set of allowed values**, keep that set in one place and parse on read
+  (`[R:one-home-per-rule]`). A check constraint that repeats an enum is a second home that needs a
+  migration for each change.
+* **Test the constraint by breaking it**: one insert per constraint that must be refused, and one of them
+  with a null.
+
+Failure-mode check: **which insert proves that this constraint refuses anything?**
+
+## SQLite ignores foreign keys unless each connection switches them on [R:a-foreign-key-is-checked-only-if-switched-on]
+
+> Written down from SQLite Foreign Key Support, sections 2 and 3 -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+
+* **One function opens every connection**, runs `PRAGMA foreign_keys = ON`, **reads it back**, and refuses
+  to continue if it is not 1. A pragma that a build does not know is ignored in silence.
+* **Never inside a transaction.** Set it straight after opening.
+* **Settings that live on the connection**: `foreign_keys`, `busy_timeout`, `synchronous`. A pool must
+  set them on every connection it makes. `journal_mode = WAL` lives in the file.
+* **After any bulk load or rebuild, run `PRAGMA foreign_key_check`.** It lists the orphans that are there
+  already; switching the pragma on does not look for them.
+* **Test it through the program's own way of opening the database** by inserting an orphan and expecting a
+  refusal (`[R:verify-through-production-path]`).
+* **Other databases always enforce them**, except where a load has disabled triggers or a constraint is
+  `NOT VALID`.
+
+Failure-mode check: **which connections to this file did not go through that function?**
+
+## Joining one row to two lists multiplies them: aggregate each side before joining [R:a-join-multiplies-before-it-sums]
+
+> Written down from PostgreSQL 19 documentation, Table Expressions, Joined Tables -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+
+```sql
+-- each item once per note
+SELECT o.id, sum(i.amount) FROM orders o
+JOIN item i ON i.order_id = o.id JOIN note n ON n.order_id = o.id GROUP BY o.id;
+
+SELECT o.id, i.total, n.notes FROM orders o
+LEFT JOIN (SELECT order_id, sum(amount) AS total FROM item GROUP BY order_id) i ON i.order_id = o.id
+LEFT JOIN (SELECT order_id, count(*)    AS notes FROM note GROUP BY order_id) n ON n.order_id = o.id;
+```
+
+* **Know how many rows each join gives per row on its left.** At most one: fine. Many, once: fine if that
+  is what is being counted. Many, twice: wrong.
+* **`SELECT DISTINCT` and `sum(DISTINCT x)` are not repairs.** The second drops two items that honestly
+  cost the same.
+* **To ask only whether a related row exists, use `EXISTS`**, which cannot multiply anything.
+* **Test with two rows on every side**, and unequal amounts. One row on each side proves nothing
+  (`[R:evidence-must-discriminate]`).
+
+Failure-mode check: **for one parent row, how many rows leave this join?**
+
+## Test a migration on a database that already has rows, from the version before [R:a-migration-is-tested-on-old-data]
+
+> Written down from SQLite ALTER TABLE, ADD COLUMN; relearn rule R:seeded-data-needs-a-migration -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+
+* **Keep a database file, or a dump, of each released version**, with awkward rows in it: nulls, duplicates,
+  the longest text, a deleted parent. The test opens it with the new program and checks the **rows**, not
+  only the schema.
+* **Compare the two roads.** The schema of an upgraded database must equal that of a new one.
+* **Adding a required column is three steps**: add it nullable or with a default that is true, fill it in,
+  then require it. A default of 0 or an empty string that means "unknown" is a sentinel
+  (`[R:no-sentinel-values]`).
+* **Before a new unique index or check, query for the rows that break it**, and decide what happens to them
+  in the migration, not in the error handler.
+* **New seed rows need a migration of their own**, and must not bring back what a user deleted.
+* **A big backfill runs in batches**, each its own transaction, and can be stopped and started.
+* **While old and new programs run together, each step must suit both.** Add first, move the readers, and
+  remove in a later release.
+
+Failure-mode check: **which databases has this migration been run on, and what was in them?**
+
+## A migration and its version number commit together, and a shipped one never changes [R:a-migration-runs-whole-or-not-at-all]
+
+> Written down from SQLite Transaction; PostgreSQL 19 documentation, CREATE INDEX; SQLite PRAGMA user_version -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+
+* **One transaction holds the changes and the new version.** SQLite and PostgreSQL can both roll back
+  schema changes. MySQL commits at each one, so there keep one change to a migration.
+* **After an error the transaction may still be open.** Roll it back explicitly, and stop the program: do not
+  serve requests on a schema you could not reach.
+* **A migration is frozen once any database but yours has run it.** Fix it with the next one. Store a hash of
+  each and refuse to start when a past one has changed.
+* **Refuse a database newer than the program**, with a message that says so. The old program does not know
+  what the new columns mean.
+* **Two copies starting together must not both migrate.** Take the write lock, then read the version again.
+* **Take a backup first, and try restoring it once.** A down-migration cannot bring back a dropped column.
+* **What cannot run in a transaction gets a migration of its own**, written so it can be run again:
+  PostgreSQL's `CREATE INDEX CONCURRENTLY`, which can leave an invalid index behind.
+
+Failure-mode check: **if the power fails at the third statement, what does the next start do?**
+
+## A decision and the write it leads to belong in one transaction, or in one statement [R:a-read-then-write-is-one-transaction]
+
+> Written down from PostgreSQL 19 documentation, Transaction Isolation -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+
+In order of preference:
+
+1. **One statement**: `SET v = v - ?1 WHERE id = ?2 AND v >= ?1`, and check the count
+   (`[R:a-write-checks-how-many-rows-it-changed]`).
+2. **A constraint that makes the bad outcome impossible**: a unique index on the slot, or a
+   check that the balance is not negative. It holds for every program that writes there.
+3. **A lock taken with the read**: `SELECT ... FOR UPDATE` in PostgreSQL, `BEGIN IMMEDIATE` in SQLite
+   (`[R:a-write-transaction-says-so-at-the-start]`).
+4. **A version column**: `WHERE id = ?1 AND version = ?2`, and a retry when the count is 0.
+
+* **`BEGIN` alone is not enough.** PostgreSQL's default is Read Committed, where each statement sees the
+  latest commit, so the check can be out of date by the write.
+* **`SELECT ... FOR UPDATE` locks rows that exist.** For "no booking overlaps this one" there is nothing to
+  lock, and it needs a constraint or Serializable.
+* **Never call another service inside the transaction.** It holds the lock for as long as they take.
+
+Failure-mode check: **if two requests run this line by line in step, what is the final value?**
+
+## On a live PostgreSQL table, know which lock a change takes, and set a `lock_timeout` [R:a-schema-change-takes-a-lock]
+
+> Written down from PostgreSQL 19 documentation, ALTER TABLE, CREATE INDEX and Explicit Locking -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+
+* **`ALTER TABLE` takes `ACCESS EXCLUSIVE` unless its documentation says otherwise.** That stops reads
+  too. Many forms hold it for a moment only, but it still has to **get** the lock, and everyone who arrives
+  while it waits is queued behind it.
+* **`SET lock_timeout = '3s'`** before the change, and try again later if it fails. This turns an outage into
+  a failed migration.
+* **Indexes: `CREATE INDEX CONCURRENTLY`.** The plain form blocks writes until it is done. The concurrent
+  one cannot run in a transaction, and if it fails it leaves an invalid index to drop.
+* **Constraints in two steps**: `ADD CONSTRAINT ... NOT VALID` skips the scan and checks new rows, then
+  `VALIDATE CONSTRAINT` scans under a lock that lets reads and writes go on.
+* **A column with a constant default does not rewrite the table.** A volatile one, such as
+  `gen_random_uuid()` or `clock_timestamp()`, does. So does a change of type, mostly.
+* **Do not mix a lock and a backfill** in one transaction. The lock is held until the last row.
+* **SQLite is simpler and stricter**: one writer, and a change waits for it like any other write.
+
+Failure-mode check: **what can other sessions not do while this runs, and for how long?**
+
+## Rebuilding a SQLite table with foreign keys on deletes its child rows: switch them off first [R:a-table-rebuild-can-delete-the-children]
+
+> Written down from SQLite ALTER TABLE, section 7, Making Other Kinds Of Table Schema Changes; SQLite Foreign Key Support, section 5 -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+
+SQLite can add, rename and drop a column in place. For a type, a constraint or `STRICT`, the table is
+rebuilt. SQLite documents the order, and it matters:
+
+```sql
+PRAGMA foreign_keys = OFF;          -- outside the transaction, or it does nothing
+BEGIN IMMEDIATE;
+CREATE TABLE shift_new (...) STRICT;
+INSERT INTO shift_new (id, starts_at) SELECT id, starts_at FROM shift;
+DROP TABLE shift;
+ALTER TABLE shift_new RENAME TO shift;
+-- recreate every index, trigger and view that the old table had
+PRAGMA foreign_key_check;           -- any row here: ROLLBACK
+COMMIT;
+PRAGMA foreign_keys = ON;           -- and read it back
+```
+
+* **Make the new table, then rename it to the old name.** Renaming the old one out of the way first
+  repoints the other tables' references at it (reproduced).
+* **Name the columns in the copy.** `SELECT *` depends on their order.
+* **A migration runner that opens its transaction before your file runs has made the first line useless.**
+  Check that it has a way to switch this off.
+* **Indexes and triggers go with the dropped table.** Compare `sqlite_schema` before and after.
+* **Count the rows in every child table before and after**, in the migration's test.
+
+Failure-mode check: **how many child rows were there before, and how many now?**
+
+## A value reaches SQL as a bound parameter, and a name comes from a list in the code [R:a-value-is-bound-never-spliced]
+
+> Written down from OWASP SQL Injection Prevention and Query Parameterization Cheat Sheets -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+
+```rust
+conn.query_row("SELECT name FROM user WHERE id = ?1", [id], ..)      // a value
+let col = match sort { Sort::Name => "name", Sort::Joined => "joined_at" };
+let sql = format!("SELECT id FROM user ORDER BY {col}, id");         // a name, from the code
+```
+
+* **Bind every value**, including numbers, dates and ones from your own database. A stored value was
+  somebody's input once.
+* **A parameter stands for a value only.** Table names, columns, `ASC` and keywords need a fixed list in
+  the code: match the request to it and use the constant, never the request's text.
+* **`ORDER BY ?` is the quiet one.** It is legal, and sorts by the same constant for every row.
+* **Bind a list one placeholder per item**, or as an array where the database has them. Decide what an
+  empty list means before building `IN ()`.
+* **`LIKE` with a bound value still reads its `%` and `_`.** Escape them and name the character with
+  `ESCAPE`.
+* **An ORM's raw fragment is a string too.** So is text put together inside a stored procedure.
+
+Failure-mode check: **is any part of this statement's text chosen outside this source file?**
+
+## An `UPDATE` that matched nothing succeeds: check the count, and put the condition in it [R:a-write-checks-how-many-rows-it-changed]
+
+> Written down from PostgreSQL 19 documentation, UPDATE, Outputs -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+
+* **Name the count you expect.** For one row, anything but 1 is an error with the id in it. In code, make
+  the helper that runs a write return the count and mark it as must-use.
+* **Put the business condition in the statement**, and let the count be the answer:
+
+```sql
+UPDATE shift SET booked_by = ?1 WHERE id = ?2 AND booked_by IS NULL;   -- 1: yours. 0: taken.
+```
+
+  That needs no earlier read, so there is no gap for someone else to act in
+  (`[R:a-read-then-write-is-one-transaction]`).
+* **`RETURNING` gives you the row as it was written** and saves a second read.
+* **By hand, start with `BEGIN`**, run the `SELECT count(*)` with the same `WHERE`, then the write, compare
+  the two numbers, and only then commit.
+* **MySQL counts rows changed, not rows matched, by default**, so writing the same value reports 0.
+
+Failure-mode check: **what does the caller see if this matched no row, and if it matched them all?**
+
+## In SQLite begin a writing transaction with `BEGIN IMMEDIATE`, and expect to retry [R:a-write-transaction-says-so-at-the-start]
+
+> Written down from SQLite Transaction, DEFERRED and IMMEDIATE; SQLite Result Codes, SQLITE_BUSY_SNAPSHOT; PostgreSQL 19 documentation, Transaction Isolation -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+
+* **`BEGIN IMMEDIATE` whenever the transaction may write.** It takes the write lock first, so the timeout
+  applies there and the reads are current. In rusqlite, `TransactionBehavior::Immediate`; many drivers
+  default to deferred.
+* **Set a busy timeout on every connection** (`[R:a-foreign-key-is-checked-only-if-switched-on]` lists
+  the others). Without one the first clash is an error.
+* **Keep it short.** SQLite has one writer at a time, so a slow transaction is everyone's wait.
+* **A retry repeats the whole transaction**, reads included, from the beginning, a bounded number of times.
+  Repeating only the failed statement keeps the old decision.
+* **PostgreSQL has the same duty** at Repeatable Read and Serializable: SQLSTATE 40001 means run it again.
+  So does a deadlock, 40P01.
+* **Nothing outside the database happens inside a transaction that may be retried**: no email, no payment.
+
+Failure-mode check: **if this fails with busy or 40001, what runs again, and from where?**
+
+## `sum` over no rows is null, and a grouped query over no rows is no row at all [R:an-aggregate-over-nothing-is-null]
+
+> Written down from PostgreSQL 19 documentation, Aggregate Functions; SQLite Built-in Aggregate Functions -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+
+* **`COALESCE(sum(x), 0)`** where zero is the true answer. For `max`, `min` and `avg` there usually is no
+  answer, so read the null into an optional type and say so.
+* **Null spreads through arithmetic.** `balance - NULL` is null, and a check that compares it passes
+  (`[R:a-constraint-admits-null]`).
+* **`count` is the only one that gives 0.** `count(*)` counts rows and `count(x)` counts rows where `x` is
+  not null.
+* **`avg(x)` leaves the nulls out of both halves.** If they mean zero, average `COALESCE(x, 0)`.
+* **To report a zero for each day or practice, start from the list of them** and left join the facts
+  (`[R:an-outer-join-is-undone-by-where]`).
+* **In SQLite `total(x)` gives 0.0**, a float: not for money.
+
+Failure-mode check: **what does this return on the first day, before there is any data?**
+
+## Read the query plan: a function, a wrong leading column or a `LIKE` leaves the index unused [R:an-index-is-used-only-if-the-plan-says-so]
+
+> Written down from SQLite EXPLAIN QUERY PLAN; SQLite Foreign Key Support, section 3; PostgreSQL 19 documentation, Constraints, Foreign Keys -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+
+```sql
+WHERE date(at) = '2026-01-01'                         -- SCAN
+WHERE at >= '2026-01-01' AND at < '2026-01-02'        -- SEARCH ... USING INDEX
+```
+
+* **Leave the column bare** and move the work to the other side. If you must filter on `lower(email)`,
+  index that expression.
+* **An index on `(a, b)` serves `a`, and `a` with `b`.** It does not serve `b` alone. Put the columns tested
+  with `=` first, then the range.
+* **Index every foreign key's child column.** Neither SQLite nor PostgreSQL does it for you, and each delete
+  of a parent scans the child table without it.
+* **Look at the plan on data of a real size.** `EXPLAIN QUERY PLAN` in SQLite; `EXPLAIN (ANALYZE, BUFFERS)` in
+  PostgreSQL, which **runs** the statement, so wrap a write in a transaction and roll it back.
+* **A scan of a small table is correct.** Do not force an index there.
+* **Pin a plan that matters with a test** that fails on `SCAN` for the named query.
+* **Each index slows every write.** Drop one that nothing uses.
+
+Failure-mode check: **what does the plan say, on how many rows?**
+
+## A condition on the right table belongs in `ON`, or the `LEFT JOIN` becomes an inner one [R:an-outer-join-is-undone-by-where]
+
+> Written down from PostgreSQL 19 documentation, Table Expressions, Joined Tables; Aggregate Functions, count -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+
+An unmatched left row has null in every right column, and `null = x` is not true, so `WHERE` drops it.
+
+```sql
+SELECT p.id, count(b.id)
+FROM practice p
+LEFT JOIN booking b ON b.practice_id = p.id AND b.status = 'open'   -- here
+WHERE p.active = 1                                                  -- left table only
+GROUP BY p.id;
+```
+
+* **Conditions on the right table go in `ON`. Conditions on the left table go in `WHERE`.** A left-table
+  condition in `ON` removes no rows at all.
+* **The exception is `WHERE right.id IS NULL`**, which asks for the unmatched. Test a column that is
+  `NOT NULL`, and prefer `NOT EXISTS`.
+* **`count(right.id)`, not `count(*)`.**
+* **A later inner join undoes it as well**, when it joins on a column of the right table.
+* **If you want only matched rows, write `JOIN`**, so the next reader is not misled.
+
+Failure-mode check: **does a left row with no match appear in the result, and with what count?**
+
+## `NOT IN` over a set holding one null returns no rows: use `NOT EXISTS` [R:not-in-with-a-null-matches-nothing]
+
+> Written down from PostgreSQL 19 documentation, Subquery Expressions, NOT IN -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+
+A comparison with null is neither true nor false, and `WHERE` keeps only true.
+
+```sql
+-- one order with a null customer_id, and this finds nobody
+SELECT id FROM customer WHERE id NOT IN (SELECT customer_id FROM orders);
+
+SELECT id FROM customer c
+WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id);
+```
+
+* **`NOT EXISTS` for "has none"**, always. It is right whether or not the column can be null today.
+* **Say what a null means in any `<>` or `NOT`.** `IS DISTINCT FROM` compares nulls as values; it is in
+  PostgreSQL, and in SQLite from 3.39 (`IS NOT` in any version).
+* **`= NULL` is never true.** Use `IS NULL`. A bound parameter that is null has the same problem.
+* **Make the column `NOT NULL`** unless absence means something, and then write down what it means
+  (`[R:a-constraint-admits-null]`).
+
+Failure-mode check: **what does this filter do with a row where the column is null?**
+
+## `INSERT OR REPLACE` deletes the old row first: use `ON CONFLICT DO UPDATE` [R:replace-is-a-delete]
+
+> Written down from SQLite ON CONFLICT clause; SQLite UPSERT -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+
+```sql
+INSERT INTO setting (key, value) VALUES (?1, ?2)
+ON CONFLICT (key) DO UPDATE SET value = excluded.value;
+```
+
+* **Name the conflict target.** Then only that clash is an update, and a clash on any other unique column is
+  still an error. `REPLACE` deletes every row it clashes with, so one insert
+  can remove several.
+* **Delete triggers do not run** for those deletes unless `recursive_triggers` is on, so an audit trigger
+  misses them.
+* **`INSERT OR IGNORE` hides more than duplicates.** It also skips a row that breaks `NOT NULL` or `CHECK`.
+  Write `ON CONFLICT (key) DO NOTHING` when a duplicate is the only thing to ignore.
+* **`DO NOTHING ... RETURNING` returns no row on a conflict**, so read the existing one separately.
+* **An upsert that must not overwrite newer data** adds
+  `WHERE excluded.updated_at > setting.updated_at`.
+
+Failure-mode check: **what happens to the columns and the child rows that this statement does not mention?**
+
+## Without `ORDER BY` on a unique key, any order and any page can come back [R:rows-have-no-order-unless-asked]
+
+> Written down from PostgreSQL 19 documentation, Sorting Rows, and LIMIT and OFFSET -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+
+* **End every `ORDER BY` with a unique column**: `ORDER BY created_at DESC, id DESC`. Any `LIMIT`,
+  `OFFSET` or "first row" needs it.
+* **Page by the last key seen, not by `OFFSET`.** An insert between two pages moves every row, and a large
+  offset reads and throws away everything before it.
+
+```sql
+SELECT id, created_at FROM event
+WHERE (created_at, id) < (?1, ?2)
+ORDER BY created_at DESC, id DESC LIMIT 50;
+```
+
+* **An `ORDER BY` in a subquery or a view does not order the outer query.**
+* **"The latest row per group" needs a rule for ties**: `row_number() OVER (PARTITION BY g ORDER BY at DESC,
+  id DESC)`, then keep 1.
+* **Clocks tie and go backwards.** If order matters, store a sequence.
+* **A test should compare sets, or sort first**, unless order is the thing under test.
+
+Failure-mode check: **if two rows tie here, which one comes first, and who decided that?**
+
 ## Types are checked by tsc in the gate, in strict mode; the bundler only strips them [R:a-bundler-strips-types-it-never-checks]
 
 TypeScript's types exist only for the checker. The tools that turn `.ts` into running
@@ -5423,4 +6254,4 @@ Failure-mode check: *what did this correct change quietly stop tracking?*
 
 (Clause recovered 2026-09-27. It survived only in the rules ledger's 2026-07-22 entry, in neither rule home, until the 2026-08-16 audit found it and the port to this corpus did not carry it.)
 
-<!-- relearn:generated v0.1.0 sha256=2d41dbb727f40fbdf68a6cbd0bd078307dfb10326310511c12f4f219849e30aa rules=R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact,R:a-model-turn-is-for-judgment,R:employer-identity-not-in-public-artefacts,R:names-travel-with-the-quote,R:no-tool-attribution-in-public-artefacts,R:report-the-hit-not-the-match,R:repository-private-by-default,R:a-context-is-passed-and-honoured,R:a-nil-pointer-in-an-interface-is-not-nil,R:a-panic-stays-inside-its-package,R:a-slice-shares-its-backing-array,R:a-zero-value-is-a-state,R:an-http-call-has-a-timeout-and-closes-its-body,R:an-integer-conversion-wraps-silently,R:an-iota-constant-is-not-a-closed-set,R:decoded-json-is-not-validated,R:defer-runs-when-the-function-returns,R:every-error-is-checked-and-wrapped,R:every-goroutine-has-a-way-to-stop,R:only-the-sender-closes-a-channel,R:shared-state-is-locked-or-owned,R:the-go-compiler-is-not-the-whole-checker,R:the-go-directive-decides-loop-semantics,R:a-credential-expires-and-has-an-owner,R:a-federated-trust-pins-the-subject,R:a-grant-ends-when-its-reason-ends,R:a-grant-is-derived-from-use,R:a-passkey-is-two-factors-only-with-uv,R:a-principal-is-one-human-or-one-workload,R:a-token-is-verified-not-decoded,R:a-webauthn-ceremony-is-verified-server-side,R:a-workload-holds-no-stored-key,R:an-iam-change-is-reviewed-as-code,R:an-oauth-client-uses-pkce-and-exact-redirects,R:authorization-is-per-object-and-fails-closed,R:phishing-resistant-means-origin-bound,R:recovery-is-the-weakest-authenticator,R:standing-privilege-is-elevation-that-expires,R:a-speculated-path-deoptimises-when-the-input-changes,R:a-view-is-not-a-copy,R:a-wrapper-type-is-not-free-here,R:close-what-you-open,R:design-for-inheritance-or-forbid-it,R:equality-is-one-contract,R:exceptions-name-what-failed,R:identity-is-not-equality-for-boxes,R:no-reference-to-internals-escapes,R:null-is-not-a-value,R:publish-safely-or-not-at-all,R:seal-the-alternatives,R:serializable-is-a-second-constructor,R:a-measurement-matches-the-regime-it-reports,R:a-queue-without-a-bound-has-no-overload-behaviour,R:a-structure-keeps-the-regime-it-was-proved-under,R:allocated-is-not-resident,R:answer-the-requirement-at-its-layer,R:attack-the-design-in-a-second-pass,R:no-allocation-on-the-hot-path,R:no-coordinated-omission,R:no-false-sharing-on-a-hot-line,R:no-retry-loop-on-a-contended-path,R:no-stall-inside-a-publication-window,R:no-syscall-on-a-bounded-path,R:profiler-samples-where-it-can-stop,R:transient-state-is-not-a-terminal-state,R:verify-ordering-on-the-weakest-target,R:claude-md-recreates-the-project,R:decisions-log-records-rejected-alternatives,R:definition-of-done-every-change,R:features-ledger-names-its-artefact,R:five-files-no-more,R:a-boundary-crossing-is-not-free,R:a-panic-never-crosses-into-python,R:a-pyclass-borrow-is-checked-at-runtime,R:a-pyclass-holding-python-objects-traverses-them,R:a-rust-error-maps-to-a-python-exception-type,R:detach-from-the-interpreter-for-long-rust-work,R:never-block-on-a-rust-lock-while-attached,R:parse-python-input-at-the-pyo3-boundary,R:ship-type-stubs-with-the-extension,R:test-the-extension-through-python,R:a-closure-binds-the-name-not-the-value,R:a-copy-is-one-level-deep,R:a-coroutine-never-blocks-the-loop,R:a-datetime-carries-its-zone,R:a-default-argument-is-evaluated-once,R:a-match-ends-in-assert-never,R:a-type-hint-is-checked-or-it-is-a-comment,R:a-value-type-is-frozen-and-validated,R:a-with-block-owns-the-resource,R:an-iterator-is-consumed-once,R:catch-only-what-you-can-handle,R:every-task-has-an-owner,R:open-names-its-encoding,R:subprocess-run-checks-its-exit,R:the-gil-is-not-a-lock,R:truthiness-is-not-presence,R:a-clause-is-antt-not-rust,R:a-fact-crosses-a-call-only-if-stated,R:a-foreign-contract-is-an-axiom,R:a-name-in-a-clause-pattern-binds,R:a-proof-never-weakens-the-claim,R:a-rattle-name-is-copied-not-guessed,R:a-rattle-panic-runs-no-destructor,R:a-value-is-linear-until-it-is-drop,R:a-verdict-bounds-no-stack-or-time,R:a-verdict-is-of-the-sources-it-read,R:an-operator-is-an-obligation-not-a-check,R:break-the-body-to-test-the-contract,R:only-a-program-build-gives-a-verdict,R:proved-safe-is-not-proved-correct,R:rattle-is-a-research-preview,R:settle-the-design-before-proving,R:the-rust-dialect-is-not-rust,R:async-all-the-way,R:borrow-in-signatures,R:design-types-first,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures,R:a-bundler-strips-types-it-never-checks,R:a-caught-value-is-unknown,R:a-date-string-says-its-zone,R:a-dictionary-is-a-map,R:a-discriminated-union-ends-in-never,R:a-method-passed-is-unbound,R:a-number-is-not-an-integer,R:a-response-is-unknown-until-parsed,R:any-as-and-bang-switch-the-checker-off,R:brand-a-domain-identifier,R:every-promise-is-awaited-or-handled,R:nullish-is-not-falsy,R:readonly-is-a-compile-time-promise,R:sort-takes-a-comparator,R:test-the-javascript-you-ship,R:role-is-an-edge-property,R:seeded-data-needs-a-migration,R:verify-the-glyph-exists,R:generate-guards-unversioned,R:order-by-explicit-rank,R:no-secrets-in-config-repo,R:verify-tracked-after-move -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=10e5d5ef7b3cf8219e5acf16f42b59392e2bb7d51cffeb8a78cf8be9c0d35126 rules=R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact,R:a-model-turn-is-for-judgment,R:employer-identity-not-in-public-artefacts,R:names-travel-with-the-quote,R:no-tool-attribution-in-public-artefacts,R:report-the-hit-not-the-match,R:repository-private-by-default,R:a-context-is-passed-and-honoured,R:a-nil-pointer-in-an-interface-is-not-nil,R:a-panic-stays-inside-its-package,R:a-slice-shares-its-backing-array,R:a-zero-value-is-a-state,R:an-http-call-has-a-timeout-and-closes-its-body,R:an-integer-conversion-wraps-silently,R:an-iota-constant-is-not-a-closed-set,R:decoded-json-is-not-validated,R:defer-runs-when-the-function-returns,R:every-error-is-checked-and-wrapped,R:every-goroutine-has-a-way-to-stop,R:only-the-sender-closes-a-channel,R:shared-state-is-locked-or-owned,R:the-go-compiler-is-not-the-whole-checker,R:the-go-directive-decides-loop-semantics,R:a-credential-expires-and-has-an-owner,R:a-federated-trust-pins-the-subject,R:a-grant-ends-when-its-reason-ends,R:a-grant-is-derived-from-use,R:a-passkey-is-two-factors-only-with-uv,R:a-principal-is-one-human-or-one-workload,R:a-token-is-verified-not-decoded,R:a-webauthn-ceremony-is-verified-server-side,R:a-workload-holds-no-stored-key,R:an-iam-change-is-reviewed-as-code,R:an-oauth-client-uses-pkce-and-exact-redirects,R:authorization-is-per-object-and-fails-closed,R:phishing-resistant-means-origin-bound,R:recovery-is-the-weakest-authenticator,R:standing-privilege-is-elevation-that-expires,R:a-speculated-path-deoptimises-when-the-input-changes,R:a-view-is-not-a-copy,R:a-wrapper-type-is-not-free-here,R:close-what-you-open,R:design-for-inheritance-or-forbid-it,R:equality-is-one-contract,R:exceptions-name-what-failed,R:identity-is-not-equality-for-boxes,R:no-reference-to-internals-escapes,R:null-is-not-a-value,R:publish-safely-or-not-at-all,R:seal-the-alternatives,R:serializable-is-a-second-constructor,R:a-measurement-matches-the-regime-it-reports,R:a-queue-without-a-bound-has-no-overload-behaviour,R:a-structure-keeps-the-regime-it-was-proved-under,R:allocated-is-not-resident,R:answer-the-requirement-at-its-layer,R:attack-the-design-in-a-second-pass,R:no-allocation-on-the-hot-path,R:no-coordinated-omission,R:no-false-sharing-on-a-hot-line,R:no-retry-loop-on-a-contended-path,R:no-stall-inside-a-publication-window,R:no-syscall-on-a-bounded-path,R:profiler-samples-where-it-can-stop,R:transient-state-is-not-a-terminal-state,R:verify-ordering-on-the-weakest-target,R:claude-md-recreates-the-project,R:decisions-log-records-rejected-alternatives,R:definition-of-done-every-change,R:features-ledger-names-its-artefact,R:five-files-no-more,R:a-boundary-crossing-is-not-free,R:a-panic-never-crosses-into-python,R:a-pyclass-borrow-is-checked-at-runtime,R:a-pyclass-holding-python-objects-traverses-them,R:a-rust-error-maps-to-a-python-exception-type,R:detach-from-the-interpreter-for-long-rust-work,R:never-block-on-a-rust-lock-while-attached,R:parse-python-input-at-the-pyo3-boundary,R:ship-type-stubs-with-the-extension,R:test-the-extension-through-python,R:a-closure-binds-the-name-not-the-value,R:a-copy-is-one-level-deep,R:a-coroutine-never-blocks-the-loop,R:a-datetime-carries-its-zone,R:a-default-argument-is-evaluated-once,R:a-match-ends-in-assert-never,R:a-type-hint-is-checked-or-it-is-a-comment,R:a-value-type-is-frozen-and-validated,R:a-with-block-owns-the-resource,R:an-iterator-is-consumed-once,R:catch-only-what-you-can-handle,R:every-task-has-an-owner,R:open-names-its-encoding,R:subprocess-run-checks-its-exit,R:the-gil-is-not-a-lock,R:truthiness-is-not-presence,R:a-clause-is-antt-not-rust,R:a-fact-crosses-a-call-only-if-stated,R:a-foreign-contract-is-an-axiom,R:a-name-in-a-clause-pattern-binds,R:a-proof-never-weakens-the-claim,R:a-rattle-name-is-copied-not-guessed,R:a-rattle-panic-runs-no-destructor,R:a-value-is-linear-until-it-is-drop,R:a-verdict-bounds-no-stack-or-time,R:a-verdict-is-of-the-sources-it-read,R:an-operator-is-an-obligation-not-a-check,R:break-the-body-to-test-the-contract,R:only-a-program-build-gives-a-verdict,R:proved-safe-is-not-proved-correct,R:rattle-is-a-research-preview,R:settle-the-design-before-proving,R:the-rust-dialect-is-not-rust,R:async-all-the-way,R:borrow-in-signatures,R:design-types-first,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures,R:a-command-in-a-loop-eats-its-input,R:a-declaration-hides-its-commands-exit,R:a-destructive-path-is-proved-non-empty,R:a-failed-cd-stops-the-script,R:a-filename-can-be-anything,R:a-loop-over-nothing-is-not-a-pass,R:a-piped-loop-runs-in-a-subshell,R:a-pipeline-reports-its-last-command,R:a-process-substitution-loses-its-exit,R:a-redirect-empties-its-target-first,R:a-test-operator-is-not-arithmetic,R:an-unmatched-glob-is-its-own-text,R:cleanup-lives-in-an-exit-trap,R:errexit-is-off-inside-a-condition,R:never-build-a-command-from-text,R:quote-every-expansion,R:shell-stays-small-and-checked,R:the-shebang-names-the-shell-it-needs,R:a-column-type-is-a-hint-unless-strict,R:a-constraint-admits-null,R:a-foreign-key-is-checked-only-if-switched-on,R:a-join-multiplies-before-it-sums,R:a-migration-is-tested-on-old-data,R:a-migration-runs-whole-or-not-at-all,R:a-read-then-write-is-one-transaction,R:a-schema-change-takes-a-lock,R:a-table-rebuild-can-delete-the-children,R:a-value-is-bound-never-spliced,R:a-write-checks-how-many-rows-it-changed,R:a-write-transaction-says-so-at-the-start,R:an-aggregate-over-nothing-is-null,R:an-index-is-used-only-if-the-plan-says-so,R:an-outer-join-is-undone-by-where,R:not-in-with-a-null-matches-nothing,R:replace-is-a-delete,R:rows-have-no-order-unless-asked,R:a-bundler-strips-types-it-never-checks,R:a-caught-value-is-unknown,R:a-date-string-says-its-zone,R:a-dictionary-is-a-map,R:a-discriminated-union-ends-in-never,R:a-method-passed-is-unbound,R:a-number-is-not-an-integer,R:a-response-is-unknown-until-parsed,R:any-as-and-bang-switch-the-checker-off,R:brand-a-domain-identifier,R:every-promise-is-awaited-or-handled,R:nullish-is-not-falsy,R:readonly-is-a-compile-time-promise,R:sort-takes-a-comparator,R:test-the-javascript-you-ship,R:role-is-an-edge-property,R:seeded-data-needs-a-migration,R:verify-the-glyph-exists,R:generate-guards-unversioned,R:order-by-explicit-rank,R:no-secrets-in-config-repo,R:verify-tracked-after-move -- DO NOT EDIT; regenerate with `relearn build` -->

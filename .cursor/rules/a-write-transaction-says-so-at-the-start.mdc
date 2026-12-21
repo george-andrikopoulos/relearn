@@ -1,0 +1,25 @@
+---
+description: In SQLite begin a writing transaction with `BEGIN IMMEDIATE`, and expect to retry (Opening a transaction with a plain `BEGIN`, reading, then writing -- which fails at once with `database is locked` if another connection wrote in between, whatever the busy timeout, because the read is already out of date)
+globs: **/*.sql
+alwaysApply: false
+---
+
+# In SQLite begin a writing transaction with `BEGIN IMMEDIATE`, and expect to retry [R:a-write-transaction-says-so-at-the-start]
+
+> Written down from SQLite Transaction, DEFERRED and IMMEDIATE; SQLite Result Codes, SQLITE_BUSY_SNAPSHOT; PostgreSQL 19 documentation, Transaction Isolation -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+
+* **`BEGIN IMMEDIATE` whenever the transaction may write.** It takes the write lock first, so the timeout
+  applies there and the reads are current. In rusqlite, `TransactionBehavior::Immediate`; many drivers
+  default to deferred.
+* **Set a busy timeout on every connection** (`[R:a-foreign-key-is-checked-only-if-switched-on]` lists
+  the others). Without one the first clash is an error.
+* **Keep it short.** SQLite has one writer at a time, so a slow transaction is everyone's wait.
+* **A retry repeats the whole transaction**, reads included, from the beginning, a bounded number of times.
+  Repeating only the failed statement keeps the old decision.
+* **PostgreSQL has the same duty** at Repeatable Read and Serializable: SQLSTATE 40001 means run it again.
+  So does a deadlock, 40P01.
+* **Nothing outside the database happens inside a transaction that may be retried**: no email, no payment.
+
+Failure-mode check: **if this fails with busy or 40001, what runs again, and from where?**
+
+<!-- relearn:generated v0.1.0 sha256=78151ada914b29638953e905744370cd271cf8ec64e316e16e8504cd01bf4d85 rules=R:a-write-transaction-says-so-at-the-start -- DO NOT EDIT; regenerate with `relearn build` -->

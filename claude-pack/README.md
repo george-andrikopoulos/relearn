@@ -18,6 +18,8 @@ claude-pack/
     ├── domain-typescript/SKILL.md               15 rules — the TypeScript language discipline
     ├── domain-go/SKILL.md                       16 rules — the Go language discipline
     ├── domain-rattle/SKILL.md                   17 rules — the Rattle language discipline
+    ├── domain-shell/SKILL.md                    18 rules — the shell scripting discipline
+    ├── domain-sql/SKILL.md                      18 rules — the SQL and migrations discipline
     ├── domain-iam/SKILL.md                      15 rules — identity and access management
     ├── domain-agent-tooling/SKILL.md             1 rule  — building tools and tool loops for agents
     ├── project-relearn/SKILL.md                  2 rules — the relearn repository
@@ -112,7 +114,7 @@ STEP 4 — Report each destination path and its line count, and confirm that no 
 file was modified or replaced. Expected line counts: global 721, domain-project-files 74,
 domain-disclosure 139, domain-rust 240, domain-low-latency 753, domain-java 535,
 domain-python 585, domain-pyo3 377, domain-typescript 489, domain-go 502, domain-rattle 494,
-domain-iam 455, domain-agent-tooling 52, project-relearn 16, project-stochos-lab 24,
+domain-shell 445, domain-sql 402, domain-iam 455, domain-agent-tooling 52, project-relearn 16, project-stochos-lab 24,
 project-design-architecture-tool 95.
 ```
 

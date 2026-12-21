@@ -1,0 +1,30 @@
+---
+description: Quote every expansion, and keep a list in an array, never in a string (Writing `rm $f`, `$@` or `$(cmd)` unquoted, so the value is split at spaces and any `*` in it is expanded against the current folder -- one name becomes several, an empty one becomes no argument at all, and the command acts on files nobody named)
+globs: **/*.sh,**/*.bash
+alwaysApply: false
+---
+
+# Quote every expansion, and keep a list in an array, never in a string [R:quote-every-expansion]
+
+> Written down from bash(1) 5.2, Word Splitting and Pathname Expansion; ShellCheck SC2086 and SC2068; Google Shell Style Guide, Arrays -- read, and the examples run on bash 5.2.21, 2026-12-21.
+
+An unquoted expansion is a request to split and glob. It is almost never the request you meant.
+
+* **`"$x"`, `"$(cmd)"`, `"${a[@]}"` and `"$@"`**, everywhere. `$@` and `$*` unquoted split again;
+  `"$*"` joins everything into one word. Only `"$@"` passes arguments on as they came.
+* **An empty unquoted value disappears.** `[ $x = a ]` becomes a syntax error, and `[ -n $x ]` is
+  **true** when `x` is empty.
+* **A list is an array:**
+
+```bash
+opts="--name 'my file'"; cmd $opts            # the quotes are passed as characters
+opts=(--name "my file"); cmd "${opts[@]}"     # two arguments, as written
+```
+
+* **Read lines into an array** with `mapfile -t files < <(cmd)`, not `files=($(cmd))`, and mind what
+  that does to the status (`[R:a-process-substitution-loses-its-exit]`).
+* **Splitting on purpose is rare enough to mark**: a `# shellcheck disable=SC2086` with its reason.
+
+Failure-mode check: **what does this line do if the value holds a space, a `*`, or nothing?**
+
+<!-- relearn:generated v0.1.0 sha256=b6a1bd71f04ac9e296cdb21edc87d6fa30dade538a9241efd19b033282a040e1 rules=R:quote-every-expansion -- DO NOT EDIT; regenerate with `relearn build` -->

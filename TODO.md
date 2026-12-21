@@ -152,6 +152,21 @@ their provenance is, rather than being copied here.
   Cloud constraint `iam.disableServiceAccountKeyCreation`, and RFC 9700's retirement of the
   implicit and password grants.
 
+## Shell and SQL disciplines — `domain-shell`, `domain-sql` (2026-12-21)
+
+- [x] **36 codified rules, corpus 187 → 223, both homes created**, path-scoped to `**/*.sh` and
+  `**/*.bash`, and to `**/*.sql`. The push gate requires both installed into `~/.claude` (and recorded
+  in stochos-lab) before this corpus is pushed.
+- [ ] **`NOTHING YET — exposed`: no detector.** For shell the control exists and is not wired:
+  ShellCheck with `check-set-e-suppressed` and `check-extra-masked-returns`, over this repository's own
+  scripts first, as a stage of `scripts/check.sh`. It is a new tool on every machine that pushes, so
+  price it first `[R:price-every-dependency]`. For SQL the cheapest is a repository gate over `*.sql`:
+  `CREATE TABLE` without `STRICT`, `INSERT OR REPLACE`, and `NOT IN (SELECT`.
+- [ ] **`NOTHING YET — exposed`: the quoted behaviours were reproduced once, by hand.** The shell ones
+  could be a script of fixtures, one per rule, as `probe-self-test` is.
+- [ ] **`NOTHING YET — exposed`: `a-schema-change-takes-a-lock` was read, not run.** It needs a
+  PostgreSQL server with two sessions.
+
 ## A Rattle discipline — `domain-rattle` (2026-12-21)
 
 - [x] **17 codified rules, corpus 170 → 187, `domain-rattle` created**, path-scoped to `**/*.rt`

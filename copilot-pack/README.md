@@ -9,7 +9,7 @@ as custom instructions. Download this folder, copy one file into your repository
 copilot-pack/
 ├── README.md                          this file
 └── .github/
-    └── copilot-instructions.md        187 rules, 5426 lines — the instruction file
+    └── copilot-instructions.md        223 rules, 6257 lines — the instruction file
 ```
 
 The instruction file is **generated** by `relearn build --targets copilot` from the
@@ -28,6 +28,8 @@ neutral rule library in [`rules/`](../rules). It carries every rule in the libra
 | `domain-typescript` | 15 | The TypeScript language discipline — tsc in the gate, `any`/`as`/`!`, parsing at the boundary, discriminated unions, brands, promises, nullish values, readonly, numbers, caught values, dates, module resolution, sorting, `this` and dictionaries |
 | `domain-go` | 16 | The Go language discipline — vet, staticcheck and `-race` in the gate, errors, nil interfaces, goroutines, contexts, shared state, slices, the `go` directive, `defer`, channels, HTTP, zero values, `iota`, JSON decoding, panics and integer conversion |
 | `domain-rattle` | 17 | The Rattle language discipline (Anthropic's Rust-like verified language) — what counts as a verdict, contracts that say less than they read, AnTT inside clauses, operators as obligations, invariants, foreign axioms, resource limits, linear types, panics, the Rust dialect, proof order and research-preview status |
+| `domain-shell` | 18 | The shell scripting discipline (bash and POSIX sh) — pipelines and `pipefail`, where `set -e` does not apply, quoting, `cd` and destructive paths, subshells, globs, shared input, redirects, traps, file names, shebangs, injection, arithmetic, checks that found nothing, and ShellCheck |
+| `domain-sql` | 18 | SQL and schema migrations, with SQLite and PostgreSQL named where they differ — bound values, nulls in filters, constraints and aggregates, joins, ordering, upserts, lost updates, write transactions, query plans, migrations and locks |
 | `domain-iam` | 15 | Identity and access management — workload identity federation and its trust conditions, token verification, credential lifetime, FIDO2/WebAuthn and passkeys, recovery, least privilege, object-level authorization, principals, just-in-time elevation, deprovisioning, OAuth and IAM as reviewed code |
 | `domain-agent-tooling` | 1 | Building tools and tool loops for agents: where a model turn earns its round trip and where a script should carry the chain instead |
 | `project-*` | 7 | Rules belonging to the `relearn`, `stochos-lab` and `design-architecture-tool` repositories specifically |
@@ -201,6 +203,34 @@ any `Some`), `a-clause-is-antt-not-rust`, `a-fact-crosses-a-call-only-if-stated`
 `a-value-is-linear-until-it-is-drop`, `a-rattle-panic-runs-no-destructor`,
 `the-rust-dialect-is-not-rust`. Order of work: `settle-the-design-before-proving`.
 
+### The shell set
+
+All 18 are included. Each names a mistake that usually exits 0, and each was reproduced on bash 5.2
+before it was written down. Start with `shell-stays-small-and-checked` (ShellCheck in the gate, and
+when to stop using shell) and `errexit-is-off-inside-a-condition` (`set -e` is not error handling).
+Lost statuses: `a-pipeline-reports-its-last-command` (and why `pipefail` breaks `grep -q`),
+`a-declaration-hides-its-commands-exit`, `a-process-substitution-loses-its-exit`,
+`a-piped-loop-runs-in-a-subshell`, `a-loop-over-nothing-is-not-a-pass`. Wrong files:
+`quote-every-expansion`, `a-failed-cd-stops-the-script`, `a-destructive-path-is-proved-non-empty`,
+`an-unmatched-glob-is-its-own-text`, `a-filename-can-be-anything`,
+`a-redirect-empties-its-target-first`, `cleanup-lives-in-an-exit-trap`. The rest:
+`a-command-in-a-loop-eats-its-input`, `a-test-operator-is-not-arithmetic`,
+`the-shebang-names-the-shell-it-needs`, `never-build-a-command-from-text`.
+
+### The SQL set
+
+All 18 are included. 17 were reproduced on SQLite 3.45; `a-schema-change-takes-a-lock` is about
+PostgreSQL and was read, not run. Values and nulls: `a-value-is-bound-never-spliced`,
+`not-in-with-a-null-matches-nothing`, `a-constraint-admits-null`,
+`an-aggregate-over-nothing-is-null`. Queries: `a-join-multiplies-before-it-sums`,
+`an-outer-join-is-undone-by-where`, `rows-have-no-order-unless-asked`,
+`an-index-is-used-only-if-the-plan-says-so`. Writes: `a-write-checks-how-many-rows-it-changed`,
+`replace-is-a-delete`, `a-read-then-write-is-one-transaction`,
+`a-write-transaction-says-so-at-the-start`. SQLite's defaults:
+`a-foreign-key-is-checked-only-if-switched-on`, `a-column-type-is-a-hint-unless-strict`.
+Migrations: `a-migration-runs-whole-or-not-at-all`, `a-migration-is-tested-on-old-data`,
+`a-table-rebuild-can-delete-the-children`, `a-schema-change-takes-a-lock`.
+
 ### The IAM set
 
 All 15 are included. Like `low-latency` this is a **discipline** domain, so it loads by
@@ -305,12 +335,12 @@ the body, and any edit makes the next regeneration a conflict and is silently re
 Add front-matter (applyTo:) only if the agreed path is a path-scoped *.instructions.md
 file, and only that one key.
 
-STEP 4 — Report the final path, the line count (expected: 5426), and confirm that no
+STEP 4 — Report the final path, the line count (expected: 6257), and confirm that no
 other file was created or modified.
 ```
 
 The expected line count belongs in the prompt because it is the one check the person
-pasting it can make without reading the file: 5426 for this pack. A single-home build is
+pasting it can make without reading the file: 6257 for this pack. A single-home build is
 shorter — 716 for `global` alone, 235 for `domain-rust` alone — so correct the number if
 you narrowed the set (see *Seven rules are about other repositories*, below). Every figure
 in this paragraph and in the prompt is read back by `tests/pack_counts.rs`, the single-home

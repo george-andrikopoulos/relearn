@@ -1089,6 +1089,47 @@ statements still hold at a later commit. They were read from the documentation: 
 was built or proved here. No `[probe]`, no `[[detector]]` — `NOTHING YET — exposed`, carried in
 `TODO.md`.
 
+### The corpus carries shell and SQL disciplines
+
+What: `rules/` grew 187 → 223 on 2026-12-21. `domain-shell` and `domain-sql` are **new homes** with
+18 codified rules each. Homing test: the error class needs a shell, or a relational database, to
+exist. The global rules they meet are cited, not restated.
+
+Shell: lost statuses (`a-pipeline-reports-its-last-command`, `errexit-is-off-inside-a-condition`,
+`a-declaration-hides-its-commands-exit`, `a-process-substitution-loses-its-exit`,
+`a-piped-loop-runs-in-a-subshell`, `a-loop-over-nothing-is-not-a-pass`); the wrong files
+(`quote-every-expansion`, `a-failed-cd-stops-the-script`, `a-destructive-path-is-proved-non-empty`,
+`an-unmatched-glob-is-its-own-text`, `a-filename-can-be-anything`,
+`a-redirect-empties-its-target-first`, `cleanup-lives-in-an-exit-trap`); and the language
+(`a-command-in-a-loop-eats-its-input`, `the-shebang-names-the-shell-it-needs`,
+`never-build-a-command-from-text`, `a-test-operator-is-not-arithmetic`,
+`shell-stays-small-and-checked`).
+
+SQL: values and nulls (`a-value-is-bound-never-spliced`, `not-in-with-a-null-matches-nothing`,
+`a-constraint-admits-null`, `an-aggregate-over-nothing-is-null`); queries
+(`a-join-multiplies-before-it-sums`, `an-outer-join-is-undone-by-where`,
+`rows-have-no-order-unless-asked`, `an-index-is-used-only-if-the-plan-says-so`); writes
+(`a-write-checks-how-many-rows-it-changed`, `replace-is-a-delete`,
+`a-read-then-write-is-one-transaction`, `a-write-transaction-says-so-at-the-start`); SQLite's
+defaults (`a-foreign-key-is-checked-only-if-switched-on`, `a-column-type-is-a-hint-unless-strict`);
+and migrations (`a-migration-runs-whole-or-not-at-all`, `a-migration-is-tested-on-old-data`,
+`a-table-rebuild-can-delete-the-children`, `a-schema-change-takes-a-lock`).
+
+Both joined `emit::domain_globs`: `**/*.sh` and `**/*.bash`, and `**/*.sql`. Shell in a file with no
+extension and SQL inside another language's strings do not load them; the skill descriptions do.
+
+**Enforced by:** `relearn check` (223 validated) + `relearn lint` (no new finding) + every tag the
+bodies cite resolves +
+`emit::tests::the_shell_and_sql_domains_scope_to_their_own_files_and_no_host_language` +
+`tests/corpus.rs::every_committed_rule_round_trips_byte_identically` +
+`tests/description_reaches_every_rule.rs` + `relearn verify` on every output root +
+`tests/pack_counts.rs`.
+
+**Not enforced:** whether the rules change what a model writes, and the behaviours they quote. Those
+were reproduced once, by hand, on 2026-12-21; no test repeats them. No `[probe]`, no `[[detector]]`,
+and `a-schema-change-takes-a-lock` has not been run at all — `NOTHING YET — exposed`, carried in
+`TODO.md`.
+
 ### A skill description names every rule in its home, and no longer truncates
 
 What: the `description` lists each rule's **tag body with hyphens turned into spaces** —

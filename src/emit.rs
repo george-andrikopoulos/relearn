@@ -332,6 +332,13 @@ fn domain_globs(name: &str) -> Vec<String> {
         // them are AnTT. A `.rs` file can also be Rattle, in its Rust dialect, but
         // claiming that extension would load this home in every Rust project.
         "rattle" => &["**/*.rt", "**/*.antt"],
+        // By extension only. A script with no extension, a Makefile recipe or a
+        // `run:` block in YAML is shell too, and reaches the home through its
+        // skill's description instead.
+        "shell" | "bash" | "sh" => &["**/*.sh", "**/*.bash"],
+        // Schema and migration files. SQL inside another language's strings does
+        // not load it: claiming `*.rs` or `*.py` would load it in every project.
+        "sql" => &["**/*.sql"],
         _ => &[],
     };
     patterns.iter().map(|p| (*p).to_owned()).collect()
@@ -836,6 +843,18 @@ mod tests {
                 );
             }
             other => panic!("expected WhenReading, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn the_shell_and_sql_domains_scope_to_their_own_files_and_no_host_language() {
+        let cases: [(&str, &[&str]); 2] =
+            [("shell", &["**/*.sh", "**/*.bash"]), ("sql", &["**/*.sql"])];
+        for (name, expected) in cases {
+            match LoadSemantics::for_home(&Home::domain(name).expect("non-empty domain")) {
+                LoadSemantics::WhenReading(globs) => assert_eq!(globs.as_slice(), expected),
+                other => panic!("expected WhenReading for {name}, got {other:?}"),
+            }
         }
     }
 

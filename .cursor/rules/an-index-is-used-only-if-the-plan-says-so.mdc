@@ -1,0 +1,30 @@
+---
+description: Read the query plan: a function, a wrong leading column or a `LIKE` leaves the index unused (Adding an index and assuming the query uses it, when a function on the column, a filter that skips the index's first column or a type mismatch makes it scan the table -- unnoticed on a hundred test rows -- or leaving a foreign key's child column with no index at all)
+globs: **/*.sql
+alwaysApply: false
+---
+
+# Read the query plan: a function, a wrong leading column or a `LIKE` leaves the index unused [R:an-index-is-used-only-if-the-plan-says-so]
+
+> Written down from SQLite EXPLAIN QUERY PLAN; SQLite Foreign Key Support, section 3; PostgreSQL 19 documentation, Constraints, Foreign Keys -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+
+```sql
+WHERE date(at) = '2026-01-01'                         -- SCAN
+WHERE at >= '2026-01-01' AND at < '2026-01-02'        -- SEARCH ... USING INDEX
+```
+
+* **Leave the column bare** and move the work to the other side. If you must filter on `lower(email)`,
+  index that expression.
+* **An index on `(a, b)` serves `a`, and `a` with `b`.** It does not serve `b` alone. Put the columns tested
+  with `=` first, then the range.
+* **Index every foreign key's child column.** Neither SQLite nor PostgreSQL does it for you, and each delete
+  of a parent scans the child table without it.
+* **Look at the plan on data of a real size.** `EXPLAIN QUERY PLAN` in SQLite; `EXPLAIN (ANALYZE, BUFFERS)` in
+  PostgreSQL, which **runs** the statement, so wrap a write in a transaction and roll it back.
+* **A scan of a small table is correct.** Do not force an index there.
+* **Pin a plan that matters with a test** that fails on `SCAN` for the named query.
+* **Each index slows every write.** Drop one that nothing uses.
+
+Failure-mode check: **what does the plan say, on how many rows?**
+
+<!-- relearn:generated v0.1.0 sha256=abd67675b56720aa0d749eec8bac8fbf2ee4c493d178c62e6883fa5124ffbd06 rules=R:an-index-is-used-only-if-the-plan-says-so -- DO NOT EDIT; regenerate with `relearn build` -->

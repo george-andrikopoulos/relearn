@@ -1,0 +1,25 @@
+---
+description: A script that uses bash says so, is run as bash, and has Unix line endings (Writing `[[`, arrays, `local` or `pipefail` under `#!/bin/sh`, or starting a bash script with `sh script`, so on Debian and Ubuntu it runs under dash -- where `[[` is a missing command, which inside an `if` simply reads as false)
+globs: **/*.sh,**/*.bash
+alwaysApply: false
+---
+
+# A script that uses bash says so, is run as bash, and has Unix line endings [R:the-shebang-names-the-shell-it-needs]
+
+> Written down from ShellCheck SC3010, SC3040 and SC3043; Google Shell Style Guide, Which Shell to Use -- read, and the examples run on bash 5.2.21, 2026-12-21.
+
+* **`#!/usr/bin/env bash`** when the script uses anything bash adds. `#!/bin/sh` is a promise to use
+  only POSIX, and ShellCheck then holds you to it.
+* **`sh script` ignores the shebang.** Call it as `bash script` or run the file itself. Check the
+  callers: `package.json`, `Makefile` (whose recipes use `/bin/sh`), Docker `RUN`, cron, CI steps.
+* **A bashism inside a condition fails quietly.** The error goes to stderr and the test is just false.
+* **Know which bash.** macOS ships 3.2, with no `mapfile`, no associative arrays and no
+  `inherit_errexit`. Check `BASH_VERSINFO` at the top if you need more.
+* **`grep`, `sed -i`, `date -d`, `readlink -f` and `stat` differ too**, between GNU and BSD. The shell is
+  the smaller half of portability.
+* **A CRLF in the first line asks for an interpreter that does not exist**, and the message names the
+  script. Pin the endings (`[R:pin-eol-for-executable-text]`).
+
+Failure-mode check: **which program will run this file on each machine it is meant for?**
+
+<!-- relearn:generated v0.1.0 sha256=2d329da1bb2ec8275551765ddc64af9448cd4351fa3f25302c085bc6659c8422 rules=R:the-shebang-names-the-shell-it-needs -- DO NOT EDIT; regenerate with `relearn build` -->
