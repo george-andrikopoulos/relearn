@@ -9,8 +9,8 @@ alwaysApply: false
 > Written down from digital.gov Plain language guide, Writing (the current adaptation of the Federal Plain Language Guidelines; the 2011 PDF now redirects to it), Use the active voice, Avoid hidden verbs, and Use the present tense; Google developer documentation style guide, Voice -- read 2026-12-21.
 
 ```text
-Before: Verification of the allowlist is performed by the smoke tests.
-After:  The smoke tests verify the allowlist.
+Before: Verification of the allowlist is performed by the end-to-end tests.
+After:  The end-to-end tests verify the allowlist.
 
 Before: A decision must be made about the retry budget before deployment.
 After:  Before you deploy, decide the retry budget.
@@ -26,4 +26,4 @@ After:  Before you deploy, decide the retry budget.
 
 Failure-mode check: **who does what in this sentence, and are they its subject and its verb?**
 
-<!-- relearn:generated v0.1.0 sha256=0300699fe53f771da216d726f048be259f51e16f84b6164ff259f29c9601268f rules=R:the-verb-names-the-action -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=1375f3afde53acabaa1c47cc44f454062b5849acff657e3fb90ed0e887cbadb3 rules=R:the-verb-names-the-action -- DO NOT EDIT; regenerate with `relearn build` -->

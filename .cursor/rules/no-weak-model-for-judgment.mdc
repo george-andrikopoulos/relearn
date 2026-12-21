@@ -1,5 +1,5 @@
 ---
-description: Never route judgment work to a weak model, and never embed a sub-tier local LLM (Wiring a meaningfully less capable model into a tool for work that needs judgment, because it is convenient or needs no API key, so the tool degrades wherever that model runs)
+description: Never route judgment work to a weak model, and never embed a sub-tier local LLM (Wiring a meaningfully less capable model into a tool for work that needs judgment, because it is convenient or needs no key, so the tool degrades wherever that model runs)
 globs: 
 alwaysApply: true
 ---
@@ -20,11 +20,11 @@ that tool everywhere it runs, and silently.
 * **Do not let the sums decide it.** The cost argument usually offered for the local model is the
   price-tier fallacy that `[R:measure-cost-per-task]` names. This rule is not an economic one, and it
   holds even when the sums come out in the local model's favour.
-* **Scope a mechanical, tool-restricted pass tightly**, and mark it with `allow:local-model` and
-  the reason. Such a pass is a different matter. The floor applies to work whose answer is a
-  judgement.
+* **A mechanical, tool-restricted pass can use a local model, scoped tightly.** Such a pass is a
+  different matter: the floor applies to work whose answer is a judgement. Mark the call with
+  `allow:local-model` and the reason, so the rule's detector passes it.
 
 Failure-mode check: **is the answer this model gives a judgement, and is it going to the capable model
 the tool already reaches?**
 
-<!-- relearn:generated v0.1.0 sha256=3cafcad30f8c12c83120c7a518304f361b5285f301adeb0711c81a2c687b83b9 rules=R:no-weak-model-for-judgment -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=ff767cb179015479d81a23efebdb34d3ac2f7e1cc915339cc37f4008fe6cd2d4 rules=R:no-weak-model-for-judgment -- DO NOT EDIT; regenerate with `relearn build` -->

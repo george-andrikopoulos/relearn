@@ -72,9 +72,9 @@ The unintended recipient:  a forward, an invite or a mention reaches someone the
   review: the evidence of success is also the cover for the side effect.
 * **Set the threshold by the cost, which is asymmetric.** A question costs one turn. A write to the
   wrong object is often irreversible, and it lands on someone who did not ask for anything.
-* **If the action is read-only or restorable, pick a reading and say so.** Restorable means
-  confined to files the session owns and version control can restore. Where the action reaches
-  other people or shared state, ask.
+* **If the action is read-only or restorable, you can pick a reading; say which one you
+  picked.** Restorable means confined to files the session owns and version control can
+  restore. Where the action reaches other people or shared state, ask.
 
 Failure-mode check, before the call: **which objects will this write touch, and where in the
 request is each one named?** If the honest answer for any of them is "it was the likely one", that
@@ -363,7 +363,8 @@ Discriminating:  a heating burn under the cap                    needs the next 
 Failure-mode check: **what does the rival hypothesis predict for exactly this observation?** If
 the answer is "the same", you have not confirmed anything yet.
 
-`[R:repair-the-lying-artefact]` then has to undo an unearned recorded claim everywhere.
+`[R:repair-the-lying-artefact]` undoes an unearned claim once it is recorded, everywhere it was
+copied.
 
 ## A stated guarantee names what enforces it, or is deleted [R:guarantee-needs-a-reader]
 
@@ -421,7 +422,7 @@ enum Job { Stopped, Running { pid: u32 } }       // a pid exists exactly when th
   type.
 * **Use a sum type in place of flags.** One enum variant per state replaces a bool and the fields
   that go with it.
-* **Redesign until no two fields can disagree.** Merge them into one value that holds both facts.
+* **Redesign until no two fields can disagree.** One way is a single value that holds both facts.
 * **Give an absent or stopped state its own variant** (`[R:no-sentinel-values]`). A magic value
   such as 0 is a state that the surrounding logic must remember to treat specially.
 
@@ -653,9 +654,9 @@ that tool everywhere it runs, and silently.
 * **Do not let the sums decide it.** The cost argument usually offered for the local model is the
   price-tier fallacy that `[R:measure-cost-per-task]` names. This rule is not an economic one, and it
   holds even when the sums come out in the local model's favour.
-* **Scope a mechanical, tool-restricted pass tightly**, and mark it with `allow:local-model` and
-  the reason. Such a pass is a different matter. The floor applies to work whose answer is a
-  judgement.
+* **A mechanical, tool-restricted pass can use a local model, scoped tightly.** Such a pass is a
+  different matter: the floor applies to work whose answer is a judgement. Mark the call with
+  `allow:local-model` and the reason, so the rule's detector passes it.
 
 Failure-mode check: **is the answer this model gives a judgement, and is it going to the capable model
 the tool already reaches?**
@@ -869,7 +870,7 @@ the task. That asymmetry decides who gets believed.
 
 ```text
 Artefact:  the script ends every run by printing "Binary: <conventional path>", never resolved
-Misled:    a smoke test of that path reports an old version and two missing routes,
+Misled:    a quick run of that path reports an old version and two missing routes,
            read as three regressions in a fresh build
 Note:      a paragraph in the project charter          -> the same thing, eight days later
 Control:   the artefact, and a check, read the real path
@@ -1161,4 +1162,4 @@ Failure-mode check: **what else in this system can produce the string my check a
 * `[R:guarantee-needs-a-reader]`: same family. That rule fires when nothing enforces the claim; this
   one fires when something does and accepts the wrong evidence.
 
-<!-- relearn:generated v0.1.0 sha256=7157a2f080c791ed7b580cc2bc2bf180c487a4010f7282758191cd5e3402b05c rules=R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=8046883508f930a98c502c2fcb1577b2ab97bafc10e8c0ffceaf07e54e753b56 rules=R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact -- DO NOT EDIT; regenerate with `relearn build` -->

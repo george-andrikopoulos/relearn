@@ -1,7 +1,7 @@
 +++
 tag = "R:no-weak-model-for-judgment"
 title = "Never route judgment work to a weak model, and never embed a sub-tier local LLM"
-error_class = "Wiring a meaningfully less capable model into a tool for work that needs judgment, because it is convenient or needs no API key, so the tool degrades wherever that model runs"
+error_class = "Wiring a meaningfully less capable model into a tool for work that needs judgment, because it is convenient or needs no key, so the tool degrades wherever that model runs"
 home = { kind = "global" }
 created = "2026-08-22"
 origin = "codified"

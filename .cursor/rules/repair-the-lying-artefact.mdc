@@ -14,7 +14,7 @@ the task. That asymmetry decides who gets believed.
 
 ```text
 Artefact:  the script ends every run by printing "Binary: <conventional path>", never resolved
-Misled:    a smoke test of that path reports an old version and two missing routes,
+Misled:    a quick run of that path reports an old version and two missing routes,
            read as three regressions in a fresh build
 Note:      a paragraph in the project charter          -> the same thing, eight days later
 Control:   the artefact, and a check, read the real path
@@ -49,4 +49,4 @@ landed.
   produced. Verifying through a production path that reports a path it never resolved proves
   nothing.
 
-<!-- relearn:generated v0.1.0 sha256=e2b3c15f135316ae4eb466b153d011bbf5139199395155878b1f3807d5ff6f46 rules=R:repair-the-lying-artefact -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=df9895323dad49d96c4d2c083a16f113c28e4b6a544e36be9ac9ca58888bb3d7 rules=R:repair-the-lying-artefact -- DO NOT EDIT; regenerate with `relearn build` -->

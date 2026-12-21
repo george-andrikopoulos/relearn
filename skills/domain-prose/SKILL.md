@@ -76,15 +76,15 @@ Failure-mode check: **does the page show the case that fails, and did that case 
 ```text
 Before: A check that is right, whose verdict arrives whole, and that changes nothing is read
         once out of novelty and never again -- and the condition it reports then degrades
-        quietly behind a line of text that says it is degrading.                  (43 words)
+        quietly behind a line of text that says it is degrading.                  (40 words)
 After:  A correct check that changes nothing is read once, then ignored. Meanwhile the
-        condition it reports gets worse.                                       (8 and 6 words)
+        condition it reports gets worse.                                      (11 and 7 words)
 ```
 
 * **Split at "and", "which", "so" and a dash.** Each is where one idea ends and the next begins.
   Make each part the subject of its own sentence.
 * **Keep a paragraph under 150 words**, in three to eight sentences, and never over 250. These are
-  the plain-language guide's numbers.
+  the numbers in digital.gov's plain language guide.
 * **Count ideas, not words.** A sentence that lists three short items reads fine. Length is a
   reason to look, not a verdict.
 * **Turn parallel ideas into a list.** Number it when the order matters, use bullets when it does
@@ -141,8 +141,8 @@ Failure-mode check: **if the reader stops after the first sentence, do they know
 > Written down from digital.gov Plain language guide, Writing (the current adaptation of the Federal Plain Language Guidelines; the 2011 PDF now redirects to it), Use the active voice, Avoid hidden verbs, and Use the present tense; Google developer documentation style guide, Voice -- read 2026-12-21.
 
 ```text
-Before: Verification of the allowlist is performed by the smoke tests.
-After:  The smoke tests verify the allowlist.
+Before: Verification of the allowlist is performed by the end-to-end tests.
+After:  The end-to-end tests verify the allowlist.
 
 Before: A decision must be made about the retry budget before deployment.
 After:  Before you deploy, decide the retry budget.
@@ -158,4 +158,4 @@ After:  Before you deploy, decide the retry budget.
 
 Failure-mode check: **who does what in this sentence, and are they its subject and its verb?**
 
-<!-- relearn:generated v0.1.0 sha256=6c471589112c625348b89386f46f566b6fd69892988dd646345a6223b815afb2 rules=R:a-condition-comes-before-its-instruction,R:a-requirement-says-must,R:an-example-carries-the-claim,R:one-idea-per-sentence,R:say-what-to-do,R:the-action-comes-before-the-reason,R:the-verb-names-the-action -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=dc86c309488b68f231d1f3447d83d4d9637dee0321ef31a2f30c4264452d8322 rules=R:a-condition-comes-before-its-instruction,R:a-requirement-says-must,R:an-example-carries-the-claim,R:one-idea-per-sentence,R:say-what-to-do,R:the-action-comes-before-the-reason,R:the-verb-names-the-action -- DO NOT EDIT; regenerate with `relearn build` -->

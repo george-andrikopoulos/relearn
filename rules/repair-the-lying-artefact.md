@@ -33,7 +33,7 @@ the task. That asymmetry decides who gets believed.
 
 ```text
 Artefact:  the script ends every run by printing "Binary: <conventional path>", never resolved
-Misled:    a smoke test of that path reports an old version and two missing routes,
+Misled:    a quick run of that path reports an old version and two missing routes,
            read as three regressions in a fresh build
 Note:      a paragraph in the project charter          -> the same thing, eight days later
 Control:   the artefact, and a check, read the real path

@@ -16,11 +16,11 @@ enum Job { Stopped, Running { pid: u32 } }       // a pid exists exactly when th
   type.
 * **Use a sum type in place of flags.** One enum variant per state replaces a bool and the fields
   that go with it.
-* **Redesign until no two fields can disagree.** Merge them into one value that holds both facts.
+* **Redesign until no two fields can disagree.** One way is a single value that holds both facts.
 * **Give an absent or stopped state its own variant** (`[R:no-sentinel-values]`). A magic value
   such as 0 is a state that the surrounding logic must remember to treat specially.
 
 Failure-mode check: **which combination of these fields means nothing, and what stops the code
 building it?**
 
-<!-- relearn:generated v0.1.0 sha256=8a4c66c32b034bb65a6d14d5b30bbc993ae8ac7a11eb2dbd970543789b059ef3 rules=R:make-illegal-states-unrepresentable -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=1d8e9c1c421dc901b110c82e7b9e0b9b9b1ee30e7e193d58f35fb0ad28884cb9 rules=R:make-illegal-states-unrepresentable -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -11,8 +11,8 @@ incident = "Codification-dated, not single-incident: written 2026-12-21 with the
 +++
 
 ```text
-Before: Verification of the allowlist is performed by the smoke tests.
-After:  The smoke tests verify the allowlist.
+Before: Verification of the allowlist is performed by the end-to-end tests.
+After:  The end-to-end tests verify the allowlist.
 
 Before: A decision must be made about the retry budget before deployment.
 After:  Before you deploy, decide the retry budget.

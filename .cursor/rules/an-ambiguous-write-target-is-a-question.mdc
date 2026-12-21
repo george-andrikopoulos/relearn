@@ -28,9 +28,9 @@ The unintended recipient:  a forward, an invite or a mention reaches someone the
   review: the evidence of success is also the cover for the side effect.
 * **Set the threshold by the cost, which is asymmetric.** A question costs one turn. A write to the
   wrong object is often irreversible, and it lands on someone who did not ask for anything.
-* **If the action is read-only or restorable, pick a reading and say so.** Restorable means
-  confined to files the session owns and version control can restore. Where the action reaches
-  other people or shared state, ask.
+* **If the action is read-only or restorable, you can pick a reading; say which one you
+  picked.** Restorable means confined to files the session owns and version control can
+  restore. Where the action reaches other people or shared state, ask.
 
 Failure-mode check, before the call: **which objects will this write touch, and where in the
 request is each one named?** If the honest answer for any of them is "it was the likely one", that
@@ -39,4 +39,4 @@ is the question to ask.
 Neighbour, deliberately separate: `[R:no-silent-spend]` is deciding for the user what a task is
 worth; this rule is deciding for them what a task is *about*.
 
-<!-- relearn:generated v0.1.0 sha256=685ff1418fdfe1ae01573565abd8fc607bd7c2fbfcadb412bede8cca5e22c01b rules=R:an-ambiguous-write-target-is-a-question -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=7f6f2348a55702ba804b359cf8831068bd46debd53378313d40923008110732f rules=R:an-ambiguous-write-target-is-a-question -- DO NOT EDIT; regenerate with `relearn build` -->
