@@ -32,7 +32,7 @@ Failure-mode check: **what stops a string being stored in this number column?**
 
 ## `CHECK` and `UNIQUE` let null through: say `NOT NULL` as well [R:a-constraint-admits-null]
 
-> Written down from PostgreSQL 19 documentation, Constraints; SQLite CREATE TABLE -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+> Written down from PostgreSQL 19 documentation, Constraints; SQLite documentation, table constraints -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
 
 * **Write `NOT NULL` first, then the check.** `amount INTEGER NOT NULL CHECK (amount > 0)`.
 * **For "one live row per user", use a partial unique index**, which says exactly that:
@@ -148,9 +148,9 @@ In order of preference:
 4. **A version column**: `WHERE id = ?1 AND version = ?2`, and a retry when the count is 0.
 
 * **`BEGIN` alone is not enough.** PostgreSQL's default is Read Committed, where each statement sees the
-  latest commit, so the check can be out of date by the write.
+  latest commit, so the check can be stale by the write.
 * **`SELECT ... FOR UPDATE` locks rows that exist.** For "no booking overlaps this one" there is nothing to
-  lock, and it needs a constraint or Serializable.
+  lock, and it needs a constraint or SERIALIZABLE.
 * **Never call another service inside the transaction.** It holds the lock for as long as they take.
 
 Failure-mode check: **if two requests run this line by line in step, what is the final value?**
@@ -168,7 +168,7 @@ Failure-mode check: **if two requests run this line by line in step, what is the
   one cannot run in a transaction, and if it fails it leaves an invalid index to drop.
 * **Constraints in two steps**: `ADD CONSTRAINT ... NOT VALID` skips the scan and checks new rows, then
   `VALIDATE CONSTRAINT` scans under a lock that lets reads and writes go on.
-* **A column with a constant default does not rewrite the table.** A volatile one, such as
+* **A column with a constant default does not rewrite the table.** One computed for each row, such as
   `gen_random_uuid()` or `clock_timestamp()`, does. So does a change of type, mostly.
 * **Do not mix a lock and a backfill** in one transaction. The lock is held until the last row.
 * **SQLite is simpler and stricter**: one writer, and a change waits for it like any other write.
@@ -261,7 +261,7 @@ Failure-mode check: **what does the caller see if this matched no row, and if it
 * **Keep it short.** SQLite has one writer at a time, so a slow transaction is everyone's wait.
 * **A retry repeats the whole transaction**, reads included, from the beginning, a bounded number of times.
   Repeating only the failed statement keeps the old decision.
-* **PostgreSQL has the same duty** at Repeatable Read and Serializable: SQLSTATE 40001 means run it again.
+* **PostgreSQL has the same duty** at Repeatable Read and SERIALIZABLE: SQLSTATE 40001 means run it again.
   So does a deadlock, 40P01.
 * **Nothing outside the database happens inside a transaction that may be retried**: no email, no payment.
 
@@ -399,4 +399,4 @@ ORDER BY created_at DESC, id DESC LIMIT 50;
 
 Failure-mode check: **if two rows tie here, which one comes first, and who decided that?**
 
-<!-- relearn:generated v0.1.0 sha256=b724ecb1d4abd30764612eb80016c8b0c7105105d2cc9b76a932aac6c9acebd3 rules=R:a-column-type-is-a-hint-unless-strict,R:a-constraint-admits-null,R:a-foreign-key-is-checked-only-if-switched-on,R:a-join-multiplies-before-it-sums,R:a-migration-is-tested-on-old-data,R:a-migration-runs-whole-or-not-at-all,R:a-read-then-write-is-one-transaction,R:a-schema-change-takes-a-lock,R:a-table-rebuild-can-delete-the-children,R:a-value-is-bound-never-spliced,R:a-write-checks-how-many-rows-it-changed,R:a-write-transaction-says-so-at-the-start,R:an-aggregate-over-nothing-is-null,R:an-index-is-used-only-if-the-plan-says-so,R:an-outer-join-is-undone-by-where,R:not-in-with-a-null-matches-nothing,R:replace-is-a-delete,R:rows-have-no-order-unless-asked -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=079bf71713415a535e410fd0834a0b833db7e189713144c4ec9d9c62601cfd23 rules=R:a-column-type-is-a-hint-unless-strict,R:a-constraint-admits-null,R:a-foreign-key-is-checked-only-if-switched-on,R:a-join-multiplies-before-it-sums,R:a-migration-is-tested-on-old-data,R:a-migration-runs-whole-or-not-at-all,R:a-read-then-write-is-one-transaction,R:a-schema-change-takes-a-lock,R:a-table-rebuild-can-delete-the-children,R:a-value-is-bound-never-spliced,R:a-write-checks-how-many-rows-it-changed,R:a-write-transaction-says-so-at-the-start,R:an-aggregate-over-nothing-is-null,R:an-index-is-used-only-if-the-plan-says-so,R:an-outer-join-is-undone-by-where,R:not-in-with-a-null-matches-nothing,R:replace-is-a-delete,R:rows-have-no-order-unless-asked -- DO NOT EDIT; regenerate with `relearn build` -->

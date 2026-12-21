@@ -5,7 +5,7 @@ error_class = "Trusting `CHECK (amount > 0)` to refuse a missing amount, or `UNI
 home = { kind = "domain", name = "sql" }
 created = "2026-12-21"
 origin = "codified"
-source = "PostgreSQL 19 documentation, Constraints; SQLite CREATE TABLE -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21"
+source = "PostgreSQL 19 documentation, Constraints; SQLite documentation, table constraints -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the SQL set. Reproduced on SQLite: null went into a column with `CHECK (x > 0)`, and the pair (1, null) went twice into a table unique on both columns."
 +++

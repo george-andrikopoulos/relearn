@@ -1,7 +1,7 @@
 +++
 tag = "R:a-write-transaction-says-so-at-the-start"
 title = "In SQLite begin a writing transaction with `BEGIN IMMEDIATE`, and expect to retry"
-error_class = "Opening a transaction with a plain `BEGIN`, reading, then writing -- which fails at once with `database is locked` if another connection wrote in between, whatever the busy timeout, because the read is already out of date"
+error_class = "Opening a transaction with a plain `BEGIN`, reading, then writing -- which fails at once with `database is locked` if another connection wrote in between, whatever the busy timeout, because the read is already stale"
 home = { kind = "domain", name = "sql" }
 created = "2026-12-21"
 origin = "codified"
@@ -18,7 +18,7 @@ incident = "Codification-dated, not single-incident: written 2026-12-21 with the
 * **Keep it short.** SQLite has one writer at a time, so a slow transaction is everyone's wait.
 * **A retry repeats the whole transaction**, reads included, from the beginning, a bounded number of times.
   Repeating only the failed statement keeps the old decision.
-* **PostgreSQL has the same duty** at Repeatable Read and Serializable: SQLSTATE 40001 means run it again.
+* **PostgreSQL has the same duty** at Repeatable Read and SERIALIZABLE: SQLSTATE 40001 means run it again.
   So does a deadlock, 40P01.
 * **Nothing outside the database happens inside a transaction that may be retried**: no email, no payment.
 

@@ -21,9 +21,9 @@ In order of preference:
 4. **A version column**: `WHERE id = ?1 AND version = ?2`, and a retry when the count is 0.
 
 * **`BEGIN` alone is not enough.** PostgreSQL's default is Read Committed, where each statement sees the
-  latest commit, so the check can be out of date by the write.
+  latest commit, so the check can be stale by the write.
 * **`SELECT ... FOR UPDATE` locks rows that exist.** For "no booking overlaps this one" there is nothing to
-  lock, and it needs a constraint or Serializable.
+  lock, and it needs a constraint or SERIALIZABLE.
 * **Never call another service inside the transaction.** It holds the lock for as long as they take.
 
 Failure-mode check: **if two requests run this line by line in step, what is the final value?**

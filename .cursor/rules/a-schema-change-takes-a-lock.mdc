@@ -17,11 +17,11 @@ alwaysApply: false
   one cannot run in a transaction, and if it fails it leaves an invalid index to drop.
 * **Constraints in two steps**: `ADD CONSTRAINT ... NOT VALID` skips the scan and checks new rows, then
   `VALIDATE CONSTRAINT` scans under a lock that lets reads and writes go on.
-* **A column with a constant default does not rewrite the table.** A volatile one, such as
+* **A column with a constant default does not rewrite the table.** One computed for each row, such as
   `gen_random_uuid()` or `clock_timestamp()`, does. So does a change of type, mostly.
 * **Do not mix a lock and a backfill** in one transaction. The lock is held until the last row.
 * **SQLite is simpler and stricter**: one writer, and a change waits for it like any other write.
 
 Failure-mode check: **what can other sessions not do while this runs, and for how long?**
 
-<!-- relearn:generated v0.1.0 sha256=4dfde732525e64a8185a1936aad873ea7d326bc0e64f80bf07e518f0ff781bba rules=R:a-schema-change-takes-a-lock -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=3f37c6ee0185df9f5e90d9eb99a1ff707762751a1dfdcb1df971a40b33d6bf2a rules=R:a-schema-change-takes-a-lock -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -6,7 +6,7 @@ alwaysApply: false
 
 # `CHECK` and `UNIQUE` let null through: say `NOT NULL` as well [R:a-constraint-admits-null]
 
-> Written down from PostgreSQL 19 documentation, Constraints; SQLite CREATE TABLE -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+> Written down from PostgreSQL 19 documentation, Constraints; SQLite documentation, table constraints -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
 
 * **Write `NOT NULL` first, then the check.** `amount INTEGER NOT NULL CHECK (amount > 0)`.
 * **For "one live row per user", use a partial unique index**, which says exactly that:
@@ -26,4 +26,4 @@ CREATE UNIQUE INDEX one_live_booking ON booking (shift_id) WHERE cancelled_at IS
 
 Failure-mode check: **which insert proves that this constraint refuses anything?**
 
-<!-- relearn:generated v0.1.0 sha256=ce04d5b415fdcae2309b057216cc0965b13116b0974c7e1ad3aed41f782c3662 rules=R:a-constraint-admits-null -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=0fd28aa96aa0b247023c04a007c92cc12d9008bb8be15107c49911687b449871 rules=R:a-constraint-admits-null -- DO NOT EDIT; regenerate with `relearn build` -->

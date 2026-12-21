@@ -19,7 +19,7 @@ incident = "Codification-dated, not single-incident: written 2026-12-21 with the
   one cannot run in a transaction, and if it fails it leaves an invalid index to drop.
 * **Constraints in two steps**: `ADD CONSTRAINT ... NOT VALID` skips the scan and checks new rows, then
   `VALIDATE CONSTRAINT` scans under a lock that lets reads and writes go on.
-* **A column with a constant default does not rewrite the table.** A volatile one, such as
+* **A column with a constant default does not rewrite the table.** One computed for each row, such as
   `gen_random_uuid()` or `clock_timestamp()`, does. So does a change of type, mostly.
 * **Do not mix a lock and a backfill** in one transaction. The lock is held until the last row.
 * **SQLite is simpler and stricter**: one writer, and a change waits for it like any other write.

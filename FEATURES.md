@@ -1123,7 +1123,8 @@ bodies cite resolves +
 `emit::tests::the_shell_and_sql_domains_scope_to_their_own_files_and_no_host_language` +
 `tests/corpus.rs::every_committed_rule_round_trips_byte_identically` +
 `tests/description_reaches_every_rule.rs` + `relearn verify` on every output root +
-`tests/pack_counts.rs`.
+`tests/pack_counts.rs`. stochos-lab's surface-pattern check was run after landing: four incidental
+phrasings reworded, the real neighbours listed there.
 
 **Not enforced:** whether the rules change what a model writes, and the behaviours they quote. Those
 were reproduced once, by hand, on 2026-12-21; no test repeats them. No `[probe]`, no `[[detector]]`,
