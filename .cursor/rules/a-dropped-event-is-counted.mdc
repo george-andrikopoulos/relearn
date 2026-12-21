@@ -1,0 +1,44 @@
+---
+description: An event the ring buffer could not take is counted, never lost in silence (Sending events to user space without checking whether the buffer took them, so that when the consumer falls behind events disappear and the data looks complete)
+globs: **/*.bpf.c,**/*.bpf.h,**/*-ebpf/src/**/*.rs
+alwaysApply: false
+---
+
+# An event the ring buffer could not take is counted, never lost in silence [R:a-dropped-event-is-counted]
+
+> Written down from Linux kernel documentation, BPF > BPF ring buffer, Motivation and Semantics and APIs; kernel/bpf/ringbuf.c at master (__bpf_ringbuf_reserve returns NULL when there is no space) -- read 2026-12-21. The map type was observed in the running kernel's BTF; nothing was loaded.
+
+A BPF program cannot block. When the buffer is full, the event is gone. The only question is whether
+anything records that it went.
+
+```c
+__u64 dropped;                                   /* .bss: read by the loader */
+
+struct event *e = bpf_ringbuf_reserve(&events, sizeof(*e), 0);
+if (!e) {
+        __sync_fetch_and_add(&dropped, 1);
+        return 0;
+}
+/* fill *e */
+bpf_ringbuf_submit(e, 0);
+```
+
+* **Use `BPF_MAP_TYPE_RINGBUF` (5.8 and later) instead of the perf buffer.** It is shared across
+  CPUs and keeps events in order. A perf buffer is one buffer per CPU, which wastes memory and
+  reorders events between CPUs.
+* **Count every failed `bpf_ringbuf_reserve` and `bpf_ringbuf_output`**, and report the count with
+  the data.
+* **On a perf buffer, pass a `lost_cb` to `perf_buffer__new`.** The kernel reports lost samples
+  only to that callback.
+* **Size the buffer from the longest consumer stall you accept.** Multiply that stall by the peak
+  event rate and the record size. The size is a power of two and a multiple of the page size.
+* **Treat a nonzero drop count as an incomplete data set**, and never report a rate or a total
+  from it as if it were whole.
+
+Failure-mode check: **if the consumer stalls for one second, how many events are lost, and which
+number says so?**
+
+This is the bounded half of `[R:a-queue-without-a-bound-has-no-overload-behaviour]`: refusal, made
+visible. The same refusal on a map update is `[R:a-full-map-refuses-the-update]`.
+
+<!-- relearn:generated v0.1.0 sha256=2010c15a1ca3ddb46b001e4b6892862f2e19a2c0e3e13f13a79ff7265014fe90 rules=R:a-dropped-event-is-counted -- DO NOT EDIT; regenerate with `relearn build` -->

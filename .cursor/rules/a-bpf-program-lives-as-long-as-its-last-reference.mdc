@@ -1,0 +1,35 @@
+---
+description: A BPF program stays attached as long as its last reference, so its lifetime is chosen (Leaving a program's lifetime to whichever reference happens to hold it, so that it detaches when the loader exits, or stays attached after the service that owned it is removed)
+globs: **/*.bpf.c,**/*.bpf.h,**/*-ebpf/src/**/*.rs
+alwaysApply: false
+---
+
+# A BPF program stays attached as long as its last reference, so its lifetime is chosen [R:a-bpf-program-lives-as-long-as-its-last-reference]
+
+> Written down from libbpf src/libbpf.h at master (bpf_link__pin, bpf_link__unpin: 'decrements link's in-kernel reference count'; bpf_program__attach_xdp beside the netlink bpf_xdp_attach) -- read 2026-12-21. The bpffs mount was checked on this machine; nothing was attached or pinned.
+
+The kernel keeps a program attached while something refers to it. With a `bpf_link`, that is the
+loader's file descriptor or a pin. With a legacy netlink attach, it is the interface itself. One
+detaches when a process crashes. The other survives an uninstall.
+
+```c
+struct bpf_link *l = bpf_program__attach(skel->progs.on_exec);
+/* attached until the last reference to l goes: this fd, or a pin */
+bpf_link__pin(l, "/sys/fs/bpf/acme/on_exec");   /* now it outlives the loader */
+```
+
+* **Attach through a `bpf_link`**, with `bpf_program__attach_xdp` and its kin rather than the
+  netlink calls. A link ends with its last reference.
+* **Pin only what must outlive the loader**, under one bpffs directory per service, and unpin it
+  when the service is stopped for good.
+* **Mount bpffs before you pin.** Most systemd hosts mount it at `/sys/fs/bpf`, but a container or
+  a minimal VM may not.
+* **Compare `bpftool link show` and `bpftool prog show` with what the service expects** at start
+  and after uninstall. A program left attached keeps costing on every event.
+
+Failure-mode check: **after this service is stopped or removed, which of its programs are still
+attached, and what removes them?**
+
+The owner type for the file descriptor itself is `[R:a-handle-closes-itself]`.
+
+<!-- relearn:generated v0.1.0 sha256=cf0036e87be8f15f054a2a5188f7a5fcd0d01f0b242e7598b984943452a6ab44 rules=R:a-bpf-program-lives-as-long-as-its-last-reference -- DO NOT EDIT; regenerate with `relearn build` -->

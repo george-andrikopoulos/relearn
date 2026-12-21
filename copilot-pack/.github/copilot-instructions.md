@@ -1393,6 +1393,463 @@ Exception:  gh repo create my-tool --public --source . # allow:public-repo: the 
 
 Failure-mode check, at creation: **did I choose this visibility, or accept it?**
 
+## A bounds check counts only on the register the access uses [R:a-bounds-check-is-on-the-register-it-guards]
+
+> Written down from libbpf src/bpf_helpers.h, the comment on barrier_var, at master; Linux kernel documentation, BPF > eBPF verifier (register value tracking) -- read 2026-12-21. Not compiled or loaded on this machine.
+
+The verifier tracks bounds per register, not per C variable. The compiler is free to check one copy
+of a value and index with another, or to check the 32-bit value and index with its 64-bit
+extension. The C is correct, but the verifier sees no bound on the register the access uses.
+
+```c
+__u32 i = e->slot;                /* from the event: unbounded */
+if (i >= MAX_SLOTS)
+        return 0;
+barrier_var(i);                   /* the checked value is the one used below */
+struct slot *s = &slots[i];
+```
+
+* **Check the bound immediately before the access, on the same variable.** Code between the two
+  gives the compiler room to split them.
+* **Put `barrier_var(v)` between the check and the use** when the verifier still reports the
+  bound lost. It makes the compiler treat `v` as changed, so the check applies to the value used.
+* **Use a 64-bit type for an index.** Mixing widths is the case the libbpf comment names.
+* **Mask with `& (N - 1)` where `N` is a power of two.** A mask bounds the value in the same
+  instruction that produces it.
+* **Re-run the load after every clang upgrade**, because the same source can compile differently.
+
+Failure-mode check: **is the bounds check on the very register the access uses, or on a copy the
+compiler was free to make?**
+
+How to find which register lost its bound is `[R:a-verifier-rejection-is-read-at-its-instruction]`.
+
+## A BPF loader holds CAP_BPF and the one capability its program type needs, never root [R:a-bpf-loader-holds-cap-bpf-not-root]
+
+> Written down from Linux kernel kernel/bpf/syscall.c at master (bpf_token_capable checks for CAP_BPF, CAP_NET_ADMIN on networking program types, CAP_PERFMON on tracing types); include/uapi/linux/capability.h; LWN 965141, BPF token merged in the 6.9 merge window after the 6.8 attempt was reverted -- read 2026-12-21. The sysctl, the config and the capability numbers were read on this machine; no capability was granted.
+
+Since 5.8, loading a BPF program needs `CAP_BPF`, plus `CAP_PERFMON` for tracing or `CAP_NET_ADMIN`
+for networking. Root grants those and everything else. A tracing program can read any kernel memory,
+so even the narrow set is a grant over the whole host.
+
+```ini
+# systemd unit for a tracing loader; not run here
+User=bpfloader
+AmbientCapabilities=CAP_BPF CAP_PERFMON
+CapabilityBoundingSet=CAP_BPF CAP_PERFMON
+```
+
+* **Grant `CAP_BPF` with `CAP_PERFMON` for tracing, or with `CAP_NET_ADMIN` for networking.** Grant
+  neither `CAP_SYS_ADMIN` nor root.
+* **Treat that grant as read access to all kernel memory.** `bpf_probe_read_kernel` reads any
+  address, so review the loader as you would a root process.
+* **Grant nothing to a container that it can use on the host.** BPF has no namespace: a program
+  loaded in a container sees the whole host. On 6.9 and later, a privileged parent can delegate a
+  BPF token, limited to the commands and types the container needs.
+* **Drop the capabilities after load.** The attached program and its links keep running without
+  them.
+* **Keep `kernel.unprivileged_bpf_disabled` at its default of 2**, or set it to 1.
+
+Failure-mode check: **if this loader were compromised, what could it read, and on which host?**
+
+The general rule is `[R:a-grant-is-derived-from-use]`. This one names the BPF capabilities it
+derives.
+
+## A BPF program stays attached as long as its last reference, so its lifetime is chosen [R:a-bpf-program-lives-as-long-as-its-last-reference]
+
+> Written down from libbpf src/libbpf.h at master (bpf_link__pin, bpf_link__unpin: 'decrements link's in-kernel reference count'; bpf_program__attach_xdp beside the netlink bpf_xdp_attach) -- read 2026-12-21. The bpffs mount was checked on this machine; nothing was attached or pinned.
+
+The kernel keeps a program attached while something refers to it. With a `bpf_link`, that is the
+loader's file descriptor or a pin. With a legacy netlink attach, it is the interface itself. One
+detaches when a process crashes. The other survives an uninstall.
+
+```c
+struct bpf_link *l = bpf_program__attach(skel->progs.on_exec);
+/* attached until the last reference to l goes: this fd, or a pin */
+bpf_link__pin(l, "/sys/fs/bpf/acme/on_exec");   /* now it outlives the loader */
+```
+
+* **Attach through a `bpf_link`**, with `bpf_program__attach_xdp` and its kin rather than the
+  netlink calls. A link ends with its last reference.
+* **Pin only what must outlive the loader**, under one bpffs directory per service, and unpin it
+  when the service is stopped for good.
+* **Mount bpffs before you pin.** Most systemd hosts mount it at `/sys/fs/bpf`, but a container or
+  a minimal VM may not.
+* **Compare `bpftool link show` and `bpftool prog show` with what the service expects** at start
+  and after uninstall. A program left attached keeps costing on every event.
+
+Failure-mode check: **after this service is stopped or removed, which of its programs are still
+attached, and what removes them?**
+
+The owner type for the file descriptor itself is `[R:a-handle-closes-itself]`.
+
+## A BPF program is loaded in CI on every kernel it ships to, because each kernel verifies it again [R:a-bpf-program-loads-on-every-kernel-it-ships-to]
+
+> Written down from Linux kernel include/linux/bpf.h at master (BPF_COMPLEXITY_LIMIT_INSNS 1000000); Linux kernel documentation, BPF > eBPF verifier; virtme-ng README at main (vng -r <version> -- <command>) -- read 2026-12-21. Not run: nothing may be loaded into the kernel on this machine.
+
+The verifier is part of the kernel, not the toolchain, so each kernel decides again whether the
+object is safe. Its precision, its limits and the helpers it allows all change between releases.
+Compiling proves only that clang accepted the code.
+
+```sh
+# not run here. Boot each kernel the product supports and load the real object
+for k in v5.15 v6.1 v6.6 v6.12; do
+        vng -r "$k" -- ./loader --load-and-exit || exit 1
+done
+```
+
+* **Load the shipped object in CI on each supported kernel**: the oldest, each distribution's LTS
+  and the newest. Load it the way production does, with the same loader and options.
+* **Track the processed-instruction count with `veristat`** per program and kernel, and fail the
+  build when it nears the limit.
+* **Pin the clang version, and run the matrix again after any change to it.** A new optimisation
+  can produce code the verifier no longer accepts.
+* **Run the matrix on each architecture you ship.** JIT and trampoline support differ between
+  x86-64 and arm64.
+
+Failure-mode check: **on which kernels did this exact object load, and is the oldest one you ship to
+among them?**
+
+The general form is `[R:verify-through-production-path]`, and the same argument on hardware is
+`[R:verify-ordering-on-the-weakest-target]`.
+
+## A record that crosses between a BPF program and user space is defined once, for both sides [R:a-bpf-record-is-defined-once]
+
+> Written down from aya-rs/aya-template at main: the {{project-name}}-common crate (#![no_std], #[repr(C)], unsafe impl aya::Pod behind the user feature) shared by the -ebpf and user crates -- read 2026-12-21. Not built: the BPF target needs bpf-linker, absent on this machine.
+
+The kernel hands user space a byte array, and nothing checks it against the struct the reader uses.
+Two copies of one struct can drift with no build error, and the reader then decodes garbage.
+
+```rust
+// acme-common/src/lib.rs: the one definition, used by both crates
+#![no_std]
+
+#[derive(Clone, Copy)]
+#[repr(C)]
+pub struct ExecEvent {
+    pub tgid: u32,
+    pub _pad: u32,          // explicit, and written as zero by the program
+    pub start_ns: u64,
+}
+
+#[cfg(feature = "user")]
+unsafe impl aya::Pod for ExecEvent {}
+```
+
+* **Put the type in one crate or one header that both sides include.** In C, that is a header
+  shared by the `.bpf.c` file and the loader. In aya, it is the `-common` crate.
+* **Use fixed-width fields only.** A `long` is 64 bits in BPF and can be 32 bits in user space.
+* **Write padding as named fields, and zero them in the program.** A padding byte left unwritten
+  sends kernel stack contents to user space.
+* **Assert the size on both sides**, with `_Static_assert` in C or `const _: () = assert!(..)` in
+  Rust, so a drift fails the build.
+
+Failure-mode check: **if a field is added to this record on one side only, what fails: the build, or
+the reading?**
+
+The layout itself is `[R:a-foreign-type-states-its-layout]`. This rule adds that it has one source.
+
+## An event the ring buffer could not take is counted, never lost in silence [R:a-dropped-event-is-counted]
+
+> Written down from Linux kernel documentation, BPF > BPF ring buffer, Motivation and Semantics and APIs; kernel/bpf/ringbuf.c at master (__bpf_ringbuf_reserve returns NULL when there is no space) -- read 2026-12-21. The map type was observed in the running kernel's BTF; nothing was loaded.
+
+A BPF program cannot block. When the buffer is full, the event is gone. The only question is whether
+anything records that it went.
+
+```c
+__u64 dropped;                                   /* .bss: read by the loader */
+
+struct event *e = bpf_ringbuf_reserve(&events, sizeof(*e), 0);
+if (!e) {
+        __sync_fetch_and_add(&dropped, 1);
+        return 0;
+}
+/* fill *e */
+bpf_ringbuf_submit(e, 0);
+```
+
+* **Use `BPF_MAP_TYPE_RINGBUF` (5.8 and later) instead of the perf buffer.** It is shared across
+  CPUs and keeps events in order. A perf buffer is one buffer per CPU, which wastes memory and
+  reorders events between CPUs.
+* **Count every failed `bpf_ringbuf_reserve` and `bpf_ringbuf_output`**, and report the count with
+  the data.
+* **On a perf buffer, pass a `lost_cb` to `perf_buffer__new`.** The kernel reports lost samples
+  only to that callback.
+* **Size the buffer from the longest consumer stall you accept.** Multiply that stall by the peak
+  event rate and the record size. The size is a power of two and a multiple of the page size.
+* **Treat a nonzero drop count as an incomplete data set**, and never report a rate or a total
+  from it as if it were whole.
+
+Failure-mode check: **if the consumer stalls for one second, how many events are lost, and which
+number says so?**
+
+This is the bounded half of `[R:a-queue-without-a-bound-has-no-overload-behaviour]`: refusal, made
+visible. The same refusal on a map update is `[R:a-full-map-refuses-the-update]`.
+
+## A full BPF map refuses the update, so every update's result is counted [R:a-full-map-refuses-the-update]
+
+> Written down from Linux kernel kernel/bpf/hashtab.c at master, alloc_htab_elem (both paths return -E2BIG when full); Linux kernel documentation, BPF > BPF_MAP_TYPE_HASH, with PERCPU and LRU Variants, Usage -- read 2026-12-21. Not run: nothing may be loaded into the kernel on this machine.
+
+A hash map holds at most `max_entries` keys. After that, an update with a new key returns `-E2BIG`.
+The BPF program carries on, so a map that filled at three in the morning looks like a quiet system.
+
+```c
+__u64 map_full;                      /* .bss: read by the loader */
+
+long err = bpf_map_update_elem(&flows, &key, &val, BPF_NOEXIST);
+if (err == -E2BIG)
+        __sync_fetch_and_add(&map_full, 1);
+```
+
+* **Check the result of every `bpf_map_update_elem`**, and count each failure by its error.
+* **Delete an entry when its key ends**: on socket close, process exit or flow timeout. A map
+  without deletes fills at a rate set by traffic, not by design.
+* **Size `max_entries` from the measured number of live keys, with headroom.** A preallocated hash
+  map allocates every entry when it is created, so the size is memory you pay at start.
+* **Use an LRU hash only where losing an old entry is acceptable.** It evicts by recency, and the
+  entry it evicts can be one still in use.
+* **Export the counter, and alert when it moves.**
+
+Failure-mode check: **when this map is full, which counter moves, and who reads it?**
+
+A counter nobody reads is `[R:signal-needs-a-consequence]`. The same refusal on an event channel is
+`[R:a-dropped-event-is-counted]`.
+
+## A kernel struct field is read through a CO-RE relocation, never at a compiled-in offset [R:a-kernel-field-is-read-through-core]
+
+> Written down from Linux kernel documentation, BPF > libbpf > libbpf Overview, BPF CO-RE (Compile Once - Run Everywhere); libbpf src/bpf_core_read.h (bpf_core_field_exists) at master -- read 2026-12-21. The task_struct facts were observed on the running kernel's BTF; the C was not compiled (no clang on the machine).
+
+A plain dereference compiles to a fixed offset taken from the headers on the build host. CO-RE
+records which field was meant, and libbpf rewrites the offset at load from the target kernel's BTF.
+If the field is gone, the load fails instead of the read going wrong.
+
+```text
+$ python3 btf.py      # parses /sys/kernel/btf/vmlinux; kernel 6.6.114
+task_struct.state    ABSENT
+task_struct.__state  bit offset 192 (byte 24)
+```
+
+```c
+/* the offset is fixed when this compiles */
+long s = *(long *)((char *)task + 24);
+/* CO-RE: relocated for the kernel it loads on */
+unsigned int s = BPF_CORE_READ(task, __state);
+```
+
+* **Read kernel memory through `BPF_CORE_READ` or a type marked `preserve_access_index`.** A
+  `vmlinux.h` from `bpftool btf dump` marks every type, so a field access through it is relocated.
+* **Build with `-g -O2 --target=bpf`.** Without `-g` the object carries no BTF, and libbpf has
+  nothing to relocate against.
+* **Handle a renamed field with a `___flavour` type and `bpf_core_field_exists`.** Declare
+  `struct task_struct___old { long state; }` with `preserve_access_index`, and read through it only
+  when the new name is absent.
+* **Include no kernel-version header such as `linux/sched.h`** in a CO-RE program. Its offsets are
+  the build host's, and they win silently.
+* **Check that each target kernel ships BTF.** It needs `CONFIG_DEBUG_INFO_BTF=y` and
+  `/sys/kernel/btf/vmlinux`. For one that has neither, pass an external BTF file through
+  `btf_custom_path`.
+
+Failure-mode check: **if this field is renamed in the next kernel, does the load fail, or does the
+program read whatever sits at the old offset?**
+
+The user-space side of the same record is `[R:a-bpf-record-is-defined-once]`. Loading on each kernel
+is `[R:a-bpf-program-loads-on-every-kernel-it-ships-to]`.
+
+## A kfunc or BPF feature is probed on the kernel it runs on, not assumed from the build host [R:a-kfunc-is-probed-on-the-running-kernel]
+
+> Written down from Linux kernel documentation, BPF > BPF Kernel Functions (kfuncs), 1. Introduction and 3. kfunc lifecycle expectations; libbpf src/bpf_helpers.h (bpf_ksym_exists, __ksym) at master -- read 2026-12-21. The helper and kfunc counts were observed on the running kernel's BTF; the C was not compiled.
+
+A header on the build host says what that host's kernel offered, and says nothing about the target.
+Helpers are a stable interface, but the list stopped growing. Kfuncs are not stable. The
+kernel documentation says they "can change from one kernel release to another".
+
+```text
+running kernel helpers: max id 211 | build-host header helpers: max id 211
+kfunc bpf_rcu_read_lock    present in BTF       # kernel 6.6.114
+```
+
+```c
+extern void bpf_rcu_read_lock(void) __ksym __weak;
+extern void bpf_rcu_read_unlock(void) __ksym __weak;
+
+if (bpf_ksym_exists(bpf_rcu_read_lock)) {   /* resolved at load, pruned if absent */
+        bpf_rcu_read_lock();
+        /* the path that needs it */
+        bpf_rcu_read_unlock();
+}
+```
+
+* **Declare every kfunc `__ksym __weak`, and call it only under `bpf_ksym_exists`.** A kfunc that is
+  not weak and is missing fails the load of the whole object. libbpf's macro refuses at compile
+  time a symbol that is not weak.
+* **Gate helpers and map types inside the program with `bpf_core_enum_value_exists`.** The verifier
+  removes the branch the running kernel cannot take.
+* **Probe in the loader at start, with `libbpf_probe_bpf_helper`, `libbpf_probe_bpf_map_type` and
+  `libbpf_probe_bpf_prog_type`.** Then choose a path, or refuse with the missing feature named.
+* **Pin the kernel range a kfunc was tested on**, and treat a kernel outside it as untested. Its
+  signature can change without a deprecation you will see.
+
+Failure-mode check: **on the oldest and the newest kernel this ships to, which call fails the load,
+and does the loader name it?**
+
+That the load is tried on those kernels is `[R:a-bpf-program-loads-on-every-kernel-it-ships-to]`.
+
+## A kprobe attaches to a symbol the compiler chose, so prefer a tracepoint or fentry, and check the target [R:a-kprobe-names-a-symbol-the-compiler-chose]
+
+> Written down from Linux kernel documentation, Trace > Kernel Probes (Kprobes) and BPF > BPF Type Format (BTF); /proc/kallsyms and /sys/kernel/btf/vmlinux of the running kernel -- read and counted 2026-12-21. Nothing was attached.
+
+A kprobe names a symbol, and the compiler decides the symbols. It can rename a function with a
+`.isra.0` or `.constprop.0` suffix, inline it into some callers, or drop it. A tracepoint is placed
+by a kernel developer, and an fentry program needs the function's BTF.
+
+```text
+$ python3 btf.py                    # kallsyms and BTF; kernel 6.6.114, nothing attached
+vmlinux text symbols: 64002 compiler-suffixed (.isra/.constprop/.part/.cold): 1565
+suffixed bases with NO bare-name symbol (kprobe by bare name fails): 1333
+examples: ['rapl_event_update.isra.0', 'perf_iommu_stop.part.0', ...]
+```
+
+* **Use a tracepoint, or `tp_btf`, where one covers the event.** Kernel developers change
+  tracepoints rarely and on purpose. That is a habit, not a promise of ABI.
+* **Use fentry and fexit next.** They need a BTF `FUNC` entry for the target. On this kernel,
+  2,123 plain text symbols had none.
+* **Treat a kprobe as tied to one kernel build.** A suffixed name differs between compilers and
+  configurations. Record it as a per-kernel value, never a constant.
+* **Check the target at start**: find it in `available_filter_functions` or `/proc/kallsyms`, and
+  fail with its name. A missing target found at start is cheaper than one found in production.
+* **Test that the probe fires for each call path you rely on.** A function inlined into some
+  callers attaches cleanly and never fires for those calls.
+
+Failure-mode check: **if the compiler inlines this function into one more caller, which events stop
+arriving, and what would tell you?**
+
+Its cost on a hot path is `[R:a-probe-runs-on-the-core-it-traces]`.
+
+## A tracing program runs on the core where its event fires, so an isolated core pays for it [R:a-probe-runs-on-the-core-it-traces]
+
+> Written down from Linux kernel include/linux/filter.h at master (__bpf_prog_run: two sched_clock() reads per run while bpf_stats_enabled is set); kernel/bpf/ringbuf.c at master (bpf_ringbuf_commit queues irq_work unless BPF_RB_NO_WAKEUP); Linux kernel documentation, Trace > Kernel Probes (Kprobes) -- read 2026-12-21. The sysctl was read on this machine; nothing was attached or measured.
+
+A tracing program is not a separate observer. It runs on the CPU where the event fired, inside the
+thread that fired it, before that thread continues. A probe on a syscall that a latency-critical thread
+makes runs on that thread's isolated core.
+
+```sh
+# not run here: needs root. Measure only for a window; stats cost two clock reads a run
+sysctl -w kernel.bpf_stats_enabled=1
+bpftool prog show id 42          # run_time_ns and run_cnt: the mean cost per event
+sysctl -w kernel.bpf_stats_enabled=0
+```
+
+* **List the cores each program can run on**, from the events it attaches to. A probe on a
+  syscall or a scheduler event runs on every core that makes it.
+* **Filter first.** Test the CPU or the process against a `const volatile` value at the top of the
+  program, before any map lookup, so an untraced core pays a compare and a return.
+* **Submit from an isolated core with `BPF_RB_NO_WAKEUP`**, and poll the ring buffer from a
+  housekeeping core. The default wakeup raises irq_work on the core that submitted.
+* **Measure the cost on the production kernel, under load, with stats on for the window only.**
+  The measurement adds its own cost.
+* **Prefer fentry to kprobe on a hot function.** A kprobe that cannot use ftrace traps through a
+  breakpoint on every hit.
+
+Failure-mode check: **which core runs this program when its event fires, and is that a core whose
+latency you are paid to protect?**
+
+The requirement lives at the system layer: `[R:answer-the-requirement-at-its-layer]`. The
+measurement matches the regime: `[R:a-measurement-matches-the-regime-it-reports]`. A syscall on the
+path is already `[R:no-syscall-on-a-bounded-path]`. A probe makes it cost more.
+
+## A counter that every CPU writes is per-CPU, or updated atomically [R:a-shared-bpf-counter-is-per-cpu-or-atomic]
+
+> Written down from Linux kernel documentation, BPF > BPF_MAP_TYPE_ARRAY and BPF_MAP_TYPE_PERCPU_ARRAY, Usage > Concurrency and Examples > Userspace -- read 2026-12-21. The CPU masks were read on this machine; nothing was loaded.
+
+The same program runs on every CPU at once. A shared map value is one memory location, and `*n +=
+1` is a load and a store, so two CPUs that interleave lose an increment.
+
+```c
+__u64 *n = bpf_map_lookup_elem(&counts, &key);  /* ARRAY: one slot for all CPUs */
+if (n)
+        *n += 1;                                /* loses increments under load */
+if (n)
+        __sync_fetch_and_add(n, 1);             /* exact, but one contended line */
+/* PERCPU_ARRAY: one slot per CPU, summed in user space */
+```
+
+* **Count hot events in a per-CPU map.** Each CPU writes its own slot, so there is no lost update
+  and no line bouncing between cores.
+* **Use `__sync_fetch_and_add` for a shared value** that must stay a single number. Every CPU
+  then contends for that one cache line.
+* **Read a per-CPU value with a buffer for every possible CPU, not every online one.** Size it
+  with `libbpf_num_possible_cpus()`. Each element is aligned to 8 bytes.
+* **Test on a host where `possible` and `online` differ**, such as a VM with hotplug slots. Where
+  they match, a buffer sized by online CPUs passes the test.
+* **Sum the slots in user space, and read the sum as approximate.** The slots are not read at one
+  instant.
+
+Failure-mode check: **how many CPUs can run this program at the same moment, and what happens to an
+increment when two of them do?**
+
+The cost of the atomic choice is `[R:no-false-sharing-on-a-hot-line]`.
+
+## A program's read-only configuration is set before load, because load freezes it [R:a-skeleton-is-configured-before-load]
+
+> Written down from libbpf src/libbpf.c at master: bpf_object__populate_internal_map ('Freeze .rodata and .kconfig map as read-only from syscall side') and the re-mmap() with PROT_READ for a BPF_F_RDONLY_PROG map after load; aya-rs/aya at main, aya/src/bpf.rs (EbpfLoader::set_global: with must_exist true, load fails with ParseError::SymbolNotFound) -- read 2026-12-21. Not run: nothing may be loaded into the kernel on this machine.
+
+A `const volatile` global sits in `.rodata`. The loader can write it between open and load. At load
+the verifier reads it as a constant and prunes the code it rules out. Then libbpf freezes the map, so
+the value is fixed for the program's life.
+
+```c
+/* probe.bpf.c */
+const volatile bool filter_tgid = false;
+const volatile __u32 target_tgid;
+
+/* loader.c */
+struct probe_bpf *skel = probe_bpf__open();
+skel->rodata->filter_tgid = true;        /* before load: the verifier sees it */
+skel->rodata->target_tgid = tgid;
+probe_bpf__load(skel);
+/* after load, a write to skel->rodata faults: the page is PROT_READ */
+```
+
+* **Write every `rodata` value between open and load**, in one function, so the order is visible.
+* **Use `const volatile` for what is fixed for the program's life.** The verifier then removes the
+  dead branches, and the program on the hot path is shorter.
+* **Put configuration that changes at run time in `.bss`, `.data` or a map**, and read it in the
+  program on every run.
+* **With aya, call `EbpfLoader::set_global` with `must_exist` true.** A misspelled name then fails
+  the load and is not set on nothing.
+
+Failure-mode check: **is every write to this program's read-only data before the load call, and
+does a misspelled name fail the load?**
+
+## A verifier rejection is fixed from the register state at the failing instruction [R:a-verifier-rejection-is-read-at-its-instruction]
+
+> Written down from Linux kernel documentation, BPF > eBPF verifier; libbpf src/libbpf.h (bpf_object_open_opts.kernel_log_level, bpf_program__set_log_level) at master -- read 2026-12-21. Not run: nothing may be loaded into the kernel on this machine.
+
+The last line of a verifier log names the symptom, such as `R2 invalid mem access 'scalar'`. The
+cause is earlier, at the instruction where that register lost its type or its bounds. A fix made
+without finding that instruction holds only while the compiler keeps the same code.
+
+```c
+LIBBPF_OPTS(bpf_object_open_opts, opts,
+        .kernel_log_level = 2,      /* full log: register state at each instruction */
+);
+struct probe_bpf *skel = probe_bpf__open_opts(&opts);
+```
+
+* **Read the log backwards from the failing instruction** to where the register last changed
+  type: a pointer turned into a scalar, or a bound that was lost.
+* **Map the instruction to the source** with `llvm-objdump -d -l` on the object, so you know which
+  source line the compiler turned into it.
+* **Name the fix by the register state it changes.** Write the reason in a comment, such as "keeps
+  the bound on r2", not "reordered until it loaded".
+* **Record the processed-instruction count with `veristat`** for each program, so a change that
+  moves it towards the limit shows up in review.
+
+Failure-mode check: **which register, at which instruction, did this change fix, and would the next
+clang release keep it fixed?**
+
+The commonest cause found this way is `[R:a-bounds-check-is-on-the-register-it-guards]`.
+
 ## A context is the first parameter of every call that can block, is never stored, and is honoured [R:a-context-is-passed-and-honoured]
 
 A `context.Context` carries a deadline and a cancellation signal down a call chain. It works
@@ -4216,6 +4673,525 @@ It is `[R:a-value-is-bound-never-spliced]` for a page instead of a query.
 Failure-mode check, for each place that text reaches the page: **what happens if it is
 `<img src=x onerror=alert(1)>`?**
 
+## Declare the module's real licence, and check which of the symbols it calls are GPL-only, before choosing that licence [R:a-gpl-only-symbol-needs-a-gpl-module]
+
+> Written down from Linux Documentation/admin-guide/tainted-kernels.rst at docs.kernel.org, and Module.symvers in Ubuntu linux-headers-6.8.0-155-generic -- read, and the builds below run with gcc 13.3.0 and GNU make 4.3 under WSL, nothing loaded, 2026-12-21.
+
+The licence is part of the build, not a comment. modpost compares it with the export type of every
+symbol the module calls, and stops.
+
+```text
+$ grep -P '\tdebugfs_create_dir\t' Module.symvers
+0x9cecfd19      debugfs_create_dir      vmlinux EXPORT_SYMBOL_GPL
+$ make -C linux-headers-6.8.0-155-generic M=$PWD modules
+ERROR: modpost: GPL-incompatible module gplsym.ko uses GPL-only symbol 'debugfs_remove'
+ERROR: modpost: GPL-incompatible module gplsym.ko uses GPL-only symbol 'debugfs_create_dir'
+```
+
+* **Write `MODULE_LICENSE` with the licence the code is really under.** Without it the build
+  stops: "missing MODULE_LICENSE()".
+* **Check every symbol you call in the target's `Module.symvers`** before deciding the licence.
+  The fourth column says `EXPORT_SYMBOL` or `EXPORT_SYMBOL_GPL`.
+* **Recheck on each kernel release.** An export can change from `EXPORT_SYMBOL` to
+  `EXPORT_SYMBOL_GPL`, or be removed (`[R:an-in-kernel-api-is-checked-per-release]`).
+* **Never declare "GPL" for code that is not under it**, and never look a symbol up by address
+  to get around an export. Both put the licence question in front of a lawyer, not a compiler.
+* **Export your own symbols with `EXPORT_SYMBOL_GPL`**, and add a namespace with
+  `EXPORT_SYMBOL_NS_GPL` when only your own modules call them.
+* **Expect a taint flag** when a module with a non-GPL licence loads. The flag, `P`, goes into
+  every oops report. The kernel's documentation warns that developers often ignore reports from a
+  tainted kernel.
+
+Failure-mode check, for each call into the kernel: **how is this symbol exported in the target tree, and does the module's licence permit it?**
+
+## Rate-limit every kernel message on a path that runs per packet, per interrupt or per request [R:a-message-on-a-hot-path-is-rate-limited]
+
+> Written down from Linux Documentation/core-api/printk-basics.rst at docs.kernel.org; include/linux/ratelimit_types.h in Ubuntu linux-headers-6.8.0-155-generic; /proc/sys/kernel/printk_ratelimit on WSL 6.6.114.1 -- read 2026-12-21; no flood was reproduced; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21.
+
+A message is cheap until the condition that prints it happens at event rate. Then it fills the log,
+and a legacy console flushes it synchronously on the CPU that printed.
+
+```c
+static irqreturn_t demo_irq(int irq, void *data)
+{
+	if (unlikely(!demo_ready(data))) {
+		dev_err_ratelimited(dev, "irq before ready\n");   /* 10 per 5 s here */
+		return IRQ_NONE;
+	}
+	/* the handler's work */
+	return IRQ_HANDLED;
+}
+```
+
+* **Use `pr_*_ratelimited` or `dev_*_ratelimited`** for any message on a per-event path. Each
+  call site has its own limit: 10 messages every 5 seconds by default in 6.8.
+* **Use `pr_*_once` or `dev_*_once`** for a condition that needs to be reported once per boot.
+* **Use `pr_debug` or `dev_dbg` for tracing**, which compiles to nothing, or with
+  `CONFIG_DYNAMIC_DEBUG` to a site switched off until someone enables it.
+* **Count, and report the count.** A statistic in debugfs or a counter says how often it
+  happened. A rate-limited log says only that it did.
+* **Use a trace event for permanent output on a hot path**, as printk-basics.rst recommends.
+  `trace_printk` is for temporary debugging, and the same page says it must not appear in
+  mainline code.
+* **Print a kernel address with `%p`**, which is hashed. `%px` prints it raw and hands an attacker
+  the layout that KASLR hides.
+
+Failure-mode check, for each message: **if the condition that prints this held on every event, how many lines a second would it write, and on which CPU?**
+
+The userspace form of a log write on a bounded path is `[R:no-syscall-on-a-bounded-path]`.
+
+## Build a module with the Kbuild tree of the exact kernel it will load into [R:a-module-is-built-by-its-target-kernels-tree]
+
+> Written down from Linux Documentation/kbuild/modules.rst (Building External Modules) at docs.kernel.org; Ubuntu linux-headers-6.8.0-155-generic .config -- read, and the builds below run on Ubuntu 24.04 under WSL with gcc 13.3.0 and GNU make 4.3, nothing loaded, 2026-12-21.
+
+A module carries the identity of the tree that built it. The build succeeds against any tree. The
+mismatch shows only when the module is loaded into another kernel.
+
+```text
+$ uname -r
+6.6.114.1-microsoft-standard-WSL2
+$ make -C /lib/modules/$(uname -r)/build M=$PWD modules
+make: *** /lib/modules/6.6.114.1-microsoft-standard-WSL2/build: No such file or directory.
+$ make -C /usr/src/linux-headers-6.8.0-155-generic M=$PWD modules     # exit 0
+$ modinfo hello.ko | grep vermagic
+vermagic:       6.8.0-155-generic SMP preempt mod_unload modversions
+```
+
+* **Build with `make -C <tree> M=$PWD`**, and a `Kbuild` file holding `obj-m := name.o`. Kbuild
+  supplies the flags, the configuration and the symbol versions. A hand-written `gcc` line has
+  none of them.
+* **Name the tree of the kernel that loads the module.** For the running kernel it is
+  `/lib/modules/$(uname -r)/build`. For any other, pass its path in `KDIR`, and fail the build
+  when that path is missing.
+* **Compare `modinfo` vermagic with the target's `uname -r`** before shipping. A different string
+  is a module for a different kernel.
+* **Rebuild on every kernel update.** Register the module with DKMS, or with your distribution's
+  equivalent, so that the module is rebuilt when a new kernel is installed.
+* **Use the compiler the kernel was built with.** Kbuild warns "the compiler differs from the one
+  used to build the kernel": the warning is a version mismatch, and plugins and flags can depend
+  on the version.
+* **Write a Rust module only for a kernel with `CONFIG_RUST`**, using the `rustc` that its
+  `CONFIG_RUSTC_VERSION_TEXT` records. Ubuntu's 6.8.0-155 records rustc 1.75.0 and bindgen
+  0.65.1. The WSL 6.6.114.1 kernel has no Rust support at all. Not run: no Rust module was built.
+
+Failure-mode check: **which kernel's tree produced this `.ko`, and is that the kernel that loads it?**
+
+Testing the build on the kernel that runs it is `[R:verify-through-production-path]`.
+
+## Sign a module with a key the target kernel trusts, and test the load where signatures are enforced [R:a-module-is-signed-for-the-kernel-that-enforces-it]
+
+> Written down from Linux Documentation/admin-guide/module-signing.rst and Documentation/admin-guide/tainted-kernels.rst at docs.kernel.org; kernel/module/signing.c at torvalds/linux tag v6.8; the .config of Ubuntu linux-headers-6.8.0-155-generic; /proc/config.gz of WSL 6.6.114.1 -- read, and modinfo run on a module built against the 6.8 headers, 2026-12-21; nothing was signed or loaded.
+
+Whether an unsigned module loads is decided by the target machine, not by the build. A test on a
+kernel that never checks signatures says nothing about one that does.
+
+```text
+WSL 6.6.114.1:        # CONFIG_MODULE_SIG is not set           never checks
+Ubuntu 6.8.0-155:     CONFIG_MODULE_SIG=y                       checks
+                      # CONFIG_MODULE_SIG_FORCE is not set      refuses only in lockdown
+$ modinfo hello.ko    # built against the 6.8 headers: no signer, no sig_key fields
+```
+
+* **Find out whether the target enforces signatures** before the first build: its
+  `CONFIG_MODULE_SIG_FORCE` or `module.sig_enforce`, whether it boots with Secure Boot, and its
+  lockdown state in `/sys/kernel/security/lockdown`.
+* **Sign with `scripts/sign-file`** from the target's tree: hash, private key, certificate, module.
+  Ship the certificate to the target through MOK enrolment or the kernel's built-in keyring.
+* **Let DKMS sign on rebuild**, with a key enrolled once per machine. A module rebuilt for a new
+  kernel needs a new signature.
+* **Sign after stripping, never before.** The signature is appended outside the ELF container,
+  and stripping a signed module breaks it.
+* **Keep the private key off the build machines that do not need it.** Anyone with the key can
+  load code into every kernel that trusts it.
+* **Test one load on a machine that enforces**, with the shipped artefact. A permissive kernel
+  loads an unsigned module and only marks it with the taint flag `E`.
+
+Failure-mode check: **on the machine this module ships to, what refuses it, and has this exact file been loaded there?**
+
+Testing through the target's own load path is `[R:verify-through-production-path]`.
+
+## Test a module on a kernel built with lockdep, the atomic-sleep check and KASAN, because a distribution kernel has none of them [R:a-module-is-tested-on-a-debug-kernel]
+
+> Written down from Linux Documentation/dev-tools/kunit/start.rst at docs.kernel.org; lib/Kconfig.debug and the .config of Ubuntu linux-headers-6.8.0-155-generic; /proc/config.gz of WSL 6.6.114.1-microsoft-standard-WSL2 -- read 2026-12-21; no debug kernel was built and no module was loaded.
+
+The checkers that find kernel bugs cost speed, so distribution kernels leave them out. A module
+that passes its tests there was never checked for what they find.
+
+```text
+$ grep -E '^# CONFIG_(PROVE_LOCKING|DEBUG_ATOMIC_SLEEP|KASAN|KUNIT) ' \
+      linux-headers-6.8.0-155-generic/.config
+# CONFIG_KASAN is not set
+# CONFIG_PROVE_LOCKING is not set
+# CONFIG_DEBUG_ATOMIC_SLEEP is not set
+# CONFIG_KUNIT is not set
+```
+
+* **Build a test kernel with the checkers on**: `CONFIG_PROVE_LOCKING` for lock order and
+  context, `CONFIG_DEBUG_ATOMIC_SLEEP` for sleeping in atomic context, `CONFIG_KASAN` for
+  out-of-bounds and use-after-free, and `CONFIG_DEBUG_KMEMLEAK` for leaks.
+* **Run it in a virtual machine**, never on a host other people use. A module that oopses takes
+  the whole kernel, and every session on it, down with it.
+* **Load and unload the module in a loop** on that kernel, under load. Unload races
+  (`[R:exit-waits-for-everything-init-started]`) appear only on unload.
+* **Write the module's pure logic as KUnit tests**, and run them with
+  `tools/testing/kunit/kunit.py run` in a User Mode Linux kernel, the default, or under QEMU.
+  They need no hardware.
+* **Treat any lockdep or KASAN report as a failure**, even when the test passed. The checker
+  reports a bug that has not yet happened.
+* **Check `/proc/sys/kernel/tainted` after each run.** A taint the run caused is a finding.
+
+Failure-mode check: **which checker in the kernel this test ran on could have reported the bug, and was it compiled in?**
+
+The same argument for unsafe Rust, where the checker is Miri, is `[R:unsafe-code-runs-under-miri]`.
+
+## Take a lock shared with an interrupt or a softirq with the variant that disables that context [R:a-spinlock-disables-every-context-that-takes-it]
+
+> Written down from Linux Documentation/kernel-hacking/locking.rst (Unreliable Guide To Locking), Locking Between User Context and Softirqs, Hard IRQ Context, and the minimum-requirements table, at docs.kernel.org -- read 2026-12-21; nothing loaded, the deadlock was not reproduced; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21.
+
+A spinlock does not stop the CPU from being interrupted. If the interrupt handler takes the lock
+its own CPU already holds, it spins, and the holder never runs again to release it.
+
+```c
+/* process context */
+spin_lock(&dev->lock);             /* the IRQ can arrive here, on this CPU */
+dev->pending++;
+spin_unlock(&dev->lock);
+
+/* interrupt handler */
+spin_lock(&dev->lock);             /* spins on its own CPU: deadlock */
+
+/* process context, fixed */
+unsigned long flags;
+spin_lock_irqsave(&dev->lock, flags);
+dev->pending++;
+spin_unlock_irqrestore(&dev->lock, flags);
+```
+
+* **List every context that touches the data** before choosing the lock: process, softirq,
+  tasklet, timer, hard interrupt.
+* **Shared with a hard interrupt**: take `spin_lock_irqsave` outside the handler. Inside the
+  handler a plain `spin_lock` is enough: Linux runs a hard interrupt handler with interrupts off
+  on its CPU.
+* **Shared with a softirq, tasklet or timer**: take `spin_lock_bh` in process context.
+* **Process context only, and the section may sleep**: use a mutex.
+* **Prefer `irqsave` to `irq`** where you cannot prove that interrupts are on when the function is
+  entered. `spin_unlock_irq` turns them on whatever they were before.
+* **Hold a spinlock for a few lines and across no call** you have not read. The locking guide
+  says five lines, with accessors such as `readb()` the only calls.
+* **Take two locks in one documented order everywhere.** Lockdep reports an order that is
+  reversed anywhere, even when the deadlock has never happened.
+
+Failure-mode check, for each lock: **which contexts take it, and does every one of them stop the others from interrupting it on its CPU?**
+
+What may not be called under any spinlock is `[R:nothing-sleeps-in-atomic-context]`.
+
+## Zero a whole struct with memset before filling the fields that are copied to user space [R:a-struct-for-user-space-is-zeroed-first]
+
+> Written down from The .config of Ubuntu linux-headers-6.8.0-155-generic and /proc/config.gz of WSL 6.6.114.1-microsoft-standard-WSL2 -- read, and the program below run as userspace C built with gcc 13.3.0 under WSL, 2026-12-21.
+
+The compiler need not write a struct's padding. Whether old bytes leak depends on the optimiser
+and on the kernel's configuration, so a test that sees zeros proves nothing.
+
+```c
+struct reply { u8 kind; u64 value; };          /* 7 bytes of padding after kind */
+
+struct reply r = { .kind = 1, .value = 2 };    /* padding not written */
+memset(&r, 0, sizeof(r));                      /* padding zero */
+r.kind = 1;
+r.value = 2;
+```
+
+```text
+gcc 13.3.0 -O0, stack dirtied with 0xAA first:
+field by field:   01aaaaaaaaaaaaaa0200000000000000
+designated init:  01aaaaaaaaaaaaaa0200000000000000
+memset first:     01000000000000000200000000000000
+```
+
+* **`memset` the struct to zero, then set its fields**, before any `copy_to_user`, `put_user` of
+  a struct, netlink message or file read. A designated initialiser zeroes the members it does not
+  name, and gcc 13.3.0 at -O0 left the padding unwritten.
+* **Zero a buffer allocated for user space**: `kzalloc`, never `kmalloc` and a partial fill.
+* **Copy back only the bytes you wrote.** A fixed-size copy of a buffer filled to `n` bytes sends
+  what lay beyond `n`.
+* **Order a user-facing struct so it has no padding**, largest members first, with explicit
+  `__u8 reserved[n]` fields that you zero. Padding the compiler never adds cannot leak.
+* **Zero it yourself on every kernel, whatever `CONFIG_INIT_STACK_*` says.** Ubuntu 6.8.0-155
+  sets `CONFIG_INIT_STACK_ALL_ZERO`. The WSL kernel
+  6.6.114.1 sets `CONFIG_INIT_STACK_NONE`. A module that is clean on one leaks on the other.
+
+Failure-mode check, for each struct that reaches user space: **which byte of it did no line of this code write?**
+
+The same hole on the Rust side is `[R:memory-is-written-before-it-is-read]`.
+
+## Copy user memory in once with copy_from_user, and return -EFAULT when any byte was not copied [R:a-user-pointer-is-copied-once-and-checked]
+
+> Written down from include/linux/uaccess.h and include/linux/compiler_types.h (where, for sparse, __user is noderef and address_space(__user)) in Ubuntu linux-headers-6.8.0-155-generic; Linux Documentation/kernel-hacking/locking.rst and Documentation/dev-tools/sparse.rst at docs.kernel.org -- read 2026-12-21; sparse was not installed, so `make C=1` was not run, and nothing was loaded; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21.
+
+`copy_from_user` returns how many bytes it could not copy. A handler that returns that number
+reports a partial copy to user space as a positive success.
+
+```c
+static long demo_ioctl(struct file *f, unsigned int cmd, unsigned long arg)
+{
+	struct demo_req req;
+
+	if (copy_from_user(&req, (void __user *)arg, sizeof(req)))
+		return -EFAULT;            /* not: return copy_from_user(...) */
+	if (req.len > DEMO_MAX_LEN)        /* check the kernel copy, never the user one */
+		return -EINVAL;
+	return demo_run(f->private_data, &req);
+}
+```
+
+* **Never dereference a `__user` pointer.** Use `copy_from_user`, `copy_to_user`, `get_user` or
+  `put_user`, which check the address and survive a fault.
+* **Turn any nonzero return into `-EFAULT`.** The return value is a count of bytes, never an
+  error code.
+* **Copy once, then check and use the kernel copy.** Reading a length from user memory, checking
+  it, and reading it again lets another thread change it between the two reads.
+* **Copy outside any spinlock.** A user copy can fault a page in, and that can sleep
+  (`[R:nothing-sleeps-in-atomic-context]`).
+* **Mark every user pointer `__user` and run `make C=1`.** Sparse then reports a user pointer
+  used as a kernel one. The compiler alone does not.
+* **Size the copy from the kernel type**, `sizeof(req)`, never from a length the user passed.
+
+Failure-mode check, for each user pointer: **between the copy and the last use, can user space change the value this code checked?**
+
+Checking the kernel copy and nothing else is `[R:parse-dont-validate]` at the user boundary.
+
+## Size an allocation from a count with kmalloc_array, kvmalloc_array or struct_size, never with open multiplication [R:an-allocation-from-a-count-uses-the-checked-helpers]
+
+> Written down from Linux Documentation/process/deprecated.rst, open-coded arithmetic in allocator arguments, and Documentation/core-api/dma-api-howto.rst, at docs.kernel.org; include/linux/slab.h and include/linux/overflow.h in Ubuntu linux-headers-6.8.0-155-generic -- read, and the arithmetic below run as a userspace program built with gcc 13.3.0 under WSL, 2026-12-21.
+
+A product of two 32-bit values wraps silently. The allocation then succeeds at a size the code
+never meant, and a loop bounded by the count overruns it.
+
+```c
+u32 count = hdr.count, elem = hdr.elem_size;      /* 1073741825 and 16, from user space */
+buf = kmalloc(count * elem, GFP_KERNEL);          /* count * elem == 16: 16 bytes */
+buf = kmalloc_array(count, elem, GFP_KERNEL);     /* size_t: 17179869200, no wrap */
+```
+
+The two products were computed by a userspace program. Neither allocation was made in a kernel.
+
+* **Use `kmalloc_array(n, size, gfp)` or `kcalloc`** for an array. Each returns `NULL` when the
+  product overflows.
+* **Use `struct_size(p, member, count)`** for a structure ending in a flexible array, and
+  `array_size(a, b)` where you need the number itself. Both saturate at `SIZE_MAX` on overflow,
+  so the allocation fails instead of shrinking.
+* **Use `kvmalloc_array` for an array that can be large.** It falls back to `vmalloc` when no
+  contiguous run of pages is free. Free it with `kvfree`. Never pass its memory to
+  `dma_map_single`: a `vmalloc` buffer is contiguous only in virtual addresses.
+* **Bound the count first** with a limit of your own. A checked multiply stops the wrap, not a
+  request for a gigabyte.
+* **Copy a sized buffer in with `memdup_user` or `vmemdup_user`**, which allocate and copy in one
+  checked step.
+
+Failure-mode check, for each allocation: **if every number in this size came from an attacker, what is the largest and the smallest it can be?**
+
+The Rust side of a size computed from foreign numbers is `[R:a-returned-length-is-checked-against-the-buffer]`.
+
+## Test a pointer from a function that returns ERR_PTR with IS_ERR, and read that function's failure convention first [R:an-error-pointer-is-tested-with-is-err]
+
+> Written down from include/linux/err.h in Ubuntu linux-headers-6.8.0-155-generic -- read, and its macros copied into a userspace program built with gcc 13.3.0 under WSL and run, 2026-12-21; nothing was loaded; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21.
+
+An error pointer is not `NULL`. It is the errno, negated, cast to an address in the last 4095
+bytes of the address space. A `NULL` test passes it on as a valid pointer.
+
+```text
+ERR_PTR(-ENOMEM) = 0xfffffffffffffff4, !p = 0, IS_ERR = 1, PTR_ERR = -12
+```
+
+```c
+cls = class_create("demo");
+if (!cls)                       /* never true: failure is ERR_PTR */
+	return -ENOMEM;
+if (IS_ERR(cls))                /* the test this function needs */
+	return PTR_ERR(cls);
+```
+
+* **Read the failure convention of each function you call**, in its kernel-doc or its body.
+  `class_create`, `debugfs_create_dir` and `kthread_run` return `ERR_PTR`. `kmalloc` returns
+  `NULL`.
+* **Test with `IS_ERR` and return `PTR_ERR`**, the callee's own error, unchanged.
+* **Use `IS_ERR_OR_NULL` only where the function documents both.** Used as a habit, it hides
+  which convention a function really has.
+* **Store the pointer only after the test.** A field holding an error pointer is a fault for
+  whatever reads it later, such as the exit function.
+* **Write your own functions to one convention**, and say which in the kernel-doc `Return:` line.
+* **Convert an error pointer with `ERR_CAST`** when passing it on as another pointer type.
+
+Failure-mode check, for each returned pointer: **what does this function return when it fails, and does the test on the next line catch that value?**
+
+An error pointer is a sentinel the kernel API imposes on C: the general case is `[R:no-sentinel-values]`.
+
+## Check every in-kernel API against each kernel release the module ships to [R:an-in-kernel-api-is-checked-per-release]
+
+> Written down from Linux Documentation/process/stable-api-nonsense.rst at docs.kernel.org; include/linux/device/class.h at torvalds/linux tag v6.3, and class.h and include/linux/timer.h in Ubuntu linux-headers-6.8.0-155-generic -- read, and the build below run with gcc 13.3.0 under WSL, nothing loaded, 2026-12-21.
+
+The kernel promises no stable interface inside itself, in source or in binary. A function can lose
+an argument, change what it returns, or be renamed in any release.
+
+```c
+cls = class_create(THIS_MODULE, "classapi");   /* the v6.3 form */
+```
+
+```text
+$ make -C linux-headers-6.8.0-155-generic M=$PWD modules
+classapi.c:10:15: error: too many arguments to function 'class_create'
+```
+
+* **List the kernel releases the module ships to**, by version and distribution. A module has no
+  "supported kernels" until someone writes them down.
+* **Build against every one of them, in CI.** A build that breaks is the cheap outcome. The costly
+  one is a function that kept its signature and changed its meaning, which only reading the
+  release's tree finds.
+* **Read the API in the target tree**, not in a tutorial or in memory. The header in the tree you
+  build against is the only description that is true for that kernel.
+* **Put each version test in one compatibility header**, as `#if LINUX_VERSION_CODE >=
+  KERNEL_VERSION(6, 4, 0)` around a wrapper. Tests scattered through the driver drift apart.
+* **Prefer a feature test to a version test** where the kernel offers one. A distribution kernel
+  often backports an API change into an older version number.
+* **Upstream the driver** when it can be. Documentation/process/stable-api-nonsense.rst gives this
+  as the only way to keep a driver working: the change that breaks an in-tree driver fixes it.
+
+Failure-mode check: **on which listed kernel was this call last compiled, and who read its header there?**
+
+That a tutorial is an inherited claim about the world is `[R:check-the-claim-you-inherit]`.
+
+## Module exit stops and waits for every timer, work item, thread and RCU callback before freeing what they use [R:exit-waits-for-everything-init-started]
+
+> Written down from Linux Documentation/RCU/rcubarrier.rst and Documentation/driver-api/basics.rst (the timer_delete_sync and timer_shutdown_sync kernel-doc) at docs.kernel.org; include/linux/timer.h and include/linux/fs.h in Ubuntu linux-headers-6.8.0-155-generic -- read 2026-12-21; nothing loaded or unloaded, the race was not reproduced; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21.
+
+Unloading frees the module's code and data at once. Anything that can still call into it, later, on
+another CPU, crashes the kernel when it does.
+
+```c
+static void __exit demo_exit(void)
+{
+	device_destroy(cls, devt);            /* 1. stop new work arriving */
+	timer_shutdown_sync(&demo.timer);     /* 2. stop and wait, cannot re-arm */
+	cancel_work_sync(&demo.work);
+	kthread_stop(demo.thread);
+	rcu_barrier();                        /* 3. wait for queued call_rcu */
+	kfree(demo.table);                    /* 4. only now free */
+	class_destroy(cls);
+	unregister_chrdev_region(devt, 1);
+}
+```
+
+* **Stop new work first**: remove the device node, the sysfs file and the interrupt handler, so
+  nothing can queue more.
+* **Use the `_sync` form of every cancel**: `timer_shutdown_sync` or `timer_delete_sync`,
+  `cancel_work_sync`, `cancel_delayed_work_sync`, `free_irq`. The plain forms return while the
+  callback may still be running.
+* **Shut down a timer that re-arms itself** with `timer_shutdown_sync`. A plain delete can lose
+  the race with the callback arming it again.
+* **Call `rcu_barrier()` when the module used `call_rcu()`**, after the last `call_rcu` and before
+  the free. `synchronize_rcu()` does not wait for callbacks. Use `srcu_barrier()` for each
+  `srcu_struct`.
+* **Set `.owner = THIS_MODULE` in every `file_operations`.** The kernel then holds a reference
+  to the module while a file is open, so it cannot be unloaded under an open file.
+* **Free last, in the reverse order of init**, as `[R:init-unwinds-in-reverse-what-it-did]`
+  lays out.
+
+Failure-mode check, for each callback the module registers: **after exit returns, can anything still call it?**
+
+A Tokio service has the same shape of problem: `[R:shutdown-waits-for-what-was-started]`.
+
+## Module init undoes, in reverse order, every step that succeeded before the one that failed [R:init-unwinds-in-reverse-what-it-did]
+
+> Written down from Linux Documentation/process/coding-style.rst, section 7 Centralized exiting of functions, at docs.kernel.org -- read 2026-12-21; nothing loaded, the failure was not reproduced; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21.
+
+When init fails, the kernel frees the module without calling its exit function. Every step that
+succeeded before the failure must be undone by init itself.
+
+```c
+static int __init demo_init(void)
+{
+	int ret;
+
+	ret = alloc_chrdev_region(&devt, 0, 1, "demo");
+	if (ret)
+		return ret;
+	cls = class_create("demo");
+	if (IS_ERR(cls)) {
+		ret = PTR_ERR(cls);
+		goto err_unregister_region;
+	}
+	dev = device_create(cls, NULL, devt, NULL, "demo");
+	if (IS_ERR(dev)) {
+		ret = PTR_ERR(dev);
+		goto err_destroy_class;
+	}
+	return 0;
+
+err_destroy_class:
+	class_destroy(cls);
+err_unregister_region:
+	unregister_chrdev_region(devt, 1);
+	return ret;
+}
+```
+
+* **Give each acquired resource its own label**, named for what it undoes: `err_destroy_class`,
+  not `err2`. Jumping to a label then undoes exactly the steps that succeeded.
+* **Order the labels as the reverse of the steps.** A failure at step three jumps past the undo of
+  step three and runs those of two and one.
+* **Make `exit` the same ladder run from the top.** Exit undoes every step in the same reverse
+  order. Write the two together, so that a new step gets its line in both.
+* **Register with the outside world last.** A device node, a sysfs file or an interrupt handler
+  can be reached the moment it exists. Set up everything it uses before creating it.
+* **Return the callee's error**, `PTR_ERR` or `ret`, not a fixed `-ENOMEM`. Whoever loads the
+  module sees only this number.
+* **Use the `devm_` helpers inside a driver's probe** where they exist. The driver core then
+  undoes each step in reverse when probe fails or the device goes away.
+
+Failure-mode check, for each `goto`: **if this step fails, which earlier steps stay registered with nothing to remove them?**
+
+The Rust form of this, where `Drop` undoes each step, is `[R:a-handle-closes-itself]`.
+
+## Call nothing that may sleep while holding a spinlock, in an interrupt, or inside an RCU read section [R:nothing-sleeps-in-atomic-context]
+
+> Written down from Linux Documentation/kernel-hacking/locking.rst (Unreliable Guide To Locking), at docs.kernel.org; include/linux/kernel.h and lib/Kconfig.debug in Ubuntu linux-headers-6.8.0-155-generic -- read, and the build below run with gcc 13.3.0 under WSL, nothing loaded, 2026-12-21.
+
+The compiler and modpost do not know which context a function runs in. Only a kernel built with
+`CONFIG_DEBUG_ATOMIC_SLEEP` reports the call, and only when the line runs.
+
+```c
+spin_lock(&lock);
+buf = kmalloc(4096, GFP_KERNEL);   /* may sleep: wait for reclaim */
+mutex_lock(&inner);                /* may sleep: wait for the owner */
+msleep(1);                         /* sleeps */
+left = copy_to_user(arg, &buf, sizeof(buf));   /* may fault a page in */
+spin_unlock(&lock);
+```
+
+```text
+$ make -C linux-headers-6.8.0-155-generic M=$PWD W=1 modules    # exit 0, no warning
+```
+
+* **Know the context of every function you write**: process context may sleep. Hard and soft
+  interrupt handlers, timer callbacks, code under a spinlock, under `rcu_read_lock()`, or with
+  preemption disabled may not.
+* **Allocate before taking the lock**, with `GFP_KERNEL`. Where an allocation must happen inside,
+  use `GFP_ATOMIC` or `GFP_NOWAIT` and handle `NULL`: these fail under memory pressure, which is
+  when they are needed.
+* **Copy to and from user space outside the lock.** Copy into a kernel buffer first, then take the
+  lock. A user copy can fault a page in, and a fault can sleep.
+* **Use a mutex for a section that must sleep**, and take it only from process context.
+* **Call `might_sleep()` at the top of a function that may sleep.** On a debug kernel it reports
+  every caller in atomic context, even on the runs where nothing actually blocked.
+* **Treat `vmalloc`, `msleep`, `wait_event` and `schedule` as sleeping.** Each of them can
+  block, and so can any function that calls one of them.
+
+Failure-mode check, for each call inside a lock or a handler: **could this function wait for anything, and what else is spinning while it does?**
+
+The choice of lock for each context is `[R:a-spinlock-disables-every-context-that-takes-it]`.
+
+The kernel that reports this class is `[R:a-module-is-tested-on-a-debug-kernel]`.
+
 ## A measurement states whether it ran warm or cold, and matches production [R:a-measurement-matches-the-regime-it-reports]
 
 > Written for the rust and java audiences.
@@ -6820,6 +7796,8 @@ to another subject, and nothing announces that its rules were not loaded.
 | tokens, sessions, passkeys, permissions | `domain-iam` |
 | a hot path with a latency bound | `domain-low-latency` |
 | HTML or CSS, in a template or a string | `domain-html` |
+| `aya`, `aya_ebpf`, a BPF map, a probe or a loader | `domain-ebpf` |
+| `kernel::`, `module!`, a Rust-for-Linux module | `domain-kernel-module` |
 
 * **Open it before the first edit**, not after the review. If a set is not installed, say so and go on.
 * **Only the ones that the change touches.** Loading all of them costs attention that the task needs.
@@ -9250,4 +10228,4 @@ Failure-mode check: *what did this correct change quietly stop tracking?*
 
 (Clause recovered 2026-09-27. It survived only in the rules ledger's 2026-07-22 entry, in neither rule home, until the 2026-08-16 audit found it and the port to this corpus did not carry it.)
 
-<!-- relearn:generated v0.1.0 sha256=d6ed2ddeb73884b4abf0468e2bca524f41a5ddc8d53b976c4625da2c4f0903e4 rules=R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact,R:a-model-turn-is-for-judgment,R:employer-identity-not-in-public-artefacts,R:names-travel-with-the-quote,R:no-tool-attribution-in-public-artefacts,R:report-the-hit-not-the-match,R:repository-private-by-default,R:a-context-is-passed-and-honoured,R:a-nil-pointer-in-an-interface-is-not-nil,R:a-panic-stays-inside-its-package,R:a-slice-shares-its-backing-array,R:a-zero-value-is-a-state,R:an-http-call-has-a-timeout-and-closes-its-body,R:an-integer-conversion-wraps-silently,R:an-iota-constant-is-not-a-closed-set,R:decoded-json-is-not-validated,R:defer-runs-when-the-function-returns,R:every-error-is-checked-and-wrapped,R:every-goroutine-has-a-way-to-stop,R:only-the-sender-closes-a-channel,R:shared-state-is-locked-or-owned,R:the-go-compiler-is-not-the-whole-checker,R:the-go-directive-decides-loop-semantics,R:a-control-is-a-native-element,R:a-layout-holds-at-320-pixels,R:a-page-follows-the-readers-settings,R:a-page-starts-with-five-lines,R:a-page-states-what-it-may-load,R:a-table-holds-data-and-names-its-headers,R:an-image-says-what-it-is-for,R:colour-is-never-the-only-signal,R:every-field-has-a-label,R:focus-is-seen-and-comes-back,R:headings-and-landmarks-are-the-outline,R:specificity-stays-flat-with-layers,R:a-cross-origin-grant-names-its-origins,R:a-forwarded-address-is-a-claim,R:a-get-changes-nothing,R:a-handler-stops-when-its-client-leaves,R:a-list-comes-in-pages,R:a-request-is-parsed-before-the-handler,R:a-retried-request-acts-once,R:a-server-finishes-what-it-accepted,R:a-signed-in-user-is-a-type,R:a-status-says-who-must-act,R:an-answer-is-not-the-database-row,R:an-error-answer-hides-the-cause,R:every-request-has-a-limit,R:a-credential-expires-and-has-an-owner,R:a-federated-trust-pins-the-subject,R:a-grant-ends-when-its-reason-ends,R:a-grant-is-derived-from-use,R:a-passkey-is-two-factors-only-with-uv,R:a-principal-is-one-human-or-one-workload,R:a-token-is-verified-not-decoded,R:a-webauthn-ceremony-is-verified-server-side,R:a-workload-holds-no-stored-key,R:an-iam-change-is-reviewed-as-code,R:an-oauth-client-uses-pkce-and-exact-redirects,R:authorization-is-per-object-and-fails-closed,R:phishing-resistant-means-origin-bound,R:recovery-is-the-weakest-authenticator,R:standing-privilege-is-elevation-that-expires,R:a-speculated-path-deoptimises-when-the-input-changes,R:a-view-is-not-a-copy,R:a-wrapper-type-is-not-free-here,R:close-what-you-open,R:design-for-inheritance-or-forbid-it,R:equality-is-one-contract,R:exceptions-name-what-failed,R:identity-is-not-equality-for-boxes,R:no-reference-to-internals-escapes,R:null-is-not-a-value,R:publish-safely-or-not-at-all,R:seal-the-alternatives,R:serializable-is-a-second-constructor,R:a-binding-is-const-and-never-var,R:a-callback-receives-more-than-you-named,R:a-caught-value-is-unknown,R:a-date-string-says-its-zone,R:a-delay-is-a-minimum-and-has-a-ceiling,R:a-dictionary-is-a-map,R:a-fetch-resolves-on-an-error-status,R:a-global-regex-keeps-its-place,R:a-listener-is-removed-by-its-owner,R:a-long-task-blocks-every-other,R:a-method-passed-is-unbound,R:a-number-is-not-an-integer,R:a-regex-can-take-exponential-time,R:a-string-is-counted-in-code-units,R:an-array-is-walked-with-for-of,R:an-error-event-needs-a-listener,R:an-import-cycle-reads-a-name-too-early,R:an-install-runs-other-peoples-code,R:every-promise-is-awaited-or-handled,R:json-drops-what-it-cannot-say,R:nullish-is-not-falsy,R:plain-javascript-can-be-type-checked,R:readonly-is-a-compile-time-promise,R:sort-takes-a-comparator,R:state-read-before-an-await-is-stale-after-it,R:text-never-becomes-html,R:a-measurement-matches-the-regime-it-reports,R:a-queue-without-a-bound-has-no-overload-behaviour,R:a-structure-keeps-the-regime-it-was-proved-under,R:allocated-is-not-resident,R:answer-the-requirement-at-its-layer,R:attack-the-design-in-a-second-pass,R:no-allocation-on-the-hot-path,R:no-coordinated-omission,R:no-false-sharing-on-a-hot-line,R:no-retry-loop-on-a-contended-path,R:no-stall-inside-a-publication-window,R:no-syscall-on-a-bounded-path,R:profiler-samples-where-it-can-stop,R:transient-state-is-not-a-terminal-state,R:verify-ordering-on-the-weakest-target,R:claude-md-recreates-the-project,R:decisions-log-records-rejected-alternatives,R:definition-of-done-every-change,R:features-ledger-names-its-artefact,R:five-files-no-more,R:a-condition-comes-before-its-instruction,R:a-requirement-says-must,R:an-example-carries-the-claim,R:one-idea-per-sentence,R:say-what-to-do,R:the-action-comes-before-the-reason,R:the-verb-names-the-action,R:a-boundary-crossing-is-not-free,R:a-panic-never-crosses-into-python,R:a-pyclass-borrow-is-checked-at-runtime,R:a-pyclass-holding-python-objects-traverses-them,R:a-rust-error-maps-to-a-python-exception-type,R:detach-from-the-interpreter-for-long-rust-work,R:never-block-on-a-rust-lock-while-attached,R:parse-python-input-at-the-pyo3-boundary,R:ship-type-stubs-with-the-extension,R:test-the-extension-through-python,R:a-closure-binds-the-name-not-the-value,R:a-copy-is-one-level-deep,R:a-coroutine-never-blocks-the-loop,R:a-datetime-carries-its-zone,R:a-default-argument-is-evaluated-once,R:a-match-ends-in-assert-never,R:a-type-hint-is-checked-or-it-is-a-comment,R:a-value-type-is-frozen-and-validated,R:a-with-block-owns-the-resource,R:an-iterator-is-consumed-once,R:catch-only-what-you-can-handle,R:every-task-has-an-owner,R:open-names-its-encoding,R:subprocess-run-checks-its-exit,R:the-gil-is-not-a-lock,R:truthiness-is-not-presence,R:a-clause-is-antt-not-rust,R:a-fact-crosses-a-call-only-if-stated,R:a-foreign-contract-is-an-axiom,R:a-name-in-a-clause-pattern-binds,R:a-proof-never-weakens-the-claim,R:a-rattle-name-is-copied-not-guessed,R:a-rattle-panic-runs-no-destructor,R:a-value-is-linear-until-it-is-drop,R:a-verdict-bounds-no-stack-or-time,R:a-verdict-is-of-the-sources-it-read,R:an-operator-is-an-obligation-not-a-check,R:break-the-body-to-test-the-contract,R:only-a-program-build-gives-a-verdict,R:proved-safe-is-not-proved-correct,R:rattle-is-a-research-preview,R:settle-the-design-before-proving,R:the-rust-dialect-is-not-rust,R:a-rust-file-holds-more-than-rust,R:async-all-the-way,R:borrow-in-signatures,R:design-types-first,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures,R:a-command-in-a-loop-eats-its-input,R:a-declaration-hides-its-commands-exit,R:a-destructive-path-is-proved-non-empty,R:a-failed-cd-stops-the-script,R:a-filename-can-be-anything,R:a-loop-over-nothing-is-not-a-pass,R:a-piped-loop-runs-in-a-subshell,R:a-pipeline-reports-its-last-command,R:a-process-substitution-loses-its-exit,R:a-redirect-empties-its-target-first,R:a-test-operator-is-not-arithmetic,R:an-unmatched-glob-is-its-own-text,R:cleanup-lives-in-an-exit-trap,R:errexit-is-off-inside-a-condition,R:never-build-a-command-from-text,R:quote-every-expansion,R:shell-stays-small-and-checked,R:the-shebang-names-the-shell-it-needs,R:a-column-type-is-a-hint-unless-strict,R:a-constraint-admits-null,R:a-foreign-key-is-checked-only-if-switched-on,R:a-join-multiplies-before-it-sums,R:a-migration-is-tested-on-old-data,R:a-migration-runs-whole-or-not-at-all,R:a-read-then-write-is-one-transaction,R:a-schema-change-takes-a-lock,R:a-table-rebuild-can-delete-the-children,R:a-value-is-bound-never-spliced,R:a-write-checks-how-many-rows-it-changed,R:a-write-transaction-says-so-at-the-start,R:an-aggregate-over-nothing-is-null,R:an-index-is-used-only-if-the-plan-says-so,R:an-outer-join-is-undone-by-where,R:not-in-with-a-null-matches-nothing,R:replace-is-a-delete,R:rows-have-no-order-unless-asked,R:a-dropped-future-stops-at-its-await,R:a-fan-out-has-a-limit,R:a-lagging-receiver-is-not-a-closed-one,R:a-lock-is-hidden-behind-sync-methods,R:a-spawned-task-has-an-owner,R:a-spawned-task-loses-its-context,R:a-timer-in-a-select-loop-starts-again,R:an-interval-catches-up-in-a-burst,R:async-tests-run-on-paused-time,R:blocking-work-cannot-be-cancelled,R:every-outside-wait-has-a-deadline,R:shutdown-waits-for-what-was-started,R:a-bundler-strips-types-it-never-checks,R:a-discriminated-union-ends-in-never,R:a-response-is-unknown-until-parsed,R:any-as-and-bang-switch-the-checker-off,R:brand-a-domain-identifier,R:test-the-javascript-you-ship,R:a-c-string-outlives-its-pointer,R:a-foreign-type-states-its-layout,R:a-handle-closes-itself,R:a-last-error-is-read-at-once,R:a-panic-stops-at-a-foreign-caller,R:a-reference-promises-more-than-a-pointer,R:a-returned-length-is-checked-against-the-buffer,R:an-unsafe-block-states-its-proof,R:memory-is-written-before-it-is-read,R:send-and-sync-are-claims,R:unsafe-code-runs-under-miri,R:unsafe-stays-behind-a-safe-type,R:role-is-an-edge-property,R:seeded-data-needs-a-migration,R:verify-the-glyph-exists,R:a-rule-is-example-actions-and-check,R:generate-guards-unversioned,R:order-by-explicit-rank,R:no-secrets-in-config-repo,R:verify-tracked-after-move -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=ac56a659383af4536420ba3120934fda288b3571947ea39f0db0df31f3c8adf5 rules=R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact,R:a-model-turn-is-for-judgment,R:employer-identity-not-in-public-artefacts,R:names-travel-with-the-quote,R:no-tool-attribution-in-public-artefacts,R:report-the-hit-not-the-match,R:repository-private-by-default,R:a-bounds-check-is-on-the-register-it-guards,R:a-bpf-loader-holds-cap-bpf-not-root,R:a-bpf-program-lives-as-long-as-its-last-reference,R:a-bpf-program-loads-on-every-kernel-it-ships-to,R:a-bpf-record-is-defined-once,R:a-dropped-event-is-counted,R:a-full-map-refuses-the-update,R:a-kernel-field-is-read-through-core,R:a-kfunc-is-probed-on-the-running-kernel,R:a-kprobe-names-a-symbol-the-compiler-chose,R:a-probe-runs-on-the-core-it-traces,R:a-shared-bpf-counter-is-per-cpu-or-atomic,R:a-skeleton-is-configured-before-load,R:a-verifier-rejection-is-read-at-its-instruction,R:a-context-is-passed-and-honoured,R:a-nil-pointer-in-an-interface-is-not-nil,R:a-panic-stays-inside-its-package,R:a-slice-shares-its-backing-array,R:a-zero-value-is-a-state,R:an-http-call-has-a-timeout-and-closes-its-body,R:an-integer-conversion-wraps-silently,R:an-iota-constant-is-not-a-closed-set,R:decoded-json-is-not-validated,R:defer-runs-when-the-function-returns,R:every-error-is-checked-and-wrapped,R:every-goroutine-has-a-way-to-stop,R:only-the-sender-closes-a-channel,R:shared-state-is-locked-or-owned,R:the-go-compiler-is-not-the-whole-checker,R:the-go-directive-decides-loop-semantics,R:a-control-is-a-native-element,R:a-layout-holds-at-320-pixels,R:a-page-follows-the-readers-settings,R:a-page-starts-with-five-lines,R:a-page-states-what-it-may-load,R:a-table-holds-data-and-names-its-headers,R:an-image-says-what-it-is-for,R:colour-is-never-the-only-signal,R:every-field-has-a-label,R:focus-is-seen-and-comes-back,R:headings-and-landmarks-are-the-outline,R:specificity-stays-flat-with-layers,R:a-cross-origin-grant-names-its-origins,R:a-forwarded-address-is-a-claim,R:a-get-changes-nothing,R:a-handler-stops-when-its-client-leaves,R:a-list-comes-in-pages,R:a-request-is-parsed-before-the-handler,R:a-retried-request-acts-once,R:a-server-finishes-what-it-accepted,R:a-signed-in-user-is-a-type,R:a-status-says-who-must-act,R:an-answer-is-not-the-database-row,R:an-error-answer-hides-the-cause,R:every-request-has-a-limit,R:a-credential-expires-and-has-an-owner,R:a-federated-trust-pins-the-subject,R:a-grant-ends-when-its-reason-ends,R:a-grant-is-derived-from-use,R:a-passkey-is-two-factors-only-with-uv,R:a-principal-is-one-human-or-one-workload,R:a-token-is-verified-not-decoded,R:a-webauthn-ceremony-is-verified-server-side,R:a-workload-holds-no-stored-key,R:an-iam-change-is-reviewed-as-code,R:an-oauth-client-uses-pkce-and-exact-redirects,R:authorization-is-per-object-and-fails-closed,R:phishing-resistant-means-origin-bound,R:recovery-is-the-weakest-authenticator,R:standing-privilege-is-elevation-that-expires,R:a-speculated-path-deoptimises-when-the-input-changes,R:a-view-is-not-a-copy,R:a-wrapper-type-is-not-free-here,R:close-what-you-open,R:design-for-inheritance-or-forbid-it,R:equality-is-one-contract,R:exceptions-name-what-failed,R:identity-is-not-equality-for-boxes,R:no-reference-to-internals-escapes,R:null-is-not-a-value,R:publish-safely-or-not-at-all,R:seal-the-alternatives,R:serializable-is-a-second-constructor,R:a-binding-is-const-and-never-var,R:a-callback-receives-more-than-you-named,R:a-caught-value-is-unknown,R:a-date-string-says-its-zone,R:a-delay-is-a-minimum-and-has-a-ceiling,R:a-dictionary-is-a-map,R:a-fetch-resolves-on-an-error-status,R:a-global-regex-keeps-its-place,R:a-listener-is-removed-by-its-owner,R:a-long-task-blocks-every-other,R:a-method-passed-is-unbound,R:a-number-is-not-an-integer,R:a-regex-can-take-exponential-time,R:a-string-is-counted-in-code-units,R:an-array-is-walked-with-for-of,R:an-error-event-needs-a-listener,R:an-import-cycle-reads-a-name-too-early,R:an-install-runs-other-peoples-code,R:every-promise-is-awaited-or-handled,R:json-drops-what-it-cannot-say,R:nullish-is-not-falsy,R:plain-javascript-can-be-type-checked,R:readonly-is-a-compile-time-promise,R:sort-takes-a-comparator,R:state-read-before-an-await-is-stale-after-it,R:text-never-becomes-html,R:a-gpl-only-symbol-needs-a-gpl-module,R:a-message-on-a-hot-path-is-rate-limited,R:a-module-is-built-by-its-target-kernels-tree,R:a-module-is-signed-for-the-kernel-that-enforces-it,R:a-module-is-tested-on-a-debug-kernel,R:a-spinlock-disables-every-context-that-takes-it,R:a-struct-for-user-space-is-zeroed-first,R:a-user-pointer-is-copied-once-and-checked,R:an-allocation-from-a-count-uses-the-checked-helpers,R:an-error-pointer-is-tested-with-is-err,R:an-in-kernel-api-is-checked-per-release,R:exit-waits-for-everything-init-started,R:init-unwinds-in-reverse-what-it-did,R:nothing-sleeps-in-atomic-context,R:a-measurement-matches-the-regime-it-reports,R:a-queue-without-a-bound-has-no-overload-behaviour,R:a-structure-keeps-the-regime-it-was-proved-under,R:allocated-is-not-resident,R:answer-the-requirement-at-its-layer,R:attack-the-design-in-a-second-pass,R:no-allocation-on-the-hot-path,R:no-coordinated-omission,R:no-false-sharing-on-a-hot-line,R:no-retry-loop-on-a-contended-path,R:no-stall-inside-a-publication-window,R:no-syscall-on-a-bounded-path,R:profiler-samples-where-it-can-stop,R:transient-state-is-not-a-terminal-state,R:verify-ordering-on-the-weakest-target,R:claude-md-recreates-the-project,R:decisions-log-records-rejected-alternatives,R:definition-of-done-every-change,R:features-ledger-names-its-artefact,R:five-files-no-more,R:a-condition-comes-before-its-instruction,R:a-requirement-says-must,R:an-example-carries-the-claim,R:one-idea-per-sentence,R:say-what-to-do,R:the-action-comes-before-the-reason,R:the-verb-names-the-action,R:a-boundary-crossing-is-not-free,R:a-panic-never-crosses-into-python,R:a-pyclass-borrow-is-checked-at-runtime,R:a-pyclass-holding-python-objects-traverses-them,R:a-rust-error-maps-to-a-python-exception-type,R:detach-from-the-interpreter-for-long-rust-work,R:never-block-on-a-rust-lock-while-attached,R:parse-python-input-at-the-pyo3-boundary,R:ship-type-stubs-with-the-extension,R:test-the-extension-through-python,R:a-closure-binds-the-name-not-the-value,R:a-copy-is-one-level-deep,R:a-coroutine-never-blocks-the-loop,R:a-datetime-carries-its-zone,R:a-default-argument-is-evaluated-once,R:a-match-ends-in-assert-never,R:a-type-hint-is-checked-or-it-is-a-comment,R:a-value-type-is-frozen-and-validated,R:a-with-block-owns-the-resource,R:an-iterator-is-consumed-once,R:catch-only-what-you-can-handle,R:every-task-has-an-owner,R:open-names-its-encoding,R:subprocess-run-checks-its-exit,R:the-gil-is-not-a-lock,R:truthiness-is-not-presence,R:a-clause-is-antt-not-rust,R:a-fact-crosses-a-call-only-if-stated,R:a-foreign-contract-is-an-axiom,R:a-name-in-a-clause-pattern-binds,R:a-proof-never-weakens-the-claim,R:a-rattle-name-is-copied-not-guessed,R:a-rattle-panic-runs-no-destructor,R:a-value-is-linear-until-it-is-drop,R:a-verdict-bounds-no-stack-or-time,R:a-verdict-is-of-the-sources-it-read,R:an-operator-is-an-obligation-not-a-check,R:break-the-body-to-test-the-contract,R:only-a-program-build-gives-a-verdict,R:proved-safe-is-not-proved-correct,R:rattle-is-a-research-preview,R:settle-the-design-before-proving,R:the-rust-dialect-is-not-rust,R:a-rust-file-holds-more-than-rust,R:async-all-the-way,R:borrow-in-signatures,R:design-types-first,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures,R:a-command-in-a-loop-eats-its-input,R:a-declaration-hides-its-commands-exit,R:a-destructive-path-is-proved-non-empty,R:a-failed-cd-stops-the-script,R:a-filename-can-be-anything,R:a-loop-over-nothing-is-not-a-pass,R:a-piped-loop-runs-in-a-subshell,R:a-pipeline-reports-its-last-command,R:a-process-substitution-loses-its-exit,R:a-redirect-empties-its-target-first,R:a-test-operator-is-not-arithmetic,R:an-unmatched-glob-is-its-own-text,R:cleanup-lives-in-an-exit-trap,R:errexit-is-off-inside-a-condition,R:never-build-a-command-from-text,R:quote-every-expansion,R:shell-stays-small-and-checked,R:the-shebang-names-the-shell-it-needs,R:a-column-type-is-a-hint-unless-strict,R:a-constraint-admits-null,R:a-foreign-key-is-checked-only-if-switched-on,R:a-join-multiplies-before-it-sums,R:a-migration-is-tested-on-old-data,R:a-migration-runs-whole-or-not-at-all,R:a-read-then-write-is-one-transaction,R:a-schema-change-takes-a-lock,R:a-table-rebuild-can-delete-the-children,R:a-value-is-bound-never-spliced,R:a-write-checks-how-many-rows-it-changed,R:a-write-transaction-says-so-at-the-start,R:an-aggregate-over-nothing-is-null,R:an-index-is-used-only-if-the-plan-says-so,R:an-outer-join-is-undone-by-where,R:not-in-with-a-null-matches-nothing,R:replace-is-a-delete,R:rows-have-no-order-unless-asked,R:a-dropped-future-stops-at-its-await,R:a-fan-out-has-a-limit,R:a-lagging-receiver-is-not-a-closed-one,R:a-lock-is-hidden-behind-sync-methods,R:a-spawned-task-has-an-owner,R:a-spawned-task-loses-its-context,R:a-timer-in-a-select-loop-starts-again,R:an-interval-catches-up-in-a-burst,R:async-tests-run-on-paused-time,R:blocking-work-cannot-be-cancelled,R:every-outside-wait-has-a-deadline,R:shutdown-waits-for-what-was-started,R:a-bundler-strips-types-it-never-checks,R:a-discriminated-union-ends-in-never,R:a-response-is-unknown-until-parsed,R:any-as-and-bang-switch-the-checker-off,R:brand-a-domain-identifier,R:test-the-javascript-you-ship,R:a-c-string-outlives-its-pointer,R:a-foreign-type-states-its-layout,R:a-handle-closes-itself,R:a-last-error-is-read-at-once,R:a-panic-stops-at-a-foreign-caller,R:a-reference-promises-more-than-a-pointer,R:a-returned-length-is-checked-against-the-buffer,R:an-unsafe-block-states-its-proof,R:memory-is-written-before-it-is-read,R:send-and-sync-are-claims,R:unsafe-code-runs-under-miri,R:unsafe-stays-behind-a-safe-type,R:role-is-an-edge-property,R:seeded-data-needs-a-migration,R:verify-the-glyph-exists,R:a-rule-is-example-actions-and-check,R:generate-guards-unversioned,R:order-by-explicit-rank,R:no-secrets-in-config-repo,R:verify-tracked-after-move -- DO NOT EDIT; regenerate with `relearn build` -->

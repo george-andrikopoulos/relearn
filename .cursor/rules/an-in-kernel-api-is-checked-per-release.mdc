@@ -1,0 +1,41 @@
+---
+description: Check every in-kernel API against each kernel release the module ships to (Writing a module against an in-kernel function as a tutorial or an older tree showed it, so that it fails to build on the kernel it ships to, or builds against a function that kept its name and changed its meaning)
+globs: **/Kbuild,**/Kconfig,**/dkms.conf
+alwaysApply: false
+---
+
+# Check every in-kernel API against each kernel release the module ships to [R:an-in-kernel-api-is-checked-per-release]
+
+> Written down from Linux Documentation/process/stable-api-nonsense.rst at docs.kernel.org; include/linux/device/class.h at torvalds/linux tag v6.3, and class.h and include/linux/timer.h in Ubuntu linux-headers-6.8.0-155-generic -- read, and the build below run with gcc 13.3.0 under WSL, nothing loaded, 2026-12-21.
+
+The kernel promises no stable interface inside itself, in source or in binary. A function can lose
+an argument, change what it returns, or be renamed in any release.
+
+```c
+cls = class_create(THIS_MODULE, "classapi");   /* the v6.3 form */
+```
+
+```text
+$ make -C linux-headers-6.8.0-155-generic M=$PWD modules
+classapi.c:10:15: error: too many arguments to function 'class_create'
+```
+
+* **List the kernel releases the module ships to**, by version and distribution. A module has no
+  "supported kernels" until someone writes them down.
+* **Build against every one of them, in CI.** A build that breaks is the cheap outcome. The costly
+  one is a function that kept its signature and changed its meaning, which only reading the
+  release's tree finds.
+* **Read the API in the target tree**, not in a tutorial or in memory. The header in the tree you
+  build against is the only description that is true for that kernel.
+* **Put each version test in one compatibility header**, as `#if LINUX_VERSION_CODE >=
+  KERNEL_VERSION(6, 4, 0)` around a wrapper. Tests scattered through the driver drift apart.
+* **Prefer a feature test to a version test** where the kernel offers one. A distribution kernel
+  often backports an API change into an older version number.
+* **Upstream the driver** when it can be. Documentation/process/stable-api-nonsense.rst gives this
+  as the only way to keep a driver working: the change that breaks an in-tree driver fixes it.
+
+Failure-mode check: **on which listed kernel was this call last compiled, and who read its header there?**
+
+That a tutorial is an inherited claim about the world is `[R:check-the-claim-you-inherit]`.
+
+<!-- relearn:generated v0.1.0 sha256=e4360d0b57615db303ef55c66c8b90313aa28667ccc30808377b57bd67b73b14 rules=R:an-in-kernel-api-is-checked-per-release -- DO NOT EDIT; regenerate with `relearn build` -->

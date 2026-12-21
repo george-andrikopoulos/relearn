@@ -18,6 +18,8 @@ to another subject, and nothing announces that its rules were not loaded.
 | tokens, sessions, passkeys, permissions | `domain-iam` |
 | a hot path with a latency bound | `domain-low-latency` |
 | HTML or CSS, in a template or a string | `domain-html` |
+| `aya`, `aya_ebpf`, a BPF map, a probe or a loader | `domain-ebpf` |
+| `kernel::`, `module!`, a Rust-for-Linux module | `domain-kernel-module` |
 
 * **Open it before the first edit**, not after the review. If a set is not installed, say so and go on.
 * **Only the ones that the change touches.** Loading all of them costs attention that the task needs.
@@ -619,4 +621,4 @@ This rule is the in-flight half of a pair:
   in `.gitattributes`.
 * A repository can satisfy either and fail the other.
 
-<!-- relearn:generated v0.1.0 sha256=36cfb38c9c1cbb700001428d80e4892922af302bae24748be610876cd869e8ab rules=R:a-rust-file-holds-more-than-rust,R:async-all-the-way,R:borrow-in-signatures,R:design-types-first,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=d41ef35c93adb8439a586a79aa67ea64949e01f158c7b5edbaea443d28d230a9 rules=R:a-rust-file-holds-more-than-rust,R:async-all-the-way,R:borrow-in-signatures,R:design-types-first,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures -- DO NOT EDIT; regenerate with `relearn build` -->

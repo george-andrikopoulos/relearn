@@ -9,7 +9,7 @@ as custom instructions. Download this folder, copy one file into your repository
 copilot-pack/
 ├── README.md                          this file
 └── .github/
-    └── copilot-instructions.md        298 rules, 9253 lines — the instruction file
+    └── copilot-instructions.md        326 rules, 10231 lines — the instruction file
 ```
 
 The instruction file is **generated** by `relearn build --targets copilot` from the
@@ -24,6 +24,8 @@ neutral rule library in [`rules/`](../rules). It carries every rule in the libra
 | `domain-tokio` | 12 | Async Rust on tokio — who owns a task, what a dropped future leaves behind, deadlines, blocking work, locks, channels, intervals, fan-out, select loops, shutdown, tracing across tasks and paused time in tests |
 | `domain-http-api` | 13 | HTTP services, with axum for the examples — parsing, status codes, error answers, retries, safe methods, limits, disconnecting clients, shutdown, paging, response types, authentication as a type, CORS and forwarded headers |
 | `domain-unsafe-rust` | 12 | Unsafe Rust, FFI and Windows calls — safety comments, safe wrappers, handles, last errors, panics in callbacks, references, layout, strings, uninitialised memory, Miri, `Send` and `Sync`, and returned lengths |
+| `domain-ebpf` | 14 | eBPF programs and their loaders, with libbpf and aya — CO-RE field reads, probing kfuncs, attach points the compiler chose, verifier rejections, bounds checks, full maps, per-CPU counters, dropped events, program lifetime, isolated cores, capabilities, configuration before load, shared records and the kernel matrix |
+| `domain-kernel-module` | 14 | Loadable Linux kernel modules — the target kernel's tree, in-kernel API changes, unwinding `init`, waiting in `exit`, atomic context, spinlock variants, checked size arithmetic, user pointers, zeroed structs for user space, error pointers, GPL-only symbols, rate-limited messages, debug kernels and signing |
 | `domain-low-latency` | 15 | Mechanism and measurement discipline for latency-sensitive work: contended paths, publication windows, memory ordering, and the instruments that report confidently wrong numbers |
 | `domain-java` | 13 | The Java language discipline — nullability, equality, sealed alternatives, safe publication, resource and inheritance rules |
 | `domain-python` | 16 | The Python language discipline — defaults and closures, aliasing and iterators, None and truthiness, a type checker in the gate, frozen value types, exceptions, resources, asyncio, threads, encodings, datetimes and subprocesses |
@@ -389,13 +391,13 @@ the body, and any edit makes the next regeneration a conflict and is silently re
 Add front-matter (applyTo:) only if the agreed path is a path-scoped *.instructions.md
 file, and only that one key.
 
-STEP 4 — Report the final path, the line count (expected: 9253), and confirm that no
+STEP 4 — Report the final path, the line count (expected: 10231), and confirm that no
 other file was created or modified.
 ```
 
 The expected line count belongs in the prompt because it is the one check the person
-pasting it can make without reading the file: 9253 for this pack. A single-home build is
-shorter — 1162 for `global` alone, 617 for `domain-rust` alone — so correct the number if
+pasting it can make without reading the file: 10231 for this pack. A single-home build is
+shorter — 1162 for `global` alone, 619 for `domain-rust` alone — so correct the number if
 you narrowed the set (see *Eight rules are about other repositories*, below). Every figure
 in this paragraph and in the prompt is read back by `tests/pack_counts.rs`, the single-home
 ones by building that home alone.

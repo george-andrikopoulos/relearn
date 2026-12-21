@@ -152,6 +152,18 @@ their provenance is, rather than being copied here.
   Cloud constraint `iam.disableServiceAccountKeyCreation`, and RFC 9700's retirement of the
   implicit and password grants.
 
+## eBPF and kernel-module disciplines (2026-12-21)
+
+- [x] **28 codified rules, corpus 298 → 326; `domain-ebpf` and `domain-kernel-module` created**, both in the
+  house form, and both named in `a-rust-file-holds-more-than-rust`. Drafted by two subagents in scratch
+  clones, under a no-sudo, nothing-loaded limit.
+- [ ] **`NOTHING YET — exposed`: run each rule's failure against a kernel the session may load into** — a
+  disposable VM (virtme-ng, which `a-bpf-program-loads-on-every-kernel-it-ships-to` names) with clang,
+  bpftool, sparse and a debug config. Neither set was loaded: the WSL kernel has no build tree, no bpffs and
+  `MODULE_SIG` unset, and loading needs sudo, which George had not given. George's call.
+- [ ] **A Rust-for-Linux rule of its own**, if George writes modules in Rust: for now it is one bullet in
+  `a-module-is-built-by-its-target-kernels-tree`, and no Rust module was built.
+
 ## Async, HTTP, unsafe Rust and HTML disciplines (2026-12-21)
 
 - [x] **50 codified rules, corpus 240 → 290; `domain-tokio`, `domain-http-api`, `domain-unsafe-rust` and

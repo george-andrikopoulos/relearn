@@ -1128,6 +1128,45 @@ bodies cite resolves + `tests/corpus.rs::every_committed_rule_round_trips_byte_i
 **Not enforced:** whether the rules or the rewrites change what a model writes. No `[probe]` on the new
 rules, no gate on prose — `NOTHING YET — exposed`, carried in `TODO.md`.
 
+### The corpus carries eBPF and kernel-module disciplines
+
+What: `rules/` grew 298 → 326 on 2026-12-21. `domain-ebpf` and `domain-kernel-module` are **new homes** of
+14 codified rules each, all in the house form. Homing test: the error class needs a program that runs in
+the Linux kernel to exist: a BPF program for one, a loadable module for the other. Neither set was loaded
+into a running kernel. The eBPF rules quote what a read-only parse of `/sys/kernel/btf/vmlinux` and
+`/proc/kallsyms` on WSL 6.6 found; the module rules quote builds against Ubuntu's 6.8 headers, unpacked
+without installing, and C run in user space. Everything else names the kernel, libbpf or aya source it
+was read from.
+
+eBPF: the kernel it meets (`a-kernel-field-is-read-through-core`, `a-kfunc-is-probed-on-the-running-kernel`,
+`a-kprobe-names-a-symbol-the-compiler-chose`, `a-bpf-program-loads-on-every-kernel-it-ships-to`); the
+verifier (`a-verifier-rejection-is-read-at-its-instruction`, `a-bounds-check-is-on-the-register-it-guards`);
+maps and events (`a-full-map-refuses-the-update`, `a-shared-bpf-counter-is-per-cpu-or-atomic`,
+`a-dropped-event-is-counted`); and the loader (`a-bpf-program-lives-as-long-as-its-last-reference`,
+`a-probe-runs-on-the-core-it-traces`, `a-bpf-loader-holds-cap-bpf-not-root`,
+`a-skeleton-is-configured-before-load`, `a-bpf-record-is-defined-once`).
+
+Kernel module: building and shipping (`a-module-is-built-by-its-target-kernels-tree`,
+`an-in-kernel-api-is-checked-per-release`, `a-gpl-only-symbol-needs-a-gpl-module`,
+`a-module-is-signed-for-the-kernel-that-enforces-it`, `a-module-is-tested-on-a-debug-kernel`); lifetime
+(`init-unwinds-in-reverse-what-it-did`, `exit-waits-for-everything-init-started`); context and locks
+(`nothing-sleeps-in-atomic-context`, `a-spinlock-disables-every-context-that-takes-it`,
+`a-message-on-a-hot-path-is-rate-limited`); and the user boundary (`a-user-pointer-is-copied-once-and-checked`,
+`a-struct-for-user-space-is-zeroed-first`, `an-allocation-from-a-count-uses-the-checked-helpers`,
+`an-error-pointer-is-tested-with-is-err`).
+
+Both joined `emit::domain_globs`: `**/*.bpf.c`, `**/*.bpf.h` and aya-template's `**/*-ebpf/src/**/*.rs`
+for eBPF, and `**/Kbuild`, `**/Kconfig` and `**/dkms.conf` for a module. A loader, a module's `.c` file
+and a Rust-for-Linux `.rs` file have no name of their own, so they reach the homes through the skill
+descriptions, and `a-rust-file-holds-more-than-rust` names both homes for Rust code.
+
+**Enforced by:** `relearn check` (326 validated) + `relearn lint` (no new finding) +
+`emit::tests::ebpf_loads_with_kernel_side_programs_and_not_every_c_or_rust_file`,
+`a_kernel_module_loads_with_kbuild_files_and_not_every_c_file` +
+`tests/house_form.rs` (both homes held from the start) + `tests/corpus.rs` + `tests/pack_counts.rs` +
+`relearn verify` on every output root. **Not held, `NOTHING YET — exposed`:** no rule in either set was run
+against a loaded program or module; that needs a kernel the session may load into.
+
 ### The corpus carries shell and SQL disciplines
 
 What: `rules/` grew 187 → 223 on 2026-12-21. `domain-shell` and `domain-sql` are **new homes** with

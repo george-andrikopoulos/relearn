@@ -1,0 +1,46 @@
+---
+description: A kfunc or BPF feature is probed on the kernel it runs on, not assumed from the build host (Calling a kfunc, helper or map type because the build host's headers declare it, so that on an older or newer kernel the whole object fails to load, or loads without the feature)
+globs: **/*.bpf.c,**/*.bpf.h,**/*-ebpf/src/**/*.rs
+alwaysApply: false
+---
+
+# A kfunc or BPF feature is probed on the kernel it runs on, not assumed from the build host [R:a-kfunc-is-probed-on-the-running-kernel]
+
+> Written down from Linux kernel documentation, BPF > BPF Kernel Functions (kfuncs), 1. Introduction and 3. kfunc lifecycle expectations; libbpf src/bpf_helpers.h (bpf_ksym_exists, __ksym) at master -- read 2026-12-21. The helper and kfunc counts were observed on the running kernel's BTF; the C was not compiled.
+
+A header on the build host says what that host's kernel offered, and says nothing about the target.
+Helpers are a stable interface, but the list stopped growing. Kfuncs are not stable. The
+kernel documentation says they "can change from one kernel release to another".
+
+```text
+running kernel helpers: max id 211 | build-host header helpers: max id 211
+kfunc bpf_rcu_read_lock    present in BTF       # kernel 6.6.114
+```
+
+```c
+extern void bpf_rcu_read_lock(void) __ksym __weak;
+extern void bpf_rcu_read_unlock(void) __ksym __weak;
+
+if (bpf_ksym_exists(bpf_rcu_read_lock)) {   /* resolved at load, pruned if absent */
+        bpf_rcu_read_lock();
+        /* the path that needs it */
+        bpf_rcu_read_unlock();
+}
+```
+
+* **Declare every kfunc `__ksym __weak`, and call it only under `bpf_ksym_exists`.** A kfunc that is
+  not weak and is missing fails the load of the whole object. libbpf's macro refuses at compile
+  time a symbol that is not weak.
+* **Gate helpers and map types inside the program with `bpf_core_enum_value_exists`.** The verifier
+  removes the branch the running kernel cannot take.
+* **Probe in the loader at start, with `libbpf_probe_bpf_helper`, `libbpf_probe_bpf_map_type` and
+  `libbpf_probe_bpf_prog_type`.** Then choose a path, or refuse with the missing feature named.
+* **Pin the kernel range a kfunc was tested on**, and treat a kernel outside it as untested. Its
+  signature can change without a deprecation you will see.
+
+Failure-mode check: **on the oldest and the newest kernel this ships to, which call fails the load,
+and does the loader name it?**
+
+That the load is tried on those kernels is `[R:a-bpf-program-loads-on-every-kernel-it-ships-to]`.
+
+<!-- relearn:generated v0.1.0 sha256=164695217310fe4b048e192bac7c344c904f68af1150f8afc58b47c7fec0ff9a rules=R:a-kfunc-is-probed-on-the-running-kernel -- DO NOT EDIT; regenerate with `relearn build` -->

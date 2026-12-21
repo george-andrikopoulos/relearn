@@ -20,6 +20,8 @@ to another subject, and nothing announces that its rules were not loaded.
 | tokens, sessions, passkeys, permissions | `domain-iam` |
 | a hot path with a latency bound | `domain-low-latency` |
 | HTML or CSS, in a template or a string | `domain-html` |
+| `aya`, `aya_ebpf`, a BPF map, a probe or a loader | `domain-ebpf` |
+| `kernel::`, `module!`, a Rust-for-Linux module | `domain-kernel-module` |
 
 * **Open it before the first edit**, not after the review. If a set is not installed, say so and go on.
 * **Only the ones that the change touches.** Loading all of them costs attention that the task needs.

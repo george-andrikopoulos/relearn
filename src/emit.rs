@@ -349,6 +349,15 @@ fn domain_globs(name: &str) -> Vec<String> {
         // files hold either, and `R:a-rust-file-holds-more-than-rust` names them.
         "tokio" => &["**/*.rs"],
         "html" => &["**/*.html", "**/*.htm", "**/*.css"],
+        // The kernel side only: `.bpf.c`/`.bpf.h` is the libbpf, bpftool and
+        // libbpf-rs convention, and `<name>-ebpf` is aya-template's crate. The
+        // loader, its capabilities and the shared record types are ordinary `.c`
+        // and `.rs` files, so that half reaches the home through its skill.
+        "ebpf" => &["**/*.bpf.c", "**/*.bpf.h", "**/*-ebpf/src/**/*.rs"],
+        // The build files only a kernel tree or an out-of-tree module has. A
+        // module's `.c` has no extension or path of its own, and `*.c` or
+        // `Makefile` would load this home in every C project.
+        "kernel-module" => &["**/Kbuild", "**/Kconfig", "**/dkms.conf"],
         _ => &[],
     };
     patterns.iter().map(|p| (*p).to_owned()).collect()
@@ -877,6 +886,38 @@ mod tests {
             assert!(
                 domain_globs(name).is_empty(),
                 "{name} would load for every Rust file"
+            );
+        }
+    }
+
+    /// eBPF loads with the programs that run in the kernel, by the names libbpf
+    /// and aya-template give them, and never with every C or Rust file.
+    #[test]
+    fn ebpf_loads_with_kernel_side_programs_and_not_every_c_or_rust_file() {
+        assert_eq!(
+            domain_globs("ebpf"),
+            ["**/*.bpf.c", "**/*.bpf.h", "**/*-ebpf/src/**/*.rs"]
+        );
+        for broad in ["**/*.c", "**/*.h", "**/*.rs"] {
+            assert!(
+                !domain_globs("ebpf").iter().any(|g| g == broad),
+                "{broad} would load eBPF in every project in that language"
+            );
+        }
+    }
+
+    /// A kernel module loads with the build files only a kernel tree has,
+    /// and never with every C file or Makefile.
+    #[test]
+    fn a_kernel_module_loads_with_kbuild_files_and_not_every_c_file() {
+        assert_eq!(
+            domain_globs("kernel-module"),
+            ["**/Kbuild", "**/Kconfig", "**/dkms.conf"]
+        );
+        for broad in ["**/*.c", "**/*.h", "**/Makefile", "**/*.rs"] {
+            assert!(
+                !domain_globs("kernel-module").iter().any(|g| g == broad),
+                "{broad} would load kernel-module in every C or Rust project"
             );
         }
     }
