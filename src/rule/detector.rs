@@ -470,7 +470,7 @@ impl Pattern {
             pattern: source.clone(), // allow:clone: the refused pattern is owned by the error on the failure path only
             problem,
         };
-        dialect(&source).map_err(&refuse)?;
+        dialect(&source).map_err(refuse)?;
         let compiled = RegexBuilder::new(&source)
             .unicode(false)
             .build()
