@@ -1,7 +1,7 @@
 +++
 tag = "R:an-ambiguous-write-target-is-a-question"
 title = "When the request does not fix what a write touches, ask before writing"
-error_class = "Writing to a target the request left open, or to more targets than it named, by picking one reading silently, so the unrequested write hides behind a task that reads as done"
+error_class = "Writing to a target the request left open, or to more than it named, by silently picking a reading, so the side effect hides behind a task that looks complete"
 home = { kind = "global" }
 created = "2026-10-27"
 origin = "codified"

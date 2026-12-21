@@ -1,7 +1,7 @@
 +++
 tag = "R:delegate-a-fan-out"
 title = "Delegate a fan-out once the work has been enumerated"
-error_class = "Walking N independent follow-ups one at a time after a build, gate or plan has listed them, or, where delegation is off, absorbing that cost silently instead of putting the choice"
+error_class = "Walking listed independent follow-ups one at a time, or absorbing that serial cost silently where delegation is off, so the user pays for a choice nobody put to them"
 home = { kind = "global" }
 created = "2026-08-31"
 origin = "mined"

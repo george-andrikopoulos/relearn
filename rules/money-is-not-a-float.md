@@ -1,7 +1,7 @@
 +++
 tag = "R:money-is-not-a-float"
 title = "Money is an exact quantity, and no binary float holds one"
-error_class = "Holding money or another exact-decimal amount in a binary float, or giving a money type division, so an amount that must be exact drifts, and a split with no exact answer silently gets one"
+error_class = "Holding money or another exact-decimal amount in a binary float, or giving a money type division, so the amount drifts and a split with no exact answer silently gets one"
 home = { kind = "global" }
 created = "2026-09-20"
 origin = "mined"

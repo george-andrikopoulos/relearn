@@ -1,20 +1,30 @@
 ---
-description: Seal a trait whose set of implementors is closed (A public trait modelling a closed family of types can be implemented outside the crate, so a set that was exhaustive by design silently gains members and every match, invariant, or optimisation assuming it was fixed becomes wrong with no compile error)
+description: Seal a trait whose set of implementors is closed (Leaving a public trait for a closed family implementable outside the crate, so the set silently gains members and code assuming it fixed is wrong with no compile error)
 globs: **/*.rs
 alwaysApply: false
 ---
 
 # Seal a trait whose set of implementors is closed [R:seal-closed-trait-sets]
 
-When a trait exists to describe a fixed family -- the kinds of unit, the supported wire formats, the stages of a protocol -- seal it, so only this crate can implement it:
+When a trait exists to describe a fixed family, seal it, so only this crate can implement it. The
+kinds of unit, the supported wire formats and the stages of a protocol are such families:
 
 ```rust
 mod private { pub trait Sealed {} }
 pub trait UnitKind: private::Sealed { fn path_suffix() -> &'static str; }
 ```
 
-The point is not to be unwelcoming. It is that "closed" is either a fact the compiler enforces or a sentence in a doc comment. An unsealed trait can never gain a required method without a breaking change, can never be reasoned about as a whole set, and can never assume it has seen every implementor -- yet the code around it will be written as though it can.
+* **Seal by default where the set is closed today.** The point is not to be unwelcoming.
+  "Closed" is either a fact the compiler enforces or a sentence in a doc comment.
+* **Leave the trait open only where third-party implementations are a deliberate feature.** An
+  unsealed trait can never gain a required method without a breaking change. It can never be
+  reasoned about as a whole set. It can never assume it has seen every implementor, yet the code
+  around it is written as though it can. A match over the set, an invariant across its members or
+  an optimisation that assumes it fixed is then wrong, with no compile error to say so.
+* **Seal now rather than later.** Opening a sealed trait later is additive and painless. Closing
+  an open one is a breaking change, which in practice means it never happens.
 
-Seal by default where the set is closed today, and leave the trait open only where third-party implementations are a deliberate feature. Opening a sealed trait later is additive and painless. Closing an open one is a breaking change, which in practice means it never happens.
+Failure-mode check: **can a crate outside this one implement the trait, and does any code here
+assume it cannot?**
 
-<!-- relearn:generated v0.1.0 sha256=7630867c8d23cd42803f2d4dc879bd1c9e675962c30bd3d74293431ffc284e9e rules=R:seal-closed-trait-sets -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=67919dda5a77b18ae561d41eac880480c77ffbd5bb976810ecd328413dc84079 rules=R:seal-closed-trait-sets -- DO NOT EDIT; regenerate with `relearn build` -->

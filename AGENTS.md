@@ -313,7 +313,7 @@ Stale:   FEATURES.md still said "Nothing checks those numbers against the librar
 
 * **Update every list, example and doc snippet that describes what you changed, in the same
   change.** A doc that lags the code it describes is worse than no doc. A reader trusts it and acts
-  on stale guidance.
+  on stale guidance. A hygiene set and a format sample are such lists and examples.
 * **Keep the behaviour contract and its examples true.** They are load-bearing only while they are.
 
 Failure-mode check: **which checked-in text describes what this change just changed, and is it
@@ -374,7 +374,8 @@ Control:  a check that reads the state on every push
 ```
 
 * **Name the line, test or check that enforces each safety claim in prose, or delete the
-  sentence.** A guarantee with no reader is worse than no guarantee. It is read as coverage, and
+  sentence.** Such a claim may sit in a comment, a docstring, a readme promise or a ledger line.
+  A guarantee with no reader is worse than no guarantee. It is read as coverage, and
   it ends the inquiry.
 * **State what a completeness check consumed.** Write "verified by grepping `model:` across N
   agent files", not "verified". The gap between the scope of the check and the scope of the claim
@@ -734,7 +735,8 @@ end. A repository can satisfy either rule and fail the other.
 > Has recurred 1 time(s) since it was written; most recently 2026-09-26.
 
 When a class of mistake can be designed out, design it out, rather than adding a control that
-catches it after the fact. A control that catches a mistake still admits the mistake. A design
+catches it after the fact. A check, a guard and a review step are all such controls.
+A control that catches a mistake still admits the mistake. A design
 that cannot express the mistake retires the whole class.
 
 ```text
@@ -1205,82 +1207,119 @@ enough to choose either.
 
 > Partly enforced by gate:scripts/no-banned-names.sh; role titles and names not on the list, and any repository without the gate is held by this instruction alone.
 
-An employer's name, an internal product name and a role title never reach an artefact with a public audience.
+An employer's name, an internal product name and a role title never reach an artefact with a
+public audience. That audience includes a repository and its history, a paper, a talk and an
+issue.
 
-**The artefact is wider than the file.** A repository publishes its history, not its working tree: branch names, commit messages, commit *trees*, tags, issue text and release notes all travel, and a name removed from `main` today is still in the clone somebody took last month. Fix the working tree if you like, but the honest question is what the history contains.
+* **Check what the history contains, not only the file.** The artefact is wider than the file. A
+  repository publishes its history, not its working tree. Branch names, commit messages, commit
+  *trees*, tags, issue text and release notes all travel. A name removed from `main` today is
+  still in the clone somebody took last month. Fix the working tree if you like; the honest
+  question is what the history contains.
+* **Keep the protected list out of the repository, and have the gate read it from outside.** The
+  list is machine-local, and that is not an oversight. A committed list of terms to avoid is a
+  published list of the things being protected. A short name normalises to a handful of
+  characters, so publishing the salt publishes the name.
+* **Make a gate with no list fail, not pass.** A disarmed detector reporting clean is worse than
+  no detector, because it ends the inquiry `[R:guarantee-needs-a-reader]`.
+* **Report a location and a length, never the match.** The output of a search for a protected
+  name is another copy of it. The copy can be in the matched text, a context line, a path whose
+  last component *is* the name, or an error message. `[R:report-the-hit-not-the-match]` is the
+  authority; this rule is the reason it matters here.
+* **Home this policy in the layer that loads for every session in every repository.** A
+  conditionally-loaded home does not hold it. A disclosure rule that is in force only when some
+  unrelated workflow happens to load is in force on the days you did not need it. The specialised
+  home keeps a pointer `[R:one-home-per-rule]`.
+* **Treat every quotation as a leak path.** Quoting is the leak nobody plans. An incident
+  description, a paper, a talk and a bug report each copy text *out* of the repository that was
+  protecting it. The text lands in one whose detector has never heard of the term
+  `[R:names-travel-with-the-quote]`.
 
-**The protected list is machine-local, and that is not an oversight.** A committed list of terms to avoid is a published list of the things being protected — and a short name normalises to a handful of characters, so publishing the salt publishes the name. Keep the list out of the repository and have the gate read it from outside. A gate with no list must **fail**, not pass: a disarmed detector reporting clean is worse than no detector, because it ends the inquiry `[R:guarantee-needs-a-reader]`.
-
-**Report a location and a length, never the match.** The output of a search for a protected name is another copy of it — in the matched text, a context line, a path whose last component *is* the name, or an error message. `[R:report-the-hit-not-the-match]` is the authority; this rule is the reason it matters here.
-
-**This policy does not belong in a conditionally-loaded home.** A disclosure rule that is only in force when some unrelated workflow happens to load is in force on the days you did not need it. It belongs in the layer that loads for every session in every repository, and a pointer is what the specialised home should keep `[R:one-home-per-rule]`.
-
-**Quoting is the leak nobody plans.** An incident description, a paper, a talk, a bug report — each is a place where text is copied *out* of the repository that was protecting it and into one whose detector has never heard of the term. `[R:names-travel-with-the-quote]`.
-
-Failure-mode check, before any artefact becomes public: *does the history contain it, and which repository's detector covers the destination?* If the answer to the second is the repository the text came from, nothing covers where it is going.
+Failure-mode check, before any artefact becomes public: **does the history contain it, and which
+repository's detector covers the destination?** If the answer to the second is the repository the
+text came from, nothing covers where it is going.
 
 ## Quoting an incident carries its names past the gate that was holding them [R:names-travel-with-the-quote]
 
 > Partly enforced by test:every_authored_field_that_travels_is_offered_to_the_scan; identifiers not on the list is held by this instruction alone.
 
-Before an incident, a log line, a trace or a path leaves the repository that holds it,
-scan the destination with the source's own detector -- not the destination's.
-
 A detector for private identifiers is scoped to a tree. It is a list of names somebody
-enumerated, matched against the files of one repository, and it is correct exactly there.
-Every quotation moves content across that boundary and none of it moves the check: the
-paper, the public rule corpus, the issue comment and the conference slide each inherit
-the source's *names* and none of its *gates*. The source stays green, because nothing
-about it changed.
+enumerated, matched against the files of one repository, and it is correct exactly there. Every
+quotation moves content across that boundary, and none of it moves the check. The identifier may
+be a product name, a customer, a hostname or a path.
 
-The trap is that writing the incident down is the discipline working. A rule with no
-provenance cannot be audited, so the incident narrative is mandatory -- and a narrative
-is verbatim by nature, because the specifics are what make it interpretable. The very
-field that makes a correction durable is the one that carries the name out.
+```text
+Source:       a private repository with a working detector for the name, green throughout
+Quotation:    the name, copied verbatim into a rule's incident field in a public repository
+Destination:  no gate for the name, which is in the public repository's history
+```
 
-So the check belongs at the boundary the content crosses, which is the publication, not
-the repository. Where the destination is public, the term list usually cannot be
-committed alongside it: a salted digest of a short name is a few million candidates and
-publishing the list discloses what it detects. Keep the matcher in the public artefact
-and the list outside it, and make the absence of the list an ERROR rather than a pass, or
-the gate arrives disarmed and reports the same green as a clean tree
-`[R:guarantee-needs-a-reader]`.
+* **Before an incident, a log line, a trace or a path leaves the repository that holds it, scan
+  the destination with the source's own detector.** The destination's detector does not know the
+  name. The paper, the public rule corpus, the issue comment and the conference slide each inherit
+  the source's *names* and none of its *gates*. The source stays green, because nothing about it
+  changed.
+* **Expect the leak where the discipline is working.** A rule with no provenance cannot be
+  audited, so the incident narrative is mandatory. A narrative is verbatim by nature, because the
+  specifics make it interpretable. The very field that makes a correction durable is the one that
+  carries the name out.
+* **Put the check at the boundary the content crosses**: the publication, not the repository.
+* **Where the destination is public, keep the matcher in the artefact and the list outside
+  it.** The term list usually cannot be committed alongside: a salted digest of a short name is a
+  few million candidates, and publishing the list discloses what it detects.
+* **Make the absence of the list an ERROR, not a pass.** Otherwise the gate arrives disarmed and
+  reports the same green as a clean tree `[R:guarantee-needs-a-reader]`.
 
-Failure-mode check, before anything private is quoted anywhere: **which repository's
-detector covers the file I am about to write into?** If the answer is the repository the
-quotation came FROM, nothing covers the destination.
+Failure-mode check, before anything private is quoted anywhere: **which repository's detector
+covers the file I am about to write into?** If the answer is the repository the quotation came
+FROM, nothing covers the destination.
 
-This is the sibling of `[R:report-the-hit-not-the-match]`, which governs the moment a
-search prints what it found. That one is about output; this one is about content coming
-to rest in a second artefact, where it is committed, pushed, indexed and mirrored. Same
-identifier, different surface, and the fixes do not substitute for one another.
+* `[R:report-the-hit-not-the-match]` is the sibling: it governs the moment a search prints what
+  it found. That one is about output. This one is about content coming to rest in a second
+  artefact, where it is committed, pushed, indexed and mirrored. The identifier is the same and
+  the surface differs. The fixes do not substitute for one another.
 
 ## Tool attribution is off by decision and verified, never off by assumption [R:no-tool-attribution-in-public-artefacts]
 
 > Partly enforced by hook:no-tool-attribution; trailers passed inline to git commit, the tool's own attribution setting, document metadata, and history already pushed is held by this instruction alone.
 
-Attribution a tool inserts on your behalf is **off by decision and verified**, never off by assumption.
-
-**The default is on, and the artefact is published.** Commit trailers, generated-file headers, document properties and export metadata are written by tooling that defaults to identifying itself. Where a disclosure policy forbids that, the policy is not satisfied by anybody intending to comply: it is satisfied by the setting being off, and by someone having read the setting rather than a sentence about it.
-
-**A note saying it is disabled is not the disabling.** The failure mode is specific and it is worse than simple omission: a line in an always-loaded document asserting *"attribution is disabled globally in the config"* ends the inquiry for every reader who meets it, including the reader who would otherwise have checked. `[R:guarantee-needs-a-reader]` is the general form. Name the key, and read the key.
-
-**Check the artefact, not the intention** -- the real history, the generated header in a real output file, the document properties of a real export. A policy of this kind is falsifiable in one command, and until that command has been run the compliance position is unknown rather than good.
-
-**Count the field, not the text, or the count is wrong the moment you write about it.** A search for the literal string matches prose that *mentions* it -- this rule, the commit that fixed it, the incident note -- so the instrument inflates exactly as the subject gets discussed `[R:detector-excludes-own-definitions]`. Ask git for the parsed trailer instead of grepping the message:
+Attribution a tool inserts on your behalf is **off by decision and verified**, never off by
+assumption. The default is on, and the artefact is published. Commit trailers, generated-file
+headers, document properties and export metadata come from tooling that defaults to identifying
+itself.
 
 ```
 git log --format='%(trailers:key=Co-Authored-By)' | grep -c 'Co-Authored-By:'   # the field
 git log --grep='Co-Authored-By' --oneline | wc -l                              # the text: over-counts
 ```
 
-Measured on the day this rule was written, the two disagreed by two and the gap was widening with every commit describing the problem.
+* **Turn the setting off, and read the setting.** Where a disclosure policy forbids attribution,
+  nobody's intention to comply satisfies it. The setting being off satisfies it, together with
+  someone having read the setting rather than a sentence about it.
+* **Name the key, and read the key.** A note saying it is disabled is not the disabling. This
+  failure mode is specific, and it is worse than simple omission. A line in an always-loaded
+  document asserting *"attribution is disabled globally in the config"* ends the inquiry for every
+  reader who meets it. That includes the reader who would otherwise have checked.
+  `[R:guarantee-needs-a-reader]` is the general form.
+* **Check the artefact, not the intention**: the real history, the generated header in a real
+  output file, the document properties of a real export. A policy of this kind is falsifiable in
+  one command. Until that command has run, the compliance position is unknown rather than good.
+* **Count the field, not the text.** Otherwise the count is wrong the moment you write about it.
+  A search for the literal string matches prose that *mentions* it: this rule, the commit that
+  fixed it, the incident note. The instrument inflates exactly as the subject gets discussed
+  `[R:detector-excludes-own-definitions]`. Ask git for the parsed trailer, as above, instead of
+  grepping the message. Measured on the day this rule was written, the two disagreed by two. The
+  gap was widening with every commit describing the problem.
+* **Read an audit as a measurement of a day, not a description of a configuration.** "Zero found
+  on the 16th" is a fact about the 16th. It becomes a false claim the moment it is carried forward
+  as though it described a setting `[R:check-the-claim-you-inherit]`.
+* **Fix the default before the next push.** Publication is the boundary that matters. A trailer
+  in an unpushed commit is an edit. The same trailer pushed is a disclosure that deletion does not
+  undo, because clones, forks and mirrors do not take the deletion with them.
+* **Treat the already-published set as a separate decision, with its own cost.**
 
-**An audit is a measurement of a day, not a description of a configuration.** "Zero found on the 16th" is a fact about the 16th. It becomes a false claim the moment it is carried forward as though it described a setting `[R:check-the-claim-you-inherit]`.
-
-**Publication is the boundary that matters.** A trailer in an unpushed commit is an edit; the same trailer pushed is a disclosure that deletion does not undo, because clones, forks and mirrors do not take the deletion with them. Fix the default before the next push, and treat the already-published set as a separate decision with its own cost.
-
-Failure-mode check, for any tool that can sign its own work: *what would I see if this were on, and have I looked at that rather than at a document about it?*
+Failure-mode check, for any tool that can sign its own work: **what would I see if this were on,
+and have I looked at that rather than at a document about it?**
 
 ## Report the hit, never the match [R:report-the-hit-not-the-match]
 
@@ -1288,49 +1327,71 @@ Failure-mode check, for any tool that can sign its own work: *what would I see i
 
 > Has recurred 2 time(s) since it was written; most recently 2026-12-01.
 
-When what you are searching for is a thing whose whole problem is that it exists, your
-search output is another copy of it. Report **location, count and length**; never the
-matched text, and never a field that can contain it.
+When you search for a thing whose whole problem is that it exists, your search output is another
+copy of it. The thing may be a secret, a credential, a banned name or someone's personal data.
 
-Run the check before the output leaves your hands: *for every field I am about to print
--- path, parent directory, filename, context line, error message, commit summary -- can
-the thing I am hiding be inside it?* If you cannot answer for one of them, drop that
-field. A path whose last component IS the name defeats a redaction that prints the
-parent, and `find | xargs` prints the path whole.
+```text
+Leaks:  print the parent path of each match instead of the match. Where a directory's own
+        name is the protected one, that path discloses it.
+Leaks:  sed 's/secret/<redacted>/' over the text. When the pattern misses, the secret
+        prints, looking redacted.
+Safe:   report a location, a count and a length. Print nothing from the text.
+```
 
-**This binds ad-hoc work exactly as it binds a committed detector, and that is the half
-that fails.** A one-off shell pipeline, a `grep -o`, a loop written to answer one
-question, and the sentence you type afterwards are all publication surfaces -- and so is
-the transcript. A carefully built scanner in the same repository does not cover you; it
-covers its own output.
+* **Report location, count and length.** Never print the matched text, or any field that can
+  contain it.
+* **Check every field before the output leaves your hands.** The fields include the path, the
+  parent directory, the filename, a context line, an error message and a commit summary. If you
+  cannot answer for one of them, drop that field. A path whose last component IS the name defeats
+  a redaction that prints the parent. `find | xargs` prints the path whole.
+* **Hold ad-hoc work to this exactly as you hold a committed detector.** The ad-hoc half is the
+  half that fails. A one-off shell pipeline, a `grep -o`, a loop written to answer one question
+  and the sentence you type afterwards are all publication surfaces. So is the transcript. A
+  carefully built scanner in the same repository does not cover you; it covers its own output.
+* **Compute counts and lengths from the text, and print nothing from it.** A redaction by
+  substitution does not drop the field. `sed 's/secret/<redacted>/'` over text that can hold the
+  secret fails open the moment its pattern misses. Another encoding, an escape or a line wrap is
+  enough. The secret then reaches the transcript looking redacted.
 
-**A redaction by substitution does not drop the field.** `sed 's/secret/<redacted>/'`
-over text that can hold the secret fails open the moment its pattern misses -- another
-encoding, an escape, a line wrap -- and the secret reaches the transcript looking
-redacted. Compute counts and lengths from the text and print nothing from it.
+Failure-mode check: **for every field I am about to print, can the thing I am hiding be inside
+it?**
 
-Sibling, deliberately not merged: `[R:detector-excludes-own-definitions]` is the
-FALSE-POSITIVE half of self-reference -- a check that matches its own text is always red,
-gets muted, and leaves the system looking guarded. This is the DISCLOSURE half. Same
-shape, opposite failure, different fixes: strip comments there, never emit the match
-here. `[R:names-travel-with-the-quote]` is the third face of the same identifier -- not
-printing it, but writing it down somewhere with a wider audience.
+* `[R:detector-excludes-own-definitions]` is a sibling, deliberately not merged. It is the
+  false-positive half of self-reference: a check that matches its own text is always red, gets
+  muted, and leaves the system looking guarded. This rule is the disclosure half. The shape is the
+  same, the failure is opposite, and the fixes differ: strip comments there; never emit the match
+  here.
+* `[R:names-travel-with-the-quote]` is the third face of the same identifier: not printing it,
+  but writing it down somewhere with a wider audience.
 
 ## A repository is created private; going public is an explicit decision [R:repository-private-by-default]
 
 > Partly enforced by hook:no-public-repo-create; a create typed at a shell prompt, through the web UI or through the REST API -- the hook reads written files, not commands is held by this instruction alone.
 
-A new repository is created **private**. Going public is a decision somebody takes, states and can point at.
+A new repository is created **private**. Going public is a decision somebody takes, states and
+can point at. The asymmetry is the whole argument: one default has an undo, and the other has not.
 
-**The asymmetry is the whole argument.** Making a private repository public is reversible in the only sense that matters least — the button flips back, and the clones, forks, mirrors and archived crawls do not. Making a public repository private does not unpublish it. So the two defaults are not symmetric choices with different odds; one of them has an undo and the other has not.
+```text
+Default:    gh repo create my-tool --private --source . --push
+Exception:  gh repo create my-tool --public --source . # allow:public-repo: the sanctioned public mirror
+```
 
-**Default-public is publication by omission**, and by the time it is noticed the decision has already been taken by whoever typed the create command fastest. Pass the flag explicitly at creation rather than auditing visibility afterwards.
+* **Pass the visibility flag explicitly at creation, rather than auditing visibility
+  afterwards.** Default-public is publication by omission. By the time anyone notices, the
+  decision is taken, by whoever typed the create command fastest.
+* **Treat the two defaults as unequal.** They are not symmetric choices with different odds.
+  Making a private repository public is reversible only in the sense that matters least: the
+  button flips back, and the clones, forks, mirrors and archived crawls do not. Making a public
+  repository private does not unpublish it.
+* **Name each exception, and say why.** Where a repository is genuinely meant to be public, say
+  which one it is. "This one is public" is then a fact a reader can check. Without the name, it is
+  a state somebody assumes was intended.
+* **Before any visibility change, check the history, not the tip.** The history is the artefact.
+  A repository that goes public publishes every commit tree, message, branch name and tag.
+  `[R:employer-identity-not-in-public-artefacts]` says what to check for. A detector that has no
+  list must fail, not pass.
 
-**An exception is named, not inferred.** Where a repository is genuinely meant to be public, say which one and why, so that "this one is public" is a fact a reader can check rather than a state somebody assumes was intended.
-
-**Before any visibility change, the history is the artefact.** A repository about to go public publishes every commit tree, message, branch name and tag, not the tip. `[R:employer-identity-not-in-public-artefacts]` is what to check for, and a detector that has no list must fail rather than pass.
-
-Failure-mode check, at creation: *did I choose this visibility, or accept it?*
+Failure-mode check, at creation: **did I choose this visibility, or accept it?**
 
 ## A context is the first parameter of every call that can block, is never stored, and is honoured [R:a-context-is-passed-and-honoured]
 
@@ -4161,41 +4222,51 @@ Failure-mode check, for each place that text reaches the page: **what happens if
 
 > Written down from JMH and its samples (Aleksey Shipilev), whose existence is the standing claim that a hand-rolled microbenchmark on the JVM is wrong by default.
 
-State which regime the measurement ran in, and check that it is the regime production runs in.
-Two errors live here and only one of them has a reputation.
+A measurement ran either warm or cold, and so does production. Two errors live here, and only one
+of them has a reputation.
 
-**Measuring cold when production is warm.** A first execution runs interpreted or from cold
-instruction cache, with an untrained branch predictor, unpopulated page tables and, on a managed
-runtime, no compiled code at all. The figure can be one to two orders of magnitude worse than the
-steady state, and it describes the warm-up rather than the work. On the JVM the escalation is
-staged -- interpreter, then C1, then C2, with on-stack replacement for long-running loops -- and
-takes thousands of iterations, which is why a hand-rolled timing loop is wrong by default and why
-a harness exists.
+```text
+Production:  a path that runs once a minute; a market-open burst into cold code;
+             an error handler's first run of the day
+Measured:    after the warm-up was discarded
+Reported:    a warm figure no user will ever see
+```
 
-**Measuring warm when production is cold**, which is the half that gets no attention because it
-looks like rigour. A path that runs once a minute is never warm. A market-open burst arrives into
-cold code. An error handler runs for the first time that day at the worst possible moment. For
-every one of those, the warm figure is a number no user will ever see, and the warm-up that was
-carefully discarded *is* the production behaviour. Discarding it is not hygiene there; it is
-deleting the measurement.
-
-So the rule is a scope match rather than a procedure: say which regime was measured, say which
-regime production is in, and show they are the same. Where production is genuinely both -- a
-steady stream with cold bursts -- that is two measurements and two reported numbers, not one
-averaged into meaninglessness.
-
-This is `[R:measure-the-claim-not-a-subset]` applied to time rather than to a set: the warm-up
-samples are a subset, discarding them is a scope decision, and a scope decision taken by reflex
-is the one that manufactures a wrong number with the authority of having been measured.
+* **State which regime the measurement ran in, and check that it is the regime production runs
+  in.** The rule is a scope match rather than a procedure. Say which regime was measured, say
+  which regime production is in, and show they are the same.
+* **Where production is warm, do not report a cold first execution.** A first execution runs
+  interpreted or from cold instruction cache, with an untrained branch predictor and unpopulated
+  page tables. On a managed runtime it has no compiled code at all. The figure can be one to two
+  orders of magnitude worse than the steady state. It describes the warm-up rather than the work.
+* **On the JVM, use a harness rather than a hand-rolled timing loop.** The escalation there is
+  staged: interpreter, then C1, then C2, with on-stack replacement for long-running loops. It
+  takes thousands of iterations. That is why a hand-rolled timing loop is wrong by default, and
+  why a harness exists.
+* **Where production is cold, keep the warm-up: it is the measurement.** This half gets no
+  attention, because discarding warm-up looks like rigour. A path that runs once a minute is never
+  warm. A market-open burst arrives into cold code. An error handler runs for the first time that
+  day at the worst possible moment. For each of those, the warm figure is a number no user will
+  ever see. The discarded warm-up *is* the production behaviour. Discarding it there is not
+  hygiene; it deletes the measurement.
+* **Where production is genuinely both, report two numbers.** A steady stream with cold bursts
+  needs two measurements and two reported numbers. Do not average them into one meaningless
+  figure.
+* **Treat discarding warm-up as a scope decision, and take it deliberately.** This is
+  `[R:measure-the-claim-not-a-subset]` applied to time rather than to a set. The warm-up samples
+  are a subset. A scope decision taken by reflex manufactures a wrong number with the authority of
+  having been measured.
 
 Failure-mode check: **is the production path warm or cold when it matters, and which did I
 measure?** If the benchmark discarded the first N iterations, name what production has that
 corresponds to those iterations. If nothing does, the discarded part was the answer.
 
-Two neighbours, deliberately separate. `[R:no-coordinated-omission]` is the instrument failing to
-take samples during the events that matter; this is the instrument taking them in the wrong
-regime. And `[R:verify-the-abstraction-compiled-away]` holds the case where the optimiser removed
-the work the benchmark was timing -- a warm measurement of nothing at all.
+Two neighbours, deliberately separate:
+
+* `[R:no-coordinated-omission]`: the instrument fails to take samples during the events that
+  matter. Here the instrument takes them in the wrong regime.
+* `[R:verify-the-abstraction-compiled-away]`: the optimiser removed the work the benchmark was
+  timing. That is a warm measurement of nothing at all.
 
 ## An unbounded queue converts overload into latency instead of refusal [R:a-queue-without-a-bound-has-no-overload-behaviour]
 
@@ -4205,41 +4276,44 @@ the work the benchmark was timing -- a warm measurement of nothing at all.
 
 Decide what the queue does when consumption falls behind production. Growing is not a decision.
 
-Queue depth *is* latency -- that is Little's Law and not a heuristic: with arrivals at rate lambda
-and mean queue length L, the mean wait is L/lambda, so an unbounded L is an unbounded wait. A
-queue with no capacity limit therefore has no latency limit, and a latency requirement stated
-anywhere upstream of it is not held by anything.
+```text
+L = lambda W   =>   W = L / lambda
+unbounded L    =>   unbounded W
+```
 
-The failure has a characteristic shape that makes it late to diagnose. Producers never block, so
-nothing upstream reports a problem; throughput looks correct, because every item is eventually
-processed; and the only symptom is that latency climbs monotonically. By the time it is visible
-the backlog is doing work nobody wants -- every item consumed is already stale, so capacity is
-being spent delivering answers to questions whose moment has passed, which is why the system does
-not recover when load returns to normal. It has to drain first, at the same rate that fell behind.
+Queue depth is latency. That is Little's Law, not a heuristic. With arrivals at rate lambda and
+mean queue length L, the mean wait is L/lambda, so an unbounded L is an unbounded wait. A queue
+with no capacity limit therefore has no latency limit. Nothing holds a latency requirement stated
+anywhere upstream of it.
 
-So bound the queue, and choose the behaviour at the bound. Four are legitimate and the choice is
-a domain decision, not a technical one:
+The failure has a shape that makes it late to diagnose. Producers never block, so nothing upstream
+reports a problem. Throughput looks correct, because every item is eventually processed. The only
+symptom is that latency climbs monotonically. By the time it is visible, the backlog is doing work
+nobody wants. Every item consumed is already stale, so capacity goes on answers to questions whose
+moment has passed. That is why the system does not recover when load returns to normal. It must
+drain first, at the same rate that fell behind.
 
-* **Block the producer.** Real backpressure -- the slowest consumer sets the rate for everyone,
-  and the pressure propagates to whoever can actually shed it. Wrong where the producer must not
-  be stopped, which is the regime `[R:no-stall-inside-a-publication-window]` is about.
-* **Drop the oldest.** Correct for market data, sensor readings, telemetry: a stale tick has
-  negative value and the newest is the only one worth having.
-* **Drop the newest.** Correct where the backlog is a fair queue and latecomers have not been
-  promised anything.
-* **Reject, and say so.** Correct for order entry and anything a caller must know the fate of. A
-  silently dropped order is worse than a refused one by the whole width of the trust the caller
-  placed in the call.
-
-Not choosing selects a fifth behaviour that nobody would choose deliberately: absorb everything,
-degrade every item's latency equally, and fail eventually by exhausting memory -- or, on a managed
-runtime, by a collection pause caused by the backlog itself, which slows the consumer further and
-is the closest thing in production to a feedback loop with the wrong sign.
-
-The unbounded structure remains the right choice where the bound genuinely lives elsewhere -- a
-queue whose producers are rate-limited upstream, or whose consumer is provably faster than any
-possible arrival rate. Say which, in the code, next to the queue. An unbounded queue with a stated
-reason is a decision; one without is the absence of a decision wearing the same shape.
+* **Bound the queue, and choose the behaviour at the bound.** Four behaviours are legitimate. The
+  choice is a domain decision, not a technical one.
+* **Block the producer** for real backpressure. The slowest consumer sets the rate for everyone,
+  and the pressure propagates to whoever can actually shed it. It is wrong where the producer must
+  not be stopped, the regime `[R:no-stall-inside-a-publication-window]` is about.
+* **Drop the oldest** for market data, sensor readings and telemetry. A stale tick has negative
+  value, and the newest is the only one worth having.
+* **Drop the newest** where the backlog is a fair queue and latecomers have not been promised
+  anything.
+* **Reject, and say so,** for order entry and anything whose fate a caller must know. A silently
+  dropped order is worse than a refused one by the whole width of the trust the caller placed in
+  the call.
+* **Do not leave the choice unmade; make one of the four.** Not choosing selects a fifth behaviour
+  that nobody would choose deliberately. The queue absorbs everything, degrades every item's
+  latency equally, and eventually fails by exhausting memory. On a managed runtime it may fail
+  instead by a collection pause the backlog itself causes. That pause slows the consumer further.
+  It is the closest thing in production to a feedback loop with the wrong sign.
+* **Keep a queue unbounded only where the bound genuinely lives elsewhere, and say which, in the
+  code, next to the queue.** Either its producers are rate-limited upstream, or its consumer is
+  provably faster than any possible arrival rate. An unbounded queue with a stated reason is a
+  decision. One without a reason is the absence of a decision, wearing the same shape.
 
 Failure-mode check: **if consumption falls behind production for ten seconds, what does this queue
 do and who finds out?** If the answer is "it grows" and "nobody", there is no overload behaviour
@@ -4251,46 +4325,57 @@ here, only an overload symptom waiting.
 
 > Written down from Dmitry Vyukov, Intrusive MPSC node-based queue, 1024cores -- where the regime is stated in the algorithm's name and nowhere in its code.
 
-Read the regime out of the structure's correctness argument, then name what in the code prevents
-violating it. "The documentation says single-consumer" is not a mechanism.
-
 MPSC means multi-producer, **single**-consumer, and the single is a precondition rather than a
-description. Vyukov's `mpscq_pop` reads `self->tail`, walks from it, and writes it back -- a plain
-load and a plain store, unsynchronised, because exactly one thread was assumed to be executing
-them. Two consumers interleave there and both can return the same node, or one can lose a node
-entirely. Neither outcome raises anything. There is no assertion, no lock to contend, no error
-path: the queue returns plausible values and the program continues with a duplicated or vanished
-item.
+description. Vyukov's `mpscq_pop` reads `self->tail`, walks from it, and writes it back. That is
+a plain load and a plain store, unsynchronised, because exactly one thread was assumed to be
+executing them. Two consumers interleave there. Both can return the same node, or one can lose a
+node entirely. Neither outcome raises anything: there is no assertion, no lock to contend and no
+error path. The queue returns plausible values, and the program continues with a duplicated or
+vanished item.
 
-That silence is the whole problem, and it is compounded by load. Two consumers running a hundred
-operations may never interleave in the window that matters; the test suite passes, the staging
-soak passes, and the interleaving arrives with production traffic. A defect that only appears
-under the conditions you cannot reproduce is indistinguishable, from the outside, from a defect
-somewhere else entirely.
+```rust
+// The regime in the type: the queue hands out exactly one consumer handle.
+pub fn mpsc<T>() -> (Producer<T>, Consumer<T>) { todo!() }
 
-So put the regime in the type, where the language allows it. Hand out exactly one consumer handle
-at construction; make it neither `Clone` nor `Sync`; take `&mut self` on `pop` so the borrow
-checker enforces exclusivity. Then "two consumers" is not a bug to find but a program that does
-not compile -- `[R:make-illegal-states-unrepresentable]`, and `[R:typestate-for-protocols]` where
-the regime changes across a structure's lifetime. This is the highest-leverage instance of that
-discipline in the whole domain, because the alternative control is a sentence in a header
-comment and the failure it prevents is unattributable.
+impl<T> Consumer<T> {                       // Consumer is neither Clone nor Sync
+    pub fn pop(&mut self) -> Option<T> {    // &mut self: the borrow checker
+        todo!()                             // enforces one caller at a time
+    }
+}
+```
 
-Where the language will not carry it -- Java has no such handle -- the control has to be
-something that actually runs: record the owning thread on first use and assert it on every
-subsequent call in a debug build, or route all consumption through a single object whose
-construction is the only place the invariant is stated. A comment is not a control
-(`[R:guarantee-needs-a-reader]`).
+* **Read the regime out of the structure's correctness argument, then name what in the code
+  prevents violating it.** "The documentation says single-consumer" is not a mechanism.
+* **Expect a violation to stay silent, and to wait for load.** That silence is the whole problem,
+  and load compounds it. Two consumers running a hundred operations may never interleave in the
+  window that matters. The test suite passes, the staging soak passes, and the interleaving
+  arrives with production traffic. From the outside, a defect that appears only under conditions
+  you cannot reproduce is indistinguishable from a defect somewhere else entirely.
+* **Put the regime in the type, where the language allows it.** Hand out exactly one consumer
+  handle at construction. Make it neither `Clone` nor `Sync`. Take `&mut self` on `pop`, so the
+  borrow checker enforces exclusivity. Then "two consumers" is not a bug to find but a program
+  that does not compile. This is `[R:make-illegal-states-unrepresentable]`, and
+  `[R:typestate-for-protocols]` where the regime changes across a structure's lifetime.
+  It is the highest-leverage instance of that discipline in the whole domain. The alternative control is a sentence in a
+  header comment, and the failure it prevents is unattributable.
+* **Where the language will not carry the regime, make the control something that runs.** Java
+  has no such handle. In a debug build, record the owning thread on first use and assert it on
+  every later call. Or route all consumption through a single object whose construction is the
+  only place the invariant is stated. A comment is not a control
+  (`[R:guarantee-needs-a-reader]`).
+* **Check the whole class, not only queues.** The other members fail the same way:
+  * an SPSC ring with two producers;
+  * a structure documented as not reentrant, entered from a signal handler or a callback;
+  * a `HashMap` reached from two threads, because the field that held it became shared three
+    refactorings later;
+  * an iterator held across a mutation.
 
-The class is wider than queues, and the other members fail the same way. An SPSC ring with two
-producers. A structure documented as not reentrant, entered from a signal handler or a callback.
-A `HashMap` reached from two threads because the field that held it became shared three
-refactorings later. An iterator held across a mutation. In each case the regime was a hypothesis
-of the correctness argument and nothing in the artefact records it.
+  In each case the regime was a hypothesis of the correctness argument, and nothing in the
+  artefact records it.
 
 Failure-mode check: **what regime does this structure's correctness argument assume, and what
 would fail if I violated it right now?** If the honest answer is "the name says so" or "we are
-careful", the structure is unguarded and the next person to reach for it will not know.
+careful", the structure is unguarded. The next person to reach for it will not know.
 
 ## Memory that has never been touched is not yet memory [R:allocated-is-not-resident]
 
@@ -4298,89 +4383,100 @@ careful", the structure is unguarded and the next person to reach for it will no
 
 > Written down from Ulrich Drepper, "What Every Programmer Should Know About Memory" (2007), on demand paging and the cost of a first touch.
 
-Pre-allocating is not preparing. A successful allocation buys address space; the page arrives on
+Pre-allocating is not preparing. A successful allocation buys address space. The page arrives on
 first touch, and the touch is what costs.
 
-`malloc` and `mmap` hand back virtual addresses. Physical pages are supplied lazily: the first
-write to each page traps into the kernel, which finds a frame, zeroes it -- because the previous
-tenant's data must not leak -- and maps it. So a one-gigabyte buffer allocated at startup and
-first written on the hot path contains roughly a quarter of a million page faults, arriving one
-per page, spread across the first pass over it. Every allocation-free assertion on that path is
-satisfied and every one of them is measuring the wrong thing: nothing called the allocator.
+`malloc` and `mmap` hand back virtual addresses. Physical pages are supplied lazily. The first
+write to each page traps into the kernel, which finds a frame, zeroes it and maps it. It zeroes
+the frame because the previous tenant's data must not leak.
 
-Residency is also not permanent once achieved. Pages can be reclaimed under memory pressure or
-swapped, so a long-lived process that touched its buffers at startup and then left them idle can
-fault again on a path that has been fault-free for a week. That is why the remedy has two halves
-and why only doing the first is a common and expensive mistake.
+```text
+Startup:   allocate a one-gigabyte buffer      not yet written
+Hot path:  first pass of writes over it        roughly a quarter of a million
+                                               page faults, one per page
+Check:     no allocation on the hot path       satisfied: nothing called the
+                                               allocator, and it measures the
+                                               wrong thing
+```
 
-So, for anything on a path with a deadline: write to every page the path will touch, at startup,
-before any real work arrives -- the touch has to be a write, since a read of an untouched page may
-be served by the shared zero page and prove nothing. Then pin it: `mlockall(MCL_CURRENT |
-MCL_FUTURE)`, and no swap on the box. On the JVM, `-XX:+AlwaysPreTouch` does the first half for
-the heap and is worth the slower startup precisely because the cost is moved off the path that
-has a bound.
-
-Huge pages change the arithmetic in both directions and deserve their own decision rather than a
-default. Fewer, larger pages means fewer faults and less TLB pressure; each fault is bigger, and
-transparent huge pages bring a defragmentation path that can stall a thread for milliseconds at
-exactly the wrong moment. Explicit huge pages reserved at boot avoid that; leaving THP on
-`always` and hoping is the shape this domain keeps having to name.
-
-**Touch from the thread that will own the memory, not from the thread doing the setup.** On a
-multi-socket machine the first write also decides *placement*: a page is allocated on the node
-of whoever faults it, so the obvious way to satisfy this rule -- one loop in the initialisation
-thread walking every buffer -- puts every page on that thread's node, and a worker pinned to the
-other socket then reads all of it across the interconnect at roughly twice the local latency.
-The path is now fault-free and entirely remote: a slower steady state bought with a faster first
-message. Pin the owning threads first, then let each of them touch what it will use.
+* **On a path with a deadline, write to every page the path will touch, at startup**, before any
+  real work arrives. The touch must be a write. A read of an untouched page may be served by the
+  shared zero page, and proves nothing. On the JVM, `-XX:+AlwaysPreTouch` does this for the heap.
+  It is worth the slower startup precisely because it moves the cost off the path that has a
+  bound.
+* **Then pin it: `mlockall(MCL_CURRENT | MCL_FUTURE)`, and no swap on the box.** Residency is not
+  permanent once achieved. Pages can be reclaimed under memory pressure, or swapped. A long-lived
+  process that touched its buffers at startup and then left them idle can fault again, on a path
+  that has been fault-free for a week. So the remedy has two halves. Doing only the first is a
+  common and expensive mistake.
+* **Touch from the thread that will own the memory, not from the thread doing the setup.** On a
+  multi-socket machine the first write also decides *placement*: a page is allocated on the node
+  of whoever faults it. The obvious way to satisfy this rule is one loop in the initialisation
+  thread, walking every buffer. That puts every page on that thread's node. A worker pinned to
+  the other socket then reads all of it across the interconnect, at roughly twice the local
+  latency. The path is now fault-free and entirely remote: a slower steady state, bought with a
+  faster first message.
+* **Pin the owning threads first, then let each of them touch what it will use.**
+* **Make huge pages their own decision, not a default.** They change the arithmetic in both
+  directions. Fewer, larger pages mean fewer faults and less TLB pressure, but each fault is
+  bigger. Transparent huge pages bring a defragmentation path that can stall a thread for
+  milliseconds at exactly the wrong moment.
+* **If you choose huge pages, prefer explicit ones reserved at boot to leaving THP on `always` and hoping.**
+  Explicit huge pages avoid that stall. Leaving THP on `always` and hoping is the shape this
+  domain keeps having to name.
 
 Failure-mode check: **has every page this path will touch been written to, by the thread that
-will read it, and what stops it being reclaimed?** Three questions, because answering only the
-first leaves a system that is fast until it goes idle, and answering only the first two leaves
-one that is fast on a single socket.
+will read it, and what stops it being reclaimed?** It is three questions. Answering only the
+first leaves a system that is fast until it goes idle. Answering only the first two leaves one
+that is fast on a single socket.
 
-`[R:no-allocation-on-the-hot-path]` is the sibling and neither subsumes the other -- that one is
-about entering the allocator, this one about the memory it already returned.
-`[R:answer-the-requirement-at-its-layer]` is why the remedies are all a memory policy, a lock, or
+`[R:no-allocation-on-the-hot-path]` is the sibling, and neither subsumes the other. That one is
+about entering the allocator; this one is about the memory the allocator already returned.
+`[R:answer-the-requirement-at-its-layer]` is why the remedies are all a memory policy, a lock or
 a boot parameter: no choice of container or crate reaches this.
-`[R:no-stall-inside-a-publication-window]` is where it bites hardest, because a page fault taken
-between a writer's two stores holds the window open for its whole duration.
+`[R:no-stall-inside-a-publication-window]` is where it bites hardest. A page fault taken between
+a writer's two stores holds the window open for its whole duration.
 
 ## Answer a requirement at the layer it lives at [R:answer-the-requirement-at-its-layer]
 
 > Written for the rust and java audiences.
 
-State which layer a requirement lives at before choosing anything, and satisfy it there.
+A requirement about the machine is not answered by picking a faster crate, a better-reputed
+transport, or an asynchronous API. Those are library-level decisions. They may be correct, and
+they may even help. But they do not *hold* a systems-level constraint. Treating them as though
+they do converts an open question into a closed one with nothing behind it.
 
-A requirement about the machine -- do not perturb a neighbouring isolated core, do not
-fault a page on the send path, do not take a lock a real-time thread contends for -- is
-not answered by picking a faster crate, a better-reputed transport, or an asynchronous
-API. Those are library-level decisions. They may be correct and they may even help, but
-they do not *hold* a systems-level constraint, and treating them as though they do
-converts an open question into a closed one with nothing behind it.
+```text
+Requirement:  do not fault a page on the send path
+Not held by:  a faster crate, a better-reputed transport, an asynchronous API
+Held by:      a pre-faulted and locked mapping
+```
 
-The failure is not the wrong choice; it is the wrong ledger entry. A constraint marked
-satisfied stops being examined. An open constraint is still visible to the next person,
-which makes leaving it open strictly better than closing it at a layer that cannot keep
-it.
+* **Before choosing anything, state which layer the requirement lives at, and satisfy it there.**
+  Requirements about the machine include: do not perturb a neighbouring isolated core, do not
+  fault a page on the send path, do not take a lock a real-time thread contends for.
+* **Name what holds the requirement at that layer**: a CPU affinity mask, an isolated core list,
+  a memory policy, a pre-faulted and locked mapping, a thread priority, a cgroup. If the answer to
+  "what holds this?" is the name of a library, the requirement is unheld.
+* **Leave a requirement open rather than close it at a layer that cannot keep it.** The failure is
+  not the wrong choice; it is the wrong ledger entry. A constraint marked satisfied stops being
+  examined. An open constraint is still visible to the next person. So leaving it open is
+  strictly better.
+* **Then run the second pass.** `[R:attack-the-design-in-a-second-pass]` exists because the
+  person who chose the mechanism is the last person able to see that they answered at the wrong
+  layer.
 
-So name the layer explicitly, then name what holds the requirement there: a CPU affinity
-mask, an isolated core list, a memory policy, a pre-faulted and locked mapping, a thread
-priority, a cgroup. If the answer to "what holds this?" is the name of a library, the
-requirement is unheld.
+Failure-mode check: **what holds this requirement, and is the answer the name of a library?**
 
-Two rules meet here and neither subsumes this one. `[R:measure-cost-per-task]` governs
-*how to choose* a mechanism -- by what it actually costs and touches, never by
-reputation -- and its failure-mode check asks under what configuration the mechanism
-causes the exact harm it was chosen to prevent. That check is necessary and it is not
-sufficient: a mechanism can pass it and still be the wrong layer to have asked at.
-`[R:guarantee-needs-a-reader]` is the general form of the ledger failure -- a claim with
-nothing reading the state it asserts -- and this is the shape that claim takes when the
-state in question is a property of the machine rather than of the code.
+Two rules meet here, and neither subsumes this one:
 
-Then run the pass the sibling rule requires: `[R:attack-the-design-in-a-second-pass]`
-exists because the person who chose the mechanism is the last person able to see that
-they answered at the wrong layer.
+* `[R:measure-cost-per-task]` governs *how to choose* a mechanism: by what it actually costs and
+  touches, never by reputation. Its failure-mode check asks under what configuration the mechanism
+  causes the exact harm it was chosen to prevent. That check is necessary and not sufficient: a
+  mechanism can pass it and still be the wrong layer to have asked at.
+* `[R:guarantee-needs-a-reader]` is the general form of the ledger failure: a claim with nothing
+  reading the state it asserts. This rule is the shape that claim takes when the state is a
+  property of the machine rather than of the code.
 
 ## Attack the design in a separate pass, and build nothing in it [R:attack-the-design-in-a-second-pass]
 
@@ -4388,84 +4484,96 @@ they answered at the wrong layer.
 
 > Has recurred 1 time(s) since it was written; most recently 2026-09-14.
 
-When a component is finished, do a second pass whose only job is to attack it. Build
-nothing in that pass.
+The pass that produced a design cannot review it. It carries every assumption that went into the
+design, including the ones nobody stated. It reads the output as confirmation, because
+confirmation is what it was optimising for. A review folded into the build is not a weak review.
+It is the build, wearing a different label.
 
-The pass that produced a design cannot review it. It carries every assumption that went
-into the design, including the ones nobody stated, and it will read the output as
-confirmation because that is what it was optimising for. A review folded into the build
-is not a weak review; it is the build, wearing a different label.
+```text
+Evidence:  the install command exited zero and printed nothing
+Read as:   a successful install
+Opposite:  the old binary was already there, and nothing was rebuilt
+```
 
-So separate it in time and in intent, and give it something to do:
+* **When a component is finished, do a second pass whose only job is to attack it.** Build
+  nothing in that pass. Separate it from the build in time and in intent, and give it the four
+  jobs below.
+* **Justify the choice against the simpler alternative that was not taken.** Ask "why not the
+  obvious thing", not "is this good". If the obvious thing was never considered, that is the
+  finding.
+* **Walk the failure modes out loud.** Under what configuration does this do the thing it was
+  chosen to prevent? What does it do under saturation, on a cold cache, on the first message
+  after an idle period, and when the peer is slow rather than absent?
+* **Prove the stated constraint; do not restate it.** "It does not perturb the isolated cores" is
+  a claim. The affinity mask, the thread inventory and the measurement are the proof.
+  `[R:answer-the-requirement-at-its-layer]` is what this pass is usually checking.
+* **Ask what the evidence would look like if the opposite were true.** An artefact that exists, a
+  command that exited zero and a test that passed are all compatible with the work never having
+  happened. That is `[R:verdict-survives-the-channel]`, and it is the single most common thing
+  this pass catches.
+* **Make the pass mandatory for anything latency-sensitive.** There the failure does not announce
+  itself. A design that perturbs a neighbouring core, allocates on a send path, or faults a page
+  under load still passes every functional test. The cost appears as unexplained tail latency
+  somewhere else entirely. Somebody who was not there meets it days later, and can attribute it
+  to nothing.
 
-- **Justify the choice against the simpler alternative that was not taken.** Not "is this
-  good" but "why not the obvious thing" -- and if the answer is that the obvious thing was
-  never considered, that is the finding.
-- **Walk the failure modes out loud.** Under what configuration does this do the thing it
-  was chosen to prevent? What does it do under saturation, on a cold cache, on the first
-  message after an idle period, when the peer is slow rather than absent?
-- **Prove the stated constraint, do not restate it.** "It does not perturb the isolated
-  cores" is a claim; the affinity mask, the thread inventory and the measurement are the
-  proof. `[R:answer-the-requirement-at-its-layer]` is what this pass is usually checking.
-- **Ask what the evidence would look like if the opposite were true.** An artefact that
-  exists, a command that exited zero and a test that passed are all compatible with the
-  work never having happened -- which is `[R:verdict-survives-the-channel]`, and it is the
-  single most common thing this pass catches.
-
-**Mandatory for anything latency-sensitive.** In that domain the failure does not announce
-itself: a design that perturbs a neighbouring core, allocates on a send path, or faults a
-page under load still passes every functional test, and the cost appears as unexplained
-tail latency somewhere else entirely -- attributable to nothing, days later, by somebody
-who was not there.
+Failure-mode check: **did a separate pass that built nothing walk the failure modes, justify the
+choice against the simpler alternative, and ask what the evidence would show if the opposite were
+true?**
 
 ## A latency-bounded path does not enter the allocator [R:no-allocation-on-the-hot-path]
 
 > Written for the rust and java audiences.
 
-A path with a latency bound owns its memory before the path starts.
+A path with a latency bound owns its memory before the path starts. A bound you can state about
+an algorithm is a bound on the algorithm. Allocation is how it stops being a bound on the
+program.
 
-The bound you can state about an algorithm is a bound on the algorithm. Allocation is how
-it stops being a bound on the program: the fast path of a modern allocator is a few
-nanoseconds and a handful of instructions, and its slow path takes a lock, asks the kernel
-for pages, faults them in on first touch, or -- on a managed runtime -- stops the
-application. Those are not rare events that can be amortised into an average. They are the
-tail, and the tail is the number the requirement was written about.
+```rust
+fn encode(m: &Msg) -> Vec<u8>                 // returns an owned buffer: allocates
+fn encode(m: &Msg, out: &mut [u8]) -> usize   // writes into the caller's buffer
+```
 
-A concurrent collector does not remove this; it changes what you pay and when. ZGC and
-Shenandoah move the bulk of the work off the stop-the-world pause, which is why their
-pause figures are quoted in sub-milliseconds and why those figures are then read as
-"allocation is free here". They are not the same claim. The collector now runs
-*alongside* the application, competing for cores and memory bandwidth with the path that
-has the deadline, and when the allocation rate outruns what it can reclaim concurrently
-the allocating thread is stalled until it can -- an allocation stall, which does not
-appear in the pause metric at all. So the number that governs a bounded path is the
-allocation **rate** the path sustains, not the collector's advertised pause. Quoting the
-pause is the managed-runtime instance of `[R:measure-the-claim-not-a-subset]`: a real
-measurement of one thing, offered against a claim about another.
+* **Allocate before the path starts, not on it.** The fast path of a modern allocator is a few
+  nanoseconds and a handful of instructions. Its slow path takes a lock, refills an arena, asks
+  the kernel for pages, faults them in on first touch, or, on a managed runtime, stops the application. These
+  are not rare events that an average can absorb. They are the tail, and the requirement was
+  written about the tail.
+* **On a managed runtime, govern the path by the allocation rate it sustains, not by the
+  collector's advertised pause.** A concurrent collector does not remove the cost; it changes
+  what you pay and when. ZGC and Shenandoah move the bulk of the work off the stop-the-world
+  pause. That is why their pause figures are quoted in sub-milliseconds, and why readers then
+  take those figures to mean "allocation is free here". They are not the same claim.
+* **Count the collector's concurrent cost and its allocation stalls.** The collector now runs
+  alongside the application. It competes for cores and memory bandwidth with the path that has
+  the deadline. When the allocation rate outruns what it can reclaim concurrently, it stalls the
+  allocating thread until it can. That allocation stall does not appear in the pause metric at
+  all. Quoting the pause is the managed-runtime instance of `[R:measure-the-claim-not-a-subset]`:
+  a real measurement of one thing, offered against a claim about another.
+* **Use an intrusive queue, and keep its API from boxing each message.** In an intrusive queue
+  the node is a field inside the caller's message, already allocated and already resident. So
+  enqueue stores pointers and never asks anyone for memory. That is why a lock-free queue worth
+  using is intrusive. An API that boxes each message undoes the queue's entire argument, and
+  every benchmark of the queue itself stays intact. This is
+  `[R:answer-the-requirement-at-its-layer]`: the requirement is held one layer above where it
+  was measured.
+* **Look for allocation that never says the word.** Each of these allocates: a vector that
+  grows, a hash map that rehashes, a formatted log line, a boxed closure, a trait object
+  returned by value, a collected iterator, an error type that carries a `String`. In Java, every
+  one of those, plus autoboxing and varargs.
+* **Make allocation fail loudly instead of relying on memory.** The control cannot be "remember
+  not to allocate". Pre-size every collection, and assert that its capacity never changes. Take
+  the buffer as a parameter instead of returning an owned one. Where the platform allows it,
+  install an allocator that aborts when called from a thread marked hot. A path that cannot
+  allocate without failing loudly is `[R:prefer-by-construction]`. A path that is merely meant not to
+  allocate is prose.
+* **Pre-fault and lock the pages too, as a separate argument.** It is the same argument one level
+  down, and it must be made separately. Memory that is allocated but never touched is not
+  resident. So the first write on the send path is a page fault, whether or not anything called
+  the allocator.
 
-This is why a lock-free queue worth using is *intrusive*: the node is a field inside the
-caller's message, already allocated, already resident, so enqueue stores pointers and
-never asks anyone for memory. Wrapping that queue in an API that boxes each message
-undoes its entire argument while leaving every benchmark of the queue itself intact --
-`[R:answer-the-requirement-at-its-layer]`, with the requirement held one layer above where
-it was measured.
-
-Allocation is easy to reintroduce without writing the word. A vector that grows, a hash
-map that rehashes, a formatted log line, a boxed closure, a trait object returned by
-value, a collected iterator, an error type that carries a `String` -- and in Java, every
-one of those plus autoboxing and varargs. So the control cannot be "remember not to
-allocate": pre-size every collection and assert its capacity never changes, take the
-buffer as a parameter instead of returning an owned one, and where the platform allows it,
-install an allocator that aborts when called from a thread marked hot. A path that cannot
-allocate without failing loudly is `[R:prefer-by-construction]`; a path that merely should
-not is prose.
-
-Failure-mode check, for every call on a bounded path: **what does this do when the
-allocator takes its slow path, and what proved this cannot reach the allocator at all?**
-
-Pre-faulting and locking the pages is the same argument one level down, and it has to be
-made separately: memory that is allocated but never touched is not resident, so the first
-write on the send path is a page fault whether or not anything called the allocator.
+Failure-mode check, for every call on a bounded path: **what does this do when the allocator
+takes its slow path, and what proved this cannot reach the allocator at all?**
 
 ## A load generator that waits for the system deletes the system's worst latencies [R:no-coordinated-omission]
 
@@ -4473,49 +4581,58 @@ write on the send path is a page fault whether or not anything called the alloca
 
 > Written down from Gil Tene, "How NOT to Measure Latency"; and HdrHistogram's recordValueWithExpectedInterval, which exists to correct it.
 
-Ask, before reporting any latency figure: **when the system under test stalls, does my load
-generator stall with it?** If it does, the figure is not a percentile of the system's behaviour.
+A closed-loop generator sends a request, waits for the response, then sends the next. It is the
+natural way to write one, and it measures the wrong thing. When the system under test stalls, the
+generator stalls with it. The figure it reports is then not a percentile of the system's
+behaviour.
 
-A closed-loop generator sends a request, waits for the response, then sends the next. That is the
-natural way to write one and it is measuring the wrong thing. Suppose the intended rate is one
-request every 10ms and the system stalls for one second. A closed-loop generator issues **one**
-request during that second and records **one** sample of 1000ms. An open-loop generator, or a real
-user population, would have issued a hundred: the first waits 1000ms, the next 990ms, the next
-980ms, down to the last. The true contribution of that stall is a hundred samples averaging about
-500ms. The closed-loop generator recorded one.
+```text
+Intended rate: one request every 10ms.   The system stalls for one second.
+Closed loop:   issues one request in that second, records one sample of 1000ms.
+Open loop, or a real user population:  issues a hundred.
+               The first waits 1000ms, the next 990ms, the next 980ms, down to the last.
+               The stall's true contribution: a hundred samples averaging about 500ms.
+```
 
-The consequence is not a small error and not a noisy one. Ninety-nine of the hundred worst samples
-were never taken, so they cannot appear at any percentile, and the tail -- the only part of the
-distribution anyone asked about -- is computed over a sample set from which the bad events were
-systematically removed. This is how "the 99.9th percentile is 2ms" and "the 99.9th percentile is
-800ms" can both be measurements of the same system on the same afternoon.
+The error is neither small nor noisy. Ninety-nine of the hundred worst samples were never taken,
+so they cannot appear at any percentile. The tail is the only part of the distribution anyone
+asked about. It is computed over a sample set with the bad events systematically removed. That
+is how "the 99.9th percentile is 2ms" and "the 99.9th percentile is 800ms" can both be
+measurements of the same system on the same afternoon.
 
-Three properties make it worse than ordinary measurement error, and they are the reason this needs
-a rule rather than care:
+Three properties make it worse than ordinary measurement error. They are why it needs a rule, not
+care:
 
 * **It is systematic, not random.** Running longer, repeating the experiment, or averaging across
   runs does not reduce it. Every run omits the same events for the same reason.
 * **It always flatters.** The bias has one direction. A number that is wrong in an unknown
   direction invites suspicion; a number that is always optimistic gets believed.
 * **It scales with the badness it hides.** The worse the stall, the more samples the generator
-  fails to take, so the measurement degrades fastest exactly where the system does.
+  fails to take. So the measurement degrades fastest exactly where the system does.
 
-So: drive load open-loop at a stated rate, and record each request's latency from the time it
-**should have been sent**, not from the time the generator got round to sending it. Where an
-existing closed-loop harness cannot be replaced, correct the recording --
-`recordValueWithExpectedInterval` exists for precisely this and is not an optional refinement.
-And report the intended rate beside the percentile: a tail latency with no load attached to it is
-not a measurement of anything, which is the same point `[R:no-retry-loop-on-a-contended-path]`
-makes about producer counts.
+The actions:
+
+* **Before reporting any latency figure, ask: when the system under test stalls, does my load
+  generator stall with it?** If it does, the figure is not a percentile of the system's
+  behaviour.
+* **Drive load open-loop, at a stated rate.**
+* **Record each request's latency from the time it was due to be sent**, not from the time the
+  generator got round to sending it.
+* **Where a closed-loop harness cannot be replaced, correct the recording.**
+  `recordValueWithExpectedInterval` exists for precisely this. It is not an optional refinement.
+* **Report the intended rate beside the percentile.** A tail latency with no load attached to it
+  is not a measurement of anything. `[R:no-retry-loop-on-a-contended-path]` makes the same point
+  about producer counts.
 
 Failure-mode check: **what stops my instrument from taking a sample, and would it stop at the
 moments I care about?**
 
-`[R:measure-the-claim-not-a-subset]` is the near neighbour and the two are deliberately separate.
+`[R:measure-the-claim-not-a-subset]` is the near neighbour, and the two are deliberately separate.
 There, an analyst measures a narrower set than the claim covers and manufactures a discrepancy;
-the remedy is to state the scope. Here the *instrument* silently deletes samples while the analyst
-does everything right, the scope looks identical, and the remedy is in the harness rather than in
-the reasoning. Same family -- a subset wearing the whole -- different mechanism and different fix.
+the remedy is to state the scope. Here the instrument silently deletes samples while the analyst
+does everything right. The scope looks identical, and the remedy is in the harness, not in the
+reasoning. Both are one family, a subset wearing the whole, with a different mechanism and a
+different fix.
 
 ## Two hot values on one cache line contend without sharing anything [R:no-false-sharing-on-a-hot-line]
 
@@ -4523,41 +4640,45 @@ the reasoning. Same family -- a subset wearing the whole -- different mechanism 
 
 > Written down from Ulrich Drepper, "What Every Programmer Should Know About Memory" (2007), §3.3 on cache coherency and §6.4 on multi-threaded optimisation.
 
-Know which cache line each hot field lands on, and who writes each line. Sharing a line is sharing,
-whatever the program thinks it is doing.
-
-Coherence is maintained per line, not per variable -- 64 bytes on x86-64 and most ARM, 128 on some
-Apple parts. Two independent counters declared next to each other occupy one line, so a write by
-core A invalidates core B's copy and B's next write must fetch it back. The threads never touch a
-common value and never take a lock; they simply pass one line back and forth at the cost of a
+Coherence is maintained per line, not per variable: 64 bytes on x86-64 and most ARM, 128 on
+some Apple parts. Two independent counters declared next to each other occupy one line. A write
+by core A invalidates core B's copy, and B's next write must fetch it back. The threads never
+touch a common value and never take a lock. They pass one line back and forth, at the cost of a
 cross-core transfer each time. Nothing in the source says "shared", which is why this survives
-review: the code is correct, the design is correct, and the layout is the defect.
+review. The code is correct, the design is correct, and the layout is the defect.
 
-The instance worth memorising is the one in the structure this domain keeps reaching for. A ring
-buffer or queue has a head written only by producers and a tail written only by consumers. Declare
-them as two adjacent fields and every enqueue invalidates the line the consumer is reading its
-tail from. The queue was chosen so that two threads would not contend, and the field order gave
-the contention back.
+```rust
+struct RingShared { head: AtomicUsize, tail: AtomicUsize } // adjacent: one line
 
-The other reliable sites: an array of per-thread or per-core counters indexed by id, a lock placed
-immediately before the data it protects, a flag beside the buffer it guards, and any struct where
-a hot mutable field sits next to a hot read-only one -- the readers are invalidated by every write
-even though they never write.
+#[repr(align(64))]
+struct Line(AtomicUsize);
+struct RingPadded { head: Line, tail: Line }               // separated
+```
 
-Separate what different cores write. `#[repr(align(64))]` on the field's wrapper type in Rust,
-padding either side in C, `@Contended` on the JVM -- which does nothing unless
-`-XX:-RestrictContended` is set, a detail that turns the fix into a comment if it is missed. Then
-**verify the separation survived**: alignment attributes can be dropped by an allocator that
-returns a less-aligned block, by a `Vec` of padded elements whose base is not aligned, or by a
-field the compiler reordered. `[R:verify-the-abstraction-compiled-away]` applies exactly -- the
-padding is a claim about the emitted layout, so read the layout rather than the source.
-
-Pad what is measurably contended and nothing else. Every padded field is cache the rest of the
-program does not get, and a struct padded everywhere on principle trades a contention problem for
-a capacity problem, which is the same mistake with better intentions.
+* **Know which cache line each hot field lands on, and who writes each line.** Sharing a line is
+  sharing, whatever the program thinks it is doing.
+* **Look first at the head and tail of a queue.** This is the instance worth memorising, in the
+  structure this domain keeps reaching for. In a ring buffer or queue, only producers write the
+  head and only consumers write the tail. Declare them as two adjacent fields, and every enqueue
+  invalidates the line the consumer reads its tail from. The queue was chosen so that two
+  threads would not contend, and the field order gave the contention back.
+* **Check the other reliable sites**: an array of per-thread or per-core counters indexed by
+  id; a lock placed immediately before the data it protects; a flag beside the buffer it guards;
+  any struct where a hot mutable field sits next to a hot read-only one. In that last case the
+  readers are invalidated by every write, even though they never write.
+* **Separate what different cores write.** In Rust, put `#[repr(align(64))]` on the field's
+  wrapper type. In C, pad either side. On the JVM, use `@Contended`. It does nothing unless
+  `-XX:-RestrictContended` is set; miss that detail and the fix is a comment.
+* **Then verify the separation survived.** An allocator that returns a less-aligned block can
+  drop the alignment. So can a `Vec` of padded elements whose base is not aligned, or a field
+  the compiler reordered. `[R:verify-the-abstraction-compiled-away]` applies exactly: the padding
+  is a claim about the emitted layout, so read the layout rather than the source.
+* **Pad what is measurably contended, and nothing else.** Every padded field is cache the rest
+  of the program does not get. A struct padded everywhere on principle trades a contention
+  problem for a capacity problem. That is the same mistake, with better intentions.
 
 Failure-mode check: **which line does each of these hot fields land on, and which cores write
-that line?** If the answer needs a diagram of the struct, draw it -- that diagram is the design.
+that line?** If the answer needs a diagram of the struct, draw it. That diagram is the design.
 
 ## A contended path completes in a fixed number of steps, or its worst case is unbounded [R:no-retry-loop-on-a-contended-path]
 
@@ -4568,51 +4689,63 @@ that line?** If the answer needs a diagram of the struct, draw it -- that diagra
 On a path many writers contend for, prefer a structure whose writer side is a single
 unconditional atomic operation over one that retries until it wins.
 
-The Vyukov MPSC enqueue is the shape to reach for: swap the new node into the head with
-one atomic exchange, then store the back-link. The exchange cannot fail, so it cannot be
-retried, so the number of attempts is one whether one producer is pushing or sixty.
+```rust
+// Vyukov MPSC push: one exchange, which cannot fail.
+let prev = self.head.swap(node, AcqRel);  // attempts: one, with 1 producer or 60
+(*prev).next.store(node, Release);        // then the back-link
 
-**That is a bound on steps, not on time, and the difference is the whole of what this rule
-does and does not promise.** An exchange under contention still has to take the cache line
-exclusively, and the line can only be in one core's cache at a time, so sixty producers
-hammering it queue for it: the *time* for one enqueue grows with the number of contenders
-even though the *step count* does not. What wait-freedom buys is that the growth is linear
-and every attempt makes progress. A retry loop has no such floor -- an unlucky writer can
-lose repeatedly, and the arrival of more contenders both lengthens each round and makes
-losing more likely, so the tail grows faster than linearly and has no bound the code can
-state. Choose the exchange because its worst case is a queue you can reason about, not
-because it is free.
+// Treiber push: compare-and-swap until this writer wins.
+loop {
+    let head = self.head.load(Acquire);
+    (*node).next = head;
+    if self.head.compare_exchange(head, node, Release, Relaxed).is_ok() {
+        break;                            // attempts: no bound the code can state
+    }
+}
+```
 
-A Treiber-style CAS loop is the shape to justify before using. Read the head, build the
-node, compare-and-swap, and go round again if somebody else got there first. Every
-individual operation is cheap and the structure is lock-free by the textbook definition,
-which guarantees that *the system* makes progress -- it guarantees nothing whatever about
-*this writer*, which may lose arbitrarily many times. Lock-freedom is a liveness property
-of the ensemble; latency is a property of the individual, and the two are routinely
-confused because the word "free" is doing work it was never asked to do.
+* **Make the writer side one unconditional atomic operation.** The Vyukov MPSC enqueue swaps the
+  new node into the head with one atomic exchange, then stores the back-link. The exchange cannot
+  fail, so it cannot be retried. The number of attempts is one, whether one producer is pushing
+  or sixty.
+* **Treat that as a bound on steps, not on time.** That difference is the whole of what this rule
+  does and does not promise. Under contention, an exchange still has to take the cache line
+  exclusively. The line can be in only one core's cache at a time, so sixty producers hammering
+  it queue for it. The *time* for one enqueue grows with the number of contenders, even though
+  the *step count* does not.
+* **Choose the exchange because its worst case is a queue you can reason about, not because it is
+  free.** Wait-freedom buys two things: the growth is linear, and every attempt makes progress. A
+  retry loop has no such floor, and an unlucky writer can lose repeatedly. More contenders both
+  lengthen each round and make losing more likely. So the tail grows faster than linearly, and
+  has no bound the code can state.
+* **Justify a Treiber-style CAS loop before using it.** It reads the head, builds the node,
+  compares-and-swaps, and goes round again if somebody else got there first. Every individual
+  operation is cheap. The structure is lock-free by the textbook definition, which guarantees
+  that *the system* makes progress. It guarantees nothing whatever about *this writer*, which may
+  lose arbitrarily many times.
+* **Read lock-freedom as a property of the ensemble, and latency as a property of the
+  individual.** Lock-freedom is a liveness property of the ensemble. The two are routinely
+  confused, because the word "free" is doing work it was never asked to do.
+* **Read the progress guarantee per role, never for the structure as a whole.** Vyukov's own
+  summary is "wait-free and fast producers", and it is exact about producers. The consumer of the
+  same queue is **obstruction-free**: a producer descheduled mid-push can hold it up. That is the
+  algorithm's listed disadvantage, not a subtlety of it. A structure described by the guarantee of
+  its best-served role gets adopted for the role it serves worst.
+* **Report every producer-side latency with the producer count it was taken at.** This
+  measurement trap is what makes this a rule rather than a preference. A retry loop's mean is
+  almost unaffected by contention, because most attempts succeed first time. What moves is the
+  tail, and it moves superlinearly. A benchmark at two producers and a production deployment at
+  thirty-two are not the same experiment. A load test at a low producer count cannot see it.
 
-Read the progress guarantee per role, never for the structure as a whole. Vyukov's own
-summary is "wait-free and fast producers", and it is exact -- about producers. The
-consumer of the same queue is **obstruction-free**: it can be held up by a producer that
-was descheduled mid-push, which is the listed disadvantage of the algorithm rather than a
-subtlety of it. A structure described by the guarantee of its best-served role will be
-adopted for the role it serves worst.
+Failure-mode check, before adopting any lock-free structure on a contended path: **how many times
+can one writer go round before it succeeds, and what bounds that number?** If the answer is "in
+practice, not many", the path is unbounded and nothing holds it.
 
-The measurement trap is what makes this worth a rule rather than a preference. A retry
-loop's mean is almost unaffected by contention, because most attempts succeed first
-time. What moves is the tail, and it moves superlinearly, so a benchmark at two producers
-and a production deployment at thirty-two are not the same experiment. Do not report a
-producer-side latency without reporting the producer count it was taken at.
-
-Failure-mode check, before adopting any lock-free structure on a contended path: **how
-many times can one writer go round before it succeeds, and what bounds that number?** If
-the answer is "in practice, not many", the path is unbounded and nothing holds it.
-
-`[R:measure-cost-per-task]` is the general form -- choose by what a mechanism actually
-costs, never by its reputation -- and "lock-free" is exactly the kind of reputation it
-warns about. `[R:answer-the-requirement-at-its-layer]` is the sibling that catches the
-other half: a bounded producer path is a property of the algorithm, and it does not
-survive being wrapped in something that allocates or takes a lock.
+* `[R:measure-cost-per-task]` is the general form: choose by what a mechanism actually costs,
+  never by its reputation. "Lock-free" is exactly the kind of reputation it warns about.
+* `[R:answer-the-requirement-at-its-layer]` is the sibling that catches the other half. A bounded
+  producer path is a property of the algorithm. It does not survive being wrapped in something
+  that allocates or takes a lock.
 
 ## A writer that can be stopped mid-publication makes the reader's latency the scheduler's [R:no-stall-inside-a-publication-window]
 
@@ -4620,106 +4753,114 @@ survive being wrapped in something that allocates or takes a lock.
 
 > Written down from Dmitry Vyukov, Intrusive MPSC node-based queue, 1024cores (sites.google.com/site/1024cores).
 
-Before adopting a structure whose publication is two stores, name everything that can stop
-the writer between them -- and treat the reader's worst case as however long that lasts.
+Before you adopt a structure whose publication is two stores, name everything that can stop
+the writer between them. The reader's worst case is however long that lasts.
 
-The window is the same one the reader-side rule describes, seen from the other end. A
-producer in Vyukov's MPSC queue performs the exchange, and at the point his source marks
-`(*)` it has become the head while the previous node does not yet point to it. If the
-producer is stopped there, the consumer cannot reach an item that is already in the queue.
-His own summary is blunt about it: *"If producer blocked in (*), then consumer is blocked
-too."*
+The window is the one the reader-side rule describes, seen from the other end. A producer in
+Vyukov's MPSC queue performs the exchange. At the point his source marks `(*)`, it has become
+the head, and the previous node does not yet point to it. If the producer is stopped there, the
+consumer cannot reach an item that is already in the queue. His own summary is blunt: *"If
+producer blocked in (*), then consumer is blocked too."*
 
-So the consumer's latency bound is not a property of the queue. It is a property of
-whatever can suspend a producer:
+```rust
+let prev = head.swap(node, AcqRel);    // store 1: node is now the head
+// (*): a producer stopped here leaves the consumer unable to reach node
+(*prev).next.store(node, Release);     // store 2: node is now reachable
+```
 
-* **Cancellation.** A thread cancelled inside the window never closes it. The item is
-  unreachable permanently, not slowly -- this is a deadlock, not a delay.
-* **Preemption.** The producer loses its timeslice, or a higher-priority thread takes the
-  core. The consumer waits for the producer to be scheduled again.
-* **A safepoint or a collection pause.** On a managed runtime the producer is stopped by
-  the runtime rather than by anything in the code, and the window is held for the whole
-  pause.
-* **A page fault** on the node's own memory, which is why `[R:no-allocation-on-the-hot-path]`
-  and its pre-faulting paragraph are load-bearing here rather than merely adjacent.
-* **Migration, steal time, a debugger, a signal handler that runs long.**
+So the consumer's latency bound is not a property of the queue. It is a property of whatever
+can suspend a producer inside the window:
 
-The sharp case is priority inversion, and it is sharp because the usual remedy is
-unavailable. A low-priority producer stopped in the window holds up a high-priority
-consumer -- the textbook shape -- but there is no lock, so there is no priority-inheritance
-protocol to enable, and nothing in the structure to hand a priority to. The mitigation has
-to be arranged outside the algorithm or it does not exist: producers at no lower priority
-than the consumer, or cooperative scheduling, or both. A "lock-free" label reliably reads
-as "immune to inversion", and here it is the opposite -- it removes the mechanism that
-would have solved it.
+* Cancellation. A thread cancelled inside the window never closes it. The item is unreachable
+  permanently, not slowly: this is a deadlock, not a delay.
+* Preemption. The producer loses its timeslice, or a higher-priority thread takes the core. The
+  consumer waits for the producer to be scheduled again.
+* A safepoint or a collection pause. On a managed runtime the runtime stops the producer, not
+  anything in the code. The window is held for the whole pause.
+* A page fault on the node's own memory. That is why `[R:no-allocation-on-the-hot-path]` and its
+  pre-faulting paragraph are load-bearing here, not merely adjacent.
+* Migration, steal time, a debugger, a signal handler that runs long.
 
-The remedies are all systems-layer, which is the point:
+The remedies are all at the systems layer, and that is the point.
 
-* Do not enqueue from a thread that can be cancelled, and keep insertions outside
-  cancellable sections -- the C11 implementation of this algorithm says exactly this, and
+* **Enqueue only from a thread that cannot be cancelled, and keep insertions outside
+  cancellable sections.** The C11 implementation of this algorithm says exactly this. It
   recommends a cooperative threading model instead.
-* Do not enqueue from a signal handler, a finalizer, or any context the runtime may stop.
-* Give producers a priority and an affinity that bound how long they can be off-core, and
-  state the bound.
-* Where the reader has a hard deadline, prefer a structure whose publication is a **single**
-  release store -- a bounded slot array with a sequence counter, the shape of Vyukov's own
-  bounded MPMC queue -- and pay for it in capacity. An unbounded queue with a two-store
-  publication trades a memory bound for a latency bound, and that trade should be made on
-  purpose.
+* **Never enqueue from a signal handler, a finalizer, or any context the runtime may stop.**
+* **Run producers at no lower priority than the consumer, or schedule cooperatively, or both.**
+  Priority inversion is the sharp case, because the usual remedy is unavailable. A low-priority
+  producer stopped in the window holds up a high-priority consumer: the textbook shape. But
+  there is no lock, so there is no priority-inheritance protocol to enable. Nothing in the
+  structure can be handed a priority. The mitigation must be arranged outside the algorithm, or
+  it does not exist.
+* **Read "lock-free" as the loss of the inversion remedy, not as immunity to inversion.** The
+  label reliably reads as "immune to inversion". Here it is the opposite: it removes the
+  mechanism that would have solved it.
+* **Give producers a priority and an affinity that bound how long they can be off-core, and
+  state the bound.**
+* **Where the reader has a hard deadline, prefer a structure whose publication is a single
+  release store, and pay for it in capacity.** One such shape is a bounded slot array with a
+  sequence counter, as in Vyukov's own bounded MPMC queue. An unbounded queue with a two-store
+  publication trades a memory bound for a latency bound. Make that trade on purpose.
 
-Failure-mode check, before a two-store publication goes on a path with a deadline: **what
-can stop this thread between the two stores, and what is the reader's latency while it is
-stopped?** If the answer names the scheduler or the collector, the deadline is held by
-neither.
+Failure-mode check: **what can stop this thread between the two stores, and what is the reader's
+latency while it is stopped?** Ask it before a two-store publication goes on a path with a
+deadline. If the answer names the scheduler or the collector, the deadline is held by neither.
 
 `[R:answer-the-requirement-at-its-layer]` is why none of the remedies above is a library
-choice: every one of them is a priority, an affinity, a threading model or a page
-residency decision, and swapping the queue implementation answers none of them.
-`[R:no-retry-loop-on-a-contended-path]` is what the window bought -- a wait-free producer --
-and this rule is the invoice. `[R:transient-state-is-not-a-terminal-state]` is the reader's
-obligation inside the same window; satisfying it is necessary and does nothing whatever
-about a writer that has stopped.
+choice. Each is a priority, an affinity, a threading model or a page residency decision, and
+swapping the queue implementation answers none of them.
+`[R:no-retry-loop-on-a-contended-path]` is what the window bought, a wait-free producer. This
+rule is the invoice.
+`[R:transient-state-is-not-a-terminal-state]` is the reader's obligation inside the same window.
+Satisfying it is necessary, and does nothing whatever about a writer that has stopped.
 
 ## A syscall on a bounded path hands the deadline to the kernel [R:no-syscall-on-a-bounded-path]
 
 > Written for the rust and java audiences.
 
-Know which calls on the path enter the kernel. The answer is not readable from the source, because
-nothing about the spelling distinguishes a syscall from a function call.
+Which calls on a path enter the kernel cannot be read from the source. Nothing about the
+spelling distinguishes a syscall from a function call.
 
 A mode switch is the floor, not the cost. On top of it sits whatever the kernel does inside the
 call, plus what it evicts: the return comes back to a cache and TLB partly filled with kernel
-working set. The floor itself moved within living memory -- the Spectre and Meltdown mitigations
-(page-table isolation, indirect-branch controls) multiplied the entry and exit cost several times
-over, so a great deal of latency-sensitive code was measured and written in a world that no longer
-exists and has never been re-measured in this one.
+working set. The floor itself moved within living memory. The Spectre and Meltdown mitigations
+(page-table isolation, indirect-branch controls) multiplied the entry and exit cost several
+times over. A great deal of latency-sensitive code was measured and written in a world that no
+longer exists, and has never been re-measured in this one.
 
-The calls that reach the kernel without announcing it are the ones to look for:
+```c
+clock_gettime(CLOCK_MONOTONIC, &ts);  // clocksource TSC: vDSO, no syscall
+                                      // HPET or acpi_pm: the same call traps
+```
 
-* **The clock.** `clock_gettime` is served from the vDSO -- no syscall, tens of nanoseconds --
-  only while the clocksource is TSC. With the clocksource at HPET or `acpi_pm`, the same call
-  traps, and costs a microsecond or more. Read
-  `/sys/devices/system/clocksource/*/current_clocksource` on the actual machine rather than
-  assuming. A timestamp taken per message is the commonest way this lands on a hot path.
-* **Logging.** A log call that formats and writes is a write syscall, and a blocking one if the
-  sink is a pipe or a full buffer. Format and hand off; never write from the path.
-* **Allocation.** The allocator's fast path is userspace; its slow path is `mmap` or `brk`. This
-  is the kernel-side half of `[R:no-allocation-on-the-hot-path]`, and `[R:allocated-is-not-resident]`
-  is the same trap reached without any call at all -- a page fault is a trap into the kernel that
-  no audit of call sites will find.
-* **Locks.** An uncontended futex-based mutex stays in userspace; a contended one enters the
-  kernel to sleep. So the lock's cost is a function of the contention, which is a function of
-  load, which is why it is absent from every unloaded measurement.
-* **Sockets.** Every send and receive, unless the path is kernel bypass or busy-poll.
-
-Remedies are per-call and mostly mean moving the work off the path rather than making it cheaper:
-batch and defer logging to another thread, take the timestamp once and pass it, pre-allocate and
-pre-fault, keep locks uncontended or remove them, and use bypass or busy-polling where the I/O
-itself is the bound.
+* **Know which calls on the path enter the kernel.** The calls that reach it without announcing
+  it are the ones to look for, and the bullets below name them.
+* **Read the clocksource on the actual machine, rather than assuming it.** `clock_gettime` is
+  served from the vDSO, with no syscall, in tens of nanoseconds, only while the clocksource is
+  TSC. With the clocksource at HPET or `acpi_pm`, the same call traps, and costs a microsecond or
+  more. Read `/sys/devices/system/clocksource/*/current_clocksource`. A timestamp taken per
+  message is the commonest way this lands on a hot path.
+* **Take the timestamp once and pass it.**
+* **Format and hand off a log line; never write from the path.** A log call that formats and
+  writes is a write syscall. It blocks if the sink is a pipe or a full buffer. Batch and defer
+  logging to another thread.
+* **Pre-allocate and pre-fault.** The allocator's fast path is userspace; its slow path is `mmap`
+  or `brk`. This is the kernel-side half of `[R:no-allocation-on-the-hot-path]`.
+  `[R:allocated-is-not-resident]` is the same trap, reached without any call at all: a page fault
+  is a trap into the kernel that no audit of call sites will find.
+* **Keep locks uncontended, or remove them.** An uncontended futex-based mutex stays in
+  userspace; a contended one enters the kernel to sleep. So the lock's cost is a function of the
+  contention, which is a function of load. That is why it is absent from every unloaded
+  measurement.
+* **Use kernel bypass or busy-polling where the I/O itself is the bound.** Every socket send and
+  receive enters the kernel, unless the path is kernel bypass or busy-poll.
+* **Move the work off the path, rather than making it cheaper.** The remedies are per-call, and
+  that is what most of them mean.
 
 Failure-mode check: **which of the calls on this path enters the kernel, and what did I read to
-know that?** If the answer is that it looks like a library call, nothing has been established --
-and the clock is the one that will be wrong.
+know that?** If the answer is that it looks like a library call, nothing has been established.
+The clock is the one that will be wrong.
 
 ## A sampling profiler reports where it was allowed to stop, not where the time went [R:profiler-samples-where-it-can-stop]
 
@@ -4727,46 +4868,53 @@ and the clock is the one that will be wrong.
 
 > Written down from The Java safepoint-bias literature (Nitsan Wakart, Psy-Lob-Saw); async-profiler's rationale for AsyncGetCallTrace over JVMTI stack walks.
 
-Before acting on a profile, ask what the profiler was **able** to sample -- then assume everything
-it could not sample is missing from the answer.
-
 A sampling profiler does not interrupt a thread wherever it likes. It stops it where stopping is
-legal, and on a managed runtime that means a safepoint: a poll the JIT inserted at a method return
-or a back-edge it could not prove bounded. A counted `int` loop is exactly the shape the JIT
-proves bounded, so it may contain **no safepoint poll at all** -- and a thread spinning inside one
-cannot be sampled while it is there. The sampler waits, the thread leaves the loop, the sample is
-taken at the next legal point, and the time is attributed to whatever runs next.
+legal. On a managed runtime that means a safepoint: a poll the JIT inserted at a method return, or
+at a back-edge it could not prove bounded.
+
+```java
+for (int i = 0; i < n; i++) sum += a[i];   // counted int loop: may hold no safepoint poll
+```
+
+A counted `int` loop is exactly the shape the JIT proves bounded. So it may contain no safepoint
+poll at all, and a thread spinning inside one cannot be sampled while it is there. The sampler
+waits and the thread leaves the loop. The sampler takes its sample at the next legal point, and
+attributes the time to whatever runs next.
 
 The result is not a blurred picture. It is a picture of a different program. The method consuming
 most of the wall clock can appear nowhere in its own profile, while the small method after it
-appears to dominate. The remedy people reach for -- sample more often, run longer -- does nothing,
-because the bias is deterministic: the same code is unsamplable on every run, so more samples
-means more samples of the same lie. This is the shape `[R:verify-ordering-on-the-weakest-target]`
-names in a different domain: the defect is not *rare* in the instrument, it is *absent* from it,
-and repetition cannot find what the instrument cannot represent.
+appears to dominate.
 
-So choose the instrument by where it can sample, and say which one was used beside any profile
-that decides something:
-
-* On the JVM, a sampler built on `AsyncGetCallTrace` (async-profiler) takes its sample from a
-  signal handler rather than at a safepoint, which is the whole reason it exists. Hardware PMU
-  sampling via `perf` with a JIT symbol map is the same argument one layer down.
-* Anything that walks stacks through JVMTI or `Thread.getStackTrace` -- which includes most
-  IDE-bundled and APM profilers -- is safepoint-biased by construction. It is not useless; it is
-  answering a different question than the one being asked of it.
-* Outside a managed runtime the same structure applies with different names: a signal-based
-  sampler cannot sample where signals are blocked or deferred, and an instrumenting profiler
-  changes the code it measures, so inlining decisions differ between the profiled build and the
+* **Before acting on a profile, ask what the profiler was able to sample.** Then assume that
+  everything it could not sample is missing from the answer.
+* **Do not sample more often or run longer to fix it; change the instrument.** That is the remedy
+  people reach for, and it does nothing. The bias is deterministic: the same code is unsamplable
+  on every run, so more samples means more samples of the same lie. This is the shape
+  `[R:verify-ordering-on-the-weakest-target]` names in a different domain. The defect is not rare
+  in the instrument; it is absent from it, and repetition cannot find what the instrument cannot
+  represent.
+* **Choose the instrument by where it can sample, and name it beside any profile that decides
+  something.**
+* **On the JVM, a sampler built on `AsyncGetCallTrace` (async-profiler) samples from a signal
+  handler.** It takes its sample there rather than at a safepoint, which is the whole reason it exists.
+  Hardware PMU sampling via `perf` with a JIT symbol map is the same argument one layer down.
+* **Treat any profiler that walks stacks through JVMTI or `Thread.getStackTrace` as
+  safepoint-biased by construction.** That includes most IDE-bundled and APM profilers. It is not
+  useless. It answers a different question than the one being asked of it.
+* **Outside a managed runtime, apply the same structure under different names.** A signal-based
+  sampler cannot sample where signals are blocked or deferred. An instrumenting profiler changes
+  the code it measures, so its inlining decisions differ between the profiled build and the
   shipped one.
 
 Failure-mode check, before believing any profile: **where can this profiler not take a sample, and
-what would code living there look like in its output?** The answer is that it would look like the
-code that runs immediately afterwards -- which is indistinguishable from a real finding.
+what would code living there look like in its output?** It would look like the code that runs
+immediately afterwards, which is indistinguishable from a real finding.
 
-`[R:measure-cost-per-task]` is the general form, measure rather than assume, and this is the case
-where measuring is not sufficient because the measurement itself carries the assumption. The
-sibling in this domain is `[R:no-coordinated-omission]`: there the instrument fails to take
-samples during the events that matter, here it fails to take them in the code that matters.
+`[R:measure-cost-per-task]` is the general form, measure rather than assume. This rule is the case
+where measuring is not sufficient, because the measurement itself carries the assumption.
+
+`[R:no-coordinated-omission]` is the sibling in this domain. There the instrument fails to take
+samples during the events that matter; here it fails to take them in the code that matters.
 
 ## A window between two stores is not a state the reader may act on [R:transient-state-is-not-a-terminal-state]
 
@@ -4774,179 +4922,273 @@ samples during the events that matter, here it fails to take them in the code th
 
 > Written down from Dmitry Vyukov, Intrusive MPSC node-based queue, 1024cores; and grivet/mpsc-queue, a C11 implementation whose poll() splits the window out as MPSC_QUEUE_RETRY.
 
-When a writer publishes in two steps, the reader can see the middle. Decide what the
-middle means before writing the read path, and never let it share a return value with a
-settled state.
+When a writer publishes in two steps, the reader can see the middle. The Vyukov MPSC enqueue
+is an exchange followed by a store. The new node becomes the head first. Only then does the
+previous node learn to point at it. Between those two instructions the queue is fully populated
+and partly unreachable. A consumer walking from the tail finds a successor link that is still
+null. That null means *not yet linked*, not empty. The producer that owns the gap is a handful
+of cycles from closing it.
 
-The Vyukov MPSC enqueue is an exchange followed by a store: the new node becomes the head
-first, and only then does the previous node learn to point at it. Between those two
-instructions the queue is fully populated and partly unreachable -- a consumer walking
-from the tail finds a successor link that is still null. That null does not mean empty. It
-means *not yet linked*, and the producer that owns the gap is a handful of cycles from
-closing it.
+```text
+next == null, tail == head   drained            the caller may park
+next == null, tail != head   producer mid-push  spin briefly, return "not yet", or both
+```
 
-A consumer that returns "empty" there has not merely returned early; it has converted a
-few nanoseconds of writer-side latency into however long it takes for something else to
-wake it up. If the consumer parks on an empty result, the item sits in a queue that
-already contains it, and the symptom is an occasional multi-millisecond delivery in an
-otherwise microsecond system. It reproduces under contention and vanishes under a
-debugger, which is what makes it expensive to find later and cheap to prevent now.
+* **Decide what the middle means before writing the read path.** Never let it share a return
+  value with a settled state; give it its own.
+* **Never answer "empty" from the window; spin, or answer "not yet".** A consumer that returns
+  "empty" there has not merely returned early. It converts a few nanoseconds of writer-side latency into
+  however long it takes for something else to wake it up. If it parks on that result, the item
+  sits in a queue that already contains it.
+* **Prevent it now, because it is expensive to find later.** The symptom is an occasional
+  multi-millisecond delivery in an otherwise microsecond system. It reproduces under contention
+  and vanishes under a debugger.
+* **Price the misread at the cost of a wake, not the window's width.** The exchange rate is what
+  makes this expensive rather than untidy. Waking a parked thread is a futex into the kernel and
+  a scheduler decision that need not be immediate. The thread then restarts with cache, TLB and
+  branch predictors belonging to whatever ran in the meantime. That costs single-digit
+  microseconds at best, and tens to hundreds under load. An enqueue costs tens of nanoseconds. So
+  the misread costs three orders of magnitude more than the entire queue.
+* **Design the consumer's behaviour on an empty queue; do not default it.** It is a design
+  decision in its own right:
+  * Pure spinning gives the lowest and most predictable delivery latency, and costs a whole
+    core. On a hyperthreaded sibling it steals issue slots, so an idle spinner can slow the
+    producer it is waiting for. Spinning on a core the producer also runs on is worse than
+    parking outright.
+  * Pure parking costs nothing while idle, and pays the wake on every item.
+  * Between them sit spin-then-yield, and spin-briefly-then-park. For spin-briefly-then-park,
+    size the spin window to the observed inter-arrival gap. That is usually the right answer
+    for bursty arrivals: the burst is served at spin latency, and the quiet period costs nothing.
+* **Decide whether spinning is affordable at the machine's layer.** It is a question about the
+  machine's core budget and isolation, not about the consumer's code
+  (`[R:answer-the-requirement-at-its-layer]`).
+* **Spin through "not yet", and park only on "drained".** "Not yet" resolves in nanoseconds.
+  "Drained" is the state that might last. A consumer that tells them apart takes the cheap option
+  for the one and the expensive option for the other.
+* **Distinguish the two cases explicitly.** If the successor is null *and* the tail is the head,
+  the queue is genuinely drained. If the successor is null and the tail is not the head, a
+  producer is mid-push. Then spin briefly, return a distinct "not yet" answer, or both. Do not
+  return the value you return for drained. The caller's correct response differs in each case,
+  and a shared return value makes choosing impossible.
+* **Name the window in the return type, as `grivet/mpsc-queue` does.** This rule is deliberately
+  stronger than the reference implementation. The evidence is that the reference was corrected
+  downstream. Vyukov's own `mpscq_pop` reaches exactly this fork, `mpscq_node_t* head =
+  self->head; if (tail != head) return 0;`, and returns the same `0` it returns for drained. He
+  documents the consequence rather than fixing it, as the algorithm's single listed disadvantage:
+  *"Push function is blocking wrt consumer. If producer blocked in (*), then consumer is blocked
+  too."* The null is load-bearing and uninformative at the same time. A later C11 implementation
+  of the same algorithm, `grivet/mpsc-queue`, splits the return into `MPSC_QUEUE_ITEM`,
+  `MPSC_QUEUE_EMPTY` and `MPSC_QUEUE_RETRY`. The third value is this window, given a name. Do that.
+* **Use the precise vocabulary, so the window is found in a specification rather than in a
+  debugger.** The queue is **serializable but not linearizable**. Insertions are consistently
+  ordered across producers. But an insertion is two memory transactions, so the state can be
+  found inconsistent *within* the series. The consumer is **obstruction-free, not wait-free**: its
+  progress depends on another thread's. The headline "wait-free producers" conceals that
+  asymmetry.
+* **Apply the same remedy wherever a commit is not a single instruction**: a two-phase update, a
+  length written after a payload, a version counter bumped after the data it protects. The
+  general form is a reader acting on a state the writer never intended to publish. Make the
+  intermediate state nameable, then refuse to let it alias a terminal one.
 
-**The exchange rate is what makes this expensive rather than untidy.** Waking a parked
-thread is a futex into the kernel, a scheduler decision that need not be immediate, and a
-restart with cache, TLB and branch predictors belonging to whatever ran in the meantime:
-single-digit microseconds at best, tens to hundreds under load, against an enqueue costing
-tens of nanoseconds. So misreading the window does not cost the window's width; it costs
-three orders of magnitude more than the entire queue.
+Failure-mode check, for any structure whose publication is more than one store: **what does a
+reader see between them, and which of my return values is it currently sharing?**
 
-Which means the consumer's behaviour on an empty queue is a design decision in its own
-right, and it has to be made rather than defaulted. Pure spinning gives the lowest and most
-predictable delivery latency and costs a whole core -- and on a hyperthreaded sibling it
-steals issue slots, so an idle spinner can slow the producer it is waiting for, and
-spinning on a core the producer also runs on is worse than parking outright. Pure parking
-costs nothing while idle and pays the wake on every item. Between them sit spin-then-yield,
-and spin-briefly-then-park with the spin window sized to the observed inter-arrival gap,
-which is usually the right answer for bursty arrivals: the burst is served at spin latency
-and the quiet period costs nothing. Whether spinning is affordable at all is a question
-about the machine's core budget and isolation, not about the consumer's code --
-`[R:answer-the-requirement-at-its-layer]`.
-
-A consumer that distinguishes the two states can take the cheap option for the one and the
-expensive option for the other: spin through "not yet", which resolves in nanoseconds, and
-park only on "drained", which is the state that might last.
-
-Distinguish the two cases explicitly. If the successor is null *and* the tail is the
-head, the queue is genuinely drained. If the successor is null and the tail is not the
-head, a producer is mid-push: spin briefly, return a distinct "not yet" answer, or both --
-but do not return the same value you return for drained, because the caller's correct
-response is different in each case and a shared return value makes choosing impossible.
-That is `[R:no-sentinel-values]` in a concurrent setting: "empty" and "a writer is in the
-window" are two states, and collapsing them into one null is exactly the sentinel the rule
-forbids.
-
-**This rule is deliberately stronger than the reference implementation, and the evidence
-is that the reference was corrected downstream.** Vyukov's own `mpscq_pop` reaches exactly
-this fork -- `mpscq_node_t* head = self->head; if (tail != head) return 0;` -- and returns
-the same `0` it returns for drained. He documents the consequence rather than fixing it,
-as the algorithm's single listed disadvantage: *"Push function is blocking wrt consumer.
-If producer blocked in (*), then consumer is blocked too."* The null is load-bearing and
-uninformative at the same time. A later C11 implementation of the same algorithm
-(`grivet/mpsc-queue`) splits the return into `MPSC_QUEUE_ITEM`, `MPSC_QUEUE_EMPTY` and
-`MPSC_QUEUE_RETRY` -- the third value is this window, given a name. Do that.
-
-The precise vocabulary is worth keeping, because it is what makes the window findable in a
-specification rather than in a debugger: the queue is **serializable but not
-linearizable**. Insertions are consistently ordered across producers, but an insertion is
-two memory transactions, so the state can be found inconsistent *within* the series. The
-consumer is correspondingly **obstruction-free, not wait-free** -- its progress depends on
-another thread's, which is the asymmetry the headline "wait-free producers" conceals.
-
-Failure-mode check, for any structure whose publication is more than one store: **what
-does a reader see between them, and which of my return values is it currently sharing?**
-
-The general form is a reader acting on a state the writer never intended to publish. It
-arises anywhere a commit is not a single instruction -- a two-phase update, a length
-written after a payload, a version counter bumped after the data it protects -- and the
-remedy is always the same: make the intermediate state nameable, then refuse to let it
-alias a terminal one.
+`[R:no-sentinel-values]` in a concurrent setting: "empty" and "a writer is in the window" are two
+states, and collapsing them into one null is exactly the sentinel that rule forbids.
 
 ## Memory ordering is verified on the weakest architecture it ships to [R:verify-ordering-on-the-weakest-target]
 
 > Written for the rust and java audiences.
 
-State the weakest memory model the binary will run under, and verify the ordering there --
-not on the machine the code was written on.
+State the weakest memory model the binary will run under, and verify the ordering there, not on
+the machine the code was written on.
 
-x86 is total-store-order: loads are not reordered with loads, stores are not reordered
-with stores, and an ordinary access already carries most of what release-acquire asks for.
-So a missing acquire on the consumer side of a queue, or a relaxed store where a release
-was needed, is not an intermittent bug on that hardware -- the processor will not reorder
-what the code got wrong. Every run passes, the stress test passes, the loop runs overnight
-and passes. On aarch64 -- a laptop, a cloud instance, an embedded target -- the same source
-reorders and the queue hands out a node whose contents are not yet visible.
+x86 is total-store-order. Loads are not reordered with loads, and stores are not reordered with
+stores. An ordinary access already carries most of what release-acquire asks for. So a missing
+acquire on the consumer side of a queue, or a relaxed store where a release was needed, is not an
+intermittent bug on that hardware. The processor does not reorder what the code got wrong. Every
+run passes, the stress test passes, and the loop runs overnight and passes. On aarch64 (a laptop,
+a cloud instance, an embedded target) the same source reorders. The queue then hands out a node
+whose contents are not yet visible.
 
-**There are two reorderers, and only one of them is the processor.** A relaxed access
-where an acquire was needed licenses the *compiler* to move other accesses across it, and
-the compiler is the same compiler on every target. So x86 is not a safe platform for a
-wrong ordering; it is a platform on which one of the two mechanisms cannot expose it. The
-hardware half of the defect is absent there and the software half is not, which is why the
-failure on x86 is rare and confusing rather than impossible -- and why "we have never seen
-it in production" is evidence about the optimiser's mood on a particular build, not about
-the ordering. The correct ordering is what makes both reorderers behave; the architecture
-only decides which one catches you.
+```rust
+node.value.store(v, Relaxed);
+ready.store(true, Relaxed);   // wrong: x86 hardware hides it, the compiler and aarch64 may reorder it
 
-This is the exact shape `[R:verify-through-production-path]` warns about, with the
-production path being a processor rather than a wiring channel: the test exercised a
-stand-in whose hardware guarantees are strictly stronger than the real one, so a pass
-carries little information about the case that matters. And the usual defence against an
-untestable property -- run it more -- buys almost nothing here, because repetition on TSO
-samples the same hardware guarantee every time and varies only the compiler's choices,
-which are fixed for a given build.
+node.value.store(v, Relaxed);
+ready.store(true, Release);   // pairs with the Acquire load of `ready` in pop()
+```
 
-So the ordering is held by an argument and a tool, never by a green test on one machine:
+* **Get the ordering right for the compiler as well as the processor.** There are two reorderers,
+  and only one of them is the processor. A relaxed access where an acquire was needed licenses
+  the *compiler* to move other accesses across it. The compiler is the same compiler on every
+  target. So x86 is not a safe platform for a wrong ordering. It is a platform on which one of the
+  two mechanisms cannot expose it.
+* **Expect a wrong ordering on x86 to fail rarely, not never.** The hardware half of the defect is
+  absent there, and the software half is not. That is why the failure on x86 is rare and confusing
+  rather than impossible. The correct ordering is what makes both reorderers behave. The
+  architecture only decides which one catches you.
+* **Read "we have never seen it in production" as evidence about one build, not about the
+  ordering.** It tells you the optimiser's mood on a particular build.
+* **Treat a pass on a strongly-ordered machine as a pass on a stand-in.** The test exercised a
+  stand-in whose hardware guarantees are strictly stronger than the real one's. So a pass carries little information
+  about the case that matters.
+* **Hold the ordering by an argument and a tool, never by a green test on one machine.** The usual
+  defence against an untestable property is to run it more. Here that buys almost nothing.
+  Repetition on TSO samples the same hardware guarantee every time. It varies only the compiler's
+  choices, which are fixed for a given build.
+* **Name the pairing at the point of use.** Every release has a named acquire that reads it, and
+  the comment says which. An ordering with no partner is either a mistake or a relaxed access that
+  has not admitted it.
+* **Run the model checker or the race detector rather than the program.** Use `loom` in Rust,
+  `jcstress` on the JVM, TSAN under the C++ model. These explore the orderings the hardware is
+  permitted to produce, rather than the one it happened to produce.
+* **Where the target is known, build and run the test suite on it.** An aarch64 CI runner is
+  ordinary infrastructure now. It is the only cheap thing on this list that tests the actual
+  machine.
 
-* Name the pairing at the point of use. Every release has a named acquire that reads it
-  and the comment says which -- an ordering with no partner is either a mistake or a
-  relaxed access that has not admitted it.
-* Run the model checker or the race detector rather than the program. `loom` in Rust,
-  `jcstress` on the JVM, TSAN under the C++ model: these explore the orderings the
-  hardware is permitted to produce rather than the one it happened to produce.
-* Where the target is known, build and run the test suite on it. An aarch64 CI runner is
-  ordinary infrastructure now, and it is the only cheap thing on this list that tests the
-  actual machine.
+Failure-mode check, before accepting any atomic that is not sequentially consistent: **which
+architecture would show me this was wrong, and have I run it there?** If the answer is that it
+passes locally, the ordering is unverified.
 
-Failure-mode check, before accepting any atomic that is not sequentially consistent:
-**which architecture would show me this was wrong, and have I run it there?** If the
-answer is that it passes locally, the ordering is unverified -- `[R:guarantee-needs-a-reader]`,
-with the unread state being the hardware's.
+* `[R:verify-through-production-path]` warns about this exact shape, with the production path
+  being a processor rather than a wiring channel.
+* `[R:guarantee-needs-a-reader]` applies: an ordering that passes only locally is unverified,
+  with the unread state being the hardware's.
 
 ## The project charter is written to the recreation standard [R:claude-md-recreates-the-project]
 
-Write the project charter so that from it alone the project could be rebuilt. That is the bar, and it is testable: hand the file to someone with the toolchain and nothing else, and ask what they could not reconstruct.
+Write the project charter so that the project could be rebuilt from it alone. That is the bar,
+and it is testable.
 
-It holds the purpose, the core design decisions **with their reasons**, the invariants that must never break, the commands to build, run and test, and pointers to the other standing documents. The reasons are the part that decays first and matters most: a decision recorded without its why is indistinguishable from an accident, so the next reader either reverses it or preserves it superstitiously, and both are expensive.
+```text
+Without its why:  Decision: one parser reads the rule files.
+With its why:     Decision: one parser reads the rule files.
+                  Why: a second parser drifts, and the files then mean two things.
+```
 
-Check it explicitly on every change that touches design, as a question rather than a glance: *could this file still recreate the project?* Skipping that check is how the standard becomes a lie -- not in one edit, but in twenty, each individually defensible.
+* **Test the charter against the bar.** Hand the file to someone with the toolchain and nothing
+  else. Ask what they could not reconstruct.
+* **Put five things in it.** The purpose, the core design decisions with their reasons, the
+  invariants that must never break, the commands to build, run and test, and pointers to the
+  other standing documents.
+* **Write the reason beside every decision.** The reasons are the part that decays first and
+  matters most. A decision recorded without its why is indistinguishable from an accident.
+  Its reasons then live only in the head of whoever made it. The next reader then either reverses it or preserves it superstitiously, and both are expensive.
+* **On every change that touches design, ask whether this file could still recreate the
+  project.** Ask it explicitly, as a question rather than a glance. Skipping that check is how the
+  standard becomes a lie. It happens not in one edit but in twenty, each individually defensible.
+* **Keep the charter to the project layer and nothing else.** Reference domain rules from it;
+  never copy them into it.
 
-The charter is the project layer and nothing else. Domain rules are referenced from it, never copied into it (R:five-files-no-more), and a claim it makes about an enforcing control is subject to R:guarantee-needs-a-reader like any other.
+Failure-mode check: **could this file still recreate the project?**
+
+* `[R:five-files-no-more]`: why domain rules are referenced from the charter, never copied in.
+* `[R:guarantee-needs-a-reader]`: a claim the charter makes about an enforcing control is subject
+  to it like any other.
 
 ## The decisions log records the why and what was rejected, append-only [R:decisions-log-records-rejected-alternatives]
 
-Keep an append-only decisions log in the architecture document: date, decision, why, alternatives rejected. Append; never rewrite an entry to match what was later believed, because the value of the log is that it records what was known at the time.
+Keep an append-only decisions log in the architecture document. Each entry records what was
+known when the decision was made.
 
-The rejected alternatives are the half that gets dropped and the half that pays. A decision with its reason tells the next reader why this path was taken; the rejected list tells them why *their* idea was not, which is the question they actually have. Without it, the obvious alternative is re-proposed on a cycle set by staff turnover, and each round costs the same argument with less context than the last.
+```text
+Date:      <the day it was decided>
+Decision:  <what was chosen>
+Why:       <the reason, as known that day>
+Rejected:  <each alternative considered, and why it lost>
+```
 
-Anonymous structure accumulates as sediment. Given a module boundary with no recorded reason, a reader must either treat it as sacred or treat it as arbitrary, and neither is true. Write the entry when the decision is made, while the alternatives are still in mind -- reconstructed later, the rejected list is always the flattering one.
+* **Give every entry a date, the decision, the why and the alternatives rejected.**
+* **Append a new entry; never rewrite an old one to match what was later believed.** The value of
+  the log is that it records what was known at the time.
+* **Write down the rejected alternatives.** They are the half that gets dropped, and the half
+  that pays. A decision with its reason tells the next reader why this path was taken. The
+  rejected list tells them why *their* idea was not, and that is the question they actually have.
+  Without it, the obvious alternative is re-proposed on a cycle set by staff turnover. Each round
+  costs the same argument, with less context than the last.
+* **Record the reason for the structure.** Anonymous structure accumulates as sediment. Given a
+  module boundary with no recorded reason, a reader must treat it as sacred or as arbitrary.
+  Neither is true.
+* **Write the entry when the decision is made**, while the alternatives are still in mind.
+  Reconstructed later, the rejected list is always the flattering one.
+* **Record the decision that surprised you most**, not the one that was easiest to write down.
 
-Record the decision that surprised you most, not the one that was easiest to write down. This is the same discipline R:claude-md-recreates-the-project applies to the charter: what a future reader cannot reconstruct is exactly what must be written.
+Failure-mode check: **does this entry say what was rejected, and why?**
+
+`[R:claude-md-recreates-the-project]` applies the same discipline to the charter: what a future
+reader cannot reconstruct is exactly what must be written.
 
 ## The definition of done runs on every change, and skips are declared [R:definition-of-done-every-change]
 
-A change is not done until five checks pass, in order:
+A change is done only when five checks pass, in order:
 
-1. **Code and its enforcing artefact ship together.** The type, property or test that locks the new behaviour is in the same change. Never "tests later" -- later is a different change, made by someone with less context, competing against new work.
-2. **Regression pass.** Re-read the behaviour contract and *run* the enforcing artefacts of every feature this change could plausibly touch. A fix that breaks another documented feature is not a fix. This is the check that makes the contract protective rather than descriptive.
-3. **The contract is updated** -- a new entry with its artefact, or an existing entry's artefact revised.
-4. **Charter and architecture sync.** Ask explicitly whether the charter could still recreate the project and whether the architecture still describes it, and append any decision made to the log with its why.
-5. **The open-work list is updated** -- done items cleared, discovered work added.
+1. **Ship the code and its enforcing artefact together.** The type, property or test that locks
+   the new behaviour goes in the same change. Never defer it to "tests later". Later is a
+   different change, made by someone with less context, competing against new work.
+2. **Run the regression pass.** Re-read the behaviour contract, and *run* the enforcing artefacts
+   of every feature this change could plausibly touch. A fix that breaks another documented
+   feature is not a fix. This check makes the contract protective rather than descriptive.
+3. **Update the contract**: a new entry with its artefact, or an existing entry's artefact
+   revised.
+4. **Sync the charter and the architecture.** Ask explicitly whether the charter could still
+   recreate the project, and whether the architecture still describes it. Append any decision
+   made to the log, with its why.
+5. **Update the open-work list**: clear the done items, and add the work you discovered.
 
-State the five results at the end of the task, briefly. The statement is not ceremony: it is what makes a skipped check visible to the person who can price the skip.
+* **State the five results at the end of the task, briefly.** The statement is not ceremony. It
+  makes a skipped check visible to the person who can price the skip.
+* **When a request conflicts with the discipline, do the request, then declare the skips.** Asked
+  to *just patch it quickly*, do the patch. Then say which checks were skipped, and what exposure
+  that creates. Never drop the discipline silently, and never block the user with process. The
+  skip is the user's call to make. Concealing that it happened is not.
+* **Declare a check that does not apply.** Checks 1 and 2 do not apply to every change, and saying
+  so is part of doing them. A documentation-only change has no enforcing artefact to ship.
+  Declaring a check inapplicable is honest. Quietly omitting it and reporting five greens is the
+  failure this rule names.
 
-When a request conflicts with the discipline -- *just patch it quickly* -- do the patch, then say which checks were skipped and what exposure that creates. Never silently drop the discipline, and never block the user with process. The skip is the user's call to make; concealing that it happened is not.
-
-Checks 1 and 2 do not apply to every change, and saying so is part of doing them. A documentation-only change has no enforcing artefact to ship. Declaring a check inapplicable is honest; quietly omitting it and reporting five greens is the failure this rule names.
+Failure-mode check: **does the closing statement give all five results, with each skip and each
+inapplicable check named?**
 
 ## Every feature-ledger entry names the artefact that enforces it, or declares itself exposed [R:features-ledger-names-its-artefact]
 
-Every entry in the behaviour contract carries the artefact that enforces it: the type that makes violation unrepresentable, the property test that covers the space, or the named unit test that pins the case. No entry without one.
+Every entry in the behaviour contract names the artefact that enforces it, or declares itself
+exposed.
 
-Where a feature genuinely cannot be enforced yet, the entry says so in those words -- **exposed, nothing yet** -- and the gap goes to the open-work list until it closes. That is not a failure of the ledger; it is the ledger working. What must never happen is a row that reads like a guarantee because it is written in the same voice as the rows beside it.
+```markdown
+### Widgets parse
+What: a widget is parsed once.
+**Enforced by:** `widget::parse` tests, run by `cargo test --workspace`.
 
-Prefer the artefact highest in the hierarchy that can hold the guarantee: a type beats a property beats a unit test. And the artefact must exercise the **wired** behaviour, not the component alone -- R:wired-artifact is the sharp edge here, because a type's own unit tests prove the type works and say nothing about whether anything produces or consumes it.
+### Gizmos render
+What: a gizmo renders in colour.
+NOTHING YET, exposed; carried in TODO.md.
+```
 
-Record the **invocation**, not only the artefact. A test that exists and is never run is enforcement on paper: name the command, and require that the command named is the one the pipeline actually takes. A gate whose green invocation needs a flag teaches every reader that the default is noisy, and that is how a control decays into decoration.
+* **Name the enforcing artefact in every entry.** It is the type that makes violation
+  unrepresentable, the property test that covers the space, or the named unit test that pins the
+  case. No entry goes without one.
+* **If a feature genuinely cannot be enforced yet, say so in those words: exposed, nothing yet.**
+  The gap goes to the open-work list until it closes. That is not a failure of the ledger; it is
+  the ledger working. A row must never read like a guarantee because it is written in the same
+  voice as the rows beside it.
+* **Prefer the artefact highest in the hierarchy that can hold the guarantee.** A type beats a
+  property test, and a property test beats a unit test.
+* **Name an artefact that exercises the wired behaviour, not the component alone.** A type's own
+  unit tests prove the type works. They say nothing about whether anything produces or consumes
+  it. `[R:wired-artifact]` is the sharp edge here.
+* **Record the invocation, not only the artefact.** A test that exists and is never run is
+  enforcement on paper. Name the command. The command named must be the one the pipeline actually
+  takes.
+* **Watch for a gate whose green invocation needs a flag.** Such a gate teaches every reader that
+  the default is noisy. That is how a control decays into
+  decoration.
 
-The ledger is only load-bearing if it is read before every change, which is what makes R:definition-of-done-every-change its second check rather than a courtesy.
+Failure-mode check: **for each entry, which artefact holds it, and which command runs that
+artefact?**
+
+`[R:definition-of-done-every-change]`: the ledger is load-bearing only if it is read before every
+change, and that is why it is that rule's second check rather than a courtesy.
 
 ## A project carries five standing documents, and resists a sixth [R:five-files-no-more]
 
@@ -4954,17 +5196,27 @@ The ledger is only load-bearing if it is read before every change, which is what
 
 A project keeps exactly five standing documents, each with one job:
 
-- `CLAUDE.md` — the recreation standard: purpose, design decisions with their *why*, invariants, build and test commands.
-- `ARCHITECTURE.md` — modules, data flow, perimeter, and an append-only decisions log.
-- `FEATURES.md` — the regression ledger, every entry naming the artefact that enforces it.
-- `TODO.md` — open work, including every unenforced gap the ledger declares.
-- `README.md` — the public face, and the only one of the five written for outsiders. Keep the other four written for the maintainer and the machine.
+- `CLAUDE.md`: the recreation standard. Purpose, design decisions with their *why*, invariants,
+  build and test commands.
+- `ARCHITECTURE.md`: modules, data flow, perimeter, and an append-only decisions log.
+- `FEATURES.md`: the regression ledger, every entry naming the artefact that enforces it.
+- `TODO.md`: open work, including every unenforced gap the ledger declares.
+- `README.md`: the public face, and the only one of the five written for outsiders.
 
-Resist the sixth. Every resident document taxes attention on the others, and the tax is paid by the documents that matter most, because they are the longest. New standing knowledge goes *into* one of the five, or into a domain rule if it generalises past this project -- never into a new file whose creation felt tidy at the time.
+* **Write the other four for the maintainer and the machine.**
+* **Resist the sixth.** Every resident document taxes attention on the others. The documents
+  that matter most pay the tax, because they are the longest.
+* **Put new standing knowledge into one of the five**, or into a domain rule if it generalises
+  past this project. Never put it into a new file, however tidy creating one feels at the time.
+* **Kill the two failure classes the set exists for: staleness and unenforced guarantees.**
+  A file that claims completeness and has drifted is a confident lie. Confident stale context is read and acted on. A documented feature
+  with no executable check is shipped, and is inert. Both are worse than no document at all,
+  because both stop people looking.
+* **Reference domain rules from the project layer; never duplicate them into it.** A rule stated
+  in two places forks and rots, and the copy is always the one someone reads.
 
-The two failure classes the set exists to kill are staleness and unenforced guarantees. A file claiming completeness that has drifted is a confident lie, and confident stale context is read and acted on; a documented feature with no executable check is shipped and inert. Both are worse than the absence of the document, because both stop people looking.
-
-Do not duplicate domain rules into the project layer. Reference them. A rule stated in two places forks and rots, and the copy is always the one someone reads.
+Failure-mode check: **does this new knowledge fit into one of the five, or into a domain rule,
+before it gets a file of its own?**
 
 ## Put the condition, goal or place before the instruction it governs [R:a-condition-comes-before-its-instruction]
 
@@ -6583,33 +6835,94 @@ written in it?**
 
 > Partly enforced by hook:no-block-on-in-async; every other way a runtime thread is blocked inside async -- synchronous file and network I/O, a std::sync lock held across an await, a long CPU section never handed to spawn_blocking -- and any Rust file outside a `src/` tree is held by this instruction alone.
 
-No `block_on` inside async code. An async runtime multiplexes many tasks onto few threads, so a blocking call does not delay one task -- it removes a worker from the pool for the duration and delays every task that would have run there. The victims are unrelated to the code that blocked, which is why the symptom is unexplained tail latency somewhere else entirely, and why it is close to unattributable after the fact.
+An async runtime multiplexes many tasks onto few threads. A blocking call does not delay one task.
+It removes a worker from the pool for its duration, and delays every task that would have run
+there. The victims are unrelated to the code that blocked. The symptom is unexplained tail
+latency somewhere else entirely, and it is close to unattributable after the fact.
 
-`block_on` is correct only at the boundary where synchronous code enters async: `main`, a test, a callback from a C library. Once inside, stay inside -- async I/O, an async-aware lock wherever a guard must survive an `await`, and `spawn_blocking` for work that genuinely blocks, such as CPU-bound compute or a synchronous third-party client.
+```rust
+let v = rt.block_on(fetch());  // inside async code: the worker thread stops
+let v = fetch().await;         // the worker runs other tasks meanwhile
 
-The same applies to a `std::sync::Mutex` guard held across an `await`. Nothing flags it as blocking, but it holds a lock while the task is descheduled, so the contending task blocks its own worker thread and the failure presents as a deadlock rather than as a lock.
+// in a synchronous main, where sync code enters async:
+rt.block_on(async_main()) // allow:block-on
+```
 
-Nested `block_on` on a current-thread runtime does not degrade -- it deadlocks outright. That is the honest failure; the multi-threaded case merely hides the same mistake behind a thread count, until load removes the hiding place.
+* **Await the future; never call `block_on` inside async code.** `block_on` is correct only at
+  the boundary where synchronous code enters async: `main`, a test, a callback from a C library.
+  Mark top-of-stack glue that builds a runtime in a sync `main` on its line, with
+  `// allow:block-on`.
+* **Once inside async, stay inside.** Use async I/O, not a synchronous file or socket read.
+* **Use an async-aware lock wherever a guard must survive an `await`.** A `std::sync::Mutex`
+  guard held across an `await` is the same mistake, and nothing flags it as blocking. It holds a
+  lock while the task is descheduled. The contending task then blocks its own worker thread, and
+  the failure presents as a deadlock rather than as a lock.
+* **Move work that genuinely blocks to `spawn_blocking`, and await its handle.** CPU-bound compute
+  and a synchronous third-party client are such work.
+
+Nested `block_on` on a current-thread runtime does not degrade: it deadlocks outright. That is the
+honest failure. The multi-threaded case hides the same mistake behind a thread count, until load
+removes the hiding place.
+
+Failure-mode check: **between two awaits in this async code, what can block the thread it runs
+on?**
 
 ## Take a borrow in the signature unless the function needs to own [R:borrow-in-signatures]
 
-Take `&str` over `String`, `&[T]` over `Vec<T>`, `&Path` over `PathBuf`. A signature is a statement about what the function needs, and an owned parameter says "I will keep this" -- so when the body only reads, the signature is untrue and every caller pays for it in an allocation.
+A signature is a statement about what the function needs. An owned parameter says "I will keep
+this". When the body only reads, the signature is untrue, and every caller pays for it in an
+allocation. With clippy's `needless_pass_by_value` on (it is in `clippy::pedantic`), Rust 1.99.1
+says so:
 
-Own the parameter exactly where the function stores it. There, `impl Into<String>` is the courteous form: a caller holding a `String` moves it in for nothing, and a caller holding a `&str` allocates once, knowingly. On the way out, return `&str` rather than `&String` -- the extra indirection buys the caller nothing and pins the field's representation into the public API.
+```rust
+pub fn greet(name: String) -> usize { name.len() }
+// warning: this argument is passed by value, but not consumed in the
+//          function body
+//   help: consider changing the type to: `&str`
+```
 
-The cost is rarely the single allocation. It is that an owned parameter propagates: the caller clones to satisfy it, its caller clones to satisfy that, and a signature chosen without thought becomes a column of clones that each look locally necessary. R:justify-every-clone is where those clones surface; this rule is how they are never created.
+* **Take `&str` over `String`, `&[T]` over `Vec<T>`, `&Path` over `PathBuf`.** The borrow says
+  what the body does: it reads.
+* **Own the parameter exactly where the function stores it.** There, `impl Into<String>` is the
+  courteous form. A caller holding a `String` moves it in for nothing. A caller holding a `&str`
+  allocates once, knowingly.
+* **Return `&str` rather than `&String`.** The extra indirection buys the caller nothing. It pins
+  the field's representation into the public API.
+* **Borrow at the first signature, before callers copy it.** The cost is rarely the single
+  allocation. An owned parameter propagates: the caller clones to satisfy it, and its caller
+  clones to satisfy that. A signature chosen without thought becomes a column of clones that each
+  look locally necessary.
+
+Failure-mode check: **does the body keep this parameter, or only read it?**
+
+`[R:justify-every-clone]` is where those clones surface; this rule is how they are never created.
 
 ## Design by writing the types first, before any logic [R:design-types-first]
 
 > Has recurred 2 time(s) since it was written; most recently 2026-11-01.
 
-Sketch the types until the design falls out, then write the logic. The type-level sketch is the executable specification a test-first red phase is reaching for, and it is the stronger one: a test samples points of the behaviour space, a type constrains the whole space and the compiler proves it everywhere, at compile time, for as long as the code exists. When the types are right much of the implementation writes itself, and many wrong implementations stop compiling. In Rust this ordering supersedes any test-first default -- tests are not removed, they are demoted to the layer where they are the right tool: property tests for behavioural laws the types cannot encode, unit tests as regression pins for past bugs. Apply each guarantee at the strongest layer that can hold it, and when reviewing, ask first not "does it pass" but "which of these guarantees could move up a layer?"
+Sketch the types until the design falls out, then write the logic. When the types are right, much
+of the implementation writes itself, and many wrong implementations stop compiling.
+
+* **Write the types before any function body or test.** The type-level sketch is the executable
+  specification a test-first red phase is reaching for, and the stronger one. A test samples
+  points of the behaviour space. A type constrains the whole space, and the compiler proves it
+  everywhere, at compile time, for as long as the code exists.
+* **In Rust, let this ordering supersede any test-first default.** Tests are not removed. They
+  move down to the layer where they are the right tool.
+* **Use property tests for behavioural laws the types cannot encode**, and unit tests as
+  regression pins for past bugs.
+* **Apply each guarantee at the strongest layer that can hold it.**
+
+Failure-mode check: **which of these guarantees could move up a layer?** When reviewing, ask this
+first, before "does it pass".
 
 ## Error enums carry the values that identify the failure [R:errors-name-what-failed]
 
 > Partly enforced by hook:no-string-error; field-less variants, variants omitting the identifying value, and a catch-all named Unknown(String), which a line cannot tell from a variant carrying the unrecognised value is held by this instruction alone.
 
-Every distinct failure is a variant of a `thiserror` enum, and every variant carries the values that identify the instance:
+Every distinct failure is a variant of a `thiserror` enum, and every variant carries the values
+that identify the instance:
 
 ```rust
 #[derive(Debug, thiserror::Error)]
@@ -6621,121 +6934,339 @@ pub enum ConnectError {
 }
 ```
 
-Two things follow that a string cannot give. The caller can `match` -- retry a `Timeout`, surface a `Tcp` -- rather than parsing prose that changes the next time someone edits a message. And the message names the actual address, so one log line is enough to act on rather than the start of an investigation.
+* **Make each distinct failure a variant of a `thiserror` enum.** The caller can then `match`:
+  retry a `Timeout`, surface a `Tcp`. A string leaves it parsing prose that changes the next time
+  someone edits a message.
+* **Make every variant carry the values that identify the instance.** Such a value may be a path,
+  an address, a key or an elapsed time. The message then names the actual address. One log line is enough to act on, rather than the start of an investigation.
+* **Keep the cause in `#[source]`, not interpolated into the text.** The chain then prints once,
+  at the edge. No layer restates the layer beneath it.
+* **Give one variant to each condition a caller could plausibly treat differently.** Collapsing
+  four causes into `Other(String)` re-creates the string error inside an enum. It reads as a type
+  and behaves as prose, and it is the shape this rule exists to catch.
 
-Keep the cause in `#[source]` instead of interpolating it into the text. The chain then prints once, at the edge, without each layer restating the layer beneath it.
-
-One variant per condition a caller could plausibly treat differently. Collapsing four causes into `Other(String)` re-creates the string error inside an enum: it reads as a type and behaves as prose, and it is the shape this rule exists to catch.
+Failure-mode check: **can a caller match on this failure, and does its message name the
+instance?**
 
 ## Every clone() carries its reason, or the design is wrong [R:justify-every-clone]
 
 > Partly enforced by hook:no-clone-without-comment; whether the comment states a real reason rather than restating the call, and any Rust file outside a `src/` tree is held by this instruction alone.
 
-A borrow-checker error is a question about ownership. `clone()` does not answer it; it pays to avoid answering it. Try the answers first: restructure so one owner is obvious, take a borrow with a named lifetime, split the borrow across smaller fields, or share with `Arc`/`Rc` where the value is genuinely shared rather than copied.
-
-Where a clone survives that examination, write the reason beside it, in the house form used throughout this codebase:
+A borrow-checker error is a question about ownership. `clone()` does not answer it: it pays to
+avoid answering it. Where a clone survives examination, its reason sits beside it, in the house
+form used throughout this codebase:
 
 ```rust
 let sources: Vec<RuleTag> = rules.iter().map(|r| r.tag().clone()).collect(); // allow:clone: the OutputFile owns its provenance, outliving the &Library borrow
 ```
 
-The comment is what makes the rule reviewable. Unannotated clones are indistinguishable from one another, so a reviewer has to re-derive the ownership argument for every one and in practice re-derives it for none. An annotated clone states a claim that can be checked, and that can be found and removed the day the design around it changes.
+* **Try the answers before the clone.** Restructure so one owner is obvious. Take a borrow with a
+  named lifetime. Split the borrow across smaller fields. Share with `Arc` or `Rc` where the value
+  is genuinely shared rather than copied.
+* **Write the reason beside every clone that survives.** The comment is what makes the rule
+  reviewable. Unannotated clones are indistinguishable from one another. A reviewer must then
+  re-derive the ownership argument for every one, and in practice re-derives it for none.
+* **State a claim that can be checked.** An annotated clone can be checked, found, and removed
+  the day the design around it changes.
+* **Give a reason about ownership or lifetime.** "To make it compile" is the error class restated,
+  not a justification. Two copies of a value the code believes is one value are a correctness bug.
+  It waits for whoever mutates the wrong one.
+* **Fix the signature before annotating the call site.** Most clones that survive review were
+  created by a signature, not by a call site. Fixing the parameter usually deletes the clone
+  rather than annotating it.
 
-The reason must be about ownership or lifetime. "To make it compile" is the error class restated, not a justification. Two copies of a value the code believes is one value is a correctness bug waiting for whoever mutates the wrong one.
+Failure-mode check: **what does this clone say about ownership that a borrow could not?**
 
-Most clones that survive review were created by a signature, not by a call site: R:borrow-in-signatures is where the pressure comes from, and fixing the parameter usually deletes the clone rather than annotating it.
+`[R:borrow-in-signatures]` is where the pressure to clone comes from.
 
 ## Modules are the encapsulation boundary; pub is a deliberate export [R:module-visibility-is-deliberate]
 
-Use `pub(crate)` and `pub(super)` freely; reserve bare `pub` for what the crate deliberately exports. Visibility is not paperwork. It is the statement of what may still be changed freely, and it is the only such statement a compiler can check.
+Visibility is the statement of what may still be changed freely. It is the only such statement a
+compiler can check, so it is not paperwork.
 
-The default matters because `pub` is cheap to add and expensive to remove. Once an item is public an external caller may depend on it, so the module can no longer be reorganised, the field can no longer be renamed, and the helper written for one call site is now a supported API. None of that was decided; it was defaulted into.
+```rust
+pub use store::Registry; // the crate root: the public API is a list someone wrote
 
-A module holds an invariant in the same way a type does. A helper that may only be called after a check belongs beside that check, private to the module, so "only after" is enforced by nobody elsewhere being able to call it at all. Making it public converts that guarantee into a doc comment.
+mod store {
+    pub struct Registry { entries: Vec<String> }
+    pub(crate) fn reset(r: &mut Registry) { r.entries.clear(); } // crate-wide
+    fn add(r: &mut Registry, entry: String) { r.entries.push(entry); } // after a check
+}
+```
 
-Re-export the intended surface explicitly at the crate root with `pub use`, and let everything behind it be as private as it can be. The public API is then a list someone wrote, rather than the residue of where the code happened to live.
+* **Use `pub(crate)` and `pub(super)` freely, and keep bare `pub` for what the crate deliberately
+  exports.** The default matters because `pub` is cheap to add and expensive to remove.
+* **Make an item public only as a decision.** Once it is public, an external caller may depend on
+  it. The module can no longer be reorganised, and the field can no longer be renamed. The helper
+  written for one call site is now a supported API. None of that was decided; it was defaulted
+  into.
+* **Keep a helper that may only be called after a check beside that check, private to the
+  module.** A module holds an invariant the same way a type does. "Only after" is then enforced,
+  because nobody elsewhere can call the helper at all. Making it public turns that guarantee into
+  a doc comment.
+* **Re-export the intended surface explicitly at the crate root with `pub use`.** Make everything
+  behind it as private as it can be. The public API is then a list someone wrote, not the residue
+  of where the code happened to live.
 
-R:private-fields-only is the same argument one level down, at the field rather than the item. The two are separable -- a private field on a `pub` type leaks structure, a `pub(crate)` type with public fields leaks none -- so satisfying either says nothing about the other.
+Failure-mode check: **if this item is renamed tomorrow, whose code breaks, and did anyone choose
+that?**
+
+`[R:private-fields-only]` makes the same argument one level down, at the field rather than the
+item. The two are separable: a private field on a `pub` type leaks structure, and a `pub(crate)`
+type with public fields leaks none. Satisfying either says nothing about the other.
 
 ## Mark consequential return values #[must_use] [R:must-use-on-consequential-returns]
 
-Put `#[must_use = "<what is lost if this is dropped>"]` on every function that returns a `Result`, and `#[must_use]` on every function whose return value is the point of calling it. On a `Result` the reason is the attribute's whole content: `Result` is already `#[must_use]`, so a bare attribute there adds nothing and clippy's `double_must_use` refuses it. The compiler then flags a discarded outcome at every call site, present and future, instead of leaving it to a reviewer to notice one bare statement among a hundred.
+Mark a return that carries the outcome, and the compiler flags a discarded one at every call
+site, present and future. Without the mark, a reviewer must notice one bare statement among a
+hundred. Under `cargo clippy` on Rust 1.99.1, both bare calls below warn:
 
-Prefer the attribute on the *type* over the attribute on the function. `#[must_use] struct Receipt;` travels to every function that returns a `Receipt`, including the ones written later by someone who never read this rule; the function-level attribute has to be remembered each time. Attach it to the type whenever the type is always consequential, and fall back to the function only for the narrower case where the same type is sometimes worth discarding.
+```rust
+#[must_use]
+pub struct Receipt;
 
-Escalate the resulting warning to an error in CI. A `#[must_use]` whose violation prints a note nobody reads is a comment with extra syntax, and the guarantee it claims is held nowhere.
+pub fn charge() -> Receipt { Receipt }
+
+#[must_use = "the write may have failed"]
+pub fn save() -> Result<(), std::io::Error> { Ok(()) }
+
+pub fn caller() {
+    charge(); // warning: unused `Receipt` that must be used
+    save();   // note: the write may have failed
+}
+```
+
+* **Give every function that returns a `Result` a
+  `#[must_use = "<what is lost if this is dropped>"]`.** On a `Result` the reason is the
+  attribute's whole content. `Result` is already `#[must_use]`, so a bare attribute there adds
+  nothing, and clippy's `double_must_use` refuses it.
+* **Put `#[must_use]` on every other function whose return value is the point of calling it.**
+  A status or a freshly minted witness is such a value.
+* **Prefer the attribute on the type to the attribute on the function.** `#[must_use] struct
+  Receipt;` travels to every function that returns a `Receipt`. That includes the ones written
+  later by someone who never read this rule. The function-level attribute must be remembered each
+  time.
+* **Attach it to the type whenever the type is always consequential.** Fall back to the function
+  only for the narrower case, where the same type is sometimes worth discarding.
+* **Escalate the resulting warning to an error in CI.** A `#[must_use]` whose violation prints a
+  note nobody reads is a comment with extra syntax. The guarantee it claims is then held nowhere.
+
+Failure-mode check: **if a caller drops this return value, does the build fail?**
 
 ## Newtype liberally: distinct concepts get distinct types [R:newtype-liberally]
 
-Give every domain concept its own type, even when the underlying representation is identical. `Miles(f64)` and `Kilometers(f64)`, `Host(String)` and `Port(u16)` -- never two bare `f64`s or a `String` and a `u16` whose order only a human remembers. Newtypes are ordinarily zero-cost: they compile to the same machine code as the primitive, so the only thing they add is the compile error you want -- but where that cost is load-bearing, R:verify-the-abstraction-compiled-away requires the claim to be checked rather than repeated. The unit mix-up that cannot be written is cheaper than the one caught in review, and far cheaper than the one that is not. R:parse-dont-validate is where the newtype comes from -- the boundary mints it as a witness; this rule is about carrying it everywhere afterwards instead of unwrapping back to the primitive.
+Every domain concept gets its own type, even when the underlying representation is identical.
+
+```rust
+struct Miles(f64);
+struct Kilometers(f64);
+fn trip(distance: Miles) {}
+
+trip(Kilometers(5.0)); // error[E0308]: mismatched types (rustc 1.99.1)
+```
+
+* **Wrap each concept in its own type.** Write `Miles(f64)` and `Kilometers(f64)`, `Host(String)`
+  and `Port(u16)`. Never pass two bare `f64`s, or a `String` and a `u16` whose order only a human
+  remembers.
+* **Carry the newtype everywhere after the boundary mints it.** Do not unwrap it back to the
+  primitive.
+* **Expect no runtime cost, and check that where the cost is load-bearing.** Newtypes are
+  ordinarily zero-cost: they compile to the same machine code as the primitive. The only thing
+  they add is the compile error you want. Where that cost is load-bearing,
+  `[R:verify-the-abstraction-compiled-away]` requires the claim to be checked rather than
+  repeated.
+* **Make the mix-up unwritable.** The unit mix-up that cannot be written is cheaper than the one
+  caught in review, and far cheaper than the one that is not.
+
+Failure-mode check: **if two arguments of this function are swapped, does the call still compile?**
+
+`[R:parse-dont-validate]` is where the newtype comes from: the boundary mints it as a witness.
+This rule is about carrying it everywhere afterwards.
 
 ## No anyhow in library return types [R:no-anyhow-in-libraries]
 
 > Also enforced by hook:no-anyhow-in-lib.
 
-Library crates return typed error enums (thiserror), so a Result says exactly what can go wrong and callers can match on it. anyhow belongs only at the outermost binary edge. This rule has graduated: the no-anyhow-in-lib hook now enforces it deterministically at write time.
+This rule has graduated: the no-anyhow-in-lib hook enforces it deterministically, at write time.
+
+```rust
+use anyhow::Result;     // in src/lib.rs: the hook blocks it
+use thiserror::Error;   // an enum with a variant per failure
+```
+
+* **Return a typed error enum from a library crate**, built with thiserror. The Result then
+  says exactly what can go wrong, and a caller can match on it.
+* **Keep anyhow at the outermost binary edge**, such as a binary's `main.rs`. That is the only
+  place it belongs.
+
+Failure-mode check: **can a caller of this library match on each way a call fails?**
 
 ## Do not silence an unused local with let _ =; use it, report it, or delete it [R:no-let-underscore-on-a-local]
 
 > Partly enforced by hook:no-let-underscore-local; underscore-prefixed bindings is held by this instruction alone.
 
-The compiler's unused-binding warning is a reader. It says that a value you went to the trouble of computing reaches nothing. `let _ = x;` exists to switch that reader off, and on a local it almost always switches it off at the moment it was right.
+The compiler's unused-binding warning is a reader. It says that a value you went to the trouble
+of computing reaches nothing. `let _ = x;` exists to switch that reader off. On a local, it almost
+always switches the reader off at the moment the warning was right.
 
-It takes two shapes, and both compile clean under `-D warnings` while reading to a reviewer as a decision someone made:
+```rust
+let _ = mode;                                 // two cases now run as one
+if let Err(e) = op() { let _ = e; continue; } // the failure leaves no event
 
-- **A distinction computed and dropped.** A flag is parsed, a mode is decoded, a config value is read -- and then discarded, so the cases it was meant to separate are silently handled as one.
-- **A failure caught and dropped.** `if let Err(e) = op() { let _ = e; continue; }` leaves no event anywhere; the failure happened, and nothing in the system can say so afterwards.
+match mode { Mode::A => a(), Mode::B => b() }               // the branch
+if let Err(e) = op() { warn!("op: {e}"); continue; }        // a named event
+```
 
-When the warning fires, do one of three things. **Use the value** -- an unused distinction usually means a branch is missing, and the warning is pointing at it. **Report or propagate it** -- an error that is genuinely safe to ignore still gets a named event, or a comment saying why nobody downstream needs to know. **Or delete the code that computed it.** Where a binding is dead by design, such as the last assignment to a loop variable, rewrite the loop so the dead assignment never happens rather than muting the warning over it.
+The mistake takes two shapes:
 
-`let _ = f();` on a *call* is a different case: it discards a return value, which R:must-use-on-consequential-returns governs. This rule is about a local you already hold. R:guarantee-needs-a-reader relies on the compiler to catch unread bindings; `let _ =` is the one spelling it cannot see.
+* **A distinction computed and dropped.** A flag is parsed, a mode is decoded or a config value
+  is read, and then discarded. The cases it was meant to separate are silently handled as one.
+* **A failure caught and dropped.** The second line of the example leaves no event anywhere. The failure happened, and nothing in the system can say so afterwards.
 
-Failure-mode check, whenever you are about to write `let _ = name;`: *what was this value computed to decide, and where does that decision now happen?* If the answer is "nowhere", the warning was right.
+Both shapes compile clean under `-D warnings`. To a reviewer, both read as a decision someone made.
+When the warning fires, do one of the first three things below. The fourth is for a binding that
+is dead by design.
+
+* **Use the value.** An unused distinction usually means a branch is missing, and the warning is
+  pointing at it.
+* **Report or propagate it.** An error that is genuinely safe to ignore still gets a named event,
+  or a comment saying why nobody downstream needs to know.
+* **Delete the code that computed it.**
+* **Where a binding is dead by design, rewrite the code so the dead assignment never happens.**
+  The last assignment to a loop variable is one such binding. Rewrite the loop; do not mute the
+  warning over it.
+
+Failure-mode check, whenever you are about to write `let _ = name;`: **what was this value
+computed to decide, and where does that decision now happen?** If the answer is "nowhere", the
+warning was right.
+
+* `[R:must-use-on-consequential-returns]` governs `let _ = f();` on a call, which discards a
+  return value. This rule is about a local you already hold.
+* `[R:guarantee-needs-a-reader]` relies on the compiler to catch unread bindings. `let _ =` is the
+  one spelling the compiler cannot see.
 
 ## No unwrap() in production code [R:no-unwrap-in-production]
 
 > Also enforced by hook:no-unwrap-in-src + hook:no-expect-empty-msg.
 
-No unwrap() in production code. Use expect() only with a meaningful panic message that names the resource and the invariant, or return the error with `?` and let the caller decide how to surface it. This rule has graduated: the no-unwrap-in-src hook now enforces it deterministically at write time, so the instruction layer no longer has to.
+This rule has graduated: the no-unwrap-in-src hook enforces it deterministically at write time,
+so the instruction layer no longer has to.
+
+```rust
+let x = f().unwrap();                            // blocked: no context
+let x = f().expect("ok");                        // blocked: names nothing
+let x = f().expect("config parsed at startup");  // names what should have held
+let x = f()?;                                    // the caller decides
+```
+
+* **In production code, return the error with `?` in place of unwrap().** Let the caller decide
+  how to surface it.
+* **Use expect() only with a meaningful panic message**, one that names the resource and the
+  invariant.
+
+Failure-mode check: **if this panics, does its one log line say what failed and which invariant
+broke?**
 
 ## Parse, don't validate [R:parse-dont-validate]
 
 > Partly enforced by hook:no-free-validator; re-checking parsed data at interior call sites is held by this instruction alone.
 
-Transform raw input into a rich domain type at the outermost boundary, producing a witness newtype whose existence proves the check happened. Interior code takes the witness and never re-checks -- one perimeter, one check, enforced everywhere after by the compiler. R:parse-wide-then-range-check sharpens this: the boundary must be able to see the illegal value in order to name it.
+```rust
+pub fn validate_host(s: &str) -> bool {            // drops the proof
+pub fn parse(s: &str) -> Result<Host, HostError> { // a Host is the proof
+```
+
+* **Transform raw input into a rich domain type at the outermost boundary.** The result is a
+  witness newtype, and its existence proves the check happened.
+* **Take the witness in interior code, and never re-check it.** One perimeter holds one check,
+  and the compiler enforces it everywhere after.
+
+Failure-mode check: **does any interior function check again what a type from the boundary
+already proves?**
+
+`[R:parse-wide-then-range-check]` sharpens this: the boundary must be able to see the illegal
+value in order to name it.
 
 ## Parse wide, then range-check [R:parse-wide-then-range-check]
 
-Parse into a type wide enough to *represent* the out-of-range value, then range-check to mint the narrow newtype. The perimeter must be able to see the illegal value in order to name it illegal; parsing directly into the target type collapses "out of range" into "not a number" and makes the OutOfRange class a lie the compiler will not catch.
+Run on rustc 1.99.1:
+
+```rust
+let port: u16 = s.parse().map_err(|_| E::NotANumber)?;  // "70000", "-1": NotANumber
+if port == 0 { return Err(E::OutOfRange); }             // OutOfRange: only "0"
+
+let wide: i64 = s.parse().map_err(|_| E::NotANumber)?;  // "70000" and "-1" fit
+u16::try_from(wide).ok().filter(|&p| p != 0).map(Port).ok_or(E::OutOfRange)
+                                                        // "70000", "-1": OutOfRange
+```
+
+* **Parse into a type wide enough to represent the out-of-range value.** The perimeter must be
+  able to see the illegal value in order to name it illegal.
+* **Then range-check, to mint the narrow newtype.** Parsing straight into the target type
+  collapses "out of range" into "not a number". The OutOfRange variant becomes a lie, and the
+  compiler does not catch it.
+
+Failure-mode check: **can a value just past the range reach the out-of-range variant?**
 
 ## Struct fields are private; construction goes through a constructor [R:private-fields-only]
 
 > Partly enforced by hook:no-pub-fields; the second half of the rule -- that construction goes through a constructor enforcing the invariant -- which a field being private does not give you, and any Rust file outside a `src/` tree is held by this instruction alone.
 
-Domain types have private fields. The only way to construct one is a smart constructor that enforces the invariant and returns a `Result`; the only way to read one is an accessor.
+Domain types have private fields. The only way to construct one is a smart constructor that
+enforces the invariant and returns a `Result`. The only way to read one is an accessor. Rust
+1.99.1, outside the two modules:
 
-A `pub` field is a second constructor that checks nothing. Every guarantee the smart constructor establishes is void the moment a caller can write the field directly, and the type's name goes on claiming it. This is the same defect as a validator that some call sites skip, moved from the function layer down to the field layer, where it is harder to see.
+```rust
+mod open { pub struct Port { pub number: u16 } }
+mod closed { pub struct Port { number: u16 } }
 
-Hand out the narrowest borrow the caller can use: `fn host(&self) -> &str`, not `&String`, and never `&mut` on a field the invariant depends on. Where a caller genuinely must change the value, give it a method that re-establishes the invariant, or one that consumes the value and mints a new one.
+let p = open::Port { number: 0 };   // builds: no constructor ran
+let q = closed::Port { number: 0 }; // error[E0451]: field `number` of struct
+                                    // `closed::Port` is private
+```
 
-R:parse-dont-validate is what the constructor does; this rule is what makes it the only door.
+* **Make every field of a domain type private.** A `pub` field is a second constructor that
+  checks nothing. Every guarantee the smart constructor establishes is void the moment a caller
+  can write the field directly, and the type's name goes on claiming it. It is the same defect as
+  a validator that some call sites skip, moved from the function layer down to the field layer,
+  where it is harder to see.
+* **Hand out the narrowest borrow the caller can use**: `fn host(&self) -> &str`, not `&String`.
+  Never hand out `&mut` to a field the invariant depends on; give a method, as below.
+* **Where a caller genuinely must change the value, give it a method that re-establishes the
+  invariant**, or one that consumes the value and mints a new one.
+
+Failure-mode check: **can code outside this module build or change a value without passing the
+constructor's check?**
+
+`[R:parse-dont-validate]` is what the constructor does; this rule is what makes it the only door.
 
 ## Seal a trait whose set of implementors is closed [R:seal-closed-trait-sets]
 
-When a trait exists to describe a fixed family -- the kinds of unit, the supported wire formats, the stages of a protocol -- seal it, so only this crate can implement it:
+When a trait exists to describe a fixed family, seal it, so only this crate can implement it. The
+kinds of unit, the supported wire formats and the stages of a protocol are such families:
 
 ```rust
 mod private { pub trait Sealed {} }
 pub trait UnitKind: private::Sealed { fn path_suffix() -> &'static str; }
 ```
 
-The point is not to be unwelcoming. It is that "closed" is either a fact the compiler enforces or a sentence in a doc comment. An unsealed trait can never gain a required method without a breaking change, can never be reasoned about as a whole set, and can never assume it has seen every implementor -- yet the code around it will be written as though it can.
+* **Seal by default where the set is closed today.** The point is not to be unwelcoming.
+  "Closed" is either a fact the compiler enforces or a sentence in a doc comment.
+* **Leave the trait open only where third-party implementations are a deliberate feature.** An
+  unsealed trait can never gain a required method without a breaking change. It can never be
+  reasoned about as a whole set. It can never assume it has seen every implementor, yet the code
+  around it is written as though it can. A match over the set, an invariant across its members or
+  an optimisation that assumes it fixed is then wrong, with no compile error to say so.
+* **Seal now rather than later.** Opening a sealed trait later is additive and painless. Closing
+  an open one is a breaking change, which in practice means it never happens.
 
-Seal by default where the set is closed today, and leave the trait open only where third-party implementations are a deliberate feature. Opening a sealed trait later is additive and painless. Closing an open one is a breaking change, which in practice means it never happens.
+Failure-mode check: **can a crate outside this one implement the trait, and does any code here
+assume it cannot?**
 
 ## Builders make a missing required field a compile error [R:typestate-builder-for-required-fields]
 
-Track each required field in a phantom type parameter, and implement `build()` only for the fully populated combination:
+In a typestate builder, an incomplete build is not an error value to handle but a method that does
+not exist:
 
 ```rust
 pub struct Missing;
@@ -6744,72 +7275,151 @@ pub struct ServerBuilder<HasHost, HasUser> { /* ... */ }
 impl ServerBuilder<Present, Present> { pub fn build(self) -> Server { /* ... */ } }
 ```
 
-An incomplete build is then not an error value to handle but a method that does not exist. Compare the alternative: `build()` returns `Result<_, MissingField>`, every caller writes the same `?`, and the one caller who writes `unwrap_or_default()` ships a server pointing at nothing.
+* **Track each required field in a phantom type parameter.** `Missing` and `Present` record
+  whether it is set.
+* **Implement `build()` only for the fully populated combination.** Compare the alternative:
+  `build()` returns `Result<_, MissingField>`, and every caller writes the same `?`. One caller
+  may swallow the error outright. Worse, the one who writes `unwrap_or_default()` ships a server
+  pointing at nothing.
+* **Keep optional fields as plain setters.** Only what is genuinely required earns a parameter.
+* **Beyond three or four required fields, take a required-arguments struct in `new()` instead.**
+  There the parameter list costs more than the problem. The same omission is still a compile
+  error, with none of the machinery.
 
-This is R:typestate-for-protocols applied to construction rather than to sequence -- the same remedy, a different illegal thing. Optional fields stay plain setters; only what is genuinely required earns a parameter.
+Failure-mode check: **if a caller leaves out a required field, does the call still compile?**
 
-Beyond three or four required fields the parameter list costs more than the problem. Take a required-arguments struct in `new()` instead: the same omission is still a compile error, with none of the machinery.
+`[R:typestate-for-protocols]`: this rule applies the same remedy to construction rather than to
+sequence; a different illegal thing.
 
 ## Typestate for protocols: out-of-order calls must not compile [R:typestate-for-protocols]
 
-When a sequence has rules -- connect before authenticate, init before run, configure before start -- encode the stage in the type, not in a field. Each step consumes the value in one state and produces it in the next, so a method that is invalid in the current state simply does not exist and calling it is a compile error. This is R:make-illegal-states-unrepresentable applied to time rather than to structure: the illegal thing is not a contradictory pair of fields but an operation at the wrong moment, and the same remedy applies -- make it unrepresentable rather than guarded. A runtime `if !self.authenticated { return Err(...) }` in a method that should not exist yet is the shape to look for.
+Each step consumes the value in one state and produces it in the next. A method that is invalid
+in the current state does not exist, and calling it is a compile error. Run on rustc 1.99.1:
+
+```rust
+struct Connection<S> { stage: S }
+impl Connection<Connected> {
+    fn authenticate(self) -> Connection<Authenticated> { todo!() }
+}
+impl Connection<Authenticated> {
+    fn send(&self, msg: &[u8]) { todo!() }
+}
+
+conn.send(b"ping");  // conn: Connection<Connected>
+// error[E0599]: no method named `send` found for struct
+//   `Connection<Connected>` in the current scope
+```
+
+* **When a sequence has rules, encode the stage in the type, not in a field.** Connect before
+  authenticate, init before run, configure before start.
+* **Make each step consume the value in one state and return it in the next.** A method then
+  exists only in the states where it is valid.
+* **Move a method that guards its stage at runtime onto the stage where it is valid.** A
+  runtime `if !self.authenticated { return Err(...) }` in a method that the current stage must
+  not have is the shape to look for.
+
+Failure-mode check: **does any method check its stage at runtime, where the type could have made
+the call impossible?**
+
+`[R:make-illegal-states-unrepresentable]` applied to time rather than to structure: the illegal
+thing is an operation at the wrong moment, not a contradictory pair of fields. The remedy is the
+same: make it unrepresentable rather than guarded.
 
 ## Verify an absent cost; reputation and a fast benchmark both lie [R:verify-the-abstraction-compiled-away]
 
-"Zero-cost" is a property of a particular abstraction, under a particular optimiser, on a particular build profile. In Rust it is usually true, which is precisely why it gets asserted instead of checked, and why the cases where it is false survive review.
+"Zero-cost" is a property of a particular abstraction, under a particular optimiser, on a
+particular build profile. In Rust it is usually true. That is why it gets asserted instead of
+checked, and why the cases where it is false survive review.
 
-Where the cost is load-bearing -- a hot path, a latency budget, an allocation-free claim -- look at what was emitted. `cargo asm` for the function, `cargo bloat` for the binary, a benchmark on the profile that actually ships. A debug build proves nothing about a release binary: a newtype that is free at `opt-level = 3` need not be at `opt-level = 0`, and the two are different programs.
+```rust
+for _ in 0..N { sum(&data); }                        // unused: may vanish
+for _ in 0..N { black_box(sum(black_box(&data))); }  // consumed: runs
+```
 
-Then run the failure-mode check R:measure-cost-per-task states in the general case -- under what configuration does this cost exactly what it was chosen not to cost? A `#[repr(transparent)]` newtype crossing an FFI boundary, an iterator chain that fails to fuse because the closure captures by reference, a generic that is never monomorphised because it went out through a trait object. Bound that configuration, or drop the claim.
+* **Where the cost is load-bearing, look at what was emitted.** Load-bearing means a hot path,
+  a latency budget or an allocation-free claim. Use `cargo asm` for the function, `cargo bloat`
+  for the binary, and a benchmark on the profile that actually ships.
+* **Measure the profile that ships, not a debug build.** A debug build proves nothing about a
+  release binary. A newtype that is free at `opt-level = 3` need not be at `opt-level = 0`;
+  the two are different programs.
+* **Find the configuration where the claim fails, then bound it or drop the claim.** Ask the
+  failure-mode question that `[R:measure-cost-per-task]` states in the general case: under what
+  configuration does this cost exactly what it was chosen not to cost? Examples: a
+  `#[repr(transparent)]` newtype crossing an FFI boundary, an iterator chain that fails to fuse
+  because the closure captures by reference, a generic that is never monomorphised because it
+  went out through a trait object.
+* **Read the emitted code for a benchmark as readily as for a claim.** The same optimiser runs
+  the other way, and that half is more dangerous because it arrives carrying a measurement. A
+  microbenchmark whose result is never used, or whose input is a compile-time constant, is dead
+  code. The optimiser deletes the work, and the harness times an empty loop.
+* **Consume every result through a black box the optimiser cannot see through**:
+  `std::hint::black_box`, or JMH's `Blackhole`.
+* **Treat a figure at or near zero as a defect report on the harness** until the assembly says
+  otherwise. Such a reading means "this did not happen", not "this is fast", and the output
+  cannot tell the two apart. An implausibly good number is the only signal. It is also exactly
+  what the author was hoping for.
+* **Establish an absent cost by reading emitted code.** An absent cost is a fact about emitted
+  code, so both halves are one act. Reputation asserts it without measuring. A deleted
+  benchmark measures without establishing it.
+* **Where the cost is not load-bearing, make no claim at all.** An unverified performance
+  assertion in a doc comment is read as a measured one.
 
-The same optimiser runs the other way, and that half is more dangerous because it arrives carrying a measurement. A microbenchmark whose result is never used, or whose input is a compile-time constant, is dead code: the optimiser deletes the work and the harness times an empty loop. The reading is not "this is fast" but "this did not happen", and the two are indistinguishable in the output -- an implausibly good number is the only signal, and an implausibly good number is exactly what the author was hoping for. So read the emitted code for a benchmark as readily as for a claim, consume every result through a black box the optimiser cannot see through (`std::hint::black_box`, JMH's `Blackhole`), and treat a figure at or near zero as a defect report on the harness until the assembly says otherwise.
+Failure-mode check: **did I read the emitted code, on the profile that ships, before claiming
+this cost is absent?**
 
-Both halves are one act: an absent cost is a fact about emitted code, so it is established by reading emitted code. Reputation asserts it without measuring; a deleted benchmark measures without establishing it.
-
-This is R:verify-through-production-path applied to code generation: a claim measured on a build the user never runs is evidence about that build alone. Where the cost is not load-bearing, do not make the claim at all -- an unverified performance assertion in a doc comment is read as a measured one.
+`[R:verify-through-production-path]` applied to code generation: a claim measured on a build the
+user never runs is evidence about that build alone.
 
 ## A test fixture must work on every OS the repository runs on [R:xplat-fixtures]
 
 > Partly enforced by hook:no-constructed-target-path; uncanonicalised path comparison, stray CRs in another tool's output, and interpreter stubs is held by this instruction alone.
 
-A test that passes only on the machine that wrote it is a latent lie, and it is a
-particularly expensive one: it does not fail, it certifies. Where a repository is worked
-on from more than one operating system, every fixture that spawns a process, locates a
-binary, compares filesystem paths, or parses another tool's output must be written for
-both, because the one that is not will report success on the authoring OS indefinitely.
+A test that passes only on the machine that wrote it is a latent lie, and an expensive one. It
+does not fail; it certifies.
 
-Locate a sibling binary from the running test, never from a constructed path.
-`CARGO_BIN_EXE_*` exists only for the bins of the crate under test; for anything else,
-start at `current_exe()`, pop `deps`, pop the profile directory, and join the name with
-`std::env::consts::EXE_SUFFIX`. A literal `target/<profile>/<name>` ignores both
-`CARGO_TARGET_DIR` and the platform's executable suffix, and the failure it produces is
-an exec error rather than a missing-file error, which reads as a broken binary rather
-than a broken path.
+```rust
+let bin = Path::new("target/debug/relearn"); // no CARGO_TARGET_DIR, no .exe
+let bin = env!("CARGO_BIN_EXE_relearn");    // right on every OS
+```
 
-A fixture that must run as a child process is a small program in the language of the
-repository, compiled once per test run into `CARGO_TARGET_TMPDIR` behind a `OnceLock`.
-The toolchain is guaranteed present wherever the tests run; an interpreter is not. When
-generating such a program's source, write the payload through a byte-level write rather
-than a formatting macro, or braces in the payload are parsed as format placeholders.
+* **Where the repository is worked on from more than one OS, write each fixture for every one
+  of them.** This covers every fixture that spawns a process, locates a binary, compares
+  filesystem paths or parses another tool's output. A fixture that is not written for an OS
+  reports success on the authoring OS indefinitely.
+* **Locate a sibling binary from the running test, never from a constructed path.** For the
+  bins of the crate under test, use `CARGO_BIN_EXE_*`, which exists only for those. For
+  anything else, start at `current_exe()`, pop `deps`, pop the profile directory, and join the
+  name with `std::env::consts::EXE_SUFFIX`.
+* **Replace a literal `target/<profile>/<name>` with one of those two.** The literal ignores
+  both `CARGO_TARGET_DIR` and the platform's executable suffix. Its failure is an exec error,
+  not a missing-file error, so it reads as a broken binary rather than a broken path.
+* **Write a fixture that must run as a child process as a small program in the repository's
+  language.** Compile it once per test run into `CARGO_TARGET_TMPDIR`, behind a `OnceLock`.
+  The toolchain is guaranteed present wherever the tests run; an interpreter is not. A
+  shell-script stub runs only where its shell does.
+* **When generating that program's source, write the payload with a byte-level write.** A
+  formatting macro parses braces in the payload as format placeholders.
+* **Canonicalize both sides before any path comparison.** On Windows, `canonicalize` returns
+  the extended-length form. A prefix or equality assertion against a raw path then fails for a
+  path that is in fact correct.
+* **Strip carriage returns from another tool's output before comparing it.** Many ports end
+  lines with CRLF. Capturing a command's output removes the trailing newline but leaves the
+  final line's CR. Exactly one record per stream then carries a stray byte and never matches
+  its twin. The result looks like real drift and is invisible on the other OS. The check stays
+  red, and an always-red check is a muted check.
+* **Count a green run as evidence for the OS it ran on, and no other.** A fixture recorded as
+  an enforcing artefact on the strength of a single-platform run is a claim about a guarantee.
+  That guarantee was never tested where it was most likely to break.
 
-Canonicalize both sides before any path comparison. On Windows `canonicalize` returns the
-extended-length form, so a prefix or equality assertion against a raw path fails for a
-path that is in fact correct.
+Failure-mode check: **has this fixture run green on every OS the repository runs on?**
 
-Strip carriage returns from another tool's output before comparing it. Many ports
-terminate lines with CRLF; capturing a command's output removes the trailing newline but
-leaves the final line's CR, so exactly one record per stream carries a stray byte and
-never matches its twin. The result looks like real drift, is invisible on the other OS,
-and an always-red check is a muted check.
+This rule is the in-flight half of a pair:
 
-Treat a green run as evidence for the operating system it ran on and no other. A fixture
-recorded as an enforcing artefact on the strength of a single-platform run is a claim
-about a guarantee that was never tested where it was most likely to break.
-
-This is the in-flight half of a pair. Its sibling governs bytes at rest -- what a checkout
-puts on disk, fixed once and structurally in `.gitattributes`. This rule governs bytes in
-flight, what a tool emits into a pipe at runtime, which no file attribute can reach, so
-the fix belongs at the consuming end. A repository can satisfy either and fail the other.
+* This rule governs bytes in flight: what a tool emits into a pipe at runtime. No file
+  attribute can reach them, so the fix belongs at the consuming end.
+* Its sibling governs bytes at rest: what a checkout puts on disk, fixed once and structurally
+  in `.gitattributes`.
+* A repository can satisfy either and fail the other.
 
 ## A command inside `while read` shares its standard input and can swallow the rest of the list [R:a-command-in-a-loop-eats-its-input]
 
@@ -8640,4 +9250,4 @@ Failure-mode check: *what did this correct change quietly stop tracking?*
 
 (Clause recovered 2026-09-27. It survived only in the rules ledger's 2026-07-22 entry, in neither rule home, until the 2026-08-16 audit found it and the port to this corpus did not carry it.)
 
-<!-- relearn:generated v0.1.0 sha256=a6e44cf02cd31dce96d8feed18713f89ba053a330998e9cec2f4323565a91e46 rules=R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact,R:a-model-turn-is-for-judgment,R:employer-identity-not-in-public-artefacts,R:names-travel-with-the-quote,R:no-tool-attribution-in-public-artefacts,R:report-the-hit-not-the-match,R:repository-private-by-default,R:a-context-is-passed-and-honoured,R:a-nil-pointer-in-an-interface-is-not-nil,R:a-panic-stays-inside-its-package,R:a-slice-shares-its-backing-array,R:a-zero-value-is-a-state,R:an-http-call-has-a-timeout-and-closes-its-body,R:an-integer-conversion-wraps-silently,R:an-iota-constant-is-not-a-closed-set,R:decoded-json-is-not-validated,R:defer-runs-when-the-function-returns,R:every-error-is-checked-and-wrapped,R:every-goroutine-has-a-way-to-stop,R:only-the-sender-closes-a-channel,R:shared-state-is-locked-or-owned,R:the-go-compiler-is-not-the-whole-checker,R:the-go-directive-decides-loop-semantics,R:a-control-is-a-native-element,R:a-layout-holds-at-320-pixels,R:a-page-follows-the-readers-settings,R:a-page-starts-with-five-lines,R:a-page-states-what-it-may-load,R:a-table-holds-data-and-names-its-headers,R:an-image-says-what-it-is-for,R:colour-is-never-the-only-signal,R:every-field-has-a-label,R:focus-is-seen-and-comes-back,R:headings-and-landmarks-are-the-outline,R:specificity-stays-flat-with-layers,R:a-cross-origin-grant-names-its-origins,R:a-forwarded-address-is-a-claim,R:a-get-changes-nothing,R:a-handler-stops-when-its-client-leaves,R:a-list-comes-in-pages,R:a-request-is-parsed-before-the-handler,R:a-retried-request-acts-once,R:a-server-finishes-what-it-accepted,R:a-signed-in-user-is-a-type,R:a-status-says-who-must-act,R:an-answer-is-not-the-database-row,R:an-error-answer-hides-the-cause,R:every-request-has-a-limit,R:a-credential-expires-and-has-an-owner,R:a-federated-trust-pins-the-subject,R:a-grant-ends-when-its-reason-ends,R:a-grant-is-derived-from-use,R:a-passkey-is-two-factors-only-with-uv,R:a-principal-is-one-human-or-one-workload,R:a-token-is-verified-not-decoded,R:a-webauthn-ceremony-is-verified-server-side,R:a-workload-holds-no-stored-key,R:an-iam-change-is-reviewed-as-code,R:an-oauth-client-uses-pkce-and-exact-redirects,R:authorization-is-per-object-and-fails-closed,R:phishing-resistant-means-origin-bound,R:recovery-is-the-weakest-authenticator,R:standing-privilege-is-elevation-that-expires,R:a-speculated-path-deoptimises-when-the-input-changes,R:a-view-is-not-a-copy,R:a-wrapper-type-is-not-free-here,R:close-what-you-open,R:design-for-inheritance-or-forbid-it,R:equality-is-one-contract,R:exceptions-name-what-failed,R:identity-is-not-equality-for-boxes,R:no-reference-to-internals-escapes,R:null-is-not-a-value,R:publish-safely-or-not-at-all,R:seal-the-alternatives,R:serializable-is-a-second-constructor,R:a-binding-is-const-and-never-var,R:a-callback-receives-more-than-you-named,R:a-caught-value-is-unknown,R:a-date-string-says-its-zone,R:a-delay-is-a-minimum-and-has-a-ceiling,R:a-dictionary-is-a-map,R:a-fetch-resolves-on-an-error-status,R:a-global-regex-keeps-its-place,R:a-listener-is-removed-by-its-owner,R:a-long-task-blocks-every-other,R:a-method-passed-is-unbound,R:a-number-is-not-an-integer,R:a-regex-can-take-exponential-time,R:a-string-is-counted-in-code-units,R:an-array-is-walked-with-for-of,R:an-error-event-needs-a-listener,R:an-import-cycle-reads-a-name-too-early,R:an-install-runs-other-peoples-code,R:every-promise-is-awaited-or-handled,R:json-drops-what-it-cannot-say,R:nullish-is-not-falsy,R:plain-javascript-can-be-type-checked,R:readonly-is-a-compile-time-promise,R:sort-takes-a-comparator,R:state-read-before-an-await-is-stale-after-it,R:text-never-becomes-html,R:a-measurement-matches-the-regime-it-reports,R:a-queue-without-a-bound-has-no-overload-behaviour,R:a-structure-keeps-the-regime-it-was-proved-under,R:allocated-is-not-resident,R:answer-the-requirement-at-its-layer,R:attack-the-design-in-a-second-pass,R:no-allocation-on-the-hot-path,R:no-coordinated-omission,R:no-false-sharing-on-a-hot-line,R:no-retry-loop-on-a-contended-path,R:no-stall-inside-a-publication-window,R:no-syscall-on-a-bounded-path,R:profiler-samples-where-it-can-stop,R:transient-state-is-not-a-terminal-state,R:verify-ordering-on-the-weakest-target,R:claude-md-recreates-the-project,R:decisions-log-records-rejected-alternatives,R:definition-of-done-every-change,R:features-ledger-names-its-artefact,R:five-files-no-more,R:a-condition-comes-before-its-instruction,R:a-requirement-says-must,R:an-example-carries-the-claim,R:one-idea-per-sentence,R:say-what-to-do,R:the-action-comes-before-the-reason,R:the-verb-names-the-action,R:a-boundary-crossing-is-not-free,R:a-panic-never-crosses-into-python,R:a-pyclass-borrow-is-checked-at-runtime,R:a-pyclass-holding-python-objects-traverses-them,R:a-rust-error-maps-to-a-python-exception-type,R:detach-from-the-interpreter-for-long-rust-work,R:never-block-on-a-rust-lock-while-attached,R:parse-python-input-at-the-pyo3-boundary,R:ship-type-stubs-with-the-extension,R:test-the-extension-through-python,R:a-closure-binds-the-name-not-the-value,R:a-copy-is-one-level-deep,R:a-coroutine-never-blocks-the-loop,R:a-datetime-carries-its-zone,R:a-default-argument-is-evaluated-once,R:a-match-ends-in-assert-never,R:a-type-hint-is-checked-or-it-is-a-comment,R:a-value-type-is-frozen-and-validated,R:a-with-block-owns-the-resource,R:an-iterator-is-consumed-once,R:catch-only-what-you-can-handle,R:every-task-has-an-owner,R:open-names-its-encoding,R:subprocess-run-checks-its-exit,R:the-gil-is-not-a-lock,R:truthiness-is-not-presence,R:a-clause-is-antt-not-rust,R:a-fact-crosses-a-call-only-if-stated,R:a-foreign-contract-is-an-axiom,R:a-name-in-a-clause-pattern-binds,R:a-proof-never-weakens-the-claim,R:a-rattle-name-is-copied-not-guessed,R:a-rattle-panic-runs-no-destructor,R:a-value-is-linear-until-it-is-drop,R:a-verdict-bounds-no-stack-or-time,R:a-verdict-is-of-the-sources-it-read,R:an-operator-is-an-obligation-not-a-check,R:break-the-body-to-test-the-contract,R:only-a-program-build-gives-a-verdict,R:proved-safe-is-not-proved-correct,R:rattle-is-a-research-preview,R:settle-the-design-before-proving,R:the-rust-dialect-is-not-rust,R:a-rust-file-holds-more-than-rust,R:async-all-the-way,R:borrow-in-signatures,R:design-types-first,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures,R:a-command-in-a-loop-eats-its-input,R:a-declaration-hides-its-commands-exit,R:a-destructive-path-is-proved-non-empty,R:a-failed-cd-stops-the-script,R:a-filename-can-be-anything,R:a-loop-over-nothing-is-not-a-pass,R:a-piped-loop-runs-in-a-subshell,R:a-pipeline-reports-its-last-command,R:a-process-substitution-loses-its-exit,R:a-redirect-empties-its-target-first,R:a-test-operator-is-not-arithmetic,R:an-unmatched-glob-is-its-own-text,R:cleanup-lives-in-an-exit-trap,R:errexit-is-off-inside-a-condition,R:never-build-a-command-from-text,R:quote-every-expansion,R:shell-stays-small-and-checked,R:the-shebang-names-the-shell-it-needs,R:a-column-type-is-a-hint-unless-strict,R:a-constraint-admits-null,R:a-foreign-key-is-checked-only-if-switched-on,R:a-join-multiplies-before-it-sums,R:a-migration-is-tested-on-old-data,R:a-migration-runs-whole-or-not-at-all,R:a-read-then-write-is-one-transaction,R:a-schema-change-takes-a-lock,R:a-table-rebuild-can-delete-the-children,R:a-value-is-bound-never-spliced,R:a-write-checks-how-many-rows-it-changed,R:a-write-transaction-says-so-at-the-start,R:an-aggregate-over-nothing-is-null,R:an-index-is-used-only-if-the-plan-says-so,R:an-outer-join-is-undone-by-where,R:not-in-with-a-null-matches-nothing,R:replace-is-a-delete,R:rows-have-no-order-unless-asked,R:a-dropped-future-stops-at-its-await,R:a-fan-out-has-a-limit,R:a-lagging-receiver-is-not-a-closed-one,R:a-lock-is-hidden-behind-sync-methods,R:a-spawned-task-has-an-owner,R:a-spawned-task-loses-its-context,R:a-timer-in-a-select-loop-starts-again,R:an-interval-catches-up-in-a-burst,R:async-tests-run-on-paused-time,R:blocking-work-cannot-be-cancelled,R:every-outside-wait-has-a-deadline,R:shutdown-waits-for-what-was-started,R:a-bundler-strips-types-it-never-checks,R:a-discriminated-union-ends-in-never,R:a-response-is-unknown-until-parsed,R:any-as-and-bang-switch-the-checker-off,R:brand-a-domain-identifier,R:test-the-javascript-you-ship,R:a-c-string-outlives-its-pointer,R:a-foreign-type-states-its-layout,R:a-handle-closes-itself,R:a-last-error-is-read-at-once,R:a-panic-stops-at-a-foreign-caller,R:a-reference-promises-more-than-a-pointer,R:a-returned-length-is-checked-against-the-buffer,R:an-unsafe-block-states-its-proof,R:memory-is-written-before-it-is-read,R:send-and-sync-are-claims,R:unsafe-code-runs-under-miri,R:unsafe-stays-behind-a-safe-type,R:role-is-an-edge-property,R:seeded-data-needs-a-migration,R:verify-the-glyph-exists,R:a-rule-is-example-actions-and-check,R:generate-guards-unversioned,R:order-by-explicit-rank,R:no-secrets-in-config-repo,R:verify-tracked-after-move -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=9ef6907ce88590d6b4c04cd501407f315b2d4a495d1b521d3e66aa78837bea87 rules=R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact,R:a-model-turn-is-for-judgment,R:employer-identity-not-in-public-artefacts,R:names-travel-with-the-quote,R:no-tool-attribution-in-public-artefacts,R:report-the-hit-not-the-match,R:repository-private-by-default,R:a-context-is-passed-and-honoured,R:a-nil-pointer-in-an-interface-is-not-nil,R:a-panic-stays-inside-its-package,R:a-slice-shares-its-backing-array,R:a-zero-value-is-a-state,R:an-http-call-has-a-timeout-and-closes-its-body,R:an-integer-conversion-wraps-silently,R:an-iota-constant-is-not-a-closed-set,R:decoded-json-is-not-validated,R:defer-runs-when-the-function-returns,R:every-error-is-checked-and-wrapped,R:every-goroutine-has-a-way-to-stop,R:only-the-sender-closes-a-channel,R:shared-state-is-locked-or-owned,R:the-go-compiler-is-not-the-whole-checker,R:the-go-directive-decides-loop-semantics,R:a-control-is-a-native-element,R:a-layout-holds-at-320-pixels,R:a-page-follows-the-readers-settings,R:a-page-starts-with-five-lines,R:a-page-states-what-it-may-load,R:a-table-holds-data-and-names-its-headers,R:an-image-says-what-it-is-for,R:colour-is-never-the-only-signal,R:every-field-has-a-label,R:focus-is-seen-and-comes-back,R:headings-and-landmarks-are-the-outline,R:specificity-stays-flat-with-layers,R:a-cross-origin-grant-names-its-origins,R:a-forwarded-address-is-a-claim,R:a-get-changes-nothing,R:a-handler-stops-when-its-client-leaves,R:a-list-comes-in-pages,R:a-request-is-parsed-before-the-handler,R:a-retried-request-acts-once,R:a-server-finishes-what-it-accepted,R:a-signed-in-user-is-a-type,R:a-status-says-who-must-act,R:an-answer-is-not-the-database-row,R:an-error-answer-hides-the-cause,R:every-request-has-a-limit,R:a-credential-expires-and-has-an-owner,R:a-federated-trust-pins-the-subject,R:a-grant-ends-when-its-reason-ends,R:a-grant-is-derived-from-use,R:a-passkey-is-two-factors-only-with-uv,R:a-principal-is-one-human-or-one-workload,R:a-token-is-verified-not-decoded,R:a-webauthn-ceremony-is-verified-server-side,R:a-workload-holds-no-stored-key,R:an-iam-change-is-reviewed-as-code,R:an-oauth-client-uses-pkce-and-exact-redirects,R:authorization-is-per-object-and-fails-closed,R:phishing-resistant-means-origin-bound,R:recovery-is-the-weakest-authenticator,R:standing-privilege-is-elevation-that-expires,R:a-speculated-path-deoptimises-when-the-input-changes,R:a-view-is-not-a-copy,R:a-wrapper-type-is-not-free-here,R:close-what-you-open,R:design-for-inheritance-or-forbid-it,R:equality-is-one-contract,R:exceptions-name-what-failed,R:identity-is-not-equality-for-boxes,R:no-reference-to-internals-escapes,R:null-is-not-a-value,R:publish-safely-or-not-at-all,R:seal-the-alternatives,R:serializable-is-a-second-constructor,R:a-binding-is-const-and-never-var,R:a-callback-receives-more-than-you-named,R:a-caught-value-is-unknown,R:a-date-string-says-its-zone,R:a-delay-is-a-minimum-and-has-a-ceiling,R:a-dictionary-is-a-map,R:a-fetch-resolves-on-an-error-status,R:a-global-regex-keeps-its-place,R:a-listener-is-removed-by-its-owner,R:a-long-task-blocks-every-other,R:a-method-passed-is-unbound,R:a-number-is-not-an-integer,R:a-regex-can-take-exponential-time,R:a-string-is-counted-in-code-units,R:an-array-is-walked-with-for-of,R:an-error-event-needs-a-listener,R:an-import-cycle-reads-a-name-too-early,R:an-install-runs-other-peoples-code,R:every-promise-is-awaited-or-handled,R:json-drops-what-it-cannot-say,R:nullish-is-not-falsy,R:plain-javascript-can-be-type-checked,R:readonly-is-a-compile-time-promise,R:sort-takes-a-comparator,R:state-read-before-an-await-is-stale-after-it,R:text-never-becomes-html,R:a-measurement-matches-the-regime-it-reports,R:a-queue-without-a-bound-has-no-overload-behaviour,R:a-structure-keeps-the-regime-it-was-proved-under,R:allocated-is-not-resident,R:answer-the-requirement-at-its-layer,R:attack-the-design-in-a-second-pass,R:no-allocation-on-the-hot-path,R:no-coordinated-omission,R:no-false-sharing-on-a-hot-line,R:no-retry-loop-on-a-contended-path,R:no-stall-inside-a-publication-window,R:no-syscall-on-a-bounded-path,R:profiler-samples-where-it-can-stop,R:transient-state-is-not-a-terminal-state,R:verify-ordering-on-the-weakest-target,R:claude-md-recreates-the-project,R:decisions-log-records-rejected-alternatives,R:definition-of-done-every-change,R:features-ledger-names-its-artefact,R:five-files-no-more,R:a-condition-comes-before-its-instruction,R:a-requirement-says-must,R:an-example-carries-the-claim,R:one-idea-per-sentence,R:say-what-to-do,R:the-action-comes-before-the-reason,R:the-verb-names-the-action,R:a-boundary-crossing-is-not-free,R:a-panic-never-crosses-into-python,R:a-pyclass-borrow-is-checked-at-runtime,R:a-pyclass-holding-python-objects-traverses-them,R:a-rust-error-maps-to-a-python-exception-type,R:detach-from-the-interpreter-for-long-rust-work,R:never-block-on-a-rust-lock-while-attached,R:parse-python-input-at-the-pyo3-boundary,R:ship-type-stubs-with-the-extension,R:test-the-extension-through-python,R:a-closure-binds-the-name-not-the-value,R:a-copy-is-one-level-deep,R:a-coroutine-never-blocks-the-loop,R:a-datetime-carries-its-zone,R:a-default-argument-is-evaluated-once,R:a-match-ends-in-assert-never,R:a-type-hint-is-checked-or-it-is-a-comment,R:a-value-type-is-frozen-and-validated,R:a-with-block-owns-the-resource,R:an-iterator-is-consumed-once,R:catch-only-what-you-can-handle,R:every-task-has-an-owner,R:open-names-its-encoding,R:subprocess-run-checks-its-exit,R:the-gil-is-not-a-lock,R:truthiness-is-not-presence,R:a-clause-is-antt-not-rust,R:a-fact-crosses-a-call-only-if-stated,R:a-foreign-contract-is-an-axiom,R:a-name-in-a-clause-pattern-binds,R:a-proof-never-weakens-the-claim,R:a-rattle-name-is-copied-not-guessed,R:a-rattle-panic-runs-no-destructor,R:a-value-is-linear-until-it-is-drop,R:a-verdict-bounds-no-stack-or-time,R:a-verdict-is-of-the-sources-it-read,R:an-operator-is-an-obligation-not-a-check,R:break-the-body-to-test-the-contract,R:only-a-program-build-gives-a-verdict,R:proved-safe-is-not-proved-correct,R:rattle-is-a-research-preview,R:settle-the-design-before-proving,R:the-rust-dialect-is-not-rust,R:a-rust-file-holds-more-than-rust,R:async-all-the-way,R:borrow-in-signatures,R:design-types-first,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures,R:a-command-in-a-loop-eats-its-input,R:a-declaration-hides-its-commands-exit,R:a-destructive-path-is-proved-non-empty,R:a-failed-cd-stops-the-script,R:a-filename-can-be-anything,R:a-loop-over-nothing-is-not-a-pass,R:a-piped-loop-runs-in-a-subshell,R:a-pipeline-reports-its-last-command,R:a-process-substitution-loses-its-exit,R:a-redirect-empties-its-target-first,R:a-test-operator-is-not-arithmetic,R:an-unmatched-glob-is-its-own-text,R:cleanup-lives-in-an-exit-trap,R:errexit-is-off-inside-a-condition,R:never-build-a-command-from-text,R:quote-every-expansion,R:shell-stays-small-and-checked,R:the-shebang-names-the-shell-it-needs,R:a-column-type-is-a-hint-unless-strict,R:a-constraint-admits-null,R:a-foreign-key-is-checked-only-if-switched-on,R:a-join-multiplies-before-it-sums,R:a-migration-is-tested-on-old-data,R:a-migration-runs-whole-or-not-at-all,R:a-read-then-write-is-one-transaction,R:a-schema-change-takes-a-lock,R:a-table-rebuild-can-delete-the-children,R:a-value-is-bound-never-spliced,R:a-write-checks-how-many-rows-it-changed,R:a-write-transaction-says-so-at-the-start,R:an-aggregate-over-nothing-is-null,R:an-index-is-used-only-if-the-plan-says-so,R:an-outer-join-is-undone-by-where,R:not-in-with-a-null-matches-nothing,R:replace-is-a-delete,R:rows-have-no-order-unless-asked,R:a-dropped-future-stops-at-its-await,R:a-fan-out-has-a-limit,R:a-lagging-receiver-is-not-a-closed-one,R:a-lock-is-hidden-behind-sync-methods,R:a-spawned-task-has-an-owner,R:a-spawned-task-loses-its-context,R:a-timer-in-a-select-loop-starts-again,R:an-interval-catches-up-in-a-burst,R:async-tests-run-on-paused-time,R:blocking-work-cannot-be-cancelled,R:every-outside-wait-has-a-deadline,R:shutdown-waits-for-what-was-started,R:a-bundler-strips-types-it-never-checks,R:a-discriminated-union-ends-in-never,R:a-response-is-unknown-until-parsed,R:any-as-and-bang-switch-the-checker-off,R:brand-a-domain-identifier,R:test-the-javascript-you-ship,R:a-c-string-outlives-its-pointer,R:a-foreign-type-states-its-layout,R:a-handle-closes-itself,R:a-last-error-is-read-at-once,R:a-panic-stops-at-a-foreign-caller,R:a-reference-promises-more-than-a-pointer,R:a-returned-length-is-checked-against-the-buffer,R:an-unsafe-block-states-its-proof,R:memory-is-written-before-it-is-read,R:send-and-sync-are-claims,R:unsafe-code-runs-under-miri,R:unsafe-stays-behind-a-safe-type,R:role-is-an-edge-property,R:seeded-data-needs-a-migration,R:verify-the-glyph-exists,R:a-rule-is-example-actions-and-check,R:generate-guards-unversioned,R:order-by-explicit-rank,R:no-secrets-in-config-repo,R:verify-tracked-after-move -- DO NOT EDIT; regenerate with `relearn build` -->

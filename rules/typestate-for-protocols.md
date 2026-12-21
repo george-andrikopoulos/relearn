@@ -10,4 +10,34 @@ incident = "Codification-dated, not single-incident: ported 2026-08-22 from the 
 published_incident = "Codified from a standing type-design discipline rather than mined from a failure — deliberate policy, stated in prose in a hand-maintained layer for months before it became a rule that could travel. The practice: where a sequence has rules — connect before authenticate, initialise before run — encode the stage in the type rather than in a field, so an operation at the wrong moment is a method that does not exist instead of a runtime guard somebody has to remember to write. A check for a state that should not be reachable yet is the shape to look for."
 +++
 
-When a sequence has rules -- connect before authenticate, init before run, configure before start -- encode the stage in the type, not in a field. Each step consumes the value in one state and produces it in the next, so a method that is invalid in the current state simply does not exist and calling it is a compile error. This is R:make-illegal-states-unrepresentable applied to time rather than to structure: the illegal thing is not a contradictory pair of fields but an operation at the wrong moment, and the same remedy applies -- make it unrepresentable rather than guarded. A runtime `if !self.authenticated { return Err(...) }` in a method that should not exist yet is the shape to look for.
+Each step consumes the value in one state and produces it in the next. A method that is invalid
+in the current state does not exist, and calling it is a compile error. Run on rustc 1.99.1:
+
+```rust
+struct Connection<S> { stage: S }
+impl Connection<Connected> {
+    fn authenticate(self) -> Connection<Authenticated> { todo!() }
+}
+impl Connection<Authenticated> {
+    fn send(&self, msg: &[u8]) { todo!() }
+}
+
+conn.send(b"ping");  // conn: Connection<Connected>
+// error[E0599]: no method named `send` found for struct
+//   `Connection<Connected>` in the current scope
+```
+
+* **When a sequence has rules, encode the stage in the type, not in a field.** Connect before
+  authenticate, init before run, configure before start.
+* **Make each step consume the value in one state and return it in the next.** A method then
+  exists only in the states where it is valid.
+* **Move a method that guards its stage at runtime onto the stage where it is valid.** A
+  runtime `if !self.authenticated { return Err(...) }` in a method that the current stage must
+  not have is the shape to look for.
+
+Failure-mode check: **does any method check its stage at runtime, where the type could have made
+the call impossible?**
+
+`[R:make-illegal-states-unrepresentable]` applied to time rather than to structure: the illegal
+thing is an operation at the wrong moment, not a contradictory pair of fields. The remedy is the
+same: make it unrepresentable rather than guarded.

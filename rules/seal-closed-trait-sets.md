@@ -1,7 +1,7 @@
 +++
 tag = "R:seal-closed-trait-sets"
 title = "Seal a trait whose set of implementors is closed"
-error_class = "A public trait modelling a closed family of types can be implemented outside the crate, so a set that was exhaustive by design silently gains members and every match, invariant, or optimisation assuming it was fixed becomes wrong with no compile error"
+error_class = "Leaving a public trait for a closed family implementable outside the crate, so the set silently gains members and code assuming it fixed is wrong with no compile error"
 home = { kind = "domain", name = "rust" }
 created = "2026-08-24"
 origin = "codified"
@@ -10,13 +10,23 @@ incident = "Codification-dated, not single-incident: ported 2026-08-24 from Patt
 published_incident = "Codified from standing practice rather than mined from a failure. It surfaced in an audit of an emitted instruction artefact against the hand-written pattern list it was supposed to replace: ten practices were stated in that one hand-maintained layer and had no rule in the library, so they reached a single assistant and travelled to no other tool — which is the failure the library exists to prevent, arriving in the library's own contents. The practice: where a trait describes a closed family, sealing it makes closed a fact the compiler enforces rather than a sentence in a doc comment. An open trait can never gain a required method without breaking somebody, and can never assume it has seen every implementor — yet the code around it gets written as though it can."
 +++
 
-When a trait exists to describe a fixed family -- the kinds of unit, the supported wire formats, the stages of a protocol -- seal it, so only this crate can implement it:
+When a trait exists to describe a fixed family, seal it, so only this crate can implement it. The
+kinds of unit, the supported wire formats and the stages of a protocol are such families:
 
 ```rust
 mod private { pub trait Sealed {} }
 pub trait UnitKind: private::Sealed { fn path_suffix() -> &'static str; }
 ```
 
-The point is not to be unwelcoming. It is that "closed" is either a fact the compiler enforces or a sentence in a doc comment. An unsealed trait can never gain a required method without a breaking change, can never be reasoned about as a whole set, and can never assume it has seen every implementor -- yet the code around it will be written as though it can.
+* **Seal by default where the set is closed today.** The point is not to be unwelcoming.
+  "Closed" is either a fact the compiler enforces or a sentence in a doc comment.
+* **Leave the trait open only where third-party implementations are a deliberate feature.** An
+  unsealed trait can never gain a required method without a breaking change. It can never be
+  reasoned about as a whole set. It can never assume it has seen every implementor, yet the code
+  around it is written as though it can. A match over the set, an invariant across its members or
+  an optimisation that assumes it fixed is then wrong, with no compile error to say so.
+* **Seal now rather than later.** Opening a sealed trait later is additive and painless. Closing
+  an open one is a breaking change, which in practice means it never happens.
 
-Seal by default where the set is closed today, and leave the trait open only where third-party implementations are a deliberate feature. Opening a sealed trait later is additive and painless. Closing an open one is a breaking change, which in practice means it never happens.
+Failure-mode check: **can a crate outside this one implement the trait, and does any code here
+assume it cannot?**

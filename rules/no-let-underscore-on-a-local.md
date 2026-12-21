@@ -1,7 +1,7 @@
 +++
 tag = "R:no-let-underscore-on-a-local"
 title = "Do not silence an unused local with let _ =; use it, report it, or delete it"
-error_class = "A value computed to decide something or to report a failure -- a parsed flag, a decoded mode, a caught error -- is bound and then handed to let _ = to silence the unused-binding warning, so the distinction or the failure it carries is dropped with no diagnostic while the code reads as though it had been considered"
+error_class = "Silencing the unused-binding warning with let _ = on a local computed to decide something or report a failure, so the distinction or the failure is silently dropped"
 home = { kind = "domain", name = "rust" }
 created = "2026-09-26"
 origin = "mined"
@@ -50,15 +50,42 @@ input = '// let _ = mode; is the shape to avoid'
 expect = "clean"
 +++
 
-The compiler's unused-binding warning is a reader. It says that a value you went to the trouble of computing reaches nothing. `let _ = x;` exists to switch that reader off, and on a local it almost always switches it off at the moment it was right.
+The compiler's unused-binding warning is a reader. It says that a value you went to the trouble
+of computing reaches nothing. `let _ = x;` exists to switch that reader off. On a local, it almost
+always switches the reader off at the moment the warning was right.
 
-It takes two shapes, and both compile clean under `-D warnings` while reading to a reviewer as a decision someone made:
+```rust
+let _ = mode;                                 // two cases now run as one
+if let Err(e) = op() { let _ = e; continue; } // the failure leaves no event
 
-- **A distinction computed and dropped.** A flag is parsed, a mode is decoded, a config value is read -- and then discarded, so the cases it was meant to separate are silently handled as one.
-- **A failure caught and dropped.** `if let Err(e) = op() { let _ = e; continue; }` leaves no event anywhere; the failure happened, and nothing in the system can say so afterwards.
+match mode { Mode::A => a(), Mode::B => b() }               // the branch
+if let Err(e) = op() { warn!("op: {e}"); continue; }        // a named event
+```
 
-When the warning fires, do one of three things. **Use the value** -- an unused distinction usually means a branch is missing, and the warning is pointing at it. **Report or propagate it** -- an error that is genuinely safe to ignore still gets a named event, or a comment saying why nobody downstream needs to know. **Or delete the code that computed it.** Where a binding is dead by design, such as the last assignment to a loop variable, rewrite the loop so the dead assignment never happens rather than muting the warning over it.
+The mistake takes two shapes:
 
-`let _ = f();` on a *call* is a different case: it discards a return value, which R:must-use-on-consequential-returns governs. This rule is about a local you already hold. R:guarantee-needs-a-reader relies on the compiler to catch unread bindings; `let _ =` is the one spelling it cannot see.
+* **A distinction computed and dropped.** A flag is parsed, a mode is decoded or a config value
+  is read, and then discarded. The cases it was meant to separate are silently handled as one.
+* **A failure caught and dropped.** The second line of the example leaves no event anywhere. The failure happened, and nothing in the system can say so afterwards.
 
-Failure-mode check, whenever you are about to write `let _ = name;`: *what was this value computed to decide, and where does that decision now happen?* If the answer is "nowhere", the warning was right.
+Both shapes compile clean under `-D warnings`. To a reviewer, both read as a decision someone made.
+When the warning fires, do one of the first three things below. The fourth is for a binding that
+is dead by design.
+
+* **Use the value.** An unused distinction usually means a branch is missing, and the warning is
+  pointing at it.
+* **Report or propagate it.** An error that is genuinely safe to ignore still gets a named event,
+  or a comment saying why nobody downstream needs to know.
+* **Delete the code that computed it.**
+* **Where a binding is dead by design, rewrite the code so the dead assignment never happens.**
+  The last assignment to a loop variable is one such binding. Rewrite the loop; do not mute the
+  warning over it.
+
+Failure-mode check, whenever you are about to write `let _ = name;`: **what was this value
+computed to decide, and where does that decision now happen?** If the answer is "nowhere", the
+warning was right.
+
+* `[R:must-use-on-consequential-returns]` governs `let _ = f();` on a call, which discards a
+  return value. This rule is about a local you already hold.
+* `[R:guarantee-needs-a-reader]` relies on the compiler to catch unread bindings. `let _ =` is the
+  one spelling the compiler cannot see.

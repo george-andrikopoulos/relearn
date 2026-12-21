@@ -1,5 +1,5 @@
 ---
-description: Update the doc in the same change as the thing it describes (A checked-in list or example (a hygiene set, a format sample, a doc snippet) drifting from the reality it describes, so a reader trusts the stale description and acts on it)
+description: Update the doc in the same change as the thing it describes (Letting a checked-in list, example or doc snippet drift from the reality it describes, so a reader trusts the stale description and acts on it)
 globs: 
 alwaysApply: true
 ---
@@ -18,7 +18,7 @@ Stale:   FEATURES.md still said "Nothing checks those numbers against the librar
 
 * **Update every list, example and doc snippet that describes what you changed, in the same
   change.** A doc that lags the code it describes is worse than no doc. A reader trusts it and acts
-  on stale guidance.
+  on stale guidance. A hygiene set and a format sample are such lists and examples.
 * **Keep the behaviour contract and its examples true.** They are load-bearing only while they are.
 
 Failure-mode check: **which checked-in text describes what this change just changed, and is it
@@ -32,4 +32,4 @@ still true?**
   citation would have dangled. It was ported into this library on 2026-08-25. The citation above
   is now a live reference, and this line records why it was not one before.
 
-<!-- relearn:generated v0.1.0 sha256=db3cf8f52fa6a7b69ff6b2321c9b4ff7283f552a4a7c99ceedd87b8576760e0a rules=R:doc-currency -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=1e20a39ef103a843d247f4e5a4ae1ef1cd3bf554cd074ebb4fae1e63c3352bf4 rules=R:doc-currency -- DO NOT EDIT; regenerate with `relearn build` -->

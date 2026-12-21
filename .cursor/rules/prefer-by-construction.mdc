@@ -1,5 +1,5 @@
 ---
-description: Prefer by-construction impossibility over after-the-fact controls (Adding a runtime control, such as a check, a guard or a review step, to catch a mistake after it occurs when the design could have made it impossible to express)
+description: Prefer by-construction impossibility over after-the-fact controls (Adding a runtime control to catch a mistake after it occurs when the design could have made it impossible to express, so the system still admits the mistake)
 globs: 
 alwaysApply: true
 ---
@@ -9,7 +9,8 @@ alwaysApply: true
 > Has recurred 1 time(s) since it was written; most recently 2026-09-26.
 
 When a class of mistake can be designed out, design it out, rather than adding a control that
-catches it after the fact. A control that catches a mistake still admits the mistake. A design
+catches it after the fact. A check, a guard and a review step are all such controls.
+A control that catches a mistake still admits the mistake. A design
 that cannot express the mistake retires the whole class.
 
 ```text
@@ -36,4 +37,4 @@ Failure-mode check: **could the next call site I write omit half of this and sti
 
 `[R:make-illegal-states-unrepresentable]` is this rule in the type system.
 
-<!-- relearn:generated v0.1.0 sha256=1049630d2aa19cc6bbbb42e13fb6e15f64ba5bdd2c9605dcebc52e53235919e9 rules=R:prefer-by-construction -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=c7d79698058540f7ceee22f09bd87187886e0a3b5c1a8742fc58630b0fd1879b rules=R:prefer-by-construction -- DO NOT EDIT; regenerate with `relearn build` -->

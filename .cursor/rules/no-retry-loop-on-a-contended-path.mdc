@@ -1,5 +1,5 @@
 ---
-description: A contended path completes in a fixed number of steps, or its worst case is unbounded (A hot path shared by N writers implemented as a compare-and-swap retry loop, so the number of attempts before one succeeds is a function of how many other writers are present -- the mean stays flat while the tail is set by contention, and load testing at low producer counts cannot see it)
+description: A contended path completes in a fixed number of steps, or its worst case is unbounded (Writing a hot path shared by N writers as a compare-and-swap retry loop, so a writer's attempts grow with the writers present and contention sets its tail)
 globs: 
 alwaysApply: false
 ---
@@ -13,50 +13,62 @@ alwaysApply: false
 On a path many writers contend for, prefer a structure whose writer side is a single
 unconditional atomic operation over one that retries until it wins.
 
-The Vyukov MPSC enqueue is the shape to reach for: swap the new node into the head with
-one atomic exchange, then store the back-link. The exchange cannot fail, so it cannot be
-retried, so the number of attempts is one whether one producer is pushing or sixty.
+```rust
+// Vyukov MPSC push: one exchange, which cannot fail.
+let prev = self.head.swap(node, AcqRel);  // attempts: one, with 1 producer or 60
+(*prev).next.store(node, Release);        // then the back-link
 
-**That is a bound on steps, not on time, and the difference is the whole of what this rule
-does and does not promise.** An exchange under contention still has to take the cache line
-exclusively, and the line can only be in one core's cache at a time, so sixty producers
-hammering it queue for it: the *time* for one enqueue grows with the number of contenders
-even though the *step count* does not. What wait-freedom buys is that the growth is linear
-and every attempt makes progress. A retry loop has no such floor -- an unlucky writer can
-lose repeatedly, and the arrival of more contenders both lengthens each round and makes
-losing more likely, so the tail grows faster than linearly and has no bound the code can
-state. Choose the exchange because its worst case is a queue you can reason about, not
-because it is free.
+// Treiber push: compare-and-swap until this writer wins.
+loop {
+    let head = self.head.load(Acquire);
+    (*node).next = head;
+    if self.head.compare_exchange(head, node, Release, Relaxed).is_ok() {
+        break;                            // attempts: no bound the code can state
+    }
+}
+```
 
-A Treiber-style CAS loop is the shape to justify before using. Read the head, build the
-node, compare-and-swap, and go round again if somebody else got there first. Every
-individual operation is cheap and the structure is lock-free by the textbook definition,
-which guarantees that *the system* makes progress -- it guarantees nothing whatever about
-*this writer*, which may lose arbitrarily many times. Lock-freedom is a liveness property
-of the ensemble; latency is a property of the individual, and the two are routinely
-confused because the word "free" is doing work it was never asked to do.
+* **Make the writer side one unconditional atomic operation.** The Vyukov MPSC enqueue swaps the
+  new node into the head with one atomic exchange, then stores the back-link. The exchange cannot
+  fail, so it cannot be retried. The number of attempts is one, whether one producer is pushing
+  or sixty.
+* **Treat that as a bound on steps, not on time.** That difference is the whole of what this rule
+  does and does not promise. Under contention, an exchange still has to take the cache line
+  exclusively. The line can be in only one core's cache at a time, so sixty producers hammering
+  it queue for it. The *time* for one enqueue grows with the number of contenders, even though
+  the *step count* does not.
+* **Choose the exchange because its worst case is a queue you can reason about, not because it is
+  free.** Wait-freedom buys two things: the growth is linear, and every attempt makes progress. A
+  retry loop has no such floor, and an unlucky writer can lose repeatedly. More contenders both
+  lengthen each round and make losing more likely. So the tail grows faster than linearly, and
+  has no bound the code can state.
+* **Justify a Treiber-style CAS loop before using it.** It reads the head, builds the node,
+  compares-and-swaps, and goes round again if somebody else got there first. Every individual
+  operation is cheap. The structure is lock-free by the textbook definition, which guarantees
+  that *the system* makes progress. It guarantees nothing whatever about *this writer*, which may
+  lose arbitrarily many times.
+* **Read lock-freedom as a property of the ensemble, and latency as a property of the
+  individual.** Lock-freedom is a liveness property of the ensemble. The two are routinely
+  confused, because the word "free" is doing work it was never asked to do.
+* **Read the progress guarantee per role, never for the structure as a whole.** Vyukov's own
+  summary is "wait-free and fast producers", and it is exact about producers. The consumer of the
+  same queue is **obstruction-free**: a producer descheduled mid-push can hold it up. That is the
+  algorithm's listed disadvantage, not a subtlety of it. A structure described by the guarantee of
+  its best-served role gets adopted for the role it serves worst.
+* **Report every producer-side latency with the producer count it was taken at.** This
+  measurement trap is what makes this a rule rather than a preference. A retry loop's mean is
+  almost unaffected by contention, because most attempts succeed first time. What moves is the
+  tail, and it moves superlinearly. A benchmark at two producers and a production deployment at
+  thirty-two are not the same experiment. A load test at a low producer count cannot see it.
 
-Read the progress guarantee per role, never for the structure as a whole. Vyukov's own
-summary is "wait-free and fast producers", and it is exact -- about producers. The
-consumer of the same queue is **obstruction-free**: it can be held up by a producer that
-was descheduled mid-push, which is the listed disadvantage of the algorithm rather than a
-subtlety of it. A structure described by the guarantee of its best-served role will be
-adopted for the role it serves worst.
+Failure-mode check, before adopting any lock-free structure on a contended path: **how many times
+can one writer go round before it succeeds, and what bounds that number?** If the answer is "in
+practice, not many", the path is unbounded and nothing holds it.
 
-The measurement trap is what makes this worth a rule rather than a preference. A retry
-loop's mean is almost unaffected by contention, because most attempts succeed first
-time. What moves is the tail, and it moves superlinearly, so a benchmark at two producers
-and a production deployment at thirty-two are not the same experiment. Do not report a
-producer-side latency without reporting the producer count it was taken at.
+* `[R:measure-cost-per-task]` is the general form: choose by what a mechanism actually costs,
+  never by its reputation. "Lock-free" is exactly the kind of reputation it warns about.
+* `[R:answer-the-requirement-at-its-layer]` is the sibling that catches the other half. A bounded
+  producer path is a property of the algorithm. It does not survive being wrapped in something
+  that allocates or takes a lock.
 
-Failure-mode check, before adopting any lock-free structure on a contended path: **how
-many times can one writer go round before it succeeds, and what bounds that number?** If
-the answer is "in practice, not many", the path is unbounded and nothing holds it.
-
-`[R:measure-cost-per-task]` is the general form -- choose by what a mechanism actually
-costs, never by its reputation -- and "lock-free" is exactly the kind of reputation it
-warns about. `[R:answer-the-requirement-at-its-layer]` is the sibling that catches the
-other half: a bounded producer path is a property of the algorithm, and it does not
-survive being wrapped in something that allocates or takes a lock.
-
-<!-- relearn:generated v0.1.0 sha256=624d3970c0838e1cf36d686fbcc666baf85a7e1b1d427be656e6508a20db80a3 rules=R:no-retry-loop-on-a-contended-path -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=b9f6dbb671a80f8f9c20782ec9dd1f1a96258780df750516ee87bd8c46fd76f8 rules=R:no-retry-loop-on-a-contended-path -- DO NOT EDIT; regenerate with `relearn build` -->

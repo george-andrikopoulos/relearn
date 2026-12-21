@@ -211,10 +211,28 @@ their provenance is, rather than being copied here.
   `evidence-must-discriminate` have no `published_incident`; their new examples generalise the heating
   incident in their own `incident` field (no brand, product or numbers but one 20-minute figure). The
   same facts are already in each file's front matter.
-- [ ] **Rewrite the older sets to the house form**, in this order: `domain-rust`,
-  `domain-project-files`, `domain-disclosure`, `domain-low-latency`. Every rewrite keeps
-  each claim, example and cross-reference; a reviewer that did not write it compares it with the original, and
-  George reads the diff.
+- [x] **`domain-rust`'s 19 rules rewritten to the house form** (2026-12-21), in three parallel batches,
+  each with its own scratch folder; `a-rust-file-holds-more-than-rust`, added since, is not among them.
+  Every example that quotes a compiler or clippy message was compiled on Rust 1.99.1 by its writer and
+  again by a reviewer. Two reviewers that did not write them found 3 problems (an example that broke
+  its own rule on negative input, a narrowed error class, mode names echoing a private incident), all
+  fixed. The skill grew from 26.8 KB to 34.5 KB (words in the 19 rules up 16 percent: examples
+  and failure-mode checks were added).
+- [x] **`domain-project-files`, `domain-disclosure` and `domain-low-latency` rewritten to the house
+  form** (2026-12-21), 25 rules in six parallel batches. Three reviewers that did not write them
+  found 15 problems, all fixed: an example built from a recurrence's private incident field, an
+  x86 comment that dropped the compiler half of the defect, a Rust block defining one struct twice,
+  a ledger example that named no command, and eleven instructions or qualifiers that had drifted
+  from the original. Disclosure bodies use nothing from any incident field, checked by counting 24
+  private terms before and after. The three skills grew from 8.4, 12.6 and 51.1 KB to 10.2, 13.8 and
+  56.1 KB. George reads the diff of every older set.
+- [x] **The long error classes shortened** (2026-12-21). 44 error classes across `global`,
+  `domain-rust`, `domain-project-files`, `domain-disclosure` and `domain-low-latency` ran past 30
+  words (up to 58); every error class in those sets is now one sentence of 30 words or fewer. The
+  lists of cases moved to the body, where most already were; 13 rules gained a sentence carrying a
+  case the body lacked. Two reviewers that did not write them found 13 problems (dropped qualifiers
+  such as "promptly", "silently" and "that never comes", dropped cases such as "thermal", and one
+  narrowed scope), all fixed. `no-weak-model-for-judgment` keeps "key", not "API key".
 - [ ] **`NOTHING YET — exposed`: whether the rewrites change behaviour.** `verify-through-production-path`
   and `signal-needs-a-consequence` have probes: run `scripts/probe-run.sh` on each, old wording against
   new (paid; `--dry-run` first for the estimate).
@@ -224,9 +242,11 @@ their provenance is, rather than being copied here.
   not on its shrinking exemption list and the whole corpus for hedges. `R:a-rule-is-example-actions-and-check`
   and `R:a-requirement-says-must` are `partial`. Three hedges rewritten (`errexit-is-off-inside-a-condition`,
   `rows-have-no-order-unless-asked`, `typestate-for-protocols`'s title).
-- [ ] **Shrink `NOT_YET_IN_THE_FORM`** in `tests/house_form.rs`: 53 rules, by tag, in 12 homes. Five homes are
-  one or two rules away: `domain-agent-tooling`, `domain-iam`, `domain-java` and `domain-rattle` (one each),
-  `domain-python` (two). `relearn lint` names each rule and its gaps. The test fails, by design, when a
+- [ ] **Shrink `NOT_YET_IN_THE_FORM`** in `tests/house_form.rs`: 13 rules, by tag (53 until the rust,
+  project-files, disclosure and low-latency rewrites took 40 off on 2026-12-21). One each in
+  `domain-agent-tooling`, `domain-iam`, `domain-java` and `domain-rattle`, two in `domain-python`, two in
+  `project-relearn`, two in `project-stochos-lab` and three in `project-design-architecture-tool`.
+  `relearn lint` names each rule and its gaps. The test fails, by design, when a
   listed rule is rewritten and its tag is still listed.
 - [x] **Ported onto the 298-rule corpus (2026-12-21):** the rewritten `global` rules and the four newer homes
   (html, http-api, tokio, unsafe-rust) all read as the form, so the 53-tag list held unchanged.

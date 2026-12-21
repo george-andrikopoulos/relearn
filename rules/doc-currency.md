@@ -1,7 +1,7 @@
 +++
 tag = "R:doc-currency"
 title = "Update the doc in the same change as the thing it describes"
-error_class = "A checked-in list or example (a hygiene set, a format sample, a doc snippet) drifting from the reality it describes, so a reader trusts the stale description and acts on it"
+error_class = "Letting a checked-in list, example or doc snippet drift from the reality it describes, so a reader trusts the stale description and acts on it"
 home = { kind = "global" }
 created = "2026-07-16"
 origin = "mined"
@@ -40,7 +40,7 @@ Stale:   FEATURES.md still said "Nothing checks those numbers against the librar
 
 * **Update every list, example and doc snippet that describes what you changed, in the same
   change.** A doc that lags the code it describes is worse than no doc. A reader trusts it and acts
-  on stale guidance.
+  on stale guidance. A hygiene set and a format sample are such lists and examples.
 * **Keep the behaviour contract and its examples true.** They are load-bearing only while they are.
 
 Failure-mode check: **which checked-in text describes what this change just changed, and is it

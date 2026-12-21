@@ -1,7 +1,7 @@
 +++
 tag = "R:report-the-hit-not-the-match"
 title = "Report the hit, never the match"
-error_class = "A search for something whose whole problem is that it exists -- a secret, a credential, a banned name, someone's personal data -- printing the thing it found, in any field of its output: the matched text, a context line, an error message, or a path whose last component IS the name"
+error_class = "Printing, in any output field, what a search found when its whole problem is that it exists, so the output becomes another copy of it"
 home = { kind = "domain", name = "disclosure" }
 created = "2026-09-05"
 origin = "mined"
@@ -18,30 +18,39 @@ date = "2026-12-01"
 incident = "A web app's review server. Diagnosing why a reviewer could not sign in, the tail of the development server's log was printed through `sed -E 's/#login=[0-9a-f]+/#login=<redacted>/'`. The log holds single-use sign-in links. The operator had restarted the server from Windows PowerShell 5.1 with `*>> server.log`, which appended UTF-16 text to a UTF-8 file, so the new lines carried a NUL between every character and the pattern matched none of them. The reviewer's live sign-in link and email address reached the transcript whole, under a command whose stated purpose was redacting them. The rule already said never to print a field that can contain the secret. A log line can, and a substitution was trusted to make it safe. The repair is the rule's own: count the matching lines and report the length of the last one, printing nothing from the text."
 +++
 
-When what you are searching for is a thing whose whole problem is that it exists, your
-search output is another copy of it. Report **location, count and length**; never the
-matched text, and never a field that can contain it.
+When you search for a thing whose whole problem is that it exists, your search output is another
+copy of it. The thing may be a secret, a credential, a banned name or someone's personal data.
 
-Run the check before the output leaves your hands: *for every field I am about to print
--- path, parent directory, filename, context line, error message, commit summary -- can
-the thing I am hiding be inside it?* If you cannot answer for one of them, drop that
-field. A path whose last component IS the name defeats a redaction that prints the
-parent, and `find | xargs` prints the path whole.
+```text
+Leaks:  print the parent path of each match instead of the match. Where a directory's own
+        name is the protected one, that path discloses it.
+Leaks:  sed 's/secret/<redacted>/' over the text. When the pattern misses, the secret
+        prints, looking redacted.
+Safe:   report a location, a count and a length. Print nothing from the text.
+```
 
-**This binds ad-hoc work exactly as it binds a committed detector, and that is the half
-that fails.** A one-off shell pipeline, a `grep -o`, a loop written to answer one
-question, and the sentence you type afterwards are all publication surfaces -- and so is
-the transcript. A carefully built scanner in the same repository does not cover you; it
-covers its own output.
+* **Report location, count and length.** Never print the matched text, or any field that can
+  contain it.
+* **Check every field before the output leaves your hands.** The fields include the path, the
+  parent directory, the filename, a context line, an error message and a commit summary. If you
+  cannot answer for one of them, drop that field. A path whose last component IS the name defeats
+  a redaction that prints the parent. `find | xargs` prints the path whole.
+* **Hold ad-hoc work to this exactly as you hold a committed detector.** The ad-hoc half is the
+  half that fails. A one-off shell pipeline, a `grep -o`, a loop written to answer one question
+  and the sentence you type afterwards are all publication surfaces. So is the transcript. A
+  carefully built scanner in the same repository does not cover you; it covers its own output.
+* **Compute counts and lengths from the text, and print nothing from it.** A redaction by
+  substitution does not drop the field. `sed 's/secret/<redacted>/'` over text that can hold the
+  secret fails open the moment its pattern misses. Another encoding, an escape or a line wrap is
+  enough. The secret then reaches the transcript looking redacted.
 
-**A redaction by substitution does not drop the field.** `sed 's/secret/<redacted>/'`
-over text that can hold the secret fails open the moment its pattern misses -- another
-encoding, an escape, a line wrap -- and the secret reaches the transcript looking
-redacted. Compute counts and lengths from the text and print nothing from it.
+Failure-mode check: **for every field I am about to print, can the thing I am hiding be inside
+it?**
 
-Sibling, deliberately not merged: `[R:detector-excludes-own-definitions]` is the
-FALSE-POSITIVE half of self-reference -- a check that matches its own text is always red,
-gets muted, and leaves the system looking guarded. This is the DISCLOSURE half. Same
-shape, opposite failure, different fixes: strip comments there, never emit the match
-here. `[R:names-travel-with-the-quote]` is the third face of the same identifier -- not
-printing it, but writing it down somewhere with a wider audience.
+* `[R:detector-excludes-own-definitions]` is a sibling, deliberately not merged. It is the
+  false-positive half of self-reference: a check that matches its own text is always red, gets
+  muted, and leaves the system looking guarded. This rule is the disclosure half. The shape is the
+  same, the failure is opposite, and the fixes differ: strip comments there; never emit the match
+  here.
+* `[R:names-travel-with-the-quote]` is the third face of the same identifier: not printing it,
+  but writing it down somewhere with a wider audience.

@@ -1,7 +1,7 @@
 +++
 tag = "R:prefer-by-construction"
 title = "Prefer by-construction impossibility over after-the-fact controls"
-error_class = "Adding a runtime control, such as a check, a guard or a review step, to catch a mistake after it occurs when the design could have made it impossible to express"
+error_class = "Adding a runtime control to catch a mistake after it occurs when the design could have made it impossible to express, so the system still admits the mistake"
 home = { kind = "global" }
 created = "2026-08-13"
 origin = "mined"
@@ -23,7 +23,8 @@ adversary = "The next call site: a program outside the crate that performs one h
 +++
 
 When a class of mistake can be designed out, design it out, rather than adding a control that
-catches it after the fact. A control that catches a mistake still admits the mistake. A design
+catches it after the fact. A check, a guard and a review step are all such controls.
+A control that catches a mistake still admits the mistake. A design
 that cannot express the mistake retires the whole class.
 
 ```text

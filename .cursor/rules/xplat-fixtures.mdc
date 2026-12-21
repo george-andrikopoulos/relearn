@@ -1,5 +1,5 @@
 ---
-description: A test fixture must work on every OS the repository runs on (Writing a test fixture or verifier that passes only on the authoring OS -- a hardcoded target path, a shell-script stub, a raw-vs-canonical path assertion, or an unstripped CR in another tool's output -- so a green run certifies one platform while claiming to certify the repository)
+description: A test fixture must work on every OS the repository runs on (Writing a test fixture or verifier that passes only on the authoring OS, so a green run certifies one platform while claiming to certify the repository)
 globs: **/*.rs
 alwaysApply: false
 ---
@@ -8,43 +8,51 @@ alwaysApply: false
 
 > Partly enforced by hook:no-constructed-target-path; uncanonicalised path comparison, stray CRs in another tool's output, and interpreter stubs is held by this instruction alone.
 
-A test that passes only on the machine that wrote it is a latent lie, and it is a
-particularly expensive one: it does not fail, it certifies. Where a repository is worked
-on from more than one operating system, every fixture that spawns a process, locates a
-binary, compares filesystem paths, or parses another tool's output must be written for
-both, because the one that is not will report success on the authoring OS indefinitely.
+A test that passes only on the machine that wrote it is a latent lie, and an expensive one. It
+does not fail; it certifies.
 
-Locate a sibling binary from the running test, never from a constructed path.
-`CARGO_BIN_EXE_*` exists only for the bins of the crate under test; for anything else,
-start at `current_exe()`, pop `deps`, pop the profile directory, and join the name with
-`std::env::consts::EXE_SUFFIX`. A literal `target/<profile>/<name>` ignores both
-`CARGO_TARGET_DIR` and the platform's executable suffix, and the failure it produces is
-an exec error rather than a missing-file error, which reads as a broken binary rather
-than a broken path.
+```rust
+let bin = Path::new("target/debug/relearn"); // no CARGO_TARGET_DIR, no .exe
+let bin = env!("CARGO_BIN_EXE_relearn");    // right on every OS
+```
 
-A fixture that must run as a child process is a small program in the language of the
-repository, compiled once per test run into `CARGO_TARGET_TMPDIR` behind a `OnceLock`.
-The toolchain is guaranteed present wherever the tests run; an interpreter is not. When
-generating such a program's source, write the payload through a byte-level write rather
-than a formatting macro, or braces in the payload are parsed as format placeholders.
+* **Where the repository is worked on from more than one OS, write each fixture for every one
+  of them.** This covers every fixture that spawns a process, locates a binary, compares
+  filesystem paths or parses another tool's output. A fixture that is not written for an OS
+  reports success on the authoring OS indefinitely.
+* **Locate a sibling binary from the running test, never from a constructed path.** For the
+  bins of the crate under test, use `CARGO_BIN_EXE_*`, which exists only for those. For
+  anything else, start at `current_exe()`, pop `deps`, pop the profile directory, and join the
+  name with `std::env::consts::EXE_SUFFIX`.
+* **Replace a literal `target/<profile>/<name>` with one of those two.** The literal ignores
+  both `CARGO_TARGET_DIR` and the platform's executable suffix. Its failure is an exec error,
+  not a missing-file error, so it reads as a broken binary rather than a broken path.
+* **Write a fixture that must run as a child process as a small program in the repository's
+  language.** Compile it once per test run into `CARGO_TARGET_TMPDIR`, behind a `OnceLock`.
+  The toolchain is guaranteed present wherever the tests run; an interpreter is not. A
+  shell-script stub runs only where its shell does.
+* **When generating that program's source, write the payload with a byte-level write.** A
+  formatting macro parses braces in the payload as format placeholders.
+* **Canonicalize both sides before any path comparison.** On Windows, `canonicalize` returns
+  the extended-length form. A prefix or equality assertion against a raw path then fails for a
+  path that is in fact correct.
+* **Strip carriage returns from another tool's output before comparing it.** Many ports end
+  lines with CRLF. Capturing a command's output removes the trailing newline but leaves the
+  final line's CR. Exactly one record per stream then carries a stray byte and never matches
+  its twin. The result looks like real drift and is invisible on the other OS. The check stays
+  red, and an always-red check is a muted check.
+* **Count a green run as evidence for the OS it ran on, and no other.** A fixture recorded as
+  an enforcing artefact on the strength of a single-platform run is a claim about a guarantee.
+  That guarantee was never tested where it was most likely to break.
 
-Canonicalize both sides before any path comparison. On Windows `canonicalize` returns the
-extended-length form, so a prefix or equality assertion against a raw path fails for a
-path that is in fact correct.
+Failure-mode check: **has this fixture run green on every OS the repository runs on?**
 
-Strip carriage returns from another tool's output before comparing it. Many ports
-terminate lines with CRLF; capturing a command's output removes the trailing newline but
-leaves the final line's CR, so exactly one record per stream carries a stray byte and
-never matches its twin. The result looks like real drift, is invisible on the other OS,
-and an always-red check is a muted check.
+This rule is the in-flight half of a pair:
 
-Treat a green run as evidence for the operating system it ran on and no other. A fixture
-recorded as an enforcing artefact on the strength of a single-platform run is a claim
-about a guarantee that was never tested where it was most likely to break.
+* This rule governs bytes in flight: what a tool emits into a pipe at runtime. No file
+  attribute can reach them, so the fix belongs at the consuming end.
+* Its sibling governs bytes at rest: what a checkout puts on disk, fixed once and structurally
+  in `.gitattributes`.
+* A repository can satisfy either and fail the other.
 
-This is the in-flight half of a pair. Its sibling governs bytes at rest -- what a checkout
-puts on disk, fixed once and structurally in `.gitattributes`. This rule governs bytes in
-flight, what a tool emits into a pipe at runtime, which no file attribute can reach, so
-the fix belongs at the consuming end. A repository can satisfy either and fail the other.
-
-<!-- relearn:generated v0.1.0 sha256=f880b57c540642a5af5c2d0045d09866e0f53d665d3738d507fe76f19811f39c rules=R:xplat-fixtures -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=0e597b853df219a767af7ffa4c13ad948e355e4b7285ba756bdcb70ec35c71dc rules=R:xplat-fixtures -- DO NOT EDIT; regenerate with `relearn build` -->

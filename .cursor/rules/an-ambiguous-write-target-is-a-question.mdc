@@ -1,5 +1,5 @@
 ---
-description: When the request does not fix what a write touches, ask before writing (Writing to a target the request left open, or to more targets than it named, by picking one reading silently, so the unrequested write hides behind a task that reads as done)
+description: When the request does not fix what a write touches, ask before writing (Writing to a target the request left open, or to more than it named, by silently picking a reading, so the side effect hides behind a task that looks complete)
 globs: 
 alwaysApply: true
 ---
@@ -39,4 +39,4 @@ is the question to ask.
 Neighbour, deliberately separate: `[R:no-silent-spend]` is deciding for the user what a task is
 worth; this rule is deciding for them what a task is *about*.
 
-<!-- relearn:generated v0.1.0 sha256=7f6f2348a55702ba804b359cf8831068bd46debd53378313d40923008110732f rules=R:an-ambiguous-write-target-is-a-question -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=59a414648613802746568744934e420938e8db3d4bef3514895e0c468404cd82 rules=R:an-ambiguous-write-target-is-a-question -- DO NOT EDIT; regenerate with `relearn build` -->

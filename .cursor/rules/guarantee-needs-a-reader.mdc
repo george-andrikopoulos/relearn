@@ -1,5 +1,5 @@
 ---
-description: A stated guarantee names what enforces it, or is deleted (Writing a safety claim in prose, such as a comment, docstring, readme promise or ledger line, with nothing reading the state it asserts, so the sentence stops anyone looking at what it fails to protect)
+description: A stated guarantee names what enforces it, or is deleted (Writing a safety claim in prose with nothing reading the state it asserts, so the sentence stops anyone looking at what it fails to protect)
 globs: 
 alwaysApply: true
 ---
@@ -17,7 +17,8 @@ Control:  a check that reads the state on every push
 ```
 
 * **Name the line, test or check that enforces each safety claim in prose, or delete the
-  sentence.** A guarantee with no reader is worse than no guarantee. It is read as coverage, and
+  sentence.** Such a claim may sit in a comment, a docstring, a readme promise or a ledger line.
+  A guarantee with no reader is worse than no guarantee. It is read as coverage, and
   it ends the inquiry.
 * **State what a completeness check consumed.** Write "verified by grepping `model:` across N
   agent files", not "verified". The gap between the scope of the check and the scope of the claim
@@ -48,4 +49,4 @@ that?**
 `[R:wired-artifact]` is the neighbouring failure: there a check exists and accepts forgeable
 evidence. Here there is no check at all.
 
-<!-- relearn:generated v0.1.0 sha256=88c2297d4c64a4206ecc047cefe2cbecafa84d85877ded0ff3e683a2dc21e8e6 rules=R:guarantee-needs-a-reader -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=6b04a7c6091a1fd9a0f61d9b59bdd58ef40bace82cff57b70f63fb1efd0bd491 rules=R:guarantee-needs-a-reader -- DO NOT EDIT; regenerate with `relearn build` -->

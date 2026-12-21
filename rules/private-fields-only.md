@@ -1,7 +1,7 @@
 +++
 tag = "R:private-fields-only"
 title = "Struct fields are private; construction goes through a constructor"
-error_class = "A public field on a domain type, so a value can be built or mutated into a state the type's own constructor would have rejected, and the invariant the type advertises is unenforceable"
+error_class = "Making a domain type's field public, so a value can be built or mutated into a state its own constructor would reject, and the invariant the type advertises is unenforceable"
 home = { kind = "domain", name = "rust" }
 created = "2026-08-24"
 origin = "codified"
@@ -62,10 +62,30 @@ input = '    pub port: u16,'
 expect = "clean"
 +++
 
-Domain types have private fields. The only way to construct one is a smart constructor that enforces the invariant and returns a `Result`; the only way to read one is an accessor.
+Domain types have private fields. The only way to construct one is a smart constructor that
+enforces the invariant and returns a `Result`. The only way to read one is an accessor. Rust
+1.99.1, outside the two modules:
 
-A `pub` field is a second constructor that checks nothing. Every guarantee the smart constructor establishes is void the moment a caller can write the field directly, and the type's name goes on claiming it. This is the same defect as a validator that some call sites skip, moved from the function layer down to the field layer, where it is harder to see.
+```rust
+mod open { pub struct Port { pub number: u16 } }
+mod closed { pub struct Port { number: u16 } }
 
-Hand out the narrowest borrow the caller can use: `fn host(&self) -> &str`, not `&String`, and never `&mut` on a field the invariant depends on. Where a caller genuinely must change the value, give it a method that re-establishes the invariant, or one that consumes the value and mints a new one.
+let p = open::Port { number: 0 };   // builds: no constructor ran
+let q = closed::Port { number: 0 }; // error[E0451]: field `number` of struct
+                                    // `closed::Port` is private
+```
 
-R:parse-dont-validate is what the constructor does; this rule is what makes it the only door.
+* **Make every field of a domain type private.** A `pub` field is a second constructor that
+  checks nothing. Every guarantee the smart constructor establishes is void the moment a caller
+  can write the field directly, and the type's name goes on claiming it. It is the same defect as
+  a validator that some call sites skip, moved from the function layer down to the field layer,
+  where it is harder to see.
+* **Hand out the narrowest borrow the caller can use**: `fn host(&self) -> &str`, not `&String`.
+  Never hand out `&mut` to a field the invariant depends on; give a method, as below.
+* **Where a caller genuinely must change the value, give it a method that re-establishes the
+  invariant**, or one that consumes the value and mints a new one.
+
+Failure-mode check: **can code outside this module build or change a value without passing the
+constructor's check?**
+
+`[R:parse-dont-validate]` is what the constructor does; this rule is what makes it the only door.

@@ -1,7 +1,7 @@
 +++
 tag = "R:repository-private-by-default"
 title = "A repository is created private; going public is an explicit decision"
-error_class = "A repository created with public visibility by default, so publication happens by omission rather than by decision -- and unlike privacy, publication has no undo, because clones and mirrors do not take a later visibility change with them"
+error_class = "Creating a repository public by default, so it is published by omission rather than by decision, and the publication cannot be undone"
 home = { kind = "domain", name = "disclosure" }
 created = "2026-09-20"
 origin = "codified"
@@ -55,14 +55,27 @@ input = 'gh repo create my-tool --public'
 expect = "clean"
 +++
 
-A new repository is created **private**. Going public is a decision somebody takes, states and can point at.
+A new repository is created **private**. Going public is a decision somebody takes, states and
+can point at. The asymmetry is the whole argument: one default has an undo, and the other has not.
 
-**The asymmetry is the whole argument.** Making a private repository public is reversible in the only sense that matters least — the button flips back, and the clones, forks, mirrors and archived crawls do not. Making a public repository private does not unpublish it. So the two defaults are not symmetric choices with different odds; one of them has an undo and the other has not.
+```text
+Default:    gh repo create my-tool --private --source . --push
+Exception:  gh repo create my-tool --public --source . # allow:public-repo: the sanctioned public mirror
+```
 
-**Default-public is publication by omission**, and by the time it is noticed the decision has already been taken by whoever typed the create command fastest. Pass the flag explicitly at creation rather than auditing visibility afterwards.
+* **Pass the visibility flag explicitly at creation, rather than auditing visibility
+  afterwards.** Default-public is publication by omission. By the time anyone notices, the
+  decision is taken, by whoever typed the create command fastest.
+* **Treat the two defaults as unequal.** They are not symmetric choices with different odds.
+  Making a private repository public is reversible only in the sense that matters least: the
+  button flips back, and the clones, forks, mirrors and archived crawls do not. Making a public
+  repository private does not unpublish it.
+* **Name each exception, and say why.** Where a repository is genuinely meant to be public, say
+  which one it is. "This one is public" is then a fact a reader can check. Without the name, it is
+  a state somebody assumes was intended.
+* **Before any visibility change, check the history, not the tip.** The history is the artefact.
+  A repository that goes public publishes every commit tree, message, branch name and tag.
+  `[R:employer-identity-not-in-public-artefacts]` says what to check for. A detector that has no
+  list must fail, not pass.
 
-**An exception is named, not inferred.** Where a repository is genuinely meant to be public, say which one and why, so that "this one is public" is a fact a reader can check rather than a state somebody assumes was intended.
-
-**Before any visibility change, the history is the artefact.** A repository about to go public publishes every commit tree, message, branch name and tag, not the tip. `[R:employer-identity-not-in-public-artefacts]` is what to check for, and a detector that has no list must fail rather than pass.
-
-Failure-mode check, at creation: *did I choose this visibility, or accept it?*
+Failure-mode check, at creation: **did I choose this visibility, or accept it?**

@@ -1,5 +1,5 @@
 ---
-description: No unwrap() in production code (unwrap() in production code, producing a panic with no context that is impossible to diagnose from a single log line)
+description: No unwrap() in production code (Calling unwrap() in production code, which panics with no context and cannot be diagnosed from a single log line)
 globs: **/*.rs
 alwaysApply: false
 ---
@@ -8,6 +8,22 @@ alwaysApply: false
 
 > Also enforced by hook:no-unwrap-in-src + hook:no-expect-empty-msg.
 
-No unwrap() in production code. Use expect() only with a meaningful panic message that names the resource and the invariant, or return the error with `?` and let the caller decide how to surface it. This rule has graduated: the no-unwrap-in-src hook now enforces it deterministically at write time, so the instruction layer no longer has to.
+This rule has graduated: the no-unwrap-in-src hook enforces it deterministically at write time,
+so the instruction layer no longer has to.
 
-<!-- relearn:generated v0.1.0 sha256=18fe07f70cc2c1fc26599a20253cc50214ae551cf9e6452a52659fdc4f176519 rules=R:no-unwrap-in-production -- DO NOT EDIT; regenerate with `relearn build` -->
+```rust
+let x = f().unwrap();                            // blocked: no context
+let x = f().expect("ok");                        // blocked: names nothing
+let x = f().expect("config parsed at startup");  // names what should have held
+let x = f()?;                                    // the caller decides
+```
+
+* **In production code, return the error with `?` in place of unwrap().** Let the caller decide
+  how to surface it.
+* **Use expect() only with a meaningful panic message**, one that names the resource and the
+  invariant.
+
+Failure-mode check: **if this panics, does its one log line say what failed and which invariant
+broke?**
+
+<!-- relearn:generated v0.1.0 sha256=4fe2002634a7b6200d8ad2b1679b3ee288fbffc36f6d7af6104f10d870e16a41 rules=R:no-unwrap-in-production -- DO NOT EDIT; regenerate with `relearn build` -->

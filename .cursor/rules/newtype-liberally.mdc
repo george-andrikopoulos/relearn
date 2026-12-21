@@ -6,6 +6,32 @@ alwaysApply: false
 
 # Newtype liberally: distinct concepts get distinct types [R:newtype-liberally]
 
-Give every domain concept its own type, even when the underlying representation is identical. `Miles(f64)` and `Kilometers(f64)`, `Host(String)` and `Port(u16)` -- never two bare `f64`s or a `String` and a `u16` whose order only a human remembers. Newtypes are ordinarily zero-cost: they compile to the same machine code as the primitive, so the only thing they add is the compile error you want -- but where that cost is load-bearing, R:verify-the-abstraction-compiled-away requires the claim to be checked rather than repeated. The unit mix-up that cannot be written is cheaper than the one caught in review, and far cheaper than the one that is not. R:parse-dont-validate is where the newtype comes from -- the boundary mints it as a witness; this rule is about carrying it everywhere afterwards instead of unwrapping back to the primitive.
+Every domain concept gets its own type, even when the underlying representation is identical.
 
-<!-- relearn:generated v0.1.0 sha256=3bbad8fcd8c41b2898d4bff6c004f68e59e6ded9ba62a0a62b606c8bd6e2c657 rules=R:newtype-liberally -- DO NOT EDIT; regenerate with `relearn build` -->
+```rust
+struct Miles(f64);
+struct Kilometers(f64);
+fn trip(distance: Miles) {}
+
+trip(Kilometers(5.0)); // error[E0308]: mismatched types (rustc 1.99.1)
+```
+
+* **Wrap each concept in its own type.** Write `Miles(f64)` and `Kilometers(f64)`, `Host(String)`
+  and `Port(u16)`. Never pass two bare `f64`s, or a `String` and a `u16` whose order only a human
+  remembers.
+* **Carry the newtype everywhere after the boundary mints it.** Do not unwrap it back to the
+  primitive.
+* **Expect no runtime cost, and check that where the cost is load-bearing.** Newtypes are
+  ordinarily zero-cost: they compile to the same machine code as the primitive. The only thing
+  they add is the compile error you want. Where that cost is load-bearing,
+  `[R:verify-the-abstraction-compiled-away]` requires the claim to be checked rather than
+  repeated.
+* **Make the mix-up unwritable.** The unit mix-up that cannot be written is cheaper than the one
+  caught in review, and far cheaper than the one that is not.
+
+Failure-mode check: **if two arguments of this function are swapped, does the call still compile?**
+
+`[R:parse-dont-validate]` is where the newtype comes from: the boundary mints it as a witness.
+This rule is about carrying it everywhere afterwards.
+
+<!-- relearn:generated v0.1.0 sha256=e8014aa722499041d2dcf39f5f9b4d064874a9c4b296bc6edfe7c6f327622e7e rules=R:newtype-liberally -- DO NOT EDIT; regenerate with `relearn build` -->

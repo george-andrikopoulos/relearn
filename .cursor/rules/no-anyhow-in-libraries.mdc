@@ -1,5 +1,5 @@
 ---
-description: No anyhow in library return types (anyhow in a library crate's return types, erasing the typed error contract a Result is supposed to state)
+description: No anyhow in library return types (Putting anyhow in a library crate's return types, which erases the typed error contract a Result is supposed to state)
 globs: **/*.rs
 alwaysApply: false
 ---
@@ -8,6 +8,18 @@ alwaysApply: false
 
 > Also enforced by hook:no-anyhow-in-lib.
 
-Library crates return typed error enums (thiserror), so a Result says exactly what can go wrong and callers can match on it. anyhow belongs only at the outermost binary edge. This rule has graduated: the no-anyhow-in-lib hook now enforces it deterministically at write time.
+This rule has graduated: the no-anyhow-in-lib hook enforces it deterministically, at write time.
 
-<!-- relearn:generated v0.1.0 sha256=2031cef18509bcdbfe965a203d42bd17a59b19f86b8c51e88703eb46fb4603e4 rules=R:no-anyhow-in-libraries -- DO NOT EDIT; regenerate with `relearn build` -->
+```rust
+use anyhow::Result;     // in src/lib.rs: the hook blocks it
+use thiserror::Error;   // an enum with a variant per failure
+```
+
+* **Return a typed error enum from a library crate**, built with thiserror. The Result then
+  says exactly what can go wrong, and a caller can match on it.
+* **Keep anyhow at the outermost binary edge**, such as a binary's `main.rs`. That is the only
+  place it belongs.
+
+Failure-mode check: **can a caller of this library match on each way a call fails?**
+
+<!-- relearn:generated v0.1.0 sha256=64d64d5a7b1f5b366ddd643b6a3de9d3a74145d2361ff7b828c0e938ec0684e6 rules=R:no-anyhow-in-libraries -- DO NOT EDIT; regenerate with `relearn build` -->

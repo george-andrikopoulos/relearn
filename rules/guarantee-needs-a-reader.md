@@ -1,7 +1,7 @@
 +++
 tag = "R:guarantee-needs-a-reader"
 title = "A stated guarantee names what enforces it, or is deleted"
-error_class = "Writing a safety claim in prose, such as a comment, docstring, readme promise or ledger line, with nothing reading the state it asserts, so the sentence stops anyone looking at what it fails to protect"
+error_class = "Writing a safety claim in prose with nothing reading the state it asserts, so the sentence stops anyone looking at what it fails to protect"
 home = { kind = "global" }
 created = "2026-08-16"
 origin = "mined"
@@ -33,7 +33,8 @@ Control:  a check that reads the state on every push
 ```
 
 * **Name the line, test or check that enforces each safety claim in prose, or delete the
-  sentence.** A guarantee with no reader is worse than no guarantee. It is read as coverage, and
+  sentence.** Such a claim may sit in a comment, a docstring, a readme promise or a ledger line.
+  A guarantee with no reader is worse than no guarantee. It is read as coverage, and
   it ends the inquiry.
 * **State what a completeness check consumed.** Write "verified by grepping `model:` across N
   agent files", not "verified". The gap between the scope of the check and the scope of the claim

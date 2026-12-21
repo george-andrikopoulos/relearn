@@ -1,5 +1,5 @@
 ---
-description: Repair the artefact that made the false claim, not only the doc about it (Closing an incident by writing or correcting a note, such as a doc paragraph or a scoped memory, while the artefact that misled, a printed path or an always-loaded instruction file, keeps emitting it)
+description: Repair the artefact that made the false claim, not only the doc about it (Closing an incident by writing or correcting a note while the artefact that misled keeps emitting the false claim, so the next person is misled the same way)
 globs: 
 alwaysApply: true
 ---
@@ -49,4 +49,4 @@ landed.
   produced. Verifying through a production path that reports a path it never resolved proves
   nothing.
 
-<!-- relearn:generated v0.1.0 sha256=df9895323dad49d96c4d2c083a16f113c28e4b6a544e36be9ac9ca58888bb3d7 rules=R:repair-the-lying-artefact -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=b1ec02f28ec19270cbc3956e0372e488c056d72fe1a1fd104b1f83cecf677cb5 rules=R:repair-the-lying-artefact -- DO NOT EDIT; regenerate with `relearn build` -->
