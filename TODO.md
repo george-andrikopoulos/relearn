@@ -161,6 +161,11 @@ their provenance is, rather than being copied here.
   disposable VM (virtme-ng, which `a-bpf-program-loads-on-every-kernel-it-ships-to` names) with clang,
   bpftool, sparse and a debug config. Neither set was loaded: the WSL kernel has no build tree, no bpffs and
   `MODULE_SIG` unset, and loading needs sudo, which George had not given. George's call.
+- [ ] **`.githooks/pre-push` checks the installed layers against the working tree, not the pushed ref.**
+  Line 84 passes `$ROOT/rules` to `verify-relearn-layers.sh`. On 2026-12-21, pushing `rules/kernel-domains`
+  from a checkout still on the old `main` was refused, wrongly, with the new homes as orphans. The other
+  direction passes wrongly: a branch whose layers were never installed, pushed from a checkout that matches
+  them. Read the pushed sha from stdin and check `git archive <sha> rules` instead.
 - [ ] **A Rust-for-Linux rule of its own**, if George writes modules in Rust: for now it is one bullet in
   `a-module-is-built-by-its-target-kernels-tree`, and no Rust module was built.
 
