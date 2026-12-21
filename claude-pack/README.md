@@ -17,6 +17,7 @@ claude-pack/
     ├── domain-pyo3/SKILL.md                     10 rules — Rust extensions for Python (PyO3)
     ├── domain-typescript/SKILL.md               15 rules — the TypeScript language discipline
     ├── domain-go/SKILL.md                       16 rules — the Go language discipline
+    ├── domain-rattle/SKILL.md                   17 rules — the Rattle language discipline
     ├── domain-iam/SKILL.md                      15 rules — identity and access management
     ├── domain-agent-tooling/SKILL.md             1 rule  — building tools and tool loops for agents
     ├── project-relearn/SKILL.md                  2 rules — the relearn repository
@@ -110,8 +111,8 @@ two layers into one file, or split one across several. Create no other files.
 STEP 4 — Report each destination path and its line count, and confirm that no existing
 file was modified or replaced. Expected line counts: global 721, domain-project-files 74,
 domain-disclosure 139, domain-rust 240, domain-low-latency 753, domain-java 535,
-domain-python 585, domain-pyo3 377, domain-typescript 489, domain-go 502, domain-iam 455,
-domain-agent-tooling 52, project-relearn 16, project-stochos-lab 24,
+domain-python 585, domain-pyo3 377, domain-typescript 489, domain-go 502, domain-rattle 494,
+domain-iam 455, domain-agent-tooling 52, project-relearn 16, project-stochos-lab 24,
 project-design-architecture-tool 95.
 ```
 

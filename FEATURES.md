@@ -1053,6 +1053,42 @@ incidental phrasings reworded, one known match added (`no-secrets-in-config-repo
 standards still say what the bodies attribute to them. No `[probe]`, no `[[detector]]` —
 `NOTHING YET — exposed`, carried in `TODO.md`.
 
+### The corpus carries a Rattle discipline
+
+What: `rules/` grew 170 → 187 on 2026-12-21. `domain-rattle` is a **new home** with 17 codified
+rules for Rattle, Anthropic's Rust-like verified language, released 2026-12-17. Each `source`
+names the file it was written from in `anthropics/rattle` at commit `3237c14`, read 2026-12-21.
+Homing test: the error class needs Rattle, or the AnTT inside its contracts, to exist. The global
+and other-language rules it meets are cited, not restated.
+
+The set: orientation (`a-rattle-name-is-copied-not-guessed`, `rattle-is-a-research-preview`);
+what a verdict claims (`only-a-program-build-gives-a-verdict`,
+`proved-safe-is-not-proved-correct`, `a-verdict-bounds-no-stack-or-time`,
+`a-verdict-is-of-the-sources-it-read`, `a-foreign-contract-is-an-axiom`); contracts and proofs
+(`a-proof-never-weakens-the-claim`, `break-the-body-to-test-the-contract`,
+`a-name-in-a-clause-pattern-binds`, `a-clause-is-antt-not-rust`,
+`a-fact-crosses-a-call-only-if-stated`, `settle-the-design-before-proving`); and the language
+(`an-operator-is-an-obligation-not-a-check`, `a-value-is-linear-until-it-is-drop`,
+`a-rattle-panic-runs-no-destructor`, `the-rust-dialect-is-not-rust`). None carries a
+`[[detector]]`.
+
+`rattle` joined `emit::domain_globs` in the same change, so the home is `WhenReading`:
+`rules-pack/.claude/rules/domain-rattle.md` carries `paths: ["**/*.rt", "**/*.antt"]`. A `.rs`
+file in Rattle's Rust dialect does not load it. The skill description names all 17.
+
+**Enforced by:** `relearn check` (187 validated) + `relearn lint` (no new finding) + every tag the
+bodies cite resolves +
+`emit::tests::the_rattle_domain_scopes_to_code_and_proofs_but_never_to_rust` +
+`tests/corpus.rs::every_committed_rule_round_trips_byte_identically` +
+`tests/description_reaches_every_rule.rs` + `relearn verify` on every output root +
+`tests/pack_counts.rs`. stochos-lab's surface-pattern check was run before landing: four
+incidental phrasings reworded, no known match added.
+
+**Not enforced:** whether the rules change what a model writes in Rattle, and whether the
+statements still hold at a later commit. They were read from the documentation: no Rattle program
+was built or proved here. No `[probe]`, no `[[detector]]` — `NOTHING YET — exposed`, carried in
+`TODO.md`.
+
 ### A skill description names every rule in its home, and no longer truncates
 
 What: the `description` lists each rule's **tag body with hyphens turned into spaces** —

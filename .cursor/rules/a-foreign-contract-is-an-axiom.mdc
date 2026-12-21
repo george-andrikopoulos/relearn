@@ -1,0 +1,35 @@
+---
+description: A foreign function's contract is assumed, not proved, and one false axiom voids the whole verdict (Declaring a C function in a Rattle crate with a contract that reads right, or with no clause at all, and treating the result as verified -- when that declaration is taken as an axiom, silence is itself an assumption of safety at any arguments, and a single false one lets the prover prove anything, memory safety included)
+globs: **/*.rt,**/*.antt
+alwaysApply: false
+---
+
+# A foreign function's contract is assumed, not proved, and one false axiom voids the whole verdict [R:a-foreign-contract-is-an-axiom]
+
+> Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), rattle/docs/THREAT_MODEL.md (With foreign code, With axioms in proofs) and rattle/docs/THREAT_MODEL_DETAILS.md (With foreign code) -- read 2026-12-21.
+
+Every foreign function is a hole in the proof, exactly as wide as its declared contract is wrong.
+
+* **Silence is a claim.** A safe foreign function with no clause is assumed to be safe for all
+  arguments, to return valid values of its types and not to exit. One that takes a raw pointer with
+  no starred clause is assumed to touch nothing there. So `memset` declared `safe` lets a caller
+  prove that the buffer kept its old contents.
+* **Take a `&mut` where C writes**, or ask for the bytes with `requires*`. Do not pass a bare
+  pointer and leave the rest to a comment.
+* **Write only what the C documentation guarantees**, called from any threads at once, including on
+  an error return. Leave out what merely happens to hold.
+* **Read an axiom as the logic means it.** Everything that lets a contract say less than it reads
+  (`[R:a-name-in-a-clause-pattern-binds]`) lets an axiom assume **more**.
+* **Check the axiom list like a lock file.** The verdict prints every axiom and writes
+  `NAME.verdict.axioms`. Commit the expected list and fail CI on any difference. If the file and
+  the printed list disagree, the printed one is right.
+* **The same applies to `axioms = [..]`** in a build file, such as excluded middle and choice. Every
+  dependent crate must list them, and the verdict holds only if they do.
+* **The claim gets weaker as well.** With foreign code, the verdict covers MIR and not the
+  executable, so the backend's handling of it, the linker and libc are trusted too.
+
+Keep foreign calls in one small crate, so there is one place to read.
+
+Failure-mode check: **for each line of the axiom list, what would I show a sceptic to justify it?**
+
+<!-- relearn:generated v0.1.0 sha256=2a22052e679724f264ebd441f6f2d230dd859b8f2fa7ac7f56e3588818c4918c rules=R:a-foreign-contract-is-an-axiom -- DO NOT EDIT; regenerate with `relearn build` -->

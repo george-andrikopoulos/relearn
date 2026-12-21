@@ -1,0 +1,37 @@
+---
+description: A `.rs` file in Rattle compiles under other rules: run its own tests, name its edition, and call through the trait (Moving a Rust crate into Rattle's Rust dialect and assuming that because it compiles and is proved safe it still does what it did -- when method lookup can pick a different method, an older edition's temporaries drop at another time, and comparisons and maps carry no laws, all without a warning, and the verdict is about the code that runs and not the code as read)
+globs: **/*.rt,**/*.antt
+alwaysApply: false
+---
+
+# A `.rs` file in Rattle compiles under other rules: run its own tests, name its edition, and call through the trait [R:the-rust-dialect-is-not-rust]
+
+> Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), rattle/tests/dialect/README.md and rattle/docs/THREAT_MODEL_DETAILS.md (Known bugs in the front end) -- read 2026-12-21.
+
+The dialect is sugar over Rattle, with Rattle's library and lookup. It is the easiest way in, and a
+port, not a recompile.
+
+* **Bring the crate's tests and compare against `rustc`.** Run the same inputs through both builds
+  and diff the output. The verdict cannot see a changed meaning; a differential test can.
+* **Name an older edition** (`crate_edition = "2021"`). Unnamed files get 2024's rules, and a lock
+  whose guard is a temporary in a block's last expression is then released earlier, silently.
+* **Call through the trait where a clash is possible**: `Trait::name(&value)`. The first fitting
+  method wins, and the library's extra methods come before your trait's.
+* **Do not count on random hashing.** `HashMap::new()` has a fixed seed, so keys that an adversary
+  picks can make it quadratic. A server asks for `RandomState`.
+* **Comparisons are loose.** The dialect's `Eq`, `Ord` and `Hash` have no laws, and its maps and
+  sorting are proved only safe. Import `std::lang::rust::native` where an ordering must be proved.
+* **Contracts need a `.rt` file.** A `.rs` file cannot hold one. Move the function that matters into
+  a small `.rt` module and verify the rest against it.
+* **A root `.rs` file makes its crate unconfined**, and confined code cannot then call its functions.
+  Give a library a plain root that re-exports a dialect module.
+* **Check for what is missing first**: procedural macros, build scripts, `static mut`, `union`,
+  `core::arch`, starting a process, and any target but x86-64 Linux.
+
+This is `[R:verify-through-production-path]` for a compiler: the behaviour to trust is the one
+observed from this build, not from the original toolchain's test run.
+
+Failure-mode check: **which test ran the same input through `rustc` and through Rattle and compared
+the answers?**
+
+<!-- relearn:generated v0.1.0 sha256=2194931d13053567cbb73d95b81a2c9f8218c40ccb866c3197474fd2b3c84a4e rules=R:the-rust-dialect-is-not-rust -- DO NOT EDIT; regenerate with `relearn build` -->

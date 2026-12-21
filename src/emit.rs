@@ -328,6 +328,10 @@ fn domain_globs(name: &str) -> Vec<String> {
         // Rust side and the Python side of one boundary, and reading either
         // file is when it applies.
         "pyo3" => &["**/*.rs", "**/*.py"],
+        // Code and contracts are `.rt`; the specs, invariants and proofs beside
+        // them are AnTT. A `.rs` file can also be Rattle, in its Rust dialect, but
+        // claiming that extension would load this home in every Rust project.
+        "rattle" => &["**/*.rt", "**/*.antt"],
         _ => &[],
     };
     patterns.iter().map(|p| (*p).to_owned()).collect()
@@ -815,6 +819,20 @@ mod tests {
                 assert_eq!(
                     globs.as_slice(),
                     &["**/*.rs".to_owned(), "**/*.py".to_owned()]
+                );
+            }
+            other => panic!("expected WhenReading, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn the_rattle_domain_scopes_to_code_and_proofs_but_never_to_rust() {
+        let scope = LoadSemantics::for_home(&Home::domain("rattle").expect("non-empty domain"));
+        match scope {
+            LoadSemantics::WhenReading(globs) => {
+                assert_eq!(
+                    globs.as_slice(),
+                    &["**/*.rt".to_owned(), "**/*.antt".to_owned()]
                 );
             }
             other => panic!("expected WhenReading, got {other:?}"),

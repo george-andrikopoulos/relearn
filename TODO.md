@@ -152,6 +152,24 @@ their provenance is, rather than being copied here.
   Cloud constraint `iam.disableServiceAccountKeyCreation`, and RFC 9700's retirement of the
   implicit and password grants.
 
+## A Rattle discipline — `domain-rattle` (2026-12-21)
+
+- [x] **17 codified rules, corpus 170 → 187, `domain-rattle` created**, path-scoped to `**/*.rt`
+  and `**/*.antt`. The push gate requires it installed into `~/.claude` (and recorded in
+  stochos-lab) before this corpus is pushed.
+- [ ] **`NOTHING YET — exposed`: every rule describes one commit.** The set was written from
+  `anthropics/rattle` at `3237c14`, an unmaintained research preview. If a later commit is
+  published, re-read `rattle/docs/GUIDE.md`, `rattle/docs/THREAT_MODEL.md` and `skills/rattle/`
+  against it. Nothing flags it.
+- [ ] **`NOTHING YET — exposed`: read, not run.** No Rattle program was built or proved, since the
+  compiler takes hours and 32 GiB to bootstrap on x86-64 Linux. The first Rattle project should
+  confirm three claims cheaply: `Some LIMIT` in a clause pattern accepting a wrong body, an
+  unproved build reading past a slice, and a panic skipping a destructor.
+- [ ] **`NOTHING YET — exposed`: no detector or probe.** The cheapest controls are repository gates
+  over a consuming repository: `proved = False`, `unproved` or `axioms` in a `BUILD.bazel` with no
+  listed reason, and a committed copy of each `NAME.verdict.axioms` that differs from the built
+  one. Needs a Rattle repository to test against.
+
 ## Load budget and the per-destination rules layer (2026-10-31)
 
 Stage 1 of the load-observability brief. The error class: an instruction layer grows past

@@ -1,0 +1,33 @@
+---
+description: In a clause's pattern a constant, variant or literal can bind a fresh variable: compare with `≡` instead (Writing `Some LIMIT`, `Some 1u8`, `Some Color::Red` or a misspelled constructor in a pattern inside a contract or spec and expecting it to match that value, when AnTT binds a new variable of that name -- so the arm matches every value, the clause claims nothing about the constant, and a wrong body is given a verdict with no warning)
+globs: **/*.rt,**/*.antt
+alwaysApply: false
+---
+
+# In a clause's pattern a constant, variant or literal can bind a fresh variable: compare with `≡` instead [R:a-name-in-a-clause-pattern-binds]
+
+> Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), rattle/docs/THREAT_MODEL.md (Known holes, Misleading contracts) and rattle/docs/THREAT_MODEL_DETAILS.md (Contracts that mislead) -- read 2026-12-21.
+
+In Rust, a constant in a pattern compares. In a Rattle clause, which is AnTT, a name that is not a
+constructor in scope **binds**:
+
+| In a clause | What it matches |
+|---|---|
+| `Some LIMIT ↦ ..` | any `Some`, its content now called `LIMIT` |
+| `Some 1u8 ↦ ..`, `Some -1 ↦ ..`, `Some 'a' ↦ ..` | any `Some`: a suffix, a sign or quotes make it a name |
+| `Some Color::Red ↦ ..` on an `Option<&Color>` | any `Some`: the value is a reference, not the enum |
+| `x∷[]` with no spaces | any list: it is one variable |
+| a constructor that is misspelled or not imported | everything left: it is a variable |
+
+* **Compare, don't match, against a known value**: `result ≡ Some types.LIMIT`, or bind on purpose
+  and then compare, `Some k ↦ k ≡ types.LIMIT`.
+* **Constants come from `types`**, by module path: the crate root's is `types.LIMIT`, a module's is
+  `types.window-LIMIT`. `types.LIMIT` written inside `window` is still the root's.
+* **Put spaces around every operator**, in patterns and in expressions. `n+1` is a name.
+* **Suspect the arm that proved for free.** Nothing warns, so the test is
+  `[R:break-the-body-to-test-the-contract]`: return the wrong constant and expect a refusal.
+
+Failure-mode check, for every name in a clause's pattern: **did I mean to introduce it, or to
+compare with it?**
+
+<!-- relearn:generated v0.1.0 sha256=9a8af139896f0974b89a797fba0f696ab364c343d2876a013dbd2ffaaca11c38 rules=R:a-name-in-a-clause-pattern-binds -- DO NOT EDIT; regenerate with `relearn build` -->
