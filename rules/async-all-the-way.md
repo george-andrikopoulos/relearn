@@ -1,7 +1,7 @@
 +++
 tag = "R:async-all-the-way"
 title = "Async is async all the way down"
-error_class = "A blocking call inside an async context -- block_on, a synchronous file or socket read, a std Mutex guard held across an await -- which parks a runtime worker thread and stalls every unrelated task scheduled on it"
+error_class = "Making a blocking call inside an async context, such as block_on, a synchronous file or socket read, or a std Mutex guard held across an await, so a runtime worker thread parks and every unrelated task scheduled on it stalls"
 home = { kind = "domain", name = "rust" }
 created = "2026-08-24"
 origin = "codified"
@@ -57,10 +57,34 @@ input = 'rt.block_on(run());'
 expect = "clean"
 +++
 
-No `block_on` inside async code. An async runtime multiplexes many tasks onto few threads, so a blocking call does not delay one task -- it removes a worker from the pool for the duration and delays every task that would have run there. The victims are unrelated to the code that blocked, which is why the symptom is unexplained tail latency somewhere else entirely, and why it is close to unattributable after the fact.
+An async runtime multiplexes many tasks onto few threads. A blocking call does not delay one task.
+It removes a worker from the pool for its duration, and delays every task that would have run
+there. The victims are unrelated to the code that blocked. The symptom is unexplained tail
+latency somewhere else entirely, and it is close to unattributable after the fact.
 
-`block_on` is correct only at the boundary where synchronous code enters async: `main`, a test, a callback from a C library. Once inside, stay inside -- async I/O, an async-aware lock wherever a guard must survive an `await`, and `spawn_blocking` for work that genuinely blocks, such as CPU-bound compute or a synchronous third-party client.
+```rust
+let v = rt.block_on(fetch());  // inside async code: the worker thread stops
+let v = fetch().await;         // the worker runs other tasks meanwhile
 
-The same applies to a `std::sync::Mutex` guard held across an `await`. Nothing flags it as blocking, but it holds a lock while the task is descheduled, so the contending task blocks its own worker thread and the failure presents as a deadlock rather than as a lock.
+// in a synchronous main, where sync code enters async:
+rt.block_on(async_main()) // allow:block-on
+```
 
-Nested `block_on` on a current-thread runtime does not degrade -- it deadlocks outright. That is the honest failure; the multi-threaded case merely hides the same mistake behind a thread count, until load removes the hiding place.
+* **Await the future; never call `block_on` inside async code.** `block_on` is correct only at
+  the boundary where synchronous code enters async: `main`, a test, a callback from a C library.
+  Mark top-of-stack glue that builds a runtime in a sync `main` on its line, with
+  `// allow:block-on`.
+* **Once inside async, stay inside.** Use async I/O, not a synchronous file or socket read.
+* **Use an async-aware lock wherever a guard must survive an `await`.** A `std::sync::Mutex`
+  guard held across an `await` is the same mistake, and nothing flags it as blocking. It holds a
+  lock while the task is descheduled. The contending task then blocks its own worker thread, and
+  the failure presents as a deadlock rather than as a lock.
+* **Move work that genuinely blocks to `spawn_blocking`, and await its handle.** CPU-bound compute
+  and a synchronous third-party client are such work.
+
+Nested `block_on` on a current-thread runtime does not degrade: it deadlocks outright. That is the
+honest failure. The multi-threaded case hides the same mistake behind a thread count, until load
+removes the hiding place.
+
+Failure-mode check: **between two awaits in this async code, what can block the thread it runs
+on?**

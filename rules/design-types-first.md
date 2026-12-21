@@ -1,7 +1,7 @@
 +++
 tag = "R:design-types-first"
 title = "Design by writing the types first, before any logic"
-error_class = "Starting a design with function bodies or with a failing test, so the type-level specification is back-filled to fit code that already exists rather than constraining it"
+error_class = "Starting a design with function bodies or with a failing test, so the type-level specification is back-filled to fit code that already exists instead of constraining it"
 home = { kind = "domain", name = "rust" }
 created = "2026-08-22"
 origin = "codified"
@@ -18,4 +18,18 @@ date = "2026-11-01"
 incident = "The same day, in the relearn repository: the same hook blocked the first source edit of a session building detector engines, and every later change in that session was written test-file-first to satisfy it. The tests named the types before they existed, so the design survived, but the ordering was the hook's rather than this rule's, and nothing noticed until the other project's occurrence was reported."
 +++
 
-Sketch the types until the design falls out, then write the logic. The type-level sketch is the executable specification a test-first red phase is reaching for, and it is the stronger one: a test samples points of the behaviour space, a type constrains the whole space and the compiler proves it everywhere, at compile time, for as long as the code exists. When the types are right much of the implementation writes itself, and many wrong implementations stop compiling. In Rust this ordering supersedes any test-first default -- tests are not removed, they are demoted to the layer where they are the right tool: property tests for behavioural laws the types cannot encode, unit tests as regression pins for past bugs. Apply each guarantee at the strongest layer that can hold it, and when reviewing, ask first not "does it pass" but "which of these guarantees could move up a layer?"
+Sketch the types until the design falls out, then write the logic. When the types are right, much
+of the implementation writes itself, and many wrong implementations stop compiling.
+
+* **Write the types before any function body or test.** The type-level sketch is the executable
+  specification a test-first red phase is reaching for, and the stronger one. A test samples
+  points of the behaviour space. A type constrains the whole space, and the compiler proves it
+  everywhere, at compile time, for as long as the code exists.
+* **In Rust, let this ordering supersede any test-first default.** Tests are not removed. They
+  move down to the layer where they are the right tool.
+* **Use property tests for behavioural laws the types cannot encode**, and unit tests as
+  regression pins for past bugs.
+* **Apply each guarantee at the strongest layer that can hold it.**
+
+Failure-mode check: **which of these guarantees could move up a layer?** When reviewing, ask this
+first, before "does it pass".

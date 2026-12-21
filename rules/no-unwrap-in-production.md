@@ -1,7 +1,7 @@
 +++
 tag = "R:no-unwrap-in-production"
 title = "No unwrap() in production code"
-error_class = "unwrap() in production code, producing a panic with no context that is impossible to diagnose from a single log line"
+error_class = "Calling unwrap() in production code, which panics with no context and cannot be diagnosed from a single log line"
 home = { kind = "domain", name = "rust" }
 created = "2026-07-16"
 origin = "mined"
@@ -94,4 +94,20 @@ input = 'let x = f().expect("");'
 expect = "clean"
 +++
 
-No unwrap() in production code. Use expect() only with a meaningful panic message that names the resource and the invariant, or return the error with `?` and let the caller decide how to surface it. This rule has graduated: the no-unwrap-in-src hook now enforces it deterministically at write time, so the instruction layer no longer has to.
+This rule has graduated: the no-unwrap-in-src hook enforces it deterministically at write time,
+so the instruction layer no longer has to.
+
+```rust
+let x = f().unwrap();                            // blocked: no context
+let x = f().expect("ok");                        // blocked: names nothing
+let x = f().expect("config parsed at startup");  // names what should have held
+let x = f()?;                                    // the caller decides
+```
+
+* **In production code, return the error with `?` in place of unwrap().** Let the caller decide
+  how to surface it.
+* **Use expect() only with a meaningful panic message**, one that names the resource and the
+  invariant.
+
+Failure-mode check: **if this panics, does its one log line say what failed and which invariant
+broke?**

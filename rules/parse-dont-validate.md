@@ -52,4 +52,18 @@ input = 'fn is_valid_port(p: u32) -> bool {'
 expect = "clean"
 +++
 
-Transform raw input into a rich domain type at the outermost boundary, producing a witness newtype whose existence proves the check happened. Interior code takes the witness and never re-checks -- one perimeter, one check, enforced everywhere after by the compiler. R:parse-wide-then-range-check sharpens this: the boundary must be able to see the illegal value in order to name it.
+```rust
+pub fn validate_host(s: &str) -> bool {            // drops the proof
+pub fn parse(s: &str) -> Result<Host, HostError> { // a Host is the proof
+```
+
+* **Transform raw input into a rich domain type at the outermost boundary.** The result is a
+  witness newtype, and its existence proves the check happened.
+* **Take the witness in interior code, and never re-check it.** One perimeter holds one check,
+  and the compiler enforces it everywhere after.
+
+Failure-mode check: **does any interior function check again what a type from the boundary
+already proves?**
+
+`[R:parse-wide-then-range-check]` sharpens this: the boundary must be able to see the illegal
+value in order to name it.

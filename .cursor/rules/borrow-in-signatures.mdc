@@ -1,15 +1,37 @@
 ---
-description: Take a borrow in the signature unless the function needs to own (A parameter typed String or Vec<T> where the body only reads it, forcing every caller to allocate, or to surrender ownership it still needs and then clone to get it back)
+description: Take a borrow in the signature unless the function needs to own (Typing a parameter String or Vec<T> when the body only reads it, so every caller must allocate, or surrender ownership it still needs and then clone to get it back)
 globs: **/*.rs
 alwaysApply: false
 ---
 
 # Take a borrow in the signature unless the function needs to own [R:borrow-in-signatures]
 
-Take `&str` over `String`, `&[T]` over `Vec<T>`, `&Path` over `PathBuf`. A signature is a statement about what the function needs, and an owned parameter says "I will keep this" -- so when the body only reads, the signature is untrue and every caller pays for it in an allocation.
+A signature is a statement about what the function needs. An owned parameter says "I will keep
+this". When the body only reads, the signature is untrue, and every caller pays for it in an
+allocation. With clippy's `needless_pass_by_value` on (it is in `clippy::pedantic`), Rust 1.99.1
+says so:
 
-Own the parameter exactly where the function stores it. There, `impl Into<String>` is the courteous form: a caller holding a `String` moves it in for nothing, and a caller holding a `&str` allocates once, knowingly. On the way out, return `&str` rather than `&String` -- the extra indirection buys the caller nothing and pins the field's representation into the public API.
+```rust
+pub fn greet(name: String) -> usize { name.len() }
+// warning: this argument is passed by value, but not consumed in the
+//          function body
+//   help: consider changing the type to: `&str`
+```
 
-The cost is rarely the single allocation. It is that an owned parameter propagates: the caller clones to satisfy it, its caller clones to satisfy that, and a signature chosen without thought becomes a column of clones that each look locally necessary. R:justify-every-clone is where those clones surface; this rule is how they are never created.
+* **Take `&str` over `String`, `&[T]` over `Vec<T>`, `&Path` over `PathBuf`.** The borrow says
+  what the body does: it reads.
+* **Own the parameter exactly where the function stores it.** There, `impl Into<String>` is the
+  courteous form. A caller holding a `String` moves it in for nothing. A caller holding a `&str`
+  allocates once, knowingly.
+* **Return `&str` rather than `&String`.** The extra indirection buys the caller nothing. It pins
+  the field's representation into the public API.
+* **Borrow at the first signature, before callers copy it.** The cost is rarely the single
+  allocation. An owned parameter propagates: the caller clones to satisfy it, and its caller
+  clones to satisfy that. A signature chosen without thought becomes a column of clones that each
+  look locally necessary.
 
-<!-- relearn:generated v0.1.0 sha256=9d42e93cb36c435774bcbc08ee703271f22a4df77c782d2ac2d09ac93a092a64 rules=R:borrow-in-signatures -- DO NOT EDIT; regenerate with `relearn build` -->
+Failure-mode check: **does the body keep this parameter, or only read it?**
+
+`[R:justify-every-clone]` is where those clones surface; this rule is how they are never created.
+
+<!-- relearn:generated v0.1.0 sha256=a5068f14da6a87b08b5ef1e9fecdb5a50f573c5b20b5809188fc4921a1606e58 rules=R:borrow-in-signatures -- DO NOT EDIT; regenerate with `relearn build` -->

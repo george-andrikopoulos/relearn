@@ -6,6 +6,36 @@ alwaysApply: false
 
 # Typestate for protocols: out-of-order calls should not compile [R:typestate-for-protocols]
 
-When a sequence has rules -- connect before authenticate, init before run, configure before start -- encode the stage in the type, not in a field. Each step consumes the value in one state and produces it in the next, so a method that is invalid in the current state simply does not exist and calling it is a compile error. This is R:make-illegal-states-unrepresentable applied to time rather than to structure: the illegal thing is not a contradictory pair of fields but an operation at the wrong moment, and the same remedy applies -- make it unrepresentable rather than guarded. A runtime `if !self.authenticated { return Err(...) }` in a method that should not exist yet is the shape to look for.
+Each step consumes the value in one state and produces it in the next. A method that is invalid
+in the current state does not exist, and calling it is a compile error. Run on rustc 1.99.1:
 
-<!-- relearn:generated v0.1.0 sha256=b90d725d389ebe0cc5f2fe19d06a94d01345d7bdc006fe5a46d44a0cb5f94d86 rules=R:typestate-for-protocols -- DO NOT EDIT; regenerate with `relearn build` -->
+```rust
+struct Connection<S> { stage: S }
+impl Connection<Connected> {
+    fn authenticate(self, token: &str) -> Connection<Authenticated> { todo!() }
+}
+impl Connection<Authenticated> {
+    fn query(&self, sql: &str) { todo!() }
+}
+
+conn.query("select 1");  // conn: Connection<Connected>
+// error[E0599]: no method named `query` found for struct
+//   `Connection<Connected>` in the current scope
+```
+
+* **When a sequence has rules, encode the stage in the type, not in a field.** Connect before
+  authenticate, init before run, configure before start.
+* **Make each step consume the value in one state and return it in the next.** A method then
+  exists only in the states where it is valid.
+* **Move a method that guards its stage at runtime onto the stage where it is valid.** A
+  runtime `if !self.authenticated { return Err(...) }` in a method that the current stage must
+  not have is the shape to look for.
+
+Failure-mode check: **does any method check its stage at runtime, where the type could have made
+the call impossible?**
+
+`[R:make-illegal-states-unrepresentable]` applied to time rather than to structure: the illegal
+thing is an operation at the wrong moment, not a contradictory pair of fields. The remedy is the
+same: make it unrepresentable rather than guarded.
+
+<!-- relearn:generated v0.1.0 sha256=e5633dadc73876e82062a0efbf004f177e2a6135353b25624f5339c7d1d64755 rules=R:typestate-for-protocols -- DO NOT EDIT; regenerate with `relearn build` -->

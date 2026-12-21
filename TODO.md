@@ -211,7 +211,14 @@ their provenance is, rather than being copied here.
   `evidence-must-discriminate` have no `published_incident`; their new examples generalise the heating
   incident in their own `incident` field (no brand, product or numbers but one 20-minute figure). The
   same facts are already in each file's front matter.
-- [ ] **Rewrite the older sets to the house form**, in this order: `domain-rust`,
+- [x] **`domain-rust`'s 19 rules rewritten to the house form** (2026-12-21), in three parallel batches,
+  each with its own scratch folder; `a-rust-file-holds-more-than-rust`, added since, is not among them.
+  Every example that quotes a compiler or clippy message was compiled on Rust 1.99.1 by its writer and
+  again by a reviewer. Two reviewers that did not write them found 3 problems (an example that broke
+  its own rule on negative input, a narrowed error class, mode names echoing a private incident), all
+  fixed. The skill grew from 26.8 KB to 34.5 KB (words in the 19 rules up 16 percent: examples
+  and failure-mode checks were added).
+- [ ] **Rewrite the older sets to the house form**, in this order:
   `domain-project-files`, `domain-disclosure`, `domain-low-latency`. Every rewrite keeps
   each claim, example and cross-reference; a reviewer that did not write it compares it with the original, and
   George reads the diff.

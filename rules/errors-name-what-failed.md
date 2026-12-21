@@ -1,7 +1,7 @@
 +++
 tag = "R:errors-name-what-failed"
 title = "Error enums carry the values that identify the failure"
-error_class = "An error modelled as a string, or as a variant with no fields, so the caller cannot match on what went wrong and the diagnostic omits the identifiers -- path, address, key, elapsed time -- needed to act on it"
+error_class = "Modelling an error as a string or a field-less variant, so the caller cannot match on what failed, and the message omits the path, address, key or elapsed time needed to act"
 home = { kind = "domain", name = "rust" }
 created = "2026-08-24"
 origin = "codified"
@@ -67,7 +67,8 @@ input = '    Unknown(String),'
 expect = "clean"
 +++
 
-Every distinct failure is a variant of a `thiserror` enum, and every variant carries the values that identify the instance:
+Every distinct failure is a variant of a `thiserror` enum, and every variant carries the values
+that identify the instance:
 
 ```rust
 #[derive(Debug, thiserror::Error)]
@@ -79,8 +80,16 @@ pub enum ConnectError {
 }
 ```
 
-Two things follow that a string cannot give. The caller can `match` -- retry a `Timeout`, surface a `Tcp` -- rather than parsing prose that changes the next time someone edits a message. And the message names the actual address, so one log line is enough to act on rather than the start of an investigation.
+* **Make each distinct failure a variant of a `thiserror` enum.** The caller can then `match`:
+  retry a `Timeout`, surface a `Tcp`. A string leaves it parsing prose that changes the next time
+  someone edits a message.
+* **Make every variant carry the values that identify the instance.** The message then names the
+  actual address. One log line is enough to act on, rather than the start of an investigation.
+* **Keep the cause in `#[source]`, not interpolated into the text.** The chain then prints once,
+  at the edge. No layer restates the layer beneath it.
+* **Give one variant to each condition a caller could plausibly treat differently.** Collapsing
+  four causes into `Other(String)` re-creates the string error inside an enum. It reads as a type
+  and behaves as prose, and it is the shape this rule exists to catch.
 
-Keep the cause in `#[source]` instead of interpolating it into the text. The chain then prints once, at the edge, without each layer restating the layer beneath it.
-
-One variant per condition a caller could plausibly treat differently. Collapsing four causes into `Other(String)` re-creates the string error inside an enum: it reads as a type and behaves as prose, and it is the shape this rule exists to catch.
+Failure-mode check: **can a caller match on this failure, and does its message name the
+instance?**
