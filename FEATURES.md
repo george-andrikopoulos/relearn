@@ -1838,6 +1838,32 @@ requires each pack's line alone for a push touching only that pack, both for a p
 both, and silence otherwise. A copy with `rules-pack` dropped from the table fails three cases,
 probed 2026-11-02.
 
+### A push is refused unless the gates checked what it sends (added 2026-12-22)
+
+**What.** Before any other gate, `.githooks/pre-push` hands the refs being pushed to
+`scripts/pushed-is-checked.sh` (Gate 0). Every other gate reads the checkout on disk: the
+banned-name scan, the downstream layer check, the money scan and `scripts/check.sh`. So the push
+is refused unless every pushed ref resolves to `HEAD` and the working tree is clean, with
+untracked files counted and ignored files not. The guard names the ref, or counts the paths that
+differ, and prints no file name. On 2026-12-21, `git push origin rules/kernel-domains:main`
+from a checkout still on the old `main` was refused by Gate 2 for orphans the pushed branch did
+not have. The other direction passes wrongly: a branch whose gate never ran, pushed from a
+checkout that passes. Now both are refused at Gate 0, with the reason, before a gate gives a
+verdict about the wrong tree.
+
+**What it is not.** It does not run the gates on the pushed commit. It refuses the push, and
+the push is made again from a checkout of that commit (a worktree on the branch will do).
+A branch delete pushes no commits and passes. An annotated tag is compared through its commit.
+
+**Enforced by:** `scripts/pushed-is-checked.sh --self-test`, a stage of `scripts/check.sh`
+(`push-guard-self-test`), and a runner in `scripts/git-env-isolation.sh`. The self-test builds a
+throwaway repository and requires a refusal for a ref that is not `HEAD`, for `HEAD` pushed
+beside one, for an uncommitted edit and for an untracked file. It requires a pass for clean
+`HEAD`, an annotated tag on `HEAD`, a delete and empty input. A copy whose guard always passes
+fails all four refusing cases, probed 2026-12-22. The real hook was driven through Gate 0 with
+a non-`HEAD` ref and with a dirty tree, and refused both with exit 1. **Configuration-dependent**
+like the hook's other gates.
+
 ### Detectors: a rule carries its mechanical control, compiled to a hook (added 2026-10-30)
 
 **What.** A rule may carry `[[detector]]` tables: a name, an engine (`line-regex` with a pattern and optional comment prefix and override token, or `sibling-case`, which blocks a write whose file name differs only by case from a name already in its directory), path globs, an event (`claude-code-pre-tool-use`), an action (`block` or `warn`), a message, and fixtures. The rule is the only source. `relearn build --targets hooks --out hooks-pack` writes one bash + `jq` script per detector, a `test-detectors.sh` runner, and a `settings-snippet.md`. The target is explicit only, so bare `build` and `verify` are unchanged. Nothing is installed: the README in `hooks-pack/` says how a person copies it into `~/.claude/hooks/relearn/`.

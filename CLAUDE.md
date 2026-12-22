@@ -179,6 +179,11 @@ bash scripts/no-float-money.sh --self-test  # the detector's own probe, both dir
 # pack — claude-pack/, rules-pack/ — that a pushed commit touches. It never refuses.
 bash scripts/pack-sync-reminder.sh --self-test   # each pack's line on its push, silent otherwise
 
+# pre-push Gate 0: every pushed ref must be HEAD and the tree clean, because every
+# other gate reads the checkout, not the commits being pushed. Push from a checkout
+# (a worktree will do) of what you push.
+bash scripts/pushed-is-checked.sh --self-test    # 4 mismatches refused, 4 matching pushes passed
+
 # The gate's scratch repositories leave the one GIT_DIR names alone (a push from a linked worktree).
 bash scripts/git-env-isolation.sh   # 0 isolated / 1 a decoy changed / 2 could not check
 

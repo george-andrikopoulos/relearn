@@ -80,6 +80,10 @@ stage lint cargo run --quiet -- lint --deny error
 stage money-self-test bash scripts/no-float-money.sh --self-test
 stage money-scan bash scripts/no-float-money.sh
 stage pack-sync-self-test bash scripts/pack-sync-reminder.sh --self-test
+# The push guard (pre-push Gate 0) on its refusing and its passing cases: a
+# guard that has stopped refusing a push of something other than this checkout
+# would leave every gate here checking the wrong tree, silently.
+stage push-guard-self-test bash scripts/pushed-is-checked.sh --self-test
 # The loader constants `relearn budget` assumes, re-read from the installed
 # Claude Code, so an upgrade that changes them fails the next push instead of
 # going unnoticed. The self-test is hermetic; the real read needs an install,
@@ -108,7 +112,7 @@ fi
 stage probe-self-test bash scripts/probe-run.sh --self-test
 
 if [ "${#failed[@]}" -eq 0 ]; then
-    echo "PASS: rustfmt, clippy, test, verify x7, hook fixtures, load-log fixtures, git-env isolation, gate fixtures, eol gate, root-documents gate, lint, money-scan, pack-sync, ${loader_verdict:+$loader_verdict, }probe self-test, load budget"
+    echo "PASS: rustfmt, clippy, test, verify x7, hook fixtures, load-log fixtures, git-env isolation, gate fixtures, eol gate, root-documents gate, lint, money-scan, pack-sync, push guard, ${loader_verdict:+$loader_verdict, }probe self-test, load budget"
     [ -n "$loader_verdict" ] || echo "UNCHECKED, not a pass: loader constants"
     exit 0
 fi

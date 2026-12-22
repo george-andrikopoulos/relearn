@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # pre-push — refuse to publish a private name, to leave this machine's layers
-# stale, a monetary float, or a change the local gate fails.
+# stale, a monetary float, or a change the local gate fails; and first, refuse a
+# push of anything other than the checkout those gates read (Gate 0).
 #
-# Four gates, all attached here rather than to a command somebody must remember
+# Four gates after that guard, all attached here rather than to a command somebody must remember
 # to type (`[R:signal-needs-a-consequence]`). The first is about publication and
 # could live nowhere else; the second runs only where a downstream layer check
 # exists (see Gate 2); the third is the interim control for
@@ -36,6 +37,32 @@ set -uo pipefail
 PUSHED=$(cat)
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+# --- Gate 0: what the gates check is what is being pushed ---------------------
+#
+# Every gate below reads this checkout on disk; a push sends commits. They are
+# the same only when every pushed ref is HEAD and the tree is clean, so that is
+# checked before anything else, and a mismatch is refused in both directions:
+# a gate that checked the wrong tree has no verdict to give. On 2026-12-21 a
+# push of another branch from this checkout was refused by Gate 2 for orphans
+# that branch did not have.
+
+GUARD="$ROOT/scripts/pushed-is-checked.sh"
+
+if [ ! -f "$GUARD" ]; then
+    echo "[pre-push] BLOCKED: $GUARD is missing." >&2
+    echo "[pre-push] The gate cannot run, so the push is refused." >&2
+    exit 1
+fi
+
+printf '%s\n' "$PUSHED" | bash "$GUARD"
+status=$?
+
+if [ "$status" -ne 0 ]; then
+    echo "[pre-push] BLOCKED: the gates would not be checking what is pushed (exit $status)." >&2
+    exit 1
+fi
+
 CHECK="$ROOT/scripts/no-banned-names.sh"
 
 if [ ! -f "$CHECK" ]; then
