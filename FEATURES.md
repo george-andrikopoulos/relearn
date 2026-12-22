@@ -1854,6 +1854,8 @@ verdict about the wrong tree.
 **What it is not.** It does not run the gates on the pushed commit. It refuses the push, and
 the push is made again from a checkout of that commit (a worktree on the branch will do).
 A branch delete pushes no commits and passes. An annotated tag is compared through its commit.
+It checks once, before the gates run: a commit or an edit made in the checkout during the
+minutes `check.sh` takes, by another session sharing it, is not seen. That window is exposed.
 
 **Enforced by:** `scripts/pushed-is-checked.sh --self-test`, a stage of `scripts/check.sh`
 (`push-guard-self-test`), and a runner in `scripts/git-env-isolation.sh`. The self-test builds a
