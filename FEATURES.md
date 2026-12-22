@@ -1364,7 +1364,7 @@ counts, for months, while `pack_counts` was catching a stale line count in the s
 **Enforced by:** `tests/doc_samples.rs::every_rule_sample_in_the_documentation_parses` +
 `every_listed_document_exists_and_carries_a_sample`, because `DOCUMENTED` is a list of paths and a
 path can be renamed out from under it — without that, deleting a document would make this gate
-quieter rather than louder + `the_extractor_finds_a_sample_whatever_the_line_endings`, since these
+quieter rather than louder + `the_extractor_finds_a_sample_whatever_the_line_endings`, `the_extractor_reads_past_a_fence_inside_the_sample` (2026-12-22: a rule with an example is shown inside a longer fence), since these
 documents are **not** LF-pinned in `.gitattributes` (only `rules/**` and the emitted tree are), so
 a CRLF checkout yields `+++\r`, matches no delimiter, and the gate would find nothing and pass on
 the platform it was written on (`[R:xplat-fixtures]`) + a count assertion, because a gate that
@@ -1390,7 +1390,7 @@ still show that build line verbatim, so the command it gives a reader and the co
 runs change together. **Found on landing:** the skill block was stale (its `description` format
 had changed, and with it the `sha256`), and the document's command wrote four files, not five,
 because the project layer is named for the `--out` directory. Both fixed in the same change.
-**Enforced by:** `tests/worked_example.rs` (three tests, one pinning the extractor on LF and
+**Enforced by:** `tests/worked_example.rs` (four tests: `the_extractor_reads_past_a_fence_inside_the_block` since 2026-12-22, and one pinning the extractor on LF and
 CRLF). **Invocation:** `cargo test`.
 
 **Verified by probe, not asserted:** `origin` was deleted from the README sample, the gate failed

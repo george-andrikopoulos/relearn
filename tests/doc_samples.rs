@@ -55,6 +55,19 @@ struct Sample {
     document: String,
 }
 
+/// Backticks opening `line`, when there are enough of them to be a fence.
+fn fence_len(line: &str) -> Option<usize> {
+    let ticks = line.bytes().take_while(|b| *b == b'`').count();
+    (ticks >= 3).then_some(ticks)
+}
+
+/// Whether `line` closes a fence of `open` backticks: at least as many, and
+/// nothing after them. A rule with an example carries a fence of its own, so a
+/// document shows it inside a longer one, and the inner fence closes nothing.
+fn closes_fence(line: &str, open: usize) -> bool {
+    fence_len(line).is_some_and(|n| n >= open) && line.trim_end().bytes().all(|b| b == b'`')
+}
+
 /// Pull every `+++`-delimited block out of a markdown file, with whatever body
 /// follows it up to the end of the enclosing fenced code block.
 ///
@@ -77,8 +90,9 @@ fn samples(text: &str) -> Vec<Sample> {
             break;
         };
         // The body runs to the end of the fenced block the sample sits in.
+        let ticks = (0..i).rev().find_map(|j| fence_len(lines[j])).unwrap_or(3);
         let body_end = (close + 1..lines.len())
-            .find(|&j| lines[j].starts_with("```"))
+            .find(|&j| closes_fence(lines[j], ticks))
             .unwrap_or(lines.len());
         let front = lines[i..=close].join("\n");
         let body = lines[close + 1..body_end].join("\n");
@@ -158,6 +172,16 @@ fn the_extractor_finds_a_sample_whatever_the_line_endings() {
     let crlf = lf.replace('\n', "\r\n");
     assert_eq!(samples(&crlf).len(), 1, "CRLF");
     assert!(samples(&crlf)[0].document.contains("tag = \"R:x\""));
+}
+
+/// A rule whose body has an example, shown inside a longer fence, is read whole.
+#[test]
+fn the_extractor_reads_past_a_fence_inside_the_sample() {
+    let text =
+        "````\n+++\ntag = \"R:x\"\n+++\n\nabove\n\n```bash\nls\n```\n\nbelow\n````\n\nafter\n";
+    let found = samples(text);
+    assert_eq!(found.len(), 1);
+    assert!(found[0].document.ends_with("```bash\nls\n```\n\nbelow\n"));
 }
 
 /// Documents whose sample is a **copy of a real rule file**, and the file it

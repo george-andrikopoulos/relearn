@@ -44,6 +44,19 @@ struct Shown {
     content: String,
 }
 
+/// Backticks opening `line`, when there are enough of them to be a fence.
+fn fence_len(line: &str) -> Option<usize> {
+    let ticks = line.bytes().take_while(|b| *b == b'`').count();
+    (ticks >= 3).then_some(ticks)
+}
+
+/// Whether `line` closes a fence of `open` backticks: at least as many, and
+/// nothing after them. A rule with an example carries a fence of its own, so a
+/// document shows it inside a longer one, and the inner fence closes nothing.
+fn closes_fence(line: &str, open: usize) -> bool {
+    fence_len(line).is_some_and(|n| n >= open) && line.trim_end().bytes().all(|b| b == b'`')
+}
+
 /// Every `### ` heading that names a path in backticks, with the first fenced
 /// block after it. A heading with no backticked path is prose, not a claim
 /// about a file. Carriage returns are stripped first: the document is not
@@ -61,10 +74,12 @@ fn shown_files(text: &str) -> Vec<Shown> {
             i += 1;
             continue;
         };
-        let Some(open) = (i + 1..lines.len()).find(|&j| lines[j].starts_with("```")) else {
+        let Some((open, ticks)) =
+            (i + 1..lines.len()).find_map(|j| fence_len(lines[j]).map(|ticks| (j, ticks)))
+        else {
             break;
         };
-        let Some(close) = (open + 1..lines.len()).find(|&j| lines[j].starts_with("```")) else {
+        let Some(close) = (open + 1..lines.len()).find(|&j| closes_fence(lines[j], ticks)) else {
             break;
         };
         found.push(Shown {
@@ -187,4 +202,13 @@ fn the_extractor_reads_a_heading_and_its_block_whatever_the_line_endings() {
         assert_eq!(shown[0].path, "dir/a.md");
         assert_eq!(shown[0].content, "line one\nline two");
     }
+}
+
+/// A file with a fence of its own, shown inside a longer one, is read whole.
+#[test]
+fn the_extractor_reads_past_a_fence_inside_the_block() {
+    let text = "### A — `a.md`\n\n````markdown\nabove\n```bash\nls\n```\nbelow\n````\n";
+    let shown = shown_files(text);
+    assert_eq!(shown.len(), 1);
+    assert_eq!(shown[0].content, "above\n```bash\nls\n```\nbelow");
 }

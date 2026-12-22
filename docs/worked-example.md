@@ -28,11 +28,11 @@ imperative markdown body.
 The block below is a copy of that file, and the file is the source: `tests/doc_samples.rs`
 fails if the two diverge.
 
-```toml
+````toml
 +++
 tag = "R:order-by-explicit-rank"
 title = "Order by an explicit rank, not an incidental string sort"
-error_class = "Deriving a semantic ordering from an incidental lexical sort (e.g. sorting home layers by their slug string), so the order is an alphabetical accident rather than a stated intent"
+error_class = "Deriving a meaningful order from an incidental lexical sort, so the order is an alphabetical accident rather than a stated intent"
 home = { kind = "project", path = "relearn" }
 created = "2026-08-13"
 origin = "mined"
@@ -40,8 +40,23 @@ status = { kind = "active" }
 incident = "relearn (2026-08-13): the copilot and AGENTS.md emitters ordered rules by home slug string, which sorts domain-rust before global ('d' < 'g') -- putting the broadest layer in the middle by accident and leaving two ordering tests asserting opposite orders. Caught in integration review; fixed with an explicit home_rank (global -> domain -> project)."
 +++
 
-When output has a meaningful order, derive it from an explicit rank that states the intent (general to specific, most to least severe), not from an incidental lexical sort of some string field. An alphabetical accident is not an ordering decision, and it changes silently the day the underlying strings change.
+Sorting by a string field gives an order, and it is the alphabet's. Three layers, meant to run from
+general to specific:
+
+```bash
+printf '%s\n' global domain-rust project-x | sort
+# domain-rust
+# global          the broadest layer, now in the middle
+# project-x
 ```
+
+* **Give output with a meaningful order an explicit rank** that states the intent: general to
+  specific, most to least severe.
+* **Sort by the rank first, and by the string only to break ties.** An alphabetical accident is not an
+  ordering decision, and it changes silently the day the strings change.
+
+Failure-mode check: **if one of these names were changed, would the order change with it?**
+````
 
 `relearn` refuses to accept a rule without that provenance: a rule that cannot say where it
 came from cannot be audited, and an unauditable rule library becomes the sediment the tool
@@ -63,7 +78,7 @@ drifted from it.
 One skill **per home layer** (not per rule), so the always-resident skill metadata stays
 bounded. The YAML `description` aggregates the home's rules for trigger coverage.
 
-```markdown
+````markdown
 ---
 name: project-relearn
 description: "Engineering discipline for the relearn repository. Covers: order by explicit rank"
@@ -73,10 +88,25 @@ description: "Engineering discipline for the relearn repository. Covers: order b
 
 ## Order by an explicit rank, not an incidental string sort [R:order-by-explicit-rank]
 
-When output has a meaningful order, derive it from an explicit rank that states the intent (general to specific, most to least severe), not from an incidental lexical sort of some string field. An alphabetical accident is not an ordering decision, and it changes silently the day the underlying strings change.
+Sorting by a string field gives an order, and it is the alphabet's. Three layers, meant to run from
+general to specific:
 
-<!-- relearn:generated v0.1.0 sha256=96cb12fef0c4a83100cad7519413026c64b798cb6dcc0d7ca822ab85ca1c9495 rules=R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->
+```bash
+printf '%s\n' global domain-rust project-x | sort
+# domain-rust
+# global          the broadest layer, now in the middle
+# project-x
 ```
+
+* **Give output with a meaningful order an explicit rank** that states the intent: general to
+  specific, most to least severe.
+* **Sort by the rank first, and by the string only to break ties.** An alphabetical accident is not an
+  ordering decision, and it changes silently the day the strings change.
+
+Failure-mode check: **if one of these names were changed, would the order change with it?**
+
+<!-- relearn:generated v0.1.0 sha256=08b0bb81fc4eb3002ca22c9576eea68f2a7fc4141584411ea8593b226cd955d9 rules=R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->
+````
 
 ### Cursor rule — `.cursor/rules/order-by-explicit-rank.mdc`
 
@@ -84,57 +114,117 @@ One `.mdc` per rule. `globs`/`alwaysApply` are **derived from the rule's `Home`*
 carried on the rule: a project rule applies across its tree, so `alwaysApply: true` with no
 globs. The filename is the colon-free tag body.
 
-```markdown
+````markdown
 ---
-description: Order by an explicit rank, not an incidental string sort (Deriving a semantic ordering from an incidental lexical sort (e.g. sorting home layers by their slug string), so the order is an alphabetical accident rather than a stated intent)
+description: Order by an explicit rank, not an incidental string sort (Deriving a meaningful order from an incidental lexical sort, so the order is an alphabetical accident rather than a stated intent)
 globs: 
 alwaysApply: true
 ---
 
 # Order by an explicit rank, not an incidental string sort [R:order-by-explicit-rank]
 
-When output has a meaningful order, derive it from an explicit rank that states the intent (general to specific, most to least severe), not from an incidental lexical sort of some string field. An alphabetical accident is not an ordering decision, and it changes silently the day the underlying strings change.
+Sorting by a string field gives an order, and it is the alphabet's. Three layers, meant to run from
+general to specific:
 
-<!-- relearn:generated v0.1.0 sha256=555f328912de4fc00f8db481b98e8cd8ce3a83fb4a2f1058d9d948b45dc9ab86 rules=R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->
+```bash
+printf '%s\n' global domain-rust project-x | sort
+# domain-rust
+# global          the broadest layer, now in the middle
+# project-x
 ```
+
+* **Give output with a meaningful order an explicit rank** that states the intent: general to
+  specific, most to least severe.
+* **Sort by the rank first, and by the string only to break ties.** An alphabetical accident is not an
+  ordering decision, and it changes silently the day the strings change.
+
+Failure-mode check: **if one of these names were changed, would the order change with it?**
+
+<!-- relearn:generated v0.1.0 sha256=251766d738a371c904b5a783a958a41c6296a4c517763cf8c329430862f18e26 rules=R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->
+````
 
 ### GitHub Copilot — `.github/copilot-instructions.md`
 
 A single concatenated instructions file (here, one rule).
 
-```markdown
+````markdown
 # Copilot instructions
 
 ## Order by an explicit rank, not an incidental string sort [R:order-by-explicit-rank]
 
-When output has a meaningful order, derive it from an explicit rank that states the intent (general to specific, most to least severe), not from an incidental lexical sort of some string field. An alphabetical accident is not an ordering decision, and it changes silently the day the underlying strings change.
+Sorting by a string field gives an order, and it is the alphabet's. Three layers, meant to run from
+general to specific:
 
-<!-- relearn:generated v0.1.0 sha256=7175014d41e8a7f48054ee2895cc610e42c930dbac57b4b1fc22a76770d7ea2f rules=R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->
+```bash
+printf '%s\n' global domain-rust project-x | sort
+# domain-rust
+# global          the broadest layer, now in the middle
+# project-x
 ```
+
+* **Give output with a meaningful order an explicit rank** that states the intent: general to
+  specific, most to least severe.
+* **Sort by the rank first, and by the string only to break ties.** An alphabetical accident is not an
+  ordering decision, and it changes silently the day the strings change.
+
+Failure-mode check: **if one of these names were changed, would the order change with it?**
+
+<!-- relearn:generated v0.1.0 sha256=a37d35855ee4eb8022857190f5d1d0dfd2b7f8e2334fd7411874a5444d1244ee rules=R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->
+````
 
 ### `AGENTS.md` (cross-assistant convention)
 
-```markdown
+````markdown
 # Agent instructions
 
 ## Order by an explicit rank, not an incidental string sort [R:order-by-explicit-rank]
 
-When output has a meaningful order, derive it from an explicit rank that states the intent (general to specific, most to least severe), not from an incidental lexical sort of some string field. An alphabetical accident is not an ordering decision, and it changes silently the day the underlying strings change.
+Sorting by a string field gives an order, and it is the alphabet's. Three layers, meant to run from
+general to specific:
 
-<!-- relearn:generated v0.1.0 sha256=62122865a5cc009cc59e1fe348aa5d884bb90b10bc380a45910574c65cd4b394 rules=R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->
+```bash
+printf '%s\n' global domain-rust project-x | sort
+# domain-rust
+# global          the broadest layer, now in the middle
+# project-x
 ```
+
+* **Give output with a meaningful order an explicit rank** that states the intent: general to
+  specific, most to least severe.
+* **Sort by the rank first, and by the string only to break ties.** An alphabetical accident is not an
+  ordering decision, and it changes silently the day the strings change.
+
+Failure-mode check: **if one of these names were changed, would the order change with it?**
+
+<!-- relearn:generated v0.1.0 sha256=ead8f480148661a1a102002e36b9fb60d4341b54db3e74926928264f4beef429 rules=R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->
+````
 
 ### Claude project layer — `.claude/rules/project-relearn.md` (that home's rules only)
 
-```markdown
+````markdown
 # Project rules
 
 ## Order by an explicit rank, not an incidental string sort [R:order-by-explicit-rank]
 
-When output has a meaningful order, derive it from an explicit rank that states the intent (general to specific, most to least severe), not from an incidental lexical sort of some string field. An alphabetical accident is not an ordering decision, and it changes silently the day the underlying strings change.
+Sorting by a string field gives an order, and it is the alphabet's. Three layers, meant to run from
+general to specific:
 
-<!-- relearn:generated v0.1.0 sha256=2d0ec6025276eda4a2589e39ee9266413a7c109ac8f0f11ad868257e09213a9a rules=R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->
+```bash
+printf '%s\n' global domain-rust project-x | sort
+# domain-rust
+# global          the broadest layer, now in the middle
+# project-x
 ```
+
+* **Give output with a meaningful order an explicit rank** that states the intent: general to
+  specific, most to least severe.
+* **Sort by the rank first, and by the string only to break ties.** An alphabetical accident is not an
+  ordering decision, and it changes silently the day the strings change.
+
+Failure-mode check: **if one of these names were changed, would the order change with it?**
+
+<!-- relearn:generated v0.1.0 sha256=656a7b5b83e0fd14c8ea5b5b8ed780e41114ec425a8f7e53179af544162371b2 rules=R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->
+````
 
 ## The loop this closes
 
