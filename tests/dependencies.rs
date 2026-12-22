@@ -54,7 +54,6 @@ const TICK: char = '\u{0060}';
 /// the gate would be adding a dependency without pricing it, using the control
 /// that exists to stop exactly that.
 const GRANDFATHERED: &[&str] = &[
-    "anyhow",
     "clap",
     "proptest",
     "serde",

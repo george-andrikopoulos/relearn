@@ -892,10 +892,12 @@ mined would corrupt the inert fraction that keeps the corpus honest. Corpus 51 -
 
 ### Open
 
-- [ ] **`anyhow` is a dependency nothing uses.** Found 2026-11-02 by the newer cargo on the
+- [x] **`anyhow` is a dependency nothing uses.** Found 2026-11-02 by the newer cargo on the
   Linux run (`cargo::unused_dependencies`, a warning). It appears only in `Cargo.toml` and in
   `tests/dependencies.rs`'s exemption list, which may only shrink. Removing both is a
-  dependency change, so it waits for George.
+  dependency change, so it waits for George. Done 2026-11-16 (George to agent-ai: "do all
+  the remaining yourself"): removed from both, with `clap` put behind the `cli` feature
+  for agent-ai (FEATURES.md "The binary is the `cli` feature").
 - [x] **Decided 2026-09-19: not retrofitted, and the exemption list is the honest record.** Was: retrofit the existing log, or decide not to. Eight of nine dependencies have no
       entry: `serde`, `clap`, `thiserror`, `anyhow`, `sha2`, `proptest`, `tempfile`,
       `trybuild` (`toml` is named, as the reason for a format decision). Writing entries

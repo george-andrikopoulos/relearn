@@ -156,6 +156,7 @@ It is the reference implementation of the error loop described in *Tuning the St
 cargo build --release
 cargo test                     # unit + property tests
 cargo clippy -- -D warnings
+cargo clippy --lib --no-default-features -- -D warnings   # the library as agent-ai builds it (no `cli`)
 cargo fmt --check
 
 # The local gate: every stage hosted CI used to run (fmt, clippy, test, the three

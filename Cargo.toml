@@ -14,18 +14,23 @@ path = "src/lib.rs"
 [[bin]]
 name = "relearn"
 path = "src/main.rs"
+# The binary is the `cli` feature: a library user (agent-ai) takes
+# `default-features = false` and does not compile clap.
+required-features = ["cli"]
+
+[features]
+default = ["cli"]
+cli = ["dep:clap"]
 
 [dependencies]
 # Neutral rule format: TOML front-matter. The `toml` crate is well maintained;
 # YAML's Rust ecosystem is fragmented (ARCHITECTURE decisions log, 2026-08-13).
 toml = "0.8"
 serde = { version = "1", features = ["derive"] }
-# CLI (`cli` module).
-clap = { version = "4", features = ["derive"] }
+# CLI (`cli` module, the `cli` feature).
+clap = { version = "4", features = ["derive"], optional = true }
 # Library errors are typed enums (rust-typedd Pattern 7).
 thiserror = "2"
-# `anyhow` is permitted at the binary edge ONLY — never in library return types.
-anyhow = "1"
 # Generated-file guard: content hash in the generated-by header.
 sha2 = "0.10"
 # `relearn controls --settings`: read the `hooks` table of a Claude Code
