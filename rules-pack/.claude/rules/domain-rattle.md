@@ -125,32 +125,32 @@ compare with it?**
 
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), skills/rattle/SKILL.md (The loop) and rattle/docs/THREAT_MODEL_DETAILS.md (The adversary) -- read 2026-12-21.
 
-AnTT stops a proof from cheating. Nothing stops a **contract** from being edited until it is easy.
-These all turn a red build green without proving what was asked:
+AnTT stops a proof from cheating. Nothing stops a **contract** from being edited until it is easy, and
+the diff then reads as proof work.
 
-* weakening or deleting an `ensures` clause, or a line of `specs/`;
-* strengthening a `requires`, which moves the obligation to callers, or to nobody when the only
-  callers are unproved;
-* `proved = False`, an entry under `unproved`, or an entry under `axioms` in `BUILD.bazel`;
-* removing `#[total]` or `#[never_panics]`, or adding `#[partial]` or `#[unconfined]`.
-
-**None of them is allowed as a step in a proof.** Each is a change of specification, made only when
-the person who owns the specification asks for it, and in a commit that says so.
-
-When a goal stays open, ask first whether it is **true from the printed facts**:
-
-* If not, a fact is missing or the code has a bug. Strengthen the loop invariant or the callee's
-  `ensures` (`[R:a-fact-crosses-a-call-only-if-stated]`), or fix the code.
-* If so, prove a lemma, usually a short induction, and add it to the default tactic's rule set.
-  Twenty runs or more is normal.
-* If it cannot be closed, **report the goal by name and why**. An honest open goal is worth more
-  than a verdict on a different claim.
-
-Review the diff of `src/` signatures, `specs/`, `lemmas/` and `BUILD.bazel` by eye. The proofs need
-no such review; that is what the checker is for (`[R:review-against-contract-not-plan]`).
+* **Never do any of these as a step in a proof.** Each turns a red build green without proving what
+  was asked:
+  * weakening or deleting an `ensures` clause, or a line of `specs/`;
+  * strengthening a `requires`, which moves the obligation to callers, or to nobody when the only
+    callers are unproved;
+  * `proved = False`, an entry under `unproved`, or an entry under `axioms` in `BUILD.bazel`;
+  * removing `#[total]` or `#[never_panics]`, or adding `#[partial]` or `#[unconfined]`.
+* **Change a specification only when the person who owns it asks**, and in a commit that says so.
+* **When a goal stays open, ask first whether it is true from the printed facts.** If it is not, a
+  fact is missing or the code has a bug: strengthen the loop invariant or the callee's `ensures`, or
+  fix the code.
+* **If it is true, prove a lemma**, usually a short induction, and add it to the default tactic's rule
+  set. Twenty runs or more is normal.
+* **If it cannot be closed, report the goal by name and why.** An honest open goal is worth more than
+  a verdict on a different claim.
+* **Review the diff of `src/` signatures, `specs/`, `lemmas/` and `BUILD.bazel` by eye.** The proofs
+  need no such review; that is what the checker is for.
 
 Failure-mode check: **compared with the contract before I started, what does this one no longer
 promise?**
+
+How a missing fact reaches a caller is `[R:a-fact-crosses-a-call-only-if-stated]`. Reviewing against the
+contract is `[R:review-against-contract-not-plan]`.
 
 ## Read the skill in the pinned checkout and copy names from the build's output: Rattle is not Rust, and AnTT is not Lean or Agda [R:a-rattle-name-is-copied-not-guessed]
 
@@ -494,4 +494,4 @@ observed from this build, not from the original toolchain's test run.
 Failure-mode check: **which test ran the same input through `rustc` and through Rattle and compared
 the answers?**
 
-<!-- relearn:generated v0.1.0 sha256=18510b9fe2e8710ce3127de9ddf45b8a23611f7c4b4d2914b69881241657327e rules=R:a-clause-is-antt-not-rust,R:a-fact-crosses-a-call-only-if-stated,R:a-foreign-contract-is-an-axiom,R:a-name-in-a-clause-pattern-binds,R:a-proof-never-weakens-the-claim,R:a-rattle-name-is-copied-not-guessed,R:a-rattle-panic-runs-no-destructor,R:a-value-is-linear-until-it-is-drop,R:a-verdict-bounds-no-stack-or-time,R:a-verdict-is-of-the-sources-it-read,R:an-operator-is-an-obligation-not-a-check,R:break-the-body-to-test-the-contract,R:only-a-program-build-gives-a-verdict,R:proved-safe-is-not-proved-correct,R:rattle-is-a-research-preview,R:settle-the-design-before-proving,R:the-rust-dialect-is-not-rust -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=d9dc199c1efde83a52f50261d30e6e8c2aba1bb11c6ae3756d3c8d353207ca0e rules=R:a-clause-is-antt-not-rust,R:a-fact-crosses-a-call-only-if-stated,R:a-foreign-contract-is-an-axiom,R:a-name-in-a-clause-pattern-binds,R:a-proof-never-weakens-the-claim,R:a-rattle-name-is-copied-not-guessed,R:a-rattle-panic-runs-no-destructor,R:a-value-is-linear-until-it-is-drop,R:a-verdict-bounds-no-stack-or-time,R:a-verdict-is-of-the-sources-it-read,R:an-operator-is-an-obligation-not-a-check,R:break-the-body-to-test-the-contract,R:only-a-program-build-gives-a-verdict,R:proved-safe-is-not-proved-correct,R:rattle-is-a-research-preview,R:settle-the-design-before-proving,R:the-rust-dialect-is-not-rust -- DO NOT EDIT; regenerate with `relearn build` -->

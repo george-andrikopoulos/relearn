@@ -1,7 +1,7 @@
 +++
 tag = "R:role-is-an-edge-property"
 title = "A role belongs to an edge endpoint, never to the thing at the end of it"
-error_class = "Deriving a relationship role from an attribute of one participant -- producer or consumer from how a service waits -- so every renderer asserts a mechanism the design does not contain. It is sound only for a pure source or a pure sink, and it survives a correction in whatever document was not part of the fix"
+error_class = "Deriving a relationship role from an attribute of one participant, so every renderer asserts a mechanism the design does not contain"
 home = { kind = "project", path = "design-architecture-tool" }
 created = "2026-08-28"
 origin = "mined"
@@ -17,24 +17,23 @@ date = "2026-08-30"
 incident = "Fired a third time, in the document a reader consults for the concepts themselves. CLAUDE.md's domain-knowledge section still read 'Queue Producers = busy-spinning services' and 'Queue Consumers = lazy-spinning services' two days after the derivation had been removed from the UI (M23-E1) and from QueueEnd's doc comments (M24-E6). It survived two corrections of the same error and then misled a session into asserting it back to George as though it were the contract. Third home of a correction made in two."
 +++
 
-Read a role from the DIRECTION of an edge, never from a property of a service.
+A service that writes into a queue is that queue's producer; one that reads from it is a consumer. Any
+service is routinely both at once: a mid-chain hop consumes from its inbound queue and produces into
+its outbound one. A role given to a whole service is correct only for a pure source or a pure sink, and
+the diagram is wrong everywhere else.
 
-A service that writes into a queue is that queue's producer; one that reads from it is a
-consumer. Any service is routinely both at once -- a mid-chain hop consumes from its
-inbound queue and produces into its outbound one -- so a role assigned to a whole service
-is only ever correct for a pure source or a pure sink, and the diagram is wrong
-everywhere else.
+* **Read a role from the direction of an edge**, never from a property of a service.
+* **Read spin mode as a cost, not an identity.** It says how a service waits, and so how often an
+  endpoint pays a socket crossing. It does not say what the service does with a queue. The cost is
+  `SpinCost` and `HandoffSeverity` in `shared/src/model/handoff.rs`, and neither type can express a role,
+  so neither can drift back into asserting one. Making the wrong statement unrepresentable is what ended
+  this, after prose had failed three times.
+* **When a correction is to a concept, search the whole repository for the claim** before calling it
+  fixed. A derivation removed from the code lives on in the doc comments, and removed from those it
+  lives on in the domain-knowledge section. Each fix here landed where the last reader complained,
+  rather than everywhere the claim was made.
+* **Pin the concept with a test, not the surface.**
+  `spin_mode_does_not_change_a_single_queue_end_letter` would have failed on day one.
 
-Spin mode says how a service WAITS, not what it does with a queue. What it legitimately
-says is how often an endpoint pays a socket crossing: a cost, not an identity. That is
-`SpinCost` and `HandoffSeverity` in `shared/src/model/handoff.rs`, and neither type can
-express a role, so neither can drift back into asserting one. Making the wrong statement
-unrepresentable is what ended this, after prose had failed three times.
-
-The recurrences are the lesson, not the original error. A derivation removed from the
-code lives on in the doc comments, and removed from the doc comments lives on in the
-domain-knowledge section -- each fix landing where the last reader complained rather than
-everywhere the claim is made. When a correction is to a *concept*, grep the whole
-repository for the claim before calling it fixed, and pin it with a test that reads the
-concept rather than the surface: `spin_mode_does_not_change_a_single_queue_end_letter`
-would have failed on day one.
+Failure-mode check: **if this service gained a second queue, in the other direction, would the role I
+gave it still be true?**

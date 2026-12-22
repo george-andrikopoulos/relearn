@@ -90,10 +90,10 @@ path = "tests/house_form.rs"
 function = "no_emitted_rule_hedges_a_requirement"
 
 [[control]]
-control = "test:tests/house_form.rs::every_rule_not_exempted_reads_as_the_house_form"
+control = "test:tests/house_form.rs::every_emitted_rule_reads_as_the_house_form"
 root = "relearn"
 path = "tests/house_form.rs"
-function = "every_rule_not_exempted_reads_as_the_house_form"
+function = "every_emitted_rule_reads_as_the_house_form"
 
 # --- stochos-lab (~/.claude): hook scripts and commit gate -------------------
 

@@ -261,12 +261,13 @@ their provenance is, rather than being copied here.
   not on its shrinking exemption list and the whole corpus for hedges. `R:a-rule-is-example-actions-and-check`
   and `R:a-requirement-says-must` are `partial`. Three hedges rewritten (`errexit-is-off-inside-a-condition`,
   `rows-have-no-order-unless-asked`, `typestate-for-protocols`'s title).
-- [ ] **Shrink `NOT_YET_IN_THE_FORM`** in `tests/house_form.rs`: 13 rules, by tag (53 until the rust,
-  project-files, disclosure and low-latency rewrites took 40 off on 2026-12-21). One each in
+- [x] **Done 2026-12-22: the last 13 rules rewritten, and `NOT_YET_IN_THE_FORM` removed.** One each in
   `domain-agent-tooling`, `domain-iam`, `domain-java` and `domain-rattle`, two in `domain-python`, two in
-  `project-relearn`, two in `project-stochos-lab` and three in `project-design-architecture-tool`.
-  `relearn lint` names each rule and its gaps. The test fails, by design, when a
-  listed rule is rewritten and its tag is still listed.
+  `project-relearn`, two in `project-stochos-lab` and three in `project-design-architecture-tool`. Error classes
+  are 30 words or fewer. The two new examples (a lexical sort, a whitelist `.gitignore`) were run on Git Bash;
+  the second showed that `git mv` keeps an ignored file tracked, now an action in its rule. The writer compared
+  each with its original; no second reviewer has. Every emitted rule is
+  now held to the form, with no exemption list.
 - [x] **Ported onto the 298-rule corpus (2026-12-21):** the rewritten `global` rules and the four newer homes
   (html, http-api, tokio, unsafe-rust) all read as the form, so the 53-tag list held unchanged.
 - [ ] **`NOTHING YET — exposed`: the rest of a prose gate.** `--` used as a dash, and a sentence over a

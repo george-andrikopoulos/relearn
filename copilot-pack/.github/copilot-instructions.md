@@ -1163,45 +1163,32 @@ Failure-mode check: **what else in this system can produce the string my check a
 
 > Written down from Programmatic tool calling, Claude API documentation, https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling -- read 2026-10-24, re-read and every cited figure checked 2026-10-25.
 
-For every edge in a chain of tool calls, ask what the next call reads from the previous
-result: **a field, or a conclusion?** A model turn is worth its round trip only when the
-answer is a conclusion.
+For every edge in a chain of tool calls, ask what the next call reads from the previous result: **a
+field, or a conclusion?** A model turn is worth its round trip only when the answer is a conclusion.
 
-If the next call reads a field -- an id out of the last response, a row count, a status, a
-filter over a list -- the dependency is mechanical, and code can follow it. Routing it
-through the model instead pays a full sampling round trip per call and pours every
-intermediate result into context so that the model can do what one line of a script would
-have done. This is the shape that tempts people to route through the model *because* it is
-dependent: "each call needs the last result" sounds like a reason to stop and think, and
-usually it is only a reason to read a key. Put the mechanical stretch in one script, and
-return the model only what it has to judge.
+* **Put a stretch that only reads fields in one script**, and return to the model only what it has to
+  judge. An id out of the last response, a row count, a status or a filter over a list is mechanical,
+  and code can follow it. Through the model, each call pays a full sampling round trip and puts the
+  whole intermediate result in context. "Each call needs the last result" sounds like a reason to stop
+  and think; usually it is only a reason to read a key.
+* **Keep the model turn where the next step needs a conclusion**: whether a result looks wrong, which
+  of three readings of an ambiguous record is meant, whether to stop. A script does not remove that
+  judgment. It hands it to whatever the script hard-coded, and adds container and script overhead.
+* **Check, inside the script, every field that can carry an error**, and hand back what it found. A
+  result that stays in a script never enters context, so the model never sees an error string, a
+  partial page or an anomalous value. If the script cannot check it, that edge needs the model.
+* **Measure billed tokens with and without, on representative traffic, before enabling it
+  everywhere.** Neither direction is the default. In the vendor's own figures, scripting a workload of
+  one or two strictly sequential calls per turn left scores unchanged and cost more, while on a broad
+  multi-tool workload it cut billed input tokens by over a third.
 
-If the next call reads a conclusion -- whether a result looks wrong, which of three
-readings of an ambiguous record is meant, whether to stop -- the round trip cannot be
-skipped. Moving that edge into a script does not remove the judgment; it hands it to
-whatever the script hard-coded, and pays container and script overhead on top. The case
-is real and measured: on workloads of one or two strictly sequential calls per turn,
-scripting them left scores unchanged and cost more, while on a broad multi-tool workload
-it cut billed input tokens by over a third. Neither direction is the default; the shape
-of the chain decides.
+Failure-mode check: **for each edge, what does the next call take from the last result?** If it is a
+value at a known path, the round trip bought nothing. If it is a decision, the script cannot make it.
+If you cannot say which, you do not yet know the chain well enough to choose.
 
-A second cost hides in the mechanical direction and is the reason the line matters: a
-result that stays inside a script never enters context, so the model never sees it. That
-is the saving, and it is also a blindfold. A tool that can return an error string, a
-partial page or an anomalous value in a field the script parses blindly belongs on a
-judgment edge, or the script has to check that field and hand back what it found.
-
-The independent fan-out -- the same lookup over an already enumerated list -- is the easy
-case and is `[R:delegate-a-fan-out]`'s shape with a different mechanism: once the list
-exists, walking it one model turn at a time buys nothing. This rule is the dependent case,
-which that one does not reach. And because the trade turns on workload shape rather than
-on the mechanism's reputation, decide it the way `[R:measure-cost-per-task]` says: billed
-tokens with and without, on representative traffic, before enabling it everywhere.
-
-Failure-mode check: **for each edge, name what the next call takes from the last result.**
-If it is a value at a known path, the round trip bought nothing. If it is a decision, the
-script cannot make it -- and if you cannot say which, you do not yet know the chain well
-enough to choose either.
+The independent case, the same lookup over an already enumerated list, is `[R:delegate-a-fan-out]`:
+once the list exists, walking it one model turn at a time buys nothing. This rule is the dependent case.
+How to decide the trade is `[R:measure-cost-per-task]`.
 
 ## An employer name, internal product name or role title never reaches a public artefact [R:employer-identity-not-in-public-artefacts]
 
@@ -3145,33 +3132,32 @@ one deployment that took it?**
 
 > Written down from RFC 7519, JSON Web Token; RFC 8725, JSON Web Token Best Current Practices; RFC 7517, JSON Web Key.
 
-Base64 is not a signature. Every claim in a token is attacker-controlled text until the signature
-has been checked against a key you chose, and the token's context against what you expected.
+Base64 is not a signature. Every claim in a token is attacker-controlled text until the signature has
+been checked against a key you chose, and the token's context against what you expected.
 
-Verify with a maintained library's verifying entry point -- never its `decode` -- and configure
-all of this:
-
-1. **The algorithm comes from your configuration, never from the header.** Allow-list exactly the
-   algorithms the issuer uses (`RS256`, `ES256`, `EdDSA`). `alg: none` and the
-   RSA-public-key-as-HMAC-secret confusion both work only where the header chooses.
-2. **The key comes from the issuer you configured**: its discovery document's `jwks_uri`, selected
-   by `kid`, cached and refreshed on rotation. Never from a `jku`, `x5u` or embedded `jwk` header
-   in the token being checked (`R:anchor-outside-the-checked-partys-reach`).
-3. **`iss` equals the expected issuer exactly, and `aud` contains this service.** A token minted
-   for another API of the same issuer is genuine, and must still be refused here.
-4. **`exp` and `nbf` are checked**, with a small explicit clock-skew allowance -- seconds, not
-   hours.
-5. **The token type is checked** where the issuer sets `typ` (RFC 8725's explicit typing), so an
-   ID token is never accepted as an access token.
-
-Then parse the claims into a domain type once (`R:parse-dont-validate`): a handler receives a
-`VerifiedPrincipal`, never a raw token, so "forgot to verify on this route" is not expressible.
-
-A JWT cannot be revoked before it expires. Keep access-token lifetimes short and put revocation
-where it can work (`R:a-credential-expires-and-has-an-owner`).
+* **Call a maintained library's verifying entry point, never its `decode`**, and configure all of
+  what follows.
+* **Take the algorithm from your configuration, never from the header.** Allow-list exactly the
+  algorithms the issuer uses (`RS256`, `ES256`, `EdDSA`). `alg: none` and the
+  RSA-public-key-as-HMAC-secret confusion both work only where the header chooses.
+* **Take the key from the issuer you configured**: its discovery document's `jwks_uri`, selected by
+  `kid`, cached and refreshed on rotation. Never take it from a `jku`, `x5u` or embedded `jwk` header in
+  the token being checked.
+* **Require `iss` to equal the expected issuer exactly, and `aud` to contain this service.** A token
+  minted for another API of the same issuer is genuine, and must still be refused here.
+* **Check `exp` and `nbf`**, with a small explicit clock-skew allowance: seconds, not hours.
+* **Check the token type** where the issuer sets `typ` (RFC 8725's explicit typing), so an ID token is
+  never accepted as an access token.
+* **Parse the verified claims into a domain type once.** A handler receives a `VerifiedPrincipal`,
+  never a raw token, so "forgot to verify on this route" is not expressible.
+* **Keep access-token lifetimes short, and put revocation where it can work.** A JWT cannot be revoked
+  before it expires.
 
 Failure-mode check: **if I hand this endpoint a token I signed myself, carrying the claims I want,
 which line refuses it?**
+
+The key's source is a case of `[R:anchor-outside-the-checked-partys-reach]`; the domain type, of
+`[R:parse-dont-validate]`; the lifetime, of `[R:a-credential-expires-and-has-an-owner]`.
 
 ## A WebAuthn ceremony is verified on the server against a challenge it issued, the expected origin and RP ID, the flags it requires, and the credential it stored [R:a-webauthn-ceremony-is-verified-server-side]
 
@@ -3419,38 +3405,41 @@ attacker do without triggering an approval or an alert?**
 > Written down from Aleksey Shipilev, "JVM Anatomy Quarks", on profile pollution, inlining and deoptimisation; HotSpot's uncommon-trap mechanism.
 
 A JIT does not compile your code. It compiles a bet about your code, and the bet is settled at the
-moment the bet stops being true.
+moment it stops being true.
 
-HotSpot compiles on profile: this call site has only ever seen one receiver type, so inline it and
-guard; this branch has never been taken, so do not emit it; this field has never been null, so
-skip the check; this class has never been loaded, so assume no subclass exists. Each assumption
-gets a guard, and the compiled path is fast precisely because the guards are cheap and the bodies
-are absent. When a guard fails the frame is deoptimised: an uncommon trap, interpreter frames
-rebuilt from the compiled ones, execution continuing interpreted, and a wait to be recompiled with
-the new profile.
+HotSpot compiles on profile, and each assumption gets a cheap guard:
 
-The timing is what makes this a latency rule rather than a throughput one. The assumptions break
-when the input changes -- the unusual order type, the first exception of the day, a new venue's
-message format, the second implementation of an interface loaded at hour six. So the worst latency
-the path will ever produce is delivered on the least ordinary event, which is generally the event
-that mattered most. Load testing with representative-on-average traffic reproduces none of it.
+| The profile says | So the compiled code |
+|---|---|
+| this call site has seen one receiver type | inlines it |
+| this branch has never been taken | does not contain it |
+| this field has never been null | skips the check |
+| no subclass has been loaded | assumes there is none |
 
-It is also silent by default. Nothing is logged, no metric moves, and the only trace is a latency
-outlier indistinguishable from a collection pause or a scheduling delay. `-XX:+PrintCompilation`
-and `-XX:+TraceDeoptimization` say what happened; JFR carries the events with less overhead and is
-the one worth leaving on.
+When a guard fails, the frame is deoptimised: an uncommon trap, interpreter frames rebuilt from the
+compiled ones, interpreted execution, and a wait to be recompiled with the new profile.
 
-So warm the path with the **unusual** cases as well as the common ones -- which is where this
-meets `[R:a-measurement-matches-the-regime-it-reports]`: a warm-up built only from typical traffic
-produces a profile that typical traffic confirms and atypical traffic destroys. Keep hot call
-sites deliberately monomorphic; a megamorphic interface call on the hot path is a permanent
-inlining barrier rather than a one-off trap. Load the classes the path will need before the path
-is live. And treat a lambda or a dynamic call site added to a hot path as a new profile that has
-to be earned again.
+The assumptions break when the input changes: the unusual order type, the first exception of the day, a
+new venue's message format, a second implementation of an interface loaded at hour six. So the path's
+worst latency lands on its least ordinary event, which is generally the event that mattered most.
 
-Failure-mode check: **what has the JIT assumed about this path, and what happens the first time
-one of those assumptions is false?** If the honest answer is that nobody knows what was assumed,
-that is the finding -- the assumptions are readable, and reading them is the work.
+* **Warm the path with the unusual cases as well as the common ones.** A warm-up built only from
+  typical traffic produces a profile that typical traffic confirms and atypical traffic destroys. Load
+  tests with average traffic reproduce none of this.
+* **Keep hot call sites monomorphic, on purpose.** A megamorphic interface call on the hot path is a
+  permanent inlining barrier, not a one-off trap.
+* **Load the classes the path will need before the path is live.**
+* **Treat a lambda or a dynamic call site added to a hot path as a new profile**, to be earned again.
+* **Leave JFR on to record deoptimisations.** They are silent by default: nothing is logged, no metric
+  moves, and the only trace is a latency outlier that looks like a collection pause or a scheduling
+  delay. `-XX:+PrintCompilation` and `-XX:+TraceDeoptimization` also say what happened, at more
+  overhead.
+
+Failure-mode check: **what has the JIT assumed about this path, and what happens the first time one of
+those assumptions is false?** If nobody knows what was assumed, that is the finding. The assumptions
+are readable, and reading them is the work.
+
+Matching the warm-up to the traffic is `[R:a-measurement-matches-the-regime-it-reports]`.
 
 ## A collection view is a window onto someone else's data [R:a-view-is-not-a-copy]
 
@@ -6858,9 +6847,9 @@ itself say so?** If only a variable name or a comment says so, the value does no
 
 ## A default argument is evaluated once, so it is never a mutable object or a call [R:a-default-argument-is-evaluated-once]
 
-A default value is an expression evaluated **once, when the `def` statement executes**, and
-the resulting object is stored on the function. Every call that omits the argument receives
-that same object.
+A default value is evaluated **once, when the `def` statement executes**, and stored on the
+function. Every call that omits the argument receives that same object, so state leaks between
+calls, between requests and between tests.
 
 ```python
 def add_tag(tag, tags=[]):        # one list, created at import
@@ -6871,7 +6860,8 @@ add_tag("a")   # ['a']
 add_tag("b")   # ['a', 'b']  -- the first caller's state
 ```
 
-The remedy is `None` as the default and construction in the body:
+* **Default to `None` and build the object in the body.** This covers a list, a dict, a set and any
+  instance:
 
 ```python
 def add_tag(tag: str, tags: list[str] | None = None) -> list[str]:
@@ -6879,23 +6869,23 @@ def add_tag(tag: str, tags: list[str] | None = None) -> list[str]:
     ...
 ```
 
-`None` here is not a sentinel in the `[R:no-sentinel-values]` sense: the annotation
-`| None` puts the absent case in the type, and the type checker makes the body handle it.
-Test it with `is None`, not truthiness — `tags or []` replaces a caller's deliberately
-empty list with a fresh one, so a caller who passed a list to be filled gets back a
-different object (`[R:truthiness-is-not-presence]`).
+* **Test it with `is None`, not truthiness.** `tags or []` replaces a caller's deliberately empty
+  list with a fresh one, so a caller who passed a list to be filled gets back a different object.
+* **Never call a function in a default.** `def log(msg, at=datetime.now())` stamps every record with
+  the import time. `def f(cfg=load_config())` reads the configuration once, at import, before
+  anything could have set it up. A default is a constant; if it is not a constant, it is not a
+  default.
+* **In a dataclass, write `field(default_factory=list)`.** Dataclasses refuse a bare list, dict or
+  set default for exactly this reason.
+* **Turn on ruff's `B006` and `B008`.** They catch a mutable default and a call in a default, at the
+  definition. A linter holds this; attention does not.
 
-The same evaluation rule produces the less obvious half. `def log(msg, at=datetime.now())`
-stamps every record with the time the module was imported, and `def f(cfg=load_config())`
-reads the configuration once, at import, before anything could have set it up. **A default
-is a constant; if it is not a constant, it is not a default.** Dataclasses refuse a bare
-mutable default for exactly this reason, and `field(default_factory=list)` is the construct.
+Failure-mode check, for every default: **is this expression's value the same object on every call,
+and is that what I meant?**
 
-The control that holds this is a linter, not attention: ruff's `B006` (mutable argument
-default) and `B008` (function call in a default) catch both halves at the definition.
-
-Failure-mode check, for every default: **is this expression's value the same object on
-every call, and is that what I meant?**
+`None` here is not a sentinel in the `[R:no-sentinel-values]` sense: `| None` puts the absent case in
+the type, and the type checker makes the body handle it. The truthiness half is
+`[R:truthiness-is-not-presence]`.
 
 ## A closed set of states is an Enum or a Literal, and every branch over it ends in assert_never [R:a-match-ends-in-assert-never]
 
@@ -7088,38 +7078,36 @@ this iterated, and what does the second pass see?**
 
 ## Catch the exception you can handle, keep its cause, and never swallow the rest [R:catch-only-what-you-can-handle]
 
-A handler is a claim: **I know what this failure means and what to do instead.** Catch
-exactly the exceptions for which that claim is true, around the smallest block that can
-raise them.
+A handler is a claim: **I know what this failure means and what to do instead.**
 
-* **Never a bare `except:` or `except BaseException:`** outside the outermost frame of a
-  program. They catch `KeyboardInterrupt`, `SystemExit` and — since 3.8 —
-  `asyncio.CancelledError`, so a handler meant for a network error makes the process ignore
-  Ctrl-C and turns a cancelled task into one that keeps running. If cleanup is the point,
-  `finally` or a `with` block does it without catching anything.
-* **`except Exception` belongs at a boundary** — a request handler, a worker loop, a plugin
-  call — where the policy is "record it and keep serving", and it records the traceback
-  (`logger.exception`), not just a message. Inside library code it hides every bug in the
-  `try` block as the failure it was meant for: an `AttributeError` from a typo is reported as
-  "service unavailable".
-* **`except ...: pass` is a decision to lose information** and needs a reason beside it.
-  Usually the honest form is `contextlib.suppress(FileNotFoundError)` — narrow, and named.
-* **Translate with `raise New(...) from err`.** The traceback then reads "The above exception
-  was the direct cause". Without `from`, Python still chains, but labels it "During handling
-  of the above exception, another exception occurred", which reads as a second bug.
-  `from None` hides the cause on purpose, at a public boundary, and only on purpose.
-* **Raise a type that names the failure.** A package defines one base exception and a
-  subclass per condition a caller can act on, with the values as attributes
-  (`PortOutOfRange(port=70000)`), so a handler matches on type and reads fields instead of
-  parsing a message (`[R:exceptions-name-what-failed]` is the same discipline in Java,
-  `[R:errors-name-what-failed]` in Rust).
+* **Catch exactly the exceptions for which that claim is true**, around the smallest block that can
+  raise them.
+* **Never write a bare `except:` or `except BaseException:`** outside the outermost frame of a
+  program. They catch `KeyboardInterrupt`, `SystemExit` and, since 3.8, `asyncio.CancelledError`. A
+  handler meant for a network error then makes the process ignore Ctrl-C and turns a cancelled task into
+  one that keeps running. If cleanup is the point, `finally` or a `with` block does it without catching
+  anything.
+* **Keep `except Exception` for a boundary**: a request handler, a worker loop, a plugin call. The
+  policy there is "record it and keep serving", and it records the traceback (`logger.exception`), not
+  only a message. Inside library code it reports every bug in the `try` block as the failure it was
+  meant for: an `AttributeError` from a typo becomes "service unavailable".
+* **Give a reason beside `except ...: pass`.** It is a decision to lose information. Usually the
+  honest form is `contextlib.suppress(FileNotFoundError)`: narrow, and named.
+* **Translate with `raise New(...) from err`.** The traceback then reads "The above exception was the
+  direct cause". Without `from`, Python still chains, but labels it "During handling of the above
+  exception, another exception occurred", which reads as a second bug. Use `from None` only to hide the
+  cause on purpose, at a public boundary.
+* **Raise a type that names the failure**, not a bare `Exception` or `ValueError` whose message is the
+  only description. A package defines one base exception and a subclass per condition a caller can act
+  on, with the values as attributes (`PortOutOfRange(port=70000)`), so a handler matches on type and
+  reads fields instead of parsing a message.
+* **Turn on ruff's `E722`, `BLE001`, `S110` and `B904`.** They catch a bare `except`, a blind `except
+  Exception`, `try`-`except`-`pass`, and a raise without `from` inside `except`.
 
-ruff holds most of this mechanically: `E722` (bare `except`), `BLE001` (blind
-`except Exception`), `S110` (`try`-`except`-`pass`) and `B904` (raise without `from` inside
-`except`).
+Failure-mode check, for every handler: **what does this `except` actually catch, bugs inside its `try`
+block included, and what does the program do instead for each?**
 
-Failure-mode check, for every handler: **list what this `except` actually catches —
-including the bugs inside its `try` block — and say what the program does instead for each.**
+Naming the failure is `[R:exceptions-name-what-failed]` in Java and `[R:errors-name-what-failed]` in Rust.
 
 ## Every task and thread has an owner that holds a reference and awaits its outcome [R:every-task-has-an-owner]
 
@@ -7414,32 +7402,32 @@ compare with it?**
 
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), skills/rattle/SKILL.md (The loop) and rattle/docs/THREAT_MODEL_DETAILS.md (The adversary) -- read 2026-12-21.
 
-AnTT stops a proof from cheating. Nothing stops a **contract** from being edited until it is easy.
-These all turn a red build green without proving what was asked:
+AnTT stops a proof from cheating. Nothing stops a **contract** from being edited until it is easy, and
+the diff then reads as proof work.
 
-* weakening or deleting an `ensures` clause, or a line of `specs/`;
-* strengthening a `requires`, which moves the obligation to callers, or to nobody when the only
-  callers are unproved;
-* `proved = False`, an entry under `unproved`, or an entry under `axioms` in `BUILD.bazel`;
-* removing `#[total]` or `#[never_panics]`, or adding `#[partial]` or `#[unconfined]`.
-
-**None of them is allowed as a step in a proof.** Each is a change of specification, made only when
-the person who owns the specification asks for it, and in a commit that says so.
-
-When a goal stays open, ask first whether it is **true from the printed facts**:
-
-* If not, a fact is missing or the code has a bug. Strengthen the loop invariant or the callee's
-  `ensures` (`[R:a-fact-crosses-a-call-only-if-stated]`), or fix the code.
-* If so, prove a lemma, usually a short induction, and add it to the default tactic's rule set.
-  Twenty runs or more is normal.
-* If it cannot be closed, **report the goal by name and why**. An honest open goal is worth more
-  than a verdict on a different claim.
-
-Review the diff of `src/` signatures, `specs/`, `lemmas/` and `BUILD.bazel` by eye. The proofs need
-no such review; that is what the checker is for (`[R:review-against-contract-not-plan]`).
+* **Never do any of these as a step in a proof.** Each turns a red build green without proving what
+  was asked:
+  * weakening or deleting an `ensures` clause, or a line of `specs/`;
+  * strengthening a `requires`, which moves the obligation to callers, or to nobody when the only
+    callers are unproved;
+  * `proved = False`, an entry under `unproved`, or an entry under `axioms` in `BUILD.bazel`;
+  * removing `#[total]` or `#[never_panics]`, or adding `#[partial]` or `#[unconfined]`.
+* **Change a specification only when the person who owns it asks**, and in a commit that says so.
+* **When a goal stays open, ask first whether it is true from the printed facts.** If it is not, a
+  fact is missing or the code has a bug: strengthen the loop invariant or the callee's `ensures`, or
+  fix the code.
+* **If it is true, prove a lemma**, usually a short induction, and add it to the default tactic's rule
+  set. Twenty runs or more is normal.
+* **If it cannot be closed, report the goal by name and why.** An honest open goal is worth more than
+  a verdict on a different claim.
+* **Review the diff of `src/` signatures, `specs/`, `lemmas/` and `BUILD.bazel` by eye.** The proofs
+  need no such review; that is what the checker is for.
 
 Failure-mode check: **compared with the contract before I started, what does this one no longer
 promise?**
+
+How a missing fact reaches a caller is `[R:a-fact-crosses-a-call-only-if-stated]`. Reviewing against the
+contract is `[R:review-against-contract-not-plan]`.
 
 ## Read the skill in the pinned checkout and copy names from the build's output: Rattle is not Rust, and AnTT is not Lean or Agda [R:a-rattle-name-is-copied-not-guessed]
 
@@ -10087,90 +10075,80 @@ this module without writing `unsafe`?**
 
 > Has recurred 2 time(s) since it was written; most recently 2026-08-30.
 
-Read a role from the DIRECTION of an edge, never from a property of a service.
+A service that writes into a queue is that queue's producer; one that reads from it is a consumer. Any
+service is routinely both at once: a mid-chain hop consumes from its inbound queue and produces into
+its outbound one. A role given to a whole service is correct only for a pure source or a pure sink, and
+the diagram is wrong everywhere else.
 
-A service that writes into a queue is that queue's producer; one that reads from it is a
-consumer. Any service is routinely both at once -- a mid-chain hop consumes from its
-inbound queue and produces into its outbound one -- so a role assigned to a whole service
-is only ever correct for a pure source or a pure sink, and the diagram is wrong
-everywhere else.
+* **Read a role from the direction of an edge**, never from a property of a service.
+* **Read spin mode as a cost, not an identity.** It says how a service waits, and so how often an
+  endpoint pays a socket crossing. It does not say what the service does with a queue. The cost is
+  `SpinCost` and `HandoffSeverity` in `shared/src/model/handoff.rs`, and neither type can express a role,
+  so neither can drift back into asserting one. Making the wrong statement unrepresentable is what ended
+  this, after prose had failed three times.
+* **When a correction is to a concept, search the whole repository for the claim** before calling it
+  fixed. A derivation removed from the code lives on in the doc comments, and removed from those it
+  lives on in the domain-knowledge section. Each fix here landed where the last reader complained,
+  rather than everywhere the claim was made.
+* **Pin the concept with a test, not the surface.**
+  `spin_mode_does_not_change_a_single_queue_end_letter` would have failed on day one.
 
-Spin mode says how a service WAITS, not what it does with a queue. What it legitimately
-says is how often an endpoint pays a socket crossing: a cost, not an identity. That is
-`SpinCost` and `HandoffSeverity` in `shared/src/model/handoff.rs`, and neither type can
-express a role, so neither can drift back into asserting one. Making the wrong statement
-unrepresentable is what ended this, after prose had failed three times.
-
-The recurrences are the lesson, not the original error. A derivation removed from the
-code lives on in the doc comments, and removed from the doc comments lives on in the
-domain-knowledge section -- each fix landing where the last reader complained rather than
-everywhere the claim is made. When a correction is to a *concept*, grep the whole
-repository for the claim before calling it fixed, and pin it with a test that reads the
-concept rather than the surface: `spin_mode_does_not_change_a_single_queue_end_letter`
-would have failed on day one.
+Failure-mode check: **if this service gained a second queue, in the other direction, would the role I
+gave it still be true?**
 
 ## Seed data reaches only the installations that did not exist yet [R:seeded-data-needs-a-migration]
 
 > Also enforced by test:the_catalogue_has_not_grown_without_a_migration_to_carry_it.
 
-Adding a row to the built-in catalogue under `shared/src/model/ipc/catalog/` is **not**
-a code change on its own. It needs a new version function in `server/src/db/migrations.rs`
-that calls `seed_builtin_library`, and a bump of `SCHEMA_VERSION`, in the same change.
-Do not merely update the count -- add the version first.
+Adding a row to the built-in catalogue under `shared/src/model/ipc/catalog/` is **not** a code change on
+its own. The code is correct, the suite is green, and the library in front of an existing user does not
+change.
 
-The reason it is easy to miss is that every test agrees with you. `test_db()` builds its
-schema by running `migrate()` from v0, so a test database is always a *fresh install* and
-the upgrade path has no test unless one is written deliberately. Pin the upgrade, not
-just the outcome: `v9_carries_the_chronicle_event_loop_row_into_an_existing_database` is
-the shape -- open a database at the previous version, migrate it, and assert the row
-arrived.
+* **Add a version function in `server/src/db/migrations.rs` that calls `seed_builtin_library`, and
+  bump `SCHEMA_VERSION`**, in the same change. Do this before touching the row count.
+* **Test the upgrade, not only the outcome.** `test_db()` runs `migrate()` from v0, so a test database
+  is always a fresh install and every test agrees with you.
+  `v9_carries_the_chronicle_event_loop_row_into_an_existing_database` is the shape: open a database at
+  the previous version, migrate it, and assert that the row arrived.
+* **Seed on a version bump, never on every open.** Seeding on open would bring back every row a user
+  deleted, on every restart, and deletion would stop meaning anything.
+* **Respect a deletion in the migration.** `ipc_library_deleted` records them, and the seeder's insert
+  carries `WHERE NOT EXISTS` against it. `restore-builtins` is the route that exists to undo one, and it
+  clears the tombstones first.
 
-Seed on a version bump, never on every open. Seeding on open would resurrect every row a
-user deleted, on every restart, and deletion would stop meaning anything -- which is why
-`ipc_library_deleted` exists and why the seeder's insert carries `WHERE NOT EXISTS`
-against it. A migration must respect a deletion; `restore-builtins` is the route that
-exists to undo one, and it clears the tombstones first.
+Failure-mode check: **which databases does this change actually reach?** If the answer is "the ones
+created after it ships", the migration is missing and the suite will not tell you.
 
-Failure-mode check: **which databases does this change actually reach?** If the answer is
-"the ones created after it ships", the migration is missing and the suite will not tell
-you.
-
-`SEEDED_CATALOGUE_ROWS` fails the moment the row count moves without a version to carry
-it, so the omission cannot ship quietly. That check exists because the prose version of
-this rule did not hold.
+`SEEDED_CATALOGUE_ROWS` fails the moment the row count moves without a version to carry it. That check
+exists because the prose version of this rule did not hold.
 
 ## A character the UI draws must have a glyph in the faces the app actually loads [R:verify-the-glyph-exists]
 
 > Also enforced by test:client/src/app/font_tests.rs + gate:verify.sh emoji_ban.
 
-Ask the font stack, not the document. A character that renders in an editor, a terminal
-or a markdown preview proves nothing about the four faces egui loads at runtime, and the
-failure is silent -- an empty box, not an error.
+A character that renders in an editor, a terminal or a markdown preview proves nothing about the four
+faces egui loads at runtime. The failure is silent: an empty box, not an error.
 
-Prose cannot hold this, and this repository has the proof: the rule existed, was read,
-and prescribed a codepoint that produced the exact defect it forbade. When the
-instruction itself is the defect, re-reading it does not help, which is the argument for
-pushing a rule down a layer rather than restating it more firmly.
+* **Ask the font stack, not the document.** `client/src/app/font_tests.rs` asks the real
+  `FontDefinitions::default()`, the very stack the app builds, whether each non-ASCII character the UI
+  draws has a glyph, in the proportional and monospace families both. What the table in CLAUDE.md claims
+  is asserted against the thing it claims about.
+* **Ban a whole uncovered block, not one codepoint.** `emoji_ban()` in `scripts/verify.sh` blocks
+  astral emoji (U+1F000-U+1FAFF) and fullwidth forms (U+FF00-U+FFEF) in non-comment lines under
+  `client/src`. Every member is equally uncovered, and banning one at a time is how the second one
+  gets in.
+* **Verify a substitute that an instruction file prescribes, like any other character.** This rule
+  existed as prose, was read, and prescribed a codepoint that produced the exact defect it forbade. When
+  the instruction itself is the defect, re-reading it does not help. Push the rule down a layer rather
+  than restate it more firmly.
 
-Two controls now hold it, and they cover different halves:
-
-* `client/src/app/font_tests.rs` asks the REAL `FontDefinitions::default()` -- the very
-  stack the app builds -- whether each non-ASCII character the UI draws has a glyph, in
-  the proportional and monospace families both. This is the positive half: what the table
-  in CLAUDE.md claims is now asserted against the thing it claims about.
-* `scripts/verify.sh` `emoji_ban()` blocks two whole codepoint blocks outright in
-  non-comment lines under `client/src` -- astral emoji (U+1F000-U+1FAFF) and fullwidth
-  forms (U+FF00-U+FFEF). The BLOCK is banned rather than the individual codepoint,
-  because every member of it is equally uncovered and banning one at a time is how the
-  second one gets in.
-
-Failure-mode check, before any non-ASCII character reaches a widget: **which of the four
-loaded faces has this glyph, and what asserted that?** If the answer is that it looked
-fine where it was typed, nothing has been verified.
+Failure-mode check, before any non-ASCII character reaches a widget: **which of the four loaded faces has
+this glyph, and what asserted that?** If the answer is that it looked fine where it was typed, nothing has
+been verified.
 
 ## Write a rule as an example, bold actions and one check question [R:a-rule-is-example-actions-and-check]
 
-> Partly enforced by test:tests/house_form.rs::every_rule_not_exempted_reads_as_the_house_form (a bullet opening in bold, and a closing Failure-mode check whose bold text is a question, in every emitted rule not on its shrinking exemption list); the 53 rules still on that list, by tag; whether an example exists where one could, and comes first; whether the title states the claim and the error class names one mistake; whether the bold text is the action and the relations come last is held by this instruction alone.
+> Partly enforced by test:tests/house_form.rs::every_emitted_rule_reads_as_the_house_form (a bullet opening in bold, and a closing Failure-mode check whose bold text is a question, in every emitted rule); whether an example exists where one could, and comes first; whether the title states the claim and the error class names one mistake; whether the bold text is the action and the relations come last is held by this instruction alone.
 
 > Written down from This library's house form: the SQL, shell, JavaScript, Go and pyo3 sets in rules/ at commit 20920cc -- read 2026-12-21.
 
@@ -10206,26 +10184,84 @@ Failure-mode check: **can a reader act on this rule from its title and its bold 
 
 ## A generator never overwrites content it did not generate [R:generate-guards-unversioned]
 
-A generator that writes into a directory shared with hand-authored files must never overwrite a file it did not itself generate. Stamp every generated file with a marker the generator can recognise on the next run, refuse to overwrite any target lacking it, and make the check all-or-nothing: abort the whole write before touching disk if any target is unversioned, rather than leave a half-generated tree. A dropped rule is a lost correction; a clobbered human file is a lost correction the tool itself destroyed.
+A generator that writes into a directory shared with hand-authored files must never overwrite a file it
+did not itself generate.
+
+* **Stamp every generated file with a marker** the generator can recognise on its next run.
+* **Refuse to overwrite any target that lacks the marker.**
+* **Check every target before writing any.** If one is unmarked, abort the whole write before touching
+  disk, rather than leave a half-generated tree.
+
+A dropped rule is a lost correction. A clobbered human file is a lost correction the tool itself
+destroyed.
+
+Failure-mode check: **if a person had written a file at this path by hand, what would this run do to
+it?**
 
 ## Order by an explicit rank, not an incidental string sort [R:order-by-explicit-rank]
 
-When output has a meaningful order, derive it from an explicit rank that states the intent (general to specific, most to least severe), not from an incidental lexical sort of some string field. An alphabetical accident is not an ordering decision, and it changes silently the day the underlying strings change.
+Sorting by a string field gives an order, and it is the alphabet's. Three layers, meant to run from
+general to specific:
+
+```bash
+printf '%s\n' global domain-rust project-x | sort
+# domain-rust
+# global          the broadest layer, now in the middle
+# project-x
+```
+
+* **Give output with a meaningful order an explicit rank** that states the intent: general to
+  specific, most to least severe.
+* **Sort by the rank first, and by the string only to break ties.** An alphabetical accident is not an
+  ordering decision, and it changes silently the day the strings change.
+
+Failure-mode check: **if one of these names were changed, would the order change with it?**
 
 ## Keep secret-bearing, machine-local config out of a shared config repo [R:no-secrets-in-config-repo]
 
 > Partly enforced by gate:listed-file-staged; a secret inside a tracked, whitelisted file, a secret-bearing file not on the machine-local list, and a commit made with --no-verify is held by this instruction alone.
 
-When a repository versions configuration that is meant to be shared, keep the secret-bearing and machine-local parts out of it: credentials, permission allowlists, and per-machine settings are not shareable configuration and do not belong in shared history, even (especially) when the repo is otherwise a config repo. Version the shareable wiring separately from the secrets, so tracking the former never commits the latter. A secret in history is a secret to rotate, not a secret to delete.
+A repository of shared configuration sits beside files that look like configuration and must not be
+shared.
+
+* **Keep credentials, permission allowlists and per-machine settings out of the repository**, even
+  (especially) when it is otherwise a config repository.
+* **Version the shareable wiring in a file of its own**, separate from the secrets, so tracking the
+  first never commits the second.
+* **Rotate a secret that reached history.** Deleting it from the tree leaves it in every clone.
+
+Failure-mode check: **could I publish this file as it stands, and would it be right on another
+machine?**
 
 ## Verify a moved file is still tracked in a whitelist-gitignore repo [R:verify-tracked-after-move]
 
-After moving or renaming a tracked file in a repository whose .gitignore is a whitelist, verify the file is still tracked before considering the change done. A whitelist ignore silently drops anything outside its re-included paths, so a relocation can remove a file from version control with no error and no diff line to notice. Run the repo's tracking/deploy verification as the gate: the failure mode is invisible precisely when you most assume the move was safe.
+A whitelist `.gitignore` ignores everything, then re-includes named paths. A file moved outside those
+paths leaves version control with no error, and git reports only a deletion:
 
-This is the class where a *correct* change has a silent side effect outside its own frame. On 2026-07-21 executables were moved out of an auto-writable directory for sound security reasons, the destination had never been re-included, and the two scripts that made the rules monitor run at all existed on one disk with no history for a day. `git status` showed two deletions, which read as intended.
+```bash
+# .gitignore: /*  !/.gitignore  !/hooks/
+mv hooks/run.sh bin/run.sh
+git status --short                           #  D hooks/run.sh   (nothing about bin/)
+git ls-files --error-unmatch bin/run.sh      # error: did not match any file(s); exit 1
+git check-ignore -v bin/run.sh               # .gitignore:1:/*   bin/run.sh
+```
 
-Failure-mode check: *what did this correct change quietly stop tracking?*
+* **After a move, ask git for the file at its new path**, with `git ls-files --error-unmatch`, before
+  calling the change done.
+* **Re-include the destination in `.gitignore` in the same change.**
+* **Move with `git mv`.** It carries the index entry along, so the file stays tracked even at an
+  ignored path. Re-include the path anyway: the next file added there is ignored.
+* **Run the repository's tracking or deploy verification as the gate.** The failure is invisible
+  precisely when you most assume the move was safe.
 
-(Clause recovered 2026-09-27. It survived only in the rules ledger's 2026-07-22 entry, in neither rule home, until the 2026-08-16 audit found it and the port to this corpus did not carry it.)
+This is the class where a *correct* change has a silent side effect outside its own frame. On 2026-07-21
+executables were moved out of an auto-writable directory for sound security reasons. The destination had
+never been re-included, and the two scripts that made the rules monitor run at all existed on one disk
+with no history for a day. `git status` showed two deletions, which read as intended.
 
-<!-- relearn:generated v0.1.0 sha256=ac56a659383af4536420ba3120934fda288b3571947ea39f0db0df31f3c8adf5 rules=R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact,R:a-model-turn-is-for-judgment,R:employer-identity-not-in-public-artefacts,R:names-travel-with-the-quote,R:no-tool-attribution-in-public-artefacts,R:report-the-hit-not-the-match,R:repository-private-by-default,R:a-bounds-check-is-on-the-register-it-guards,R:a-bpf-loader-holds-cap-bpf-not-root,R:a-bpf-program-lives-as-long-as-its-last-reference,R:a-bpf-program-loads-on-every-kernel-it-ships-to,R:a-bpf-record-is-defined-once,R:a-dropped-event-is-counted,R:a-full-map-refuses-the-update,R:a-kernel-field-is-read-through-core,R:a-kfunc-is-probed-on-the-running-kernel,R:a-kprobe-names-a-symbol-the-compiler-chose,R:a-probe-runs-on-the-core-it-traces,R:a-shared-bpf-counter-is-per-cpu-or-atomic,R:a-skeleton-is-configured-before-load,R:a-verifier-rejection-is-read-at-its-instruction,R:a-context-is-passed-and-honoured,R:a-nil-pointer-in-an-interface-is-not-nil,R:a-panic-stays-inside-its-package,R:a-slice-shares-its-backing-array,R:a-zero-value-is-a-state,R:an-http-call-has-a-timeout-and-closes-its-body,R:an-integer-conversion-wraps-silently,R:an-iota-constant-is-not-a-closed-set,R:decoded-json-is-not-validated,R:defer-runs-when-the-function-returns,R:every-error-is-checked-and-wrapped,R:every-goroutine-has-a-way-to-stop,R:only-the-sender-closes-a-channel,R:shared-state-is-locked-or-owned,R:the-go-compiler-is-not-the-whole-checker,R:the-go-directive-decides-loop-semantics,R:a-control-is-a-native-element,R:a-layout-holds-at-320-pixels,R:a-page-follows-the-readers-settings,R:a-page-starts-with-five-lines,R:a-page-states-what-it-may-load,R:a-table-holds-data-and-names-its-headers,R:an-image-says-what-it-is-for,R:colour-is-never-the-only-signal,R:every-field-has-a-label,R:focus-is-seen-and-comes-back,R:headings-and-landmarks-are-the-outline,R:specificity-stays-flat-with-layers,R:a-cross-origin-grant-names-its-origins,R:a-forwarded-address-is-a-claim,R:a-get-changes-nothing,R:a-handler-stops-when-its-client-leaves,R:a-list-comes-in-pages,R:a-request-is-parsed-before-the-handler,R:a-retried-request-acts-once,R:a-server-finishes-what-it-accepted,R:a-signed-in-user-is-a-type,R:a-status-says-who-must-act,R:an-answer-is-not-the-database-row,R:an-error-answer-hides-the-cause,R:every-request-has-a-limit,R:a-credential-expires-and-has-an-owner,R:a-federated-trust-pins-the-subject,R:a-grant-ends-when-its-reason-ends,R:a-grant-is-derived-from-use,R:a-passkey-is-two-factors-only-with-uv,R:a-principal-is-one-human-or-one-workload,R:a-token-is-verified-not-decoded,R:a-webauthn-ceremony-is-verified-server-side,R:a-workload-holds-no-stored-key,R:an-iam-change-is-reviewed-as-code,R:an-oauth-client-uses-pkce-and-exact-redirects,R:authorization-is-per-object-and-fails-closed,R:phishing-resistant-means-origin-bound,R:recovery-is-the-weakest-authenticator,R:standing-privilege-is-elevation-that-expires,R:a-speculated-path-deoptimises-when-the-input-changes,R:a-view-is-not-a-copy,R:a-wrapper-type-is-not-free-here,R:close-what-you-open,R:design-for-inheritance-or-forbid-it,R:equality-is-one-contract,R:exceptions-name-what-failed,R:identity-is-not-equality-for-boxes,R:no-reference-to-internals-escapes,R:null-is-not-a-value,R:publish-safely-or-not-at-all,R:seal-the-alternatives,R:serializable-is-a-second-constructor,R:a-binding-is-const-and-never-var,R:a-callback-receives-more-than-you-named,R:a-caught-value-is-unknown,R:a-date-string-says-its-zone,R:a-delay-is-a-minimum-and-has-a-ceiling,R:a-dictionary-is-a-map,R:a-fetch-resolves-on-an-error-status,R:a-global-regex-keeps-its-place,R:a-listener-is-removed-by-its-owner,R:a-long-task-blocks-every-other,R:a-method-passed-is-unbound,R:a-number-is-not-an-integer,R:a-regex-can-take-exponential-time,R:a-string-is-counted-in-code-units,R:an-array-is-walked-with-for-of,R:an-error-event-needs-a-listener,R:an-import-cycle-reads-a-name-too-early,R:an-install-runs-other-peoples-code,R:every-promise-is-awaited-or-handled,R:json-drops-what-it-cannot-say,R:nullish-is-not-falsy,R:plain-javascript-can-be-type-checked,R:readonly-is-a-compile-time-promise,R:sort-takes-a-comparator,R:state-read-before-an-await-is-stale-after-it,R:text-never-becomes-html,R:a-gpl-only-symbol-needs-a-gpl-module,R:a-message-on-a-hot-path-is-rate-limited,R:a-module-is-built-by-its-target-kernels-tree,R:a-module-is-signed-for-the-kernel-that-enforces-it,R:a-module-is-tested-on-a-debug-kernel,R:a-spinlock-disables-every-context-that-takes-it,R:a-struct-for-user-space-is-zeroed-first,R:a-user-pointer-is-copied-once-and-checked,R:an-allocation-from-a-count-uses-the-checked-helpers,R:an-error-pointer-is-tested-with-is-err,R:an-in-kernel-api-is-checked-per-release,R:exit-waits-for-everything-init-started,R:init-unwinds-in-reverse-what-it-did,R:nothing-sleeps-in-atomic-context,R:a-measurement-matches-the-regime-it-reports,R:a-queue-without-a-bound-has-no-overload-behaviour,R:a-structure-keeps-the-regime-it-was-proved-under,R:allocated-is-not-resident,R:answer-the-requirement-at-its-layer,R:attack-the-design-in-a-second-pass,R:no-allocation-on-the-hot-path,R:no-coordinated-omission,R:no-false-sharing-on-a-hot-line,R:no-retry-loop-on-a-contended-path,R:no-stall-inside-a-publication-window,R:no-syscall-on-a-bounded-path,R:profiler-samples-where-it-can-stop,R:transient-state-is-not-a-terminal-state,R:verify-ordering-on-the-weakest-target,R:claude-md-recreates-the-project,R:decisions-log-records-rejected-alternatives,R:definition-of-done-every-change,R:features-ledger-names-its-artefact,R:five-files-no-more,R:a-condition-comes-before-its-instruction,R:a-requirement-says-must,R:an-example-carries-the-claim,R:one-idea-per-sentence,R:say-what-to-do,R:the-action-comes-before-the-reason,R:the-verb-names-the-action,R:a-boundary-crossing-is-not-free,R:a-panic-never-crosses-into-python,R:a-pyclass-borrow-is-checked-at-runtime,R:a-pyclass-holding-python-objects-traverses-them,R:a-rust-error-maps-to-a-python-exception-type,R:detach-from-the-interpreter-for-long-rust-work,R:never-block-on-a-rust-lock-while-attached,R:parse-python-input-at-the-pyo3-boundary,R:ship-type-stubs-with-the-extension,R:test-the-extension-through-python,R:a-closure-binds-the-name-not-the-value,R:a-copy-is-one-level-deep,R:a-coroutine-never-blocks-the-loop,R:a-datetime-carries-its-zone,R:a-default-argument-is-evaluated-once,R:a-match-ends-in-assert-never,R:a-type-hint-is-checked-or-it-is-a-comment,R:a-value-type-is-frozen-and-validated,R:a-with-block-owns-the-resource,R:an-iterator-is-consumed-once,R:catch-only-what-you-can-handle,R:every-task-has-an-owner,R:open-names-its-encoding,R:subprocess-run-checks-its-exit,R:the-gil-is-not-a-lock,R:truthiness-is-not-presence,R:a-clause-is-antt-not-rust,R:a-fact-crosses-a-call-only-if-stated,R:a-foreign-contract-is-an-axiom,R:a-name-in-a-clause-pattern-binds,R:a-proof-never-weakens-the-claim,R:a-rattle-name-is-copied-not-guessed,R:a-rattle-panic-runs-no-destructor,R:a-value-is-linear-until-it-is-drop,R:a-verdict-bounds-no-stack-or-time,R:a-verdict-is-of-the-sources-it-read,R:an-operator-is-an-obligation-not-a-check,R:break-the-body-to-test-the-contract,R:only-a-program-build-gives-a-verdict,R:proved-safe-is-not-proved-correct,R:rattle-is-a-research-preview,R:settle-the-design-before-proving,R:the-rust-dialect-is-not-rust,R:a-rust-file-holds-more-than-rust,R:async-all-the-way,R:borrow-in-signatures,R:design-types-first,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures,R:a-command-in-a-loop-eats-its-input,R:a-declaration-hides-its-commands-exit,R:a-destructive-path-is-proved-non-empty,R:a-failed-cd-stops-the-script,R:a-filename-can-be-anything,R:a-loop-over-nothing-is-not-a-pass,R:a-piped-loop-runs-in-a-subshell,R:a-pipeline-reports-its-last-command,R:a-process-substitution-loses-its-exit,R:a-redirect-empties-its-target-first,R:a-test-operator-is-not-arithmetic,R:an-unmatched-glob-is-its-own-text,R:cleanup-lives-in-an-exit-trap,R:errexit-is-off-inside-a-condition,R:never-build-a-command-from-text,R:quote-every-expansion,R:shell-stays-small-and-checked,R:the-shebang-names-the-shell-it-needs,R:a-column-type-is-a-hint-unless-strict,R:a-constraint-admits-null,R:a-foreign-key-is-checked-only-if-switched-on,R:a-join-multiplies-before-it-sums,R:a-migration-is-tested-on-old-data,R:a-migration-runs-whole-or-not-at-all,R:a-read-then-write-is-one-transaction,R:a-schema-change-takes-a-lock,R:a-table-rebuild-can-delete-the-children,R:a-value-is-bound-never-spliced,R:a-write-checks-how-many-rows-it-changed,R:a-write-transaction-says-so-at-the-start,R:an-aggregate-over-nothing-is-null,R:an-index-is-used-only-if-the-plan-says-so,R:an-outer-join-is-undone-by-where,R:not-in-with-a-null-matches-nothing,R:replace-is-a-delete,R:rows-have-no-order-unless-asked,R:a-dropped-future-stops-at-its-await,R:a-fan-out-has-a-limit,R:a-lagging-receiver-is-not-a-closed-one,R:a-lock-is-hidden-behind-sync-methods,R:a-spawned-task-has-an-owner,R:a-spawned-task-loses-its-context,R:a-timer-in-a-select-loop-starts-again,R:an-interval-catches-up-in-a-burst,R:async-tests-run-on-paused-time,R:blocking-work-cannot-be-cancelled,R:every-outside-wait-has-a-deadline,R:shutdown-waits-for-what-was-started,R:a-bundler-strips-types-it-never-checks,R:a-discriminated-union-ends-in-never,R:a-response-is-unknown-until-parsed,R:any-as-and-bang-switch-the-checker-off,R:brand-a-domain-identifier,R:test-the-javascript-you-ship,R:a-c-string-outlives-its-pointer,R:a-foreign-type-states-its-layout,R:a-handle-closes-itself,R:a-last-error-is-read-at-once,R:a-panic-stops-at-a-foreign-caller,R:a-reference-promises-more-than-a-pointer,R:a-returned-length-is-checked-against-the-buffer,R:an-unsafe-block-states-its-proof,R:memory-is-written-before-it-is-read,R:send-and-sync-are-claims,R:unsafe-code-runs-under-miri,R:unsafe-stays-behind-a-safe-type,R:role-is-an-edge-property,R:seeded-data-needs-a-migration,R:verify-the-glyph-exists,R:a-rule-is-example-actions-and-check,R:generate-guards-unversioned,R:order-by-explicit-rank,R:no-secrets-in-config-repo,R:verify-tracked-after-move -- DO NOT EDIT; regenerate with `relearn build` -->
+Failure-mode check: **what did this correct change quietly stop tracking?**
+
+(Clause recovered 2026-09-27. It survived only in the rules ledger's 2026-07-22 entry, in neither rule
+home, until the 2026-08-16 audit found it and the port to this corpus did not carry it.)
+
+<!-- relearn:generated v0.1.0 sha256=b17d555456829d163d008925a3a4644aa336ffca9904899e74555f33d3196d2a rules=R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact,R:a-model-turn-is-for-judgment,R:employer-identity-not-in-public-artefacts,R:names-travel-with-the-quote,R:no-tool-attribution-in-public-artefacts,R:report-the-hit-not-the-match,R:repository-private-by-default,R:a-bounds-check-is-on-the-register-it-guards,R:a-bpf-loader-holds-cap-bpf-not-root,R:a-bpf-program-lives-as-long-as-its-last-reference,R:a-bpf-program-loads-on-every-kernel-it-ships-to,R:a-bpf-record-is-defined-once,R:a-dropped-event-is-counted,R:a-full-map-refuses-the-update,R:a-kernel-field-is-read-through-core,R:a-kfunc-is-probed-on-the-running-kernel,R:a-kprobe-names-a-symbol-the-compiler-chose,R:a-probe-runs-on-the-core-it-traces,R:a-shared-bpf-counter-is-per-cpu-or-atomic,R:a-skeleton-is-configured-before-load,R:a-verifier-rejection-is-read-at-its-instruction,R:a-context-is-passed-and-honoured,R:a-nil-pointer-in-an-interface-is-not-nil,R:a-panic-stays-inside-its-package,R:a-slice-shares-its-backing-array,R:a-zero-value-is-a-state,R:an-http-call-has-a-timeout-and-closes-its-body,R:an-integer-conversion-wraps-silently,R:an-iota-constant-is-not-a-closed-set,R:decoded-json-is-not-validated,R:defer-runs-when-the-function-returns,R:every-error-is-checked-and-wrapped,R:every-goroutine-has-a-way-to-stop,R:only-the-sender-closes-a-channel,R:shared-state-is-locked-or-owned,R:the-go-compiler-is-not-the-whole-checker,R:the-go-directive-decides-loop-semantics,R:a-control-is-a-native-element,R:a-layout-holds-at-320-pixels,R:a-page-follows-the-readers-settings,R:a-page-starts-with-five-lines,R:a-page-states-what-it-may-load,R:a-table-holds-data-and-names-its-headers,R:an-image-says-what-it-is-for,R:colour-is-never-the-only-signal,R:every-field-has-a-label,R:focus-is-seen-and-comes-back,R:headings-and-landmarks-are-the-outline,R:specificity-stays-flat-with-layers,R:a-cross-origin-grant-names-its-origins,R:a-forwarded-address-is-a-claim,R:a-get-changes-nothing,R:a-handler-stops-when-its-client-leaves,R:a-list-comes-in-pages,R:a-request-is-parsed-before-the-handler,R:a-retried-request-acts-once,R:a-server-finishes-what-it-accepted,R:a-signed-in-user-is-a-type,R:a-status-says-who-must-act,R:an-answer-is-not-the-database-row,R:an-error-answer-hides-the-cause,R:every-request-has-a-limit,R:a-credential-expires-and-has-an-owner,R:a-federated-trust-pins-the-subject,R:a-grant-ends-when-its-reason-ends,R:a-grant-is-derived-from-use,R:a-passkey-is-two-factors-only-with-uv,R:a-principal-is-one-human-or-one-workload,R:a-token-is-verified-not-decoded,R:a-webauthn-ceremony-is-verified-server-side,R:a-workload-holds-no-stored-key,R:an-iam-change-is-reviewed-as-code,R:an-oauth-client-uses-pkce-and-exact-redirects,R:authorization-is-per-object-and-fails-closed,R:phishing-resistant-means-origin-bound,R:recovery-is-the-weakest-authenticator,R:standing-privilege-is-elevation-that-expires,R:a-speculated-path-deoptimises-when-the-input-changes,R:a-view-is-not-a-copy,R:a-wrapper-type-is-not-free-here,R:close-what-you-open,R:design-for-inheritance-or-forbid-it,R:equality-is-one-contract,R:exceptions-name-what-failed,R:identity-is-not-equality-for-boxes,R:no-reference-to-internals-escapes,R:null-is-not-a-value,R:publish-safely-or-not-at-all,R:seal-the-alternatives,R:serializable-is-a-second-constructor,R:a-binding-is-const-and-never-var,R:a-callback-receives-more-than-you-named,R:a-caught-value-is-unknown,R:a-date-string-says-its-zone,R:a-delay-is-a-minimum-and-has-a-ceiling,R:a-dictionary-is-a-map,R:a-fetch-resolves-on-an-error-status,R:a-global-regex-keeps-its-place,R:a-listener-is-removed-by-its-owner,R:a-long-task-blocks-every-other,R:a-method-passed-is-unbound,R:a-number-is-not-an-integer,R:a-regex-can-take-exponential-time,R:a-string-is-counted-in-code-units,R:an-array-is-walked-with-for-of,R:an-error-event-needs-a-listener,R:an-import-cycle-reads-a-name-too-early,R:an-install-runs-other-peoples-code,R:every-promise-is-awaited-or-handled,R:json-drops-what-it-cannot-say,R:nullish-is-not-falsy,R:plain-javascript-can-be-type-checked,R:readonly-is-a-compile-time-promise,R:sort-takes-a-comparator,R:state-read-before-an-await-is-stale-after-it,R:text-never-becomes-html,R:a-gpl-only-symbol-needs-a-gpl-module,R:a-message-on-a-hot-path-is-rate-limited,R:a-module-is-built-by-its-target-kernels-tree,R:a-module-is-signed-for-the-kernel-that-enforces-it,R:a-module-is-tested-on-a-debug-kernel,R:a-spinlock-disables-every-context-that-takes-it,R:a-struct-for-user-space-is-zeroed-first,R:a-user-pointer-is-copied-once-and-checked,R:an-allocation-from-a-count-uses-the-checked-helpers,R:an-error-pointer-is-tested-with-is-err,R:an-in-kernel-api-is-checked-per-release,R:exit-waits-for-everything-init-started,R:init-unwinds-in-reverse-what-it-did,R:nothing-sleeps-in-atomic-context,R:a-measurement-matches-the-regime-it-reports,R:a-queue-without-a-bound-has-no-overload-behaviour,R:a-structure-keeps-the-regime-it-was-proved-under,R:allocated-is-not-resident,R:answer-the-requirement-at-its-layer,R:attack-the-design-in-a-second-pass,R:no-allocation-on-the-hot-path,R:no-coordinated-omission,R:no-false-sharing-on-a-hot-line,R:no-retry-loop-on-a-contended-path,R:no-stall-inside-a-publication-window,R:no-syscall-on-a-bounded-path,R:profiler-samples-where-it-can-stop,R:transient-state-is-not-a-terminal-state,R:verify-ordering-on-the-weakest-target,R:claude-md-recreates-the-project,R:decisions-log-records-rejected-alternatives,R:definition-of-done-every-change,R:features-ledger-names-its-artefact,R:five-files-no-more,R:a-condition-comes-before-its-instruction,R:a-requirement-says-must,R:an-example-carries-the-claim,R:one-idea-per-sentence,R:say-what-to-do,R:the-action-comes-before-the-reason,R:the-verb-names-the-action,R:a-boundary-crossing-is-not-free,R:a-panic-never-crosses-into-python,R:a-pyclass-borrow-is-checked-at-runtime,R:a-pyclass-holding-python-objects-traverses-them,R:a-rust-error-maps-to-a-python-exception-type,R:detach-from-the-interpreter-for-long-rust-work,R:never-block-on-a-rust-lock-while-attached,R:parse-python-input-at-the-pyo3-boundary,R:ship-type-stubs-with-the-extension,R:test-the-extension-through-python,R:a-closure-binds-the-name-not-the-value,R:a-copy-is-one-level-deep,R:a-coroutine-never-blocks-the-loop,R:a-datetime-carries-its-zone,R:a-default-argument-is-evaluated-once,R:a-match-ends-in-assert-never,R:a-type-hint-is-checked-or-it-is-a-comment,R:a-value-type-is-frozen-and-validated,R:a-with-block-owns-the-resource,R:an-iterator-is-consumed-once,R:catch-only-what-you-can-handle,R:every-task-has-an-owner,R:open-names-its-encoding,R:subprocess-run-checks-its-exit,R:the-gil-is-not-a-lock,R:truthiness-is-not-presence,R:a-clause-is-antt-not-rust,R:a-fact-crosses-a-call-only-if-stated,R:a-foreign-contract-is-an-axiom,R:a-name-in-a-clause-pattern-binds,R:a-proof-never-weakens-the-claim,R:a-rattle-name-is-copied-not-guessed,R:a-rattle-panic-runs-no-destructor,R:a-value-is-linear-until-it-is-drop,R:a-verdict-bounds-no-stack-or-time,R:a-verdict-is-of-the-sources-it-read,R:an-operator-is-an-obligation-not-a-check,R:break-the-body-to-test-the-contract,R:only-a-program-build-gives-a-verdict,R:proved-safe-is-not-proved-correct,R:rattle-is-a-research-preview,R:settle-the-design-before-proving,R:the-rust-dialect-is-not-rust,R:a-rust-file-holds-more-than-rust,R:async-all-the-way,R:borrow-in-signatures,R:design-types-first,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures,R:a-command-in-a-loop-eats-its-input,R:a-declaration-hides-its-commands-exit,R:a-destructive-path-is-proved-non-empty,R:a-failed-cd-stops-the-script,R:a-filename-can-be-anything,R:a-loop-over-nothing-is-not-a-pass,R:a-piped-loop-runs-in-a-subshell,R:a-pipeline-reports-its-last-command,R:a-process-substitution-loses-its-exit,R:a-redirect-empties-its-target-first,R:a-test-operator-is-not-arithmetic,R:an-unmatched-glob-is-its-own-text,R:cleanup-lives-in-an-exit-trap,R:errexit-is-off-inside-a-condition,R:never-build-a-command-from-text,R:quote-every-expansion,R:shell-stays-small-and-checked,R:the-shebang-names-the-shell-it-needs,R:a-column-type-is-a-hint-unless-strict,R:a-constraint-admits-null,R:a-foreign-key-is-checked-only-if-switched-on,R:a-join-multiplies-before-it-sums,R:a-migration-is-tested-on-old-data,R:a-migration-runs-whole-or-not-at-all,R:a-read-then-write-is-one-transaction,R:a-schema-change-takes-a-lock,R:a-table-rebuild-can-delete-the-children,R:a-value-is-bound-never-spliced,R:a-write-checks-how-many-rows-it-changed,R:a-write-transaction-says-so-at-the-start,R:an-aggregate-over-nothing-is-null,R:an-index-is-used-only-if-the-plan-says-so,R:an-outer-join-is-undone-by-where,R:not-in-with-a-null-matches-nothing,R:replace-is-a-delete,R:rows-have-no-order-unless-asked,R:a-dropped-future-stops-at-its-await,R:a-fan-out-has-a-limit,R:a-lagging-receiver-is-not-a-closed-one,R:a-lock-is-hidden-behind-sync-methods,R:a-spawned-task-has-an-owner,R:a-spawned-task-loses-its-context,R:a-timer-in-a-select-loop-starts-again,R:an-interval-catches-up-in-a-burst,R:async-tests-run-on-paused-time,R:blocking-work-cannot-be-cancelled,R:every-outside-wait-has-a-deadline,R:shutdown-waits-for-what-was-started,R:a-bundler-strips-types-it-never-checks,R:a-discriminated-union-ends-in-never,R:a-response-is-unknown-until-parsed,R:any-as-and-bang-switch-the-checker-off,R:brand-a-domain-identifier,R:test-the-javascript-you-ship,R:a-c-string-outlives-its-pointer,R:a-foreign-type-states-its-layout,R:a-handle-closes-itself,R:a-last-error-is-read-at-once,R:a-panic-stops-at-a-foreign-caller,R:a-reference-promises-more-than-a-pointer,R:a-returned-length-is-checked-against-the-buffer,R:an-unsafe-block-states-its-proof,R:memory-is-written-before-it-is-read,R:send-and-sync-are-claims,R:unsafe-code-runs-under-miri,R:unsafe-stays-behind-a-safe-type,R:role-is-an-edge-property,R:seeded-data-needs-a-migration,R:verify-the-glyph-exists,R:a-rule-is-example-actions-and-check,R:generate-guards-unversioned,R:order-by-explicit-rank,R:no-secrets-in-config-repo,R:verify-tracked-after-move -- DO NOT EDIT; regenerate with `relearn build` -->

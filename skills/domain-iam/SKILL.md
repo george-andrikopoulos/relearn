@@ -183,33 +183,32 @@ one deployment that took it?**
 
 > Written down from RFC 7519, JSON Web Token; RFC 8725, JSON Web Token Best Current Practices; RFC 7517, JSON Web Key.
 
-Base64 is not a signature. Every claim in a token is attacker-controlled text until the signature
-has been checked against a key you chose, and the token's context against what you expected.
+Base64 is not a signature. Every claim in a token is attacker-controlled text until the signature has
+been checked against a key you chose, and the token's context against what you expected.
 
-Verify with a maintained library's verifying entry point -- never its `decode` -- and configure
-all of this:
-
-1. **The algorithm comes from your configuration, never from the header.** Allow-list exactly the
-   algorithms the issuer uses (`RS256`, `ES256`, `EdDSA`). `alg: none` and the
-   RSA-public-key-as-HMAC-secret confusion both work only where the header chooses.
-2. **The key comes from the issuer you configured**: its discovery document's `jwks_uri`, selected
-   by `kid`, cached and refreshed on rotation. Never from a `jku`, `x5u` or embedded `jwk` header
-   in the token being checked (`R:anchor-outside-the-checked-partys-reach`).
-3. **`iss` equals the expected issuer exactly, and `aud` contains this service.** A token minted
-   for another API of the same issuer is genuine, and must still be refused here.
-4. **`exp` and `nbf` are checked**, with a small explicit clock-skew allowance -- seconds, not
-   hours.
-5. **The token type is checked** where the issuer sets `typ` (RFC 8725's explicit typing), so an
-   ID token is never accepted as an access token.
-
-Then parse the claims into a domain type once (`R:parse-dont-validate`): a handler receives a
-`VerifiedPrincipal`, never a raw token, so "forgot to verify on this route" is not expressible.
-
-A JWT cannot be revoked before it expires. Keep access-token lifetimes short and put revocation
-where it can work (`R:a-credential-expires-and-has-an-owner`).
+* **Call a maintained library's verifying entry point, never its `decode`**, and configure all of
+  what follows.
+* **Take the algorithm from your configuration, never from the header.** Allow-list exactly the
+  algorithms the issuer uses (`RS256`, `ES256`, `EdDSA`). `alg: none` and the
+  RSA-public-key-as-HMAC-secret confusion both work only where the header chooses.
+* **Take the key from the issuer you configured**: its discovery document's `jwks_uri`, selected by
+  `kid`, cached and refreshed on rotation. Never take it from a `jku`, `x5u` or embedded `jwk` header in
+  the token being checked.
+* **Require `iss` to equal the expected issuer exactly, and `aud` to contain this service.** A token
+  minted for another API of the same issuer is genuine, and must still be refused here.
+* **Check `exp` and `nbf`**, with a small explicit clock-skew allowance: seconds, not hours.
+* **Check the token type** where the issuer sets `typ` (RFC 8725's explicit typing), so an ID token is
+  never accepted as an access token.
+* **Parse the verified claims into a domain type once.** A handler receives a `VerifiedPrincipal`,
+  never a raw token, so "forgot to verify on this route" is not expressible.
+* **Keep access-token lifetimes short, and put revocation where it can work.** A JWT cannot be revoked
+  before it expires.
 
 Failure-mode check: **if I hand this endpoint a token I signed myself, carrying the claims I want,
 which line refuses it?**
+
+The key's source is a case of `[R:anchor-outside-the-checked-partys-reach]`; the domain type, of
+`[R:parse-dont-validate]`; the lifetime, of `[R:a-credential-expires-and-has-an-owner]`.
 
 ## A WebAuthn ceremony is verified on the server against a challenge it issued, the expected origin and RP ID, the flags it requires, and the credential it stored [R:a-webauthn-ceremony-is-verified-server-side]
 
@@ -452,4 +451,4 @@ you ask for.
 Failure-mode check: **if an administrator's laptop were compromised right now, what could the
 attacker do without triggering an approval or an alert?**
 
-<!-- relearn:generated v0.1.0 sha256=1c1c8cdfa68d4e3f9924f8abba7362e40bd5ae59667471f69a46f452a462129e rules=R:a-credential-expires-and-has-an-owner,R:a-federated-trust-pins-the-subject,R:a-grant-ends-when-its-reason-ends,R:a-grant-is-derived-from-use,R:a-passkey-is-two-factors-only-with-uv,R:a-principal-is-one-human-or-one-workload,R:a-token-is-verified-not-decoded,R:a-webauthn-ceremony-is-verified-server-side,R:a-workload-holds-no-stored-key,R:an-iam-change-is-reviewed-as-code,R:an-oauth-client-uses-pkce-and-exact-redirects,R:authorization-is-per-object-and-fails-closed,R:phishing-resistant-means-origin-bound,R:recovery-is-the-weakest-authenticator,R:standing-privilege-is-elevation-that-expires -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=d570a8494257530a8617543c60a58bdea2c2d053dfae4aedaf6915e7509a5e3c rules=R:a-credential-expires-and-has-an-owner,R:a-federated-trust-pins-the-subject,R:a-grant-ends-when-its-reason-ends,R:a-grant-is-derived-from-use,R:a-passkey-is-two-factors-only-with-uv,R:a-principal-is-one-human-or-one-workload,R:a-token-is-verified-not-decoded,R:a-webauthn-ceremony-is-verified-server-side,R:a-workload-holds-no-stored-key,R:an-iam-change-is-reviewed-as-code,R:an-oauth-client-uses-pkce-and-exact-redirects,R:authorization-is-per-object-and-fails-closed,R:phishing-resistant-means-origin-bound,R:recovery-is-the-weakest-authenticator,R:standing-privilege-is-elevation-that-expires -- DO NOT EDIT; regenerate with `relearn build` -->

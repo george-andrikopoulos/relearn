@@ -6,7 +6,7 @@ home = { kind = "project", path = "relearn" }
 created = "2026-12-21"
 origin = "codified"
 source = "This library's house form: the SQL, shell, JavaScript, Go and pyo3 sets in rules/ at commit 20920cc -- read 2026-12-21"
-status = { kind = "partial", by = "test:tests/house_form.rs::every_rule_not_exempted_reads_as_the_house_form (a bullet opening in bold, and a closing Failure-mode check whose bold text is a question, in every emitted rule not on its shrinking exemption list)", uncovered = "the 53 rules still on that list, by tag; whether an example exists where one could, and comes first; whether the title states the claim and the error class names one mistake; whether the bold text is the action and the relations come last", date = "2026-12-21" }
+status = { kind = "partial", by = "test:tests/house_form.rs::every_emitted_rule_reads_as_the_house_form (a bullet opening in bold, and a closing Failure-mode check whose bold text is a question, in every emitted rule)", uncovered = "whether an example exists where one could, and comes first; whether the title states the claim and the error class names one mistake; whether the bold text is the action and the relations come last", date = "2026-12-22" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the prose set, after measuring rules/ at commit 20920cc. Every SQL, shell, JavaScript, Go and pyo3 rule has action bullets and a failure-mode check. Of the 33 global rules, none has action bullets and 13 have a check; of the 19 Rust rules, none and 1; of the 5 project-files rules, none and none."
 +++
 

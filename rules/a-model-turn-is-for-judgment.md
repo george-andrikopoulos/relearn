@@ -1,7 +1,7 @@
 +++
 tag = "R:a-model-turn-is-for-judgment"
 title = "Spend a model turn only where the next step needs judgment"
-error_class = "A chain of tool calls whose next step reads only a field of the last result is run as one model turn per call, paying a sampling round trip and the full intermediate result in context for a decision code could make -- or, run the other way, a chain whose every step needs judgment over the last result is moved into a script, which cannot skip the round trip, adds overhead, and parses blindly what the model should have looked at"
+error_class = "Spending a model turn on a step that only reads a field, or scripting a step that needs judgment, so the chain costs more or parses blindly"
 home = { kind = "domain", name = "agent-tooling" }
 created = "2026-10-25"
 origin = "codified"
@@ -11,42 +11,29 @@ incident = "Codification-dated, not single-incident: written 2026-10-25 from Ant
 published_incident = "Codified from a vendor's published documentation for letting a model call tools from inside a script rather than one turn at a time, not mined from a failure. What made it a rule rather than a feature note is that the documentation argues both directions with its own measurements: a multi-tool workload spent over a third fewer input tokens with no loss of accuracy, while a workload of one or two strictly sequential calls per turn cost more for no change in score. The deciding variable in both is the same, and it is not the mechanism: it is whether each next call needs a judgement about the previous result or only a value read out of it."
 +++
 
-For every edge in a chain of tool calls, ask what the next call reads from the previous
-result: **a field, or a conclusion?** A model turn is worth its round trip only when the
-answer is a conclusion.
+For every edge in a chain of tool calls, ask what the next call reads from the previous result: **a
+field, or a conclusion?** A model turn is worth its round trip only when the answer is a conclusion.
 
-If the next call reads a field -- an id out of the last response, a row count, a status, a
-filter over a list -- the dependency is mechanical, and code can follow it. Routing it
-through the model instead pays a full sampling round trip per call and pours every
-intermediate result into context so that the model can do what one line of a script would
-have done. This is the shape that tempts people to route through the model *because* it is
-dependent: "each call needs the last result" sounds like a reason to stop and think, and
-usually it is only a reason to read a key. Put the mechanical stretch in one script, and
-return the model only what it has to judge.
+* **Put a stretch that only reads fields in one script**, and return to the model only what it has to
+  judge. An id out of the last response, a row count, a status or a filter over a list is mechanical,
+  and code can follow it. Through the model, each call pays a full sampling round trip and puts the
+  whole intermediate result in context. "Each call needs the last result" sounds like a reason to stop
+  and think; usually it is only a reason to read a key.
+* **Keep the model turn where the next step needs a conclusion**: whether a result looks wrong, which
+  of three readings of an ambiguous record is meant, whether to stop. A script does not remove that
+  judgment. It hands it to whatever the script hard-coded, and adds container and script overhead.
+* **Check, inside the script, every field that can carry an error**, and hand back what it found. A
+  result that stays in a script never enters context, so the model never sees an error string, a
+  partial page or an anomalous value. If the script cannot check it, that edge needs the model.
+* **Measure billed tokens with and without, on representative traffic, before enabling it
+  everywhere.** Neither direction is the default. In the vendor's own figures, scripting a workload of
+  one or two strictly sequential calls per turn left scores unchanged and cost more, while on a broad
+  multi-tool workload it cut billed input tokens by over a third.
 
-If the next call reads a conclusion -- whether a result looks wrong, which of three
-readings of an ambiguous record is meant, whether to stop -- the round trip cannot be
-skipped. Moving that edge into a script does not remove the judgment; it hands it to
-whatever the script hard-coded, and pays container and script overhead on top. The case
-is real and measured: on workloads of one or two strictly sequential calls per turn,
-scripting them left scores unchanged and cost more, while on a broad multi-tool workload
-it cut billed input tokens by over a third. Neither direction is the default; the shape
-of the chain decides.
+Failure-mode check: **for each edge, what does the next call take from the last result?** If it is a
+value at a known path, the round trip bought nothing. If it is a decision, the script cannot make it.
+If you cannot say which, you do not yet know the chain well enough to choose.
 
-A second cost hides in the mechanical direction and is the reason the line matters: a
-result that stays inside a script never enters context, so the model never sees it. That
-is the saving, and it is also a blindfold. A tool that can return an error string, a
-partial page or an anomalous value in a field the script parses blindly belongs on a
-judgment edge, or the script has to check that field and hand back what it found.
-
-The independent fan-out -- the same lookup over an already enumerated list -- is the easy
-case and is `[R:delegate-a-fan-out]`'s shape with a different mechanism: once the list
-exists, walking it one model turn at a time buys nothing. This rule is the dependent case,
-which that one does not reach. And because the trade turns on workload shape rather than
-on the mechanism's reputation, decide it the way `[R:measure-cost-per-task]` says: billed
-tokens with and without, on representative traffic, before enabling it everywhere.
-
-Failure-mode check: **for each edge, name what the next call takes from the last result.**
-If it is a value at a known path, the round trip bought nothing. If it is a decision, the
-script cannot make it -- and if you cannot say which, you do not yet know the chain well
-enough to choose either.
+The independent case, the same lookup over an already enumerated list, is `[R:delegate-a-fan-out]`:
+once the list exists, walking it one model turn at a time buys nothing. This rule is the dependent case.
+How to decide the trade is `[R:measure-cost-per-task]`.

@@ -2,7 +2,7 @@
 
 ## Write a rule as an example, bold actions and one check question [R:a-rule-is-example-actions-and-check]
 
-> Partly enforced by test:tests/house_form.rs::every_rule_not_exempted_reads_as_the_house_form (a bullet opening in bold, and a closing Failure-mode check whose bold text is a question, in every emitted rule not on its shrinking exemption list); the 53 rules still on that list, by tag; whether an example exists where one could, and comes first; whether the title states the claim and the error class names one mistake; whether the bold text is the action and the relations come last is held by this instruction alone.
+> Partly enforced by test:tests/house_form.rs::every_emitted_rule_reads_as_the_house_form (a bullet opening in bold, and a closing Failure-mode check whose bold text is a question, in every emitted rule); whether an example exists where one could, and comes first; whether the title states the claim and the error class names one mistake; whether the bold text is the action and the relations come last is held by this instruction alone.
 
 > Written down from This library's house form: the SQL, shell, JavaScript, Go and pyo3 sets in rules/ at commit 20920cc -- read 2026-12-21.
 
@@ -38,10 +38,37 @@ Failure-mode check: **can a reader act on this rule from its title and its bold 
 
 ## A generator never overwrites content it did not generate [R:generate-guards-unversioned]
 
-A generator that writes into a directory shared with hand-authored files must never overwrite a file it did not itself generate. Stamp every generated file with a marker the generator can recognise on the next run, refuse to overwrite any target lacking it, and make the check all-or-nothing: abort the whole write before touching disk if any target is unversioned, rather than leave a half-generated tree. A dropped rule is a lost correction; a clobbered human file is a lost correction the tool itself destroyed.
+A generator that writes into a directory shared with hand-authored files must never overwrite a file it
+did not itself generate.
+
+* **Stamp every generated file with a marker** the generator can recognise on its next run.
+* **Refuse to overwrite any target that lacks the marker.**
+* **Check every target before writing any.** If one is unmarked, abort the whole write before touching
+  disk, rather than leave a half-generated tree.
+
+A dropped rule is a lost correction. A clobbered human file is a lost correction the tool itself
+destroyed.
+
+Failure-mode check: **if a person had written a file at this path by hand, what would this run do to
+it?**
 
 ## Order by an explicit rank, not an incidental string sort [R:order-by-explicit-rank]
 
-When output has a meaningful order, derive it from an explicit rank that states the intent (general to specific, most to least severe), not from an incidental lexical sort of some string field. An alphabetical accident is not an ordering decision, and it changes silently the day the underlying strings change.
+Sorting by a string field gives an order, and it is the alphabet's. Three layers, meant to run from
+general to specific:
 
-<!-- relearn:generated v0.1.0 sha256=de625a57524c212890dcdba8bf68a6de585c71fbc300357492119d7abe25f1f7 rules=R:a-rule-is-example-actions-and-check,R:generate-guards-unversioned,R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->
+```bash
+printf '%s\n' global domain-rust project-x | sort
+# domain-rust
+# global          the broadest layer, now in the middle
+# project-x
+```
+
+* **Give output with a meaningful order an explicit rank** that states the intent: general to
+  specific, most to least severe.
+* **Sort by the rank first, and by the string only to break ties.** An alphabetical accident is not an
+  ordering decision, and it changes silently the day the strings change.
+
+Failure-mode check: **if one of these names were changed, would the order change with it?**
+
+<!-- relearn:generated v0.1.0 sha256=b7b0fd1e67337486cbf0b73a7f8815503896bd833985a7b960b3abd90151a5fc rules=R:a-rule-is-example-actions-and-check,R:generate-guards-unversioned,R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->

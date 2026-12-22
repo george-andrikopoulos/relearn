@@ -145,9 +145,9 @@ itself say so?** If only a variable name or a comment says so, the value does no
 
 ## A default argument is evaluated once, so it is never a mutable object or a call [R:a-default-argument-is-evaluated-once]
 
-A default value is an expression evaluated **once, when the `def` statement executes**, and
-the resulting object is stored on the function. Every call that omits the argument receives
-that same object.
+A default value is evaluated **once, when the `def` statement executes**, and stored on the
+function. Every call that omits the argument receives that same object, so state leaks between
+calls, between requests and between tests.
 
 ```python
 def add_tag(tag, tags=[]):        # one list, created at import
@@ -158,7 +158,8 @@ add_tag("a")   # ['a']
 add_tag("b")   # ['a', 'b']  -- the first caller's state
 ```
 
-The remedy is `None` as the default and construction in the body:
+* **Default to `None` and build the object in the body.** This covers a list, a dict, a set and any
+  instance:
 
 ```python
 def add_tag(tag: str, tags: list[str] | None = None) -> list[str]:
@@ -166,23 +167,23 @@ def add_tag(tag: str, tags: list[str] | None = None) -> list[str]:
     ...
 ```
 
-`None` here is not a sentinel in the `[R:no-sentinel-values]` sense: the annotation
-`| None` puts the absent case in the type, and the type checker makes the body handle it.
-Test it with `is None`, not truthiness — `tags or []` replaces a caller's deliberately
-empty list with a fresh one, so a caller who passed a list to be filled gets back a
-different object (`[R:truthiness-is-not-presence]`).
+* **Test it with `is None`, not truthiness.** `tags or []` replaces a caller's deliberately empty
+  list with a fresh one, so a caller who passed a list to be filled gets back a different object.
+* **Never call a function in a default.** `def log(msg, at=datetime.now())` stamps every record with
+  the import time. `def f(cfg=load_config())` reads the configuration once, at import, before
+  anything could have set it up. A default is a constant; if it is not a constant, it is not a
+  default.
+* **In a dataclass, write `field(default_factory=list)`.** Dataclasses refuse a bare list, dict or
+  set default for exactly this reason.
+* **Turn on ruff's `B006` and `B008`.** They catch a mutable default and a call in a default, at the
+  definition. A linter holds this; attention does not.
 
-The same evaluation rule produces the less obvious half. `def log(msg, at=datetime.now())`
-stamps every record with the time the module was imported, and `def f(cfg=load_config())`
-reads the configuration once, at import, before anything could have set it up. **A default
-is a constant; if it is not a constant, it is not a default.** Dataclasses refuse a bare
-mutable default for exactly this reason, and `field(default_factory=list)` is the construct.
+Failure-mode check, for every default: **is this expression's value the same object on every call,
+and is that what I meant?**
 
-The control that holds this is a linter, not attention: ruff's `B006` (mutable argument
-default) and `B008` (function call in a default) catch both halves at the definition.
-
-Failure-mode check, for every default: **is this expression's value the same object on
-every call, and is that what I meant?**
+`None` here is not a sentinel in the `[R:no-sentinel-values]` sense: `| None` puts the absent case in
+the type, and the type checker makes the body handle it. The truthiness half is
+`[R:truthiness-is-not-presence]`.
 
 ## A closed set of states is an Enum or a Literal, and every branch over it ends in assert_never [R:a-match-ends-in-assert-never]
 
@@ -375,38 +376,36 @@ this iterated, and what does the second pass see?**
 
 ## Catch the exception you can handle, keep its cause, and never swallow the rest [R:catch-only-what-you-can-handle]
 
-A handler is a claim: **I know what this failure means and what to do instead.** Catch
-exactly the exceptions for which that claim is true, around the smallest block that can
-raise them.
+A handler is a claim: **I know what this failure means and what to do instead.**
 
-* **Never a bare `except:` or `except BaseException:`** outside the outermost frame of a
-  program. They catch `KeyboardInterrupt`, `SystemExit` and — since 3.8 —
-  `asyncio.CancelledError`, so a handler meant for a network error makes the process ignore
-  Ctrl-C and turns a cancelled task into one that keeps running. If cleanup is the point,
-  `finally` or a `with` block does it without catching anything.
-* **`except Exception` belongs at a boundary** — a request handler, a worker loop, a plugin
-  call — where the policy is "record it and keep serving", and it records the traceback
-  (`logger.exception`), not just a message. Inside library code it hides every bug in the
-  `try` block as the failure it was meant for: an `AttributeError` from a typo is reported as
-  "service unavailable".
-* **`except ...: pass` is a decision to lose information** and needs a reason beside it.
-  Usually the honest form is `contextlib.suppress(FileNotFoundError)` — narrow, and named.
-* **Translate with `raise New(...) from err`.** The traceback then reads "The above exception
-  was the direct cause". Without `from`, Python still chains, but labels it "During handling
-  of the above exception, another exception occurred", which reads as a second bug.
-  `from None` hides the cause on purpose, at a public boundary, and only on purpose.
-* **Raise a type that names the failure.** A package defines one base exception and a
-  subclass per condition a caller can act on, with the values as attributes
-  (`PortOutOfRange(port=70000)`), so a handler matches on type and reads fields instead of
-  parsing a message (`[R:exceptions-name-what-failed]` is the same discipline in Java,
-  `[R:errors-name-what-failed]` in Rust).
+* **Catch exactly the exceptions for which that claim is true**, around the smallest block that can
+  raise them.
+* **Never write a bare `except:` or `except BaseException:`** outside the outermost frame of a
+  program. They catch `KeyboardInterrupt`, `SystemExit` and, since 3.8, `asyncio.CancelledError`. A
+  handler meant for a network error then makes the process ignore Ctrl-C and turns a cancelled task into
+  one that keeps running. If cleanup is the point, `finally` or a `with` block does it without catching
+  anything.
+* **Keep `except Exception` for a boundary**: a request handler, a worker loop, a plugin call. The
+  policy there is "record it and keep serving", and it records the traceback (`logger.exception`), not
+  only a message. Inside library code it reports every bug in the `try` block as the failure it was
+  meant for: an `AttributeError` from a typo becomes "service unavailable".
+* **Give a reason beside `except ...: pass`.** It is a decision to lose information. Usually the
+  honest form is `contextlib.suppress(FileNotFoundError)`: narrow, and named.
+* **Translate with `raise New(...) from err`.** The traceback then reads "The above exception was the
+  direct cause". Without `from`, Python still chains, but labels it "During handling of the above
+  exception, another exception occurred", which reads as a second bug. Use `from None` only to hide the
+  cause on purpose, at a public boundary.
+* **Raise a type that names the failure**, not a bare `Exception` or `ValueError` whose message is the
+  only description. A package defines one base exception and a subclass per condition a caller can act
+  on, with the values as attributes (`PortOutOfRange(port=70000)`), so a handler matches on type and
+  reads fields instead of parsing a message.
+* **Turn on ruff's `E722`, `BLE001`, `S110` and `B904`.** They catch a bare `except`, a blind `except
+  Exception`, `try`-`except`-`pass`, and a raise without `from` inside `except`.
 
-ruff holds most of this mechanically: `E722` (bare `except`), `BLE001` (blind
-`except Exception`), `S110` (`try`-`except`-`pass`) and `B904` (raise without `from` inside
-`except`).
+Failure-mode check, for every handler: **what does this `except` actually catch, bugs inside its `try`
+block included, and what does the program do instead for each?**
 
-Failure-mode check, for every handler: **list what this `except` actually catches —
-including the bugs inside its `try` block — and say what the program does instead for each.**
+Naming the failure is `[R:exceptions-name-what-failed]` in Java and `[R:errors-name-what-failed]` in Rust.
 
 ## Every task and thread has an owner that holds a reference and awaits its outcome [R:every-task-has-an-owner]
 
@@ -582,4 +581,4 @@ meaning is *absent*, and `is None` is the one test that means only that.
 Failure-mode check, for every condition on a value that may be absent: **can this value be
 0, empty or False legitimately — and if it is, which branch runs?**
 
-<!-- relearn:generated v0.1.0 sha256=aceeffb12c2b288f38de400e1b02785bafd2ec4776f4862516754a34406d8ba6 rules=R:a-closure-binds-the-name-not-the-value,R:a-copy-is-one-level-deep,R:a-coroutine-never-blocks-the-loop,R:a-datetime-carries-its-zone,R:a-default-argument-is-evaluated-once,R:a-match-ends-in-assert-never,R:a-type-hint-is-checked-or-it-is-a-comment,R:a-value-type-is-frozen-and-validated,R:a-with-block-owns-the-resource,R:an-iterator-is-consumed-once,R:catch-only-what-you-can-handle,R:every-task-has-an-owner,R:open-names-its-encoding,R:subprocess-run-checks-its-exit,R:the-gil-is-not-a-lock,R:truthiness-is-not-presence -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=0df4205e77f8bf122e80efeb91b8c9fea1bae2ac45df8aab1f7c502fd17a48bb rules=R:a-closure-binds-the-name-not-the-value,R:a-copy-is-one-level-deep,R:a-coroutine-never-blocks-the-loop,R:a-datetime-carries-its-zone,R:a-default-argument-is-evaluated-once,R:a-match-ends-in-assert-never,R:a-type-hint-is-checked-or-it-is-a-comment,R:a-value-type-is-frozen-and-validated,R:a-with-block-owns-the-resource,R:an-iterator-is-consumed-once,R:catch-only-what-you-can-handle,R:every-task-has-an-owner,R:open-names-its-encoding,R:subprocess-run-checks-its-exit,R:the-gil-is-not-a-lock,R:truthiness-is-not-presence -- DO NOT EDIT; regenerate with `relearn build` -->
