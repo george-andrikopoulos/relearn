@@ -58,6 +58,12 @@ repo=$(cd "$(dirname "$0")/.." && pwd)
 rules="$repo/rules"
 probes="$repo/tests/probes"
 
+# The judge must be this checkout's build, not another's in a shared directory.
+. "$repo/scripts/own-target-dir.sh" && own_target_dir "$repo" || {
+    echo "probe-run: could not give this checkout its own target directory" >&2
+    exit 2
+}
+
 # --- the price and size figures behind --dry-run -----------------------------
 # Per million tokens: input, output, cache write, cache read. Official pricing
 # page, read 2026-10-30. The cache write is the 5-minute one, 1.25x input: every

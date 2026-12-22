@@ -25,6 +25,14 @@ set -u
 
 cd "$(dirname "$0")/.." || exit 2
 
+# A CARGO_TARGET_DIR shared by every checkout let this gate run a test binary
+# built in another one (2026-12-22), so this checkout builds in its own.
+. scripts/own-target-dir.sh && own_target_dir . || {
+    echo "FAIL: could not give this checkout its own target directory"
+    exit 2
+}
+echo "target directory: ${CARGO_TARGET_DIR:-./target}"
+
 failed=()
 
 stage() {
@@ -87,6 +95,9 @@ stage pack-sync-self-test bash scripts/pack-sync-reminder.sh --self-test
 # guard that has stopped refusing a push of something other than this checkout
 # would leave every gate here checking the wrong tree, silently.
 stage push-guard-self-test bash scripts/pushed-is-checked.sh --self-test
+# Two checkouts of one crate sharing a target directory: mixed when they share
+# it, each its own once own-target-dir.sh is called. Exit 2: could not check.
+stage target-dir-self-test bash scripts/own-target-dir.sh --self-test
 # The commit-msg hook: real commits in a throwaway repository, an assistant
 # trailer refused and other messages made. Exit 2 means it could not check.
 stage commit-message-self-test bash scripts/commit-message-check.sh --self-test
@@ -118,7 +129,7 @@ fi
 stage probe-self-test bash scripts/probe-run.sh --self-test
 
 if [ "${#failed[@]}" -eq 0 ]; then
-    echo "PASS: rustfmt, clippy, clippy lib-only, test, verify x7, hook fixtures, load-log fixtures, git-env isolation, gate fixtures, eol gate, root-documents gate, lint, money-scan, pack-sync, push guard, commit message, ${loader_verdict:+$loader_verdict, }probe self-test, load budget"
+    echo "PASS: rustfmt, clippy, clippy lib-only, test, verify x7, hook fixtures, load-log fixtures, git-env isolation, gate fixtures, eol gate, root-documents gate, lint, money-scan, pack-sync, push guard, target directory, commit message, ${loader_verdict:+$loader_verdict, }probe self-test, load budget"
     [ -n "$loader_verdict" ] || echo "UNCHECKED, not a pass: loader constants"
     exit 0
 fi

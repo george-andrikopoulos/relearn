@@ -1889,6 +1889,27 @@ and a session line), three other messages made, and a missing and a failing dete
 copy that never calls the detector fails six of those cases, probed 2026-12-22.
 **Configuration-dependent** like the push gates.
 
+### The gate builds in a target directory of its own (added 2026-12-22)
+
+**What.** `CARGO_TARGET_DIR` may name one directory for the whole machine. Two checkouts of this
+repository then write the same test binary, and one can run the other's. `scripts/check.sh`,
+`scripts/probe-run.sh` and `scripts/verify-dependencies.sh` therefore call
+`scripts/own-target-dir.sh`, which replaces a shared directory with
+`$CARGO_TARGET_DIR/relearn-<checkout name>-<number>`, the number a checksum of the checkout's path.
+With no `CARGO_TARGET_DIR` set, nothing changes. On 2026-12-22 a push was refused because the cached
+test binary read a worktree that had been deleted.
+
+**What it does not cover.** A bare `cargo test` typed by hand still builds in the shared directory. So
+does a shared `build.target-dir` in a cargo config file, which the script does not read. Nothing
+deletes a removed checkout's directory: that is done by hand.
+
+**Enforced by:** `scripts/own-target-dir.sh --self-test`, a stage of `scripts/check.sh`
+(`target-dir-self-test`). It builds two checkouts of one crate. In a shared directory the second must
+run the first's binary, or the test exits 2 as unable to show the damage; with the script, each must
+run its own. A repeated call and an unset variable must change nothing. Every script in `scripts/` that
+runs cargo must call it, itself aside. A copy that never changes the directory fails the test, and so does a
+`verify-dependencies.sh` without the call, probed 2026-12-22.
+
 ### Detectors: a rule carries its mechanical control, compiled to a hook (added 2026-10-30)
 
 **What.** A rule may carry `[[detector]]` tables: a name, an engine (`line-regex` with a pattern and optional comment prefix and override token, or `sibling-case`, which blocks a write whose file name differs only by case from a name already in its directory), path globs, an event (`claude-code-pre-tool-use`), an action (`block` or `warn`), a message, and fixtures. The rule is the only source. `relearn build --targets hooks --out hooks-pack` writes one bash + `jq` script per detector, a `test-detectors.sh` runner, and a `settings-snippet.md`. The target is explicit only, so bare `build` and `verify` are unchanged. Nothing is installed: the README in `hooks-pack/` says how a person copies it into `~/.claude/hooks/relearn/`.

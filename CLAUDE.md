@@ -188,6 +188,11 @@ bash scripts/pushed-is-checked.sh --self-test    # 4 mismatches refused, 4 match
 # commit-msg hook: refuses an assistant trailer given to `git commit`.
 bash scripts/commit-message-check.sh --self-test
 
+# A shared CARGO_TARGET_DIR lets one checkout run another's test binary, so check.sh,
+# probe-run.sh and verify-dependencies.sh build in $CARGO_TARGET_DIR/relearn-<name>-<number>.
+# A bare `cargo test` does not. Delete a removed checkout's directory by hand.
+bash scripts/own-target-dir.sh --self-test
+
 # The gate's scratch repositories leave the one GIT_DIR names alone (a push from a linked worktree).
 bash scripts/git-env-isolation.sh   # 0 isolated / 1 a decoy changed / 2 could not check
 

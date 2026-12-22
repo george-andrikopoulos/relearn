@@ -53,4 +53,6 @@ if ! command -v cargo >/dev/null 2>&1; then
 fi
 
 cd "$ROOT" || exit 2
+# Not another checkout's test binary, when CARGO_TARGET_DIR is shared.
+. scripts/own-target-dir.sh && own_target_dir . || exit 2
 cargo test --test dependencies "$@"

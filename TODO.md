@@ -176,6 +176,9 @@ their provenance is, rather than being copied here.
   them. *Done 2026-12-22, wider than proposed:* all four gates read the checkout, so Gate 0
   (`scripts/pushed-is-checked.sh`) refuses a push unless every pushed ref is `HEAD` and the tree is clean.
   `git archive` for Gate 2 alone would have left the other three checking the wrong tree (decisions log).
+- [x] **Done 2026-12-22: the gate no longer runs another checkout's test binary.** A shared
+  `CARGO_TARGET_DIR` let it, and one push was refused for it. `scripts/own-target-dir.sh` gives each
+  checkout its own directory. A `cargo test` typed by hand still uses the shared one (FEATURES.md).
 - [ ] **A Rust-for-Linux rule of its own**, if George writes modules in Rust: for now it is one bullet in
   `a-module-is-built-by-its-target-kernels-tree`, and no Rust module was built.
 
