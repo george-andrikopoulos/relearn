@@ -1870,6 +1870,25 @@ fails all four refusing cases, probed 2026-12-22. The real hook was driven throu
 a non-`HEAD` ref and with a dirty tree, and refused both with exit 1. **Configuration-dependent**
 like the hook's other gates.
 
+### A commit whose message carries tool attribution is refused (added 2026-12-22)
+
+**What.** `.githooks/commit-msg` hands each commit message to `scripts/commit-message-check.sh`,
+which hands it to the generated detector `hooks-pack/hooks/no-tool-attribution.sh` as if it were a
+file. The pattern stays in the rule. A hit stops the commit, and so does a detector that is missing
+or fails. Before this, the detector read only file writes, and on 2026-12-21 seven commits, five
+here and two in stochos-lab, carried an assistant trailer given to `git commit`.
+
+**What it cannot see.** A commit made with `--no-verify`, one replayed by a rebase with its message
+unedited, one made in a clone that has not set `core.hooksPath`, and one made on GitHub. The commits
+already published keep their trailers.
+
+**Enforced by:** `scripts/commit-message-check.sh --self-test`, a stage of `scripts/check.sh`
+(`commit-message-self-test`), and a runner in `scripts/git-env-isolation.sh`. It makes real commits
+through this checkout's hook: five assistant attributions refused (`-m`, `--trailer`, `-F`, an amend
+and a session line), three other messages made, and a missing and a failing detector each exit 2. A
+copy that never calls the detector fails six of those cases, probed 2026-12-22.
+**Configuration-dependent** like the push gates.
+
 ### Detectors: a rule carries its mechanical control, compiled to a hook (added 2026-10-30)
 
 **What.** A rule may carry `[[detector]]` tables: a name, an engine (`line-regex` with a pattern and optional comment prefix and override token, or `sibling-case`, which blocks a write whose file name differs only by case from a name already in its directory), path globs, an event (`claude-code-pre-tool-use`), an action (`block` or `warn`), a message, and fixtures. The rule is the only source. `relearn build --targets hooks --out hooks-pack` writes one bash + `jq` script per detector, a `test-detectors.sh` runner, and a `settings-snippet.md`. The target is explicit only, so bare `build` and `verify` are unchanged. Nothing is installed: the README in `hooks-pack/` says how a person copies it into `~/.claude/hooks/relearn/`.

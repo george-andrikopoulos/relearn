@@ -87,6 +87,9 @@ stage pack-sync-self-test bash scripts/pack-sync-reminder.sh --self-test
 # guard that has stopped refusing a push of something other than this checkout
 # would leave every gate here checking the wrong tree, silently.
 stage push-guard-self-test bash scripts/pushed-is-checked.sh --self-test
+# The commit-msg hook: real commits in a throwaway repository, an assistant
+# trailer refused and other messages made. Exit 2 means it could not check.
+stage commit-message-self-test bash scripts/commit-message-check.sh --self-test
 # The loader constants `relearn budget` assumes, re-read from the installed
 # Claude Code, so an upgrade that changes them fails the next push instead of
 # going unnoticed. The self-test is hermetic; the real read needs an install,
@@ -115,7 +118,7 @@ fi
 stage probe-self-test bash scripts/probe-run.sh --self-test
 
 if [ "${#failed[@]}" -eq 0 ]; then
-    echo "PASS: rustfmt, clippy, clippy lib-only, test, verify x7, hook fixtures, load-log fixtures, git-env isolation, gate fixtures, eol gate, root-documents gate, lint, money-scan, pack-sync, push guard, ${loader_verdict:+$loader_verdict, }probe self-test, load budget"
+    echo "PASS: rustfmt, clippy, clippy lib-only, test, verify x7, hook fixtures, load-log fixtures, git-env isolation, gate fixtures, eol gate, root-documents gate, lint, money-scan, pack-sync, push guard, commit message, ${loader_verdict:+$loader_verdict, }probe self-test, load budget"
     [ -n "$loader_verdict" ] || echo "UNCHECKED, not a pass: loader constants"
     exit 0
 fi

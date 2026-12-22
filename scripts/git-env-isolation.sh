@@ -73,6 +73,7 @@ check() {
 check test-gates bash repo-pack/gates/test-gates.sh --trees tests/gates
 check pack-sync bash scripts/pack-sync-reminder.sh --self-test
 check push-guard bash scripts/pushed-is-checked.sh --self-test
+check commit-message bash scripts/commit-message-check.sh --self-test
 
 # Any script here that makes a repository clears the variables first.
 makers=0
@@ -89,4 +90,4 @@ done
 [ "$makers" -gt 0 ] || cannot "no script that makes a repository was found"
 
 [ "$failed" -eq 0 ] || exit 1
-echo "[git-env] ok — 3 runners left a decoy repository unchanged; $makers scripts that make one clear git's variables."
+echo "[git-env] ok — 4 runners left a decoy repository unchanged; $makers scripts that make one clear git's variables."
