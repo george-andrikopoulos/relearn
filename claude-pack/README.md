@@ -120,10 +120,10 @@ two layers into one file, or split one across several. Create no other files.
 
 STEP 4 — Report each destination path and its line count, and confirm that no existing
 file was modified or replaced. Expected line counts: global 1167, domain-project-files 170,
-domain-disclosure 198, domain-rust 624, domain-tokio 348, domain-http-api 342, domain-unsafe-rust 320, domain-ebpf 465, domain-kernel-module 527, domain-html 297, domain-low-latency 848, domain-java 535,
-domain-python 585, domain-pyo3 377, domain-javascript 740, domain-typescript 207, domain-go 502, domain-rattle 496,
-domain-shell 445, domain-sql 402, domain-iam 455, domain-agent-tooling 52, domain-prose 163, project-relearn 52, project-stochos-lab 24,
-project-design-architecture-tool 95.
+domain-disclosure 198, domain-rust 624, domain-tokio 348, domain-http-api 342, domain-unsafe-rust 320, domain-ebpf 465, domain-kernel-module 527, domain-html 297, domain-low-latency 848, domain-java 538,
+domain-python 584, domain-pyo3 377, domain-javascript 740, domain-typescript 207, domain-go 502, domain-rattle 496,
+domain-shell 445, domain-sql 402, domain-iam 454, domain-agent-tooling 39, domain-prose 163, project-relearn 79, project-stochos-lab 55,
+project-design-architecture-tool 85.
 ```
 
 The expected line counts are in the prompt because they are the one check the person
