@@ -203,10 +203,8 @@ their provenance is, rather than being copied here.
 - [x] **36 codified rules, corpus 187 → 223, both homes created**, path-scoped to `**/*.sh` and
   `**/*.bash`, and to `**/*.sql`. The push gate requires both installed into `~/.claude` (and recorded
   in stochos-lab) before this corpus is pushed.
-- [ ] **`NOTHING YET — exposed`: no detector.** For shell the control exists and is not wired:
-  ShellCheck with `check-set-e-suppressed` and `check-extra-masked-returns`, over this repository's own
-  scripts first, as a stage of `scripts/check.sh`. It is a new tool on every machine that pushes, so
-  price it first `[R:price-every-dependency]`. For SQL the cheapest is a repository gate over `*.sql`:
+- [ ] **`NOTHING YET — exposed`: no detector.** For shell that is accepted:
+  George refused ShellCheck on 2026-12-22 (decisions log), so prose alone holds those rules. For SQL the cheapest is a repository gate over `*.sql`:
   `CREATE TABLE` without `STRICT`, `INSERT OR REPLACE`, and `NOT IN (SELECT`.
 - [ ] **`NOTHING YET — exposed`: the quoted behaviours were reproduced once, by hand.** The shell ones
   could be a script of fixtures, one per rule, as `probe-self-test` is.
