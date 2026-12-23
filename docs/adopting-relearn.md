@@ -30,10 +30,23 @@ The [manual](manual.md) is the command reference. Every command output below is 
 
 ## Once, before any project
 
-You do this once per machine or account, never per project.
+You do this once per account and once per machine, never per project. The library reaches the model in two places, depending on where you work.
 
-- **The binary:** `cargo install --git https://github.com/george-andrikopoulos/relearn --locked`. It needs a Rust toolchain that supports edition 2024, and `git`.
-- **The library, where the model can reach it:** the skills in [`claude-pack/`](../claude-pack/README.md) at user level (`~/.claude/skills/`, or uploaded to claude.ai), and the language layers in [`rules-pack/`](../rules-pack/) in `~/.claude/rules/`. `claude-pack/README.md` has the steps for each.
+**In the Claude app (desktop or web): the skills live on your claude.ai account.** Upload each skill folder from [`claude-pack/skills/`](../claude-pack/README.md) to your account once. Every conversation in the desktop app, on any machine, then has them, because they belong to the account, not to a machine. Nothing refreshes those copies: when a pushed commit changes `claude-pack/`, upload the changed skill again. relearn's own pre-push hook prints a reminder line when that happens.
+
+**In a codebase (at home or at work): clone the relearn repository.** The clone is where the rules come from on that machine:
+
+```sh
+git clone https://github.com/george-andrikopoulos/relearn
+cd relearn
+cargo install --path . --locked          # needs Rust with edition 2024 support, and git
+cp rules-pack/.claude/rules/domain-*.md ~/.claude/rules/      # language layers: load by file type
+for d in claude-pack/skills/global claude-pack/skills/domain-*; do   # the rest: skills
+  [ -e "rules-pack/.claude/rules/$(basename "$d").md" ] || cp -r "$d" ~/.claude/skills/
+done
+```
+
+These go in once, at user level, so every repository on the machine can reach them. A language layer (`domain-rust`, `domain-java`, and the rest in `rules-pack/`) goes in as a rules file, which loads whenever a matching file is read. Everything else (`global`, `domain-project-files`, `domain-low-latency` and the other domains with no file type) goes in as a skill, which the model opens when the task calls for it. The loop skips the skill copy of a language layer, so no layer loads twice, and it never copies a `project-*` skill, which describes one of relearn's own repositories. Check `~/.claude/skills/` for a folder of the same name first, because `cp -r` replaces it without asking. To pick up new or changed rules later, `git pull` in the clone and copy again. Nothing is copied into the projects you work on.
 
 From then on, every project you open has the whole library within reach, and the model chooses from it. Nothing about rules is copied into a project. A project carries only its **own** rules, the ones the library doesn't have, which the model writes with `relearn new` into the project's `rules/`.
 

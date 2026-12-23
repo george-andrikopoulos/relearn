@@ -37,6 +37,7 @@ them. `[R:doc-currency]`
 **Visibility (2026-11-07). Each item is public, and each is George's call:**
 
 - [x] **Done 2026-11-07: a GitHub Release on `v0.1.0`.** It was published on the existing tag (`a153e93`) with `--verify-tag`, so no new tag was created. The notes say no prebuilt binaries are attached.
+- [x] **Done 2026-12-23: the guide's one-time setup says where the library actually lives.** The skills are uploaded to the claude.ai account, because the Claude desktop app needs them there. On each machine that works in a codebase, including at work, the repository is cloned, its language layers go into `~/.claude/rules/`, and the other domains go into `~/.claude/skills/`. The install loop skips the skill copy of a language layer, so none loads twice. Refreshing means `git pull` and copying again, or uploading the changed skill again to claude.ai.
 - [ ] **Submit relearn to awesome-lists and Claude Code plugin hubs.** rulesync already appears in `awesome-claude-code`.
 - [ ] **`R:no-tool-attribution-in-public-artefacts` does not name the `commit-msg` hook yet.** Its `uncovered`
   still lists trailers given to `git commit`, which is true wherever the hook is not installed. Naming it
