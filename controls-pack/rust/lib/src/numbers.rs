@@ -47,8 +47,8 @@ pub struct Score(f64);
 impl Score {
     /// `None` for NaN. Both zeros become one.
     #[must_use]
-    pub fn new(value: f64) -> Option<Self> {
-        (!value.is_nan()).then_some(Self(if value == 0.0 { 0.0 } else { value }))
+    pub fn new(score: f64) -> Option<Self> {
+        (!score.is_nan()).then_some(Self(if score == 0.0 { 0.0 } else { score }))
     }
 }
 impl Ord for Score {

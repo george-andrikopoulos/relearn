@@ -31,15 +31,15 @@ pub struct Kilometers(f64);
 impl Miles {
     /// From a number.
     #[must_use]
-    pub const fn new(value: f64) -> Self {
-        Self(value)
+    pub const fn new(miles: f64) -> Self {
+        Self(miles)
     }
 }
 impl Kilometers {
     /// From a number.
     #[must_use]
-    pub const fn new(value: f64) -> Self {
-        Self(value)
+    pub const fn new(kilometers: f64) -> Self {
+        Self(kilometers)
     }
 }
 /// Takes miles.
