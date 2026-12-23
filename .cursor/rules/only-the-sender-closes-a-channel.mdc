@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Only the sender closes a channel, once; know which channel operations block forever and which panic [R:only-the-sender-closes-a-channel]
 
+> Partly held by type:held.Produce + type:receive-only-channel + lint:relearnvet/rawclose where the controls pack is installed; a reader that leaves early without an error, and a closed channel read without ok is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits moby fb0f15c89a, f138a5bba9; minio 7fd76dbb; traefik 09d5f597; prometheus 240ced237 -- read 2026-12-23, for what was added that day.
 
 | Operation | nil channel | open | closed |
@@ -40,4 +42,4 @@ alwaysApply: false
 Failure-mode check, for every channel: **who closes it, and what happens to each goroutine
 blocked on it if the other side has already gone?**
 
-<!-- relearn:generated v0.1.0 sha256=43bc2fd08da47a96bf196f1b0c8a78cd3e059302b0ff17b6faf387480a2330bc rules=R:only-the-sender-closes-a-channel -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=d261026bd5b326050f98e7cbf3ccd1c2891dd25cc714a1c94a58de41dcc604ad rules=R:only-the-sender-closes-a-channel -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Keep a length of time in time.Duration, and put the unit in the name of every bare number [R:a-duration-keeps-its-unit]
 
+> Partly held by type:time.Duration + type:held.Period + lint:relearnvet/timeunit where the controls pack is installed; whether the unit named where the number comes in is the unit of the sender is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits minio 67bd71b7; mimir 73ca8087; thanos 715e1604; nomad fe65d8050 -- read 2026-12-23.
 
 ```go
@@ -33,4 +35,4 @@ agree?**
 
 The wrap in `time.Duration(n) * time.Second` is `[R:an-integer-conversion-wraps-silently]`.
 
-<!-- relearn:generated v0.1.0 sha256=ab4718311211a870e7717d2318d002d4f56cc5567c04f72bf60376054f9a9e9d rules=R:a-duration-keeps-its-unit -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=42a338bfe5a1fe3c679682eb1902747a35e19b46d76240a205bede6cc585ea7a rules=R:a-duration-keeps-its-unit -- DO NOT EDIT; regenerate with `relearn build` -->

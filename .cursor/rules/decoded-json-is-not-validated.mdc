@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A struct `encoding/json` filled in is not a validated value: missing fields are zero, and unknown ones are ignored [R:decoded-json-is-not-validated]
 
+> Partly held by type:held.Decode + lint:forbidigo where the controls pack is installed; whether Check names every range and every relation between fields is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits gvisor ed38782b2; VictoriaMetrics baa1c24b3; gitea a25081f38 -- read 2026-12-23, for what was added that day.
 
 `encoding/json` fills in whatever it recognises and leaves everything else alone. A nil error
@@ -42,4 +44,4 @@ req, err := in.parse()               // required fields, ranges, domain types
 Failure-mode check, for every decoded input: **what does this code do with a request that omits
 a required field, or spells it wrong?**
 
-<!-- relearn:generated v0.1.0 sha256=6cb3381ce8012277e6dcea5e0c52a1e518a3b49775f719fbee5790d2e0785164 rules=R:decoded-json-is-not-validated -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=4da20f5799a8cde0769caff912680fb629419087f2a4ce0721aabe0b41d6a25a rules=R:decoded-json-is-not-validated -- DO NOT EDIT; regenerate with `relearn build` -->

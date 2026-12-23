@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Return the error to main: log.Fatal and os.Exit run no deferred call [R:a-fatal-log-runs-no-defer]
 
+> Partly held by lint:revive/deep-exit + lint:gocritic/exitAfterDefer where the controls pack is installed; Fatal of a logger other than the standard one, and how a goroutine hands its error to the owner is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits runc 0688288; nebula 8c50fc3; headscale 095844e -- read 2026-12-23.
 
 ```go
@@ -41,4 +43,4 @@ goroutine and in the others?**
 
 The Rust form is `[R:an-exit-runs-no-destructor]`.
 
-<!-- relearn:generated v0.1.0 sha256=3bd3aa7b181306a18ff368350c2b96ac069326ec20d878d2f7db03ad0cc60976 rules=R:a-fatal-log-runs-no-defer -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=77ba9ffdbdc0f2ac33aeb93eac0d5277bef2297d464acf1e2588f18a81819fb7 rules=R:a-fatal-log-runs-no-defer -- DO NOT EDIT; regenerate with `relearn build` -->

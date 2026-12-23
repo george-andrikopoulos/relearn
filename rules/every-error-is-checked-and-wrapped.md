@@ -6,7 +6,7 @@ home = { kind = "domain", name = "go" }
 created = "2026-12-12"
 origin = "codified"
 source = "Commits cockroach 2c0f584e05; temporal de1164621; consul 11e7a0d54; minio dc888659; cilium 34c3f3aaf2; vault 912a9e06d -- read 2026-12-23, for what was added that day"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:errcheck + lint:wrapcheck + lint:errorlint", uncovered = "whether the added context tells the reader which step failed and on what", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Go set. Go makes every failure a value the caller must deal with, which makes discarding it a one-character edit -- an underscore -- and makes the bare `return err` the shortest correct-looking line in any function; both pass the compiler."
 +++
 

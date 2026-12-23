@@ -6,7 +6,7 @@ home = { kind = "domain", name = "go" }
 created = "2026-12-12"
 origin = "codified"
 source = "Commits badger 0c13869; syncthing d324b2ac; pebble b47118f1 -- read 2026-12-23, for what was added that day"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:held.Guarded + lint:relearnvet/unlockpath + pack-test:heldtest.Hammer", uncovered = "state that is in no Guarded, and a race that no test executes", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Go set. Go's maps, slices and structs are not safe for concurrent use and its memory model gives a racy program no defined behaviour, yet the language makes sharing as easy as capturing a variable in a closure; the defect appears under load, intermittently, and only `-race` names it."
 +++
 

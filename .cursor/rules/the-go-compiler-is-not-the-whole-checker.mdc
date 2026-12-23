@@ -6,6 +6,8 @@ alwaysApply: false
 
 # vet, staticcheck, errcheck and the race detector run in the gate: `go build` passing proves little [R:the-go-compiler-is-not-the-whole-checker]
 
+> Partly held by lint:errcheck + pack-test:go-test-race where the controls pack is installed; whether the push and the CI job run gate.sh is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits tools 749de1fc7 -- read 2026-12-23, for what was added that day.
 
 Go's compiler is deliberately small. It refuses an import or a local that nothing uses, and
@@ -36,4 +38,4 @@ This is `[R:guarantee-needs-a-reader]` for a toolchain that ships its readers se
 Failure-mode check: **if I ignore an error or race on a map now, which command in the gate
 fails?**
 
-<!-- relearn:generated v0.1.0 sha256=75e6afa8d303c10653f40fa8cdccca5c5af5ea8250301c14c89253a6d2ff6ae0 rules=R:the-go-compiler-is-not-the-whole-checker -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=1a4304a41e32d66ba1792ef4186be62564f0f78c451b43f3b7cb5427bd18febe rules=R:the-go-compiler-is-not-the-whole-checker -- DO NOT EDIT; regenerate with `relearn build` -->

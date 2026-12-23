@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Wait for every process that you start, once, and only after you have read its output [R:a-started-process-is-waited-for]
 
+> Partly held by lint:relearnvet/startwait where the controls pack is installed; reading the pipe before Wait, a path that never reaches Wait, and a command kept in a field is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits kopia 35a69db; rclone ee92673e1; navidrome e6d717c; zellij 19c15917; ripgrep 5af7707 -- read 2026-12-23.
 
 A finished process stays in the table until its parent asks for the result. Killing it does not ask.
@@ -44,4 +46,4 @@ by then?**
 
 Rust's `Child` is the same: dropping it neither ends the process nor waits for it.
 
-<!-- relearn:generated v0.1.0 sha256=59adb919202b668d824a94f4c66a85557e545413ebcfcc4c68c34da2887c4f26 rules=R:a-started-process-is-waited-for -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=56d06c9ac71ea9224b1a949d1f4d35189f24e00010d7c4119cc9401fd6c4fec0 rules=R:a-started-process-is-waited-for -- DO NOT EDIT; regenerate with `relearn build` -->

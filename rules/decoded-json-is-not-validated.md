@@ -6,7 +6,7 @@ home = { kind = "domain", name = "go-service" }
 created = "2026-12-12"
 origin = "codified"
 source = "Commits gvisor ed38782b2; VictoriaMetrics baa1c24b3; gitea a25081f38 -- read 2026-12-23, for what was added that day"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:held.Decode + lint:forbidigo", uncovered = "whether Check names every range and every relation between fields", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Go set. `json.Unmarshal` returning nil reads as 'the input matched the type', and it means only that nothing was syntactically wrong; the decoder's defaults are permissive by design, and every one of them turns a malformed input into a valid-looking zero."
 +++
 

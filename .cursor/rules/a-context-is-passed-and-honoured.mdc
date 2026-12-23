@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A context is the first parameter of every call that can block, is never stored, and is honoured [R:a-context-is-passed-and-honoured]
 
+> Partly held by lint:contextcheck + lint:relearnvet/ctxblock + pack-test:heldtest.Stops where the controls pack is installed; whether a socket read, a long computation or work shared by several callers ends with the right context is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits argo-cd 773bd3ecb; tailscale f29f127a; thanos 9b5f1fe5; containerd 0bc9f7b54, b550526cc; minio b1c849be -- read 2026-12-23, for what was added that day.
 
 A `context.Context` carries a deadline and a cancellation signal down a call chain. It works
@@ -51,4 +53,4 @@ request built without one.
 Failure-mode check: **if the caller cancels now, which line in this call chain notices, and how
 soon?**
 
-<!-- relearn:generated v0.1.0 sha256=408373fe9cda1f988bdb554348b1810ea2db6cf03fa70515dabaf9c859395ca6 rules=R:a-context-is-passed-and-honoured -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=0d64ae09f8635650a5bc10a774d96cf11b68977b3ea3c661edebc091fe353981 rules=R:a-context-is-passed-and-honoured -- DO NOT EDIT; regenerate with `relearn build` -->

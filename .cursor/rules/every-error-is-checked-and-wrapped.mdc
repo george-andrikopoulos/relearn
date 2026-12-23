@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Every error is checked, wrapped with `%w` and context, and matched with errors.Is or errors.As [R:every-error-is-checked-and-wrapped]
 
+> Partly held by lint:errcheck + lint:wrapcheck + lint:errorlint where the controls pack is installed; whether the added context tells the reader which step failed and on what is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits cockroach 2c0f584e05; temporal de1164621; consul 11e7a0d54; minio dc888659; cilium 34c3f3aaf2; vault 912a9e06d -- read 2026-12-23, for what was added that day.
 
 ```go
@@ -39,4 +41,4 @@ Java forms.
 Failure-mode check, for every error this function receives: **if it happens in production, does
 the log line say which input, at which layer, caused it?**
 
-<!-- relearn:generated v0.1.0 sha256=bf951875348e5eb79246961847e3721de1dd6d27be66ef9705f7bda1f4efdfbe rules=R:every-error-is-checked-and-wrapped -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=a35c3ebbf11034e7d916b0c86f794d33ac956f7b803d4412f57cd42e18d36f4c rules=R:every-error-is-checked-and-wrapped -- DO NOT EDIT; regenerate with `relearn build` -->

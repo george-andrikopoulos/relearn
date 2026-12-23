@@ -6,6 +6,8 @@ alwaysApply: false
 
 # After Put, a pooled buffer belongs to someone else: copy out what you keep [R:a-pooled-buffer-is-not-yours-after-put]
 
+> Partly held by type:held.Buffers + lint:relearnvet/poolescape where the controls pack is installed; a callback or a called function that keeps a slice of the buffer is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits fasthttp 74a001d, 0098cd6, 7ce1896; nats-server d1b647e3, 960c45df; pebble 5ab34209; tracee 617f7026 -- read 2026-12-23.
 
 `Put` ends your right to the memory, and nothing checks that you stopped using it. The result is not a
@@ -38,4 +40,4 @@ Failure-mode check: **after this `Put`, which slice, goroutine or caller can sti
 Why a slice still reaches it is `[R:a-slice-shares-its-backing-array]`. In Rust the borrow checker refuses
 this.
 
-<!-- relearn:generated v0.1.0 sha256=fe9c6cd3b5d221cfdae371faf81edb09517073eebf7650ef76344a192f43812f rules=R:a-pooled-buffer-is-not-yours-after-put -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=7960f6758a4f35f87369bd1744b6c11607febfd60709ec65ec88cae014a561f0 rules=R:a-pooled-buffer-is-not-yours-after-put -- DO NOT EDIT; regenerate with `relearn build` -->

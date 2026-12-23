@@ -6,7 +6,7 @@ home = { kind = "domain", name = "go" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits minikube 001c4fc7b; seaweedfs 01fc31cb; hugo 4eb1650b; cli 927e4c7; act 014d71a -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:held.GuestPath + lint:relearnvet/remotepath", uncovered = "a path for a container, a bucket or a command line that is kept in a string", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Five Go projects had fixed it, in both directions. On Linux the two packages give the same text, so no test there can fail."
 +++
 

@@ -6,7 +6,7 @@ home = { kind = "domain", name = "go-service" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits weaviate aeaada8e; alertmanager f0be65e5; hugo 61e3122e; zed 7cca7bc6d -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:relearnvet/hostjoin + lint:govet/hostport + lint:nosprintfhostport", uncovered = "an address split at a colon by hand, and a host whose variable name does not say so", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Three Go projects and one Rust project had fixed it. Tests with a name or an IPv4 address pass, so it is found by the first user with an IPv6 network."
 +++
 
@@ -30,7 +30,8 @@ Both were run on Go 1.27. `url.Parse` refuses the first form as well, with `inva
 * **Look at text built for other programs**: a flag for `ssh`, a link in a page, a config file. No type
   checks them.
 * **`go vet` reports `Sprintf("%s:%d", host, port)`** when the text goes to `net.Dial` in the same function. It
-  said nothing for `host + ":80"`, or when another function made the call.
+  said nothing for `host + ":80"`, for the same `Sprintf` written inside a call of `net.DialTimeout`, or when
+  another function made the call.
 * **Put `::1` in the table of every test that has a host.**
 
 Failure-mode check: **what does this line make of the host `::1`?**

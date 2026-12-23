@@ -6,7 +6,7 @@ home = { kind = "domain", name = "go-service" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits VictoriaMetrics fe022ed79; vault 512398206, 6c9d585fe; prometheus c20c88e0d, 68d0d3eee; caddy c35ba558; syncthing 4dfb9d7c; gitea b6f15c794; mattermost d2a9819b2, 9d06c9de9; go e64f7ef03f -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:held.Handler + lint:relearnvet/answerreturn + pack-test:heldtest.Refuses", uncovered = "a handler of a framework with its own answer methods", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Eight projects had fixed it. Vault recorded its case as a security fix, and mattermost fixed six handlers in one commit after two in another."
 +++
 

@@ -6,7 +6,7 @@ home = { kind = "domain", name = "go" }
 created = "2026-12-12"
 origin = "codified"
 source = "Commits argo-cd 773bd3ecb; tailscale f29f127a; thanos 9b5f1fe5; containerd 0bc9f7b54, b550526cc; minio b1c849be -- read 2026-12-23, for what was added that day"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:contextcheck + lint:relearnvet/ctxblock + pack-test:heldtest.Stops", uncovered = "whether a socket read, a long computation or work shared by several callers ends with the right context", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Go set. Cancellation in Go is cooperative and travels only by being passed; one function in a chain that mints a fresh background context silently cuts every deadline above it off from every call below it, and nothing fails -- the work simply never stops."
 +++
 

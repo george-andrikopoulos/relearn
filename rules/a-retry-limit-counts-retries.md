@@ -6,7 +6,7 @@ home = { kind = "domain", name = "go-service" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits franz-go d0cb921; rqlite 18bf670; cpython e64395e8eb; authentik aa209efa9 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-test:heldtest.CountsRetries", uncovered = "a retry loop without such a test, and one word for attempts in setting, log and documentation", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Two Go projects, CPython and authentik had fixed it. In franz-go a limit of one retry gave no retry at all."
 +++
 

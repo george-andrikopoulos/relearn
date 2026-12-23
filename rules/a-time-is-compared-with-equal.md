@@ -6,7 +6,7 @@ home = { kind = "domain", name = "go" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits rclone c4531daa4; nats.go 5a64802; hugo b44b698e; VictoriaMetrics 86cf5b47e -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:staticcheck/QF1009 + lint:relearnvet/timekey", uncovered = "a comparison through any or a type parameter, and two times of different precision", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Four Go projects had fixed it. rclone refused to copy files, with the message that the source was being updated, when the time had not changed."
 +++
 

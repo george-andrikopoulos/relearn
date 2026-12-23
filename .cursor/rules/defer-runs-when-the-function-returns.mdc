@@ -6,6 +6,8 @@ alwaysApply: false
 
 # `defer` runs when the function returns, not the block, and a deferred Close on a written file is checked [R:defer-runs-when-the-function-returns]
 
+> Partly held by lint:gocritic/deferInLoop + lint:errcheck + lint:relearnvet/deferarg where the controls pack is installed; a Close error that is only logged, and an argument that is itself a call is held by this instruction alone, and without the pack so is the whole rule.
+
 `defer` schedules a call for when the **surrounding function** returns — not the loop body or
 the block.
 
@@ -49,4 +51,4 @@ func process(p string) error {
 Failure-mode check, for every `defer`: **when exactly does this run — and if it fails, who hears
 about it?**
 
-<!-- relearn:generated v0.1.0 sha256=30a565b63704e624b0054148fe6292c051c99b0b0e8d551014d9e8f4e482d979 rules=R:defer-runs-when-the-function-returns -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=c871be452cb097b368c2dea3f6cc8b4af0158bf4805609447f3a482a2c7c94b5 rules=R:defer-runs-when-the-function-returns -- DO NOT EDIT; regenerate with `relearn build` -->

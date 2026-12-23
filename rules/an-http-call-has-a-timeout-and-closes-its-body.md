@@ -6,7 +6,7 @@ home = { kind = "domain", name = "go-service" }
 created = "2026-12-12"
 origin = "codified"
 source = "Commits go 1179cfc9b4 -- read 2026-12-23, for what was added that day"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:held.Client + lint:forbidigo + lint:relearnvet/httplimits", uncovered = "a client inside an SDK, a server without a write timeout, and whether the limits fit the slowest caller", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Go set. The standard library's convenience functions are the shortest way to make a request or start a server, and both default to waiting forever; the omission shows only when a peer is slow, at which point every goroutine waiting on it piles up."
 +++
 

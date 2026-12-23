@@ -6,7 +6,7 @@ home = { kind = "domain", name = "go" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits fasthttp 74a001d, 0098cd6, 7ce1896; nats-server d1b647e3, 960c45df; pebble 5ab34209; tracee 617f7026 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:held.Buffers + lint:relearnvet/poolescape", uncovered = "a callback or a called function that keeps a slice of the buffer", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Four projects had fixed it. In fasthttp a handler could read the body of the next request on the connection. In a small Go 1.27 program, a slice kept after Put changed to the next user's text."
 +++
 

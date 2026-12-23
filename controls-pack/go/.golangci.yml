@@ -1,0 +1,97 @@
+# The Go rules as lints, for golangci-lint 2.16 and Go 1.27. Copy it to the root of the project.
+# Each line names the rule that it holds. What no published linter reports is in relearnvet, which runs beside it:
+#   go vet -vettool=$(command -v relearnvet) ./...
+version: "2"
+linters:
+  default: standard            # errcheck, govet, ineffassign, staticcheck, unused
+  enable:
+    - bodyclose                # an-http-call-has-a-timeout-and-closes-its-body
+    - containedctx             # a-context-is-passed-and-honoured (stored in a struct)
+    - contextcheck             # a-context-is-passed-and-honoured (chain broken)
+    - durationcheck            # an-integer-conversion-wraps-silently (duration * duration)
+    - errorlint                # every-error-is-checked-and-wrapped (%v, ==, type assertion)
+    - exhaustive               # an-iota-constant-is-not-a-closed-set
+    - forbidigo                # see settings
+    - forcetypeassert          # a-panic-stays-inside-its-package
+    - gochecksumtype           # an-iota-constant-is-not-a-closed-set (sum types, marked //sumtype:decl)
+    - gocritic                 # defer-runs-when-the-function-returns, a-slice-shares-its-backing-array
+    - gosec                    # integer conversion, server without timeouts, unpacking bombs
+    - nilerr                   # every-error-is-checked-and-wrapped (returns nil on an error)
+    - nilnesserr               # every-error-is-checked-and-wrapped (returns the wrong error)
+    - noctx                    # a-context-is-passed-and-honoured
+    - nolintlint               # a suppression names its linter and its reason
+    - nosprintfhostport        # an-address-is-joined-by-the-library (in a URL)
+    - revive                   # a-fatal-log-runs-no-defer (deep-exit)
+    - rowserrcheck             # a-loop-that-ends-is-asked-why
+    - sqlclosecheck            # defer-runs-when-the-function-returns
+    - usetesting               # t.Context, t.Setenv, t.TempDir in tests
+    - wrapcheck                # every-error-is-checked-and-wrapped (returned bare from another package)
+  settings:
+    errcheck:
+      check-blank: true            # off by default: without it `_ = f()` is not reported
+      check-type-assertions: true
+    exhaustive:
+      default-signifies-exhaustive: false
+    gochecksumtype:
+      default-signifies-exhaustive: false
+    govet:
+      enable: [nilness, shadow, unusedwrite]   # not part of `go vet`
+    gocritic:
+      enabled-checks: [deferInLoop]            # exitAfterDefer and appendAssign are on by default
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+    revive:
+      rules: [{name: deep-exit}]               # os.Exit and log.Fatal outside main
+    staticcheck:
+      # QF1009: time.Time with == [a-time-is-compared-with-equal]. SA1024: a set given to Trim
+      # [a-trim-takes-a-set-of-characters]. SA4011: a break that leaves only the select
+      # [a-loop-exit-names-what-it-leaves]. SA4023, SA5000, SA5004 and SA2000 are on too.
+      checks: ["all", "-ST1000", "-ST1020", "-ST1021", "-ST1022"]
+    wrapcheck:
+      extra-ignore-sigs: [.Err(), "errors.Join(", "context.Cause("]
+      ignore-package-globs: ["*/held"]         # its errors say what failed
+    forbidigo:
+      analyze-types: true
+      forbid:
+        - pattern: '^context\.(Background|TODO)$'
+          msg: a root context belongs in main and in tests [a-context-is-passed-and-honoured]
+        - pattern: '^panic$'
+          msg: return an error; a MustX for constants needs a nolint with its reason [a-panic-stays-inside-its-package]
+        - pattern: '^http\.(Get|Post|PostForm|Head|DefaultClient|ListenAndServe(TLS)?|Serve(TLS)?)$'
+          msg: no timeout [an-http-call-has-a-timeout-and-closes-its-body]
+        # From here on the raw form is forbidden because the held package has a safe one. A project that does not
+        # copy held deletes these lines, and with them the claims of controls.tsv that name held.
+        - pattern: '^http\.(Client\.(Do|Get|Post|PostForm|Head)|RoundTripper\.RoundTrip|Transport\.RoundTrip)$'
+          msg: use held.Client [an-http-call-has-a-timeout-and-closes-its-body, a-second-try-needs-a-new-body]
+        - pattern: '^http\.(Error|NotFound|ResponseWriter\.WriteHeader)$'
+          msg: use held.Handler, which gives its answer back [an-error-answer-ends-the-handler]
+        - pattern: '^bufio\.NewScanner$'
+          msg: use held.EachLine [a-loop-that-ends-is-asked-why]
+        - pattern: '^sql\.(DB|Tx|Conn|Stmt)\.Query(Context)?$'
+          msg: use held.Query [a-loop-that-ends-is-asked-why]
+        - pattern: '^json\.(Unmarshal(Read|Decode)?|NewDecoder)$'
+          msg: use held.Decode [decoded-json-is-not-validated]
+        - pattern: '^(io|ioutil)\.ReadAll$'
+          msg: use held.ReadAtMost [an-announced-length-is-a-claim]
+        - pattern: '^sync\.Pool$'
+          msg: use held.Buffers [a-pooled-buffer-is-not-yours-after-put]
+        - pattern: '^sync\.WaitGroup\.Go$'
+          msg: use held.Run and Scope.Go [every-goroutine-has-a-way-to-stop]
+        - pattern: '^atomic\.(Add|Load|Store|Swap|CompareAndSwap)(Int32|Int64|Uint32|Uint64|Uintptr)$'
+          msg: use atomic.Int64 and its like; a plain int64 panics on 32-bit systems and can be read without atomic [shared-state-is-locked-or-owned]
+  exclusions:
+    rules:
+      - path: '_test\.go$'
+        linters: [bodyclose, containedctx, contextcheck, errcheck, forbidigo, gosec, noctx, wrapcheck]
+      - path: '(^|/)main\.go$'         # a root context is right in main; the other bans hold there too
+        linters: [forbidigo]
+        text: 'context\.Background'
+      - path: '(^|/)held/'             # the one place that holds the raw forms
+        linters: [forbidigo]
+      - path: '(^|/)heldtest/'
+        linters: [bodyclose, contextcheck, errcheck, forbidigo, gosec, noctx, wrapcheck]
+issues:
+  uniq-by-line: false          # default true: one finding per line hides the second
+  max-issues-per-linter: 0
+  max-same-issues: 0
