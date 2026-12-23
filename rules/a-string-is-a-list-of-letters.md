@@ -24,6 +24,7 @@ def load(fields: list[str] | tuple[str, ...]) -> set[str]: ...    # now both cal
 
 * **Write the parameter as `list[str] | tuple[str, ...]`**, or `Collection[Field]` with a type of your own
   for the item. `Sequence[str]` and `Iterable[str]` both accept a bare string.
+  This also refuses a set, dictionary keys and a generator, so add what your callers really pass.
 * **At a boundary, refuse it by name**: `if isinstance(fields, str): raise TypeError(...)`. Settings, URL
   parameters and class attributes are not type-checked.
 * **Refuse, or wrap it as `[fields]`, but do it once, where the value comes in.** Airflow wrapped one of two

@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Read what arrives, up to a limit: a length in the input is only a claim [R:an-announced-length-is-a-claim]
 
-> Written down from Commits go-redis ea914d1; etcd 1b01776cc; pebble 0ce8e60f; moby d8e4dfe7ed -- read 2026-12-23.
+> Written down from Commits go-redis ea914d1; pebble 0ce8e60f; pgx 83ffb3c; rclone efc8adb0e; go a5a336cda2 -- read 2026-12-23.
 
 ```go
 buf := make([]byte, announced)          // wrong: two bytes reserve 60 MB, and a huge value panics
@@ -37,4 +37,4 @@ Failure-mode check: **what is the most memory that ten bytes from outside can ma
 The arithmetic is `[R:an-integer-conversion-wraps-silently]`. The Rust form is
 `[R:bytes-from-outside-never-reach-a-panic]`.
 
-<!-- relearn:generated v0.1.0 sha256=bb7311b3d5e069a3ef4774854d50ee111309339daf5f317936013d72c930f2d5 rules=R:an-announced-length-is-a-claim -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=4c7a002e6361020048bacd2db9fae7a192b27df51b1145c6cc1160679d2acdb7 rules=R:an-announced-length-is-a-claim -- DO NOT EDIT; regenerate with `relearn build` -->

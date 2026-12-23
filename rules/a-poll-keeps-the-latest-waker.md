@@ -5,9 +5,9 @@ error_class = "Storing a waker only when none is stored, or returning `Pending` 
 home = { kind = "domain", name = "tokio" }
 created = "2026-12-23"
 origin = "codified"
-source = "Commits quinn 933efede, cdd79406, 8fe66c31; hyper 743a3ba0; sqlx c0ec9c0b, ea37ec4a; tokio 471d65de -- read 2026-12-23; extended from commits h2 4549c4f, 30998f2; wasmtime b6eef2233; polars ab2624867; qdrant 138ce731b; vector 308d2469b, read 2026-12-23"
+source = "Commits quinn 933efede, cdd79406, 8fe66c31; hyper 743a3ba0; sqlx c0ec9c0b, ea37ec4a; tokio 471d65de -- read 2026-12-23; extended from commits h2 4549c4f, 30998f2; wasmtime b6eef2233; polars ab2624867, read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Four of the six Rust projects had fixed it. With tokio 1.55, a future polled once and then moved into a spawned task was never woken when it kept its first waker, and was woken when it kept the latest."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Five Rust projects had fixed it. With tokio 1.55, a future polled once and then moved into a spawned task was never woken when it kept its first waker, and was woken when it kept the latest."
 +++
 
 A future that returns `Pending` must have arranged for someone to wake it. The waker belongs to the

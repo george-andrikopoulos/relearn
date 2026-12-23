@@ -22,6 +22,7 @@ String.format("i=%d", 4096);                       // ar-EG: i= and four Arabic 
 * **Give `toLowerCase` and `toUpperCase` a locale each time.** `Locale.ROOT` for keywords, headers, enum
   names, file extensions and map keys. The user's own locale for text that a person reads.
 * **Compare with `equalsIgnoreCase`** where you only compare. It does not use a locale.
+  It does accept two letters from outside ASCII, the dotless i and the Kelvin sign, for `i` and `k`.
 * **`String.format` and `formatted` change numbers too.** `%d` takes the digits of the locale and `%.1f` its
   decimal sign: `1,5` in German. `%s` and `%x` do not.
 * **`DecimalFormat` takes `DecimalFormatSymbols.getInstance(Locale.ROOT)`** when a program reads the result.
@@ -35,7 +36,7 @@ The same mistake with character sets is `[R:open-names-its-encoding]`.
 
 ## The function you give computeIfAbsent does not touch the map [R:a-map-function-leaves-the-map-alone]
 
-> Written down from Commits spring-framework f5d36aa47a; trino 8a6390c245; pulsar 344905f136; junit5 61d2d52c8; elasticsearch b154c843065 -- read 2026-12-23.
+> Written down from Commits spring-framework f5d36aa47a; trino 8a6390c245; pulsar 344905f136; junit5 f29de38d1; elasticsearch b154c843065 -- read 2026-12-23.
 
 `ConcurrentHashMap` runs your function while it holds the lock on that part of the table.
 
@@ -54,6 +55,8 @@ Long fib(int n) {
 ```
 
 * **Work the value out first, then call `putIfAbsent`**, where doing the work twice does no harm.
+  Where the value is an object that others share, use what `putIfAbsent` returns: if it is not null, another
+  thread won, and yours is not in the map.
 * **Where the work may run only once, store a future.** Put a new `CompletableFuture` with `putIfAbsent`; the
   thread that won completes it, outside the map. The same key asked for again inside its own load still
   waits for itself.
@@ -825,4 +828,4 @@ serializable.
 Failure-mode check, before adding the interface: **what does this class's constructor check,
 and am I content for a byte stream to skip it?**
 
-<!-- relearn:generated v0.1.0 sha256=266a88ebd3ad04097b01622c59b2f1cad64e3f205bd7fb97ca6a621ecb28fa63 rules=R:a-case-change-names-its-locale,R:a-map-function-leaves-the-map-alone,R:a-permit-is-given-back-once-on-every-path,R:a-repeating-task-catches-its-own-errors,R:a-speculated-path-deoptimises-when-the-input-changes,R:a-view-is-not-a-copy,R:a-wrapper-type-is-not-free-here,R:an-interrupt-is-passed-on,R:close-what-you-open,R:design-for-inheritance-or-forbid-it,R:elapsed-time-is-a-nanotime-difference,R:equality-is-one-contract,R:exceptions-name-what-failed,R:identity-is-not-equality-for-boxes,R:no-reference-to-internals-escapes,R:null-is-not-a-value,R:publish-safely-or-not-at-all,R:seal-the-alternatives,R:serializable-is-a-second-constructor -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=8f64aaba0913a42efc3291a9076d307c3cf500b8cda1a5f4bde06c81365d7f70 rules=R:a-case-change-names-its-locale,R:a-map-function-leaves-the-map-alone,R:a-permit-is-given-back-once-on-every-path,R:a-repeating-task-catches-its-own-errors,R:a-speculated-path-deoptimises-when-the-input-changes,R:a-view-is-not-a-copy,R:a-wrapper-type-is-not-free-here,R:an-interrupt-is-passed-on,R:close-what-you-open,R:design-for-inheritance-or-forbid-it,R:elapsed-time-is-a-nanotime-difference,R:equality-is-one-contract,R:exceptions-name-what-failed,R:identity-is-not-equality-for-boxes,R:no-reference-to-internals-escapes,R:null-is-not-a-value,R:publish-safely-or-not-at-all,R:seal-the-alternatives,R:serializable-is-a-second-constructor -- DO NOT EDIT; regenerate with `relearn build` -->

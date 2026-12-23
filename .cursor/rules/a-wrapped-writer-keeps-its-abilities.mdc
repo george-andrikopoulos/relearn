@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Give a wrapped ResponseWriter an Unwrap method [R:a-wrapped-writer-keeps-its-abilities]
 
-> Written down from Commits traefik 98720726; tailscale 523b626a; gin d75fcd4; mattermost 07d63e7f8 -- read 2026-12-23.
+> Written down from Commits traefik 98720726; tailscale 523b626a; gin c1d06e3, d75fcd4; mattermost 07d63e7f8; grafana bd45efac76 -- read 2026-12-23.
 
 An embedded interface passes on only its own methods. `http.ResponseWriter` has three, and `Flush` and
 `Hijack` are not among them.
@@ -25,7 +25,11 @@ err := http.NewResponseController(w).Flush()   // not: w.(http.Flusher)
 On Go 1.27.5 the server's own writer was an `http.Flusher`, and the wrapper was not. The controller returned
 `feature not supported` without `Unwrap`, and worked with it.
 
-* **Write `Unwrap` in every wrapper.** `http.ResponseController` follows it to the writer that can do the work.
+* **Write `Unwrap` in every wrapper that passes bytes straight on.** `http.ResponseController` follows it to
+  the writer that can do the work.
+* **A wrapper that holds bytes back needs its own `FlushError`**, which empties its buffer and then flushes the
+  inner writer. With only `Unwrap` around a gzip writer, `Flush` returned no error, and the client got the
+  gzip header without the line.
 * **Call the controller in the handler, and check its error.** A type assertion does not look through
   `Unwrap`: it gave `false` for both wrappers.
 * **Add a real `Flush` only where an older library asserts for it.** Do not claim a method that the inner
@@ -37,4 +41,4 @@ On Go 1.27.5 the server's own writer was an `http.Flusher`, and the wrapper was 
 
 Failure-mode check, for each wrapper: **what could the inner value do that this one cannot?**
 
-<!-- relearn:generated v0.1.0 sha256=da928949200f1710b23bb3529aa0655131547043b59880dbe9234c789c919926 rules=R:a-wrapped-writer-keeps-its-abilities -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=560f33dab3afa2859f62bb1a51433319aa96016d51fd6aa33db6bf9ba88033fe rules=R:a-wrapped-writer-keeps-its-abilities -- DO NOT EDIT; regenerate with `relearn build` -->

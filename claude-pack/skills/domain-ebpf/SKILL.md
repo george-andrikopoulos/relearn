@@ -376,7 +376,8 @@ the same with one program: 0 overwritten, but 100405 runs skipped by the kernel'
 ```
 
 * **Give each program its own scratch map**, unless its hooks run with preemption off and no interrupt
-  uses the buffer. fentry, fexit and LSM programs stop only migration to another CPU. In the same test two
+  uses the buffer. fentry, fexit, tp_btf and LSM
+  programs stop only migration to another CPU. In the same test two
   kprobes and two syscall raw tracepoints did not collide.
 * **Claim the buffer, and test the claim before you send.** Write an owner id first. If it changed, drop the
   record and count it (`[R:a-dropped-event-is-counted]`). Falco does this.
@@ -521,4 +522,4 @@ clang release keep it fixed?**
 
 The commonest cause found this way is `[R:a-bounds-check-is-on-the-register-it-guards]`.
 
-<!-- relearn:generated v0.1.0 sha256=c95a7c4d4fab69144d2268bdea466f609f26695980a0eacf87d6b148894e73d7 rules=R:a-bounds-check-is-on-the-register-it-guards,R:a-bpf-loader-holds-cap-bpf-not-root,R:a-bpf-program-lives-as-long-as-its-last-reference,R:a-bpf-program-loads-on-every-kernel-it-ships-to,R:a-bpf-record-is-defined-once,R:a-dropped-event-is-counted,R:a-full-map-refuses-the-update,R:a-kernel-field-is-read-through-core,R:a-kfunc-is-probed-on-the-running-kernel,R:a-kprobe-names-a-symbol-the-compiler-chose,R:a-per-cpu-buffer-has-one-user-at-a-time,R:a-probe-runs-on-the-core-it-traces,R:a-shared-bpf-counter-is-per-cpu-or-atomic,R:a-skeleton-is-configured-before-load,R:a-verifier-rejection-is-read-at-its-instruction -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=b7aa20a550588cc460355e12a1e7e10f2361b3ed3b9f6b9475350cb8f2e487a3 rules=R:a-bounds-check-is-on-the-register-it-guards,R:a-bpf-loader-holds-cap-bpf-not-root,R:a-bpf-program-lives-as-long-as-its-last-reference,R:a-bpf-program-loads-on-every-kernel-it-ships-to,R:a-bpf-record-is-defined-once,R:a-dropped-event-is-counted,R:a-full-map-refuses-the-update,R:a-kernel-field-is-read-through-core,R:a-kfunc-is-probed-on-the-running-kernel,R:a-kprobe-names-a-symbol-the-compiler-chose,R:a-per-cpu-buffer-has-one-user-at-a-time,R:a-probe-runs-on-the-core-it-traces,R:a-shared-bpf-counter-is-per-cpu-or-atomic,R:a-skeleton-is-configured-before-load,R:a-verifier-rejection-is-read-at-its-instruction -- DO NOT EDIT; regenerate with `relearn build` -->

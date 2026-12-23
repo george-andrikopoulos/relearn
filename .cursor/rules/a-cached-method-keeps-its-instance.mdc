@@ -21,7 +21,8 @@ class Report:
         return sum(row[0] for row in self.rows)
 ```
 
-* **For a value without arguments, use `functools.cached_property`.**
+* **For a value without arguments, use `functools.cached_property`.** It is not computed again when the
+  fields change, and a class with `__slots__` raises `TypeError` unless `__dict__` is one of them.
 * **For a method with arguments, make the cache in `__init__`**: `self.total = lru_cache(128)(self._total)`.
   It dies with the instance, though only the cyclic collector frees that pair.
 * **Or cache a module-level function** that takes the values it needs, not `self`.
@@ -34,4 +35,4 @@ class Report:
 
 Failure-mode check: **when the last user of this object lets it go, what still holds it?**
 
-<!-- relearn:generated v0.1.0 sha256=dcfbc4d9472a731b0905fab49472068db4e7c2fe1468711732a1012bd4183421 rules=R:a-cached-method-keeps-its-instance -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=4ab6b03ad545cec2fbfd0e13ef497cd0c8b4886b40417afa6f373e9918531315 rules=R:a-cached-method-keeps-its-instance -- DO NOT EDIT; regenerate with `relearn build` -->

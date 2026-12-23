@@ -68,10 +68,12 @@ pending.get(id)?.resolve(msg); pending.delete(id);
 try { onMessage(msg); } catch (err) { reportError(err); }
 ```
 
-* **Do your own steps first, call out last.**
+* **Do your own steps first, call out last.** One step waits: say that a queue message is done only after its
+  handler has succeeded, or a failure loses the message.
 * **Do not swallow the error, and do not mistake it for your own.** socket.io caught it together with its
   decoder's errors, and dropped the connection. Report it: `reportError(err)` in a browser, or
-  `queueMicrotask(() => { throw err; })`, which reaches the process handler in Node.
+  `queueMicrotask(() => { throw err; })` in Node, which has no `reportError`. That ends the process unless it
+  has an `uncaughtException` handler, so a server passes the error to its logger.
 * **An `async` handler fails later**, as a promise nobody holds. When it may be either, use
   `Promise.resolve().then(() => handler(msg)).catch(report)`.
 * **Guard the handlers of errors too**: `onError`, an error formatter, a logger. In trpc a formatter that
@@ -822,4 +824,4 @@ It is `[R:a-value-is-bound-never-spliced]` for a page instead of a query.
 Failure-mode check, for each place that text reaches the page: **what happens if it is
 `<img src=x onerror=alert(1)>`?**
 
-<!-- relearn:generated v0.1.0 sha256=38a66bb141b8e57f6ced826f53540ecec3f23f548c8197bba6a95e574291753e rules=R:a-binding-is-const-and-never-var,R:a-callback-receives-more-than-you-named,R:a-callback-you-were-given-can-throw,R:a-caught-value-is-unknown,R:a-date-string-says-its-zone,R:a-delay-is-a-minimum-and-has-a-ceiling,R:a-dictionary-is-a-map,R:a-fetch-resolves-on-an-error-status,R:a-global-regex-keeps-its-place,R:a-key-press-may-belong-to-the-input-method,R:a-listener-is-removed-by-its-owner,R:a-long-task-blocks-every-other,R:a-method-passed-is-unbound,R:a-number-is-not-an-integer,R:a-regex-can-take-exponential-time,R:a-string-is-counted-in-code-units,R:an-array-is-walked-with-for-of,R:an-error-event-needs-a-listener,R:an-import-cycle-reads-a-name-too-early,R:an-install-runs-other-peoples-code,R:every-promise-is-awaited-or-handled,R:json-drops-what-it-cannot-say,R:nullish-is-not-falsy,R:plain-javascript-can-be-type-checked,R:readonly-is-a-compile-time-promise,R:sort-takes-a-comparator,R:state-read-before-an-await-is-stale-after-it,R:text-never-becomes-html -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=b80e7bba0736fef609bf21f82057ab32e980ff9c9f8241171c6376e54e18226d rules=R:a-binding-is-const-and-never-var,R:a-callback-receives-more-than-you-named,R:a-callback-you-were-given-can-throw,R:a-caught-value-is-unknown,R:a-date-string-says-its-zone,R:a-delay-is-a-minimum-and-has-a-ceiling,R:a-dictionary-is-a-map,R:a-fetch-resolves-on-an-error-status,R:a-global-regex-keeps-its-place,R:a-key-press-may-belong-to-the-input-method,R:a-listener-is-removed-by-its-owner,R:a-long-task-blocks-every-other,R:a-method-passed-is-unbound,R:a-number-is-not-an-integer,R:a-regex-can-take-exponential-time,R:a-string-is-counted-in-code-units,R:an-array-is-walked-with-for-of,R:an-error-event-needs-a-listener,R:an-import-cycle-reads-a-name-too-early,R:an-install-runs-other-peoples-code,R:every-promise-is-awaited-or-handled,R:json-drops-what-it-cannot-say,R:nullish-is-not-falsy,R:plain-javascript-can-be-type-checked,R:readonly-is-a-compile-time-promise,R:sort-takes-a-comparator,R:state-read-before-an-await-is-stale-after-it,R:text-never-becomes-html -- DO NOT EDIT; regenerate with `relearn build` -->

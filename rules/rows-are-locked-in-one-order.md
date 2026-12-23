@@ -7,7 +7,7 @@ created = "2026-12-23"
 origin = "codified"
 source = "Commits mattermost b70f1d859; keycloak 2a95d0abfa; metabase 420f9f0092; discourse dd4650d609; mastodon 1a22eff1e; coolify d9ab3d1e8 -- read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Six projects had fixed a deadlock of this kind. Reproduced on PostgreSQL 19.0: rows 1, 2 against 2, 1 ended with SQLSTATE 40P01, and both in the order 1, 2 committed. On MySQL 9.7.4 two sessions that deleted a missing row and then inserted it ended with error 1213."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Six projects had fixed a deadlock. In three the cause was the order, or a lock made stronger later: mattermost, keycloak and coolify. Reproduced on PostgreSQL 19.0: rows 1, 2 against 2, 1 ended with SQLSTATE 40P01, and both in the order 1, 2 committed. On MySQL 9.7.4 two sessions that deleted a missing row and then inserted it ended with error 1213."
 +++
 
 ```sql
@@ -20,7 +20,9 @@ UPDATE item SET v = v + 1 WHERE id = ANY ($1);
   `UPDATE` over many rows promises no order.
 * **Order the tables too.** Write down which comes first, for example the parent before the child.
 * **Take the strong lock at once.** Two sessions that read with `FOR SHARE` and then update the same row block
-  each other (reproduced). Use `FOR UPDATE` for a row you will write.
+  each other (reproduced). Use `FOR UPDATE` for a row you will write. In
+  PostgreSQL `FOR NO KEY UPDATE` is enough while the key stays the same. `FOR UPDATE` on a parent also made
+  the insert of a child row wait.
 * **Touch only the rows that change**, and do what can wait after the commit: counters, statistics, the
   search index. Discourse and Mastodon moved such an update out of the transaction.
 * **MySQL also locks the gap where a missing row would be**, at its default level. Look the rows up first and

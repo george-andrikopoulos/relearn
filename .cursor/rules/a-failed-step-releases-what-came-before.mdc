@@ -27,7 +27,8 @@ func open(addr string) (_ *Conn, err error) {
 ```
 
 * **Write the failure release on the line after the acquire**, as a `defer` that reads a named error
-  result. It then covers every later `return`, with the ones added next year.
+  result. It then covers every later `return`, with the ones added next year. A panic leaves the error nil, so
+  this does not close: where a caller recovers, release on a flag that only success sets.
 * **Name the error result.** Without a name the `defer` reads a local variable that the `return` never
   set.
 * **Say where ownership moves.** Where success is not the end of the function, use a flag such as
@@ -46,4 +47,4 @@ who can still close it?**
 `[R:defer-runs-when-the-function-returns]` is the case where the function keeps the thing to itself.
 `[R:init-unwinds-in-reverse-what-it-did]` is the kernel-module form.
 
-<!-- relearn:generated v0.1.0 sha256=8179135d4278679af41ccce8f3af71561e790d39f4cf75cf836c0995dc4bc22f rules=R:a-failed-step-releases-what-came-before -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=29667175b8991563a714ac6423bc367c92799f83832f0063fe6a265e68284e75 rules=R:a-failed-step-releases-what-came-before -- DO NOT EDIT; regenerate with `relearn build` -->

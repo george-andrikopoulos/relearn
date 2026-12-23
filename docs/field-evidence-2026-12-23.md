@@ -3,7 +3,7 @@
 A dated snapshot. Most rules here were written from documentation. This is what happened when they were
 compared with bugs that real projects had to fix. The first pass covered Go, tokio, Rust and unsafe Rust. The
 second, later the same day, covered the other languages and went back to Go and Rust with more projects. The
-third ran the claims of the rules themselves, in every home.
+third ran the claims of the rules themselves, in every home. A review then opened the diffs behind the new rules.
 
 # First pass
 
@@ -275,3 +275,33 @@ A rule needed the same mistake, fixed in at least three projects. The commits ar
   the no-syscall rule, tokio-console, and the examples of `verify-the-abstraction-compiled-away`,
   `errors-name-what-failed` and `module-visibility-is-deliberate`.
 - Whether any of these rules changes what a model writes has still not been measured.
+
+# Review of the new rules
+
+Two reviewers who had not written the rules opened the diff of every commit cited by the 66 rules added that
+day, and ran the examples. The rules had already been published, so what follows corrects published text.
+
+| Verdict on a citation | Rows |
+|---|---|
+| supports the rule | 498 |
+| weak: near the mistake, or behind one bullet only | 96 |
+| does not show the mistake | 17 |
+
+Citations that do not show the mistake were removed or replaced. **One rule had fewer than three projects**,
+`an-announced-length-is-a-claim`; three more were found, and it now has five. Many `incident` texts gave a
+project count that was too high, and those are corrected.
+
+| Rule | What was wrong |
+|---|---|
+| `a-comparator-is-a-total-order` | the example sorted by `to_bits()`, which puts negative numbers last |
+| `a-wait-is-capped-before-it-grows` | the Rust line stopped at 4.3 s for a base of 1 ns; the Go loop ran on with a base of zero |
+| `a-loop-that-ends-is-asked-why` | after a broken read the loop does see something: the line that was cut off |
+| `a-wrapped-writer-keeps-its-abilities` | `Unwrap` alone breaks `Flush` for a wrapper that buffers |
+| `a-local-server-checks-host-and-origin` | the check let through a GET from another site, which carries no `Origin` |
+| `a-return-address-is-parsed-before-it-is-followed` | a `blob:` address has your origin and was accepted |
+| `a-tools-output-depends-on-the-locale` | `[[:lower:]]` as a guard accepts é and ß under UTF-8 |
+| `a-lock-is-taken-in-one-step` | it did not say that deleting the file under `flock` lets a second run in |
+| `a-hash-map-has-no-order` | nomad's semgrep rule forbids the clock, not walks over a map |
+
+The lesson is about method. The third pass had read titles and messages for most commits, and 17 of 611
+citations did not hold when the diff was opened.

@@ -7,7 +7,7 @@ created = "2026-12-23"
 origin = "codified"
 source = "Commits nushell 4c8bc5868, d52c66f0a; influxdb 92133efbc; cargo 016f414a5; qdrant e941be438, ce468c04f; vector ef57b2316; uv 4861b285b; polars 8b8dc1e82 -- and in Go alertmanager f0f37b91 -- read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Seven Rust projects had fixed it. In Rust 1.96, taking the first byte of a one-letter accented string panicked."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Six Rust projects had fixed it. In Rust 1.96, taking the first byte of a one-letter accented string panicked."
 +++
 
 A `&str` is indexed in bytes, and `&s[..n]` panics when `n` is inside a character. English test data

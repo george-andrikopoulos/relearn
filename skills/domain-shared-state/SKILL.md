@@ -54,6 +54,7 @@ write and sync the marker       only now may anything say "use data"
 * **Sync the file before the rename**, and stop if the sync fails. A failed sync can drop the data, so
   a second try that succeeds proves nothing. neon ends the process instead.
 * **Sync the folder after the rename**, not the file again. neon had synced the wrong one.
+  Windows refuses the call: Go says `Access is denied`. Skip it there, and only there.
 * **Sync before you write whatever refers to it**: a marker, a manifest, a log record. Pebble created
   a file and its marker, then synced the folder once, and a crash could keep only the marker.
 * **Do the same when the file already exists.** A retry that finds it does not know that the earlier
@@ -195,4 +196,4 @@ no lock and waits for nothing?**
 Local forms: `[R:shared-state-is-locked-or-owned]` (Go), `[R:a-lock-is-hidden-behind-sync-methods]`
 (tokio), `[R:never-block-on-a-rust-lock-while-attached]` (pyo3).
 
-<!-- relearn:generated v0.1.0 sha256=e83ba7bcef13b809e03df9b6794419c9f787d4be76f573341b82e556cc60b1c8 rules=R:a-check-before-the-lock-is-made-again-inside,R:a-file-is-on-disk-before-its-name-points-to-it,R:a-state-is-recorded-before-it-is-announced,R:a-worker-that-stops-tells-its-waiters,R:an-argument-is-read-not-edited,R:only-your-own-code-runs-under-a-lock -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=e467baf1ed924f4a948332eb60b8e850a9470491dc94539311dcbcd693654fa6 rules=R:a-check-before-the-lock-is-made-again-inside,R:a-file-is-on-disk-before-its-name-points-to-it,R:a-state-is-recorded-before-it-is-announced,R:a-worker-that-stops-tells-its-waiters,R:an-argument-is-read-not-edited,R:only-your-own-code-runs-under-a-lock -- DO NOT EDIT; regenerate with `relearn build` -->

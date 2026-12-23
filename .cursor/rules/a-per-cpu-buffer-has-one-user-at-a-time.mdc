@@ -27,7 +27,8 @@ the same with one program: 0 overwritten, but 100405 runs skipped by the kernel'
 ```
 
 * **Give each program its own scratch map**, unless its hooks run with preemption off and no interrupt
-  uses the buffer. fentry, fexit and LSM programs stop only migration to another CPU. In the same test two
+  uses the buffer. fentry, fexit, tp_btf and LSM
+  programs stop only migration to another CPU. In the same test two
   kprobes and two syscall raw tracepoints did not collide.
 * **Claim the buffer, and test the claim before you send.** Write an owner id first. If it changed, drop the
   record and count it (`[R:a-dropped-event-is-counted]`). Falco does this.
@@ -43,4 +44,4 @@ record are still its own?**
 
 A counter shared between CPUs is `[R:a-shared-bpf-counter-is-per-cpu-or-atomic]`.
 
-<!-- relearn:generated v0.1.0 sha256=9b3c41375dade254c3e08763031cf5c342af69fffd29d9087e7d034a5cf8c13e rules=R:a-per-cpu-buffer-has-one-user-at-a-time -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=42dc62b345c04ebacd04f706fe91d2f09cb699c57c31287cafdbf753ec17cad6 rules=R:a-per-cpu-buffer-has-one-user-at-a-time -- DO NOT EDIT; regenerate with `relearn build` -->

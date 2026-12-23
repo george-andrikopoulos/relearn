@@ -155,8 +155,11 @@ DELETE FROM codes WHERE code_hash = ? AND expires_at > ? RETURNING user_id;
   seconds and often more, so without a record it can be used again. Keep a record of used proofs as long as
   the proof is accepted, clock allowance included. node-oidc-provider and better-auth kept it too short.
 * **Bring the code to one form before both checks.** In gitea a space around a used code made it look new.
-* **Treat a second use as a signal.** For a refresh token, end the whole family (RFC 9700 4.14.2), and
-  allow a short grace period for a client that asked twice.
+* **Treat a second use as a signal.** For a refresh token, end the whole family (RFC 9700 4.14.2). A grace
+  period for a client that asked twice is not in that RFC, and a thief can use it too, so keep it to seconds.
+* **Limit the wrong tries.** Six digits are a million values: count the failures for each account (RFC 4226
+  7.3), and store such a code under a keyed hash, since a plain one is searched at once.
+* **Spend a mailed link on a POST.** Programs that scan mail open links. Show a page with a button.
 * **Store a hash of the code**, with an expiry that is checked in the same statement.
 * **Test it with many requests at once.** Exactly one may succeed. In SQLite, eight threads with one code:
   read-then-write accepted it more than once in 200 rounds of 200, and each single statement above never.
@@ -233,6 +236,8 @@ const same = (given, expected) => timingSafeEqual(mac(given), mac(expected));
 
 * **Use the library's function**: `timingSafeEqual` in Node, `hmac.compare_digest` in Python,
   `subtle.ConstantTimeCompare` in Go, `MessageDigest.isEqual` in Java, the `subtle` crate in Rust.
+* **In Python, pass bytes.** `hmac.compare_digest` raises `TypeError` for a `str` that is not ASCII, so a
+  strange token becomes a 500.
 * **Hash both sides first.** Node's function throws when the lengths differ, and an error for a wrong
   length is an answer of its own. Go's returns at once.
 * **Do not pad to an equal length by hand.** With a buffer sized by `string.length`, "éa" was equal to "éb".
@@ -250,7 +255,7 @@ Storing only the hash is also in `[R:a-one-time-code-is-spent-in-one-step]`.
 
 ## A sign-in starts a new session, with a new identifier [R:a-sign-in-starts-a-new-session]
 
-> Written down from Commits passport 7e9b9cf, a77271f; gitea bcc13f388, 97d5ec2ae; grafana 1e5778174c; authelia 3816aa4df, bf517e6bd -- read 2026-12-23.
+> Written down from Commits passport 7e9b9cf, a77271f; gitea bcc13f388; grafana 1e5778174c; authelia 3816aa4df, bf517e6bd -- read 2026-12-23.
 
 The identifier in the cookie is the key to the session. If it was there before the sign-in, someone else
 may know it: from a shared computer, a sister site that can set cookies, or a link.
@@ -276,8 +281,8 @@ Without `regenerate`, the cookie planted before the sign-in answered as the user
   attacker put there.
 * **Accept only identifiers that you made.** An unknown one gets a new session, not one under that name.
 * **End the session at sign-out in the store too**, not only in the browser.
-* **Name the cookie with `__Host-`**, and set `Secure`, `HttpOnly` and `SameSite`. No sister site can then set
-  it.
+* **Name the cookie with `__Host-`**, and set `Secure`, `Path=/`, `HttpOnly` and `SameSite`. No sister site can
+  then set it. With a `Domain`, or another path, the browser refuses the cookie.
 * **Test it**: take a cookie, sign in with it, and use the old value again. It must be nobody.
 
 Failure-mode check: **if I knew this browser's cookie an hour before the sign-in, what can I do now?**
@@ -392,7 +397,7 @@ would still authenticate?**
 
 ## Know a user by issuer and subject, never by an email address [R:an-email-address-is-not-an-identity]
 
-> Written down from Commits casdoor 7c6e5206, 1a406376, d929e6a2; cal.com 9ae238175; zitadel 2ad5cf14, dbbab754; supabase auth deb6d9e; vaultwarden 8835ccb, 1c89e17; kratos 8e29b68a; grafana b1fc0861f1 -- read 2026-12-23.
+> Written down from Commits casdoor 7c6e5206, 1a406376, d929e6a2; cal.com 9ae238175; zitadel 2ad5cf14, dbbab754; supabase auth deb6d9e; vaultwarden 8835ccb; kratos 8e29b68a; grafana b1fc0861f1; better-auth da7e50bee; OpenID Connect Core 5.7 and 8.1 -- read 2026-12-23.
 
 An email address is a way to reach someone. It changes, it is given to another person later, and some
 providers report one that nobody has checked.
@@ -407,6 +412,8 @@ CREATE TABLE identities (
 ```
 
 * **Find the user by `iss` and `sub` together.** One provider's `sub` means nothing at another.
+  A provider may also make a different `sub` for each site, from the host of its redirect address (OpenID
+  Connect Core 8.1). Ask before you move to another domain.
 * **Do not link by a matching address.** Let the user sign in the old way first, with the second factor if
   the account has one, and add the new identity from there.
 * **If you must link by address, ask two things**: is `email_verified` true, and may this provider speak
@@ -603,4 +610,4 @@ you ask for.
 Failure-mode check: **if an administrator's laptop were compromised right now, what could the
 attacker do without triggering an approval or an alert?**
 
-<!-- relearn:generated v0.1.0 sha256=40770ad5ee0d98496575875be3ef2c34272fefc0193cf647dd05928cf1937c85 rules=R:a-credential-expires-and-has-an-owner,R:a-federated-trust-pins-the-subject,R:a-grant-ends-when-its-reason-ends,R:a-grant-is-derived-from-use,R:a-one-time-code-is-spent-in-one-step,R:a-passkey-is-two-factors-only-with-uv,R:a-principal-is-one-human-or-one-workload,R:a-secret-is-compared-in-constant-time,R:a-sign-in-starts-a-new-session,R:a-token-is-verified-not-decoded,R:a-webauthn-ceremony-is-verified-server-side,R:a-workload-holds-no-stored-key,R:an-email-address-is-not-an-identity,R:an-iam-change-is-reviewed-as-code,R:an-oauth-client-uses-pkce-and-exact-redirects,R:authorization-is-per-object-and-fails-closed,R:phishing-resistant-means-origin-bound,R:recovery-is-the-weakest-authenticator,R:standing-privilege-is-elevation-that-expires -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=998310d35f89cb58f10e08f48d38ae88cc6da978deb7d3423221193cff2cb82d rules=R:a-credential-expires-and-has-an-owner,R:a-federated-trust-pins-the-subject,R:a-grant-ends-when-its-reason-ends,R:a-grant-is-derived-from-use,R:a-one-time-code-is-spent-in-one-step,R:a-passkey-is-two-factors-only-with-uv,R:a-principal-is-one-human-or-one-workload,R:a-secret-is-compared-in-constant-time,R:a-sign-in-starts-a-new-session,R:a-token-is-verified-not-decoded,R:a-webauthn-ceremony-is-verified-server-side,R:a-workload-holds-no-stored-key,R:an-email-address-is-not-an-identity,R:an-iam-change-is-reviewed-as-code,R:an-oauth-client-uses-pkce-and-exact-redirects,R:authorization-is-per-object-and-fails-closed,R:phishing-resistant-means-origin-bound,R:recovery-is-the-weakest-authenticator,R:standing-privilege-is-elevation-that-expires -- DO NOT EDIT; regenerate with `relearn build` -->

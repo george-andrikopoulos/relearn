@@ -7,7 +7,7 @@ created = "2026-12-23"
 origin = "codified"
 source = "Commits trpc 33ee2ba5, 296b6e47, 8ff8793e; socket.io 2403b880; undici ff68e0b7; hono 5e5b83d; and in Java resilience4j 2f3d998c -- read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Four JavaScript projects had fixed it, trpc in three places in one month. In a small client a handler that threw left the caller waiting for ever; with the bookkeeping first, the caller had its answer and the error was still reported."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Three JavaScript projects and one in Java had fixed it, trpc in three places in one month. In a small client a handler that threw left the caller waiting for ever; with the bookkeeping first, the caller had its answer and the error was still reported."
 +++
 
 A handler belongs to someone else. If it throws, the exception comes up through your code, and your
@@ -22,10 +22,12 @@ pending.get(id)?.resolve(msg); pending.delete(id);
 try { onMessage(msg); } catch (err) { reportError(err); }
 ```
 
-* **Do your own steps first, call out last.**
+* **Do your own steps first, call out last.** One step waits: say that a queue message is done only after its
+  handler has succeeded, or a failure loses the message.
 * **Do not swallow the error, and do not mistake it for your own.** socket.io caught it together with its
   decoder's errors, and dropped the connection. Report it: `reportError(err)` in a browser, or
-  `queueMicrotask(() => { throw err; })`, which reaches the process handler in Node.
+  `queueMicrotask(() => { throw err; })` in Node, which has no `reportError`. That ends the process unless it
+  has an `uncaughtException` handler, so a server passes the error to its logger.
 * **An `async` handler fails later**, as a promise nobody holds. When it may be either, use
   `Promise.resolve().then(() => handler(msg)).catch(report)`.
 * **Guard the handlers of errors too**: `onError`, an error formatter, a logger. In trpc a formatter that

@@ -170,7 +170,7 @@ belongs to?**
 
 ## An id names one element, and every reference to it finds that element [R:an-id-names-one-element-that-exists]
 
-> Written down from Commits base-ui d6ffbb02e; radix primitives c5cb4274, 4fcd7a77, 63eab8e4, e6d30467; material-ui 0221d1785; govuk-frontend acdaa1f1b; gitea 4ea8f33ae; bootstrap b0cc69c62 -- read 2026-12-23.
+> Written down from Commits base-ui d6ffbb02e; radix primitives c5cb4274, 63eab8e4, e6d30467; material-ui 0221d1785; govuk-frontend acdaa1f1b; gitea 4ea8f33ae; bootstrap b0cc69c62 -- read 2026-12-23.
 
 A reference by `id` is a pointer. HTML reports neither a second target nor a missing one.
 
@@ -330,4 +330,4 @@ With layers, the order in the first line decides, and the selector's weight coun
 
 Failure-mode check, for each new rule: **what must the next person write to override this?**
 
-<!-- relearn:generated v0.1.0 sha256=cea7c1b68935fd18beb76312298066d507c27cc272650be2fa186834587f991e rules=R:a-control-is-a-native-element,R:a-layout-holds-at-320-pixels,R:a-page-follows-the-readers-settings,R:a-page-starts-with-five-lines,R:a-page-states-what-it-may-load,R:a-table-holds-data-and-names-its-headers,R:an-id-names-one-element-that-exists,R:an-image-says-what-it-is-for,R:colour-is-never-the-only-signal,R:every-field-has-a-label,R:focus-is-seen-and-comes-back,R:headings-and-landmarks-are-the-outline,R:specificity-stays-flat-with-layers -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=0d3533feb14275bfcd53fe9e28e7647757bb7d35026028206209d4f8ef1e13e2 rules=R:a-control-is-a-native-element,R:a-layout-holds-at-320-pixels,R:a-page-follows-the-readers-settings,R:a-page-starts-with-five-lines,R:a-page-states-what-it-may-load,R:a-table-holds-data-and-names-its-headers,R:an-id-names-one-element-that-exists,R:an-image-says-what-it-is-for,R:colour-is-never-the-only-signal,R:every-field-has-a-label,R:focus-is-seen-and-comes-back,R:headings-and-landmarks-are-the-outline,R:specificity-stays-flat-with-layers -- DO NOT EDIT; regenerate with `relearn build` -->

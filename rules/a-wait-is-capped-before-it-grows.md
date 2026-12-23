@@ -7,7 +7,7 @@ created = "2026-12-23"
 origin = "codified"
 source = "Commits nomad f00bff09f; consul 9a9040082; grpc-go cfb96008; prometheus ba860bfd0; go-redis 94f0b7c; tokio 5d5ca118, 13d4800f, 483e4b9e; reqwest ea3d9ca; tonic 6e7619e; rust-libp2p 2d8497b2, c1127039; hickory-dns 90c71b40; hyper dcdd6d10; tikv a3860711c -- read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Twelve Go and Rust projects had fixed it. In Go 1.27 a base of 100 ms was negative at the 37th doubling, and a negative timer fired at once. In Rust 1.96 the same sums ended in a panic."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Ten Go and Rust projects had fixed it. In Go 1.27 a base of 100 ms was negative at the 37th doubling, and a negative timer fired at once. In Rust 1.96 the same sums ended in a panic."
 +++
 
 The limit looks as if it protects you, and it is tested one step too late. The bug appears only after
@@ -29,12 +29,15 @@ func wait(attempt uint) time.Duration {
 ```
 
 ```rust
-base.saturating_mul(2u32.saturating_pow(attempt)).min(MAX_WAIT)
+(0..attempt.min(127)).fold(base.min(MAX_WAIT), |d, _| d.saturating_mul(2).min(MAX_WAIT))
 ```
 
 * **Test the limit before each step, or use arithmetic that stops at the top.** Then stop counting attempts
   as well. A test after the doubling is too late when "no limit" is written as the largest number: the first
   version of the example above then waited -1 306 346 hours at attempt 37, and a property test found it.
+* **`base.saturating_mul(2u32.saturating_pow(n))` stops too early.** The factor ends near 2^32, so a base of
+  1 ns never waited longer than 4.3 s under a limit of 30 s.
+* **Refuse a base of zero.** It never grows, and the Go loop then makes every one of its `attempt` turns.
 * **Refuse a duration from outside before you convert it**: a TTL, a header, a query value. In Go,
   `time.Duration(seconds) * time.Second` wraps without a word.
 * **A float needs a test that NaN fails.** `NaN < 0` and `NaN > max` are both false. In Rust use

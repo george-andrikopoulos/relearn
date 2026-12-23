@@ -22,7 +22,8 @@ class Report:
         return sum(row[0] for row in self.rows)
 ```
 
-* **For a value without arguments, use `functools.cached_property`.**
+* **For a value without arguments, use `functools.cached_property`.** It is not computed again when the
+  fields change, and a class with `__slots__` raises `TypeError` unless `__dict__` is one of them.
 * **For a method with arguments, make the cache in `__init__`**: `self.total = lru_cache(128)(self._total)`.
   It dies with the instance, though only the cyclic collector frees that pair.
 * **Or cache a module-level function** that takes the values it needs, not `self`.
@@ -303,6 +304,8 @@ os.register_at_fork(after_in_child=fresh_lock)
 * **Do not fork a process that has threads.** Name the start method:
   `multiprocessing.get_context("spawn")` or `"forkserver"`. On Linux the default was `fork` until 3.13 and
   is `forkserver` since 3.14, so the same program behaves differently on the two.
+* **Those two start a new interpreter.** The function and its arguments must be picklable, so no `lambda`, and
+  the start belongs under `if __name__ == "__main__":`.
 * **Open connections and start threads after the fork**, in the worker's own start hook. Two processes on
   one socket each get a part of the replies.
 * **Do not open them at import.** Tornado built an SSL context at import, and on macOS that started threads.
@@ -425,6 +428,7 @@ def load(fields: list[str] | tuple[str, ...]) -> set[str]: ...    # now both cal
 
 * **Write the parameter as `list[str] | tuple[str, ...]`**, or `Collection[Field]` with a type of your own
   for the item. `Sequence[str]` and `Iterable[str]` both accept a bare string.
+  This also refuses a set, dictionary keys and a generator, so add what your callers really pass.
 * **At a boundary, refuse it by name**: `if isinstance(fields, str): raise TypeError(...)`. Settings, URL
   parameters and class attributes are not type-checked.
 * **Refuse, or wrap it as `[fields]`, but do it once, where the value comes in.** Airflow wrapped one of two
@@ -584,6 +588,7 @@ Raised in a worker, the first one gives the parent `BrokenProcessPool`, and ever
 fails too. With `multiprocessing.Pool` the parent waits for ever. The real error is only on stderr.
 
 * **Pass every constructor argument on, and build the text in `__str__`.**
+* **An argument must be picklable itself.** With a lock or a socket among them `dumps` fails. Pass its name.
 * **Take them by position.** A keyword-only parameter (`*, port`) cannot be filled from `args`.
 * **With one parameter the mistake is silent**: the message is put into the message, `port out of range:
   port out of range: 7`.
@@ -914,4 +919,4 @@ meaning is *absent*, and `is None` is the one test that means only that.
 Failure-mode check, for every condition on a value that may be absent: **can this value be
 0, empty or False legitimately — and if it is, which branch runs?**
 
-<!-- relearn:generated v0.1.0 sha256=73cc28adc74e00c81217d22ed2365665ab2a324d5f1853f034769b7190a53dba rules=R:a-cached-method-keeps-its-instance,R:a-cancelled-await-leaves-shared-state-whole,R:a-closure-binds-the-name-not-the-value,R:a-copy-is-one-level-deep,R:a-coroutine-never-blocks-the-loop,R:a-datetime-carries-its-zone,R:a-default-argument-is-evaluated-once,R:a-forked-child-has-locks-and-no-threads,R:a-kept-exception-keeps-its-frames,R:a-match-ends-in-assert-never,R:a-string-is-a-list-of-letters,R:a-type-hint-is-checked-or-it-is-a-comment,R:a-value-type-is-frozen-and-validated,R:a-with-block-owns-the-resource,R:an-exception-survives-pickling,R:an-iterator-is-consumed-once,R:catch-only-what-you-can-handle,R:close-an-async-generator-with-aclosing,R:every-task-has-an-owner,R:open-names-its-encoding,R:subprocess-run-checks-its-exit,R:the-gil-is-not-a-lock,R:truthiness-is-not-presence -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=a8627c25b74d649ce20e9c517750c874da62454fa097fd25837b819bed819c41 rules=R:a-cached-method-keeps-its-instance,R:a-cancelled-await-leaves-shared-state-whole,R:a-closure-binds-the-name-not-the-value,R:a-copy-is-one-level-deep,R:a-coroutine-never-blocks-the-loop,R:a-datetime-carries-its-zone,R:a-default-argument-is-evaluated-once,R:a-forked-child-has-locks-and-no-threads,R:a-kept-exception-keeps-its-frames,R:a-match-ends-in-assert-never,R:a-string-is-a-list-of-letters,R:a-type-hint-is-checked-or-it-is-a-comment,R:a-value-type-is-frozen-and-validated,R:a-with-block-owns-the-resource,R:an-exception-survives-pickling,R:an-iterator-is-consumed-once,R:catch-only-what-you-can-handle,R:close-an-async-generator-with-aclosing,R:every-task-has-an-owner,R:open-names-its-encoding,R:subprocess-run-checks-its-exit,R:the-gil-is-not-a-lock,R:truthiness-is-not-presence -- DO NOT EDIT; regenerate with `relearn build` -->

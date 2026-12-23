@@ -5,7 +5,7 @@ error_class = "Running a development server, a debug port or a tool on localhost
 home = { kind = "domain", name = "http-api" }
 created = "2026-12-23"
 origin = "codified"
-source = "Commits vite bd896fb5f; next.js 7985900ab7; playwright 40d39ac89; nushell 9149ea5ed -- read 2026-12-23"
+source = "Commits vite bd896fb5f; next.js 7985900ab7; playwright 40d39ac89; deno 85a2842c6 -- read 2026-12-23; the Fetch standard, on when Origin is sent"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Four projects had fixed it. It was run in Edge 159: a page of another site opened the WebSocket, and a name that resolves to 127.0.0.1 read the JSON."
 +++
@@ -28,6 +28,8 @@ server.on("upgrade", (req, socket) => { if (!own(req)) { socket.destroy(); retur
 * **Check `Host` on every request.** A site can point its own name at 127.0.0.1 after the page has loaded.
   The browser then sees one origin and lets the page read all. The `Host` header still has that name.
 * **Compare whole values**, with the port, against a short list.
+* **A GET from another site often has no `Origin`.** In Edge an `<img>` and a `no-cors` fetch both passed the
+  function above. So change nothing on a GET, and refuse `Sec-Fetch-Site: cross-site` at an address that acts.
 * **Never answer `Access-Control-Allow-Origin: *`** from a tool that reads files or runs commands.
 * **Ask for a token as well where the server can act**: a random one made at start, in the address that
   the tool prints. A program that is not a browser can send any header.

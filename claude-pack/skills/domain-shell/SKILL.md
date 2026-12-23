@@ -176,6 +176,8 @@ trap 'rmdir -- "$lock"' EXIT
   `kill -9`, so there is no old lock to judge.
 * **Close it for what you leave running**: `daemon 9>&- &`. A background child inherits the descriptor and keeps
   the lock after the script is gone.
+* **Never delete the file that `flock` locks.** The next run makes a new file with the same name, and both hold
+  a lock (reproduced).
 * **`mkdir`, or `set -o noclobber` with `>`, is one step.** A test followed by `touch` is two.
 * **A lock made of a file outlives a crash.** Give it an age or an owner. To take over an old one, rename it
   first, since only one rename succeeds, and then look at its age again.
@@ -324,7 +326,7 @@ Failure-mode check: **if this is killed halfway, what is in the file?**
 
 ## A file that others `source` runs under their options, aliases and `IFS`, and must leave them as it found them [R:a-sourced-file-runs-in-the-callers-shell]
 
-> Written down from Commits rbenv a5a1c4d; pyenv 1a6eb80b; asdf b7dd291; fzf 4603d54, 1ecfa38, 56100f0; bash-it a336f99; oh-my-bash 098e3ff; nvm b1b3a00, c5ed25a; ohmyzsh 9a67e3b3, 303ae797; direnv fc7d7d1 -- read 2026-12-23.
+> Written down from Commits rbenv a5a1c4d; asdf b7dd291; fzf 4603d54, 1ecfa38, 56100f0; bash-it a336f99; oh-my-bash 098e3ff; nvm b1b3a00, c5ed25a; ohmyzsh 9a67e3b3, 303ae797; direnv fc7d7d1 -- read 2026-12-23.
 
 A prompt, a completion, a version manager and a `lib.sh` are not programs. They are lines typed into somebody
 else's shell.
@@ -369,6 +371,8 @@ gen > "$work/out" && mv -- "$work/out" "$dest/"
 
 * **One `mktemp -d` for each run**, and every other name inside it. That also ends the clash between two runs.
 * **`$$` is not a secret.** Process numbers are small and visible.
+* **Do not count on the kernel.** With `fs.protected_symlinks=1` Linux refuses a stranger's link in `/tmp`. In a
+  shared folder without the sticky bit root wrote through it.
 * **Check that it worked.** With `t=$(mktemp)` and no check, a full disk leaves `t` empty.
 * **Testing for a link and then writing is two steps.** Write the new file elsewhere and rename it. A rename
   replaces a link and does not follow it.
@@ -425,7 +429,9 @@ LC_ALL=C date +'%a %b'
 * **Prefer output made for programs** to a translated sentence: an exit status, `--porcelain`, `-z`, `date +%s`.
 * **`sort`, `comm`, `join` and `uniq` in one pipeline need one order.** `comm` over a list that was sorted in
   another locale gives wrong lines.
-* **`[[:lower:]]`, not `[a-z]`**, in a pattern that guards something. macOS has bash 3.2.
+* **In a pattern that guards something, set `LC_ALL=C` first.** `[a-z]` can take in capitals, as in
+  the bash 3.2 of macOS. `[[:lower:]]` and `[[:alnum:]]` take in `é` and `ж` under UTF-8, so
+  they are for text and not for a guard.
 * **Run the tests once under another language**: `LC_ALL=de_DE.UTF-8`, and `tr_TR.UTF-8` if you change case.
 
 Failure-mode check: **what does this command print on a machine set to German?**
@@ -444,7 +450,8 @@ sed "s/1/$v/" f                        # v=a&b gives a1b; v=a/b and v='a\1b' are
 new=$v awk '/^X=/ { print "X=" ENVIRON["new"]; next } { print }' f
 ```
 
-* **`grep -F` for a value**, with `-x` when it is the whole line, and `--` before it.
+* **`grep -F` for a value**, with `-x` when it is the whole line, and `--` before it. Refuse an empty value,
+  which finds every line, and one with a newline, which is two patterns.
 * **Compare in the shell where you can**: `[ "$a" = "$b" ]`, or `case $line in "$key"=*)` with the value quoted.
 * **Quote the variable inside `[[ ]]` and `${ }`**: `[[ $x == "$v" ]]`, `[[ $x =~ "$v" ]]`, `${path#"$dir"}`.
   Without the quotes it is a pattern. ShellCheck reports the last one (SC2295).
@@ -554,10 +561,11 @@ mv -- "$work/x" "$dest"
   server's text when you need it.
 * **Download to a temporary name, check, then rename.** nvm had written straight over the installed files, and
   a dropped line left half a program and the message that all was well.
-* **Compare a checksum that came another way** than the file did.
+* **Compare a checksum that came another way** than the file did. A login page sent with status 200 passes `-f`.
 * **`wget` fails on a 404 and leaves an empty file** under `-O`.
 * **If people will pipe your installer into a shell, put it all in a function** and call that on the last line.
-* **Give it a limit**: with no `--max-time` it can wait for hours.
+* **Give it a limit**: with no `--max-time` it can wait for hours. For a large file use `--speed-limit 1000
+  --speed-time 30`, since `--max-time` also ends a download that is going well.
 
 Failure-mode check: **if the server sends a login page with this name, what does the script do with it?**
 
@@ -688,4 +696,4 @@ Failure-mode check: **could a colleague say what this script does if its fifth c
 
 Failure-mode check: **which program will run this file on each machine it is meant for?**
 
-<!-- relearn:generated v0.1.0 sha256=b3a19b339312c2c82ccd767cad0275c1544d1891cd5850e6c608a71c4929f818 rules=R:a-command-in-a-loop-eats-its-input,R:a-declaration-hides-its-commands-exit,R:a-destructive-path-is-proved-non-empty,R:a-failed-cd-stops-the-script,R:a-filename-can-be-anything,R:a-function-returns-its-last-commands-status,R:a-lock-is-taken-in-one-step,R:a-loop-over-nothing-is-not-a-pass,R:a-piped-loop-runs-in-a-subshell,R:a-pipeline-reports-its-last-command,R:a-process-substitution-loses-its-exit,R:a-redirect-empties-its-target-first,R:a-sourced-file-runs-in-the-callers-shell,R:a-temporary-path-is-private,R:a-test-operator-is-not-arithmetic,R:a-tools-output-depends-on-the-locale,R:a-value-in-a-pattern-is-a-pattern,R:a-value-is-printed-with-printf,R:an-unmatched-glob-is-its-own-text,R:cleanup-lives-in-an-exit-trap,R:curl-calls-an-error-page-a-success,R:errexit-is-off-inside-a-condition,R:never-build-a-command-from-text,R:quote-every-expansion,R:shell-stays-small-and-checked,R:the-shebang-names-the-shell-it-needs -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=a13db010285aeacd8057f7522d9b989d7f9ba34936089dd1dcd0bdab40c650bc rules=R:a-command-in-a-loop-eats-its-input,R:a-declaration-hides-its-commands-exit,R:a-destructive-path-is-proved-non-empty,R:a-failed-cd-stops-the-script,R:a-filename-can-be-anything,R:a-function-returns-its-last-commands-status,R:a-lock-is-taken-in-one-step,R:a-loop-over-nothing-is-not-a-pass,R:a-piped-loop-runs-in-a-subshell,R:a-pipeline-reports-its-last-command,R:a-process-substitution-loses-its-exit,R:a-redirect-empties-its-target-first,R:a-sourced-file-runs-in-the-callers-shell,R:a-temporary-path-is-private,R:a-test-operator-is-not-arithmetic,R:a-tools-output-depends-on-the-locale,R:a-value-in-a-pattern-is-a-pattern,R:a-value-is-printed-with-printf,R:an-unmatched-glob-is-its-own-text,R:cleanup-lives-in-an-exit-trap,R:curl-calls-an-error-page-a-success,R:errexit-is-off-inside-a-condition,R:never-build-a-command-from-text,R:quote-every-expansion,R:shell-stays-small-and-checked,R:the-shebang-names-the-shell-it-needs -- DO NOT EDIT; regenerate with `relearn build` -->

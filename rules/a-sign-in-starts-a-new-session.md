@@ -5,7 +5,7 @@ error_class = "Keeping the session identifier from before the sign-in, so that s
 home = { kind = "domain", name = "iam" }
 created = "2026-12-23"
 origin = "codified"
-source = "Commits passport 7e9b9cf, a77271f; gitea bcc13f388, 97d5ec2ae; grafana 1e5778174c; authelia 3816aa4df, bf517e6bd -- read 2026-12-23"
+source = "Commits passport 7e9b9cf, a77271f; gitea bcc13f388; grafana 1e5778174c; authelia 3816aa4df, bf517e6bd -- read 2026-12-23"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Four projects had fixed it. The planted cookie was run against express-session on Node 24, with and without the call."
 +++
@@ -34,8 +34,8 @@ Without `regenerate`, the cookie planted before the sign-in answered as the user
   attacker put there.
 * **Accept only identifiers that you made.** An unknown one gets a new session, not one under that name.
 * **End the session at sign-out in the store too**, not only in the browser.
-* **Name the cookie with `__Host-`**, and set `Secure`, `HttpOnly` and `SameSite`. No sister site can then set
-  it.
+* **Name the cookie with `__Host-`**, and set `Secure`, `Path=/`, `HttpOnly` and `SameSite`. No sister site can
+  then set it. With a `Domain`, or another path, the browser refuses the cookie.
 * **Test it**: take a cookie, sign in with it, and use the old value again. It must be nobody.
 
 Failure-mode check: **if I knew this browser's cookie an hour before the sign-in, what can I do now?**

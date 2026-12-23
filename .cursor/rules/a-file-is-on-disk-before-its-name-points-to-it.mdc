@@ -22,6 +22,7 @@ write and sync the marker       only now may anything say "use data"
 * **Sync the file before the rename**, and stop if the sync fails. A failed sync can drop the data, so
   a second try that succeeds proves nothing. neon ends the process instead.
 * **Sync the folder after the rename**, not the file again. neon had synced the wrong one.
+  Windows refuses the call: Go says `Access is denied`. Skip it there, and only there.
 * **Sync before you write whatever refers to it**: a marker, a manifest, a log record. Pebble created
   a file and its marker, then synced the folder once, and a crash could keep only the marker.
 * **Do the same when the file already exists.** A retry that finds it does not know that the earlier
@@ -37,4 +38,4 @@ not there?**
 The shell form, for readers and not for power cuts, is `[R:a-redirect-empties-its-target-first]`.
 `[R:a-state-is-recorded-before-it-is-announced]` is the same order in memory.
 
-<!-- relearn:generated v0.1.0 sha256=72f9db420b2fd51c792b40ba2b584e8a3279dde38f77133b353bc0b223eb3139 rules=R:a-file-is-on-disk-before-its-name-points-to-it -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=249788f5a5361e2c141a6fca138523eb53be5df16970e8341787f444d5466852 rules=R:a-file-is-on-disk-before-its-name-points-to-it -- DO NOT EDIT; regenerate with `relearn build` -->

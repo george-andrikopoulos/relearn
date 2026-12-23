@@ -197,7 +197,7 @@ Failure-mode check: **what can other sessions not do while this runs, and for ho
 
 ## A list bound one parameter per item has a limit: send an array, or send it in parts [R:a-statement-has-a-limit-on-its-parameters]
 
-> Written down from Commits gitea c6e1a45dd; immich e26229809; keycloak a27346ad57; paperless-ngx e35452bee; django 1b823b8f18, 211b631427; rails 795c0f8205, 029d05fb43; sqlx 29549b14; SQLite Limits -- read 2026-12-23.
+> Written down from Commits gitea c6e1a45dd; immich e26229809; keycloak a27346ad57; paperless-ngx e35452bee; django 1b823b8f18, 211b631427; rails 795c0f8205, 029d05fb43; SQLite Limits -- read 2026-12-23.
 
 | Database | Most parameters in one statement |
 |---|---|
@@ -480,7 +480,9 @@ UPDATE item SET v = v + 1 WHERE id = ANY ($1);
   `UPDATE` over many rows promises no order.
 * **Order the tables too.** Write down which comes first, for example the parent before the child.
 * **Take the strong lock at once.** Two sessions that read with `FOR SHARE` and then update the same row block
-  each other (reproduced). Use `FOR UPDATE` for a row you will write.
+  each other (reproduced). Use `FOR UPDATE` for a row you will write. In
+  PostgreSQL `FOR NO KEY UPDATE` is enough while the key stays the same. `FOR UPDATE` on a parent also made
+  the insert of a child row wait.
 * **Touch only the rows that change**, and do what can wait after the commit: counters, statistics, the
   search index. Discourse and Mastodon moved such an update out of the transaction.
 * **MySQL also locks the gap where a missing row would be**, at its default level. Look the rows up first and
@@ -517,4 +519,4 @@ ORDER BY created_at DESC, id DESC LIMIT 50;
 
 Failure-mode check: **if two rows tie here, which one comes first, and who decided that?**
 
-<!-- relearn:generated v0.1.0 sha256=32db26e1a038dc0a96f022c991994a839c30f119f63c43ea4309e5e009b92679 rules=R:a-column-type-is-a-hint-unless-strict,R:a-constraint-admits-null,R:a-foreign-key-is-checked-only-if-switched-on,R:a-join-multiplies-before-it-sums,R:a-migration-is-tested-on-old-data,R:a-migration-runs-whole-or-not-at-all,R:a-read-then-write-is-one-transaction,R:a-schema-change-takes-a-lock,R:a-statement-has-a-limit-on-its-parameters,R:a-table-rebuild-can-delete-the-children,R:a-value-is-bound-never-spliced,R:a-write-checks-how-many-rows-it-changed,R:a-write-transaction-says-so-at-the-start,R:an-aggregate-over-nothing-is-null,R:an-index-is-used-only-if-the-plan-says-so,R:an-outer-join-is-undone-by-where,R:not-in-with-a-null-matches-nothing,R:postgres-text-refuses-the-nul,R:replace-is-a-delete,R:rows-are-locked-in-one-order,R:rows-have-no-order-unless-asked -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=98943a3644164f168656c7302955f400d8ce7a459336cd21b85cd81498b0d58b rules=R:a-column-type-is-a-hint-unless-strict,R:a-constraint-admits-null,R:a-foreign-key-is-checked-only-if-switched-on,R:a-join-multiplies-before-it-sums,R:a-migration-is-tested-on-old-data,R:a-migration-runs-whole-or-not-at-all,R:a-read-then-write-is-one-transaction,R:a-schema-change-takes-a-lock,R:a-statement-has-a-limit-on-its-parameters,R:a-table-rebuild-can-delete-the-children,R:a-value-is-bound-never-spliced,R:a-write-checks-how-many-rows-it-changed,R:a-write-transaction-says-so-at-the-start,R:an-aggregate-over-nothing-is-null,R:an-index-is-used-only-if-the-plan-says-so,R:an-outer-join-is-undone-by-where,R:not-in-with-a-null-matches-nothing,R:postgres-text-refuses-the-nul,R:replace-is-a-delete,R:rows-are-locked-in-one-order,R:rows-have-no-order-unless-asked -- DO NOT EDIT; regenerate with `relearn build` -->

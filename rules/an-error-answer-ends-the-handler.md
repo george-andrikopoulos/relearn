@@ -36,6 +36,9 @@ func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 }
 ```
 
+* **After the first byte of the body it is too late for a status.** The error text went out behind half a
+  JSON document, with status 200. Build the body first, or end the connection with
+  `panic(http.ErrAbortHandler)`.
 * **Turn on `errcheck`**, which golangci-lint does by default. If such a handler calls `badRequest("id")`
   and forgets the `return`, the lost error is reported.
 * **Forbid `http.Error` elsewhere** with `forbidigo`, once the program has that one place.

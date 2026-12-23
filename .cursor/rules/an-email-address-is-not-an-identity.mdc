@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Know a user by issuer and subject, never by an email address [R:an-email-address-is-not-an-identity]
 
-> Written down from Commits casdoor 7c6e5206, 1a406376, d929e6a2; cal.com 9ae238175; zitadel 2ad5cf14, dbbab754; supabase auth deb6d9e; vaultwarden 8835ccb, 1c89e17; kratos 8e29b68a; grafana b1fc0861f1 -- read 2026-12-23.
+> Written down from Commits casdoor 7c6e5206, 1a406376, d929e6a2; cal.com 9ae238175; zitadel 2ad5cf14, dbbab754; supabase auth deb6d9e; vaultwarden 8835ccb; kratos 8e29b68a; grafana b1fc0861f1; better-auth da7e50bee; OpenID Connect Core 5.7 and 8.1 -- read 2026-12-23.
 
 An email address is a way to reach someone. It changes, it is given to another person later, and some
 providers report one that nobody has checked.
@@ -21,6 +21,8 @@ CREATE TABLE identities (
 ```
 
 * **Find the user by `iss` and `sub` together.** One provider's `sub` means nothing at another.
+  A provider may also make a different `sub` for each site, from the host of its redirect address (OpenID
+  Connect Core 8.1). Ask before you move to another domain.
 * **Do not link by a matching address.** Let the user sign in the old way first, with the second factor if
   the account has one, and add the new identity from there.
 * **If you must link by address, ask two things**: is `email_verified` true, and may this provider speak
@@ -39,4 +41,4 @@ do I open?**
 One account for each person is `[R:a-principal-is-one-human-or-one-workload]`. The token itself is
 `[R:a-token-is-verified-not-decoded]`.
 
-<!-- relearn:generated v0.1.0 sha256=6d5d0a1e1fb49e92dc1b47f33dbc710d7af68af385aaf93e8914cd894ef842fb rules=R:an-email-address-is-not-an-identity -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=7ebd658975d5f83dd99f36b7e516f24af660a8b2315f23c323eacd4277a3926e rules=R:an-email-address-is-not-an-identity -- DO NOT EDIT; regenerate with `relearn build` -->

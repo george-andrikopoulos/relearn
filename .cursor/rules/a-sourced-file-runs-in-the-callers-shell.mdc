@@ -6,7 +6,7 @@ alwaysApply: false
 
 # A file that others `source` runs under their options, aliases and `IFS`, and must leave them as it found them [R:a-sourced-file-runs-in-the-callers-shell]
 
-> Written down from Commits rbenv a5a1c4d; pyenv 1a6eb80b; asdf b7dd291; fzf 4603d54, 1ecfa38, 56100f0; bash-it a336f99; oh-my-bash 098e3ff; nvm b1b3a00, c5ed25a; ohmyzsh 9a67e3b3, 303ae797; direnv fc7d7d1 -- read 2026-12-23.
+> Written down from Commits rbenv a5a1c4d; asdf b7dd291; fzf 4603d54, 1ecfa38, 56100f0; bash-it a336f99; oh-my-bash 098e3ff; nvm b1b3a00, c5ed25a; ohmyzsh 9a67e3b3, 303ae797; direnv fc7d7d1 -- read 2026-12-23.
 
 A prompt, a completion, a version manager and a `lib.sh` are not programs. They are lines typed into somebody
 else's shell.
@@ -37,4 +37,4 @@ Failure-mode check: **what does this line do under `set -u`, and what is differe
 
 An `EXIT` trap that a function sets is the caller's as well: `[R:cleanup-lives-in-an-exit-trap]`.
 
-<!-- relearn:generated v0.1.0 sha256=83395328d76c303fd3a82dfe1caea594b3cbaa566ad1ce810bf5ffbac6bdc032 rules=R:a-sourced-file-runs-in-the-callers-shell -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=a525dbadb3db54e04588faee1a78ab8e8959da3ecffd72ad1c30aba6f3527897 rules=R:a-sourced-file-runs-in-the-callers-shell -- DO NOT EDIT; regenerate with `relearn build` -->

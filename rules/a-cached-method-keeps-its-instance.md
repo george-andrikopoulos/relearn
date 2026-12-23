@@ -23,7 +23,8 @@ class Report:
         return sum(row[0] for row in self.rows)
 ```
 
-* **For a value without arguments, use `functools.cached_property`.**
+* **For a value without arguments, use `functools.cached_property`.** It is not computed again when the
+  fields change, and a class with `__slots__` raises `TypeError` unless `__dict__` is one of them.
 * **For a method with arguments, make the cache in `__init__`**: `self.total = lru_cache(128)(self._total)`.
   It dies with the instance, though only the cyclic collector frees that pair.
 * **Or cache a module-level function** that takes the values it needs, not `self`.

@@ -7,7 +7,7 @@ created = "2026-12-23"
 origin = "codified"
 source = "Commits aiohttp 5c75e63b, 9df7b2bc, 2f710a99, dea24897; cpython a3ea5d29f5, 49c43f7de0; celery 93b5ba0f; redis-py 30bd3cf, be1af1d -- read 2026-12-23; extended from commits redis-py 334cb3b; anyio 031412d, c7b992c; websockets 0ae899c, 8516801; psycopg bf06859d, 534e0cba, read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Seven projects had fixed it. In aiohttp a cancelled write left a compressor with half a message in it, and the next message on that connection was corrupt. The example ran the same day on Python 3.12, 3.14 and 3.15 and gave a stream zlib refuses. aiohttp 3.14.5 and redis-py 8.1.0, the releases before the fixes, showed the bug too."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Four projects had fixed it, and three more a neighbouring mistake. In aiohttp a cancelled write left a compressor with half a message in it, and the next message on that connection was corrupt. The example ran the same day on Python 3.12, 3.14 and 3.15 and gave a stream zlib refuses. aiohttp 3.14.5 and redis-py 8.1.0, the releases before the fixes, showed the bug too."
 +++
 
 `task.cancel()`, a timeout and a failed sibling in a `TaskGroup` all raise `CancelledError` at the `await`

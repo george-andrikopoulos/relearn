@@ -7,7 +7,7 @@ created = "2026-12-23"
 origin = "codified"
 source = "Commits ripgrep 48242a7; helix 475345df; deno 6a9963a96; just bfceb8f; qdrant e99c1f009; meilisearch 1ad880002; nushell 00469de93; polars a51beee6d; wezterm 29d01fc8; go-redis 2366014; vault eedc2b742; go 6a6d115f9a -- read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Twelve projects had fixed it. Go's encoding/asn1 got CVE-2026-33818 for it. In go-redis a hostile server could end its clients, and in wezterm the input was the process table, with a loop in it."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Eight projects had fixed it, and four more changed a limit or a message that was there already. Go's encoding/asn1 got CVE-2026-33818 for it. In go-redis a hostile server could end its clients, and in wezterm the input was the process table, with a loop in it."
 +++
 
 A stack that is used up is not an error you can catch in Go or Rust. The process ends, with every other

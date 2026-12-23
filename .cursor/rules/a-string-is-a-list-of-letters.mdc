@@ -22,6 +22,7 @@ def load(fields: list[str] | tuple[str, ...]) -> set[str]: ...    # now both cal
 
 * **Write the parameter as `list[str] | tuple[str, ...]`**, or `Collection[Field]` with a type of your own
   for the item. `Sequence[str]` and `Iterable[str]` both accept a bare string.
+  This also refuses a set, dictionary keys and a generator, so add what your callers really pass.
 * **At a boundary, refuse it by name**: `if isinstance(fields, str): raise TypeError(...)`. Settings, URL
   parameters and class attributes are not type-checked.
 * **Refuse, or wrap it as `[fields]`, but do it once, where the value comes in.** Airflow wrapped one of two
@@ -34,4 +35,4 @@ Failure-mode check: **what does this function do if somebody forgets the bracket
 
 The checker that holds the first point is `[R:a-type-hint-is-checked-or-it-is-a-comment]`.
 
-<!-- relearn:generated v0.1.0 sha256=24fac2dde7275e9bb79e1a837efa176d3be8bfb075e164e9ba0a3a5009106eeb rules=R:a-string-is-a-list-of-letters -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=579148765f7644ee052548a4b772ad635aaee6273618db180763f90db5c1f885 rules=R:a-string-is-a-list-of-letters -- DO NOT EDIT; regenerate with `relearn build` -->

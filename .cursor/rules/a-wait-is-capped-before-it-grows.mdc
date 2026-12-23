@@ -27,12 +27,15 @@ func wait(attempt uint) time.Duration {
 ```
 
 ```rust
-base.saturating_mul(2u32.saturating_pow(attempt)).min(MAX_WAIT)
+(0..attempt.min(127)).fold(base.min(MAX_WAIT), |d, _| d.saturating_mul(2).min(MAX_WAIT))
 ```
 
 * **Test the limit before each step, or use arithmetic that stops at the top.** Then stop counting attempts
   as well. A test after the doubling is too late when "no limit" is written as the largest number: the first
   version of the example above then waited -1 306 346 hours at attempt 37, and a property test found it.
+* **`base.saturating_mul(2u32.saturating_pow(n))` stops too early.** The factor ends near 2^32, so a base of
+  1 ns never waited longer than 4.3 s under a limit of 30 s.
+* **Refuse a base of zero.** It never grows, and the Go loop then makes every one of its `attempt` turns.
 * **Refuse a duration from outside before you convert it**: a TTL, a header, a query value. In Go,
   `time.Duration(seconds) * time.Second` wraps without a word.
 * **A float needs a test that NaN fails.** `NaN < 0` and `NaN > max` are both false. In Rust use
@@ -49,4 +52,4 @@ make it zero?**
 The general Go case is `[R:an-integer-conversion-wraps-silently]`. Saying "no limit" with a type and not a
 large number is `[R:no-sentinel-values]`.
 
-<!-- relearn:generated v0.1.0 sha256=4dcd2307f52d90a244b57f1844898eb92c012eefc49fdc0fb9a627e970111166 rules=R:a-wait-is-capped-before-it-grows -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=4445a588e4283c1de2c42262f70343c527a965abd1f1b8fd13ab5b78fcaa50a3 rules=R:a-wait-is-capped-before-it-grows -- DO NOT EDIT; regenerate with `relearn build` -->

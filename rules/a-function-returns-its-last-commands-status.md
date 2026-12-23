@@ -7,7 +7,7 @@ created = "2026-12-23"
 origin = "codified"
 source = "Commits acme.sh 787b05ed, f5f2242d; nvm 0bcbb6f, a549731; pi-hole 1d61ab09, 2aa38f4f; bats-core 87380dc -- read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Four shell projects had fixed it, in both directions. The statuses in the table were printed by bash 5.2."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Three shell projects had fixed it, and pi-hole a nearby case, in both directions. The statuses in the table were printed by bash 5.2."
 +++
 
 | The function ends with | Status | What it hides |

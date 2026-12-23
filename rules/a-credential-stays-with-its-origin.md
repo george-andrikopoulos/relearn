@@ -5,7 +5,7 @@ error_class = "Following a redirect to another host, port or scheme with the req
 home = { kind = "domain", name = "http-api" }
 created = "2026-12-23"
 origin = "codified"
-source = "Commits undici 874a2794, 56c83883; reqwest 03db63a; go 6783377295; aiohttp 8b10afd4, 420599a8; urllib3 adb358f, 01cd60b -- in JavaScript, Rust, Go and Python -- read 2026-12-23"
+source = "Commits undici 874a2794; reqwest 03db63a; go 6783377295; aiohttp 8b10afd4, 420599a8; urllib3 adb358f, 01cd60b -- in JavaScript, Rust, Go and Python -- read 2026-12-23"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Five HTTP clients in four languages had fixed a leak of this kind, several of them more than once. With Node 24, fetch dropped Authorization and Cookie on a redirect to another port, and sent X-Api-Key on."
 +++

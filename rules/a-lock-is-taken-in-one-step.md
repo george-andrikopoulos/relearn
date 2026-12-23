@@ -26,6 +26,8 @@ trap 'rmdir -- "$lock"' EXIT
   `kill -9`, so there is no old lock to judge.
 * **Close it for what you leave running**: `daemon 9>&- &`. A background child inherits the descriptor and keeps
   the lock after the script is gone.
+* **Never delete the file that `flock` locks.** The next run makes a new file with the same name, and both hold
+  a lock (reproduced).
 * **`mkdir`, or `set -o noclobber` with `>`, is one step.** A test followed by `touch` is two.
 * **A lock made of a file outlives a crash.** Give it an age or an owner. To take over an old one, rename it
   first, since only one rename succeeds, and then look at its age again.

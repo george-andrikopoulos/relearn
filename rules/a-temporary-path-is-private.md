@@ -20,6 +20,8 @@ gen > "$work/out" && mv -- "$work/out" "$dest/"
 
 * **One `mktemp -d` for each run**, and every other name inside it. That also ends the clash between two runs.
 * **`$$` is not a secret.** Process numbers are small and visible.
+* **Do not count on the kernel.** With `fs.protected_symlinks=1` Linux refuses a stranger's link in `/tmp`. In a
+  shared folder without the sticky bit root wrote through it.
 * **Check that it worked.** With `t=$(mktemp)` and no check, a full disk leaves `t` empty.
 * **Testing for a link and then writing is two steps.** Write the new file elsewhere and rename it. A rename
   replaces a link and does not follow it.

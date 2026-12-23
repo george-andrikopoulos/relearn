@@ -6,7 +6,7 @@ alwaysApply: false
 
 # A sign-in starts a new session, with a new identifier [R:a-sign-in-starts-a-new-session]
 
-> Written down from Commits passport 7e9b9cf, a77271f; gitea bcc13f388, 97d5ec2ae; grafana 1e5778174c; authelia 3816aa4df, bf517e6bd -- read 2026-12-23.
+> Written down from Commits passport 7e9b9cf, a77271f; gitea bcc13f388; grafana 1e5778174c; authelia 3816aa4df, bf517e6bd -- read 2026-12-23.
 
 The identifier in the cookie is the key to the session. If it was there before the sign-in, someone else
 may know it: from a shared computer, a sister site that can set cookies, or a link.
@@ -32,12 +32,12 @@ Without `regenerate`, the cookie planted before the sign-in answered as the user
   attacker put there.
 * **Accept only identifiers that you made.** An unknown one gets a new session, not one under that name.
 * **End the session at sign-out in the store too**, not only in the browser.
-* **Name the cookie with `__Host-`**, and set `Secure`, `HttpOnly` and `SameSite`. No sister site can then set
-  it.
+* **Name the cookie with `__Host-`**, and set `Secure`, `Path=/`, `HttpOnly` and `SameSite`. No sister site can
+  then set it. With a `Domain`, or another path, the browser refuses the cookie.
 * **Test it**: take a cookie, sign in with it, and use the old value again. It must be nobody.
 
 Failure-mode check: **if I knew this browser's cookie an hour before the sign-in, what can I do now?**
 
 What else ends a session is `[R:a-credential-expires-and-has-an-owner]`.
 
-<!-- relearn:generated v0.1.0 sha256=6da34e5fb36f25268f2374883f5eca0b9179974895b80152e37d479399f129fc rules=R:a-sign-in-starts-a-new-session -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=1071ec1dfc133bd7a9373bffea51a060627e49bf3a63c7fff19dafb51eb4a6bf rules=R:a-sign-in-starts-a-new-session -- DO NOT EDIT; regenerate with `relearn build` -->

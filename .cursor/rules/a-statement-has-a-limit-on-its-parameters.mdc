@@ -6,7 +6,7 @@ alwaysApply: false
 
 # A list bound one parameter per item has a limit: send an array, or send it in parts [R:a-statement-has-a-limit-on-its-parameters]
 
-> Written down from Commits gitea c6e1a45dd; immich e26229809; keycloak a27346ad57; paperless-ngx e35452bee; django 1b823b8f18, 211b631427; rails 795c0f8205, 029d05fb43; sqlx 29549b14; SQLite Limits -- read 2026-12-23.
+> Written down from Commits gitea c6e1a45dd; immich e26229809; keycloak a27346ad57; paperless-ngx e35452bee; django 1b823b8f18, 211b631427; rails 795c0f8205, 029d05fb43; SQLite Limits -- read 2026-12-23.
 
 | Database | Most parameters in one statement |
 |---|---|
@@ -34,4 +34,4 @@ Failure-mode check: **how long is this list for the largest customer, and what i
 
 Binding itself is `[R:a-value-is-bound-never-spliced]`.
 
-<!-- relearn:generated v0.1.0 sha256=a377bb599008e641dd6fd5010c64453e9adc739dabac4c9500f2029629d68eb8 rules=R:a-statement-has-a-limit-on-its-parameters -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=165e8a82ce2baca52b202b51705341c55b3c41e74b676db53fddf5a8c09b98cf rules=R:a-statement-has-a-limit-on-its-parameters -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -7,7 +7,7 @@ created = "2026-12-23"
 origin = "codified"
 source = "Commits minikube 5dd0f26cd; cockroach 3941342566; istio 650bdccf; containerd 6e638ad27; moby 745ed9686b; gitea 0e183d81f, c453d09c3; cilium e5400d7b42; pgx 5048785; tools 85bb37444, 749de1fc7 -- read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Eight projects had fixed it. In gitea a scanner that stopped early let a push go past a check. Go adds two analyzers for this mistake to go vet in 1.28."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Seven projects had fixed it. In gitea a scanner that stopped early let a push go past a check. Go adds two analyzers for this mistake to go vet in 1.28."
 +++
 
 `Scan` and `Next` return `false` for two reasons: the data ended, or something broke. Only `Err` knows
@@ -27,8 +27,11 @@ if err := s.Err(); err != nil {            // after the loop, not in it
 On Go 1.27.5, three lines with 70,000 bytes in the second gave a loop of one turn and no message. `Err` said
 `bufio.Scanner: token too long`.
 
-* **Call `Err` after the loop.** `Scan` is true only while nothing is wrong, so inside the loop there is
-  nothing to see. moby and containerd had it there.
+* **Call `Err` after the loop.** Inside it, `Err` is nil for each whole line. moby and containerd had
+  it there.
+* **After a broken read, `Scan` first gives you the line that was cut off**, and only then false. A list that
+  broke in `allow admin` gave the loop `allow admi`. Where half a line does
+  harm, collect, check `Err`, then act.
 * **Set the line limit yourself**, or read with `bufio.Reader`, when a stranger or a tool writes the lines.
 * **Do the same for `sql.Rows`**: `rows.Err()` after `rows.Next()`. A connection that drops half way ends the
   loop early.

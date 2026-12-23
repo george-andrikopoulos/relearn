@@ -7,7 +7,7 @@ created = "2026-12-23"
 origin = "codified"
 source = "Commits redis-py 547efc3, 0fb05c7; aiohttp dfbf782b, 9d4e1161, af56a675; celery 4c7443d1; starlette 1a01a02 -- read 2026-12-23; extended from commits anyio f94ec6b, 163f10c, 7e13c49; pytest 4637f7cc2; cpython 13bea17666; trio 257e5ba7; psycopg b5361932, read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Nine projects had fixed it. Celery reports about 70 MB kept by 500 failing tasks, and 0.6 MB after the fix. The example ran the same day on Python 3.12, 3.14 and 3.15, with and without the GIL: without the first `error = None` or the `del`, a local of the frame stayed alive."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Seven projects had fixed it. Celery reports about 70 MB kept by 500 failing tasks, and 0.6 MB after the fix. The example ran the same day on Python 3.12, 3.14 and 3.15, with and without the GIL: without the first `error = None` or the `del`, a local of the frame stayed alive."
 +++
 
 An exception holds its traceback, the traceback holds the frames, and a frame holds its local variables. If

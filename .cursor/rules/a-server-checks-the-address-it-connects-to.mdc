@@ -26,8 +26,10 @@ http://localtest.me/          a public name that resolves to 127.0.0.1
 * **Check a literal address as well.** Node does not call `lookup` for `http://127.0.0.1/`, so the hook alone
   lets it through.
 * **Refuse by range, and in both families**: loopback, private, link-local, shared (100.64.0.0/10),
-  multicast and unspecified. Use a library type for it, such as `net.BlockList`, which also reads the
-  IPv4 address inside an IPv6 one.
+  multicast and unspecified. Use a library type for it, such as `net.BlockList`, which also reads
+  `::ffff:127.0.0.1`. It does not read the IPv4 address in `64:ff9b::7f00:1` or `2002:7f00:1::`, so refuse
+  `64:ff9b::/96` and `2002::/16` too.
+* **Behind an HTTP proxy, check in the proxy.** The hook in your process sees only the proxy's own name.
 * **Check every redirect**, or follow none. A check that runs at each connection does it by itself.
 * **Where the partners are known, allow those and refuse the rest.** That list is short and stays true.
 * **Give this client nothing of yours**: no cookies, no internal headers, a short limit for time and size.
@@ -40,4 +42,4 @@ Failure-mode check: **if this name resolves to 127.0.0.1, or redirects there, wh
 Credentials on a redirect are `[R:a-credential-stays-with-its-origin]`. Limits are
 `[R:every-request-has-a-limit]`.
 
-<!-- relearn:generated v0.1.0 sha256=62a69372fd33f650c973add0e9a0a487a3a00db0b1ba7af033a052aafbaca80d rules=R:a-server-checks-the-address-it-connects-to -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=83e3ceccc22128e665051e017385f370bcaa4e7c26fb229c0f5dfff88a5e4264 rules=R:a-server-checks-the-address-it-connects-to -- DO NOT EDIT; regenerate with `relearn build` -->

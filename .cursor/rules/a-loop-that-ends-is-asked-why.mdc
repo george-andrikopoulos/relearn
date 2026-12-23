@@ -25,8 +25,11 @@ if err := s.Err(); err != nil {            // after the loop, not in it
 On Go 1.27.5, three lines with 70,000 bytes in the second gave a loop of one turn and no message. `Err` said
 `bufio.Scanner: token too long`.
 
-* **Call `Err` after the loop.** `Scan` is true only while nothing is wrong, so inside the loop there is
-  nothing to see. moby and containerd had it there.
+* **Call `Err` after the loop.** Inside it, `Err` is nil for each whole line. moby and containerd had
+  it there.
+* **After a broken read, `Scan` first gives you the line that was cut off**, and only then false. A list that
+  broke in `allow admin` gave the loop `allow admi`. Where half a line does
+  harm, collect, check `Err`, then act.
 * **Set the line limit yourself**, or read with `bufio.Reader`, when a stranger or a tool writes the lines.
 * **Do the same for `sql.Rows`**: `rows.Err()` after `rows.Next()`. A connection that drops half way ends the
   loop early.
@@ -39,4 +42,4 @@ Failure-mode check, for each loop over input: **if the source breaks in the midd
 
 A reader cut off by `io.LimitReader` ends with no error at all: `[R:decoded-json-is-not-validated]`.
 
-<!-- relearn:generated v0.1.0 sha256=0d6c8a1aa30a43517e5ed382b8eda2506e7e9f0b81c3479f3fab97cac0f93225 rules=R:a-loop-that-ends-is-asked-why -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=ee24ddd9ca1622ee0c50026211348e005d12056bd1b36afa257bdc6fedb408c6 rules=R:a-loop-that-ends-is-asked-why -- DO NOT EDIT; regenerate with `relearn build` -->

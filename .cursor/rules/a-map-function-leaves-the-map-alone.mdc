@@ -6,7 +6,7 @@ alwaysApply: false
 
 # The function you give computeIfAbsent does not touch the map [R:a-map-function-leaves-the-map-alone]
 
-> Written down from Commits spring-framework f5d36aa47a; trino 8a6390c245; pulsar 344905f136; junit5 61d2d52c8; elasticsearch b154c843065 -- read 2026-12-23.
+> Written down from Commits spring-framework f5d36aa47a; trino 8a6390c245; pulsar 344905f136; junit5 f29de38d1; elasticsearch b154c843065 -- read 2026-12-23.
 
 `ConcurrentHashMap` runs your function while it holds the lock on that part of the table.
 
@@ -25,6 +25,8 @@ Long fib(int n) {
 ```
 
 * **Work the value out first, then call `putIfAbsent`**, where doing the work twice does no harm.
+  Where the value is an object that others share, use what `putIfAbsent` returns: if it is not null, another
+  thread won, and yours is not in the map.
 * **Where the work may run only once, store a future.** Put a new `CompletableFuture` with `putIfAbsent`; the
   thread that won completes it, outside the map. The same key asked for again inside its own load still
   waits for itself.
@@ -42,4 +44,4 @@ Failure-mode check: **does this function, or anything it calls, reach the same m
 
 The general rule is `[R:only-your-own-code-runs-under-a-lock]`.
 
-<!-- relearn:generated v0.1.0 sha256=0db3668af35bc925bcf96a16ff998b7641d751006757dd5992b0ba1ea255acc1 rules=R:a-map-function-leaves-the-map-alone -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=6928f4533abfdb8860c3a3db48aa1ccdfcaa0413d8a865b2c28e21d22939c5d2 rules=R:a-map-function-leaves-the-map-alone -- DO NOT EDIT; regenerate with `relearn build` -->

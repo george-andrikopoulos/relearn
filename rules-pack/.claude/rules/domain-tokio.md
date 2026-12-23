@@ -147,7 +147,7 @@ Failure-mode check, for each lock: **can a caller of this type hold the guard wh
 
 ## A hand-written poll stores the waker of its latest call, and takes it back when the future is dropped [R:a-poll-keeps-the-latest-waker]
 
-> Written down from Commits quinn 933efede, cdd79406, 8fe66c31; hyper 743a3ba0; sqlx c0ec9c0b, ea37ec4a; tokio 471d65de -- read 2026-12-23; extended from commits h2 4549c4f, 30998f2; wasmtime b6eef2233; polars ab2624867; qdrant 138ce731b; vector 308d2469b, read 2026-12-23.
+> Written down from Commits quinn 933efede, cdd79406, 8fe66c31; hyper 743a3ba0; sqlx c0ec9c0b, ea37ec4a; tokio 471d65de -- read 2026-12-23; extended from commits h2 4549c4f, 30998f2; wasmtime b6eef2233; polars ab2624867, read 2026-12-23.
 
 A future that returns `Pending` must have arranged for someone to wake it. The waker belongs to the
 task that polled last, and a future can move between tasks, so an earlier waker wakes the wrong one.
@@ -407,4 +407,4 @@ An HTTP server's half of this is `[R:a-server-finishes-what-it-accepted]`.
 
 Failure-mode check: **if SIGTERM arrives while this line runs, what is lost?**
 
-<!-- relearn:generated v0.1.0 sha256=eea510bb7cdca65a63302fa940c4d765bb01773ced3132403c0b510d85a59150 rules=R:a-dropped-future-stops-at-its-await,R:a-fan-out-has-a-limit,R:a-lagging-receiver-is-not-a-closed-one,R:a-lock-is-hidden-behind-sync-methods,R:a-poll-keeps-the-latest-waker,R:a-spawned-task-has-an-owner,R:a-spawned-task-loses-its-context,R:a-timer-in-a-select-loop-starts-again,R:an-interval-catches-up-in-a-burst,R:async-tests-run-on-paused-time,R:blocking-work-cannot-be-cancelled,R:every-outside-wait-has-a-deadline,R:shutdown-waits-for-what-was-started -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=64aa16059704b4cb2f1f7b9936f526012090f922f2ee75d038ba6afdc6ef4a53 rules=R:a-dropped-future-stops-at-its-await,R:a-fan-out-has-a-limit,R:a-lagging-receiver-is-not-a-closed-one,R:a-lock-is-hidden-behind-sync-methods,R:a-poll-keeps-the-latest-waker,R:a-spawned-task-has-an-owner,R:a-spawned-task-loses-its-context,R:a-timer-in-a-select-loop-starts-again,R:an-interval-catches-up-in-a-burst,R:async-tests-run-on-paused-time,R:blocking-work-cannot-be-cancelled,R:every-outside-wait-has-a-deadline,R:shutdown-waits-for-what-was-started -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -28,8 +28,11 @@ DELETE FROM codes WHERE code_hash = ? AND expires_at > ? RETURNING user_id;
   seconds and often more, so without a record it can be used again. Keep a record of used proofs as long as
   the proof is accepted, clock allowance included. node-oidc-provider and better-auth kept it too short.
 * **Bring the code to one form before both checks.** In gitea a space around a used code made it look new.
-* **Treat a second use as a signal.** For a refresh token, end the whole family (RFC 9700 4.14.2), and
-  allow a short grace period for a client that asked twice.
+* **Treat a second use as a signal.** For a refresh token, end the whole family (RFC 9700 4.14.2). A grace
+  period for a client that asked twice is not in that RFC, and a thief can use it too, so keep it to seconds.
+* **Limit the wrong tries.** Six digits are a million values: count the failures for each account (RFC 4226
+  7.3), and store such a code under a keyed hash, since a plain one is searched at once.
+* **Spend a mailed link on a POST.** Programs that scan mail open links. Show a page with a button.
 * **Store a hash of the code**, with an expiry that is checked in the same statement.
 * **Test it with many requests at once.** Exactly one may succeed. In SQLite, eight threads with one code:
   read-then-write accepted it more than once in 200 rounds of 200, and each single statement above never.

@@ -18,7 +18,9 @@ UPDATE item SET v = v + 1 WHERE id = ANY ($1);
   `UPDATE` over many rows promises no order.
 * **Order the tables too.** Write down which comes first, for example the parent before the child.
 * **Take the strong lock at once.** Two sessions that read with `FOR SHARE` and then update the same row block
-  each other (reproduced). Use `FOR UPDATE` for a row you will write.
+  each other (reproduced). Use `FOR UPDATE` for a row you will write. In
+  PostgreSQL `FOR NO KEY UPDATE` is enough while the key stays the same. `FOR UPDATE` on a parent also made
+  the insert of a child row wait.
 * **Touch only the rows that change**, and do what can wait after the commit: counters, statistics, the
   search index. Discourse and Mastodon moved such an update out of the transaction.
 * **MySQL also locks the gap where a missing row would be**, at its default level. Look the rows up first and
@@ -31,4 +33,4 @@ Failure-mode check: **who else writes these rows, and in which order do they rea
 
 A lock outside the database counts as well: paperless-ngx held a file lock and a row lock in two orders.
 
-<!-- relearn:generated v0.1.0 sha256=5e1772c9e2cd2b8f37c14d8da8c882e49ec981d18dcb0d8a28dcde6567c028fb rules=R:rows-are-locked-in-one-order -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=8759441600b7a9a0fc1fd3ab9ce76d55251a7c3010e60284cf63544e4440623b rules=R:rows-are-locked-in-one-order -- DO NOT EDIT; regenerate with `relearn build` -->

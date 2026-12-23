@@ -5,9 +5,9 @@ error_class = "Wrapping http.ResponseWriter to log or count, so that the wrapper
 home = { kind = "domain", name = "go" }
 created = "2026-12-23"
 origin = "codified"
-source = "Commits traefik 98720726; tailscale 523b626a; gin d75fcd4; mattermost 07d63e7f8 -- read 2026-12-23"
+source = "Commits traefik 98720726; tailscale 523b626a; gin c1d06e3, d75fcd4; mattermost 07d63e7f8; grafana bd45efac76 -- read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Four projects had fixed it. In traefik flush, hijack and the deadlines were all broken behind a wrapper."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Five projects had fixed it. In traefik flush, hijack and the deadlines were all broken behind a wrapper."
 +++
 
 An embedded interface passes on only its own methods. `http.ResponseWriter` has three, and `Flush` and
@@ -27,7 +27,11 @@ err := http.NewResponseController(w).Flush()   // not: w.(http.Flusher)
 On Go 1.27.5 the server's own writer was an `http.Flusher`, and the wrapper was not. The controller returned
 `feature not supported` without `Unwrap`, and worked with it.
 
-* **Write `Unwrap` in every wrapper.** `http.ResponseController` follows it to the writer that can do the work.
+* **Write `Unwrap` in every wrapper that passes bytes straight on.** `http.ResponseController` follows it to
+  the writer that can do the work.
+* **A wrapper that holds bytes back needs its own `FlushError`**, which empties its buffer and then flushes the
+  inner writer. With only `Unwrap` around a gzip writer, `Flush` returned no error, and the client got the
+  gzip header without the line.
 * **Call the controller in the handler, and check its error.** A type assertion does not look through
   `Unwrap`: it gave `false` for both wrappers.
 * **Add a real `Flush` only where an older library asserts for it.** Do not claim a method that the inner

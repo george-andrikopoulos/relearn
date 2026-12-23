@@ -26,10 +26,11 @@ mv -- "$work/x" "$dest"
   server's text when you need it.
 * **Download to a temporary name, check, then rename.** nvm had written straight over the installed files, and
   a dropped line left half a program and the message that all was well.
-* **Compare a checksum that came another way** than the file did.
+* **Compare a checksum that came another way** than the file did. A login page sent with status 200 passes `-f`.
 * **`wget` fails on a 404 and leaves an empty file** under `-O`.
 * **If people will pipe your installer into a shell, put it all in a function** and call that on the last line.
-* **Give it a limit**: with no `--max-time` it can wait for hours.
+* **Give it a limit**: with no `--max-time` it can wait for hours. For a large file use `--speed-limit 1000
+  --speed-time 30`, since `--max-time` also ends a download that is going well.
 
 Failure-mode check: **if the server sends a login page with this name, what does the script do with it?**
 

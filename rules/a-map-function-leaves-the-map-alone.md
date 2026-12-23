@@ -5,7 +5,7 @@ error_class = "Loading, recursing or cleaning up inside computeIfAbsent, compute
 home = { kind = "domain", name = "java" }
 created = "2026-12-23"
 origin = "codified"
-source = "Commits spring-framework f5d36aa47a; trino 8a6390c245; pulsar 344905f136; junit5 61d2d52c8; elasticsearch b154c843065 -- read 2026-12-23"
+source = "Commits spring-framework f5d36aa47a; trino 8a6390c245; pulsar 344905f136; junit5 f29de38d1; elasticsearch b154c843065 -- read 2026-12-23"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Five Java projects had fixed it. In Spring it depended on two bean names falling into the same part of the map. The example and the claims were run on JDK 25."
 +++
@@ -27,6 +27,8 @@ Long fib(int n) {
 ```
 
 * **Work the value out first, then call `putIfAbsent`**, where doing the work twice does no harm.
+  Where the value is an object that others share, use what `putIfAbsent` returns: if it is not null, another
+  thread won, and yours is not in the map.
 * **Where the work may run only once, store a future.** Put a new `CompletableFuture` with `putIfAbsent`; the
   thread that won completes it, outside the map. The same key asked for again inside its own load still
   waits for itself.

@@ -25,6 +25,8 @@ os.register_at_fork(after_in_child=fresh_lock)
 * **Do not fork a process that has threads.** Name the start method:
   `multiprocessing.get_context("spawn")` or `"forkserver"`. On Linux the default was `fork` until 3.13 and
   is `forkserver` since 3.14, so the same program behaves differently on the two.
+* **Those two start a new interpreter.** The function and its arguments must be picklable, so no `lambda`, and
+  the start belongs under `if __name__ == "__main__":`.
 * **Open connections and start threads after the fork**, in the worker's own start hook. Two processes on
   one socket each get a part of the replies.
 * **Do not open them at import.** Tornado built an SSL context at import, and on macOS that started threads.
@@ -41,4 +43,4 @@ open?**
 
 A lock that a thread waits for is `[R:the-gil-is-not-a-lock]`.
 
-<!-- relearn:generated v0.1.0 sha256=ee63776f3b3f515aa1ecc6e15c1d425e84d3ec841f11c4e51d7fcfe78b73bb23 rules=R:a-forked-child-has-locks-and-no-threads -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=000d2ce1c7a92316b5cf8a1c5ad339ec8f542d97f28be8579fc6a6a8e2dddc26 rules=R:a-forked-child-has-locks-and-no-threads -- DO NOT EDIT; regenerate with `relearn build` -->

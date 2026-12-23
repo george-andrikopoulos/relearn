@@ -34,6 +34,9 @@ func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 }
 ```
 
+* **After the first byte of the body it is too late for a status.** The error text went out behind half a
+  JSON document, with status 200. Build the body first, or end the connection with
+  `panic(http.ErrAbortHandler)`.
 * **Turn on `errcheck`**, which golangci-lint does by default. If such a handler calls `badRequest("id")`
   and forgets the `return`, the lost error is reported.
 * **Forbid `http.Error` elsewhere** with `forbidigo`, once the program has that one place.
@@ -44,4 +47,4 @@ Failure-mode check, for each line that writes an error: **what is the next line 
 
 An error that is lost, not answered twice, is `[R:every-error-is-checked-and-wrapped]`.
 
-<!-- relearn:generated v0.1.0 sha256=a45df136512da91c30b2cc93a57aef705680c8d79ea5d5517cfaf430eee8328e rules=R:an-error-answer-ends-the-handler -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=9c41e3986d3f8e7e97c03930b15dcd3c076e8cd8591deb53c72603a5690d041f rules=R:an-error-answer-ends-the-handler -- DO NOT EDIT; regenerate with `relearn build` -->

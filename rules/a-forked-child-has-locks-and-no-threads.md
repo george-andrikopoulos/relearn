@@ -7,7 +7,7 @@ created = "2026-12-23"
 origin = "codified"
 source = "Commits redis-py 92371c8, e33e622; celery ef3237d2, 8ef663e8; trio a5bb531f; cpython 3a7df632c9; tornado 2535c7aa -- read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Five projects had fixed it. In redis-py the child used the cache and the socket it shared with its parent, and took replies the parent was waiting for. Reproduced on Linux with Python 3.12, 3.14 and 3.15."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Four projects had fixed it. In redis-py the child used the cache and the socket it shared with its parent, and took replies the parent was waiting for. Reproduced on Linux with Python 3.12, 3.14 and 3.15."
 +++
 
 `fork` copies the memory and the file descriptors, and only the thread that called it.
@@ -27,6 +27,8 @@ os.register_at_fork(after_in_child=fresh_lock)
 * **Do not fork a process that has threads.** Name the start method:
   `multiprocessing.get_context("spawn")` or `"forkserver"`. On Linux the default was `fork` until 3.13 and
   is `forkserver` since 3.14, so the same program behaves differently on the two.
+* **Those two start a new interpreter.** The function and its arguments must be picklable, so no `lambda`, and
+  the start belongs under `if __name__ == "__main__":`.
 * **Open connections and start threads after the fork**, in the worker's own start hook. Two processes on
   one socket each get a part of the replies.
 * **Do not open them at import.** Tornado built an SSL context at import, and on macOS that started threads.

@@ -30,6 +30,7 @@ Raised in a worker, the first one gives the parent `BrokenProcessPool`, and ever
 fails too. With `multiprocessing.Pool` the parent waits for ever. The real error is only on stderr.
 
 * **Pass every constructor argument on, and build the text in `__str__`.**
+* **An argument must be picklable itself.** With a lock or a socket among them `dumps` fails. Pass its name.
 * **Take them by position.** A keyword-only parameter (`*, port`) cannot be filled from `args`.
 * **With one parameter the mistake is silent**: the message is put into the message, `port out of range:
   port out of range: 7`.
@@ -44,4 +45,4 @@ Failure-mode check: **does `type(e)(*e.args)` build the same exception?**
 
 What an exception must carry is `[R:catch-only-what-you-can-handle]`.
 
-<!-- relearn:generated v0.1.0 sha256=0a17bf2e0ff4876d6839959bf36df0994e3d2681bcf1ec877f299d8f8d5c23e9 rules=R:an-exception-survives-pickling -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=7c739a7f9feda01b2e761267db5c7ece74e455861f9948b2854e143878e76d85 rules=R:an-exception-survives-pickling -- DO NOT EDIT; regenerate with `relearn build` -->

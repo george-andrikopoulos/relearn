@@ -7,7 +7,7 @@ created = "2026-12-23"
 origin = "codified"
 source = "Commits acme.sh 3288c35c, 4756183e; dehydrated 4aa48d3; dkms adc1c43; ohmyzsh a7f4e499; nvm f7280d1; testssl.sh 37dbe14 -- read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Four projects had fixed it, one of them because dash turned the backslashes in a JSON body into something else and the server refused the message. The outputs in the table were printed by bash 5.2 and dash 0.5.12."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Three projects had fixed it, one of them because dash turned the backslashes in a JSON body into something else and the server refused the message. The outputs in the table were printed by bash 5.2 and dash 0.5.12."
 +++
 
 | `v` holds | `echo "$v"` in bash | in dash, zsh | `printf '%s\n' "$v"` |

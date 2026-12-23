@@ -121,10 +121,10 @@ the body. Do not reformat, reflow, re-order, summarise, rewrite in your own word
 two layers into one file, or split one across several. Create no other files.
 
 STEP 4 — Report each destination path and its line count, and confirm that no existing
-file was modified or replaced. Expected line counts: global 1215, domain-project-files 170,
-domain-disclosure 198, domain-shared-state 198, domain-input-output 70, domain-rust 966, domain-tokio 410, domain-http-api 550, domain-unsafe-rust 385, domain-ebpf 524, domain-kernel-module 551, domain-html 333, domain-low-latency 873, domain-java 828,
-domain-python 917, domain-pyo3 395, domain-javascript 825, domain-typescript 211, domain-go 834, domain-rattle 497,
-domain-shell 691, domain-sql 520, domain-iam 606, domain-agent-tooling 39, domain-prose 163, project-relearn 79, project-stochos-lab 55,
+file was modified or replaced. Expected line counts: global 1218, domain-project-files 170,
+domain-disclosure 198, domain-shared-state 199, domain-input-output 70, domain-rust 968, domain-tokio 410, domain-http-api 558, domain-unsafe-rust 385, domain-ebpf 525, domain-kernel-module 551, domain-html 333, domain-low-latency 873, domain-java 831,
+domain-python 922, domain-pyo3 395, domain-javascript 827, domain-typescript 211, domain-go 846, domain-rattle 497,
+domain-shell 699, domain-sql 522, domain-iam 613, domain-agent-tooling 39, domain-prose 163, project-relearn 79, project-stochos-lab 55,
 project-design-architecture-tool 85.
 ```
 

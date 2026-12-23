@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Rebuild the request body before each retry [R:a-second-try-needs-a-new-body]
 
-> Written down from Commits rclone 9dfc34699, 4af0c1d90; cockroach 7ade4de6cb; tidb e2d3047ca, d6ef1c722; caddy a5e7c6e2, d52d0971; traefik 3f044c48; go b69f50faef -- read 2026-12-23.
+> Written down from Commits rclone 9dfc34699, 4af0c1d90; cockroach 7ade4de6cb; tidb e2d3047ca; caddy a5e7c6e2, d52d0971; go b69f50faef -- read 2026-12-23.
 
 A body is a reader, and a reader is used up. The first attempt reads it to the end.
 
@@ -25,6 +25,7 @@ transport called `GetBody` itself. So a test against a local server may not find
 * **Build the request inside the loop**, from bytes or from a function that opens the source again.
 * **Or ask for a new body before each try**: `req.Body, err = req.GetBody()`. `http.NewRequest` sets `GetBody`
   only for `*bytes.Reader`, `*bytes.Buffer` and `*strings.Reader`. For another reader it is nil: set it.
+  It is nil too when there is no body, so test it before the call, or a GET panics.
 * **In a proxy, decide before the first byte.** To retry, you must keep the body, and that needs a limit. If
   it is too large to keep, do not retry.
 * **Close the answer of the failed attempt**, or its connection is lost.
@@ -34,4 +35,4 @@ Failure-mode check, for each retry: **who read this body before, and what puts i
 
 Whether the request may be sent twice at all is `[R:a-retried-request-acts-once]`.
 
-<!-- relearn:generated v0.1.0 sha256=728c33c086a8f4e7bd82fc5cd827b43ddae06662f6edc44acce6f472c6075828 rules=R:a-second-try-needs-a-new-body -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=4dae223e40d861395be11befaefe9bc6e2f526a26dadafff7e8d76582e90a1cd rules=R:a-second-try-needs-a-new-body -- DO NOT EDIT; regenerate with `relearn build` -->

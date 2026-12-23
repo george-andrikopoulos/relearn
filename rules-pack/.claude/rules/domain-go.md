@@ -75,7 +75,8 @@ func open(addr string) (_ *Conn, err error) {
 ```
 
 * **Write the failure release on the line after the acquire**, as a `defer` that reads a named error
-  result. It then covers every later `return`, with the ones added next year.
+  result. It then covers every later `return`, with the ones added next year. A panic leaves the error nil, so
+  this does not close: where a caller recovers, release on a flag that only success sets.
 * **Name the error result.** Without a name the `defer` reads a local variable that the `return` never
   set.
 * **Say where ownership moves.** Where success is not the end of the function, use a flag such as
@@ -115,8 +116,11 @@ if err := s.Err(); err != nil {            // after the loop, not in it
 On Go 1.27.5, three lines with 70,000 bytes in the second gave a loop of one turn and no message. `Err` said
 `bufio.Scanner: token too long`.
 
-* **Call `Err` after the loop.** `Scan` is true only while nothing is wrong, so inside the loop there is
-  nothing to see. moby and containerd had it there.
+* **Call `Err` after the loop.** Inside it, `Err` is nil for each whole line. moby and containerd had
+  it there.
+* **After a broken read, `Scan` first gives you the line that was cut off**, and only then false. A list that
+  broke in `allow admin` gave the loop `allow admi`. Where half a line does
+  harm, collect, check `Err`, then act.
 * **Set the line limit yourself**, or read with `bufio.Reader`, when a stranger or a tool writes the lines.
 * **Do the same for `sql.Rows`**: `rows.Err()` after `rows.Next()`. A connection that drops half way ends the
   loop early.
@@ -226,7 +230,7 @@ this.
 
 ## Rebuild the request body before each retry [R:a-second-try-needs-a-new-body]
 
-> Written down from Commits rclone 9dfc34699, 4af0c1d90; cockroach 7ade4de6cb; tidb e2d3047ca, d6ef1c722; caddy a5e7c6e2, d52d0971; traefik 3f044c48; go b69f50faef -- read 2026-12-23.
+> Written down from Commits rclone 9dfc34699, 4af0c1d90; cockroach 7ade4de6cb; tidb e2d3047ca; caddy a5e7c6e2, d52d0971; go b69f50faef -- read 2026-12-23.
 
 A body is a reader, and a reader is used up. The first attempt reads it to the end.
 
@@ -245,6 +249,7 @@ transport called `GetBody` itself. So a test against a local server may not find
 * **Build the request inside the loop**, from bytes or from a function that opens the source again.
 * **Or ask for a new body before each try**: `req.Body, err = req.GetBody()`. `http.NewRequest` sets `GetBody`
   only for `*bytes.Reader`, `*bytes.Buffer` and `*strings.Reader`. For another reader it is nil: set it.
+  It is nil too when there is no body, so test it before the call, or a GET panics.
 * **In a proxy, decide before the first byte.** To retry, you must keep the body, and that needs a limit. If
   it is too large to keep, do not retry.
 * **Close the answer of the failed attempt**, or its connection is lost.
@@ -291,7 +296,7 @@ else holds this backing array, and would they see this write?**
 
 ## Give a wrapped ResponseWriter an Unwrap method [R:a-wrapped-writer-keeps-its-abilities]
 
-> Written down from Commits traefik 98720726; tailscale 523b626a; gin d75fcd4; mattermost 07d63e7f8 -- read 2026-12-23.
+> Written down from Commits traefik 98720726; tailscale 523b626a; gin c1d06e3, d75fcd4; mattermost 07d63e7f8; grafana bd45efac76 -- read 2026-12-23.
 
 An embedded interface passes on only its own methods. `http.ResponseWriter` has three, and `Flush` and
 `Hijack` are not among them.
@@ -310,7 +315,11 @@ err := http.NewResponseController(w).Flush()   // not: w.(http.Flusher)
 On Go 1.27.5 the server's own writer was an `http.Flusher`, and the wrapper was not. The controller returned
 `feature not supported` without `Unwrap`, and worked with it.
 
-* **Write `Unwrap` in every wrapper.** `http.ResponseController` follows it to the writer that can do the work.
+* **Write `Unwrap` in every wrapper that passes bytes straight on.** `http.ResponseController` follows it to
+  the writer that can do the work.
+* **A wrapper that holds bytes back needs its own `FlushError`**, which empties its buffer and then flushes the
+  inner writer. With only `Unwrap` around a gzip writer, `Flush` returned no error, and the client got the
+  gzip header without the line.
 * **Call the controller in the handler, and check its error.** A type assertion does not look through
   `Unwrap`: it gave `false` for both wrappers.
 * **Add a real `Flush` only where an older library asserts for it.** Do not claim a method that the inner
@@ -363,7 +372,7 @@ where a valid value is required?**
 
 ## Read what arrives, up to a limit: a length in the input is only a claim [R:an-announced-length-is-a-claim]
 
-> Written down from Commits go-redis ea914d1; etcd 1b01776cc; pebble 0ce8e60f; moby d8e4dfe7ed -- read 2026-12-23.
+> Written down from Commits go-redis ea914d1; pebble 0ce8e60f; pgx 83ffb3c; rclone efc8adb0e; go a5a336cda2 -- read 2026-12-23.
 
 ```go
 buf := make([]byte, announced)          // wrong: two bytes reserve 60 MB, and a huge value panics
@@ -424,6 +433,9 @@ func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 }
 ```
 
+* **After the first byte of the body it is too late for a status.** The error text went out behind half a
+  JSON document, with status 200. Build the body first, or end the connection with
+  `panic(http.ErrAbortHandler)`.
 * **Turn on `errcheck`**, which golangci-lint does by default. If such a handler calls `badRequest("id")`
   and forgets the `return`, the lost error is reported.
 * **Forbid `http.Error` elsewhere** with `forbidigo`, once the program has that one place.
@@ -831,4 +843,4 @@ directive to fix it.
 Failure-mode check, for every closure created in a loop: **which `go` version does this
 module's go.mod declare?**
 
-<!-- relearn:generated v0.1.0 sha256=4ccbde196cabe3a9030e66c69321885099a373ebf5cbc4bae3c9b428d8fdd146 rules=R:a-context-is-passed-and-honoured,R:a-failed-step-releases-what-came-before,R:a-loop-that-ends-is-asked-why,R:a-nil-pointer-in-an-interface-is-not-nil,R:a-panic-stays-inside-its-package,R:a-pooled-buffer-is-not-yours-after-put,R:a-second-try-needs-a-new-body,R:a-slice-shares-its-backing-array,R:a-wrapped-writer-keeps-its-abilities,R:a-zero-value-is-a-state,R:an-announced-length-is-a-claim,R:an-error-answer-ends-the-handler,R:an-http-call-has-a-timeout-and-closes-its-body,R:an-integer-conversion-wraps-silently,R:an-iota-constant-is-not-a-closed-set,R:decoded-json-is-not-validated,R:defer-runs-when-the-function-returns,R:every-error-is-checked-and-wrapped,R:every-goroutine-has-a-way-to-stop,R:only-the-sender-closes-a-channel,R:shared-state-is-locked-or-owned,R:the-go-compiler-is-not-the-whole-checker,R:the-go-directive-decides-loop-semantics -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=d96760736a891104950013b53810bfe0d439a87e2192219479910d50a398449d rules=R:a-context-is-passed-and-honoured,R:a-failed-step-releases-what-came-before,R:a-loop-that-ends-is-asked-why,R:a-nil-pointer-in-an-interface-is-not-nil,R:a-panic-stays-inside-its-package,R:a-pooled-buffer-is-not-yours-after-put,R:a-second-try-needs-a-new-body,R:a-slice-shares-its-backing-array,R:a-wrapped-writer-keeps-its-abilities,R:a-zero-value-is-a-state,R:an-announced-length-is-a-claim,R:an-error-answer-ends-the-handler,R:an-http-call-has-a-timeout-and-closes-its-body,R:an-integer-conversion-wraps-silently,R:an-iota-constant-is-not-a-closed-set,R:decoded-json-is-not-validated,R:defer-runs-when-the-function-returns,R:every-error-is-checked-and-wrapped,R:every-goroutine-has-a-way-to-stop,R:only-the-sender-closes-a-channel,R:shared-state-is-locked-or-owned,R:the-go-compiler-is-not-the-whole-checker,R:the-go-directive-decides-loop-semantics -- DO NOT EDIT; regenerate with `relearn build` -->

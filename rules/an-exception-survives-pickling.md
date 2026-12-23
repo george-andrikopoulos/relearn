@@ -7,7 +7,7 @@ created = "2026-12-23"
 origin = "codified"
 source = "Commits tornado 4fd1d483; airflow ab45296093; requests 3ff3ff21; sqlalchemy 2f4abe24d; urllib3 74bdf08, 97edbfa; paramiko 30f6f98, e1d09fe; aiohttp dd9db9a0; pydantic 03c7e0fb -- read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Eight projects had fixed it, two of them twice. In requests one invalid JSON document in a worker broke the entire process pool. Reproduced on Python 3.12 and 3.14."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Seven projects had fixed it, two of them twice. In requests one invalid JSON document in a worker broke the entire process pool. Reproduced on Python 3.12 and 3.14."
 +++
 
 `pickle` rebuilds an exception by calling the class with `self.args`, and `args` is what
@@ -32,6 +32,7 @@ Raised in a worker, the first one gives the parent `BrokenProcessPool`, and ever
 fails too. With `multiprocessing.Pool` the parent waits for ever. The real error is only on stderr.
 
 * **Pass every constructor argument on, and build the text in `__str__`.**
+* **An argument must be picklable itself.** With a lock or a socket among them `dumps` fails. Pass its name.
 * **Take them by position.** A keyword-only parameter (`*, port`) cannot be filled from `args`.
 * **With one parameter the mistake is silent**: the message is put into the message, `port out of range:
   port out of range: 7`.

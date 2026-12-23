@@ -7,7 +7,7 @@ created = "2026-12-23"
 origin = "codified"
 source = "Commits acme.sh 534a1714; testssl.sh da436e7; bats-core 3d638a9, befdb35; nvm 93da659; dkms 808ff52; pyenv d51999ad; ohmyzsh 146461f7 -- read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Seven projects had fixed it. Every result in the example was printed on Ubuntu 24.04 with bash 5.2 or 3.2.57 and glibc locales built for the test."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Five projects had fixed it, and two a nearby case. Every result in the example was printed on Ubuntu 24.04 with bash 5.2 or 3.2.57 and glibc locales built for the test."
 +++
 
 ```bash
@@ -26,7 +26,9 @@ LC_ALL=C date +'%a %b'
 * **Prefer output made for programs** to a translated sentence: an exit status, `--porcelain`, `-z`, `date +%s`.
 * **`sort`, `comm`, `join` and `uniq` in one pipeline need one order.** `comm` over a list that was sorted in
   another locale gives wrong lines.
-* **`[[:lower:]]`, not `[a-z]`**, in a pattern that guards something. macOS has bash 3.2.
+* **In a pattern that guards something, set `LC_ALL=C` first.** `[a-z]` can take in capitals, as in
+  the bash 3.2 of macOS. `[[:lower:]]` and `[[:alnum:]]` take in `é` and `ж` under UTF-8, so
+  they are for text and not for a guard.
 * **Run the tests once under another language**: `LC_ALL=de_DE.UTF-8`, and `tr_TR.UTF-8` if you change case.
 
 Failure-mode check: **what does this command print on a machine set to German?**

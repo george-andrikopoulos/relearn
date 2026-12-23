@@ -16,9 +16,11 @@ nothing and returns a list that is not sorted.
 ```rust
 v.sort_by(|a, b| a.partial_cmp(b).unwrap_or(Ordering::Equal)); // NaN "equals" everything: no order
 v.sort_by(f64::total_cmp);                                     // one order, NaN included
-v.sort_by_cached_key(|s| s.score_now().to_bits());             // each key computed once
+let mut keyed: Vec<_> = v.into_iter().map(|s| (s.score_now(), s)).collect();   // each key computed once
+keyed.sort_by(|a, b| a.0.total_cmp(&b.0));
 ```
 
+* **Do not sort by `to_bits()`.** It put -1.0 and -5.0 after 3.0.
 * **Sort floats with `total_cmp`**, or refuse NaN when the value comes in and wrap it in a type that
   implements `Ord`.
 * **Never read a clock, a counter or a lock inside a comparison.** hickory computed a decaying score there,

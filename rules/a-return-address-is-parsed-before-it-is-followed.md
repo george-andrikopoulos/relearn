@@ -5,9 +5,9 @@ error_class = "Checking a next or return_to value with a prefix test and then re
 home = { kind = "domain", name = "http-api" }
 created = "2026-12-23"
 origin = "codified"
-source = "Commits gitea 9aaaf980f, 801843b01; oauth2-proxy ee5662e, 289a6cc; react-router c291048f; express 0867302d, 0b746953; authelia 42581dfe9; grafana be022d4239; casdoor 29897dda -- read 2026-12-23"
+source = "Commits gitea 9aaaf980f, 801843b01; oauth2-proxy ee5662e, 289a6cc; react-router c291048f; express 0867302d, 0b746953; authelia 42581dfe9; grafana be022d4239; casdoor 29897dda; mattermost 9d72bbfbd; metabase ebe2b8726f -- read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Seven projects had fixed it. The addresses below were run through the URL class of Node 24, and the function through 50,000 generated ones."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Five projects had repaired a check that let another site through: gitea, oauth2-proxy, react-router, mattermost and metabase. Four others had fixed a nearby case. The addresses below were run through the URL class of Node 24, and the function through 50,000 generated ones."
 +++
 
 `/login?next=/orders` is safe only while the value stays on your site. A browser reads an address more
@@ -21,7 +21,8 @@ looksLocal("/\t/evil.example");     // true, and so does this one: tabs and newl
 function safeReturn(base, given) {
   if (!URL.canParse(given, base)) return new URL("/", base).href;
   const to = new URL(given, base);
-  return to.origin === base.origin ? to.href : new URL("/", base).href;
+  const own = to.origin === base.origin && to.protocol === base.protocol;
+  return own ? to.href : new URL("/", base).href;
 }
 ```
 
@@ -31,8 +32,8 @@ function safeReturn(base, given) {
   `/.//evil.example` is `//evil.example`, which is another site.
 * **Do not repair the check with one more prefix.** oauth2-proxy, gitea and Express each came back to
   theirs for another spelling.
-* **Refuse every scheme but `https:` and `http:`.** The origin comparison does it, since the origin of
-  `javascript:` is `null`.
+* **Compare the scheme as well.** The origin of `javascript:` is `null`, but the origin of
+  `blob:https://own.example/1` is `https://own.example`, so the origin alone lets it through.
 * **Take `base` from the configuration**, not from the `Host` header.
 * **For a fixed set of places, accept a name and not an address**: `next=orders`.
 * **Give the result a type** that only this function makes, and let `redirect` accept nothing else.

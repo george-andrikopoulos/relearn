@@ -6,7 +6,7 @@ alwaysApply: false
 
 # A server on localhost checks Host and Origin, because every web page can reach it [R:a-local-server-checks-host-and-origin]
 
-> Written down from Commits vite bd896fb5f; next.js 7985900ab7; playwright 40d39ac89; nushell 9149ea5ed -- read 2026-12-23.
+> Written down from Commits vite bd896fb5f; next.js 7985900ab7; playwright 40d39ac89; deno 85a2842c6 -- read 2026-12-23; the Fetch standard, on when Origin is sent.
 
 "It only listens on 127.0.0.1" keeps other machines out. The browser is on this machine, and it runs the
 code of every site you visit.
@@ -26,6 +26,8 @@ server.on("upgrade", (req, socket) => { if (!own(req)) { socket.destroy(); retur
 * **Check `Host` on every request.** A site can point its own name at 127.0.0.1 after the page has loaded.
   The browser then sees one origin and lets the page read all. The `Host` header still has that name.
 * **Compare whole values**, with the port, against a short list.
+* **A GET from another site often has no `Origin`.** In Edge an `<img>` and a `no-cors` fetch both passed the
+  function above. So change nothing on a GET, and refuse `Sec-Fetch-Site: cross-site` at an address that acts.
 * **Never answer `Access-Control-Allow-Origin: *`** from a tool that reads files or runs commands.
 * **Ask for a token as well where the server can act**: a random one made at start, in the address that
   the tool prints. A program that is not a browser can send any header.
@@ -35,4 +37,4 @@ Failure-mode check: **if a page on another site opens a socket to this port, wha
 
 What a grant to another site means is `[R:a-cross-origin-grant-names-its-origins]`.
 
-<!-- relearn:generated v0.1.0 sha256=8f8aebca750707ac2a106a04f077cb9e839ae545a52b7322a2e89736d4241310 rules=R:a-local-server-checks-host-and-origin -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=b177b95d980745873c9ad185e8619a16a4d73e41079a02a41415b7c7d039a234 rules=R:a-local-server-checks-host-and-origin -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -137,6 +137,8 @@ their provenance is, rather than being copied here.
 - [ ] **Answer `docs/control-proposals-2026-12-23.md`**: which stronger controls to adopt, and where. George's call.
 - [ ] **The `serializable-is-a-second-constructor` detector treats a record like a class**, and a record's
   constructor does run. Narrow it, with a record as a clean fixture.
+- [ ] **`NOTHING YET — exposed`: SQL inside a `.py` or `.go` file never loads the SQL layer**, because a domain rule
+  file loads by file type. Found on 2026-12-23 while drafting probes.
 - [ ] **Run the weak-ordering and false-sharing claims on a real aarch64 machine.**
 - [ ] **`NOTHING YET — exposed`: the per-layer table and the "All N are included" lines in
   `copilot-pack/README.md`** are written by hand, and no test reads them. They were stale after the first pass.

@@ -7,7 +7,7 @@ description: "Engineering discipline for working in input-output. Covers: a hash
 
 ## Sort what comes out of a hash map before anyone sees the order [R:a-hash-map-has-no-order]
 
-> Written down from Commits terraform 48aa56a3; helm 6df8eb3b; tools fe90550fe; client-go d54b530c; vault 1bf1ea212; temporal 0223ca6fd; gvisor 439868ff1; swc b13eb4c811, 62f7f655a9; meilisearch 9eaf048a0; nomad be2262eb2; deno f7e4aa3d9 -- read 2026-12-23.
+> Written down from Commits terraform 48aa56a3; helm 6991a0a5; tools fe90550fe; client-go d54b530c; vault 1bf1ea212; temporal 0223ca6fd; gvisor 439868ff1; swc 62f7f655a9; meilisearch 9eaf048a0; nomad 709f20c04 -- read 2026-12-23.
 
 Go and Rust change the order on purpose. A test with one entry never shows it.
 
@@ -24,8 +24,8 @@ five keys gave 69.
   that the order counts, and nobody can forget to sort.
 * **Never take "the first match" from a map.** If two entries fit, name the rule that decides, and give equals
   a second key.
-* **Two machines that must reach the same state may not walk a map.** nomad has a semgrep rule for this in
-  its replicated state.
+* **Two machines that must reach the same state may not walk a map.** The clock is out for the same
+  reason: a semgrep rule in nomad forbids `time.Now()` in its replicated state.
 * **A sum of floats depends on the order too.** So does which error is reported first.
 * **Test with ten entries, and run it 20 times**: `go test -count=20`.
 
@@ -67,4 +67,4 @@ Failure-mode check, for each function that calls itself: **who decides how often
 
 A length from outside is `[R:an-announced-length-is-a-claim]`.
 
-<!-- relearn:generated v0.1.0 sha256=7850cf6afd40258edd4ad8a860baad5f231252301cb1473f43c55864e9228ef6 rules=R:a-hash-map-has-no-order,R:nested-input-has-a-depth-limit -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=a51e713b8338b7d1225ea8dfc45cc6356f592947867590f13d404158be9afcf8 rules=R:a-hash-map-has-no-order,R:nested-input-has-a-depth-limit -- DO NOT EDIT; regenerate with `relearn build` -->

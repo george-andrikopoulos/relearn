@@ -7,7 +7,7 @@ created = "2026-12-23"
 origin = "codified"
 source = "Commits synapse 0bcae8ad5, f78b68a96, 4325be1a5; mattermost c47f72640; paperless-ngx d2f710222; keycloak df9c635b35; metabase 091c4a68d8; sequelize 7cb7394e; rails 89e6f85413 -- read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Seven projects had fixed it. In keycloak one stored error message with a NUL rolled back the batch it was in, and every later run failed at the same row. The results were printed by PostgreSQL 19.0, MySQL 9.7.4 and SQLite 3.55.0."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Six projects had fixed it, and Rails had given the error a name. In keycloak one stored error message with a NUL rolled back the batch it was in, and every later run failed at the same row. The results were printed by PostgreSQL 19.0, MySQL 9.7.4 and SQLite 3.55.0."
 +++
 
 The character is legal in JSON, in Rust, Java, Python and JavaScript strings, and in UTF-8.

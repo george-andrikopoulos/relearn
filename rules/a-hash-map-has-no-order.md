@@ -5,9 +5,9 @@ error_class = "Walking a hash map to write a file, choose a winner, build a key 
 home = { kind = "domain", name = "input-output" }
 created = "2026-12-23"
 origin = "codified"
-source = "Commits terraform 48aa56a3; helm 6df8eb3b; tools fe90550fe; client-go d54b530c; vault 1bf1ea212; temporal 0223ca6fd; gvisor 439868ff1; swc b13eb4c811, 62f7f655a9; meilisearch 9eaf048a0; nomad be2262eb2; deno f7e4aa3d9 -- read 2026-12-23"
+source = "Commits terraform 48aa56a3; helm 6991a0a5; tools fe90550fe; client-go d54b530c; vault 1bf1ea212; temporal 0223ca6fd; gvisor 439868ff1; swc 62f7f655a9; meilisearch 9eaf048a0; nomad 709f20c04 -- read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Eleven projects had fixed it. In temporal the order of a map decided which version of a worker was chosen. In gvisor two builds of one source differed."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Ten projects had fixed it. In temporal the order of a map decided which version of a worker was chosen. In gvisor two builds of one source differed."
 +++
 
 Go and Rust change the order on purpose. A test with one entry never shows it.
@@ -25,8 +25,8 @@ five keys gave 69.
   that the order counts, and nobody can forget to sort.
 * **Never take "the first match" from a map.** If two entries fit, name the rule that decides, and give equals
   a second key.
-* **Two machines that must reach the same state may not walk a map.** nomad has a semgrep rule for this in
-  its replicated state.
+* **Two machines that must reach the same state may not walk a map.** The clock is out for the same
+  reason: a semgrep rule in nomad forbids `time.Now()` in its replicated state.
 * **A sum of floats depends on the order too.** So does which error is reported first.
 * **Test with ten entries, and run it 20 times**: `go test -count=20`.
 

@@ -29,7 +29,8 @@ func open(addr string) (_ *Conn, err error) {
 ```
 
 * **Write the failure release on the line after the acquire**, as a `defer` that reads a named error
-  result. It then covers every later `return`, with the ones added next year.
+  result. It then covers every later `return`, with the ones added next year. A panic leaves the error nil, so
+  this does not close: where a caller recovers, release on a flag that only success sets.
 * **Name the error result.** Without a name the `defer` reads a local variable that the `return` never
   set.
 * **Say where ownership moves.** Where success is not the end of the function, use a flag such as

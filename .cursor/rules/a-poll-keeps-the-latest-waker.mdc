@@ -6,7 +6,7 @@ alwaysApply: false
 
 # A hand-written poll stores the waker of its latest call, and takes it back when the future is dropped [R:a-poll-keeps-the-latest-waker]
 
-> Written down from Commits quinn 933efede, cdd79406, 8fe66c31; hyper 743a3ba0; sqlx c0ec9c0b, ea37ec4a; tokio 471d65de -- read 2026-12-23; extended from commits h2 4549c4f, 30998f2; wasmtime b6eef2233; polars ab2624867; qdrant 138ce731b; vector 308d2469b, read 2026-12-23.
+> Written down from Commits quinn 933efede, cdd79406, 8fe66c31; hyper 743a3ba0; sqlx c0ec9c0b, ea37ec4a; tokio 471d65de -- read 2026-12-23; extended from commits h2 4549c4f, 30998f2; wasmtime b6eef2233; polars ab2624867, read 2026-12-23.
 
 A future that returns `Pending` must have arranged for someone to wake it. The waker belongs to the
 task that polled last, and a future can move between tasks, so an earlier waker wakes the wrong one.
@@ -47,4 +47,4 @@ not the one before, is woken?**
 
 Waking happens after the lock is released: `[R:a-lock-is-hidden-behind-sync-methods]`.
 
-<!-- relearn:generated v0.1.0 sha256=a862f24a4dc044e0b2dc64752b8fdf3f9007a3b603c65a3d5c3391216483bf26 rules=R:a-poll-keeps-the-latest-waker -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=6af1fcad1c86058dfa644622a3b992eb483250bca23670b85b4870cf7c90e61d rules=R:a-poll-keeps-the-latest-waker -- DO NOT EDIT; regenerate with `relearn build` -->

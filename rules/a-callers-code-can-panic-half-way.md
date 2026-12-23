@@ -5,7 +5,7 @@ error_class = "Calling a Clone, a Drop, a closure or an iterator from inside uns
 home = { kind = "domain", name = "unsafe-rust" }
 created = "2026-12-23"
 origin = "codified"
-source = "Commits hashbrown 1fa1dcc; rust-smallvec 04093b5, 1f40252, 26b2490; tokio a82bdeeb, 203a0797; rayon 9bb8a6d; raft-engine 8c3e663 -- read 2026-12-23. The two functions below were run under Miri, nightly 1.103.0 of 2026-12-18"
+source = "Commits hashbrown 1fa1dcc; rust-smallvec 04093b5, 1f40252, 26b2490; tokio a82bdeeb, 82e70af0; rayon 9bb8a6d; imbl-sized-chunks c438e1d1 -- read 2026-12-23. The two functions below were run under Miri, nightly 1.103.0 of 2026-12-18"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Five of them had repaired state left half changed by a panic. hashbrown had a guard for this case, and it was wrong by one, so a panic in Clone dropped an element that had never been written."
 +++

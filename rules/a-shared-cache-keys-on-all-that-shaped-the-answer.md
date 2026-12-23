@@ -22,8 +22,10 @@ Vary: Origin, Accept-Encoding         shared: these headers changed the answer
   default for every route behind a login.
 * **Do not count on the cache to see that a request was personal.** No cache keys on `Cookie` by itself.
   With `max-age=60` and no `private`, nginx 1.28 and undici 8 gave Alice's page to Bob. For a request with
-  `Authorization`, nginx did the same, although RFC 9111 forbids it.
+  `Authorization`, nginx did the same. RFC 9111 3.5 forbids it unless the answer says `public`,
+  `s-maxage` or `must-revalidate`, so those words on a personal answer share it.
 * **Never store an answer that sets a cookie**, in a shared cache, whatever its other headers say.
+  RFC 9111 7.3 lets a cache do it, so mark such an answer `private` or `no-store` yourself.
 * **Name in `Vary` each request header that you read** to build the answer: `Origin`, `Accept-Language`,
   `Accept-Encoding`. Do it on every branch. Netty had left it out on one of three.
 * **Do not build a stored answer from a header that is not in the key.** One request with a false

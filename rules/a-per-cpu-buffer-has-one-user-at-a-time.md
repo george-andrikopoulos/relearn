@@ -29,7 +29,8 @@ the same with one program: 0 overwritten, but 100405 runs skipped by the kernel'
 ```
 
 * **Give each program its own scratch map**, unless its hooks run with preemption off and no interrupt
-  uses the buffer. fentry, fexit and LSM programs stop only migration to another CPU. In the same test two
+  uses the buffer. fentry, fexit, tp_btf and LSM
+  programs stop only migration to another CPU. In the same test two
   kprobes and two syscall raw tracepoints did not collide.
 * **Claim the buffer, and test the claim before you send.** Write an owner id first. If it changed, drop the
   record and count it (`[R:a-dropped-event-is-counted]`). Falco does this.

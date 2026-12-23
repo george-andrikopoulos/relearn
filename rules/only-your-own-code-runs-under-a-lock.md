@@ -7,7 +7,7 @@ created = "2026-12-23"
 origin = "codified"
 source = "Commits h2 ab6f148; celery 30838641, 30402bd0; minio 22aa16ab, 3415c4dd; consul 1b3b4fc65; kafka 1808171138; spring-framework 66cce0bb3b, 50a26dbe97 -- in Rust, Python, Go and Java -- read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Seven projects in four languages, with tokio and Prometheus from the first reading, had fixed a deadlock of this kind. Most needed a full queue or a rare order of events, so tests had passed."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Six projects in four languages, and tokio and Prometheus from the first reading, had fixed a deadlock of this kind. Most needed a full queue or a rare order of events, so tests had passed."
 +++
 
 A lock is safe to hold while you can name every line that runs until it is released. A call that leaves

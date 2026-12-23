@@ -7,7 +7,7 @@ created = "2026-12-23"
 origin = "codified"
 source = "Commits nvm 03f74a8, ed2de88; acme.sh 4756183e; pi-hole a3e32d9a, 70f2b26c; git c5fdd6e33 -- read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Four projects had fixed it. In nvm, version 20.1.1 was found as v20.111.1. In acme.sh a saved value with a backslash and a digit made sed fail after the file had been emptied. Both were reproduced with GNU grep and sed on bash 5.2."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Three projects had fixed it, and git a nearby case. In nvm, version 20.1.1 was found as v20.111.1. In acme.sh a saved value with a backslash and a digit made sed fail after the file had been emptied. Both were reproduced with GNU grep and sed on bash 5.2."
 +++
 
 ```bash
@@ -18,7 +18,8 @@ sed "s/1/$v/" f                        # v=a&b gives a1b; v=a/b and v='a\1b' are
 new=$v awk '/^X=/ { print "X=" ENVIRON["new"]; next } { print }' f
 ```
 
-* **`grep -F` for a value**, with `-x` when it is the whole line, and `--` before it.
+* **`grep -F` for a value**, with `-x` when it is the whole line, and `--` before it. Refuse an empty value,
+  which finds every line, and one with a newline, which is two patterns.
 * **Compare in the shell where you can**: `[ "$a" = "$b" ]`, or `case $line in "$key"=*)` with the value quoted.
 * **Quote the variable inside `[[ ]]` and `${ }`**: `[[ $x == "$v" ]]`, `[[ $x =~ "$v" ]]`, `${path#"$dir"}`.
   Without the quotes it is a pattern. ShellCheck reports the last one (SC2295).

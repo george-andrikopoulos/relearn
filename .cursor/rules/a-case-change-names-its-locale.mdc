@@ -21,6 +21,7 @@ String.format("i=%d", 4096);                       // ar-EG: i= and four Arabic 
 * **Give `toLowerCase` and `toUpperCase` a locale each time.** `Locale.ROOT` for keywords, headers, enum
   names, file extensions and map keys. The user's own locale for text that a person reads.
 * **Compare with `equalsIgnoreCase`** where you only compare. It does not use a locale.
+  It does accept two letters from outside ASCII, the dotless i and the Kelvin sign, for `i` and `k`.
 * **`String.format` and `formatted` change numbers too.** `%d` takes the digits of the locale and `%.1f` its
   decimal sign: `1,5` in German. `%s` and `%x` do not.
 * **`DecimalFormat` takes `DecimalFormatSymbols.getInstance(Locale.ROOT)`** when a program reads the result.
@@ -32,4 +33,4 @@ Failure-mode check: **who reads this text next, a person or a program?**
 
 The same mistake with character sets is `[R:open-names-its-encoding]`.
 
-<!-- relearn:generated v0.1.0 sha256=bf614bf7db1cd7ee9f7892d0cbd9ec5679eeb88bd0aac2dc50d18e61a88a7810 rules=R:a-case-change-names-its-locale -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=6f58ecb8d38e206793ba0c5737c9f6ce8cef17d256a25bd2c303cf9d8caf7d56 rules=R:a-case-change-names-its-locale -- DO NOT EDIT; regenerate with `relearn build` -->

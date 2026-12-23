@@ -5,7 +5,7 @@ error_class = "Deciding access on the raw path or on another decoding of it than
 home = { kind = "domain", name = "http-api" }
 created = "2026-12-23"
 origin = "codified"
-source = "Commits caddy 4ec5a5c3, 7bf1b905; astro bf9e6f9c1, 492e95f87, f38dec76a; vault e1c728322; consul d9206fc7e, 17874a546; keycloak 725d8aec32, 372cbab5c3; authelia 664d65d7f; vite 813ddd615; fasthttp 634ef44; authentik a751bc2b9 -- read 2026-12-23"
+source = "Commits caddy 4ec5a5c3; astro bf9e6f9c1, 492e95f87, f38dec76a; vault e1c728322; consul d9206fc7e, 17874a546; keycloak 725d8aec32, 372cbab5c3; authelia 664d65d7f; vite 813ddd615; fasthttp 634ef44; authentik a751bc2b9 -- read 2026-12-23"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Nine projects had fixed it. Both bypasses below were run, in Express 5.3.0 and Fastify 5.12.10."
 +++
@@ -28,7 +28,8 @@ Fastify 5 is exact about capitals and decodes the path: a check on `req.url` let
 * **Bring the path to one form once, and pass that form on**: decode one time, resolve `.` and `..`, join
   double slashes. Decoding again further in gives `%252e` a second chance.
 * **Refuse what has no good reason**: an encoded slash, a backslash, a zero byte, a path that still
-  contains `..`.
+  contains `..`. Where an id may hold a slash, as in `group%2Fproject`, split the path first and decode each
+  part once.
 * **A proxy and the service behind it are two readers.** A rule in the proxy for `/admin` protects only
   the spellings that the proxy knows, so the service checks again.
 * **A file path is resolved and then compared** with the root that it must stay in, after links.

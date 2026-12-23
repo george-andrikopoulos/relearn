@@ -7,7 +7,7 @@ created = "2026-12-23"
 origin = "codified"
 source = "Commits gitea f69e15afe, 97078b96c, 9e84deb96; mattermost 5d787969c; cal.com ad791f8ea; better-auth e64ff720f, 9247cb852; casdoor 128e73b6, 5734a7ed; directus 3c7f0e799 -- read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Six projects had fixed it. The list of names below was run against a local server on Node 24 with undici 8.14.1, and so was the check that replaced it."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Four projects had fixed it. Casdoor had had no check at all, and cal.com's repair only made its list of names longer. The list of names below was run against a local server on Node 24 with undici 8.14.1, and so was the check that replaced it."
 +++
 
 A webhook, a picture by address, a feed or an import makes your server a client. From where it stands it
@@ -28,8 +28,10 @@ http://localtest.me/          a public name that resolves to 127.0.0.1
 * **Check a literal address as well.** Node does not call `lookup` for `http://127.0.0.1/`, so the hook alone
   lets it through.
 * **Refuse by range, and in both families**: loopback, private, link-local, shared (100.64.0.0/10),
-  multicast and unspecified. Use a library type for it, such as `net.BlockList`, which also reads the
-  IPv4 address inside an IPv6 one.
+  multicast and unspecified. Use a library type for it, such as `net.BlockList`, which also reads
+  `::ffff:127.0.0.1`. It does not read the IPv4 address in `64:ff9b::7f00:1` or `2002:7f00:1::`, so refuse
+  `64:ff9b::/96` and `2002::/16` too.
+* **Behind an HTTP proxy, check in the proxy.** The hook in your process sees only the proxy's own name.
 * **Check every redirect**, or follow none. A check that runs at each connection does it by itself.
 * **Where the partners are known, allow those and refuse the rest.** That list is short and stays true.
 * **Give this client nothing of yours**: no cookies, no internal headers, a short limit for time and size.

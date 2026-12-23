@@ -24,11 +24,13 @@ LC_ALL=C date +'%a %b'
 * **Prefer output made for programs** to a translated sentence: an exit status, `--porcelain`, `-z`, `date +%s`.
 * **`sort`, `comm`, `join` and `uniq` in one pipeline need one order.** `comm` over a list that was sorted in
   another locale gives wrong lines.
-* **`[[:lower:]]`, not `[a-z]`**, in a pattern that guards something. macOS has bash 3.2.
+* **In a pattern that guards something, set `LC_ALL=C` first.** `[a-z]` can take in capitals, as in
+  the bash 3.2 of macOS. `[[:lower:]]` and `[[:alnum:]]` take in `é` and `ж` under UTF-8, so
+  they are for text and not for a guard.
 * **Run the tests once under another language**: `LC_ALL=de_DE.UTF-8`, and `tr_TR.UTF-8` if you change case.
 
 Failure-mode check: **what does this command print on a machine set to German?**
 
 A `git` or `stat` that differs between systems is `[R:the-shebang-names-the-shell-it-needs]`.
 
-<!-- relearn:generated v0.1.0 sha256=fcddb114f0649d8228444f9932831bb5dacaff0ba604c41adaafbac5fca2d491 rules=R:a-tools-output-depends-on-the-locale -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=fc92ccf5195ae15fe5be5086ab8288b459cf1b961b070332ad416e34c110025d rules=R:a-tools-output-depends-on-the-locale -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -5,7 +5,7 @@ error_class = "Repeating an id, or pointing for, aria-describedby or aria-contro
 home = { kind = "domain", name = "html" }
 created = "2026-12-23"
 origin = "codified"
-source = "Commits base-ui d6ffbb02e; radix primitives c5cb4274, 4fcd7a77, 63eab8e4, e6d30467; material-ui 0221d1785; govuk-frontend acdaa1f1b; gitea 4ea8f33ae; bootstrap b0cc69c62 -- read 2026-12-23"
+source = "Commits base-ui d6ffbb02e; radix primitives c5cb4274, 63eab8e4, e6d30467; material-ui 0221d1785; govuk-frontend acdaa1f1b; gitea 4ea8f33ae; bootstrap b0cc69c62 -- read 2026-12-23"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Six projects had fixed it. It was run in Edge 159, and html-validate 11.30.0 and axe-core 4.14.1 were run on a wrong and a right page."
 +++

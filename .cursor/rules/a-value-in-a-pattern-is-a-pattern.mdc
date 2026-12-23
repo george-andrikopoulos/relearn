@@ -16,7 +16,8 @@ sed "s/1/$v/" f                        # v=a&b gives a1b; v=a/b and v='a\1b' are
 new=$v awk '/^X=/ { print "X=" ENVIRON["new"]; next } { print }' f
 ```
 
-* **`grep -F` for a value**, with `-x` when it is the whole line, and `--` before it.
+* **`grep -F` for a value**, with `-x` when it is the whole line, and `--` before it. Refuse an empty value,
+  which finds every line, and one with a newline, which is two patterns.
 * **Compare in the shell where you can**: `[ "$a" = "$b" ]`, or `case $line in "$key"=*)` with the value quoted.
 * **Quote the variable inside `[[ ]]` and `${ }`**: `[[ $x == "$v" ]]`, `[[ $x =~ "$v" ]]`, `${path#"$dir"}`.
   Without the quotes it is a pattern. ShellCheck reports the last one (SC2295).
@@ -31,4 +32,4 @@ Failure-mode check: **if this value were `.*`, or `a/b&c`, what would the line m
 The same mistake with a whole command is `[R:never-build-a-command-from-text]`, and in SQL
 `[R:a-value-is-bound-never-spliced]`.
 
-<!-- relearn:generated v0.1.0 sha256=c072b1897b5361d7ef3576a070351a172d5853e63fadb6522efe95c7070b6426 rules=R:a-value-in-a-pattern-is-a-pattern -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=47fce3610176b2b85594fdf7fb9e472ac27157850a5afc647cc347a6cf35289a rules=R:a-value-in-a-pattern-is-a-pattern -- DO NOT EDIT; regenerate with `relearn build` -->
