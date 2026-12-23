@@ -36,4 +36,4 @@ made.
 This is the directional sibling of `[R:generate-guards-unversioned]`. That rule guards content that
 exists nowhere else; this one guards the newer of two copies that both exist.
 
-<!-- relearn:generated v0.8.0 sha256=35065e6c0adbb47f46c44a5696273787a14f7c0422a742c7c6e72952870635d2 rules=R:no-stale-push-over-fresh -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=35065e6c0adbb47f46c44a5696273787a14f7c0422a742c7c6e72952870635d2 rules=R:no-stale-push-over-fresh -- DO NOT EDIT; regenerate with `relearn build` -->

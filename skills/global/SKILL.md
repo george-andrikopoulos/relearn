@@ -1,6 +1,6 @@
 ---
 name: global
-description: "Engineering discipline that applies to every project and language. Covers: guarantee needs a reader; verdict survives the channel; check the claim you inherit; verify through production path; no silent spend; prefer by construction; detector excludes own definitions; doc currency; measure the claim not a subset; repair the lying artefact; signal needs a consequence; add only what was asked; anchor outside the checked partys reach; delegate a fan out; diff against the known good state; evidence must discriminate; measure cost per task; one home per rule; search before you build; source practice from its artefact; a wait is capped before it grows; an ambiguous write target is a question; make illegal states unrepresentable; money is not a float; no sentinel values; no stale push over fresh; no weak model for judgment; pin eol for executable text; price every dependency; reconcile wiring at start; review against contract not plan; revision integrity; wired artifact; case collision"
+description: "Engineering discipline that applies to every project and language. Covers: guarantee needs a reader; verdict survives the channel; check the claim you inherit; verify through production path; no silent spend; prefer by construction; detector excludes own definitions; doc currency; measure the claim not a subset; repair the lying artefact; signal needs a consequence; add only what was asked; anchor outside the checked partys reach; delegate a fan out; diff against the known good state; evidence must discriminate; measure cost per task; one home per rule; search before you build; source practice from its artefact; a wait is capped before it grows; an ambiguous write target is a question; case collision; make illegal states unrepresentable; money is not a float; no sentinel values; no stale push over fresh; no weak model for judgment; pin eol for executable text; price every dependency; reconcile wiring at start; review against contract not plan; revision integrity; wired artifact"
 ---
 
 # global rules
@@ -179,7 +179,7 @@ check compares against?** If yes, or if you have not traced it, the check is not
 
 ## Check for a case-differing sibling before creating a file [R:case-collision]
 
-> Also enforced by hook:no-case-collision.
+> Partly enforced by hook:no-case-collision, and by pack-test:names-differ-by-more-than-case where the controls pack is installed; a folder whose name differs only by case, a non-ASCII or normalised twin at the write, and a file made by a shell command, git or another tool, until it is tracked and the pack test runs is held by this instruction alone.
 
 Before creating any file, check for an existing sibling whose name differs only by case or by
 Unicode normalisation.
@@ -198,10 +198,9 @@ docs/README.md   new: a second file where case matters, the same file where it d
 * **Check before writing, because the authoring machine shows nothing.** There both files exist
   and everything looks correct. The collision appears only after a sync, as content that vanished
   with no diff and no error to attribute it to.
-* **Check by hand on every path the hook does not see.** This rule has graduated: a write-time
-  hook now blocks the collision deterministically, so the instruction layer no longer carries it
-  on that path. It still applies to every other creation path: a shell redirect, a git operation,
-  another tool. That is why the guidance is kept rather than retired.
+* **Check by hand on every path the hook does not see.** A write-time hook blocks a new file whose
+  name differs from a sibling's in ASCII case. It does not see a shell redirect, a git operation,
+  another tool, a new folder, or two spellings of one accented letter.
 
 Failure-mode check: **does this folder already hold this name in another case or normalisation?**
 
@@ -1240,4 +1239,4 @@ Failure-mode check: **what else in this system can produce the string my check a
 * `[R:guarantee-needs-a-reader]`: same family. That rule fires when nothing enforces the claim; this
   one fires when something does and accepts the wrong evidence.
 
-<!-- relearn:generated v0.8.0 sha256=4de2cd26080b2eefa794f25a9ff75308df2d192446ace0b50d3021bf76416c1b rules=R:a-wait-is-capped-before-it-grows,R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=8c5b92114f8806692d6d14693d059aa3beb7c3db3e3e8b49c80659d8cc6595a5 rules=R:a-wait-is-capped-before-it-grows,R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -37,4 +37,4 @@ Failure-mode check: **what did this correct change quietly stop tracking?**
 (Clause recovered 2026-09-27. It survived only in the rules ledger's 2026-07-22 entry, in neither rule
 home, until the 2026-08-16 audit found it and the port to this corpus did not carry it.)
 
-<!-- relearn:generated v0.8.0 sha256=af93efe0a7d5c08ec068cc49a73219c8468151a8487c2fd79c7ae53faa0698f3 rules=R:verify-tracked-after-move -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=af93efe0a7d5c08ec068cc49a73219c8468151a8487c2fd79c7ae53faa0698f3 rules=R:verify-tracked-after-move -- DO NOT EDIT; regenerate with `relearn build` -->

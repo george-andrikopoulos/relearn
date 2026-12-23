@@ -23,4 +23,4 @@ for (let i = 0; i < 3; i++) later.push(() => i);   // 0, 1, 2: a new one each ti
 
 Failure-mode check: **does the page show the case that fails, and did that case run?**
 
-<!-- relearn:generated v0.8.0 sha256=bd3a873ff18ec85dd94637f36b42902ada1b21b1f14ec23971bdd2a158accedc rules=R:an-example-carries-the-claim -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=bd3a873ff18ec85dd94637f36b42902ada1b21b1f14ec23971bdd2a158accedc rules=R:an-example-carries-the-claim -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -43,4 +43,4 @@ goroutine and in the others?**
 
 The Rust form is `[R:an-exit-runs-no-destructor]`.
 
-<!-- relearn:generated v0.8.0 sha256=77ba9ffdbdc0f2ac33aeb93eac0d5277bef2297d464acf1e2588f18a81819fb7 rules=R:a-fatal-log-runs-no-defer -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=77ba9ffdbdc0f2ac33aeb93eac0d5277bef2297d464acf1e2588f18a81819fb7 rules=R:a-fatal-log-runs-no-defer -- DO NOT EDIT; regenerate with `relearn build` -->

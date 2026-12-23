@@ -36,7 +36,7 @@ error_class = "Deriving a meaningful order from an incidental lexical sort, so t
 home = { kind = "project", path = "relearn" }
 created = "2026-08-13"
 origin = "mined"
-status = { kind = "active" }
+status = { kind = "partial", by = "test:home_rank_orders_general_before_specific + test:pokes_are_ordered_by_rank_then_tag", uncovered = "an order that a new emitter, report or script gives its own output", date = "2026-12-23" }
 incident = "relearn (2026-08-13): the copilot and AGENTS.md emitters ordered rules by home slug string, which sorts domain-rust before global ('d' < 'g') -- putting the broadest layer in the middle by accident and leaving two ordering tests asserting opposite orders. Caught in integration review; fixed with an explicit home_rank (global -> domain -> project)."
 +++
 
@@ -88,6 +88,8 @@ description: "Engineering discipline for the relearn repository. Covers: order b
 
 ## Order by an explicit rank, not an incidental string sort [R:order-by-explicit-rank]
 
+> Partly enforced by test:home_rank_orders_general_before_specific + test:pokes_are_ordered_by_rank_then_tag; an order that a new emitter, report or script gives its own output is held by this instruction alone.
+
 Sorting by a string field gives an order, and it is the alphabet's. Three layers, meant to run from
 general to specific:
 
@@ -105,7 +107,7 @@ printf '%s\n' global domain-rust project-x | sort
 
 Failure-mode check: **if one of these names were changed, would the order change with it?**
 
-<!-- relearn:generated v0.8.0 sha256=08b0bb81fc4eb3002ca22c9576eea68f2a7fc4141584411ea8593b226cd955d9 rules=R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=40fbd0d6457de7828873f4eb3e9c0a4d6e9ae288e51436b145421ce9f6518217 rules=R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->
 ````
 
 ### Cursor rule — `.cursor/rules/order-by-explicit-rank.mdc`
@@ -123,6 +125,8 @@ alwaysApply: true
 
 # Order by an explicit rank, not an incidental string sort [R:order-by-explicit-rank]
 
+> Partly enforced by test:home_rank_orders_general_before_specific + test:pokes_are_ordered_by_rank_then_tag; an order that a new emitter, report or script gives its own output is held by this instruction alone.
+
 Sorting by a string field gives an order, and it is the alphabet's. Three layers, meant to run from
 general to specific:
 
@@ -140,7 +144,7 @@ printf '%s\n' global domain-rust project-x | sort
 
 Failure-mode check: **if one of these names were changed, would the order change with it?**
 
-<!-- relearn:generated v0.8.0 sha256=251766d738a371c904b5a783a958a41c6296a4c517763cf8c329430862f18e26 rules=R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=a7040db88465fbf3ba69dd54ac3a861cf3e215721acb5991263d48ddd398e59a rules=R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->
 ````
 
 ### GitHub Copilot — `.github/copilot-instructions.md`
@@ -152,6 +156,8 @@ A single concatenated instructions file (here, one rule).
 
 ## Order by an explicit rank, not an incidental string sort [R:order-by-explicit-rank]
 
+> Partly enforced by test:home_rank_orders_general_before_specific + test:pokes_are_ordered_by_rank_then_tag; an order that a new emitter, report or script gives its own output is held by this instruction alone.
+
 Sorting by a string field gives an order, and it is the alphabet's. Three layers, meant to run from
 general to specific:
 
@@ -169,7 +175,7 @@ printf '%s\n' global domain-rust project-x | sort
 
 Failure-mode check: **if one of these names were changed, would the order change with it?**
 
-<!-- relearn:generated v0.8.0 sha256=a37d35855ee4eb8022857190f5d1d0dfd2b7f8e2334fd7411874a5444d1244ee rules=R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=b33259d093bb2a2e57530d8410505972ef0c0950d0b8da638d5c379ff01271d9 rules=R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->
 ````
 
 ### `AGENTS.md` (cross-assistant convention)
@@ -179,6 +185,8 @@ Failure-mode check: **if one of these names were changed, would the order change
 
 ## Order by an explicit rank, not an incidental string sort [R:order-by-explicit-rank]
 
+> Partly enforced by test:home_rank_orders_general_before_specific + test:pokes_are_ordered_by_rank_then_tag; an order that a new emitter, report or script gives its own output is held by this instruction alone.
+
 Sorting by a string field gives an order, and it is the alphabet's. Three layers, meant to run from
 general to specific:
 
@@ -196,7 +204,7 @@ printf '%s\n' global domain-rust project-x | sort
 
 Failure-mode check: **if one of these names were changed, would the order change with it?**
 
-<!-- relearn:generated v0.8.0 sha256=ead8f480148661a1a102002e36b9fb60d4341b54db3e74926928264f4beef429 rules=R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=694a385e58fe6d56a059ff8490add92422e3a3135c28b3e166ad70cfbda45e51 rules=R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->
 ````
 
 ### Claude project layer — `.claude/rules/project-relearn.md` (that home's rules only)
@@ -206,6 +214,8 @@ Failure-mode check: **if one of these names were changed, would the order change
 
 ## Order by an explicit rank, not an incidental string sort [R:order-by-explicit-rank]
 
+> Partly enforced by test:home_rank_orders_general_before_specific + test:pokes_are_ordered_by_rank_then_tag; an order that a new emitter, report or script gives its own output is held by this instruction alone.
+
 Sorting by a string field gives an order, and it is the alphabet's. Three layers, meant to run from
 general to specific:
 
@@ -223,7 +233,7 @@ printf '%s\n' global domain-rust project-x | sort
 
 Failure-mode check: **if one of these names were changed, would the order change with it?**
 
-<!-- relearn:generated v0.8.0 sha256=656a7b5b83e0fd14c8ea5b5b8ed780e41114ec425a8f7e53179af544162371b2 rules=R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=66007af797206c22513d35eb95226367d2879d67a7819bbc807dc29935d0a938 rules=R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->
 ````
 
 ## The loop this closes

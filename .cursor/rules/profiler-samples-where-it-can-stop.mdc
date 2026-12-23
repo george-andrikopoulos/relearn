@@ -65,4 +65,4 @@ where measuring is not sufficient, because the measurement itself carries the as
 `[R:no-coordinated-omission]` is the sibling in this domain. There the instrument fails to take
 samples during the events that matter; here it fails to take them in the code that matters.
 
-<!-- relearn:generated v0.8.0 sha256=13949a727cd781f0ccab1f72d46825ab55eb986041d77dabc27ed0d93c38a4c8 rules=R:profiler-samples-where-it-can-stop -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=13949a727cd781f0ccab1f72d46825ab55eb986041d77dabc27ed0d93c38a4c8 rules=R:profiler-samples-where-it-can-stop -- DO NOT EDIT; regenerate with `relearn build` -->

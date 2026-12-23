@@ -40,4 +40,4 @@ enable it under `govet` in golangci-lint.
 Failure-mode check, for every function returning an interface: **on the success path, is the
 value returned the literal `nil`?**
 
-<!-- relearn:generated v0.8.0 sha256=a46115b40b70d5ec3a0f6e872e87ffaafe6cb9f0b56efc92c33636caa64ecb55 rules=R:a-nil-pointer-in-an-interface-is-not-nil -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=a46115b40b70d5ec3a0f6e872e87ffaafe6cb9f0b56efc92c33636caa64ecb55 rules=R:a-nil-pointer-in-an-interface-is-not-nil -- DO NOT EDIT; regenerate with `relearn build` -->

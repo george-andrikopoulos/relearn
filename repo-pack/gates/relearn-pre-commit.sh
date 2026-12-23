@@ -20,7 +20,7 @@ top="$(git rev-parse --show-toplevel 2>/dev/null)" || disarmed "this is not a gi
 cd "$top" || disarmed "the checkout's top level cannot be entered"
 work="$(mktemp -d)" || disarmed "no scratch directory"
 trap 'rm -rf "$work"' EXIT
-git diff --cached --name-only -z --diff-filter=ACMR > "$work/staged" \
+git diff --cached --name-only -z --diff-filter=ACMRT > "$work/staged" \
   || disarmed "git could not list the staged paths"
 blocked=0
 
@@ -152,6 +152,7 @@ d_no_tool_attribution() {
     case $? in 0) ;; 1) continue ;; *) disarmed "$name: grep could not read the pattern" ;; esac
     # A line carrying 'allow:attribution' is a deliberate, marked exception.
     hits="$(printf '%s\n' "$hits" | grep -vF -- 'allow:attribution')"
+    case $? in 0 | 1) ;; *) disarmed "$name: grep could not read the exception marker" ;; esac
     [ -n "$hits" ] || continue
     found="$found$p:"$'\n'"$(printf '%s\n' "$hits" | sed 's/^/  /')"$'\n'
   done < "$work/staged"
@@ -171,4 +172,4 @@ for selected in "$@"; do
 done
 exit "$blocked"
 
-# <!-- relearn:generated v0.8.0 sha256=1be581078dd310636a5c0a39a59959429533579bc40c65a5f9c0add8ed783313 rules=R:features-ledger-names-its-artefact,R:no-secrets-in-config-repo,R:no-tool-attribution-in-public-artefacts -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.8.1 sha256=2728a8236d8cdb983e0eaeb599a98ddaa1efe5de8c6af9604b2820621bb1b12b rules=R:features-ledger-names-its-artefact,R:no-secrets-in-config-repo,R:no-tool-attribution-in-public-artefacts -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -34,4 +34,4 @@ write the answer.
 Failure-mode check: **from which commit, which toolchain commit and which cache did this verdict
 come?**
 
-<!-- relearn:generated v0.8.0 sha256=0ffbccda87c099d989e850e5b25b0bbe713d5b552ceb70a23d1dcafc549aae66 rules=R:a-verdict-is-of-the-sources-it-read -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=0ffbccda87c099d989e850e5b25b0bbe713d5b552ceb70a23d1dcafc549aae66 rules=R:a-verdict-is-of-the-sources-it-read -- DO NOT EDIT; regenerate with `relearn build` -->

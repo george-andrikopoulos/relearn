@@ -40,4 +40,4 @@ PRAGMA foreign_keys = ON;           -- and read it back
 
 Failure-mode check: **how many child rows were there before, and how many now?**
 
-<!-- relearn:generated v0.8.0 sha256=35e9d1bbb7cf83c4172d1cfaccb2f392536360a1f3a80cec86cfbf23c56eac55 rules=R:a-table-rebuild-can-delete-the-children -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=35e9d1bbb7cf83c4172d1cfaccb2f392536360a1f3a80cec86cfbf23c56eac55 rules=R:a-table-rebuild-can-delete-the-children -- DO NOT EDIT; regenerate with `relearn build` -->

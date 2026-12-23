@@ -43,8 +43,10 @@ hits="$(printf '%s\n' "$new" | grep -nE -- "$pattern")"
 case $? in 0) ;; 1) exit 0 ;; *) fail "grep could not read the pattern" ;; esac
 # A line whose first non-blank text is '//' is a comment, not code.
 hits="$(printf '%s\n' "$hits" | grep -vE -- '^[0-9]+:[[:space:]]*//')"
+case $? in 0 | 1) ;; *) fail "grep could not read the comment prefix" ;; esac
 # A line carrying 'allow:string-error' is a deliberate, marked exception.
 hits="$(printf '%s\n' "$hits" | grep -vF -- 'allow:string-error')"
+case $? in 0 | 1) ;; *) fail "grep could not read the exception marker" ;; esac
 [ -n "$hits" ] || exit 0
 
 {
@@ -54,4 +56,4 @@ hits="$(printf '%s\n' "$hits" | grep -vF -- 'allow:string-error')"
 } >&2
 exit 2
 
-# <!-- relearn:generated v0.8.0 sha256=28a94a0847e247c8e246f9248f468bf0b7b421f2f884f83e62a5959a8fe6e831 rules=R:errors-name-what-failed -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.8.1 sha256=2789dcef0e393b66a8c4af7b95fddc6ef26ed54ecd147e019c17e9aa2e4135d3 rules=R:errors-name-what-failed -- DO NOT EDIT; regenerate with `relearn build` -->

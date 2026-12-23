@@ -40,4 +40,4 @@ element because its descendant retained focus`.
 
 Failure-mode check: **at the moment this part is hidden, where is the focus, and who takes the mark off?**
 
-<!-- relearn:generated v0.8.0 sha256=b7e73f3f78a5418573f0207e29a57a2fc44677a617c9e36f279233e3c1134b81 rules=R:focus-moves-out-before-a-part-is-hidden -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=b7e73f3f78a5418573f0207e29a57a2fc44677a617c9e36f279233e3c1134b81 rules=R:focus-moves-out-before-a-part-is-hidden -- DO NOT EDIT; regenerate with `relearn build` -->

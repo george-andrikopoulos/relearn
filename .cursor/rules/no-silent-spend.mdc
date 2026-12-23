@@ -40,4 +40,4 @@ Failure-mode check: **whose resource am I about to spend, and do they know the o
 existed?** If the answer to the second half is no, you did not make a judgement call. You made
 their call for them.
 
-<!-- relearn:generated v0.8.0 sha256=d3a0525bf1c097edfb6393b84b324f31ff4a633399e37069c51b208e9bfdaf8a rules=R:no-silent-spend -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=d3a0525bf1c097edfb6393b84b324f31ff4a633399e37069c51b208e9bfdaf8a rules=R:no-silent-spend -- DO NOT EDIT; regenerate with `relearn build` -->

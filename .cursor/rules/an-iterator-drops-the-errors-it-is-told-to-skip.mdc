@@ -38,4 +38,4 @@ Failure-mode check: **if the third item fails, how does the caller learn that th
 
 A receiver in `while let Ok` is `[R:a-lagging-receiver-is-not-a-closed-one]`.
 
-<!-- relearn:generated v0.8.0 sha256=14890ed0a866694e6234896ec90ddee434ace758d6542e5db308ee9843b8b7ad rules=R:an-iterator-drops-the-errors-it-is-told-to-skip -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=14890ed0a866694e6234896ec90ddee434ace758d6542e5db308ee9843b8b7ad rules=R:an-iterator-drops-the-errors-it-is-told-to-skip -- DO NOT EDIT; regenerate with `relearn build` -->

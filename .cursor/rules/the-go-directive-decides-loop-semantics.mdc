@@ -40,4 +40,4 @@ directive to fix it.
 Failure-mode check, for every closure created in a loop: **which `go` version does this
 module's go.mod declare?**
 
-<!-- relearn:generated v0.8.0 sha256=78d892af8deebbd1d420599bae0f4622b49147930ef48e50f969dfc0782da54e rules=R:the-go-directive-decides-loop-semantics -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=78d892af8deebbd1d420599bae0f4622b49147930ef48e50f969dfc0782da54e rules=R:the-go-directive-decides-loop-semantics -- DO NOT EDIT; regenerate with `relearn build` -->

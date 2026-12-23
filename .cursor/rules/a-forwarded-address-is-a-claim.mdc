@@ -32,4 +32,4 @@ nothing, and defeats an allowlist that believes it.
 
 Failure-mode check, for each header read: **what happens if I send it myself with curl?**
 
-<!-- relearn:generated v0.8.0 sha256=886e72322ce5b64afa71d7cac94aca1c795ae1e3b17b447be4c3eb43d196a3cc rules=R:a-forwarded-address-is-a-claim -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=886e72322ce5b64afa71d7cac94aca1c795ae1e3b17b447be4c3eb43d196a3cc rules=R:a-forwarded-address-is-a-claim -- DO NOT EDIT; regenerate with `relearn build` -->

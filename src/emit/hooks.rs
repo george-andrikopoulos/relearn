@@ -649,7 +649,8 @@ case $? in 0) ;; 1) exit 0 ;; *) fail "grep could not read the pattern" ;; esac
                 let _ = writeln!(
                     s,
                     "# A line whose first non-blank text is {} is a comment, not code.\n\
-                     hits=\"$(printf '%s\\n' \"$hits\" | grep -vE -- {})\"",
+                     hits=\"$(printf '%s\\n' \"$hits\" | grep -vE -- {})\"\n\
+                     case $? in 0 | 1) ;; *) fail \"grep could not read the comment prefix\" ;; esac",
                     sh_quote(comment.as_str()),
                     sh_quote(&format!(
                         "^[0-9]+:[[:space:]]*{}",
@@ -661,7 +662,8 @@ case $? in 0) ;; 1) exit 0 ;; *) fail "grep could not read the pattern" ;; esac
                 let _ = writeln!(
                     s,
                     "# A line carrying {0} is a deliberate, marked exception.\n\
-                     hits=\"$(printf '%s\\n' \"$hits\" | grep -vF -- {0})\"",
+                     hits=\"$(printf '%s\\n' \"$hits\" | grep -vF -- {0})\"\n\
+                     case $? in 0 | 1) ;; *) fail \"grep could not read the exception marker\" ;; esac",
                     sh_quote(allow.as_str())
                 );
             }
@@ -682,22 +684,24 @@ case $? in 0) ;; 1) exit 0 ;; *) fail "grep could not read the pattern" ;; esac
         WriteEngine::SiblingCase => {
             s.push_str(
                 r#"
-dir="$(dirname -- "$file_path")"
-base="$(basename -- "$file_path")"
+dir="$(dirname -- "$file_path")" || fail "dirname could not read the path"
+base="$(basename -- "$file_path")" || fail "basename could not read the path"
 [ -d "$dir" ] || exit 0
-lower() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }
-base_lc="$(lower "$base")"
-collision=""
+siblings=""
 for entry in "$dir"/* "$dir"/.[!.]* "$dir"/..?*; do
-  [ -e "$entry" ] || continue
+  [ -e "$entry" ] || [ -L "$entry" ] || continue
   sibling="${entry##*/}"
   # The exact name already exists: this write replaces that file, as intended.
   [ "$sibling" = "$base" ] && exit 0
-  if [ -z "$collision" ] && [ "$(lower "$sibling")" = "$base_lc" ]; then
-    collision="$sibling"
-  fi
+  siblings="$siblings$sibling"$'\n'
 done
-[ -n "$collision" ] || exit 0
+# One `tr` for the whole folder: one for each name takes seconds in a large one.
+lower() { tr '[:upper:]' '[:lower:]'; }
+base_lc="$(printf '%s' "$base" | lower)" || fail "tr could not lower the name"
+siblings_lc="$(printf '%s' "$siblings" | lower)" || fail "tr could not lower the folder's names"
+at="$(printf '%s\n' "$siblings_lc" | grep -nxF -- "$base_lc")"
+case $? in 0) ;; 1) exit 0 ;; *) fail "grep could not compare the names" ;; esac
+collision="$(printf '%s' "$siblings" | sed -n "${at%%:*}p")" || fail "sed could not read the match"
 
 "#,
             );

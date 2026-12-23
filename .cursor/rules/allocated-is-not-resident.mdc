@@ -66,4 +66,4 @@ a boot parameter: no choice of container or crate reaches this.
 `[R:no-stall-inside-a-publication-window]` is where it bites hardest. A page fault taken between
 a writer's two stores holds the window open for its whole duration.
 
-<!-- relearn:generated v0.8.0 sha256=2385aa41e5f3a5f29bf08b9b7ae65fb518ae89e1b9a955d459999256a927e392 rules=R:allocated-is-not-resident -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=2385aa41e5f3a5f29bf08b9b7ae65fb518ae89e1b9a955d459999256a927e392 rules=R:allocated-is-not-resident -- DO NOT EDIT; regenerate with `relearn build` -->

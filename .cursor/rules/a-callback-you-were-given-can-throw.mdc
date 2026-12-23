@@ -43,4 +43,4 @@ run?**
 `[R:every-promise-is-awaited-or-handled]` covers your own promises. `[R:only-your-own-code-runs-under-a-lock]` is
 the same distrust, for locks.
 
-<!-- relearn:generated v0.8.0 sha256=75d4352e69412eb660d61c0ef4e418ba2183c03ca77221c6dfc8ab901321f41e rules=R:a-callback-you-were-given-can-throw -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=75d4352e69412eb660d61c0ef4e418ba2183c03ca77221c6dfc8ab901321f41e rules=R:a-callback-you-were-given-can-throw -- DO NOT EDIT; regenerate with `relearn build` -->

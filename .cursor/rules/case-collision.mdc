@@ -6,7 +6,7 @@ alwaysApply: true
 
 # Check for a case-differing sibling before creating a file [R:case-collision]
 
-> Also enforced by hook:no-case-collision.
+> Partly enforced by hook:no-case-collision, and by pack-test:names-differ-by-more-than-case where the controls pack is installed; a folder whose name differs only by case, a non-ASCII or normalised twin at the write, and a file made by a shell command, git or another tool, until it is tracked and the pack test runs is held by this instruction alone.
 
 Before creating any file, check for an existing sibling whose name differs only by case or by
 Unicode normalisation.
@@ -25,11 +25,10 @@ docs/README.md   new: a second file where case matters, the same file where it d
 * **Check before writing, because the authoring machine shows nothing.** There both files exist
   and everything looks correct. The collision appears only after a sync, as content that vanished
   with no diff and no error to attribute it to.
-* **Check by hand on every path the hook does not see.** This rule has graduated: a write-time
-  hook now blocks the collision deterministically, so the instruction layer no longer carries it
-  on that path. It still applies to every other creation path: a shell redirect, a git operation,
-  another tool. That is why the guidance is kept rather than retired.
+* **Check by hand on every path the hook does not see.** A write-time hook blocks a new file whose
+  name differs from a sibling's in ASCII case. It does not see a shell redirect, a git operation,
+  another tool, a new folder, or two spellings of one accented letter.
 
 Failure-mode check: **does this folder already hold this name in another case or normalisation?**
 
-<!-- relearn:generated v0.8.0 sha256=1acb415236b5974117af7950ba53b40ee2deeb54757f04459bb7b57da11099f8 rules=R:case-collision -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=5a5bd05750277a616dfdf19cb71f0b2fbfb897e21ab4c4171c485933152a9fb7 rules=R:case-collision -- DO NOT EDIT; regenerate with `relearn build` -->

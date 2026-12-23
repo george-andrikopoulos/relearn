@@ -31,4 +31,4 @@ destructor runs.
 Failure-mode check, for each destructor: **if the process vanished on the line before it, what stays
 wrong, and who repairs it?**
 
-<!-- relearn:generated v0.8.0 sha256=a2726826ee945b7a4a961a7f91cd6ac26833f032d15f364f5568a70a69554faf rules=R:a-rattle-panic-runs-no-destructor -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=a2726826ee945b7a4a961a7f91cd6ac26833f032d15f364f5568a70a69554faf rules=R:a-rattle-panic-runs-no-destructor -- DO NOT EDIT; regenerate with `relearn build` -->

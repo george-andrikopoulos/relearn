@@ -41,4 +41,4 @@ Failure-mode check: **would this still be equal if one side had been written to 
 
 Go to `time.Since` for how long something took, because it uses the monotonic reading.
 
-<!-- relearn:generated v0.8.0 sha256=18d95474ca7319e375356850dcb4a02bebfd41b55e01eb6f4a371caf2918ac0a rules=R:a-time-is-compared-with-equal -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=18d95474ca7319e375356850dcb4a02bebfd41b55e01eb6f4a371caf2918ac0a rules=R:a-time-is-compared-with-equal -- DO NOT EDIT; regenerate with `relearn build` -->

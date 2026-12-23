@@ -32,4 +32,4 @@ done 3< hosts.txt
 
 Failure-mode check: **does anything in this body, or anything it calls, read standard input?**
 
-<!-- relearn:generated v0.8.0 sha256=039b0e8520b5314e2d389cc5cd91ce9e42235befae33923f9d7b61fc2853ed0d rules=R:a-command-in-a-loop-eats-its-input -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=039b0e8520b5314e2d389cc5cd91ce9e42235befae33923f9d7b61fc2853ed0d rules=R:a-command-in-a-loop-eats-its-input -- DO NOT EDIT; regenerate with `relearn build` -->

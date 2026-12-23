@@ -33,4 +33,4 @@ Without the first line, both run, and the second quietly adds a property.
 
 Failure-mode check: **if I misspell a property name now, which command fails?**
 
-<!-- relearn:generated v0.8.0 sha256=11060b7dc11f8cbd392989f50206d9996023139e912482bc270c637292ab10c2 rules=R:plain-javascript-can-be-type-checked -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=11060b7dc11f8cbd392989f50206d9996023139e912482bc270c637292ab10c2 rules=R:plain-javascript-can-be-type-checked -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -46,4 +46,4 @@ by then?**
 
 Rust's `Child` is the same: dropping it neither ends the process nor waits for it.
 
-<!-- relearn:generated v0.8.0 sha256=0d689af123209dc88681862b4b68ab3845b28fb6cf8d679ba8628f47cfd07bcc rules=R:a-started-process-is-waited-for -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=0d689af123209dc88681862b4b68ab3845b28fb6cf8d679ba8628f47cfd07bcc rules=R:a-started-process-is-waited-for -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -46,6 +46,17 @@ SHAPE="var $I=[0-9.e]+,($I=[0-9.e]+,)*$I=[0-9.e]+;function $I\([^{]*\)\{[^}]*ret
 # A number as awk reads it, so `4e4` and `40000` and `40_000` compare equal.
 norm() { awk -v v="${1//_/}" 'BEGIN { printf "%.10g\n", v + 0 }'; }
 
+# triple <per-file floor> <fraction> <combined floor>: the three as one line.
+# Without awk both sides would be three blanks, which compare equal.
+triple() {
+    local f p c
+    f=$(norm "$1") && p=$(norm "$2") && c=$(norm "$3") && [ -n "$f" ] && [ -n "$p" ] && [ -n "$c" ] || {
+        echo "[loader-constants] awk could not read a constant as a number; nothing was checked" >&2
+        return 2
+    }
+    echo "$f $p $c"
+}
+
 # expected <loadset.rs>: prints "per_file_floor fraction combined_floor", or fails.
 expected() {
     local src=$1 line floor frac combined budget
@@ -62,7 +73,7 @@ expected() {
         echo "[loader-constants] $src disagrees with itself: the combined floor is $combined, DEFAULT_BUDGET is $budget" >&2
         return 1
     fi
-    echo "$(norm "$floor") $(norm "$frac") $(norm "$combined")"
+    triple "$floor" "$frac" "$combined"
 }
 
 # found <file>: prints "per_file_floor fraction combined_floor" read from the
@@ -85,7 +96,7 @@ found() {
         echo "[loader-constants] the formula was found but its constants were not assigned beside it — nothing was checked" >&2
         return 2
     fi
-    echo "$(norm "$floor") $(norm "$frac") $(norm "$combined")"
+    triple "$floor" "$frac" "$combined"
 }
 
 # compiled <file>: true when the file carries the loader's warning id in its

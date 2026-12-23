@@ -31,4 +31,4 @@ let app = routes
 Failure-mode check, for each route: **what is the most that one request may cost, and which line says
 so?**
 
-<!-- relearn:generated v0.8.0 sha256=501f9d38d7b91ab1b56337c267e4008451b5592b8d9df2276ba1181ac3cbba2d rules=R:every-request-has-a-limit -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=501f9d38d7b91ab1b56337c267e4008451b5592b8d9df2276ba1181ac3cbba2d rules=R:every-request-has-a-limit -- DO NOT EDIT; regenerate with `relearn build` -->

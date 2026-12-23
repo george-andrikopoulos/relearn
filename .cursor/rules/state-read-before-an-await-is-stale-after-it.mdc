@@ -40,4 +40,4 @@ const getConfig = () => (config ??= load().catch((e) => { config = undefined; th
 Failure-mode check, for each `await`: **which values read above it are used below it, and who could
 have changed them?**
 
-<!-- relearn:generated v0.8.0 sha256=541910114ad7efb8c9d7628bdb3baa35e9db853569714f66ef4109f3e4aabc96 rules=R:state-read-before-an-await-is-stale-after-it -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=541910114ad7efb8c9d7628bdb3baa35e9db853569714f66ef4109f3e4aabc96 rules=R:state-read-before-an-await-is-stale-after-it -- DO NOT EDIT; regenerate with `relearn build` -->

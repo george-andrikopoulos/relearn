@@ -52,4 +52,4 @@ fn parse_port(s: &str) -> PyResult<u16> {
 Failure-mode check, for every exposed function: **which argument values make this panic, and
 what does a Python `except Exception` around the call see?**
 
-<!-- relearn:generated v0.8.0 sha256=5c51639c76dfb25fd9ce058755a377b5e497033590e380419e7a5e753cccee8c rules=R:a-panic-never-crosses-into-python -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=5c51639c76dfb25fd9ce058755a377b5e497033590e380419e7a5e753cccee8c rules=R:a-panic-never-crosses-into-python -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -48,4 +48,4 @@ Failure-mode check: **what does `sizeof` say about this structure with `-m32`?**
 
 Zeroing the structure that goes back is `[R:a-struct-for-user-space-is-zeroed-first]`.
 
-<!-- relearn:generated v0.8.0 sha256=8cc98d07917adc7b19881a2eecfd9f32e42eb4496980d1be5d57c1721b6c1df2 rules=R:an-ioctl-struct-is-the-same-for-32-bit -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=8cc98d07917adc7b19881a2eecfd9f32e42eb4496980d1be5d57c1721b6c1df2 rules=R:an-ioctl-struct-is-the-same-for-32-bit -- DO NOT EDIT; regenerate with `relearn build` -->

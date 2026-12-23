@@ -23,8 +23,15 @@ them. `[R:doc-currency]`
 ## v0.8.0 — the cut (2026-12-23, asked for by George for agent-ai)
 
 - [x] **The version is 0.8.0**, with the wider `sql`, `http-api`, `iam`, `java` and `web` controls.
-- [ ] **After 0.8.0:** the wider Rust, Go, Python, kernel, eBPF, shared-state and agent-tooling controls, which have no
-  full run yet, and the branch `fix/relearn-errors`.
+- [x] **0.8.1:** the wider Rust, Go and Python controls, and the fixes of `fix/relearn-errors`.
+- [ ] **After 0.8.1:** the wider kernel, eBPF, shared-state and agent-tooling controls, which have no full run yet.
+- [ ] **`NOTHING YET — exposed`: fixes of 0.8.1 made from reading, with no test of their own:** replacing a file by rename,
+  an unreadable entry in `report` and `aggregate`, type changes in the commit dispatcher, the `mktemp` guard in
+  `probe-run.sh`, and `pull --prune` on a cache whose file has another name.
+- [ ] **`probe-run.sh` counts $0 for a session that fails with an unknown cost**, so the budget can be passed.
+- [ ] **`probe judge` fails on a broken symlink, and `published_tags` skips an entry that it cannot read.**
+- [ ] **`failing-tools.sh` covers one write hook of 18**; the others share the emitter's code.
+- [ ] **An empty rules folder passes `check` with 0 rules**, and `approval.control` is free text.
 - [ ] **`controls-pack/web/run.mjs` prints FAIL when `node_modules` is missing.** It must say UNCHECKED.
 - [ ] **`NOTHING YET — exposed`: a clean clone has no toolchains, so the push gate proves no pack.** Each pack is run by hand.
 
@@ -46,9 +53,8 @@ them. `[R:doc-currency]`
 
 - [x] **Done 2026-11-07: a GitHub Release on `v0.1.0`.** It was published on the existing tag (`a153e93`) with `--verify-tag`, so no new tag was created. The notes say no prebuilt binaries are attached.
 - [ ] **Submit relearn to awesome-lists and Claude Code plugin hubs.** rulesync already appears in `awesome-claude-code`.
-- [ ] **`R:no-tool-attribution-in-public-artefacts` does not name the `commit-msg` hook yet.** Its `uncovered`
-  still lists trailers given to `git commit`, which is true wherever the hook is not installed. Naming it
-  changes the emitted `domain-disclosure`, so do it with the next change to that home.
+- [x] **Done 2026-12-23: `R:no-tool-attribution-in-public-artefacts` names the `commit-msg` check**, as
+  `gate:scripts/commit-message-check.sh`. Its `uncovered` now says a clone where the hook is not set up.
 - [ ] **George: the three text-only rules that have failed twice** (proposed 2026-12-22, one line each).
   `R:design-types-first`: no control; the hook that caused both failures was retired the same day.
   `R:verify-through-production-path`: no general control, because the production path differs per project;
@@ -100,7 +106,7 @@ their provenance is, rather than being copied here.
 - [x] **Installed; found so 2026-12-22, identical to the pack.** Was: **Install is George's.** Copy `rules-pack/.claude/rules/domain-python.md` into
   `~/.claude/rules/` (path-scoped to `**/*.py`, so it costs nothing outside Python work), and
   upload `claude-pack/skills/domain-python/` to claude.ai if wanted. Outside this repository.
-- [ ] **`NOTHING YET — exposed`: no detector or probe for any Python rule.** The cheapest
+- [x] **Superseded 2026-12-23 by `controls-pack/python/`**, whose rows name a control for these rules. *Was:* no detector or probe for any Python rule. The cheapest
   controls are ruff codes the bodies already name — `B006`/`B008`, `B023`, `E722`/`BLE001`/
   `B904`, `PLW1510`, `PLW1514`, `DTZ`, `RUF006`, `S101` — as a `[[detector]]` that checks a
   repository's ruff configuration selects them, the shape of the deferred Java CONFIGURE-LINTER
@@ -116,7 +122,7 @@ their provenance is, rather than being copied here.
 - [ ] **`NOTHING YET — exposed`: API drift.** The bodies use PyO3 0.26+ names
   (`attach`/`detach`, `PyOnceLock`, `MutexExt`), checked against 0.30.1. Re-read the migration
   guide when a PyO3 release lands; nothing flags it.
-- [ ] **`NOTHING YET — exposed`: no detector or probe.** Candidates: `clippy::unwrap_used`
+- [x] **Superseded 2026-12-23 by `controls-pack/pyo3/`.** *Was:* no detector or probe. Candidates: `clippy::unwrap_used`
   scoped to the binding module; `mypy.stubtest` run in a consuming repository's gate.
 
 ## A TypeScript discipline — `domain-typescript` (2026-12-12)
@@ -124,7 +130,7 @@ their provenance is, rather than being copied here.
 - [x] **15 codified rules, corpus 124 → 139, `domain-typescript` created**, path-scoped to
   `**/*.ts` and `**/*.tsx`. The push gate requires it installed into `~/.claude` (and recorded
   in stochos-lab) before this corpus is pushed.
-- [ ] **`NOTHING YET — exposed`: no detector or probe.** The cheapest control is a gate that
+- [x] **Superseded 2026-12-23 by `controls-pack/web/`.** *Was:* no detector or probe. The cheapest control is a gate that
   checks a consuming repository's `tsconfig.json` sets `strict`, `noUncheckedIndexedAccess`
   and `exactOptionalPropertyTypes`, that its build runs `tsc --noEmit`, and that its
   typescript-eslint config enables `no-floating-promises`, `no-misused-promises`,
@@ -147,13 +153,13 @@ their provenance is, rather than being copied here.
   `--rules-form digest` about 30,000. Whether it works as well is not known. It spends: George's call.
 - [ ] **The `shell`, `javascript`, `global` and `iam` descriptions are nearly full.** The next rule there means a new home.
 - [ ] **Answer `docs/control-proposals-2026-12-23.md`**: which stronger controls to adopt, and where. George's call.
-- [ ] **The `serializable-is-a-second-constructor` detector treats a record like a class**, and a record's
-  constructor does run. Narrow it, with a record as a clean fixture.
+- [x] **Done 2026-12-23: the `serializable-is-a-second-constructor` detector passes over a record**, whose
+  constructor does run. Two records are clean fixtures. It now also passes over an enum, which the rule allows.
 - [ ] **`NOTHING YET — exposed`: SQL inside a `.py` or `.go` file never loads the SQL layer**, because a domain rule
   file loads by file type. Found on 2026-12-23 while drafting probes.
 - [ ] **Run the weak-ordering and false-sharing claims on a real aarch64 machine.**
-- [ ] **`NOTHING YET — exposed`: the per-layer table and the "All N are included" lines in
-  `copilot-pack/README.md`** are written by hand, and no test reads them. They were stale after the first pass.
+- [x] **Done 2026-12-23: `tests/pack_counts.rs` counts the per-layer table and the "All N are included" lines in
+  `copilot-pack/README.md`** against the homes the rules declare.
 - [ ] **`NOTHING YET — exposed`: nothing re-reads a cited commit**, or measures whether a corrected rule changes what a model writes. A `[probe]` on `a-context-is-passed-and-honoured` is the first candidate, because its old text gave the wrong advice.
 
 ## A Go discipline — `domain-go` (2026-12-12)
@@ -161,7 +167,7 @@ their provenance is, rather than being copied here.
 - [x] **16 codified rules, corpus 139 → 155, `domain-go` created**, path-scoped to `**/*.go`.
   The push gate requires it installed into `~/.claude` (and recorded in stochos-lab) before
   this corpus is pushed.
-- [ ] **`NOTHING YET — exposed`: no detector or probe.** The cheapest control is a gate that
+- [x] **Superseded 2026-12-23 by `controls-pack/go/`.** *Was:* no detector or probe. The cheapest control is a gate that
   checks a consuming repository's `.golangci.yml` enables `errcheck`, `govet`, `staticcheck`,
   `exhaustive`, `gochecksumtype`, `bodyclose`, `noctx`, `contextcheck` and `gosec`, that its CI
   runs `go test -race`, and that `go.mod`'s `go` directive is at least 1.22. Needs a Go
@@ -177,7 +183,7 @@ their provenance is, rather than being copied here.
   rules-pack file), including workload identity federation and FIDO2/WebAuthn. The push gate
   requires it installed into `~/.claude` (and recorded in stochos-lab) before this corpus is
   pushed.
-- [ ] **`NOTHING YET — exposed`: no detector or probe.** The cheapest mechanical controls are
+- [x] **Superseded 2026-12-23 by `controls-pack/iam/`.** *Was:* no detector or probe. The cheapest mechanical controls are
   repository gates over a consuming repository's IaC: a federated trust policy with no `sub`
   condition or a wildcard subject, `"Action": "*"` / `"Resource": "*"`, and a cloud key
   resource (`aws_iam_access_key`, `google_service_account_key`). Needs an IaC repository to
@@ -222,7 +228,7 @@ their provenance is, rather than being copied here.
 - [ ] **`NOTHING YET — exposed`: nothing shows that the pointer rule is followed.** The load-log hook records
   skill loads, so after some weeks `relearn loads` can say whether `domain-sql` opens when a `.rs` file
   with SQL in it is edited.
-- [ ] **`NOTHING YET — exposed`: no detector.** The cheapest are clippy's `await_holding_lock` and
+- [x] **Superseded 2026-12-23 by `controls-pack/rust/` and `controls-pack/http-api/`.** *Was:* no detector. The cheapest are clippy's `await_holding_lock` and
   `undocumented_unsafe_blocks` in each consuming repository, a search for a bare `tokio::spawn(..);`, and
   Miri as a step of the gate of a crate with `unsafe` in it.
 - [ ] **`NOTHING YET — exposed`: the quoted behaviours and samples are not tests here.** They need tokio, axum
@@ -235,15 +241,15 @@ their provenance is, rather than being copied here.
   `**/*.mjs`, `**/*.cjs`, `**/*.ts` and `**/*.tsx`.
 - [x] **`text-never-becomes-html` run in Edge 159 (2026-12-21).** Through `innerHTML` a `<script>` did not run and
   an `onerror` did; through `textContent` nothing did.
-- [ ] **`NOTHING YET — exposed`: no detector, and the behaviours were run once, by hand**, on Node 24.20.
-  Several name an ESLint rule that could hold them.
+- [ ] **`NOTHING YET — exposed`: the behaviours were run once, by hand**, on Node 24.20. The controls are in
+  `controls-pack/web/` since 2026-12-23.
 
 ## Shell and SQL disciplines — `domain-shell`, `domain-sql` (2026-12-21)
 
 - [x] **36 codified rules, corpus 187 → 223, both homes created**, path-scoped to `**/*.sh` and
   `**/*.bash`, and to `**/*.sql`. The push gate requires both installed into `~/.claude` (and recorded
   in stochos-lab) before this corpus is pushed.
-- [ ] **`NOTHING YET — exposed`: no detector.** For shell that is accepted:
+- [x] **Superseded 2026-12-23 by `controls-pack/shell/` and `controls-pack/sql/`.** *Was:* no detector. For shell that is accepted:
   George refused ShellCheck on 2026-12-22 (decisions log), so prose alone holds those rules. For SQL the cheapest is a repository gate over `*.sql`:
   `CREATE TABLE` without `STRICT`, `INSERT OR REPLACE`, and `NOT IN (SELECT`.
 - [ ] **`NOTHING YET — exposed`: the quoted behaviours were reproduced once, by hand.** The shell ones
@@ -487,7 +493,7 @@ tool warns. ARCHITECTURE.md's decisions log has both entries; FEATURES.md has *L
 - [x] **The installed relearn is rebuilt from this branch (2026-11-01, on George's instruction).** The old binary on PATH refused the corpus (`unknown field records`). Rebuilt with `cargo install --path . --force`; it reads the corpus again.
 - [x] **Resolved 2026-11-01 on George's instruction:** stochos-lab's `verify-relearn-layers.sh` now loads the library with `relearn check` first (a failure exits 2, cannot check) and verifies `--rules-layer user`. The machine's layers are rebuilt, and `domain-java.md` is installed. Committed in stochos-lab, not pushed. **The pre-push downstream layer check blocked this branch, and not because of drift (observed 2026-11-01).** Two causes, both outside this repository. (1) stochos-lab's `scripts/verify-relearn-layers.sh` runs the installed 0.1.0 `relearn`, which cannot parse a gate (`unknown field`), and the script reports that as *drifted* (exit 1) rather than *cannot check* (exit 2). (2) With a current binary, its rules-layer line (`--targets claude-rules --home domain-rust --out ~`) is refused, because the 2026-10-31 rules-layer change needs `--rules-layer user`. Read-only, with this branch's binary: the skills layer is up to date, `~/.claude/rules/domain-rust.md` is up to date, and `domain-java.md` is not installed on this machine, which predates this branch. Fix in stochos-lab, plus a rebuilt binary; George's call.
 - [x] **Fixed 2026-11-01 on George's choice:** `test-surface-patterns.sh` now greps each rule's prose, with its `[[detector]]` and `[probe]` tables removed, and `verify-deploy.sh` is GREEN. Committed in stochos-lab, not pushed. A table added to the front matter after those two would break the strip's premise; relearn's `tests/corpus.rs` holds the order. **stochos-lab's `verify-deploy.sh` had been RED since 2026-10-30, and nothing outside it noticed.** Its `test-surface-patterns.sh` greps whole rule files, so a rule's `[[detector]]` table reads as `R:detector-excludes-own-definitions`'s domain, and two Java rows pick up new neighbours. `main`'s corpus fails it the same way; this branch adds three names to the first row. Options: grep only the rule body (changes the measurement basis), or extend the rows' known lists (over tolerance). A stochos-lab decision; George's call.
-- [ ] **George: dogfood `lint-enabled` here?** relearn's `Cargo.toml` has no `[lints]` table, so a `lint-enabled` gate for `[R:borrow-in-signatures]` or `[R:must-use-on-consequential-returns]` would fail on this repository today. Adding the table means fixing every pedantic finding it raises.
+- [ ] **George: run `pass-by-value-lint-on.sh` here?** `Cargo.toml` has a `[lints]` table since 2026-12-23, and it holds `[R:must-use-on-consequential-returns]`. It does not switch on `needless_pass_by_value`, so the gate for `[R:borrow-in-signatures]` would still fail on this repository.
 - [x] **`git-pre-commit` + `listed-path` built (2026-11-01)**, piloted on `[R:no-secrets-in-config-repo]` (`listed-file-staged`, block, status unchanged), and the line-regex half on `[R:no-tool-attribution-in-public-artefacts]` (`no-tool-attribution` now also runs at commit; status unchanged). A commit message is not staged content, so the attribution rule's main surface, the trailer, still needs a `commit-msg` event, which is not built.
 - [x] **`sections` + `claude-code-post-tool-use` built (2026-11-01)**, piloted on `[R:features-ledger-names-its-artefact]` (`ledger-entry-names-artefact`, block before a Write and at commit, warn after an Edit; status unchanged). Its first run over this repository's own ledger found one entry whose Enforced-by line sat under the next heading; fixed in the same change.
 - [x] **`duplicate-paragraph` built (2026-11-01)**, piloted on `[R:one-home-per-rule]` (`one-home-paragraph`, 160 bytes, warn; status unchanged). Every engine in the approved order is now built.

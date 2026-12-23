@@ -47,4 +47,4 @@ are readable, and reading them is the work.
 
 Matching the warm-up to the traffic is `[R:a-measurement-matches-the-regime-it-reports]`.
 
-<!-- relearn:generated v0.8.0 sha256=6d201a321d064e358deee4d4ab729f6362eaa46735e01dba539d89f15b2d5853 rules=R:a-speculated-path-deoptimises-when-the-input-changes -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=6d201a321d064e358deee4d4ab729f6362eaa46735e01dba539d89f15b2d5853 rules=R:a-speculated-path-deoptimises-when-the-input-changes -- DO NOT EDIT; regenerate with `relearn build` -->

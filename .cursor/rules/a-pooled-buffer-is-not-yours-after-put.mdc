@@ -40,4 +40,4 @@ Failure-mode check: **after this `Put`, which slice, goroutine or caller can sti
 Why a slice still reaches it is `[R:a-slice-shares-its-backing-array]`. In Rust the borrow checker refuses
 this.
 
-<!-- relearn:generated v0.8.0 sha256=7960f6758a4f35f87369bd1744b6c11607febfd60709ec65ec88cae014a561f0 rules=R:a-pooled-buffer-is-not-yours-after-put -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=7960f6758a4f35f87369bd1744b6c11607febfd60709ec65ec88cae014a561f0 rules=R:a-pooled-buffer-is-not-yours-after-put -- DO NOT EDIT; regenerate with `relearn build` -->

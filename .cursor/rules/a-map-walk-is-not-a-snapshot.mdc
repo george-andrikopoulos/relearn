@@ -44,4 +44,4 @@ left?**
 
 The order of a hash map in other languages is `[R:a-hash-map-has-no-order]`.
 
-<!-- relearn:generated v0.8.0 sha256=1048441fd86bb0d85218a07470bcee0af8ea042817a7ac79ee0bf52f0a135e01 rules=R:a-map-walk-is-not-a-snapshot -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=1048441fd86bb0d85218a07470bcee0af8ea042817a7ac79ee0bf52f0a135e01 rules=R:a-map-walk-is-not-a-snapshot -- DO NOT EDIT; regenerate with `relearn build` -->

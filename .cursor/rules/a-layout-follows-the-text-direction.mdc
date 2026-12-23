@@ -38,4 +38,4 @@ Failure-mode check: **with `dir="rtl"` on the page, is anything still on the sid
 
 This was measured in Edge 159.
 
-<!-- relearn:generated v0.8.0 sha256=7365656cb1a21ae9782a500d227c42b9792c92bfc55cae189a9bafb272c5d7e3 rules=R:a-layout-follows-the-text-direction -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=7365656cb1a21ae9782a500d227c42b9792c92bfc55cae189a9bafb272c5d7e3 rules=R:a-layout-follows-the-text-direction -- DO NOT EDIT; regenerate with `relearn build` -->

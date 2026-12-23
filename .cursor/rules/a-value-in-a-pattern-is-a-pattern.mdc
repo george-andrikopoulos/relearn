@@ -34,4 +34,4 @@ Failure-mode check: **if this value were `.*`, or `a/b&c`, what would the line m
 The same mistake with a whole command is `[R:never-build-a-command-from-text]`, and in SQL
 `[R:a-value-is-bound-never-spliced]`.
 
-<!-- relearn:generated v0.8.0 sha256=f2afcd88ffde3d4bf06b1eff6891bb4b8038031f0ce0b4995b135eb05964241c rules=R:a-value-in-a-pattern-is-a-pattern -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=f2afcd88ffde3d4bf06b1eff6891bb4b8038031f0ce0b4995b135eb05964241c rules=R:a-value-in-a-pattern-is-a-pattern -- DO NOT EDIT; regenerate with `relearn build` -->

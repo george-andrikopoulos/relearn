@@ -36,4 +36,4 @@ Both were run on Go 1.27. `url.Parse` refuses the first form as well, with `inva
 
 Failure-mode check: **what does this line make of the host `::1`?**
 
-<!-- relearn:generated v0.8.0 sha256=d86c1229b027def5495eba77f54b38e0832ae10459997a00415b31f1794c4085 rules=R:an-address-is-joined-by-the-library -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=d86c1229b027def5495eba77f54b38e0832ae10459997a00415b31f1794c4085 rules=R:an-address-is-joined-by-the-library -- DO NOT EDIT; regenerate with `relearn build` -->

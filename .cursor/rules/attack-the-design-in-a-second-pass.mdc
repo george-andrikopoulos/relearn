@@ -47,4 +47,4 @@ Failure-mode check: **did a separate pass that built nothing walk the failure mo
 choice against the simpler alternative, and ask what the evidence would show if the opposite were
 true?**
 
-<!-- relearn:generated v0.8.0 sha256=f181041def92c089f052b14aeb84808f000018f3c5814896912b2fdf7dd060c9 rules=R:attack-the-design-in-a-second-pass -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=f181041def92c089f052b14aeb84808f000018f3c5814896912b2fdf7dd060c9 rules=R:attack-the-design-in-a-second-pass -- DO NOT EDIT; regenerate with `relearn build` -->

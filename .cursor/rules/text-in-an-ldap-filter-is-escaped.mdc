@@ -33,4 +33,4 @@ Failure-mode check: **what does this search find for a user named `*`?**
 
 The rule for SQL is `[R:a-value-is-bound-never-spliced]`.
 
-<!-- relearn:generated v0.8.0 sha256=37ce4ff37d9540f669b5ec4735df41fa2b46067f941547d1731be78c709b2a2f rules=R:text-in-an-ldap-filter-is-escaped -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=37ce4ff37d9540f669b5ec4735df41fa2b46067f941547d1731be78c709b2a2f rules=R:text-in-an-ldap-filter-is-escaped -- DO NOT EDIT; regenerate with `relearn build` -->

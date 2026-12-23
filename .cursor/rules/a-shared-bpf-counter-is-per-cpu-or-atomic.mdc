@@ -41,4 +41,4 @@ increment when two of them do?**
 
 The cost of the atomic choice is `[R:no-false-sharing-on-a-hot-line]`.
 
-<!-- relearn:generated v0.8.0 sha256=17df91943f1613161791d11030e51d45dd4a1de8cd1c122f82124a3e903f808a rules=R:a-shared-bpf-counter-is-per-cpu-or-atomic -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=17df91943f1613161791d11030e51d45dd4a1de8cd1c122f82124a3e903f808a rules=R:a-shared-bpf-counter-is-per-cpu-or-atomic -- DO NOT EDIT; regenerate with `relearn build` -->

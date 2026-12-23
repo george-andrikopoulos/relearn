@@ -28,4 +28,4 @@ Failure-mode check, before any non-ASCII character reaches a widget: **which of 
 this glyph, and what asserted that?** If the answer is that it looked fine where it was typed, nothing has
 been verified.
 
-<!-- relearn:generated v0.8.0 sha256=bd3993077433227692763fd1990f8993f36c08d96899d16c0aa432b57e971373 rules=R:verify-the-glyph-exists -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=bd3993077433227692763fd1990f8993f36c08d96899d16c0aa432b57e971373 rules=R:verify-the-glyph-exists -- DO NOT EDIT; regenerate with `relearn build` -->

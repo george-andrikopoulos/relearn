@@ -31,4 +31,4 @@ it, it is only something you have.
 Failure-mode check: **if someone picked this authenticator up off a desk, what would they still
 need in order to sign in?**
 
-<!-- relearn:generated v0.8.0 sha256=01ed6cf031f63f19a3fff8cfecfb09cd108772354930074db33ecd582f5798e2 rules=R:a-passkey-is-two-factors-only-with-uv -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=01ed6cf031f63f19a3fff8cfecfb09cd108772354930074db33ecd582f5798e2 rules=R:a-passkey-is-two-factors-only-with-uv -- DO NOT EDIT; regenerate with `relearn build` -->

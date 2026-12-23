@@ -46,4 +46,4 @@ artefact?**
 `[R:definition-of-done-every-change]`: the ledger is load-bearing only if it is read before every
 change, and that is why it is that rule's second check rather than a courtesy.
 
-<!-- relearn:generated v0.8.0 sha256=23cb062337d864f73453189775f126c438a78d42496b9de0a489bce35bdce3ea rules=R:features-ledger-names-its-artefact -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=23cb062337d864f73453189775f126c438a78d42496b9de0a489bce35bdce3ea rules=R:features-ledger-names-its-artefact -- DO NOT EDIT; regenerate with `relearn build` -->

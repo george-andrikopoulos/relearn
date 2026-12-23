@@ -51,4 +51,4 @@ func process(p string) error {
 Failure-mode check, for every `defer`: **when exactly does this run — and if it fails, who hears
 about it?**
 
-<!-- relearn:generated v0.8.0 sha256=c871be452cb097b368c2dea3f6cc8b4af0158bf4805609447f3a482a2c7c94b5 rules=R:defer-runs-when-the-function-returns -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=c871be452cb097b368c2dea3f6cc8b4af0158bf4805609447f3a482a2c7c94b5 rules=R:defer-runs-when-the-function-returns -- DO NOT EDIT; regenerate with `relearn build` -->

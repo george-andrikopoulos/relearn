@@ -37,4 +37,4 @@ Failure-mode check: **what does this function do if somebody forgets the bracket
 
 The checker that holds the first point is `[R:a-type-hint-is-checked-or-it-is-a-comment]`.
 
-<!-- relearn:generated v0.8.0 sha256=14336d4854ae9b2d4ceb7a29b65abff63ced641b17b2aafc627226e08101db23 rules=R:a-string-is-a-list-of-letters -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=14336d4854ae9b2d4ceb7a29b65abff63ced641b17b2aafc627226e08101db23 rules=R:a-string-is-a-list-of-letters -- DO NOT EDIT; regenerate with `relearn build` -->

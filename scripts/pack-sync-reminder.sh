@@ -24,7 +24,8 @@
 # pushed commit touches.
 #
 # A reminder, not a gate: it always exits 0 in normal mode and cannot refuse a
-# push. It refreshes nothing; it only turns "lags until someone asks" into
+# push. When git cannot say what the push touches, it prints that instead of
+# nothing, because silence means "no pack changed". It refreshes nothing; it only turns "lags until someone asks" into
 # "lags until the reminder is acted on".
 #
 # --self-test builds a throwaway repository and checks that each pack's push
@@ -46,7 +47,8 @@ reminder_for() {
 }
 
 # Reads pre-push lines (<local ref> <local sha> <remote ref> <remote sha>) on
-# stdin; succeeds if any commit being pushed touches the pack directory $1.
+# stdin. 0 a pushed commit touches the pack directory $1 / 1 none does / 2 git
+# could not say.
 pushes_pack() {
     local pack=$1 local_ref local_sha remote_ref remote_sha hit
     local -a range
@@ -60,7 +62,7 @@ pushes_pack() {
         else
             range=("$remote_sha..$local_sha")
         fi
-        hit=$(git log -1 --format=%H "${range[@]}" -- "$pack/" 2>/dev/null)
+        hit=$(git log -1 --format=%H "${range[@]}" -- "$pack/" 2>/dev/null) || return 2
         [ -n "$hit" ] && return 0
     done
     return 1
@@ -71,9 +73,12 @@ remind() {
     local input pack
     input=$(cat)
     for pack in "${PACKS[@]}"; do
-        if pushes_pack "$pack" <<<"$input"; then
-            reminder_for "$pack"
-        fi
+        pushes_pack "$pack" <<<"$input"
+        case $? in
+            0) reminder_for "$pack" ;;
+            1) ;;
+            *) echo "[pre-push] could not tell whether $pack/ changed: git could not read the pushed commits." ;;
+        esac
     done
     return 0
 }
@@ -138,6 +143,10 @@ self_test() {
     expect "a branch delete" "" \
         "(delete) $zero refs/heads/gone $other"$'\n'
     expect "empty input" "" ""
+    # A commit git does not have: silence here would read as "nothing changed".
+    expect "a commit that cannot be read" \
+        "[pre-push] could not tell whether claude-pack/ changed: git could not read the pushed commits."$'\n'"[pre-push] could not tell whether rules-pack/ changed: git could not read the pushed commits." \
+        "refs/heads/main 1111111111111111111111111111111111111111 refs/heads/main $zero"$'\n'
 
     if [ "$failed" -ne 0 ]; then
         return 1

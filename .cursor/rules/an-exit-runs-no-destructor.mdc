@@ -42,4 +42,4 @@ Failure-mode check, for each `exit`: **what is alive in the callers, and what do
 
 The Go form is `[R:a-fatal-log-runs-no-defer]`. With `panic = "abort"`, a panic skips every `Drop` too.
 
-<!-- relearn:generated v0.8.0 sha256=12b97bf74d2973119c96ad8f5241e548d22c88fd6d454b1b74e1ef2c0bc46bef rules=R:an-exit-runs-no-destructor -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=12b97bf74d2973119c96ad8f5241e548d22c88fd6d454b1b74e1ef2c0bc46bef rules=R:an-exit-runs-no-destructor -- DO NOT EDIT; regenerate with `relearn build` -->

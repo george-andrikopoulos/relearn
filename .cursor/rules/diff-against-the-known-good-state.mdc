@@ -32,4 +32,4 @@ Failure-mode check: **what is different from when it worked, and have I tested n
 difference?** If the honest answer is "I have been adjusting things that were the same then", stop
 and run the diff experiment first.
 
-<!-- relearn:generated v0.8.0 sha256=ed29f746efea19165e50ffc4a1fac3c9345515935a2351be37cfd94cf9135f28 rules=R:diff-against-the-known-good-state -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=ed29f746efea19165e50ffc4a1fac3c9345515935a2351be37cfd94cf9135f28 rules=R:diff-against-the-known-good-state -- DO NOT EDIT; regenerate with `relearn build` -->

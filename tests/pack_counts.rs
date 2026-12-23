@@ -26,8 +26,12 @@
 //! **line** is `str::lines()`, which strips a trailing `\r`, so the count is the
 //! same on a CRLF checkout as on an LF one (`[R:xplat-fixtures]`).
 
+use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
+
+use relearn::fsio;
+use relearn::rule::Home;
 
 /// The packs that carry a hand-written inventory of themselves.
 const PACKS: [&str; 2] = ["copilot-pack", "claude-pack"];
@@ -273,6 +277,115 @@ fn every_file_in_a_pack_is_counted_by_its_readme() {
                 pack
             );
         }
+    }
+}
+
+/// How many rules each home holds, by the name the README's table gives it:
+/// every project home counts as `project-*`.
+fn rules_by_layer() -> BTreeMap<String, usize> {
+    let library = fsio::load_rules(&root().join("rules"))
+        .expect("the corpus loads")
+        .validate()
+        .expect("the corpus validates");
+    let mut layers = BTreeMap::new();
+    for rule in library.rules() {
+        let layer = match rule.home() {
+            Home::Global => "global".to_owned(),
+            Home::Org { .. } => "org-*".to_owned(),
+            Home::Domain { name } => format!("domain-{}", name.as_str()),
+            Home::Project { .. } => "project-*".to_owned(),
+        };
+        *layers.entry(layer).or_insert(0) += 1;
+    }
+    layers
+}
+
+/// The per-layer table: `` | `<layer>` | <count> | … | `` rows.
+fn layer_rows(text: &str) -> BTreeMap<String, usize> {
+    text.lines()
+        .filter_map(|line| {
+            let mut cells = line.strip_prefix("| `")?.split('|');
+            let layer = cells.next()?.trim().strip_suffix('`')?;
+            Some((layer.to_owned(), cells.next()?.trim().parse().ok()?))
+        })
+        .collect()
+}
+
+/// **The table lists every layer once, with the count the rules give it.**
+/// Compared as whole maps, so a missing layer, an extra one and a wrong count
+/// all fail.
+#[test]
+fn the_copilot_readme_table_counts_every_layer() {
+    let readme = fs::read_to_string(root().join("copilot-pack/README.md")).expect("the README");
+    assert_eq!(
+        layer_rows(&readme),
+        rules_by_layer(),
+        "left: what copilot-pack/README.md says; right: what rules/ holds"
+    );
+}
+
+/// The layers a `### … set` section speaks for.
+fn layers_of_section(heading: &str) -> Option<&'static [&'static str]> {
+    Some(match heading.trim() {
+        "### The Rust set" => &["domain-rust", "domain-rust-std"],
+        "### The tokio, HTTP and unsafe Rust sets" => {
+            &["domain-tokio", "domain-http-api", "domain-unsafe-rust"]
+        }
+        "### The Java set" => &["domain-java"],
+        "### The Python set" => &["domain-python"],
+        "### The PyO3 set" => &["domain-pyo3"],
+        "### The TypeScript set" => &["domain-typescript"],
+        "### The Go set" => &["domain-go", "domain-go-service"],
+        "### The Rattle set" => &["domain-rattle"],
+        "### The JavaScript set" => &["domain-javascript"],
+        "### The shell set" => &["domain-shell"],
+        "### The SQL set" => &["domain-sql"],
+        "### The HTML and CSS set" => &["domain-html"],
+        "### The IAM set" => &["domain-iam"],
+        "### The low-latency set" => &["domain-low-latency"],
+        _ => return None,
+    })
+}
+
+/// `All <N> … are included`, as the number and the heading above it.
+fn all_included(text: &str) -> Vec<(String, usize)> {
+    let mut heading = "";
+    let mut found = Vec::new();
+    for line in text.lines() {
+        if line.starts_with('#') {
+            heading = line;
+        }
+        let count = line
+            .strip_prefix("All ")
+            .and_then(|rest| rest.split_whitespace().next())
+            .and_then(|n| n.parse().ok());
+        if let Some(n) = count {
+            found.push((heading.to_owned(), n));
+        }
+    }
+    found
+}
+
+/// **Every "All N are included" is the size of the layers it speaks for.** A
+/// section this test does not know fails, so a new language's line cannot arrive
+/// uncounted.
+#[test]
+fn every_all_included_line_counts_its_layers() {
+    let readme = fs::read_to_string(root().join("copilot-pack/README.md")).expect("the README");
+    let layers = rules_by_layer();
+    let claims = all_included(&readme);
+    assert!(
+        !claims.is_empty(),
+        "no \"All N are included\" line was found"
+    );
+    for (heading, claimed) in claims {
+        let homes = layers_of_section(&heading)
+            .unwrap_or_else(|| panic!("no layer is named here for \"{heading}\": add it"));
+        let held: usize = homes.iter().map(|h| layers.get(*h).unwrap_or(&0)).sum();
+        assert_eq!(
+            claimed, held,
+            "\"{heading}\" says {claimed}; {homes:?} hold {held}"
+        );
     }
 }
 

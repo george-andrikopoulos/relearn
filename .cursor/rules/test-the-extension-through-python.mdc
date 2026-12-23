@@ -40,4 +40,4 @@ Python loads.
 Failure-mode check: **which line of PyO3-generated code did my tests execute — and did they
 import the module the way a user will?**
 
-<!-- relearn:generated v0.8.0 sha256=95238244eefaf13dbe60c74b22a233f7ccbb35030e87aecc73f6e8849ac3f3c2 rules=R:test-the-extension-through-python -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=95238244eefaf13dbe60c74b22a233f7ccbb35030e87aecc73f6e8849ac3f3c2 rules=R:test-the-extension-through-python -- DO NOT EDIT; regenerate with `relearn build` -->

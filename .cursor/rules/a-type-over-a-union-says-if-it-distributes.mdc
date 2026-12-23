@@ -38,4 +38,4 @@ Failure-mode check: **what does this type give for `A | B`, and is that what the
 
 A tagged union is worth keeping for `[R:a-discriminated-union-ends-in-never]`.
 
-<!-- relearn:generated v0.8.0 sha256=f0af15a4b27820f2e6ed0b378c3e682a77e502d0ebb0bc1753aadcca2e7a7ad6 rules=R:a-type-over-a-union-says-if-it-distributes -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=f0af15a4b27820f2e6ed0b378c3e682a77e502d0ebb0bc1753aadcca2e7a7ad6 rules=R:a-type-over-a-union-says-if-it-distributes -- DO NOT EDIT; regenerate with `relearn build` -->

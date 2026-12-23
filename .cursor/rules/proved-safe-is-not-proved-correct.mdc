@@ -37,4 +37,4 @@ what was checked.
 Failure-mode check: **if this function returned a constant, or never returned, which clause would
 refuse it?**
 
-<!-- relearn:generated v0.8.0 sha256=dfb6f7c53bde8d826ac3c475fcdfeb34e9ab4bd1f4f5394116b4656eb93d6130 rules=R:proved-safe-is-not-proved-correct -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=dfb6f7c53bde8d826ac3c475fcdfeb34e9ab4bd1f4f5394116b4656eb93d6130 rules=R:proved-safe-is-not-proved-correct -- DO NOT EDIT; regenerate with `relearn build` -->

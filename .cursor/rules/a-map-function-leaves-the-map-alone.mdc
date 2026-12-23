@@ -46,4 +46,4 @@ Failure-mode check: **does this function, or anything it calls, reach the same m
 
 The general rule is `[R:only-your-own-code-runs-under-a-lock]`.
 
-<!-- relearn:generated v0.8.0 sha256=d857e692f518fc7f9ba1bd5dc5df0e818ec6646d27d2813bf522b8088e69b25f rules=R:a-map-function-leaves-the-map-alone -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=d857e692f518fc7f9ba1bd5dc5df0e818ec6646d27d2813bf522b8088e69b25f rules=R:a-map-function-leaves-the-map-alone -- DO NOT EDIT; regenerate with `relearn build` -->

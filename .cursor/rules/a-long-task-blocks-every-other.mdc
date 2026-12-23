@@ -32,4 +32,4 @@ fires at about 300 ms.
 Failure-mode check, for each loop and `*Sync` call: **with the largest input allowed, how long does
 everyone else wait?**
 
-<!-- relearn:generated v0.8.0 sha256=2fb5a3d41b484e1a3ed66e8c5543ad3564c315fd4224dc5c787a1538885a0769 rules=R:a-long-task-blocks-every-other -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=2fb5a3d41b484e1a3ed66e8c5543ad3564c315fd4224dc5c787a1538885a0769 rules=R:a-long-task-blocks-every-other -- DO NOT EDIT; regenerate with `relearn build` -->

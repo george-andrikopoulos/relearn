@@ -37,4 +37,4 @@ arriving, and what would tell you?**
 
 Its cost on a hot path is `[R:a-probe-runs-on-the-core-it-traces]`.
 
-<!-- relearn:generated v0.8.0 sha256=b8854822ac3a3e7eb3c6775aac2e125893431e28375ce643c6ac938db11ff14b rules=R:a-kprobe-names-a-symbol-the-compiler-chose -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=b8854822ac3a3e7eb3c6775aac2e125893431e28375ce643c6ac938db11ff14b rules=R:a-kprobe-names-a-symbol-the-compiler-chose -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -41,4 +41,4 @@ if resp.StatusCode != http.StatusOK {
 Failure-mode check, for every request: **if the peer never answers, how long does this wait, and
 does the connection come back to the pool?**
 
-<!-- relearn:generated v0.8.0 sha256=bdf2a0269c634a6d3fa71db3074fbcdbf3b9fdb15cc1a2851ccc2fd070e915f5 rules=R:an-http-call-has-a-timeout-and-closes-its-body -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=bdf2a0269c634a6d3fa71db3074fbcdbf3b9fdb15cc1a2851ccc2fd070e915f5 rules=R:an-http-call-has-a-timeout-and-closes-its-body -- DO NOT EDIT; regenerate with `relearn build` -->

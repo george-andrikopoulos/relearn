@@ -28,4 +28,4 @@ alwaysApply: false
 
 Failure-mode check: **which databases has this migration been run on, and what was in them?**
 
-<!-- relearn:generated v0.8.0 sha256=c45b5d7573cc9d1dc2523dd92cef00469e86e332aa1ec5e23b0df554c10c1ff0 rules=R:a-migration-is-tested-on-old-data -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=c45b5d7573cc9d1dc2523dd92cef00469e86e332aa1ec5e23b0df554c10c1ff0 rules=R:a-migration-is-tested-on-old-data -- DO NOT EDIT; regenerate with `relearn build` -->

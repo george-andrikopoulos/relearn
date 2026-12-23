@@ -33,4 +33,4 @@ A rejected promise has the same fate (`[R:every-promise-is-awaited-or-handled]`)
 
 Failure-mode check, for each emitter created: **if it fails one second from now, which line runs?**
 
-<!-- relearn:generated v0.8.0 sha256=da382db3a846de08312300b2e32854ef20bdec4df6315d30cbaf09d1723f9290 rules=R:an-error-event-needs-a-listener -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=da382db3a846de08312300b2e32854ef20bdec4df6315d30cbaf09d1723f9290 rules=R:an-error-event-needs-a-listener -- DO NOT EDIT; regenerate with `relearn build` -->

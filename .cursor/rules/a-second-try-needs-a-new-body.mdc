@@ -37,4 +37,4 @@ Failure-mode check, for each retry: **who read this body before, and what puts i
 
 Whether the request may be sent twice at all is `[R:a-retried-request-acts-once]`.
 
-<!-- relearn:generated v0.8.0 sha256=bcb218ca06a6df3ab3cd822e7f8c6aa306f0aed53619e6d0ffe5d63a5f148ca1 rules=R:a-second-try-needs-a-new-body -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=bcb218ca06a6df3ab3cd822e7f8c6aa306f0aed53619e6d0ffe5d63a5f148ca1 rules=R:a-second-try-needs-a-new-body -- DO NOT EDIT; regenerate with `relearn build` -->

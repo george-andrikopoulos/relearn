@@ -34,4 +34,4 @@ comparator.
 Failure-mode check, for every sort: **what does this compare — and for numbers, negative values
 or accented names, is that the order I meant?**
 
-<!-- relearn:generated v0.8.0 sha256=ee5b07d99f501fe43ab0d2bcca0c33c3277f5d361b87695456b184e3f554bd49 rules=R:sort-takes-a-comparator -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=ee5b07d99f501fe43ab0d2bcca0c33c3277f5d361b87695456b184e3f554bd49 rules=R:sort-takes-a-comparator -- DO NOT EDIT; regenerate with `relearn build` -->

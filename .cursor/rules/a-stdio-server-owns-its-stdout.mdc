@@ -26,4 +26,4 @@ console.error("Server started");   // the client reads the first answer
 
 Failure-mode check: **which code in this process, mine or a library's, can write to standard output?**
 
-<!-- relearn:generated v0.8.0 sha256=3f3f7ad5e8f4e696c8a305a67c4b8cb1d32a1110e51347a5c42d74e53558eecd rules=R:a-stdio-server-owns-its-stdout -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=3f3f7ad5e8f4e696c8a305a67c4b8cb1d32a1110e51347a5c42d74e53558eecd rules=R:a-stdio-server-owns-its-stdout -- DO NOT EDIT; regenerate with `relearn build` -->

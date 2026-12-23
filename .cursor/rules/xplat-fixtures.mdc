@@ -55,4 +55,4 @@ This rule is the in-flight half of a pair:
   in `.gitattributes`.
 * A repository can satisfy either and fail the other.
 
-<!-- relearn:generated v0.8.0 sha256=0e597b853df219a767af7ffa4c13ad948e355e4b7285ba756bdcb70ec35c71dc rules=R:xplat-fixtures -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=0e597b853df219a767af7ffa4c13ad948e355e4b7285ba756bdcb70ec35c71dc rules=R:xplat-fixtures -- DO NOT EDIT; regenerate with `relearn build` -->

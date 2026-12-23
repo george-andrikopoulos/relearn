@@ -30,4 +30,4 @@ GROUP BY p.id;
 
 Failure-mode check: **does a left row with no match appear in the result, and with what count?**
 
-<!-- relearn:generated v0.8.0 sha256=e3cd6830d89a0ce1672fedddd16acb521dccea5ea7825c88fa7468d362879514 rules=R:an-outer-join-is-undone-by-where -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=e3cd6830d89a0ce1672fedddd16acb521dccea5ea7825c88fa7468d362879514 rules=R:an-outer-join-is-undone-by-where -- DO NOT EDIT; regenerate with `relearn build` -->

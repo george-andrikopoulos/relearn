@@ -43,4 +43,4 @@ does this line return?**
 `[R:parse-dont-validate]` is where the decoded value goes next. `[R:no-unwrap-in-production]` holds the
 one form of this that a search can find.
 
-<!-- relearn:generated v0.8.0 sha256=db9ffca00668f486bf029460e748a214c779660f5f7363d0917c997abec92f0b rules=R:bytes-from-outside-never-reach-a-panic -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=db9ffca00668f486bf029460e748a214c779660f5f7363d0917c997abec92f0b rules=R:bytes-from-outside-never-reach-a-panic -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -37,4 +37,4 @@ it for the user?**
 
 The same test for the code is `[R:test-the-javascript-you-ship]`.
 
-<!-- relearn:generated v0.8.0 sha256=78e6da23eaf109baab891a0322f490b4d38b9f839e2a28b726b0fbe458b60781 rules=R:a-declaration-depends-on-what-it-names -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=78e6da23eaf109baab891a0322f490b4d38b9f839e2a28b726b0fbe458b60781 rules=R:a-declaration-depends-on-what-it-names -- DO NOT EDIT; regenerate with `relearn build` -->

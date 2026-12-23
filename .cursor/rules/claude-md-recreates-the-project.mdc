@@ -37,4 +37,4 @@ Failure-mode check: **could this file still recreate the project?**
 * `[R:guarantee-needs-a-reader]`: a claim the charter makes about an enforcing control is subject
   to it like any other.
 
-<!-- relearn:generated v0.8.0 sha256=c7606e2557b51ab3964209fe250601237add0077a0c1de00d21afe726cff1174 rules=R:claude-md-recreates-the-project -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=c7606e2557b51ab3964209fe250601237add0077a0c1de00d21afe726cff1174 rules=R:claude-md-recreates-the-project -- DO NOT EDIT; regenerate with `relearn build` -->

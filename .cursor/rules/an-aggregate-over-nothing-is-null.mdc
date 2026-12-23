@@ -23,4 +23,4 @@ alwaysApply: false
 
 Failure-mode check: **what does this return on the first day, before there is any data?**
 
-<!-- relearn:generated v0.8.0 sha256=5e401f61a47066d56aad0f38da33c6e28a1d0680e172b8d28d7287147a341cc0 rules=R:an-aggregate-over-nothing-is-null -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=5e401f61a47066d56aad0f38da33c6e28a1d0680e172b8d28d7287147a341cc0 rules=R:an-aggregate-over-nothing-is-null -- DO NOT EDIT; regenerate with `relearn build` -->

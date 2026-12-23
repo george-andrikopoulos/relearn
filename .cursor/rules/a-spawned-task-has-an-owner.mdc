@@ -33,4 +33,4 @@ while let Some(ended) = tasks.join_next().await {
 
 Failure-mode check, for each `spawn`: **if this task panics now, which line finds out?**
 
-<!-- relearn:generated v0.8.0 sha256=dbca2b9c152d8deb2768960f54435b19373195e433a3fa766eb519029ff225c8 rules=R:a-spawned-task-has-an-owner -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=dbca2b9c152d8deb2768960f54435b19373195e433a3fa766eb519029ff225c8 rules=R:a-spawned-task-has-an-owner -- DO NOT EDIT; regenerate with `relearn build` -->

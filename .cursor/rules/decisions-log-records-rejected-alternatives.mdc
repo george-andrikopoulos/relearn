@@ -38,4 +38,4 @@ Failure-mode check: **does this entry say what was rejected, and why?**
 `[R:claude-md-recreates-the-project]` applies the same discipline to the charter: what a future
 reader cannot reconstruct is exactly what must be written.
 
-<!-- relearn:generated v0.8.0 sha256=ad24892cc44213b3ba9aad4f588dc9fef8b80aae27e77c13faf4fd8e32c84461 rules=R:decisions-log-records-rejected-alternatives -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=ad24892cc44213b3ba9aad4f588dc9fef8b80aae27e77c13faf4fd8e32c84461 rules=R:decisions-log-records-rejected-alternatives -- DO NOT EDIT; regenerate with `relearn build` -->

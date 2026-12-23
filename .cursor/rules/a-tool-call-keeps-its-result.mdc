@@ -33,4 +33,4 @@ Failure-mode check: **for each tool call in the request I am about to send, wher
 
 A call that was never finished must not be run on resume either: `[R:a-retried-request-acts-once]`.
 
-<!-- relearn:generated v0.8.0 sha256=473d01c08a993496392fd4e457294aef42968ce1634900e13351cbe479ee8804 rules=R:a-tool-call-keeps-its-result -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=473d01c08a993496392fd4e457294aef42968ce1634900e13351cbe479ee8804 rules=R:a-tool-call-keeps-its-result -- DO NOT EDIT; regenerate with `relearn build` -->

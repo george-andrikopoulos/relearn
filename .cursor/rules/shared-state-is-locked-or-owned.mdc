@@ -46,4 +46,4 @@ anyway, every access goes through the same lock.
 Failure-mode check, for every variable a goroutine closure captures: **who else writes this, and
 what orders their accesses?**
 
-<!-- relearn:generated v0.8.0 sha256=aee4886fa5355dc5ac27139305e77e9e5542a7fccfdf5ac9246ea2f81bf2cb71 rules=R:shared-state-is-locked-or-owned -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=aee4886fa5355dc5ac27139305e77e9e5542a7fccfdf5ac9246ea2f81bf2cb71 rules=R:shared-state-is-locked-or-owned -- DO NOT EDIT; regenerate with `relearn build` -->

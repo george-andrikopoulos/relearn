@@ -37,4 +37,4 @@ A change is done only when five checks pass, in order:
 Failure-mode check: **does the closing statement give all five results, with each skip and each
 inapplicable check named?**
 
-<!-- relearn:generated v0.8.0 sha256=dda6b894ef4dba531f0caa0d488d29c8531a56eaf450ec106b23e85aa0362da0 rules=R:definition-of-done-every-change -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=dda6b894ef4dba531f0caa0d488d29c8531a56eaf450ec106b23e85aa0362da0 rules=R:definition-of-done-every-change -- DO NOT EDIT; regenerate with `relearn build` -->

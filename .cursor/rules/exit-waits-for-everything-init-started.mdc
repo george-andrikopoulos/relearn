@@ -46,4 +46,4 @@ Failure-mode check, for each callback the module registers: **after exit returns
 
 A Tokio service has the same shape of problem: `[R:shutdown-waits-for-what-was-started]`.
 
-<!-- relearn:generated v0.8.0 sha256=85f0c734cbd37898ba401348390905ea14a10913ad0baf11725e6f0cdc842a3a rules=R:exit-waits-for-everything-init-started -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=85f0c734cbd37898ba401348390905ea14a10913ad0baf11725e6f0cdc842a3a rules=R:exit-waits-for-everything-init-started -- DO NOT EDIT; regenerate with `relearn build` -->

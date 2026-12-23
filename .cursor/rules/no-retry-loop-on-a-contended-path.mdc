@@ -75,4 +75,4 @@ practice, not many", the path is unbounded and nothing holds it.
   producer path is a property of the algorithm. It does not survive being wrapped in something
   that allocates or takes a lock.
 
-<!-- relearn:generated v0.8.0 sha256=e43bf05010552a64d2afa872abca3b90c0697f59c59b3017c1534f8a237b20e7 rules=R:no-retry-loop-on-a-contended-path -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=e43bf05010552a64d2afa872abca3b90c0697f59c59b3017c1534f8a237b20e7 rules=R:no-retry-loop-on-a-contended-path -- DO NOT EDIT; regenerate with `relearn build` -->

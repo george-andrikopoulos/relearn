@@ -12,7 +12,7 @@ incident = "Codification-dated, not single-incident: written 2026-09-19 with the
 [[detector]]
 name = "no-serializable-domain-type"
 engine = "line-regex"
-pattern = '(implements|extends)[^{]*\bSerializable\b'
+pattern = '(^[[:space:]]*|(^|[[:space:]])(class|interface)[[:space:]][^{]*[[:space:]>])(implements|extends)[[:space:]][^{]*\bSerializable\b'
 comment = "//"
 allow = "allow:serializable"
 files = ["**/*.java"]
@@ -29,6 +29,21 @@ expect = "hit"
 path = "src/main/java/Event.java"
 input = 'public interface Event extends Comparable<Event>, java.io.Serializable {'
 expect = "hit"
+
+[[detector.fixture]]
+path = "src/main/java/Order.java"
+input = '        implements Comparable<Order>, Serializable {'
+expect = "hit"
+
+[[detector.fixture]]
+path = "src/main/java/Range.java"
+input = 'public record Range(int lo, int hi) implements Serializable {'
+expect = "clean"
+
+[[detector.fixture]]
+path = "src/main/java/Range.java"
+input = '@Shape(Range.class) record Range<T>(T lo, T hi) implements Comparable<Range<T>>, Serializable {'
+expect = "clean"
 
 [[detector.fixture]]
 path = "src/main/java/Order.java"

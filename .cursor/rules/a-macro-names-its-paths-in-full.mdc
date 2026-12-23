@@ -44,4 +44,4 @@ variant), `futures_core::Stream` (E0433) and a bare `helper()` (E0425).
 Failure-mode check, for each name in the output: **if the caller's file has something else with this name,
 which one is used?**
 
-<!-- relearn:generated v0.8.0 sha256=eb7520734f9048693391ad462cd7c31a307f0ca84424e87b1f9a3ac07ef6e881 rules=R:a-macro-names-its-paths-in-full -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=eb7520734f9048693391ad462cd7c31a307f0ca84424e87b1f9a3ac07ef6e881 rules=R:a-macro-names-its-paths-in-full -- DO NOT EDIT; regenerate with `relearn build` -->

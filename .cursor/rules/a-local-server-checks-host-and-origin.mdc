@@ -39,4 +39,4 @@ Failure-mode check: **if a page on another site opens a socket to this port, wha
 
 What a grant to another site means is `[R:a-cross-origin-grant-names-its-origins]`.
 
-<!-- relearn:generated v0.8.0 sha256=c7eaee3070bc750dccc179857fd327171caf3020d9342016e62ddf003ea8e387 rules=R:a-local-server-checks-host-and-origin -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=c7eaee3070bc750dccc179857fd327171caf3020d9342016e62ddf003ea8e387 rules=R:a-local-server-checks-host-and-origin -- DO NOT EDIT; regenerate with `relearn build` -->

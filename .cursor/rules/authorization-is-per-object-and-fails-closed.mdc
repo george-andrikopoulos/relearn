@@ -42,4 +42,4 @@ and the default answer is no.
 
 Failure-mode check: **if I change the ID in this request to one I do not own, which line says no?**
 
-<!-- relearn:generated v0.8.0 sha256=2663fdfb58c34e1563b7350ed232b07f4a35f898dd577d5140cd263d413c4078 rules=R:authorization-is-per-object-and-fails-closed -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=2663fdfb58c34e1563b7350ed232b07f4a35f898dd577d5140cd263d413c4078 rules=R:authorization-is-per-object-and-fails-closed -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -31,4 +31,4 @@ typed steps before concluding that it is false.
 Failure-mode check, for an open goal: **which printed fact implies it, and if none does, which
 contract or invariant should have said so?**
 
-<!-- relearn:generated v0.8.0 sha256=3556a0bb4be9eef944b356b4dca776fd062a7433c2425df5659d9ca957375692 rules=R:a-fact-crosses-a-call-only-if-stated -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=3556a0bb4be9eef944b356b4dca776fd062a7433c2425df5659d9ca957375692 rules=R:a-fact-crosses-a-call-only-if-stated -- DO NOT EDIT; regenerate with `relearn build` -->

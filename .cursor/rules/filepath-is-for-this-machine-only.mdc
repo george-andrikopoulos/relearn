@@ -35,4 +35,4 @@ Failure-mode check, for each `Join`: **which system will open this name, and whi
 
 A path from outside is cleaned first: `[R:a-path-has-one-form-before-it-is-judged]`.
 
-<!-- relearn:generated v0.8.0 sha256=1aaffc0aed2abfbdcbf89f5b49dbb24509441dbf9c776bbd6d2f758558a429de rules=R:filepath-is-for-this-machine-only -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=1aaffc0aed2abfbdcbf89f5b49dbb24509441dbf9c776bbd6d2f758558a429de rules=R:filepath-is-for-this-machine-only -- DO NOT EDIT; regenerate with `relearn build` -->

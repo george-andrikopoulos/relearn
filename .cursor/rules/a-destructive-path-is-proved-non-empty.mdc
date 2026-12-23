@@ -27,4 +27,4 @@ rm -rf -- "${dir:?}/"*       # empty dir: the script stops
 
 Failure-mode check: **what is the largest thing this line deletes if one variable is empty?**
 
-<!-- relearn:generated v0.8.0 sha256=6a4f5d5324244d07e4461c871d3093b0344472a222706f980c750894b57ff6e7 rules=R:a-destructive-path-is-proved-non-empty -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=6a4f5d5324244d07e4461c871d3093b0344472a222706f980c750894b57ff6e7 rules=R:a-destructive-path-is-proved-non-empty -- DO NOT EDIT; regenerate with `relearn build` -->

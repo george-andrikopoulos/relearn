@@ -40,4 +40,4 @@ Failure-mode check, for every annotation relied on: **what fails the build if th
 annotation is false?** If nothing does, it is documentation, and documentation drifts
 (`[R:doc-currency]`).
 
-<!-- relearn:generated v0.8.0 sha256=3546febb9133bc2917f4307fefe4288a983f96d5560d4575d962c389ff653f11 rules=R:a-type-hint-is-checked-or-it-is-a-comment -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=3546febb9133bc2917f4307fefe4288a983f96d5560d4575d962c389ff653f11 rules=R:a-type-hint-is-checked-or-it-is-a-comment -- DO NOT EDIT; regenerate with `relearn build` -->

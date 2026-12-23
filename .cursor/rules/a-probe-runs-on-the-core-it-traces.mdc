@@ -37,4 +37,4 @@ The requirement lives at the system layer: `[R:answer-the-requirement-at-its-lay
 measurement matches the regime: `[R:a-measurement-matches-the-regime-it-reports]`. A syscall on the
 path is already `[R:no-syscall-on-a-bounded-path]`. A probe makes it cost more.
 
-<!-- relearn:generated v0.8.0 sha256=2f3170ed25522d9ab112913e6ea011e90aff874b4292d5a4f6a935ae22abfbb7 rules=R:a-probe-runs-on-the-core-it-traces -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=2f3170ed25522d9ab112913e6ea011e90aff874b4292d5a4f6a935ae22abfbb7 rules=R:a-probe-runs-on-the-core-it-traces -- DO NOT EDIT; regenerate with `relearn build` -->

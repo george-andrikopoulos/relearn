@@ -36,4 +36,4 @@ Failure-mode check: **if two arguments of this function are swapped, does the ca
 `[R:parse-dont-validate]` is where the newtype comes from: the boundary mints it as a witness.
 This rule is about carrying it everywhere afterwards.
 
-<!-- relearn:generated v0.8.0 sha256=109a7cc8609fe589cc639bbfc8e307a27c2b53ce9e01bb2d3e89766e1a6f633a rules=R:newtype-liberally -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=109a7cc8609fe589cc639bbfc8e307a27c2b53ce9e01bb2d3e89766e1a6f633a rules=R:newtype-liberally -- DO NOT EDIT; regenerate with `relearn build` -->

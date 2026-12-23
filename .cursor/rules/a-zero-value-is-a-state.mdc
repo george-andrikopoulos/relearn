@@ -46,4 +46,4 @@ func (u UserID) String() string { return u.v }
 Failure-mode check, for every exported type: **what does `T{}` mean, and can a caller pass one
 where a valid value is required?**
 
-<!-- relearn:generated v0.8.0 sha256=d8f4802af6052b6cde309111751482788c516f54d499e1b7d679bd0817369171 rules=R:a-zero-value-is-a-state -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=d8f4802af6052b6cde309111751482788c516f54d499e1b7d679bd0817369171 rules=R:a-zero-value-is-a-state -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -40,4 +40,4 @@ Failure-mode check, before any artefact becomes public: **does the history conta
 repository's detector covers the destination?** If the answer to the second is the repository the
 text came from, nothing covers where it is going.
 
-<!-- relearn:generated v0.8.0 sha256=fba7f4841e9f55d736d2c4baaa90c17bd85e44f501c65fe15218ccbefc82af71 rules=R:employer-identity-not-in-public-artefacts -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=fba7f4841e9f55d736d2c4baaa90c17bd85e44f501c65fe15218ccbefc82af71 rules=R:employer-identity-not-in-public-artefacts -- DO NOT EDIT; regenerate with `relearn build` -->

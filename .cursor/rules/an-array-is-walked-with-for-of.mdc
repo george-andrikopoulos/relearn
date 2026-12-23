@@ -31,4 +31,4 @@ literal.
 
 Failure-mode check, for each loop: **are these keys or values, and what happens with an empty array?**
 
-<!-- relearn:generated v0.8.0 sha256=36a3dabb97b7a04e90a47da8634be00f4cb21016aacbe21a4423dc9b4cce1bad rules=R:an-array-is-walked-with-for-of -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=36a3dabb97b7a04e90a47da8634be00f4cb21016aacbe21a4423dc9b4cce1bad rules=R:an-array-is-walked-with-for-of -- DO NOT EDIT; regenerate with `relearn build` -->

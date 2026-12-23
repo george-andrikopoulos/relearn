@@ -43,6 +43,7 @@ hits="$(printf '%s\n' "$new" | grep -nE -- "$pattern")"
 case $? in 0) ;; 1) exit 0 ;; *) fail "grep could not read the pattern" ;; esac
 # A line carrying 'allow:local-model' is a deliberate, marked exception.
 hits="$(printf '%s\n' "$hits" | grep -vF -- 'allow:local-model')"
+case $? in 0 | 1) ;; *) fail "grep could not read the exception marker" ;; esac
 [ -n "$hits" ] || exit 0
 
 context="$(
@@ -53,4 +54,4 @@ context="$(
 jq -n --arg c "$context" '{hookSpecificOutput:{hookEventName:"PreToolUse",additionalContext:$c}}' || fail "jq could not build the warning"
 exit 0
 
-# <!-- relearn:generated v0.8.0 sha256=f7efe2b3f8c35ea3ee36e4fe96f58af7914bd8a5a1e5c94f4f3b022c5b5d0b66 rules=R:no-weak-model-for-judgment -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.8.1 sha256=8fb8e4279fbe5f0deeebd7372a5990d88f2e29595c4486c4c9fc8074f8b3378c rules=R:no-weak-model-for-judgment -- DO NOT EDIT; regenerate with `relearn build` -->

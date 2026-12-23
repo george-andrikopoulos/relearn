@@ -34,4 +34,4 @@ Failure-mode check: **does each entry of `exports` resolve to types under `noden
 
 What Node itself loads is `[R:test-the-javascript-you-ship]`.
 
-<!-- relearn:generated v0.8.0 sha256=edea649a902133955e5cdef868d71051dc3900e2e851686fb901d4937a437fdc rules=R:each-export-names-its-types -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=edea649a902133955e5cdef868d71051dc3900e2e851686fb901d4937a437fdc rules=R:each-export-names-its-types -- DO NOT EDIT; regenerate with `relearn build` -->

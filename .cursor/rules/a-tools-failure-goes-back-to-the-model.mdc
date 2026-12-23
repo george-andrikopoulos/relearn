@@ -30,4 +30,4 @@ Failure-mode check: **if this tool fails, which words does the model see?**
 
 For people the same split is in `[R:an-error-answer-hides-the-cause]`.
 
-<!-- relearn:generated v0.8.0 sha256=36aecef50b5ca6ed2683473a1f1434e53c5bb1d03ef55d59af0459cafc1842ec rules=R:a-tools-failure-goes-back-to-the-model -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=36aecef50b5ca6ed2683473a1f1434e53c5bb1d03ef55d59af0459cafc1842ec rules=R:a-tools-failure-goes-back-to-the-model -- DO NOT EDIT; regenerate with `relearn build` -->

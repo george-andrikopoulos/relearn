@@ -50,4 +50,4 @@ Failure-mode check, for each lock: **which contexts take it, and does every one 
 
 What may not be called under any spinlock is `[R:nothing-sleeps-in-atomic-context]`.
 
-<!-- relearn:generated v0.8.0 sha256=67c95552ff2a75fa1e1c163b53fd6f2c37981b11c7b6ba39d02347cd49c72a0a rules=R:a-spinlock-disables-every-context-that-takes-it -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=67c95552ff2a75fa1e1c163b53fd6f2c37981b11c7b6ba39d02347cd49c72a0a rules=R:a-spinlock-disables-every-context-that-takes-it -- DO NOT EDIT; regenerate with `relearn build` -->

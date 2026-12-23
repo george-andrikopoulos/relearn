@@ -53,4 +53,4 @@ request built without one.
 Failure-mode check: **if the caller cancels now, which line in this call chain notices, and how
 soon?**
 
-<!-- relearn:generated v0.8.0 sha256=0d64ae09f8635650a5bc10a774d96cf11b68977b3ea3c661edebc091fe353981 rules=R:a-context-is-passed-and-honoured -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=0d64ae09f8635650a5bc10a774d96cf11b68977b3ea3c661edebc091fe353981 rules=R:a-context-is-passed-and-honoured -- DO NOT EDIT; regenerate with `relearn build` -->

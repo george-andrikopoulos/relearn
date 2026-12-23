@@ -34,4 +34,4 @@ Failure-mode check: **if this component is in the page twice, whose label is it?
 
 Names for fields are `[R:every-field-has-a-label]`.
 
-<!-- relearn:generated v0.8.0 sha256=3d9a74343b9373d9f8f4a7dcc82f04df72726b9828108649416070fa94230ac5 rules=R:an-id-names-one-element-that-exists -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=3d9a74343b9373d9f8f4a7dcc82f04df72726b9828108649416070fa94230ac5 rules=R:an-id-names-one-element-that-exists -- DO NOT EDIT; regenerate with `relearn build` -->

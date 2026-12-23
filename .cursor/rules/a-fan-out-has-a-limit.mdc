@@ -32,4 +32,4 @@ let results: Vec<_> = futures::stream::iter(ids)
 
 Failure-mode check, for each fan-out: **with a list a thousand times longer, what runs out first?**
 
-<!-- relearn:generated v0.8.0 sha256=12eb64cd5e4bc1db5316aba7a107e11b9dd36399cb5e48f593e6f8458249678d rules=R:a-fan-out-has-a-limit -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=12eb64cd5e4bc1db5316aba7a107e11b9dd36399cb5e48f593e6f8458249678d rules=R:a-fan-out-has-a-limit -- DO NOT EDIT; regenerate with `relearn build` -->

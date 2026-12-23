@@ -46,4 +46,4 @@ relies on all of this, whether or not you read anything.
 
 Failure-mode check, for each `&*pointer`: **who else can write here while this reference lives?**
 
-<!-- relearn:generated v0.8.0 sha256=d7c9acfa0971c7ad8ed67b589afa6e263ec2c32811a9ef1d0cdeffc615bc8803 rules=R:a-reference-promises-more-than-a-pointer -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=d7c9acfa0971c7ad8ed67b589afa6e263ec2c32811a9ef1d0cdeffc615bc8803 rules=R:a-reference-promises-more-than-a-pointer -- DO NOT EDIT; regenerate with `relearn build` -->

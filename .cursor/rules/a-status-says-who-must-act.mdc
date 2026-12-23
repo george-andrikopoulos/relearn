@@ -34,4 +34,4 @@ alert counts the 500s. The text in the body reaches none of them.
 Failure-mode check, for each error a handler can return: **reading only the number, would a client do
 the right thing next?**
 
-<!-- relearn:generated v0.8.0 sha256=c9e19ce1fd3095799d2d98653e94e459081d8435dd2f7ac2189066f61c31f71e rules=R:a-status-says-who-must-act -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=c9e19ce1fd3095799d2d98653e94e459081d8435dd2f7ac2189066f61c31f71e rules=R:a-status-says-who-must-act -- DO NOT EDIT; regenerate with `relearn build` -->

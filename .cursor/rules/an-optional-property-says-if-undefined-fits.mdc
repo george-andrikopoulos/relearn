@@ -38,4 +38,4 @@ and at run time?**
 
 The flag itself is in `[R:a-bundler-strips-types-it-never-checks]`.
 
-<!-- relearn:generated v0.8.0 sha256=ef5413a393a5339cbbb377b322c315fb3e8ffc61aabc089a3cf0c3f1134407b6 rules=R:an-optional-property-says-if-undefined-fits -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=ef5413a393a5339cbbb377b322c315fb3e8ffc61aabc089a3cf0c3f1134407b6 rules=R:an-optional-property-says-if-undefined-fits -- DO NOT EDIT; regenerate with `relearn build` -->

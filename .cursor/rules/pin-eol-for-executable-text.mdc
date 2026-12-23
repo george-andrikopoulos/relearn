@@ -39,4 +39,4 @@ This is the at-rest half of a pair. Its sibling governs bytes in flight: what an
 into a pipe at runtime. No file attribute can reach those, so that fix belongs at the consuming
 end. A repository can satisfy either rule and fail the other.
 
-<!-- relearn:generated v0.8.0 sha256=1733b6a7b6b1977526c62ff01e93ba53fb7ec2fb90e37a4057b2497f0dd83d77 rules=R:pin-eol-for-executable-text -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=1733b6a7b6b1977526c62ff01e93ba53fb7ec2fb90e37a4057b2497f0dd83d77 rules=R:pin-eol-for-executable-text -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -37,4 +37,4 @@ ERROR: modpost: GPL-incompatible module gplsym.ko uses GPL-only symbol 'debugfs_
 
 Failure-mode check, for each call into the kernel: **how is this symbol exported in the target tree, and does the module's licence permit it?**
 
-<!-- relearn:generated v0.8.0 sha256=3d1c615f12c028a34780558bf64ba728d9e6bdd125cfe3d6cdc087bc54015ab9 rules=R:a-gpl-only-symbol-needs-a-gpl-module -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=3d1c615f12c028a34780558bf64ba728d9e6bdd125cfe3d6cdc087bc54015ab9 rules=R:a-gpl-only-symbol-needs-a-gpl-module -- DO NOT EDIT; regenerate with `relearn build` -->

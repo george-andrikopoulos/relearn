@@ -30,4 +30,4 @@ With layers, the order in the first line decides, and the selector's weight coun
 
 Failure-mode check, for each new rule: **what must the next person write to override this?**
 
-<!-- relearn:generated v0.8.0 sha256=152b11ccd53d05da93d6bdf08cb5a50a1c5cb7d355311012aff4c19d2589b1d3 rules=R:specificity-stays-flat-with-layers -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=152b11ccd53d05da93d6bdf08cb5a50a1c5cb7d355311012aff4c19d2589b1d3 rules=R:specificity-stays-flat-with-layers -- DO NOT EDIT; regenerate with `relearn build` -->

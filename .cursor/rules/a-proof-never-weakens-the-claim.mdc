@@ -37,4 +37,4 @@ promise?**
 How a missing fact reaches a caller is `[R:a-fact-crosses-a-call-only-if-stated]`. Reviewing against the
 contract is `[R:review-against-contract-not-plan]`.
 
-<!-- relearn:generated v0.8.0 sha256=e48338cff0216f10db7004790cebe4fde473137a19107f4dbb35fa4f4f780666 rules=R:a-proof-never-weakens-the-claim -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=e48338cff0216f10db7004790cebe4fde473137a19107f4dbb35fa4f4f780666 rules=R:a-proof-never-weakens-the-claim -- DO NOT EDIT; regenerate with `relearn build` -->

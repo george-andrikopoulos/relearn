@@ -245,6 +245,9 @@ run 'no-public-repo-create.sh' clean block 'README.md' 'gh repo create my-tool -
 # no-serializable-domain-type
 run 'no-serializable-domain-type.sh' hit block 'src/main/java/Order.java' 'public final class Order implements Serializable {'
 run 'no-serializable-domain-type.sh' hit block 'src/main/java/Event.java' 'public interface Event extends Comparable<Event>, java.io.Serializable {'
+run 'no-serializable-domain-type.sh' hit block 'src/main/java/Order.java' '        implements Comparable<Order>, Serializable {'
+run 'no-serializable-domain-type.sh' clean block 'src/main/java/Range.java' 'public record Range(int lo, int hi) implements Serializable {'
+run 'no-serializable-domain-type.sh' clean block 'src/main/java/Range.java' '@Shape(Range.class) record Range<T>(T lo, T hi) implements Comparable<Range<T>>, Serializable {'
 run 'no-serializable-domain-type.sh' clean block 'src/main/java/Order.java' 'public final class Order implements Comparable<Order> {'
 run 'no-serializable-domain-type.sh' clean block 'src/main/java/Codec.java' 'import java.io.Serializable;'
 run 'no-serializable-domain-type.sh' clean block 'src/main/java/Order.java' 'public final class Order implements Serializable { // allow:serializable: legacy cache format, readObject validates'
@@ -289,4 +292,4 @@ fi
 echo "FAIL: $failed of $((pass + failed)) detector fixture(s) disagree with the generated scripts"
 exit 1
 
-# <!-- relearn:generated v0.8.0 sha256=ca1bedfb480b1b3faec0c76be98bc1bde85d0dbdc14b97dff54cda579db9cb72 rules=R:async-all-the-way,R:case-collision,R:errors-name-what-failed,R:features-ledger-names-its-artefact,R:identity-is-not-equality-for-boxes,R:justify-every-clone,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-tool-attribution-in-public-artefacts,R:no-unwrap-in-production,R:no-weak-model-for-judgment,R:parse-dont-validate,R:private-fields-only,R:repository-private-by-default,R:revision-integrity,R:serializable-is-a-second-constructor,R:xplat-fixtures -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.8.1 sha256=dc574b32f0d81bf9455ec3f63f351d5780a40c0cfcad6d81acd3e7f41617c10e rules=R:async-all-the-way,R:case-collision,R:errors-name-what-failed,R:features-ledger-names-its-artefact,R:identity-is-not-equality-for-boxes,R:justify-every-clone,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-tool-attribution-in-public-artefacts,R:no-unwrap-in-production,R:no-weak-model-for-judgment,R:parse-dont-validate,R:private-fields-only,R:repository-private-by-default,R:revision-integrity,R:serializable-is-a-second-constructor,R:xplat-fixtures -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -39,4 +39,4 @@ An HTTP server's half of this is `[R:a-server-finishes-what-it-accepted]`.
 
 Failure-mode check: **if SIGTERM arrives while this line runs, what is lost?**
 
-<!-- relearn:generated v0.8.0 sha256=161ea55ab2d32e967f3f93c3349d7bcff11d5ba9fb52620246c4fa9e6fd9b1de rules=R:shutdown-waits-for-what-was-started -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=161ea55ab2d32e967f3f93c3349d7bcff11d5ba9fb52620246c4fa9e6fd9b1de rules=R:shutdown-waits-for-what-was-started -- DO NOT EDIT; regenerate with `relearn build` -->

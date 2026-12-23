@@ -39,4 +39,4 @@ plan produced the list, the serial walk is a choice you make on somebody else's 
   so each rule carries its own metric and its own evidence. A review can tell two rules with
   distinct surfaces apart; one wide rule that fires for either reason is falsifiable by nothing.
 
-<!-- relearn:generated v0.8.0 sha256=101acc258452bf2c0b3ea1d08b07aea4964b5fcdbab4b758ed2256bf1af244f9 rules=R:delegate-a-fan-out -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=101acc258452bf2c0b3ea1d08b07aea4964b5fcdbab4b758ed2256bf1af244f9 rules=R:delegate-a-fan-out -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -64,4 +64,4 @@ Failure-mode check: **what regime does this structure's correctness argument ass
 would fail if I violated it right now?** If the honest answer is "the name says so" or "we are
 careful", the structure is unguarded. The next person to reach for it will not know.
 
-<!-- relearn:generated v0.8.0 sha256=35304ea7417ad9ad539f37ce702bb4faaecadffbfc10505d1666b73493a9e278 rules=R:a-structure-keeps-the-regime-it-was-proved-under -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=35304ea7417ad9ad539f37ce702bb4faaecadffbfc10505d1666b73493a9e278 rules=R:a-structure-keeps-the-regime-it-was-proved-under -- DO NOT EDIT; regenerate with `relearn build` -->

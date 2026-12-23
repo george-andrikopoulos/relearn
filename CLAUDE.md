@@ -6,11 +6,11 @@
 
 `relearn` is a Rust CLI that stores an engineering team's correction-derived rules **once**, in a neutral versioned form, and **compiles** them out to every AI assistant's native instruction layer — Claude skills, Cursor `.mdc` rules, GitHub Copilot instruction files, `AGENTS.md`, plain `CLAUDE.md`.
 
-It is the reference implementation of the error loop described in *Tuning the Stochastic Machine* (George Andrikopoulos, 2026, arXiv:2608.19125) and of the Stochos framework's P1 (persist or perish) and P2 (one home per rule). The precision-measurement companion, *Grouping the Stochastic Machine* (arXiv:2608.19140), references this repository. The third in the series, *Aiming the Stochastic Machine: A Repository Discipline for First-Time-Right, and What Survived Measuring It* (Zenodo, 2026, [doi:10.5281/zenodo.22083202](https://doi.org/10.5281/zenodo.22083202)), specifies the four-file repository discipline this repo is built on and names this repository as its worked case (§8). Its study materials — pre-registration, blinded pack, both codings, `kappa.py`, results — are a separate deposit, [doi:10.5281/zenodo.22082967](https://doi.org/10.5281/zenodo.22082967).
+It is the reference implementation of the error loop described in *Tuning the Stochastic Machine* (George Andrikopoulos, 2026, arXiv:2608.19125) and of the Stochos framework's P1 (persist or perish) and P2 (one home per rule). The precision-measurement companion, *Grouping the Stochastic Machine* (arXiv:2608.19140), references this repository. The third in the series, *Aiming the Stochastic Machine: A Repository Discipline for First-Time-Right, and What Survived Measuring It* (Zenodo, 2026, [doi:10.5281/zenodo.22083202](https://doi.org/10.5281/zenodo.22083202)), specifies the four-file repository discipline this repo is built on and names this repository as its worked case (§8). `README.md` links its study materials.
 
 **The problem it solves.** When an expert corrects an AI assistant, the correction dies with the session unless it is written into the instruction layer. But every assistant has its own instruction format, so a rule written for one does not travel — the correction persists but is *locked to a vendor*. `relearn` makes the rule the artifact and the vendor format a build target.
 
-**The failure class upstream of that.** A correction is needed in the first place because the assistant acted on a requirement nobody gave it. Paper 3 names those **invented requirements**, and names their visible residue **skedasis** (σκεδάννυμι, to scatter): the fraction of a change that nobody requested — a ratio, not a size. Two hundred lines is not skedasis if the task needed two hundred; it is skedasis when the task needed three. A persisted rule is how an invented requirement is retired instead of re-invented next session.
+**The failure class upstream of that.** A correction is needed in the first place because the assistant acted on a requirement nobody gave it. Paper 3 names those **invented requirements**, and names their visible residue **skedasis** (σκεδάννυμι, to scatter): the fraction of a change that nobody requested — a ratio, not a size. A persisted rule is how an invented requirement is retired instead of re-invented next session.
 
 ## Core design decisions (and why)
 
@@ -197,15 +197,17 @@ bash scripts/commit-message-check.sh --self-test
 # A bare `cargo test` does not. Delete a removed checkout's directory by hand.
 bash scripts/own-target-dir.sh --self-test
 
+# Each gate runs again with a tool it decides with failing, and must not say clean.
+bash scripts/failing-tools.sh       # 0 / 1 one said clean / 2 could not check
+
 # The gate's scratch repositories leave the one GIT_DIR names alone (a push from a linked worktree).
 bash scripts/git-env-isolation.sh   # 0 isolated / 1 a decoy changed / 2 could not check
 
 # The loader constants `relearn budget` assumes (src/loadset.rs), re-read from the
 # installed Claude Code by the formula's shape. scripts/check.sh runs both; with no
-# install found, or a compiled one (2.1.346 on), it prints UNCHECKED rather than passing.
+# install found, or a compiled one (2.1.346 on, exit 3), it prints UNCHECKED, not a pass.
 bash scripts/loader-constants.sh --binary "$(bash scripts/loader-constants.sh --find)"
 #   0 match / 1 a constant moved (named) / 2 formula not found exactly once
-#   3 compiled binary: the loader is there, no source to read (UNCHECKED, not a pass)
 bash scripts/loader-constants.sh --self-test
 
 # Author a rule. Scaffolds the front matter only — the body and the incident are
@@ -291,7 +293,7 @@ State the five results briefly at the end of any task. If a request conflicts wi
 
 ## Design discipline: Type-Driven, not test-first
 
-Standing and deliberate (`rust-typedd`). A test samples points of the behaviour space; a type constrains the whole space and the compiler proves it everywhere, at compile time, forever. In a codebase written with AI assistance, the type system is the only deterministic, whole-space checker available — a retirement stage in silicon. Order of application:
+Standing and deliberate (`rust-typedd`). A test samples points of the behaviour space; a type constrains the whole space and the compiler proves it everywhere. In a codebase written with AI assistance, the type system is the only deterministic, whole-space checker available. Order of application:
 
 1. **Types** — structure, states, boundaries, invariants (illegal states unrepresentable; parse, don't validate; parse wide then range-check).
 2. **Property-based tests** — behavioural laws over generated input spaces (`proptest`).
@@ -335,12 +337,12 @@ Before writing an incident, ask: **which repository's detector covers the file I
 - `controls-pack/` — lints, compiler flags, types and tests a project copies, one folder per language, each with its cases, `run.sh` and `controls.tsv`. Written by hand, never generated; its README is the format. A row is an offer until a status names it.
 - `load-log-pack/` — the explicit-only `load-log` target's emission: a hook logging every skill and instruction-file load to a local file, its fixture runner and settings snippet, and a README, not generated, saying what it cannot see. Rebuild with `relearn build --targets load-log --out load-log-pack`; `scripts/check.sh` verifies it and runs the runner. Installed by hand, never by relearn. `relearn loads --log <file> --since <date>` reads what it wrote.
 - `docs/manual.md` — the user manual: install, a first rule with real output, the rule-file reference, every target and command, detectors, probes, sharing, CI, exit codes and troubleshooting. Its rule samples are parsed by `tests/doc_samples.rs`. The README links here beyond the quick start.
-- `docs/adopting-relearn.md` — the adoption guide. Its premise: relearn is writing code with the rules already loaded, so the prompts only say *what*, never *how*. **Nobody copies rules into a project: the library is installed once per machine or account, and the model chooses the rules that apply** and names them by tag; a project carries only its own rules, written with `relearn new`. **Choosing is not loading:** `global` and `domain-project-files` are skills, which load only when opened, so the `CLAUDE.md` the model writes tells every session to open its chosen skills — a pointer, never rule text. A new and an existing project are four prompts each, and both end in milestones. Its command outputs are real; its rule sample is parsed by `tests/doc_samples.rs`.
-- `docs/img/` — the README's three hand-drawn SVG diagrams (`hero`, `new-project`, `error-loop`). Not Mermaid, by George's call. Nothing generates them; `tests/doc_diagrams.rs` reads their drawn text against the adoption guide.
+- `docs/adopting-relearn.md` — the adoption guide. Its premise: relearn is writing code with the rules already loaded, so the prompts only say *what*, never *how*. **Nobody copies rules into a project: the library is installed once per machine or account, and the model chooses the rules that apply** and names them by tag; a project carries only its own rules, written with `relearn new`. **Choosing is not loading:** `global` and `domain-project-files` are skills, which load only when opened, so the `CLAUDE.md` the model writes tells every session to open its chosen skills — a pointer, never rule text. A **new project** and an **existing project** are four prompts each, with Expect and Check, and both end in milestones worked one sub-task at a time under the definition of done.
+- `docs/img/` — the README's three hand-drawn SVG diagrams, not Mermaid, by George's call. `tests/doc_diagrams.rs` reads their text against the adoption guide.
 - `docs/must-load-placement.md` — a dated snapshot: rules expensive to miss whose home may not load.
 - `docs/graduation-review-2026-11-02.md` — a dated decision sheet, answered: each drafted control with its evidence and a recommendation.
 - `docs/field-evidence-2026-12-23.md`, `docs/control-proposals-2026-12-23.md` — dated snapshots: the rules checked against other projects' bug fixes, and a stronger control proposed for each.
-- `docs/control-triage.md` — a dated snapshot binning every `active` rule by the control that could hold it (MECHANICAL, TYPE, EVAL, JUDGMENT), with the detectors drafted from it. A snapshot states its own numbers; nothing else quotes them.
+- `docs/control-triage.md` — a dated snapshot binning every `active` rule by the control that could hold it, with the detectors drafted from it.
 - `docs/session-start-poke.md` — the `SessionStart` hook snippet for the poke, **deliberately not installed**: anything under `~/.claude` edits the layer loaded into every session on the machine, and no gate in this repository could see it.
 - `ARCHITECTURE.md` — modules, data flow, the decisions log.
 - `FEATURES.md` — the regression ledger; every feature names the artifact that enforces it.

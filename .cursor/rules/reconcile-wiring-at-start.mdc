@@ -40,4 +40,4 @@ interval is the real guarantee, not the control.
 
 The drill is `[R:wired-artifact]` applied to the thing doing the watching.
 
-<!-- relearn:generated v0.8.0 sha256=f716d297c1463003d1a819cf3c85d7137f87ba6c83ba2480ddcd8a9d8eec979d rules=R:reconcile-wiring-at-start -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=f716d297c1463003d1a819cf3c85d7137f87ba6c83ba2480ddcd8a9d8eec979d rules=R:reconcile-wiring-at-start -- DO NOT EDIT; regenerate with `relearn build` -->

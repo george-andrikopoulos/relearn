@@ -43,8 +43,10 @@ hits="$(printf '%s\n' "$new" | grep -nE -- "$pattern")"
 case $? in 0) ;; 1) exit 0 ;; *) fail "grep could not read the pattern" ;; esac
 # A line whose first non-blank text is '//' is a comment, not code.
 hits="$(printf '%s\n' "$hits" | grep -vE -- '^[0-9]+:[[:space:]]*//')"
+case $? in 0 | 1) ;; *) fail "grep could not read the comment prefix" ;; esac
 # A line carrying 'allow:pub-field' is a deliberate, marked exception.
 hits="$(printf '%s\n' "$hits" | grep -vF -- 'allow:pub-field')"
+case $? in 0 | 1) ;; *) fail "grep could not read the exception marker" ;; esac
 [ -n "$hits" ] || exit 0
 
 {
@@ -54,4 +56,4 @@ hits="$(printf '%s\n' "$hits" | grep -vF -- 'allow:pub-field')"
 } >&2
 exit 2
 
-# <!-- relearn:generated v0.8.0 sha256=6bdc1a25ac82cee35678f575504291614b89176ae87f4c1d41142d180683b602 rules=R:private-fields-only -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.8.1 sha256=c27ce2e61b5aea0a8fc526a0c41d7fb68204e3df6120dd76d43eff0f88d16ae8 rules=R:private-fields-only -- DO NOT EDIT; regenerate with `relearn build` -->

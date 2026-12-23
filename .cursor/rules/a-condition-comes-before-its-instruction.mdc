@@ -27,4 +27,4 @@ After:  In Cargo.toml, add the feature flag.
 
 Failure-mode check: **can a reader this does not apply to tell that before acting on it?**
 
-<!-- relearn:generated v0.8.0 sha256=a7f620077d5c88a6dba019c013fdf71d6c7c7c85586065c0502c95f16e87d1d2 rules=R:a-condition-comes-before-its-instruction -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=a7f620077d5c88a6dba019c013fdf71d6c7c7c85586065c0502c95f16e87d1d2 rules=R:a-condition-comes-before-its-instruction -- DO NOT EDIT; regenerate with `relearn build` -->

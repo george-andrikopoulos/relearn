@@ -40,4 +40,4 @@ it, with no message, and the service goes on without it.
 Failure-mode check, for each `recv` loop: **which of its exits means that everything is finished, and
 which means that something went wrong?**
 
-<!-- relearn:generated v0.8.0 sha256=c80c4d5abbdd1c5cd2d7370459ddf36c2b1b971e9fd1d99ac06a8582e7c70312 rules=R:a-lagging-receiver-is-not-a-closed-one -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=c80c4d5abbdd1c5cd2d7370459ddf36c2b1b971e9fd1d99ac06a8582e7c70312 rules=R:a-lagging-receiver-is-not-a-closed-one -- DO NOT EDIT; regenerate with `relearn build` -->

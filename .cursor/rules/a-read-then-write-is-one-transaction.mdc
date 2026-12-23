@@ -30,4 +30,4 @@ In order of preference:
 
 Failure-mode check: **if two requests run this line by line in step, what is the final value?**
 
-<!-- relearn:generated v0.8.0 sha256=6cf05fc8db71e46f0f6d6958d48ebdf779ea4df62cd565316f6f4950f3863922 rules=R:a-read-then-write-is-one-transaction -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=6cf05fc8db71e46f0f6d6958d48ebdf779ea4df62cd565316f6f4950f3863922 rules=R:a-read-then-write-is-one-transaction -- DO NOT EDIT; regenerate with `relearn build` -->

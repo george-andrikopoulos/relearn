@@ -28,4 +28,4 @@ After:  Before you deploy, decide the retry budget.
 
 Failure-mode check: **who does what in this sentence, and are they its subject and its verb?**
 
-<!-- relearn:generated v0.8.0 sha256=9ab8349f3372300a6d825f04b8b1a3938ce8b3e089897eaf2115a39bf2f796dc rules=R:the-verb-names-the-action -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=9ab8349f3372300a6d825f04b8b1a3938ce8b3e089897eaf2115a39bf2f796dc rules=R:the-verb-names-the-action -- DO NOT EDIT; regenerate with `relearn build` -->

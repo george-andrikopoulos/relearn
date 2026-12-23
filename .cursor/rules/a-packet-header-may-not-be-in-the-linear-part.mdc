@@ -47,4 +47,4 @@ Failure-mode check: **when this test fails, is the packet short, or are its byte
 
 What the verifier wants from the test itself is `[R:a-bounds-check-is-on-the-register-it-guards]`.
 
-<!-- relearn:generated v0.8.0 sha256=e2d4549a6fe2552e20ce47f8fd0434e8c047640f678c0b74a9dc9fc766bb81ed rules=R:a-packet-header-may-not-be-in-the-linear-part -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=e2d4549a6fe2552e20ce47f8fd0434e8c047640f678c0b74a9dc9fc766bb81ed rules=R:a-packet-header-may-not-be-in-the-linear-part -- DO NOT EDIT; regenerate with `relearn build` -->

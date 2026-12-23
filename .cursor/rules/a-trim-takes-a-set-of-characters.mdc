@@ -38,4 +38,4 @@ Failure-mode check: **would the result be right if the rest of the text began wi
 In Rust, `trim_start_matches` takes the whole text but removes it again and again. `strip_prefix` removes it
 once.
 
-<!-- relearn:generated v0.8.0 sha256=ef679218b693a31116f2e5cfed384f638b53c03f446aec78288373d1038a516e rules=R:a-trim-takes-a-set-of-characters -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=ef679218b693a31116f2e5cfed384f638b53c03f446aec78288373d1038a516e rules=R:a-trim-takes-a-set-of-characters -- DO NOT EDIT; regenerate with `relearn build` -->

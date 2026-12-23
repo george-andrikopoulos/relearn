@@ -36,4 +36,4 @@ total = rust_score_all(items)               # one crossing; the loop runs in Rus
 Failure-mode check: **per crossing, how much work runs in Rust compared with what is converted
 on the way in and on the way out?**
 
-<!-- relearn:generated v0.8.0 sha256=2ca19b4f049a79570bc604a7a9c5c41ea7e14022c4d912dc7d318c3e17f9cd5e rules=R:a-boundary-crossing-is-not-free -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=2ca19b4f049a79570bc604a7a9c5c41ea7e14022c4d912dc7d318c3e17f9cd5e rules=R:a-boundary-crossing-is-not-free -- DO NOT EDIT; regenerate with `relearn build` -->

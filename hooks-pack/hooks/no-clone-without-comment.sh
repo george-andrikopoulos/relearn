@@ -43,8 +43,10 @@ hits="$(printf '%s\n' "$new" | grep -nE -- "$pattern")"
 case $? in 0) ;; 1) exit 0 ;; *) fail "grep could not read the pattern" ;; esac
 # A line whose first non-blank text is '//' is a comment, not code.
 hits="$(printf '%s\n' "$hits" | grep -vE -- '^[0-9]+:[[:space:]]*//')"
+case $? in 0 | 1) ;; *) fail "grep could not read the comment prefix" ;; esac
 # A line carrying 'allow:clone' is a deliberate, marked exception.
 hits="$(printf '%s\n' "$hits" | grep -vF -- 'allow:clone')"
+case $? in 0 | 1) ;; *) fail "grep could not read the exception marker" ;; esac
 [ -n "$hits" ] || exit 0
 
 {
@@ -54,4 +56,4 @@ hits="$(printf '%s\n' "$hits" | grep -vF -- 'allow:clone')"
 } >&2
 exit 2
 
-# <!-- relearn:generated v0.8.0 sha256=16b5268c7d8ed27ea508af0d5fa1015159dfbb6d6f469c731fdfdf2b61a917f1 rules=R:justify-every-clone -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.8.1 sha256=335c739c4893b5f965a054f51b57739e3a7060ed2f9e48c234510dd0c7231f7e rules=R:justify-every-clone -- DO NOT EDIT; regenerate with `relearn build` -->

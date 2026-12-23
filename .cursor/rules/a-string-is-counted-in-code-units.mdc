@@ -29,4 +29,4 @@ alwaysApply: false
 Failure-mode check, for each `length` and `slice` on text: **what does it do to 👨‍👩‍👧, and who else
 counts the same limit?**
 
-<!-- relearn:generated v0.8.0 sha256=0dadf4854f43762305fffb0310aa349fa2322fdfac03199989474382155bdf49 rules=R:a-string-is-counted-in-code-units -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=0dadf4854f43762305fffb0310aa349fa2322fdfac03199989474382155bdf49 rules=R:a-string-is-counted-in-code-units -- DO NOT EDIT; regenerate with `relearn build` -->

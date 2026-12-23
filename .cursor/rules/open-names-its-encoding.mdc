@@ -48,4 +48,4 @@ platforms differ, and a suite that runs on one platform cannot see it.
 Failure-mode check, for every text read or write: **what does this line do on a Windows
 machine with a cp1252 locale, given a file containing one non-ASCII character?**
 
-<!-- relearn:generated v0.8.0 sha256=f7b0a4ec88f57dbb262a65a17a4806b5489f4da70666f7f224d025ca7a26b22e rules=R:open-names-its-encoding -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=f7b0a4ec88f57dbb262a65a17a4806b5489f4da70666f7f224d025ca7a26b22e rules=R:open-names-its-encoding -- DO NOT EDIT; regenerate with `relearn build` -->

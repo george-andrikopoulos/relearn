@@ -5,7 +5,7 @@ error_class = "A code or artifact generator overwriting a target file it did not
 home = { kind = "project", path = "relearn" }
 created = "2026-08-13"
 origin = "mined"
-status = { kind = "partial", by = "type:house_types::Plan + lint:clippy::disallowed_methods[std::fs::write]", uncovered = "whether a generator that is a script, or in another language, checks the marker before it writes", date = "2026-12-23" }
+status = { kind = "partial", by = "test:refuses_to_clobber_a_file_lacking_the_marker + type:house_types::Plan + lint:clippy::disallowed_methods[std::fs::write]", uncovered = "whether a generator that is a script, or in another language, checks the marker before it writes", date = "2026-12-23" }
 incident = "relearn (2026-08-13): emitters write into a target directory that can also hold hand-authored files. Without a guard, a rebuild would clobber a human's file that happens to sit at a generated path. The write side marks every emitted file with a generated-by header and refuses, in a pre-flight pass, to overwrite any existing target lacking that marker -- aborting the whole run rather than leaving a half-generated tree. `relearn verify` is the read-only complement that detects drift after the fact."
 +++
 

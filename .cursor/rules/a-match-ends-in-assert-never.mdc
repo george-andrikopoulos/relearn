@@ -54,4 +54,4 @@ discovered in production.
 Failure-mode check: **if a member is added tomorrow, which functions fail to type-check — and
 are they all of the ones that branch on it?**
 
-<!-- relearn:generated v0.8.0 sha256=4b333715d5e5104aa8c37e02bcf93412918dd09f416712d4acfbb5a85ce7ce3b rules=R:a-match-ends-in-assert-never -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=4b333715d5e5104aa8c37e02bcf93412918dd09f416712d4acfbb5a85ce7ce3b rules=R:a-match-ends-in-assert-never -- DO NOT EDIT; regenerate with `relearn build` -->

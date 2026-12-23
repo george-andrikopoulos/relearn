@@ -44,4 +44,4 @@ Failure-mode check: **which kernel's tree produced this `.ko`, and is that the k
 
 Testing the build on the kernel that runs it is `[R:verify-through-production-path]`.
 
-<!-- relearn:generated v0.8.0 sha256=068aec683b4c4f0f861b9573727f1b91aeed2e901210fa7c5111de6a2701c288 rules=R:a-module-is-built-by-its-target-kernels-tree -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=068aec683b4c4f0f861b9573727f1b91aeed2e901210fa7c5111de6a2701c288 rules=R:a-module-is-built-by-its-target-kernels-tree -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -35,4 +35,4 @@ to make one. This is `[R:parse-dont-validate]` at the edge of an HTTP service.
 
 Failure-mode check, for each handler: **which `if` in its body is about the shape of the request?**
 
-<!-- relearn:generated v0.8.0 sha256=cf646fbf2fe6cfd2ecda51208e904c88e30698c517061954954cdd8256c57262 rules=R:a-request-is-parsed-before-the-handler -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=cf646fbf2fe6cfd2ecda51208e904c88e30698c517061954954cdd8256c57262 rules=R:a-request-is-parsed-before-the-handler -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -81,6 +81,9 @@ stage git-env-isolation bash scripts/git-env-isolation.sh
 # generated awk judge, and every gate run whole over a synthetic checkout built
 # from tests/gates/. Exit 2 means git is missing: no tree ran, not a pass.
 stage repo-pack-fixtures bash repo-pack/gates/test-gates.sh --trees tests/gates
+# The gates above and below, each run again with one of its tools failing: none
+# may then say clean.
+stage failing-tools bash scripts/failing-tools.sh
 # The controls pack: each language's hit and clean cases through its own tools.
 # Exit 2 is a toolchain this machine does not have. It fails nothing, because no
 # machine holds all of them, and it is printed at the end as unchecked.
@@ -145,7 +148,7 @@ fi
 stage probe-self-test bash scripts/probe-run.sh --self-test
 
 if [ "${#failed[@]}" -eq 0 ]; then
-    echo "PASS: rustfmt, clippy, clippy lib-only, test, verify x7, hook fixtures, load-log fixtures, git-env isolation, gate fixtures, eol gate, root-documents gate, controls-pack self-test, ${pack_verdict:+$pack_verdict, }lint, money-scan, pack-sync, push guard, target directory, commit message, ${loader_verdict:+$loader_verdict, }probe self-test, load budget"
+    echo "PASS: rustfmt, clippy, clippy lib-only, test, verify x7, hook fixtures, load-log fixtures, git-env isolation, gate fixtures, failing tools, eol gate, root-documents gate, controls-pack self-test, ${pack_verdict:+$pack_verdict, }lint, money-scan, pack-sync, push guard, target directory, commit message, ${loader_verdict:+$loader_verdict, }probe self-test, load budget"
     [ -n "$loader_verdict" ] || echo "UNCHECKED, not a pass: loader constants"
     [ -n "$pack_verdict" ] || echo "UNCHECKED, not a pass: part of the controls pack (its stage names the languages)"
     exit 0

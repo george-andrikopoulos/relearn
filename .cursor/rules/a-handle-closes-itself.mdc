@@ -32,4 +32,4 @@ let file = unsafe { OwnedHandle::from_raw_handle(raw) };
 Failure-mode check, for each raw handle: **what closes this if the next line returns early, and what
 does its failure value look like?**
 
-<!-- relearn:generated v0.8.0 sha256=acdefb2379dc50b1d5aeb4821f32cf7e03ab24ace1f6cd291d6e2ca7207feccc rules=R:a-handle-closes-itself -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=acdefb2379dc50b1d5aeb4821f32cf7e03ab24ace1f6cd291d6e2ca7207feccc rules=R:a-handle-closes-itself -- DO NOT EDIT; regenerate with `relearn build` -->

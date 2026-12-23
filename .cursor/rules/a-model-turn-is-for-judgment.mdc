@@ -35,4 +35,4 @@ The independent case, the same lookup over an already enumerated list, is `[R:de
 once the list exists, walking it one model turn at a time buys nothing. This rule is the dependent case.
 How to decide the trade is `[R:measure-cost-per-task]`.
 
-<!-- relearn:generated v0.8.0 sha256=f49c33eac29e3044667936780de38c4709aa492449d172f53cf27d168403490e rules=R:a-model-turn-is-for-judgment -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=f49c33eac29e3044667936780de38c4709aa492449d172f53cf27d168403490e rules=R:a-model-turn-is-for-judgment -- DO NOT EDIT; regenerate with `relearn build` -->

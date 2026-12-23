@@ -33,4 +33,4 @@ clang release keep it fixed?**
 
 The commonest cause found this way is `[R:a-bounds-check-is-on-the-register-it-guards]`.
 
-<!-- relearn:generated v0.8.0 sha256=e7273adc7a79c776748216743878a67905add9074405f5637ab268d4c31ac28b rules=R:a-verifier-rejection-is-read-at-its-instruction -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=e7273adc7a79c776748216743878a67905add9074405f5637ab268d4c31ac28b rules=R:a-verifier-rejection-is-read-at-its-instruction -- DO NOT EDIT; regenerate with `relearn build` -->

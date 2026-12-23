@@ -51,4 +51,4 @@ landed.
   produced. Verifying through a production path that reports a path it never resolved proves
   nothing.
 
-<!-- relearn:generated v0.8.0 sha256=846d772709eff5dbf04062489c2a0a3a9b13997b272af7c409fe7085a99bc359 rules=R:repair-the-lying-artefact -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=846d772709eff5dbf04062489c2a0a3a9b13997b272af7c409fe7085a99bc359 rules=R:repair-the-lying-artefact -- DO NOT EDIT; regenerate with `relearn build` -->

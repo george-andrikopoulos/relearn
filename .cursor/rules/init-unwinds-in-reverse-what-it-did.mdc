@@ -60,4 +60,4 @@ Failure-mode check, for each `goto`: **if this step fails, which earlier steps s
 
 The Rust form of this, where `Drop` undoes each step, is `[R:a-handle-closes-itself]`.
 
-<!-- relearn:generated v0.8.0 sha256=2b3f781e4ebacc85558f82aa6085ecafb5aa21757fbc8d5ed28bd28a9ec70eb7 rules=R:init-unwinds-in-reverse-what-it-did -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=2b3f781e4ebacc85558f82aa6085ecafb5aa21757fbc8d5ed28bd28a9ec70eb7 rules=R:init-unwinds-in-reverse-what-it-did -- DO NOT EDIT; regenerate with `relearn build` -->

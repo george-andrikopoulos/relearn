@@ -231,7 +231,7 @@ FROM, nothing covers the destination.
 
 ## Tool attribution is off by decision and verified, never off by assumption [R:no-tool-attribution-in-public-artefacts]
 
-> Partly enforced by hook:no-tool-attribution, and by pack-test:no-tool-trailer where the controls pack is installed; trailers passed inline to git commit, the tool's own attribution setting, document metadata, and history already pushed is held by this instruction alone.
+> Partly enforced by hook:no-tool-attribution + gate:scripts/commit-message-check.sh, and by pack-test:no-tool-trailer where the controls pack is installed; a commit in a clone where the commit-msg hook is not set up, the tool's own attribution setting, document metadata, and history already pushed is held by this instruction alone.
 
 Attribution a tool inserts on your behalf is **off by decision and verified**, never off by
 assumption. The default is on, and the artefact is published. Commit trailers, generated-file
@@ -343,4 +343,4 @@ Exception:  gh repo create my-tool --public --source . # allow:public-repo: the 
 
 Failure-mode check, at creation: **did I choose this visibility, or accept it?**
 
-<!-- relearn:generated v0.8.0 sha256=7ce46e198d57356ceffc6ec51705171f14c9347cc596d732844a98e25490b860 rules=R:a-mask-knows-one-spelling,R:a-secret-is-a-type-that-will-not-print,R:a-secret-is-not-an-argument,R:a-stored-secret-is-never-read-back,R:a-url-can-hold-a-password,R:employer-identity-not-in-public-artefacts,R:names-travel-with-the-quote,R:no-tool-attribution-in-public-artefacts,R:report-the-hit-not-the-match,R:repository-private-by-default -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=eb1b9b7333d256a15d6516ba170ff3b590a4d07b77acedb2045a3b6f3f929a01 rules=R:a-mask-knows-one-spelling,R:a-secret-is-a-type-that-will-not-print,R:a-secret-is-not-an-argument,R:a-stored-secret-is-never-read-back,R:a-url-can-hold-a-password,R:employer-identity-not-in-public-artefacts,R:names-travel-with-the-quote,R:no-tool-attribution-in-public-artefacts,R:report-the-hit-not-the-match,R:repository-private-by-default -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -28,4 +28,4 @@ alwaysApply: false
 
 Failure-mode check, for each image: **if it did not load, what would the reader miss?**
 
-<!-- relearn:generated v0.8.0 sha256=0f16cbfc6d011df71a3e4dc69df95e5dc0765111df02d073af0e8085eb43c646 rules=R:an-image-says-what-it-is-for -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=0f16cbfc6d011df71a3e4dc69df95e5dc0765111df02d073af0e8085eb43c646 rules=R:an-image-says-what-it-is-for -- DO NOT EDIT; regenerate with `relearn build` -->

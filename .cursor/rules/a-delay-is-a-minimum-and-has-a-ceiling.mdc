@@ -37,4 +37,4 @@ Here `setTimeout` comes from `node:timers/promises`, and rejects when the signal
 Failure-mode check, for each timer: **can the delay pass 24 days, and what happens if the work outlasts
 it?**
 
-<!-- relearn:generated v0.8.0 sha256=6fde4dee4baa70a3957417766edc53422e49a021026e63be2c33d28d4188780a rules=R:a-delay-is-a-minimum-and-has-a-ceiling -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=6fde4dee4baa70a3957417766edc53422e49a021026e63be2c33d28d4188780a rules=R:a-delay-is-a-minimum-and-has-a-ceiling -- DO NOT EDIT; regenerate with `relearn build` -->

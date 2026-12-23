@@ -14,6 +14,7 @@ use std::fs;
 use std::io::ErrorKind;
 use std::path::{Component, Path, PathBuf};
 
+use super::loops_back;
 use crate::loadset::{Authorship, LayerSlug, LoadedFile, Residency, Share, read_layer_text};
 
 /// The loader's documented import depth: "a maximum depth of four hops".
@@ -224,7 +225,9 @@ fn collect_md(dir: &Path, out: &mut Vec<PathBuf>) -> Result<(), LoadSetReadError
             })?
             .path();
         if path.is_dir() {
-            collect_md(&path, out)?;
+            if !loops_back(&path) {
+                collect_md(&path, out)?;
+            }
         } else if path.extension().is_some_and(|e| e == "md") {
             out.push(path);
         }

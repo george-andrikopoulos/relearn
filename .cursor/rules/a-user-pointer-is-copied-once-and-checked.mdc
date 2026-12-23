@@ -45,4 +45,4 @@ Failure-mode check, for each user pointer: **between the copy and the last use, 
 
 Checking the kernel copy and nothing else is `[R:parse-dont-validate]` at the user boundary.
 
-<!-- relearn:generated v0.8.0 sha256=5052770e5eebb1f1812bd02618ff283f9a7b904cae5f270bbcac0ce657db3be5 rules=R:a-user-pointer-is-copied-once-and-checked -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=5052770e5eebb1f1812bd02618ff283f9a7b904cae5f270bbcac0ce657db3be5 rules=R:a-user-pointer-is-copied-once-and-checked -- DO NOT EDIT; regenerate with `relearn build` -->

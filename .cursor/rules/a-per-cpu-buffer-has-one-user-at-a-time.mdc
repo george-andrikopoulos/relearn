@@ -47,4 +47,4 @@ record are still its own?**
 
 A counter shared between CPUs is `[R:a-shared-bpf-counter-is-per-cpu-or-atomic]`.
 
-<!-- relearn:generated v0.8.0 sha256=cf07a9d841ee572d4177c0242b7e7bd969087c543f563899c7c0163b81d5bc53 rules=R:a-per-cpu-buffer-has-one-user-at-a-time -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=cf07a9d841ee572d4177c0242b7e7bd969087c543f563899c7c0163b81d5bc53 rules=R:a-per-cpu-buffer-has-one-user-at-a-time -- DO NOT EDIT; regenerate with `relearn build` -->

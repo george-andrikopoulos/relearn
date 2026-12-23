@@ -36,4 +36,4 @@ Failure-mode check: **are these two paths on one file system on every machine, a
 
 What must be synced before and after the rename is `[R:a-file-is-on-disk-before-its-name-points-to-it]`.
 
-<!-- relearn:generated v0.8.0 sha256=1208a460e07a868510642511bf768cf27602ee20930e416ce7ece81c1c3187e0 rules=R:a-rename-stays-on-one-file-system -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=1208a460e07a868510642511bf768cf27602ee20930e416ce7ece81c1c3187e0 rules=R:a-rename-stays-on-one-file-system -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -44,4 +44,4 @@ fn schedule(name: &str, port: Option<u16>) -> PyResult<u64> {
 Failure-mode check: **where is the first line that refuses an ill-typed or out-of-range
 argument — and does the core crate depend on `pyo3`?**
 
-<!-- relearn:generated v0.8.0 sha256=b8c9082dc2183d07ea6265a5313901fd4d8504af126cf425b957b568294cb0ff rules=R:parse-python-input-at-the-pyo3-boundary -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=b8c9082dc2183d07ea6265a5313901fd4d8504af126cf425b957b568294cb0ff rules=R:parse-python-input-at-the-pyo3-boundary -- DO NOT EDIT; regenerate with `relearn build` -->

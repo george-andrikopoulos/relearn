@@ -43,4 +43,4 @@ Failure-mode check: **which input could I change that changes the answer and not
 
 What a cross-origin grant must say is `[R:a-cross-origin-grant-names-its-origins]`.
 
-<!-- relearn:generated v0.8.0 sha256=95a9d213dcd80b6566811e92f9ce0b3862757c8c641d8b5142aeb9945dba7b0c rules=R:a-shared-cache-keys-on-all-that-shaped-the-answer -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=95a9d213dcd80b6566811e92f9ce0b3862757c8c641d8b5142aeb9945dba7b0c rules=R:a-shared-cache-keys-on-all-that-shaped-the-answer -- DO NOT EDIT; regenerate with `relearn build` -->

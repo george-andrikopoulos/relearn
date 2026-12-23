@@ -70,23 +70,23 @@ pub enum ParseError {
     /// `authority.version` was outside the range a revision number can hold.
     #[error("`authority.version` is {0}, outside the range of a revision number")]
     VersionOutOfRange(i64),
-    /// A field was present that the authority's `kind` has no meaning for —
-    /// a copy's provenance (`from`, `pulled`, `adopted`) under `kind =
-    /// "local"`.
+    /// A field was present that the table's `kind` has no meaning for: a copy's
+    /// provenance (`from`, `pulled`, `adopted`) under `authority` `local`, an
+    /// `uncovered` under `status` `active`, a `path` under `home` `global`.
     ///
     /// Refused rather than ignored. A field the parser drops reads back, to
     /// the next person, as a fact it accepted: a file saying it is this
     /// install's own rule *and* naming where it was pulled from has said two
     /// contradictory things, and silence picks one of them without saying so.
-    #[error("`{context}` has no field `{field}` — that belongs to a cached or adopted rule")]
+    #[error("`{context}` has no field `{field}` — remove it, or change the kind")]
     UnexpectedField {
-        /// Which authority kind was being read.
+        /// Which table and kind was being read.
         context: &'static str,
         /// The field that has no meaning there.
         field: &'static str,
     },
     /// The `status` table carried an unrecognised `kind`.
-    #[error("`status` has unknown kind `{0}` (expected active | graduated | attic)")]
+    #[error("`status` has unknown kind `{0}` (expected active | partial | graduated | attic)")]
     UnknownStatusKind(String),
     /// The `origin` field, or its `approval` table, did not describe a valid
     /// origin — including the two halves of "an approval is required when and
@@ -240,6 +240,7 @@ struct RawRecurrence {
 }
 
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct RawHome {
     kind: String,
     name: Option<String>,
@@ -247,6 +248,7 @@ struct RawHome {
 }
 
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct RawStatus {
     kind: String,
     to: Option<String>,
@@ -413,6 +415,18 @@ fn revision(version: i64) -> Result<Version, ParseError> {
         .map_err(|_| ParseError::VersionOutOfRange(version))
 }
 
+/// Refuse a field the `kind` being read has no meaning for. A field the parser
+/// drops reads back, to the next person, as one it accepted.
+fn refuse_strays<const N: usize>(
+    context: &'static str,
+    strays: [(&'static str, bool); N],
+) -> Result<(), ParseError> {
+    match strays.into_iter().find(|(_, present)| *present) {
+        Some((field, _)) => Err(ParseError::UnexpectedField { context, field }),
+        None => Ok(()),
+    }
+}
+
 impl RawAuthority {
     fn into_authority(self) -> Result<Authority, ParseError> {
         match self.kind.as_str() {
@@ -421,24 +435,21 @@ impl RawAuthority {
                 // source, a pull date and an adoption date are a *copy's*
                 // provenance. Refused rather than ignored, for the reason
                 // `UnexpectedField` records.
-                for (field, present) in [
-                    ("from", self.from.is_some()),
-                    ("pulled", self.pulled.is_some()),
-                    ("adopted", self.adopted.is_some()),
-                ] {
-                    if present {
-                        return Err(ParseError::UnexpectedField {
-                            context: "authority local",
-                            field,
-                        });
-                    }
-                }
+                refuse_strays(
+                    "authority local",
+                    [
+                        ("from", self.from.is_some()),
+                        ("pulled", self.pulled.is_some()),
+                        ("adopted", self.adopted.is_some()),
+                    ],
+                )?;
                 match self.version {
                     None => Ok(Authority::local()),
                     Some(version) => Ok(Authority::local_at(revision(version)?)),
                 }
             }
             "cached" => {
+                refuse_strays("authority cached", [("adopted", self.adopted.is_some())])?;
                 let (from, version, pulled) = self.upstream("authority cached")?;
                 Ok(Authority::cached(from, version, pulled))
             }
@@ -515,9 +526,15 @@ impl RawRecurrence {
 
 impl RawHome {
     fn into_home(self) -> Result<Home, ParseError> {
+        let name = ("name", self.name.is_some());
+        let path = ("path", self.path.is_some());
         match self.kind.as_str() {
-            "global" => Ok(Home::global()),
+            "global" => {
+                refuse_strays("home global", [name, path])?;
+                Ok(Home::global())
+            }
             "domain" => {
+                refuse_strays("home domain", [path])?;
                 let name = self.name.ok_or(ParseError::MissingField {
                     context: "home domain",
                     field: "name",
@@ -525,6 +542,7 @@ impl RawHome {
                 Ok(Home::domain(name)?)
             }
             "org" => {
+                refuse_strays("home org", [path])?;
                 let name = self.name.ok_or(ParseError::MissingField {
                     context: "home org",
                     field: "name",
@@ -532,6 +550,7 @@ impl RawHome {
                 Ok(Home::org(name)?)
             }
             "project" => {
+                refuse_strays("home project", [name])?;
                 let path = self.path.ok_or(ParseError::MissingField {
                     context: "home project",
                     field: "path",
@@ -545,9 +564,18 @@ impl RawHome {
 
 impl RawStatus {
     fn into_status(self) -> Result<Status, ParseError> {
+        let to = ("to", self.to.is_some());
+        let by = ("by", self.by.is_some());
+        let uncovered = ("uncovered", self.uncovered.is_some());
+        let reason = ("reason", self.reason.is_some());
+        let date = ("date", self.date.is_some());
         match self.kind.as_str() {
-            "active" => Ok(Status::active()),
+            "active" => {
+                refuse_strays("status active", [to, by, uncovered, reason, date])?;
+                Ok(Status::active())
+            }
             "graduated" => {
+                refuse_strays("status graduated", [by, uncovered, reason])?;
                 let to = self.to.ok_or(ParseError::MissingField {
                     context: "status graduated",
                     field: "to",
@@ -563,6 +591,7 @@ impl RawStatus {
                 Ok(Status::graduated(to, date)?)
             }
             "partial" => {
+                refuse_strays("status partial", [to, reason])?;
                 let by = self.by.ok_or(ParseError::MissingField {
                     context: "status partial",
                     field: "by",
@@ -584,6 +613,7 @@ impl RawStatus {
                 Ok(Status::partial(by, uncovered, date)?)
             }
             "attic" => {
+                refuse_strays("status attic", [to, by, uncovered])?;
                 let reason = self.reason.ok_or(ParseError::MissingField {
                     context: "status attic",
                     field: "reason",

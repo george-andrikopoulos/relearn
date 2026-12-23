@@ -41,4 +41,4 @@ With `| head -1` on Rust 1.96, a loop of `println!` panicked with `failed printi
 
 Failure-mode check: **what does this program print, and what does it exit with, under `| head -1`?**
 
-<!-- relearn:generated v0.8.0 sha256=8c21a19147e80218f63f4e4e3cbbb8573e7f3eead1d25b58c3aad0f51fd90578 rules=R:a-closed-pipe-is-a-normal-end -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=8c21a19147e80218f63f4e4e3cbbb8573e7f3eead1d25b58c3aad0f51fd90578 rules=R:a-closed-pipe-is-a-normal-end -- DO NOT EDIT; regenerate with `relearn build` -->

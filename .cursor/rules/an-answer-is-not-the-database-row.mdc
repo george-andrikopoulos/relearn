@@ -38,4 +38,4 @@ published it, and no line of the API changed.
 Failure-mode check, for each response type: **if someone adds a field to the table today, does a
 client see it tomorrow?**
 
-<!-- relearn:generated v0.8.0 sha256=15d41190615509fad62aec2722d3a9aef3bcd43784d27890d11a55891b266d68 rules=R:an-answer-is-not-the-database-row -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=15d41190615509fad62aec2722d3a9aef3bcd43784d27890d11a55891b266d68 rules=R:an-answer-is-not-the-database-row -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -22,4 +22,4 @@ Dearer per token:   fewer tokens and a better result: cheaper per completed task
 Failure-mode check: **under what configuration does this cause the exact harm it was chosen to
 prevent?**
 
-<!-- relearn:generated v0.8.0 sha256=5119e779f7aab67ca6cc5f3d94342c8e4249e79e69ce4ef5428d03372e80b6ae rules=R:measure-cost-per-task -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=5119e779f7aab67ca6cc5f3d94342c8e4249e79e69ce4ef5428d03372e80b6ae rules=R:measure-cost-per-task -- DO NOT EDIT; regenerate with `relearn build` -->

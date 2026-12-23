@@ -42,4 +42,4 @@ else already know this, and can I read it from there instead?**
 `[R:doc-currency]` is the downstream half: when the source moves, its descriptions move in the
 same change. This rule is upstream of it, and asks why a second description existed to go stale.
 
-<!-- relearn:generated v0.8.0 sha256=d124a16b6f4dad016d5a4bdf238325639e11501254016718ff21c9263c9f4a9b rules=R:one-home-per-rule -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=d124a16b6f4dad016d5a4bdf238325639e11501254016718ff21c9263c9f4a9b rules=R:one-home-per-rule -- DO NOT EDIT; regenerate with `relearn build` -->

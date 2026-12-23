@@ -36,4 +36,4 @@ array?**
 
 Keeping two CPUs off one line is `[R:no-false-sharing-on-a-hot-line]`.
 
-<!-- relearn:generated v0.8.0 sha256=7c0d5c15031a57ff3ad08d39a7b8a5eee6ccdf72cbe91cbb8e242ddc03909edf rules=R:a-cpu-number-is-not-below-the-cpu-count -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=7c0d5c15031a57ff3ad08d39a7b8a5eee6ccdf72cbe91cbb8e242ddc03909edf rules=R:a-cpu-number-is-not-below-the-cpu-count -- DO NOT EDIT; regenerate with `relearn build` -->

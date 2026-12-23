@@ -55,4 +55,4 @@ make it zero?**
 The general Go case is `[R:an-integer-conversion-wraps-silently]`. Saying "no limit" with a type and not a
 large number is `[R:no-sentinel-values]`.
 
-<!-- relearn:generated v0.8.0 sha256=eec01d94601cfb4686b7083c1a2d166b1d397e0e4fc7165206b303b48069f38c rules=R:a-wait-is-capped-before-it-grows -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=eec01d94601cfb4686b7083c1a2d166b1d397e0e4fc7165206b303b48069f38c rules=R:a-wait-is-capped-before-it-grows -- DO NOT EDIT; regenerate with `relearn build` -->

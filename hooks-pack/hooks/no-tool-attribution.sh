@@ -43,6 +43,7 @@ hits="$(printf '%s\n' "$new" | grep -nE -- "$pattern")"
 case $? in 0) ;; 1) exit 0 ;; *) fail "grep could not read the pattern" ;; esac
 # A line carrying 'allow:attribution' is a deliberate, marked exception.
 hits="$(printf '%s\n' "$hits" | grep -vF -- 'allow:attribution')"
+case $? in 0 | 1) ;; *) fail "grep could not read the exception marker" ;; esac
 [ -n "$hits" ] || exit 0
 
 {
@@ -52,4 +53,4 @@ hits="$(printf '%s\n' "$hits" | grep -vF -- 'allow:attribution')"
 } >&2
 exit 2
 
-# <!-- relearn:generated v0.8.0 sha256=c711a4a55812b6d9139920cae41173202c1a80826025277efbfd5674c192777b rules=R:no-tool-attribution-in-public-artefacts -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.8.1 sha256=448383fb0f37b5e9c3b9f3ac0948d0a3576c949fae2a16da619941242d5bb9d4 rules=R:no-tool-attribution-in-public-artefacts -- DO NOT EDIT; regenerate with `relearn build` -->

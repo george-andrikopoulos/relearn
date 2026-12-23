@@ -33,4 +33,4 @@ tokio::select! {
 Failure-mode check: **during a deployment under load, what does a request see that arrived one
 millisecond before the signal?**
 
-<!-- relearn:generated v0.8.0 sha256=56d9c9bfdc83315dbb679d10fcea387192f4a4219b58cd459a91140c2685fb86 rules=R:a-server-finishes-what-it-accepted -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=56d9c9bfdc83315dbb679d10fcea387192f4a4219b58cd459a91140c2685fb86 rules=R:a-server-finishes-what-it-accepted -- DO NOT EDIT; regenerate with `relearn build` -->

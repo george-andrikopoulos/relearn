@@ -39,4 +39,4 @@ Failure-mode check, for each index into a string: **who computed this number, an
 In JavaScript the same mistake gives a broken character and no error:
 `[R:a-string-is-counted-in-code-units]`.
 
-<!-- relearn:generated v0.8.0 sha256=61941bdb9928a0aaef59d4461b8d9e156058a353275b62a95d82a62a1e6cbef8 rules=R:a-string-is-cut-at-a-char-boundary -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=61941bdb9928a0aaef59d4461b8d9e156058a353275b62a95d82a62a1e6cbef8 rules=R:a-string-is-cut-at-a-char-boundary -- DO NOT EDIT; regenerate with `relearn build` -->

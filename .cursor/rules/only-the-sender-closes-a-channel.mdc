@@ -42,4 +42,4 @@ alwaysApply: false
 Failure-mode check, for every channel: **who closes it, and what happens to each goroutine
 blocked on it if the other side has already gone?**
 
-<!-- relearn:generated v0.8.0 sha256=d261026bd5b326050f98e7cbf3ccd1c2891dd25cc714a1c94a58de41dcc604ad rules=R:only-the-sender-closes-a-channel -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=d261026bd5b326050f98e7cbf3ccd1c2891dd25cc714a1c94a58de41dcc604ad rules=R:only-the-sender-closes-a-channel -- DO NOT EDIT; regenerate with `relearn build` -->

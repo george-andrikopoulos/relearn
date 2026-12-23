@@ -61,4 +61,4 @@ Failure-mode check: **if the next line throws, or never runs, who gives this bac
 For streams and connections see `[R:close-what-you-open]`; for the interrupted wait,
 `[R:an-interrupt-is-passed-on]`. The Go cousin is `[R:a-failed-step-releases-what-came-before]`.
 
-<!-- relearn:generated v0.8.0 sha256=5ac4c7ca4cff1e39432121a95ce6729b97af6f798f4b792b2c9a513d9e7f1190 rules=R:a-permit-is-given-back-once-on-every-path -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=5ac4c7ca4cff1e39432121a95ce6729b97af6f798f4b792b2c9a513d9e7f1190 rules=R:a-permit-is-given-back-once-on-every-path -- DO NOT EDIT; regenerate with `relearn build` -->

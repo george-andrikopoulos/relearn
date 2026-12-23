@@ -27,4 +27,4 @@ alwaysApply: false
 
 Failure-mode check: **on a black-and-white print, which information is gone?**
 
-<!-- relearn:generated v0.8.0 sha256=53ebf1b538991c2ed6eaca915c1422aa12f2da7d66953e90e0f732f2b0af74cc rules=R:colour-is-never-the-only-signal -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=53ebf1b538991c2ed6eaca915c1422aa12f2da7d66953e90e0f732f2b0af74cc rules=R:colour-is-never-the-only-signal -- DO NOT EDIT; regenerate with `relearn build` -->

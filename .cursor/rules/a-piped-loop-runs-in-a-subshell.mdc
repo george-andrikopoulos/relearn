@@ -31,4 +31,4 @@ exit "$failed"                                   # right, but list's own status 
 
 Failure-mode check: **is anything set inside this loop read after `done`?**
 
-<!-- relearn:generated v0.8.0 sha256=a49327258719a0d6dbf8f2911bd7f30153c5479e032b22bca0e458cfa1979671 rules=R:a-piped-loop-runs-in-a-subshell -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=a49327258719a0d6dbf8f2911bd7f30153c5479e032b22bca0e458cfa1979671 rules=R:a-piped-loop-runs-in-a-subshell -- DO NOT EDIT; regenerate with `relearn build` -->

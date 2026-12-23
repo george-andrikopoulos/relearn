@@ -31,4 +31,4 @@ CREATE TABLE shift (
 
 Failure-mode check: **what stops a string being stored in this number column?**
 
-<!-- relearn:generated v0.8.0 sha256=66865c19a6cf0d3ed9d9e87d4b9581efd227f39c1fc828e82096f7674ec9e5b4 rules=R:a-column-type-is-a-hint-unless-strict -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=66865c19a6cf0d3ed9d9e87d4b9581efd227f39c1fc828e82096f7674ec9e5b4 rules=R:a-column-type-is-a-hint-unless-strict -- DO NOT EDIT; regenerate with `relearn build` -->

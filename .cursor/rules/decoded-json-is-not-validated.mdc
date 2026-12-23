@@ -44,4 +44,4 @@ req, err := in.parse()               // required fields, ranges, domain types
 Failure-mode check, for every decoded input: **what does this code do with a request that omits
 a required field, or spells it wrong?**
 
-<!-- relearn:generated v0.8.0 sha256=4da20f5799a8cde0769caff912680fb629419087f2a4ce0721aabe0b41d6a25a rules=R:decoded-json-is-not-validated -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=4da20f5799a8cde0769caff912680fb629419087f2a4ce0721aabe0b41d6a25a rules=R:decoded-json-is-not-validated -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -44,4 +44,4 @@ pub fn caller() {
 
 Failure-mode check: **if a caller drops this return value, does the build fail?**
 
-<!-- relearn:generated v0.8.0 sha256=88997876439e4fbd02aa496017775d44b9ca00c79508e2132963c5681effe36c rules=R:must-use-on-consequential-returns -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=88997876439e4fbd02aa496017775d44b9ca00c79508e2132963c5681effe36c rules=R:must-use-on-consequential-returns -- DO NOT EDIT; regenerate with `relearn build` -->

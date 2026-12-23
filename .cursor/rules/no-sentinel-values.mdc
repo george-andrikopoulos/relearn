@@ -25,4 +25,4 @@ enum Liveness { Stopped, Running(Age) }                 // the gate must handle 
 Failure-mode check: **which value of this type means "not a value", and what forces every reader to
 handle it?**
 
-<!-- relearn:generated v0.8.0 sha256=b9a15deb1771a0eca66d1a7fd0fdf9c4615d96cb35b204bb049003277506aee9 rules=R:no-sentinel-values -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=b9a15deb1771a0eca66d1a7fd0fdf9c4615d96cb35b204bb049003277506aee9 rules=R:no-sentinel-values -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -37,4 +37,4 @@ let handle = unsafe { open_device(name.as_ptr()) };
 Failure-mode check, for each `.as_ptr()`: **which variable owns this memory, and on which line does it
 end?**
 
-<!-- relearn:generated v0.8.0 sha256=d76da303e111ba89979d7ba35e1d286692d85433066f732245bb93d6deefe5ac rules=R:a-c-string-outlives-its-pointer -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=d76da303e111ba89979d7ba35e1d286692d85433066f732245bb93d6deefe5ac rules=R:a-c-string-outlives-its-pointer -- DO NOT EDIT; regenerate with `relearn build` -->

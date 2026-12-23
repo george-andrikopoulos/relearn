@@ -44,4 +44,4 @@ fn checksum(py: Python<'_>, data: Vec<u8>) -> u64 {
 Failure-mode check, for every exposed function: **while this runs, can any other Python thread
 make progress — and if not, was that decided?**
 
-<!-- relearn:generated v0.8.0 sha256=2e6b21ce84c2c76f069d6709468a7dc76fa00105c9d38d5db6550f9070a0a2fb rules=R:detach-from-the-interpreter-for-long-rust-work -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=2e6b21ce84c2c76f069d6709468a7dc76fa00105c9d38d5db6550f9070a0a2fb rules=R:detach-from-the-interpreter-for-long-rust-work -- DO NOT EDIT; regenerate with `relearn build` -->

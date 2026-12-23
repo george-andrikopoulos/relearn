@@ -34,4 +34,4 @@ Keep foreign calls in one small crate, so there is one place to read.
 
 Failure-mode check: **for each line of the axiom list, what would I show a sceptic to justify it?**
 
-<!-- relearn:generated v0.8.0 sha256=96b08b1dbcbc1068d62443fcc31fe2f07eb2dd6fe5993be7ef0308d702cbe07b rules=R:a-foreign-contract-is-an-axiom -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=96b08b1dbcbc1068d62443fcc31fe2f07eb2dd6fe5993be7ef0308d702cbe07b rules=R:a-foreign-contract-is-an-axiom -- DO NOT EDIT; regenerate with `relearn build` -->

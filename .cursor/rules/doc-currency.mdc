@@ -34,4 +34,4 @@ still true?**
   citation would have dangled. It was ported into this library on 2026-08-25. The citation above
   is now a live reference, and this line records why it was not one before.
 
-<!-- relearn:generated v0.8.0 sha256=382d09aad71636ada67f15679839eb84b5a7b8eb0176a7109d8862caea38f803 rules=R:doc-currency -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=382d09aad71636ada67f15679839eb84b5a7b8eb0176a7109d8862caea38f803 rules=R:doc-currency -- DO NOT EDIT; regenerate with `relearn build` -->

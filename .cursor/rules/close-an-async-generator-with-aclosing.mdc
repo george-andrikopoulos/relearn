@@ -50,4 +50,4 @@ Failure-mode check: **if this loop ends after its first item, which line closes 
 The general form is `[R:a-with-block-owns-the-resource]`. Why the traceback holds it is
 `[R:a-kept-exception-keeps-its-frames]`.
 
-<!-- relearn:generated v0.8.0 sha256=467b9d7386c6d4ec8fa77fb9efd3422d76da9ff41418cb465fc5eb414627f442 rules=R:close-an-async-generator-with-aclosing -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=467b9d7386c6d4ec8fa77fb9efd3422d76da9ff41418cb465fc5eb414627f442 rules=R:close-an-async-generator-with-aclosing -- DO NOT EDIT; regenerate with `relearn build` -->

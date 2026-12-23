@@ -32,7 +32,7 @@ case $? in 0) ;; 1) exit 0 ;; *) fail "grep could not read the files pattern" ;;
 printf '%s\n' "$file_path" | grep -qE -- "$exclude_ere"
 case $? in 0) exit 0 ;; 1) ;; *) fail "grep could not read the exclude pattern" ;; esac
 
-pattern='(implements|extends)[^{]*\bSerializable\b'
+pattern='(^[[:space:]]*|(^|[[:space:]])(class|interface)[[:space:]][^{]*[[:space:]>])(implements|extends)[[:space:]][^{]*\bSerializable\b'
 case "$tool_name" in
   Write) new="$(jq -r '.tool_input.content // ""' <<<"$input")" ;;
   Edit) new="$(jq -r '.tool_input.new_string // ""' <<<"$input")" ;;
@@ -43,8 +43,10 @@ hits="$(printf '%s\n' "$new" | grep -nE -- "$pattern")"
 case $? in 0) ;; 1) exit 0 ;; *) fail "grep could not read the pattern" ;; esac
 # A line whose first non-blank text is '//' is a comment, not code.
 hits="$(printf '%s\n' "$hits" | grep -vE -- '^[0-9]+:[[:space:]]*//')"
+case $? in 0 | 1) ;; *) fail "grep could not read the comment prefix" ;; esac
 # A line carrying 'allow:serializable' is a deliberate, marked exception.
 hits="$(printf '%s\n' "$hits" | grep -vF -- 'allow:serializable')"
+case $? in 0 | 1) ;; *) fail "grep could not read the exception marker" ;; esac
 [ -n "$hits" ] || exit 0
 
 {
@@ -54,4 +56,4 @@ hits="$(printf '%s\n' "$hits" | grep -vF -- 'allow:serializable')"
 } >&2
 exit 2
 
-# <!-- relearn:generated v0.8.0 sha256=182dd1ac4f4b6e47ba8f9ce0f3e6ba60de461e64e3cc140e66ae6c223b9600d5 rules=R:serializable-is-a-second-constructor -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.8.1 sha256=abe437418815bff0f774c85d27afa32337980dfe856a5ef062485539ce43becf rules=R:serializable-is-a-second-constructor -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -185,7 +185,11 @@ scan_file() {
 # Every `.rs` file under a root, in sorted order, excluding the build tree, the
 # git directory, and this repository's own fixtures and pack cases — which contain deliberate
 # violations and would otherwise make the gate permanently red against itself
-# (`[R:detector-excludes-own-definitions]`).
+# (`[R:detector-excludes-own-definitions]`). The controls pack's cases are left
+# out for the same reason: each `hit.*` there is the mistake, on purpose.
+#
+# The list's own status is READ too. A `find` that failed, or a `sort` that did,
+# leaves a short list or an empty one, and an empty list scans clean.
 #
 # `scan_file`'s status is READ, not inferred from its output: 0 clean, 1 hits,
 # anything else means awk itself failed. An awk that dies prints nothing, and a
@@ -198,8 +202,11 @@ scan_tree() {
     files="$(
         find "$root" \
             -type d \( -name target -o -name .git -o -name node_modules \) -prune -o \
-            -type f -name '*.rs' -print 2>/dev/null | sort
-    )"
+            -type f -name '*.rs' -print | sort
+    )" || {
+        echo "[money-scan] could not list the files under '$root'" >&2
+        return 2
+    }
 
     [ -z "$files" ] && return 0
 
@@ -305,6 +312,8 @@ main() {
             echo "[money-scan] DISARMED: '$root' is not a directory; nothing was checked." >&2
             return 2
         fi
+        # Resolved, so that `.` and the full path exclude the same fixtures.
+        root="$(cd "$root" && pwd)" || return 2
         found="$(scan_tree "$root")"
         found_status=$?
         case "$found_status" in

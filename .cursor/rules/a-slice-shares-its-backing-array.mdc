@@ -41,4 +41,4 @@ b = append(b, 99)   // capacity remains: writes a[2]; a changes too
 Failure-mode check, for every slice that crosses a function boundary or is appended to: **who
 else holds this backing array, and would they see this write?**
 
-<!-- relearn:generated v0.8.0 sha256=a276e4c1b147e7058fdaacfb8b872bb18f7afb3fef930f38ed3a9f93709ed0f3 rules=R:a-slice-shares-its-backing-array -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=a276e4c1b147e7058fdaacfb8b872bb18f7afb3fef930f38ed3a9f93709ed0f3 rules=R:a-slice-shares-its-backing-array -- DO NOT EDIT; regenerate with `relearn build` -->
