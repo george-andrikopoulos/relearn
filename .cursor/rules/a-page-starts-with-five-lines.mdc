@@ -35,4 +35,4 @@ alwaysApply: false
 
 Failure-mode check, for each template: **do these five come from one shared place, or from memory?**
 
-<!-- relearn:generated v0.1.0 sha256=2b237c079f85ac1d80d51d7e6927134ede122f110b6e29f6ef80356ae2d89043 rules=R:a-page-starts-with-five-lines -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=2b237c079f85ac1d80d51d7e6927134ede122f110b6e29f6ef80356ae2d89043 rules=R:a-page-starts-with-five-lines -- DO NOT EDIT; regenerate with `relearn build` -->

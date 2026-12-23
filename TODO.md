@@ -20,6 +20,14 @@ when they are waiting for a second person, a different repository, or a journal.
 backlog that cannot be worked is one nobody reads, which is how a real item hides among
 them. `[R:doc-currency]`
 
+## v0.8.0 — the cut (2026-12-23, asked for by George for agent-ai)
+
+- [x] **The version is 0.8.0**, with the wider `sql`, `http-api`, `iam`, `java` and `web` controls.
+- [ ] **After 0.8.0:** the wider Rust, Go, Python, kernel, eBPF, shared-state and agent-tooling controls, which have no
+  full run yet, and the branch `fix/relearn-errors`.
+- [ ] **`controls-pack/web/run.mjs` prints FAIL when `node_modules` is missing.** It must say UNCHECKED.
+- [ ] **`NOTHING YET — exposed`: a clean clone has no toolchains, so the push gate proves no pack.** Each pack is run by hand.
+
 ## v0.1.0 — the cut (agreed 2026-11-02)
 
 **Before the tag, and nothing else:**

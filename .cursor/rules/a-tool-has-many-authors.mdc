@@ -37,4 +37,4 @@ Failure-mode check: **has this line ever run on each system that the README name
 
 The shell itself is `[R:the-shebang-names-the-shell-it-needs]`.
 
-<!-- relearn:generated v0.1.0 sha256=8c0552b1f5a7c9666b2779fb916746d4823852b473b8fc051915993aa6f04bc1 rules=R:a-tool-has-many-authors -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=8c0552b1f5a7c9666b2779fb916746d4823852b473b8fc051915993aa6f04bc1 rules=R:a-tool-has-many-authors -- DO NOT EDIT; regenerate with `relearn build` -->

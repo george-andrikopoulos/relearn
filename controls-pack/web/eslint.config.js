@@ -43,16 +43,24 @@ export default defineConfig({ ignores: ['eslint-plugin-relearn/**', 'html/**', '
     'relearn/stateful-regex': 'error',
     // [R:a-key-press-may-belong-to-the-input-method]
     'relearn/keys-through-own-key': 'error',
+    // [R:a-layout-follows-the-text-direction] the style sheets are read by stylelint
+    'relearn/arrow-keys-ask-direction': 'error', 'relearn/physical-side': 'error',
+    // [R:focus-moves-out-before-a-part-is-hidden]
+    'relearn/hidden-by-hand': 'error',
+    // [R:an-optional-property-says-if-undefined-fits] with exactOptionalPropertyTypes in tsconfig.json
+    'relearn/optional-takes-undefined': 'error', 'relearn/defaults-by-spread': 'error',
+    // [R:a-type-over-a-union-says-if-it-distributes]
+    'relearn/flattened-union': 'error',
     // [R:a-listener-is-removed-by-its-owner]
     'relearn/listener-has-an-owner': 'error', 'unicorn/no-invalid-remove-event-listener': 'error',
     // [R:a-long-task-blocks-every-other]
-    'n/no-sync': ['error', { allowAtRootLevel: true }],
+    'n/no-sync': ['error', { allowAtRootLevel: true }], '@typescript-eslint/require-await': 'error', '@typescript-eslint/await-thenable': 'error',
     // [R:a-number-is-not-an-integer]
     'relearn/text-to-number': 'error', 'no-loss-of-precision': 'error', 'use-isnan': 'error',
     // [R:a-regex-can-take-exponential-time] `automaton` proves a pattern or gives up, and `ignoreErrors: false` reports giving up
     'redos/no-vulnerable': ['error', { ignoreErrors: false, checker: 'automaton', timeout: 10_000 }], 'relearn/pattern-from-text': 'error',
     // [R:a-string-is-counted-in-code-units]
-    'relearn/text-cut': 'error',
+    'relearn/text-cut': 'error', 'relearn/text-limit': 'error', 'relearn/chunk-decoded-alone': 'error',
     // [R:an-array-is-walked-with-for-of] (and ForInStatement below)
     'no-sparse-arrays': 'error', 'unicorn/no-new-array': 'error',
     // [R:an-error-event-needs-a-listener]

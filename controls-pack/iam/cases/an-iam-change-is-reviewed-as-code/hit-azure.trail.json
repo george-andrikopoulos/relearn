@@ -1,0 +1,2 @@
+{ "pipelines": ["arn:aws:iam::111122223333:role/apply-iam"], "trail": [
+  { "operationName": { "value": "Microsoft.Authorization/roleAssignments/write" }, "eventTimestamp": "2026-06-01T10:05:00Z", "caller": "somebody@example.com", "status": { "value": "Succeeded" } } ] }

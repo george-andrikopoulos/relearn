@@ -27,4 +27,4 @@ means to act.
 Failure-mode check, for each GET route: **if a robot opens it a thousand times tonight, what is
 different tomorrow?**
 
-<!-- relearn:generated v0.1.0 sha256=46bcc1b669e21ede097cac7aed1e4258c774c677076193c5e4e99d0404597ab1 rules=R:a-get-changes-nothing -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=46bcc1b669e21ede097cac7aed1e4258c774c677076193c5e4e99d0404597ab1 rules=R:a-get-changes-nothing -- DO NOT EDIT; regenerate with `relearn build` -->

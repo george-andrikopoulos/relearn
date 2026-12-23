@@ -51,4 +51,4 @@ The same chain, broken at its neighbouring links:
 * `[R:wired-artifact]`: a check exists and accepts the wrong evidence.
 * This rule: a correct check's answer does not survive the trip to the reader.
 
-<!-- relearn:generated v0.1.0 sha256=07f47758198248f499b53b28f2815cd122b24f45e6466eeb1b07f75864d4953c rules=R:verdict-survives-the-channel -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=07f47758198248f499b53b28f2815cd122b24f45e6466eeb1b07f75864d4953c rules=R:verdict-survives-the-channel -- DO NOT EDIT; regenerate with `relearn build` -->

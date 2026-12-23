@@ -52,4 +52,4 @@ hits="$(printf '%s\n' "$hits" | grep -vF -- 'allow:attribution')"
 } >&2
 exit 2
 
-# <!-- relearn:generated v0.1.0 sha256=c711a4a55812b6d9139920cae41173202c1a80826025277efbfd5674c192777b rules=R:no-tool-attribution-in-public-artefacts -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.8.0 sha256=c711a4a55812b6d9139920cae41173202c1a80826025277efbfd5674c192777b rules=R:no-tool-attribution-in-public-artefacts -- DO NOT EDIT; regenerate with `relearn build` -->

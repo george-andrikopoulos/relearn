@@ -53,4 +53,4 @@ failed.
 Failure-mode check, for every resource: **which construct closes this if the next line
 throws?** If the answer is a `close()` call further down the method, nothing does.
 
-<!-- relearn:generated v0.1.0 sha256=305846dd2c31f1cb7e99ab7c1dc1b3a0a04f7bce33237457730c139038866b73 rules=R:close-what-you-open -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=305846dd2c31f1cb7e99ab7c1dc1b3a0a04f7bce33237457730c139038866b73 rules=R:close-what-you-open -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -35,4 +35,4 @@ agree?**
 
 The wrap in `time.Duration(n) * time.Second` is `[R:an-integer-conversion-wraps-silently]`.
 
-<!-- relearn:generated v0.1.0 sha256=42a338bfe5a1fe3c679682eb1902747a35e19b46d76240a205bede6cc585ea7a rules=R:a-duration-keeps-its-unit -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=42a338bfe5a1fe3c679682eb1902747a35e19b46d76240a205bede6cc585ea7a rules=R:a-duration-keeps-its-unit -- DO NOT EDIT; regenerate with `relearn build` -->

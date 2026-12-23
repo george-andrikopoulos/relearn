@@ -6,7 +6,7 @@ alwaysApply: false
 
 # A value reaches SQL as a bound parameter, and a name comes from a list in the code [R:a-value-is-bound-never-spliced]
 
-> Partly held by type:E0716 + lint:clippy::disallowed_methods where the controls pack is installed; a column name chosen by the user, and languages other than Rust is held by this instruction alone, and without the pack so is the whole rule.
+> Partly held by type:E0716 + lint:clippy::disallowed_methods + lint:sql-from-text-py where the controls pack is installed; a name chosen by the user, a condition added piece by piece, and other languages is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from OWASP SQL Injection Prevention and Query Parameterization Cheat Sheets -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
 
@@ -29,4 +29,4 @@ let sql = format!("SELECT id FROM user ORDER BY {col}, id");         // a name, 
 
 Failure-mode check: **is any part of this statement's text chosen outside this source file?**
 
-<!-- relearn:generated v0.1.0 sha256=ff1ac691475ba7cac15383f67ab81a966e0e46b7cea2787572d277595dea7972 rules=R:a-value-is-bound-never-spliced -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=79a17613e5088d07134240c924e895ca5a71f342e3fb2a6ff48b91fcfccec7de rules=R:a-value-is-bound-never-spliced -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Move the focus out before you hide a part, and undo the hiding once [R:focus-moves-out-before-a-part-is-hidden]
 
+> Partly held by lint:relearn/hidden-by-hand + pack-test:lib/layer.ts + pack-test:dialog/page-is-back-too-early where the controls pack is installed; a way out that never closes the layer, and a dialog of a library that no test opens is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits carbon 3579befd4; focus-trap b6ea4b5; base-ui 9dd3b0d48; angular components a4e2b32cf; floating-ui c9f19ece; react-spectrum c4c32e755; zag 44445ae6b; headlessui 07c9f1f -- read 2026-12-23.
 
 A dialog makes the page behind it unreachable. The order of the steps decides where the user is afterwards.
@@ -38,4 +40,4 @@ element because its descendant retained focus`.
 
 Failure-mode check: **at the moment this part is hidden, where is the focus, and who takes the mark off?**
 
-<!-- relearn:generated v0.1.0 sha256=a182d885427a233c76f907094e428576c65c06586b3e3c6135a3dc750bcb1feb rules=R:focus-moves-out-before-a-part-is-hidden -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=b7e73f3f78a5418573f0207e29a57a2fc44677a617c9e36f279233e3c1134b81 rules=R:focus-moves-out-before-a-part-is-hidden -- DO NOT EDIT; regenerate with `relearn build` -->

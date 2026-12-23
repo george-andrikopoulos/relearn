@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orders, September 2026</title>
+<style>:root { color-scheme: light dark } body { margin: 1rem; background: light-dark(#fff, #16181d); color: light-dark(#1b1e24, #e8eaee) } main { overflow-wrap: anywhere } </style>
+</head>
+<body>
+<!-- page dialog/page-stays-hidden -->
+<main id="page"><h1>Orders</h1><button type="button" id="open">Delete</button> <a href="/x">Behind</a></main>
+<div id="d" role="dialog" aria-modal="true" aria-label="Sure?" hidden><button type="button" id="open2">Why?</button> <button type="button">No</button></div>
+<div id="d2" role="dialog" aria-modal="true" aria-label="Why" hidden><button type="button">Back</button></div>
+<script nonce="r4nd0m">const $ = (s) => document.querySelector(s); const page = $("#page"), d = $("#d"), d2 = $("#d2"); const wrap = (d) => d.addEventListener("keydown", (e) => { if (e.key !== "Tab") return; const all = [...d.querySelectorAll("button")]; const at = all.indexOf(document.activeElement); e.preventDefault(); all[(at + 1) % all.length].focus(); }); wrap(d); wrap(d2);
+$("#open").onclick = () => { d.hidden = false; d.querySelector("button").focus(); page.inert = true; }; d.onkeydown = (e) => { if (e.key === "Escape") { d.hidden = true; $("#open").focus(); } };</script>
+</body>
+</html>

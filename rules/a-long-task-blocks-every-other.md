@@ -5,7 +5,7 @@ error_class = "Doing long synchronous work on the event loop -- a `*Sync` call i
 home = { kind = "domain", name = "javascript" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:n/no-sync + lint:@typescript-eslint/require-await + pack-test:tools/loop-watch.ts", uncovered = "how long a loop, a sort or a JSON.parse holds the thread, where no test runs it with the largest input", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the JavaScript set. With a 300 ms loop running, a 10 ms timer fired at 301 ms on Node 24."
 +++
 

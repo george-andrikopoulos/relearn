@@ -60,4 +60,4 @@ tells them, the set was not closed.
 it; `[R:seal-closed-trait-sets]` is the same decision in Rust, where the mechanism is a
 private supertrait rather than a `permits` clause.
 
-<!-- relearn:generated v0.1.0 sha256=f9a91aaeb3da83d603504986436355e4d4621b08cbbea85aad42b2b256ca3eab rules=R:seal-the-alternatives -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=f9a91aaeb3da83d603504986436355e4d4621b08cbbea85aad42b2b256ca3eab rules=R:seal-the-alternatives -- DO NOT EDIT; regenerate with `relearn build` -->

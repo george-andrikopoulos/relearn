@@ -101,4 +101,4 @@ printf '%s finding(s) in %s:\n' "$count" "$root"
 sed 's/^/  /' "$work/findings"
 exit 0
 
-# <!-- relearn:generated v0.1.0 sha256=df8d50de08ca114a9e8fe8e8398f3dc9305fc6f5fa193e01c716f4129abee52b rules=R:one-home-per-rule -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.8.0 sha256=df8d50de08ca114a9e8fe8e8398f3dc9305fc6f5fa193e01c716f4129abee52b rules=R:one-home-per-rule -- DO NOT EDIT; regenerate with `relearn build` -->

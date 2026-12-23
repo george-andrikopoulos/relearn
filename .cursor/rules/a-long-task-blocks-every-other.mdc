@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A long synchronous task stops every timer, request and click, so split it or move it to a worker [R:a-long-task-blocks-every-other]
 
+> Partly held by lint:n/no-sync + lint:@typescript-eslint/require-await + pack-test:tools/loop-watch.ts where the controls pack is installed; how long a loop, a sort or a JSON.parse holds the thread, where no test runs it with the largest input is held by this instruction alone, and without the pack so is the whole rule.
+
 One thread runs all of a program's JavaScript. While a function runs, nothing else does: no other
 request is answered, no timer fires, no click is handled. A 10 ms timer set before a 300 ms loop
 fires at about 300 ms.
@@ -30,4 +32,4 @@ fires at about 300 ms.
 Failure-mode check, for each loop and `*Sync` call: **with the largest input allowed, how long does
 everyone else wait?**
 
-<!-- relearn:generated v0.1.0 sha256=8a945bf2678603cbe52faf9f65d627b9d6924a7c42b19e14c3b2df565a082188 rules=R:a-long-task-blocks-every-other -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=2fb5a3d41b484e1a3ed66e8c5543ad3564c315fd4224dc5c787a1538885a0769 rules=R:a-long-task-blocks-every-other -- DO NOT EDIT; regenerate with `relearn build` -->

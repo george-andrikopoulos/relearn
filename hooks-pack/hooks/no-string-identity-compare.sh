@@ -54,4 +54,4 @@ hits="$(printf '%s\n' "$hits" | grep -vF -- 'allow:identity')"
 } >&2
 exit 2
 
-# <!-- relearn:generated v0.1.0 sha256=912de6d112037007c7dee16817b8347403c665b059067f3055db3b68929a08ec rules=R:identity-is-not-equality-for-boxes -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.8.0 sha256=912de6d112037007c7dee16817b8347403c665b059067f3055db3b68929a08ec rules=R:identity-is-not-equality-for-boxes -- DO NOT EDIT; regenerate with `relearn build` -->

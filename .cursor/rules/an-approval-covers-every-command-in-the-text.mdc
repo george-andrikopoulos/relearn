@@ -32,4 +32,4 @@ Failure-mode check: **which program in this line did the allowlist never look at
 
 Building the line is `[R:never-build-a-command-from-text]`.
 
-<!-- relearn:generated v0.1.0 sha256=d43d05380a7a31ac513ccaac197d2e331e2282c38ab44a6d44fc033fcc1d931d rules=R:an-approval-covers-every-command-in-the-text -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=d43d05380a7a31ac513ccaac197d2e331e2282c38ab44a6d44fc033fcc1d931d rules=R:an-approval-covers-every-command-in-the-text -- DO NOT EDIT; regenerate with `relearn build` -->

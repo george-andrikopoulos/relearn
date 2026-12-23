@@ -53,4 +53,4 @@ context="$(
 jq -n --arg c "$context" '{hookSpecificOutput:{hookEventName:"PreToolUse",additionalContext:$c}}' || fail "jq could not build the warning"
 exit 0
 
-# <!-- relearn:generated v0.1.0 sha256=f7efe2b3f8c35ea3ee36e4fe96f58af7914bd8a5a1e5c94f4f3b022c5b5d0b66 rules=R:no-weak-model-for-judgment -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.8.0 sha256=f7efe2b3f8c35ea3ee36e4fe96f58af7914bd8a5a1e5c94f4f3b022c5b5d0b66 rules=R:no-weak-model-for-judgment -- DO NOT EDIT; regenerate with `relearn build` -->

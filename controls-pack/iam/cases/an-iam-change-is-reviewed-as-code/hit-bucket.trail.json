@@ -1,0 +1,2 @@
+{ "pipelines": ["arn:aws:iam::111122223333:role/apply-iam"], "trail": [
+  { "eventSource": "s3.amazonaws.com", "eventName": "PutBucketPolicy", "eventTime": "2026-06-01T10:00:00Z", "readOnly": false, "userIdentity": { "type": "IAMUser", "arn": "arn:aws:iam::111122223333:user/somebody" } } ] }

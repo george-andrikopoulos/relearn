@@ -54,4 +54,4 @@ hits="$(printf '%s\n' "$hits" | grep -vF -- 'allow:expect-msg')"
 } >&2
 exit 2
 
-# <!-- relearn:generated v0.1.0 sha256=f70f167d9ca945a8c124cbadb5fd90dd365c60cd9f056718a59c83ffeab37215 rules=R:no-unwrap-in-production -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.8.0 sha256=f70f167d9ca945a8c124cbadb5fd90dd365c60cd9f056718a59c83ffeab37215 rules=R:no-unwrap-in-production -- DO NOT EDIT; regenerate with `relearn build` -->

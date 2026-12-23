@@ -52,4 +52,4 @@ serializable.
 Failure-mode check, before adding the interface: **what does this class's constructor check,
 and am I content for a byte stream to skip it?**
 
-<!-- relearn:generated v0.1.0 sha256=ee1269af2e21fd371eb81e37d1457e08c96b3618131dba13d316e135dcb5fa9a rules=R:serializable-is-a-second-constructor -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=ee1269af2e21fd371eb81e37d1457e08c96b3618131dba13d316e135dcb5fa9a rules=R:serializable-is-a-second-constructor -- DO NOT EDIT; regenerate with `relearn build` -->

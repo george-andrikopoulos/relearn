@@ -42,4 +42,4 @@ scope.abort();                                    // removes both
 Failure-mode check, for each `addEventListener`, `.on` and `setInterval`: **which line removes it, and
 what makes that line run?**
 
-<!-- relearn:generated v0.1.0 sha256=1555425452c385424b254af7d223e6b117c07498e06e7e37171a21f1590f4c4a rules=R:a-listener-is-removed-by-its-owner -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=1555425452c385424b254af7d223e6b117c07498e06e7e37171a21f1590f4c4a rules=R:a-listener-is-removed-by-its-owner -- DO NOT EDIT; regenerate with `relearn build` -->

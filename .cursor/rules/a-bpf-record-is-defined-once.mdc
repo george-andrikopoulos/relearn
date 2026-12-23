@@ -50,4 +50,4 @@ the reading?**
 
 The layout itself is `[R:a-foreign-type-states-its-layout]`. This rule adds that it has one source.
 
-<!-- relearn:generated v0.1.0 sha256=f5c428bc609aabc50635a7340d439a4c671fb0cdfb76d01c54ebe00fffaa6b45 rules=R:a-bpf-record-is-defined-once -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=f5c428bc609aabc50635a7340d439a4c671fb0cdfb76d01c54ebe00fffaa6b45 rules=R:a-bpf-record-is-defined-once -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -5,7 +5,7 @@ error_class = "Choosing pale grey text because it looks calm, or marking an erro
 home = { kind = "domain", name = "html" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-test:axe/color-contrast + pack-test:page/told-by-colour-alone + pack-test:page/pale-field", uncovered = "a word or a row that only its colour marks, text over an image, and a state that no test opens", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the HTML and CSS set. Codified from WCAG 2.2, sections 1.4.1, 1.4.3 and 1.4.11."
 +++
 

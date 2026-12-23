@@ -31,4 +31,4 @@ This is the second defence. The first is that text never becomes markup
 
 Failure-mode check: **if an attacker could add one tag to this page, what would it be able to do?**
 
-<!-- relearn:generated v0.1.0 sha256=5a9e596674bdb05a7016cd1c553127165d5e0164eb5ca5346d8b61128991788c rules=R:a-page-states-what-it-may-load -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=5a9e596674bdb05a7016cd1c553127165d5e0164eb5ca5346d8b61128991788c rules=R:a-page-states-what-it-may-load -- DO NOT EDIT; regenerate with `relearn build` -->

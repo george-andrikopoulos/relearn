@@ -98,7 +98,7 @@ verdict() { # tag control side exit file
   local why; why=$(sed -nE 's#^.*// fails-with: (.*)$#\1#p' "$6" | tr -d '\r' | head -1)
   if [ "$3" = clean ]; then [ "$4" = 0 ] && return 0; echo "clean fails: $(grep -m1 -E 'Error|Exception|FAIL' "$5" | cut -c1-200)"; return 1; fi
   [ "$4" != 0 ] || { echo "hit passes"; return 1; }; [ -n "$why" ] && grep -qF -- "$why" "$5" && return 0; echo "hit fails for another reason: $(head -3 "$5" | tr '\n' ' ' | cut -c1-300)"; return 1; }
-for ctl in main archunit jqwik jcstress; do [ -d "$tmp/$ctl" ] || continue
+for ctl in main recorded archunit jqwik jcstress; do [ -d "$tmp/$ctl" ] || continue
   # One javac for all cases of a kind; the package keeps them apart. jcstress writes its harness with a processor.
   o=$tmp/run-$ctl; mkdir -p "$o"; proc=-proc:none; [ $ctl = jcstress ] && proc=-proc:full
   javac $proc -d "$o" -cp "$CP" $(find "$T/$ctl" -name '*.java') > "$o.txt" 2>&1 || { report FAIL "(all)" $ctl "a case does not compile: $(grep -m1 'error' "$o.txt" | sed 's#.*[/\\]##')"; continue; }
@@ -107,7 +107,7 @@ for ctl in main archunit jqwik jcstress; do [ -d "$tmp/$ctl" ] || continue
       src=$(ls "$tmp/$ctl/$side/${side}_$t"/*.java) || { say="no $side case"; break; }; out=$o-$side-$t.txt
       jvm=$(sed -nE 's#^.*// jvm: (.*)$#\1#p' "$src" | tr -d '\r'); here_cp="$(native "$o")$sep$CP"
       case $ctl in
-        main | archunit) (cd "$o" && java $jvm --enable-native-access=ALL-UNNAMED -Djdk.attach.allowAttachSelf=true -XX:+EnableDynamicAgentLoading -cp "$here_cp" "${side}_$t.Main") > "$out" 2>&1 ;;
+        main | recorded | archunit) (cd "$o" && java $jvm --enable-native-access=ALL-UNNAMED -Djdk.attach.allowAttachSelf=true -XX:+EnableDynamicAgentLoading -cp "$here_cp" "${side}_$t.Main") > "$out" 2>&1 ;;
         jqwik) (cd "$o" && java -cp "$here_cp" org.junit.platform.console.ConsoleLauncher execute --select-package "${side}_$t" --include-classname '.*' --details=tree --disable-banner) > "$out" 2>&1 ;;
         jcstress) (cd "$o" && java -cp "$here_cp" org.openjdk.jcstress.Main -t "^${side}_$t[.]" -iters 1 -time 200 -sc false -fsm 1 -f 1 -c 2 -v -r "$(native "$o")") > "$out" 2>&1 ;;
       esac

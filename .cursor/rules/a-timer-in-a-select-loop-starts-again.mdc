@@ -36,4 +36,4 @@ measures the time since the last event, and a timer outside measures the time si
 Failure-mode check, for each branch of a `select!` in a loop: **should this start again whenever
 another branch fires?**
 
-<!-- relearn:generated v0.1.0 sha256=88ced5dba5e244d01fa13d33cdea9b8439560dd6bbe2de48b778b5693e2470fd rules=R:a-timer-in-a-select-loop-starts-again -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=88ced5dba5e244d01fa13d33cdea9b8439560dd6bbe2de48b778b5693e2470fd rules=R:a-timer-in-a-select-loop-starts-again -- DO NOT EDIT; regenerate with `relearn build` -->

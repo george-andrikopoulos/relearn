@@ -38,4 +38,4 @@ probe_bpf__load(skel);
 Failure-mode check: **is every write to this program's read-only data before the load call, and
 does a misspelled name fail the load?**
 
-<!-- relearn:generated v0.1.0 sha256=72187dbf433b04e516826384b7b2589c6ecdc5da50e50689d90bd6f5a6261d04 rules=R:a-skeleton-is-configured-before-load -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=72187dbf433b04e516826384b7b2589c6ecdc5da50e50689d90bd6f5a6261d04 rules=R:a-skeleton-is-configured-before-load -- DO NOT EDIT; regenerate with `relearn build` -->

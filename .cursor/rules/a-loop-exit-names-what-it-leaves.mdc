@@ -43,4 +43,4 @@ which items does it never reach?**
 A closed channel in the same loop is `[R:only-the-sender-closes-a-channel]`. Rust's `break` leaves the loop
 from inside a `match`, so only the second half applies there.
 
-<!-- relearn:generated v0.1.0 sha256=85217fe98e68b6911edeb43ef080216155b7eda2aa66384a1a2de36a4141e34f rules=R:a-loop-exit-names-what-it-leaves -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=85217fe98e68b6911edeb43ef080216155b7eda2aa66384a1a2de36a4141e34f rules=R:a-loop-exit-names-what-it-leaves -- DO NOT EDIT; regenerate with `relearn build` -->

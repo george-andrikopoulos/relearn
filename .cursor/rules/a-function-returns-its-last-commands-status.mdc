@@ -39,4 +39,4 @@ status?**
 `[R:a-declaration-hides-its-commands-exit]` and `[R:a-pipeline-reports-its-last-command]` lose the status on
 one line. This loses it across lines.
 
-<!-- relearn:generated v0.1.0 sha256=226f10d26671db531919210bd320901337ec96a5f70814c346343a40ec4ee7f7 rules=R:a-function-returns-its-last-commands-status -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=226f10d26671db531919210bd320901337ec96a5f70814c346343a40ec4ee7f7 rules=R:a-function-returns-its-last-commands-status -- DO NOT EDIT; regenerate with `relearn build` -->

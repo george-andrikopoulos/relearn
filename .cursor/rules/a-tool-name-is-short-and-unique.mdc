@@ -37,4 +37,4 @@ Failure-mode check: **which two of my tools have the same first 64 characters on
 
 A database cuts names the same way: `[R:a-long-name-is-cut-without-an-error]`.
 
-<!-- relearn:generated v0.1.0 sha256=247283db746350767c8095f90999292ca94ad3da34777f45adbeac0fde2a4bba rules=R:a-tool-name-is-short-and-unique -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=247283db746350767c8095f90999292ca94ad3da34777f45adbeac0fde2a4bba rules=R:a-tool-name-is-short-and-unique -- DO NOT EDIT; regenerate with `relearn build` -->

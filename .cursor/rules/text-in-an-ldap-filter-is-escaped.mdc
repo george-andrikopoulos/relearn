@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Escape a value for the place in LDAP where it goes: a filter, a name, or neither [R:text-in-an-ldap-filter-is-escaped]
 
-> Partly held by type:E0423 + lint:ldap-filter-from-text-go + pack-test:blackbox:text-in-an-ldap-filter-is-escaped where the controls pack is installed; a filter put together with `+` or in a variable is held by this instruction alone, and without the pack so is the whole rule.
+> Partly held by type:E0423 + lint:ldap-filter-from-text-go + pack-test:blackbox:text-in-an-ldap-filter-is-escaped + lint:ldap-filter-from-text-py where the controls pack is installed; a filter whose text comes from the configuration is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits gitea 6efbe4943; keycloak c8009b4627; authentik a1076d784; dex 3705207, for the password; metabase 51bb58265c and vault eadbe9650, for a name -- read 2026-12-23; RFC 4514 2.4; RFC 4515 3.
 
@@ -33,4 +33,4 @@ Failure-mode check: **what does this search find for a user named `*`?**
 
 The rule for SQL is `[R:a-value-is-bound-never-spliced]`.
 
-<!-- relearn:generated v0.1.0 sha256=91e4f8a486a328f2206239ec2cd16622df21b5742afe01438ee3d45ea45bab70 rules=R:text-in-an-ldap-filter-is-escaped -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=37ce4ff37d9540f669b5ec4735df41fa2b46067f941547d1731be78c709b2a2f rules=R:text-in-an-ldap-filter-is-escaped -- DO NOT EDIT; regenerate with `relearn build` -->

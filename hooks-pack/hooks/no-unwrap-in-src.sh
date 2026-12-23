@@ -54,4 +54,4 @@ hits="$(printf '%s\n' "$hits" | grep -vF -- 'allow:unwrap')"
 } >&2
 exit 2
 
-# <!-- relearn:generated v0.1.0 sha256=30930ae837a7d448e728731fa65ce59104fd047d943b5839772b0bf06a2ad813 rules=R:no-unwrap-in-production -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.8.0 sha256=30930ae837a7d448e728731fa65ce59104fd047d943b5839772b0bf06a2ad813 rules=R:no-unwrap-in-production -- DO NOT EDIT; regenerate with `relearn build` -->

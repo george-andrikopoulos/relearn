@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Ship every type that your declaration files name [R:a-declaration-depends-on-what-it-names]
 
+> Partly held by pack-detector:type-not-installed + pack-detector:user-build:TS2307 + pack-detector:user-build:TS2591 where the controls pack is installed; a declared version range that allows a version with other types is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits socket.io 07cbe151; vite 57916a476; material-ui 135d00a409; polaris ef4d6da91; vue core 11c2ad4a; hono eb9c1126; nest 40adeb15f; solid fb4e637a; TanStack query be3746f06 -- read 2026-12-23.
 
 A declaration file is code for the user's compiler. What it imports must be installed on the user's machine.
@@ -35,4 +37,4 @@ it for the user?**
 
 The same test for the code is `[R:test-the-javascript-you-ship]`.
 
-<!-- relearn:generated v0.1.0 sha256=433290ff5f592dc8c7b200bfffad87706d45f2b401f121be4fe46140193f5cd0 rules=R:a-declaration-depends-on-what-it-names -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=78e6da23eaf109baab891a0322f490b4d38b9f839e2a28b726b0fbe458b60781 rules=R:a-declaration-depends-on-what-it-names -- DO NOT EDIT; regenerate with `relearn build` -->

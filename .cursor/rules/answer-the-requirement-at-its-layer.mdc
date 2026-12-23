@@ -45,4 +45,4 @@ Two rules meet here, and neither subsumes this one:
   reading the state it asserts. This rule is the shape that claim takes when the state is a
   property of the machine rather than of the code.
 
-<!-- relearn:generated v0.1.0 sha256=01ff85dcbd9ed278b37756c1489ec1da9b2a36e1d10ed201e73b0e6045e7f59f rules=R:answer-the-requirement-at-its-layer -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=01ff85dcbd9ed278b37756c1489ec1da9b2a36e1d10ed201e73b0e6045e7f59f rules=R:answer-the-requirement-at-its-layer -- DO NOT EDIT; regenerate with `relearn build` -->

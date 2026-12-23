@@ -51,4 +51,4 @@ done
 } >&2
 exit 2
 
-# <!-- relearn:generated v0.1.0 sha256=9824e4f9c8f7d1ab0d63f21b1f0b78272c30de83b3fb86ff4461fb547f2c09bb rules=R:case-collision -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.8.0 sha256=9824e4f9c8f7d1ab0d63f21b1f0b78272c30de83b3fb86ff4461fb547f2c09bb rules=R:case-collision -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -31,4 +31,4 @@ let value = unsafe { self.slots.get_unchecked(index).assume_init_ref() };
 Failure-mode check, for each block: **which later change elsewhere would make this comment false, and
 would whoever makes it see it?**
 
-<!-- relearn:generated v0.1.0 sha256=ee78f45953501bcfaf2ac9928aded588b740495d0472f222440a882458196f2b rules=R:an-unsafe-block-states-its-proof -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=ee78f45953501bcfaf2ac9928aded588b740495d0472f222440a882458196f2b rules=R:an-unsafe-block-states-its-proof -- DO NOT EDIT; regenerate with `relearn build` -->

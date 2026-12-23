@@ -45,4 +45,4 @@ check compares against?** If yes, or if you have not traced it, the check is not
 * `[R:guarantee-needs-a-reader]`, `[R:check-the-claim-you-inherit]`: the same family, a stated
   guarantee with no traced basis.
 
-<!-- relearn:generated v0.1.0 sha256=6b80f9b8e260da235b51afb95d62c6a91bd5ac7ecdce4f5af8041004c417e4fe rules=R:anchor-outside-the-checked-partys-reach -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=6b80f9b8e260da235b51afb95d62c6a91bd5ac7ecdce4f5af8041004c417e4fe rules=R:anchor-outside-the-checked-partys-reach -- DO NOT EDIT; regenerate with `relearn build` -->

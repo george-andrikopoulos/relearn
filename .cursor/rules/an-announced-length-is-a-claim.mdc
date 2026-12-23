@@ -39,4 +39,4 @@ Failure-mode check: **what is the most memory that ten bytes from outside can ma
 The arithmetic is `[R:an-integer-conversion-wraps-silently]`. The Rust form is
 `[R:bytes-from-outside-never-reach-a-panic]`.
 
-<!-- relearn:generated v0.1.0 sha256=fd1843abcc6510fa278e034bf9a75541f89e0187854f77fa2219fabebf6c293d rules=R:an-announced-length-is-a-claim -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=fd1843abcc6510fa278e034bf9a75541f89e0187854f77fa2219fabebf6c293d rules=R:an-announced-length-is-a-claim -- DO NOT EDIT; regenerate with `relearn build` -->

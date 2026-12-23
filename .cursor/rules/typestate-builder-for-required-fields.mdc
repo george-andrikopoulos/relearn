@@ -34,4 +34,4 @@ Failure-mode check: **if a caller leaves out a required field, does the call sti
 `[R:typestate-for-protocols]`: this rule applies the same remedy to construction rather than to
 sequence; a different illegal thing.
 
-<!-- relearn:generated v0.1.0 sha256=c8928a87959c84efae64c7450b1b45afa2694cbcb7f409e56548fcbcd7380508 rules=R:typestate-builder-for-required-fields -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=c8928a87959c84efae64c7450b1b45afa2694cbcb7f409e56548fcbcd7380508 rules=R:typestate-builder-for-required-fields -- DO NOT EDIT; regenerate with `relearn build` -->

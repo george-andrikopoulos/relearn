@@ -25,4 +25,4 @@ enum Job { Stopped, Running { pid: u32 } }       // a pid exists exactly when th
 Failure-mode check: **which combination of these fields means nothing, and what stops the code
 building it?**
 
-<!-- relearn:generated v0.1.0 sha256=5124aeba1efd388595851137c1df5ca283d6463657a1c96445a222b590c9b1f7 rules=R:make-illegal-states-unrepresentable -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=5124aeba1efd388595851137c1df5ca283d6463657a1c96445a222b590c9b1f7 rules=R:make-illegal-states-unrepresentable -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -32,4 +32,4 @@ alwaysApply: false
 Failure-mode check, for one cell in the middle: **read alone, does it still say which row and column it
 belongs to?**
 
-<!-- relearn:generated v0.1.0 sha256=9a070f1afb066a465325aef67e03f99f2440b4537d715575c3edac7791e4516c rules=R:a-table-holds-data-and-names-its-headers -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=9a070f1afb066a465325aef67e03f99f2440b4537d715575c3edac7791e4516c rules=R:a-table-holds-data-and-names-its-headers -- DO NOT EDIT; regenerate with `relearn build` -->

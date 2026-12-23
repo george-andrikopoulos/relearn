@@ -40,4 +40,4 @@ It is `[R:a-value-is-bound-never-spliced]` for a page instead of a query.
 Failure-mode check, for each place that text reaches the page: **what happens if it is
 `<img src=x onerror=alert(1)>`?**
 
-<!-- relearn:generated v0.1.0 sha256=1f4d1418653045a90b71be5dfcf099403a480197fa5df36ca50c64488a956252 rules=R:text-never-becomes-html -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=1f4d1418653045a90b71be5dfcf099403a480197fa5df36ca50c64488a956252 rules=R:text-never-becomes-html -- DO NOT EDIT; regenerate with `relearn build` -->

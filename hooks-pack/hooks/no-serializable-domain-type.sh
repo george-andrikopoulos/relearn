@@ -54,4 +54,4 @@ hits="$(printf '%s\n' "$hits" | grep -vF -- 'allow:serializable')"
 } >&2
 exit 2
 
-# <!-- relearn:generated v0.1.0 sha256=182dd1ac4f4b6e47ba8f9ce0f3e6ba60de461e64e3cc140e66ae6c223b9600d5 rules=R:serializable-is-a-second-constructor -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.8.0 sha256=182dd1ac4f4b6e47ba8f9ce0f3e6ba60de461e64e3cc140e66ae6c223b9600d5 rules=R:serializable-is-a-second-constructor -- DO NOT EDIT; regenerate with `relearn build` -->

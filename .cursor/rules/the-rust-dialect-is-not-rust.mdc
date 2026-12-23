@@ -36,4 +36,4 @@ observed from this build, not from the original toolchain's test run.
 Failure-mode check: **which test ran the same input through `rustc` and through Rattle and compared
 the answers?**
 
-<!-- relearn:generated v0.1.0 sha256=19e3e157f4c0526a80adf0ace3ff8ca7b00e696cc8421672f0725f66d327f63a rules=R:the-rust-dialect-is-not-rust -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=19e3e157f4c0526a80adf0ace3ff8ca7b00e696cc8421672f0725f66d327f63a rules=R:the-rust-dialect-is-not-rust -- DO NOT EDIT; regenerate with `relearn build` -->

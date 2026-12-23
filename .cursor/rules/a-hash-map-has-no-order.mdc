@@ -36,4 +36,4 @@ program see?**
 Rows from a database have the same property: `[R:rows-have-no-order-unless-asked]`. Which order to choose is
 `[R:order-by-explicit-rank]`.
 
-<!-- relearn:generated v0.1.0 sha256=52f0d6925df8c29963dcb5fced6a8223e09ec41004487713a937aed706282e8c rules=R:a-hash-map-has-no-order -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=52f0d6925df8c29963dcb5fced6a8223e09ec41004487713a937aed706282e8c rules=R:a-hash-map-has-no-order -- DO NOT EDIT; regenerate with `relearn build` -->

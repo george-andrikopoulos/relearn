@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Escape `%`, `_` and the escape character in text that a user searches for [R:search-text-is-escaped-for-like]
 
-> Partly held by lint:Relearn_RL11 + pack-property:law:search_text_is_no_pattern where the controls pack is installed; a pattern put together in the program is held by this instruction alone, and without the pack so is the whole rule.
+> Partly held by lint:Relearn_RL11 + lint:like-from-text-py + pack-property:law:search_text_is_no_pattern where the controls pack is installed; a pattern that a query builder makes is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits discourse 20c48bef71, 2a7085d05a; zitadel 8bc56f6fe; strapi 5515b29fed; mastodon 8152584cf; metabase 90b3db6dec; hibernate-orm e17cdef9c4 -- read 2026-12-23.
 
@@ -35,4 +35,4 @@ Failure-mode check: **what does this search return for a single `_`?**
 
 The binding is `[R:a-value-is-bound-never-spliced]`.
 
-<!-- relearn:generated v0.1.0 sha256=3ad095ac92b050c05d1980c7fdfbd4997608c38c0aeb1706328c158cce1822bc rules=R:search-text-is-escaped-for-like -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=02e6ff8b28d98fb1b51376f128c54f70eacb9f496ee2a1ef68e4de33ca17edac rules=R:search-text-is-escaped-for-like -- DO NOT EDIT; regenerate with `relearn build` -->

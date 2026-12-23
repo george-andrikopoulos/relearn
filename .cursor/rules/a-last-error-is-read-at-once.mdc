@@ -34,4 +34,4 @@ Formatting a message, dropping a `File` and allocating memory are calls.
 Failure-mode check, for each `last_os_error`: **what runs between the failing call and this line,
 destructors included?**
 
-<!-- relearn:generated v0.1.0 sha256=cee1af37308b2eee9a732f1641d4914e68bdf5506aed3cf8a79fabcfe71e7bb3 rules=R:a-last-error-is-read-at-once -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=cee1af37308b2eee9a732f1641d4914e68bdf5506aed3cf8a79fabcfe71e7bb3 rules=R:a-last-error-is-read-at-once -- DO NOT EDIT; regenerate with `relearn build` -->

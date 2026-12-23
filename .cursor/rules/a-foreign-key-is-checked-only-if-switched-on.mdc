@@ -26,4 +26,4 @@ alwaysApply: false
 
 Failure-mode check: **which connections to this file did not go through that function?**
 
-<!-- relearn:generated v0.1.0 sha256=b8baca6157fc930276a8bed62f2273ea38c307c11eb496c82d92a50da0c049fb rules=R:a-foreign-key-is-checked-only-if-switched-on -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=b8baca6157fc930276a8bed62f2273ea38c307c11eb496c82d92a50da0c049fb rules=R:a-foreign-key-is-checked-only-if-switched-on -- DO NOT EDIT; regenerate with `relearn build` -->

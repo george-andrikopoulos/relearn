@@ -2,12 +2,16 @@
 //   *.rs           `// expect: E0000 or a lint` for cargo clippy; a clean one must compile
 //   *.ts           `// expect: TS0000` for tsc
 //   *.sg-ID.EXT    ast-grep must report ID; clean.sg.EXT nothing at all
+//   *.zizmor-ID.yml  zizmor (offline) must report ID; clean.zizmor-ID.yml not
 //   *.server.mjs   a service with one fault: the probe of this tag must report it, and no other probe anything
 //   *.export.json  a list of grants for tests/grants-check.mjs
+// ZIZMOR, AST_GREP, NODE_MODULES and CARGO_TARGET_DIR may name the tool, the packages and a kept build folder.
+//   *.trail.json   an audit log and its pipelines for tests/trail-check.mjs
+//   *.owners.json  the files of a small repository for tests/owners-check.mjs
 // AST_GREP, NODE_MODULES and CARGO_TARGET_DIR may name the tool, the packages and a kept build folder.
 // Exit 0: all as named. 1: a disagreement. 2: something is UNCHECKED because a tool is missing.
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -93,6 +97,20 @@ function astGrep() {
   }
 }
 
+function zizmor() {
+  const mine = cases.filter((c) => c.name.includes('.zizmor-'));
+  if (mine.length === 0) return;
+  const tool = process.env.ZIZMOR ?? 'zizmor';
+  if (run(tool, ['--version'], work).status !== 0) { unchecked.push('zizmor is missing (ZIZMOR)'); return; }
+  for (const c of mine) {
+    const out = run(tool, ['--offline', '--no-exit-codes', '--config', 'zizmor.yml', '--format', 'json', c.file], work);
+    let all;
+    try { all = JSON.parse(out.stdout); } catch { unchecked.push(`zizmor: ${out.stderr.slice(0, 400)}`); return; }
+    const id = `zizmor:${/\.zizmor-([a-z-]+)\d*\./.exec(c.name)[1]}`;
+    judge(c, [...new Set(all.map((d) => `zizmor:${d.ident}`))].filter((f) => f === id), c.hit ? [id] : []);
+  }
+}
+
 async function servers() {
   const { runProbes } = await import(pathToFileURL(path.join(work, 'tests/probe.mjs')));
   const { probes } = await import(pathToFileURL(path.join(work, 'tests/blackbox.mjs')));
@@ -123,12 +141,32 @@ async function exports_() {
   for (const c of mine) judge(c, [...new Set(review(JSON.parse(text(c)), Date.parse('2026-06-01')).map((f) => `grants-check:${f.tag}`))], [`grants-check:${c.tag}`]);
 }
 
+async function reviews() {
+  const trails = cases.filter((c) => c.name.endsWith('.trail.json'));
+  const owners = cases.filter((c) => c.name.endsWith('.owners.json'));
+  if (trails.length > 0) {
+    const { review } = await import(pathToFileURL(path.join(work, 'tests/trail-check.mjs')));
+    for (const c of trails) { const { trail, pipelines } = JSON.parse(text(c)); const { found, read } = review(trail, pipelines); if (read !== trail.length) bad.push(`${c.tag}/${c.name}: ${read} of ${trail.length} events read`); judge(c, found.length > 0 ? ['trail-check'] : [], ['trail-check']); }
+  }
+  if (owners.length > 0) {
+    const { review } = await import(pathToFileURL(path.join(work, 'tests/owners-check.mjs')));
+    for (const c of owners) {
+      const root = mkdtempSync(path.join(work, 'repo-'));
+      for (const [f, t] of Object.entries(JSON.parse(text(c)))) { mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); writeFileSync(path.join(root, f), t); }
+      if (run('git', ['init', '-q'], root).status !== 0 || run('git', ['-c', 'core.autocrlf=false', 'add', '-A'], root).status !== 0) { unchecked.push('git is missing'); return; }
+      judge(c, (review(root) ?? []).length > 0 ? ['owners-check'] : [], ['owners-check']);
+    }
+  }
+}
+
 const at = Date.now();
 rust();
 if (typescript() || NAME === 'iam') await servers(); // the sample of http-api uses undici
 else unchecked.push('the black-box suite needs the npm packages');
 astGrep();
+zizmor();
 await exports_();
+await reviews();
 
 for (const [tag, , id] of table) if (unchecked.length === 0 && !seen.has(`${tag} ${id}`) && !seen.has(`* ${id}`)) bad.push(`controls.tsv: ${tag}: ${id} was never seen to report`);
 const tags = [...new Set([...table.map((r) => r[0]), ...cases.map((c) => c.tag)])].sort();

@@ -1,0 +1,2 @@
+{ "pipelines": ["arn:aws:iam::111122223333:role/apply-iam"], "trail": [
+  { "eventSource": "iam.amazonaws.com", "eventName": "AttachUserPolicy", "eventTime": "2026-06-01T10:00:00Z", "readOnly": false, "sessionCredentialFromConsole": "true", "userIdentity": { "type": "AssumedRole", "arn": "arn:aws:sts::111122223333:assumed-role/admin/somebody", "sessionContext": { "sessionIssuer": { "arn": "arn:aws:iam::111122223333:role/admin" } } } } ] }

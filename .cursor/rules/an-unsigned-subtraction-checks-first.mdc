@@ -39,4 +39,4 @@ The other end, where a signed number has no positive form, is `[R:the-lowest-int
 For input from outside, see `[R:bytes-from-outside-never-reach-a-panic]`. Go wraps with no panic in any build:
 `[R:an-integer-conversion-wraps-silently]`.
 
-<!-- relearn:generated v0.1.0 sha256=f7a34332c38aaeb174bd390e9d580bf8b1f69cd16a7c503aba09e105a9579f93 rules=R:an-unsigned-subtraction-checks-first -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=f7a34332c38aaeb174bd390e9d580bf8b1f69cd16a7c503aba09e105a9579f93 rules=R:an-unsigned-subtraction-checks-first -- DO NOT EDIT; regenerate with `relearn build` -->

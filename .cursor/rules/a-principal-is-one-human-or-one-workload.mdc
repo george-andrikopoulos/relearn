@@ -32,4 +32,4 @@ thing. A shared identity breaks all three together.
 Failure-mode check: **for the last privileged action in this log, can I name the one person or the
 one deployment that took it?**
 
-<!-- relearn:generated v0.1.0 sha256=d65b7cb1358976ae2af87a1cf564711ed4020f1b456d411d8f377c3f8b7e2a5c rules=R:a-principal-is-one-human-or-one-workload -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=d65b7cb1358976ae2af87a1cf564711ed4020f1b456d411d8f377c3f8b7e2a5c rules=R:a-principal-is-one-human-or-one-workload -- DO NOT EDIT; regenerate with `relearn build` -->

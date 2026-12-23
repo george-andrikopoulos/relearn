@@ -42,6 +42,8 @@ Failure-mode check: **if I introduce a type error now, which command in the gate
 
 ## Ship every type that your declaration files name [R:a-declaration-depends-on-what-it-names]
 
+> Partly held by pack-detector:type-not-installed + pack-detector:user-build:TS2307 + pack-detector:user-build:TS2591 where the controls pack is installed; a declared version range that allows a version with other types is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits socket.io 07cbe151; vite 57916a476; material-ui 135d00a409; polaris ef4d6da91; vue core 11c2ad4a; hono eb9c1126; nest 40adeb15f; solid fb4e637a; TanStack query be3746f06 -- read 2026-12-23.
 
 A declaration file is code for the user's compiler. What it imports must be installed on the user's machine.
@@ -154,6 +156,8 @@ before the program trusted its type?**
 
 ## Decide whether a type goes over a union member by member [R:a-type-over-a-union-says-if-it-distributes]
 
+> Partly held by lint:relearn/flattened-union where the controls pack is installed; a conditional type that runs for each member where the whole was meant, and an unbounded type parameter is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits TanStack query f6d92a7a7, router a9d23a46f; vue core 0695c69e; angular e441ff44b4 -- read 2026-12-23.
 
 `Omit` sees the union as one object and keeps only the common properties. A conditional type on a bare
@@ -185,6 +189,8 @@ Failure-mode check: **what does this type give for `A | B`, and is that what the
 A tagged union is worth keeping for `[R:a-discriminated-union-ends-in-never]`.
 
 ## Write `?: T | undefined` in a public type when undefined is allowed [R:an-optional-property-says-if-undefined-fits]
+
+> Partly held by lint:relearn/optional-takes-undefined + lint:relearn/defaults-by-spread where the controls pack is installed; a public type whose name does not say that it holds options is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits radix-ui primitives 4a49a343; react-router fc85db63; floating-ui 73c1f762; better-auth 2f6ca3f37; typescript-eslint 716b7833e; TanStack query 6c067817d; redux-toolkit ff237714 -- read 2026-12-23.
 
@@ -285,6 +291,8 @@ arguments, does it still compile?**
 
 ## Name the types in every entry of `exports` [R:each-export-names-its-types]
 
+> Partly held by pack-detector:attw:UntypedResolution + pack-detector:attw:InternalResolutionError + pack-detector:publint:EXPORTS_TYPES_SHOULD_BE_FIRST where the controls pack is installed; an entry whose types are found and describe something else is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits jose 5a6d8f0; effect 713e29a37; hono 26084dbd; svelte eaa9ffa33; angular da056a1fe2; sequelize 23a0cb45; socket.io 605de78d; deno d1cdf65b1, a way round for such packages -- read 2026-12-23.
 
 Once `package.json` has `exports`, a modern resolver no longer reads the `types` field at the top.
@@ -345,4 +353,4 @@ So:
 Failure-mode check: **which file and which resolver does production load — and did any test go
 through them?**
 
-<!-- relearn:generated v0.1.0 sha256=c5343af237633630e97f9fb0c11a4f8cd1cf6c71d062bcf2bc00281af6494814 rules=R:a-bundler-strips-types-it-never-checks,R:a-declaration-depends-on-what-it-names,R:a-discriminated-union-ends-in-never,R:a-response-is-unknown-until-parsed,R:a-type-over-a-union-says-if-it-distributes,R:an-optional-property-says-if-undefined-fits,R:any-as-and-bang-switch-the-checker-off,R:brand-a-domain-identifier,R:each-export-names-its-types,R:test-the-javascript-you-ship -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=c7a429efda57af0926f71cba7a9e6496fe65709603a822e23d5580a9c97f7dfd rules=R:a-bundler-strips-types-it-never-checks,R:a-declaration-depends-on-what-it-names,R:a-discriminated-union-ends-in-never,R:a-response-is-unknown-until-parsed,R:a-type-over-a-union-says-if-it-distributes,R:an-optional-property-says-if-undefined-fits,R:any-as-and-bang-switch-the-checker-off,R:brand-a-domain-identifier,R:each-export-names-its-types,R:test-the-javascript-you-ship -- DO NOT EDIT; regenerate with `relearn build` -->

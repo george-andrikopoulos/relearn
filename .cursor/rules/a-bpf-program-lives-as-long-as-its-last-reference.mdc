@@ -34,4 +34,4 @@ attached, and what removes them?**
 
 The owner type for the file descriptor itself is `[R:a-handle-closes-itself]`.
 
-<!-- relearn:generated v0.1.0 sha256=d07f32a8878500bfd9dfc431e7b6a164cf261a5cad9a1a8010d49c3c928a911f rules=R:a-bpf-program-lives-as-long-as-its-last-reference -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=d07f32a8878500bfd9dfc431e7b6a164cf261a5cad9a1a8010d49c3c928a911f rules=R:a-bpf-program-lives-as-long-as-its-last-reference -- DO NOT EDIT; regenerate with `relearn build` -->

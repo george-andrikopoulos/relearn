@@ -38,4 +38,4 @@ Run on Rust 1.96. The last command found this crate, and also a feature in `b` t
 
 Failure-mode check: **does this crate still build for someone who has only it, with the default features off?**
 
-<!-- relearn:generated v0.1.0 sha256=32336279acd0c94043fdf0547744db74cd59a03bad4f584026882a8a9d23f042 rules=R:each-feature-builds-alone -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=32336279acd0c94043fdf0547744db74cd59a03bad4f584026882a8a9d23f042 rules=R:each-feature-builds-alone -- DO NOT EDIT; regenerate with `relearn build` -->

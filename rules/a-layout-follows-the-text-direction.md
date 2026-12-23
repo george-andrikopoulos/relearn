@@ -6,7 +6,7 @@ home = { kind = "domain", name = "html" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits bootstrap 6258ed42f, a221626eb; base-ui 8db1aa95e; zag 4cdd554b8; ariakit 1bfcecc8; carbon 1821bd5c7 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:property-layout-mappings + lint:relearn/arrow-keys-ask-direction + pack-test:page/stays-on-its-side", uncovered = "an icon that is not mirrored, scrollLeft, and arrow keys that ask for the direction and swap wrongly", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Five projects had fixed it, four of them in the arrow keys, where no style sheet helps."
 +++
 

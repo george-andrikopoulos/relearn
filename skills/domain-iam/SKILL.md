@@ -1,6 +1,6 @@
 ---
 name: domain-iam
-description: "Engineering discipline for working in iam. Covers: an iam change is reviewed as code; a credential expires and has an owner; a disabled account loses its sessions and tokens; a federated trust pins the subject; a forks code never runs with your secrets; a grant ends when its reason ends; a grant is derived from use; a one time code is spent in one step; a passkey is two factors only with uv; a principal is one human or one workload; a secret is compared in constant time; a sign in starts a new session; a token is verified not decoded; a webauthn ceremony is verified server side; a workload holds no stored key; an answer does not say who has an account; an email address is not an identity; an ldap bind needs a password; an oauth client uses pkce and exact redirects; authorization is per object and fails closed; phishing resistant means origin bound; recovery is the weakest authenticator; standing privilege is elevation that expires; text in an ldap filter is escaped"
+description: "Engineering discipline for working in iam. Covers: a credential expires and has an owner; a disabled account loses its sessions and tokens; a federated trust pins the subject; a forks code never runs with your secrets; a grant ends when its reason ends; a grant is derived from use; a one time code is spent in one step; a passkey is two factors only with uv; a principal is one human or one workload; a secret is compared in constant time; a sign in starts a new session; a token is verified not decoded; a webauthn ceremony is verified server side; a workload holds no stored key; an answer does not say who has an account; an email address is not an identity; an iam change is reviewed as code; an ldap bind needs a password; an oauth client uses pkce and exact redirects; authorization is per object and fails closed; phishing resistant means origin bound; recovery is the weakest authenticator; standing privilege is elevation that expires; text in an ldap filter is escaped"
 ---
 
 # domain: iam rules
@@ -122,7 +122,7 @@ token that satisfies this condition?**
 
 ## Code from a fork runs without your secrets and without a token that can write [R:a-forks-code-never-runs-with-your-secrets]
 
-> Partly held by lint:fork-code-with-secrets where the controls pack is installed; a fork's code fetched in a `run:` step, its artifact, and a machine of your own is held by this instruction alone, and without the pack so is the whole rule.
+> Partly held by lint:fork-code-with-secrets + lint:zizmor:dangerous-triggers where the controls pack is installed; a fork's code fetched in a `run:` step, its artifact, and a line with an ignore comment is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits dgraph 4543aab; boa c9aaad1; cue 61bcbc9; materialize deb8d58a; langchain 1a95252f0; grafana cd5c383c0a; prisma e58b9dacd; checkout f9e715a -- read 2026-12-23.
 
@@ -311,7 +311,7 @@ one deployment that took it?**
 
 ## Compare a secret with a function that takes the same time for every wrong answer [R:a-secret-is-compared-in-constant-time]
 
-> Partly held by type:E0369 + type:TS2367 + lint:secret-compared-py where the controls pack is installed; a secret kept as plain text under another name, and a comparison made by a query is held by this instruction alone, and without the pack so is the whole rule.
+> Partly held by type:E0369 + type:TS2367 + lint:secret-compared-py + lint:secret-compared-php where the controls pack is installed; a secret kept as plain text under a name that does not say so, and a search in a set of secrets is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits casdoor 5b3bc2b9; better-auth ed7b6c9ac; authelia c310049fa; authentik b32f33b6f, 28a07c7eb; oauth2-proxy ad57a93; mattermost 414fadb35; grafana 053868f593; jose 96b2d47; keycloak ecb3abbf3f; hono 91def7ca; node-oidc-provider 7d964caa -- read 2026-12-23.
 
@@ -460,7 +460,7 @@ origin, which check refuses it?**
 
 ## A workload authenticates by the identity its platform attests, never by a key copied into it [R:a-workload-holds-no-stored-key]
 
-> Partly held by lint:stored-cloud-key-in-workflow + lint:long-lived-key-made where the controls pack is installed; a key under another name, on a server or in a container is held by this instruction alone, and without the pack so is the whole rule.
+> Partly held by lint:stored-cloud-key-in-workflow + lint:long-lived-key-made + lint:zizmor:use-trusted-publishing where the controls pack is installed; a key under another name, in an `.npmrc`, on a server or in a container is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Google Cloud, Workload Identity Federation and Best practices for managing service account keys; AWS IAM User Guide, OIDC federation and EKS Pod Identity; Microsoft Entra Workload ID, workload identity federation; the SPIFFE specification.
 
@@ -568,6 +568,8 @@ One account for each person is `[R:a-principal-is-one-human-or-one-workload]`. T
 `[R:a-token-is-verified-not-decoded]`.
 
 ## An IAM change -- a role, a policy, a trust, a grant -- is made in version-controlled code, reviewed for what it grants, linted, and reconciled against what is live [R:an-iam-change-is-reviewed-as-code]
+
+> Partly held by pack-detector:trail-check + pack-detector:owners-check + lint:grant-made-by-hand where the controls pack is installed; what a reviewer approves, and drift that is older than the audit log that is read is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from AWS IAM Access Analyzer, policy validation and custom policy checks; Google Cloud, Policy Intelligence and organisation policy constraints; the Open Policy Agent and Cedar policy languages.
 
@@ -784,7 +786,7 @@ attacker do without triggering an approval or an alert?**
 
 ## Escape a value for the place in LDAP where it goes: a filter, a name, or neither [R:text-in-an-ldap-filter-is-escaped]
 
-> Partly held by type:E0423 + lint:ldap-filter-from-text-go + pack-test:blackbox:text-in-an-ldap-filter-is-escaped where the controls pack is installed; a filter put together with `+` or in a variable is held by this instruction alone, and without the pack so is the whole rule.
+> Partly held by type:E0423 + lint:ldap-filter-from-text-go + pack-test:blackbox:text-in-an-ldap-filter-is-escaped + lint:ldap-filter-from-text-py where the controls pack is installed; a filter whose text comes from the configuration is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits gitea 6efbe4943; keycloak c8009b4627; authentik a1076d784; dex 3705207, for the password; metabase 51bb58265c and vault eadbe9650, for a name -- read 2026-12-23; RFC 4514 2.4; RFC 4515 3.
 
@@ -811,4 +813,4 @@ Failure-mode check: **what does this search find for a user named `*`?**
 
 The rule for SQL is `[R:a-value-is-bound-never-spliced]`.
 
-<!-- relearn:generated v0.1.0 sha256=776a25387bc426e70f8c265a9aba27ec54329f89c68f439c2e4734447605cff2 rules=R:a-credential-expires-and-has-an-owner,R:a-disabled-account-loses-its-sessions-and-tokens,R:a-federated-trust-pins-the-subject,R:a-forks-code-never-runs-with-your-secrets,R:a-grant-ends-when-its-reason-ends,R:a-grant-is-derived-from-use,R:a-one-time-code-is-spent-in-one-step,R:a-passkey-is-two-factors-only-with-uv,R:a-principal-is-one-human-or-one-workload,R:a-secret-is-compared-in-constant-time,R:a-sign-in-starts-a-new-session,R:a-token-is-verified-not-decoded,R:a-webauthn-ceremony-is-verified-server-side,R:a-workload-holds-no-stored-key,R:an-answer-does-not-say-who-has-an-account,R:an-email-address-is-not-an-identity,R:an-iam-change-is-reviewed-as-code,R:an-ldap-bind-needs-a-password,R:an-oauth-client-uses-pkce-and-exact-redirects,R:authorization-is-per-object-and-fails-closed,R:phishing-resistant-means-origin-bound,R:recovery-is-the-weakest-authenticator,R:standing-privilege-is-elevation-that-expires,R:text-in-an-ldap-filter-is-escaped -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=a14ff84c18f66002c2ed8cb60e0b27389b50c8daa29590e49ed2fea2d7a1a832 rules=R:a-credential-expires-and-has-an-owner,R:a-disabled-account-loses-its-sessions-and-tokens,R:a-federated-trust-pins-the-subject,R:a-forks-code-never-runs-with-your-secrets,R:a-grant-ends-when-its-reason-ends,R:a-grant-is-derived-from-use,R:a-one-time-code-is-spent-in-one-step,R:a-passkey-is-two-factors-only-with-uv,R:a-principal-is-one-human-or-one-workload,R:a-secret-is-compared-in-constant-time,R:a-sign-in-starts-a-new-session,R:a-token-is-verified-not-decoded,R:a-webauthn-ceremony-is-verified-server-side,R:a-workload-holds-no-stored-key,R:an-answer-does-not-say-who-has-an-account,R:an-email-address-is-not-an-identity,R:an-iam-change-is-reviewed-as-code,R:an-ldap-bind-needs-a-password,R:an-oauth-client-uses-pkce-and-exact-redirects,R:authorization-is-per-object-and-fails-closed,R:phishing-resistant-means-origin-bound,R:recovery-is-the-weakest-authenticator,R:standing-privilege-is-elevation-that-expires,R:text-in-an-ldap-filter-is-escaped -- DO NOT EDIT; regenerate with `relearn build` -->

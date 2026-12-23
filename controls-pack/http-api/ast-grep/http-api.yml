@@ -21,12 +21,25 @@ severity: error
 message: "R:a-return-address-is-parsed-before-it-is-followed. This sends the user to an address from the request."
 rule:
   any:
-    - pattern: redirect(request.$A.get($$$B))
-    - pattern: redirect(request.$A.get($$$B) or $D)
-    - pattern: redirect(request.$A[$K])
-    - pattern: HttpResponseRedirect(request.$A.get($$$B))
-    - pattern: HttpResponseRedirect(request.$A[$K])
-    - pattern: RedirectResponse(request.query_params.get($$$B))
+    - any:
+        - pattern: redirect(request.$A.get($$$B))
+        - pattern: redirect(request.$A.get($$$B) or $D)
+        - pattern: redirect(request.$A[$K])
+        - pattern: HttpResponseRedirect(request.$A.get($$$B))
+        - pattern: HttpResponseRedirect(request.$A[$K])
+        - pattern: RedirectResponse(request.query_params.get($$$B))
+    # Below: shapes from real fixes.
+    - all:
+        - any: [ { pattern: "redirect($X)" }, { pattern: "HttpResponseRedirect($X)" }, { pattern: "RedirectResponse($X)" }, { pattern: "RedirectResponse(url=$X, $$$K)" }, { pattern: "RedirectResponse($X, $$$K)" }, { pattern: "HttpResponseRedirect($X, $$$K)" }, { pattern: "self.redirect($X)" } ]
+        - inside:
+            stopBy: end
+            kind: function_definition
+            has:
+              stopBy: end
+              kind: assignment
+              pattern: "$X = $V"
+              regex: '(request\.(GET|POST|args|values|form|query_params|params|cookies|session|META)|HTTP_REFERER|get_query_argument)\b'
+        - not: { inside: { stopBy: end, kind: function_definition, regex: '(url_has_allowed_host_and_scheme|is_safe_url|is_safe_redirect|is_valid_redirect|safe_redirect|get_safe)' } }
 ---
 id: redirect-to-request-value-go
 language: Go
@@ -58,23 +71,40 @@ severity: error
 message: "R:a-cross-origin-grant-names-its-origins. This lets any site read the answer with the user's cookies. Name the origins."
 rule:
   any:
-    - kind: object
-      all:
-        - has: { kind: pair, regex: '^origin:\s*(true|\((\w+)\)\s*=>\s*\w+|["'']\*["''])$' }
-        - has: { kind: pair, regex: '^credentials:\s*true$' }
-    - pattern: $R.setHeader($H, $Q.headers.origin)
-    - pattern: $R.header($H, $Q.headers.origin)
-    - pattern: $R.set($H, $Q.headers.origin)
+    - any:
+        - kind: object
+          all:
+            - has: { kind: pair, regex: '^origin:\s*(true|\((\w+)\)\s*=>\s*\w+|["'']\*["''])$' }
+            - has: { kind: pair, regex: '^credentials:\s*true$' }
+        - pattern: $R.setHeader($H, $Q.headers.origin)
+        - pattern: $R.header($H, $Q.headers.origin)
+        - pattern: $R.set($H, $Q.headers.origin)
+    # Below: shapes from real fixes.
+    - any:
+        - { kind: call_expression, regex: '(?i)^[\w.]+\.(setHeader|set|header|append|writeHead)\(\s*["'']access-control-allow-origin["''],\s*(["'']\*["'']|\w*origin\w*(\s*(\|\||\?\?)\s*["'']\*["''])?)\s*\)$' }
+        - { kind: pair, regex: '(?i)^["'']access-control-allow-origin["'']:\s*(["'']\*["'']|[\w.]*origin\w*(\s*(\|\||\?\?)\s*["'']\*["''])?)$' }
+        - { kind: pair, regex: '^origin:\s*\(?\s*\w*\s*\)?\s*=>\s*\w+\s*(\|\||\?\?)\s*["'']\*?["'']$' }
 ---
 id: cors-any-origin-py
 language: Python
 severity: error
 message: "R:a-cross-origin-grant-names-its-origins. With credentials, * lets any site in. Name the origins."
 rule:
-  all:
-    - kind: argument_list
-    - has: { regex: '^allow_origins\s*=\s*\[\s*["'']\*["'']\s*\]$', kind: keyword_argument }
-    - has: { regex: '^allow_credentials\s*=\s*True$', kind: keyword_argument }
+  any:
+    - all:
+        - kind: argument_list
+        - has: { regex: '^allow_origins\s*=\s*\[\s*["'']\*["'']\s*\]$', kind: keyword_argument }
+        - has: { regex: '^allow_credentials\s*=\s*True$', kind: keyword_argument }
+    # Below: shapes from real fixes.
+    - any:
+        - { kind: pair, regex: '(?i)^["'']access-control-allow-origin["'']\s*:\s*(["'']\*["'']|.*headers?.*origin)' }
+        - { kind: assignment, regex: '(?i)^[\w.]+\[["'']access-control-allow-origin["'']\]\s*=\s*(["'']\*["'']|.*origin)' }
+        - { kind: keyword_argument, regex: '^allow_origin_regex\s*=\s*r?["'']\^?(https\?://)?\.\*' }
+        - all:
+            - kind: argument_list
+            - has: { kind: keyword_argument, regex: '^allow_credentials\s*=\s*True$' }
+            - has: { kind: keyword_argument, regex: '^allow_origins\s*=\s*(\w+\.|\w+\()' }
+            - not: { inside: { stopBy: end, kind: module, regex: '["'']\*["''] (not )?in |== \[?["'']\*["'']' } }
 ---
 id: cors-any-origin-go
 language: Go
@@ -185,15 +215,26 @@ language: Tsx
 severity: error
 message: "R:an-error-answer-hides-the-cause. Log the error and send a reference."
 rule:
-  all:
-    - any:
-        - pattern: $R.status($S).json($$$B)
-        - pattern: $R.status($S).send($$$B)
-        - pattern: $R.json($$$B)
-        - pattern: $R.send($$$B)
-    - has:
-        field: arguments
-        has: { stopBy: end, regex: '^(err|error|e|ex)\.(message|stack)$', kind: member_expression }
+  any:
+    - all:
+        - any:
+            - pattern: $R.status($S).json($$$B)
+            - pattern: $R.status($S).send($$$B)
+            - pattern: $R.json($$$B)
+            - pattern: $R.send($$$B)
+        - has:
+            field: arguments
+            has: { stopBy: end, regex: '^(err|error|e|ex)\.(message|stack)$', kind: member_expression }
+    # Below: shapes from real fixes.
+    - kind: call_expression
+      any:
+        - regex: '^(NextResponse|Response)\.json\('
+        - regex: '^(json|typedjson)\('
+        - regex: '^\w+(\.\w+)?(\.(code|status)\([^)]*\))?\.(json|send|end|text|body)\('
+      all:
+        - { regex: '(?s)\b(status|code|statusCode)\b\W{0,3}\s*(5\d\d)|,\s*50\d\s*\)$' }
+        - { has: { field: arguments, has: { stopBy: end, any: [ { kind: member_expression, regex: '^(err|error|e|ex|exception|cause)\??\.(message|stack)$' }, { kind: call_expression, regex: '^(String|JSON\.stringify)\((err|error|e)\)$' } ] } } }
+      not: { regex: '(?s)^\w+(\.status\([^)]*\))?\.(json|send)\(.*\b(err|error|e|ex)\.(message|stack)\b' }
 ---
 id: error-text-in-answer-go
 language: Go
@@ -211,14 +252,20 @@ severity: error
 message: "R:an-error-answer-hides-the-cause. Log the error and send a reference."
 rule:
   any:
-    - pattern: HTTPException(status_code=500, detail=str($E))
-    - pattern: HTTPException(status_code=500, detail=f$S)
-    - pattern: HTTPException(500, str($E))
-    - pattern: HTTPException(500, detail=str($E))
-    - pattern: JSONResponse($$$A, status_code=500, content={$$$B, "error":str($E), $$$C})
-    - pattern: "jsonify({'error': str($E)})"
-    - pattern: "jsonify({\"error\": str($E)})"
-    - pattern: jsonify(error=str($E))
+    - any:
+        - pattern: HTTPException(status_code=500, detail=str($E))
+        - pattern: HTTPException(status_code=500, detail=f$S)
+        - pattern: HTTPException(500, str($E))
+        - pattern: HTTPException(500, detail=str($E))
+        - pattern: JSONResponse($$$A, status_code=500, content={$$$B, "error":str($E), $$$C})
+        - pattern: "jsonify({'error': str($E)})"
+        - pattern: "jsonify({\"error\": str($E)})"
+        - pattern: jsonify(error=str($E))
+    # Below: shapes from real fixes.
+    - any:
+        - { kind: call, all: [ { has: { field: function, regex: '(^|\.)(HTTPException|JSONResponse|ORJSONResponse|Response|PlainTextResponse|jsonify|make_response|InternalServerError|abort|ProxyException)$' } }, { regex: '(?s)(\b(status_code|status|code)\s*=\s*(50\d|status\.HTTP_50\w+)|\(\s*50\d,|InternalServerError|status\.HTTP_50)' }, { has: { field: arguments, has: { stopBy: end, regex: '^(str|repr)\((e|ex|exc|err|error|exception)\)$|^\{(e|ex|exc|err|error|exception)(![rs])?\}$|^traceback\.format_exc\(\)$', any: [ { kind: call }, { kind: interpolation } ] } } } ], not: { any: [ { regex: '^HTTPException\((status_code=)?500, (detail=)?(str\(|f)' }, { regex: '^jsonify\(' } ] } }
+        - { kind: return_statement, regex: '(?s)^return\s+(jsonify\()?\{.*\b(str|repr)\((e|ex|exc|err|error|exception)\).*\}\)?,\s*50\d$' }
+        - { kind: return_statement, regex: '(?s)^return\s+\w*Response\(\s*.*\b(str|repr)\((e|ex|exc|err|error|exception)\).*\b50\d', not: { regex: '=\s*50\d' } }
 ---
 id: ok-with-an-error-inside-js
 language: Tsx
@@ -251,9 +298,16 @@ language: Go
 severity: error
 message: "R:every-request-has-a-limit. Wrap the body in http.MaxBytesReader."
 rule:
-  kind: call_expression
-  has: { field: function, regex: '^(io|ioutil)\.ReadAll$' }
-  regex: '\((r|req|request|c\.Request|ctx\.Request)\.Body\)$'
+  any:
+    - kind: call_expression
+      has: { field: function, regex: '^(io|ioutil)\.ReadAll$' }
+      regex: '\((r|req|request|c\.Request|ctx\.Request)\.Body\)$'
+      not: { inside: { stopBy: end, any: [ { kind: function_declaration }, { kind: method_declaration }, { kind: func_literal } ], regex: 'MaxBytes' } }
+    # Below: shapes from real fixes.
+    - any:
+        - { kind: call_expression, regex: '^(io|ioutil)\.ReadAll\((ctx|c|r|req|request)(\.Request|\.Req|\(\))?(\.\w+)?\.(Body|Body\(\))\)$', not: { regex: '^(io|ioutil)\.ReadAll\((r|req|request|c\.Request|ctx\.Request)\.Body\)$' } }
+        - { kind: call_expression, regex: '^\w+\.ReadFrom\((r|req|request|c\.Request|ctx\.Request|ctx\.Req)\.Body\)$' }
+        - { kind: call_expression, regex: '^(json|xml)\.NewDecoder\((r|req|request|c\.Request|ctx\.Request|ctx\.Req)\.Body\)$', not: { inside: { stopBy: end, any: [ { kind: function_declaration }, { kind: method_declaration }, { kind: func_literal } ], regex: 'MaxBytes|LimitReader' } } }
 ---
 id: fetch-of-request-value-js
 language: Tsx
@@ -326,3 +380,78 @@ rule:
   kind: call_expression
   has: { field: function, regex: '(^|\.)(gunzip|inflate|inflateRaw|unzip|brotliDecompress|zstdDecompress)(Sync)?$' }
   not: { regex: 'maxOutputLength' }
+---
+id: return-address-by-prefix-py
+language: Python
+severity: error
+message: "R:a-return-address-is-parsed-before-it-is-followed. A leading / does not keep a browser here: //evil.example passes."
+rule:
+  kind: call
+  regex: '(?i)^[\w.]*(redirect|return|callback|next|continue|dest)[\w.]*\.startswith\(["'']/["'']\)$'
+---
+id: path-becomes-an-address-go
+language: Go
+severity: error
+message: "R:a-return-address-is-parsed-before-it-is-followed. The path may begin with //, and then it names another host. Clean it to one slash first."
+rule:
+  kind: call_expression
+  regex: '^(http\.Redirect\(\s*\w+,\s*\w+,|\w+\.Redirect\([\w.]+,)\s*[^,]*(URL\.Path|\bpath|\bp|\buri)\b\s*(\+\s*"/")?'
+  not: { regex: '(?i)(sanit|clean|safe)' }
+---
+id: redirect-to-request-value-php
+language: Php
+severity: error
+message: "R:a-return-address-is-parsed-before-it-is-followed. This sends the user to an address from the request."
+rule:
+  any:
+    - { kind: function_call_expression, regex: '(?i)^header\(\s*[''"]Location:.*\$_(GET|POST|REQUEST|COOKIE)' }
+    - { kind: object_creation_expression, regex: '^new RedirectResponse\(\s*\$(_GET|_REQUEST|redirect_?[uU]rl|request->)' }
+---
+id: forwarded-header-read-ruby
+language: Ruby
+severity: error
+message: "R:a-forwarded-address-is-a-claim. The client can write this header."
+rule:
+  kind: element_reference
+  regex: '(?i)\[["''](http_x_forwarded_(for|host)|x-forwarded-(for|host)|http_x_real_ip|http_client_ip|x-real-ip)["'']\]$'
+---
+id: first-forwarded-address-js
+language: Tsx
+severity: error
+message: "R:a-forwarded-address-is-a-claim. The first address of the list is the one the client wrote. Count from the right, over your own proxies."
+rule:
+  any: [ { kind: subscript_expression }, { kind: call_expression } ]
+  regex: '(?is)^[^;{]*(forwarded|xff)[^;{]{0,60}\.split\(\s*["'']\s*,\s*["'']\s*\)\s*(\??\.?\[0\]|\.at\(0\)|\.shift\(\)|\.find\()'
+---
+id: body-limit-is-none-js
+language: Tsx
+severity: error
+message: "R:every-request-has-a-limit. This limit is none: one request may fill the memory. Give each route the size that it needs."
+rule:
+  any:
+    - { kind: pair, regex: '(?i)^(limit|bodyLimit|sizeLimit|fileSize|maxBodySize):\s*(["'']\s*(\d+\s*gb|[1-9]\d{3,}\s*mb)["'']|Infinity|Number\.MAX_SAFE_INTEGER)$' }
+    - { kind: assignment_expression, regex: '(?i)^\w*(limit|size)\w*\s*=\s*["'']\d+\s*gb["'']$' }
+    - { kind: variable_declarator, regex: '(?i)^\w*(limit|size)\w*\s*=\s*["'']\d+\s*gb["'']$' }
+---
+id: unpacked-without-limit-py
+language: Python
+severity: error
+message: "R:a-size-limit-counts-the-unpacked-bytes. Unpack a part at a time, and stop at the limit."
+rule:
+  any:
+    - { kind: call, regex: '^(gzip|bz2|lzma|zstd|brotli)\.decompress\(' }
+    - { kind: call, regex: '^zlib\.decompress\([^,]*\)$' }
+    - { kind: call, regex: '\.(extractall)\(', not: { inside: { stopBy: end, kind: function_definition, regex: '(file_size|\.size\b|MAX_\w+)' } } }
+---
+id: unpacked-without-limit-rust
+language: Rust
+severity: error
+message: "R:a-size-limit-counts-the-unpacked-bytes. Read through take(limit + 1)."
+rule:
+  kind: call_expression
+  regex: '\.read_to_(end|string)\([^()]*\)$'
+  inside:
+    stopBy: end
+    kind: function_item
+    regex: '(GzDecoder|ZlibDecoder|DeflateDecoder|BrotliDecoder|MultiGzDecoder|FrameDecoder|zstd::\w*Decoder)'
+    not: { regex: '\.take\(' }

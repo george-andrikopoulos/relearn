@@ -54,4 +54,4 @@ hits="$(printf '%s\n' "$hits" | grep -vF -- 'allow:validator')"
 } >&2
 exit 2
 
-# <!-- relearn:generated v0.1.0 sha256=7bbed4493a813a98f8e06bf387bec0672731c7c18330964d28b671a13aa189dd rules=R:parse-dont-validate -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.8.0 sha256=7bbed4493a813a98f8e06bf387bec0672731c7c18330964d28b671a13aa189dd rules=R:parse-dont-validate -- DO NOT EDIT; regenerate with `relearn build` -->

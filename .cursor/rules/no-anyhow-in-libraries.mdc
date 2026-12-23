@@ -22,4 +22,4 @@ use thiserror::Error;   // an enum with a variant per failure
 
 Failure-mode check: **can a caller of this library match on each way a call fails?**
 
-<!-- relearn:generated v0.1.0 sha256=64d64d5a7b1f5b366ddd643b6a3de9d3a74145d2361ff7b828c0e938ec0684e6 rules=R:no-anyhow-in-libraries -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=64d64d5a7b1f5b366ddd643b6a3de9d3a74145d2361ff7b828c0e938ec0684e6 rules=R:no-anyhow-in-libraries -- DO NOT EDIT; regenerate with `relearn build` -->

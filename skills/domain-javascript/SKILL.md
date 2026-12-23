@@ -1,6 +1,6 @@
 ---
 name: domain-javascript
-description: "Engineering discipline for working in javascript. Covers: a long task blocks every other; a string is counted in code units; a binding is const and never var; a callback receives more than you named; a callback you were given can throw; a caught value is unknown; a date string says its zone; a delay is a minimum and has a ceiling; a dictionary is a map; a fetch resolves on an error status; a global regex keeps its place; a key press may belong to the input method; a listener is removed by its owner; a method passed is unbound; a number is not an integer; a regex can take exponential time; an array is walked with for of; an error event needs a listener; an import cycle reads a name too early; an install runs other peoples code; every promise is awaited or handled; json drops what it cannot say; nullish is not falsy; plain javascript can be type checked; readonly is a compile time promise; sort takes a comparator; state read before an await is stale after it; text never becomes html"
+description: "Engineering discipline for working in javascript. Covers: a binding is const and never var; a callback receives more than you named; a callback you were given can throw; a caught value is unknown; a date string says its zone; a delay is a minimum and has a ceiling; a dictionary is a map; a fetch resolves on an error status; a global regex keeps its place; a key press may belong to the input method; a listener is removed by its owner; a long task blocks every other; a method passed is unbound; a number is not an integer; a regex can take exponential time; a string is counted in code units; an array is walked with for of; an error event needs a listener; an import cycle reads a name too early; an install runs other peoples code; every promise is awaited or handled; json drops what it cannot say; nullish is not falsy; plain javascript can be type checked; readonly is a compile time promise; sort takes a comparator; state read before an await is stale after it; text never becomes html"
 ---
 
 # domain: javascript rules
@@ -364,6 +364,8 @@ what makes that line run?**
 
 ## A long synchronous task stops every timer, request and click, so split it or move it to a worker [R:a-long-task-blocks-every-other]
 
+> Partly held by lint:n/no-sync + lint:@typescript-eslint/require-await + pack-test:tools/loop-watch.ts where the controls pack is installed; how long a loop, a sort or a JSON.parse holds the thread, where no test runs it with the largest input is held by this instruction alone, and without the pack so is the whole rule.
+
 One thread runs all of a program's JavaScript. While a function runs, nothing else does: no other
 request is answered, no timer fires, no click is handled. A 10 ms timer set before a 300 ms loop
 fires at about 300 ms.
@@ -487,6 +489,8 @@ Failure-mode check, for each pattern that meets outside text: **how long does it
 input allowed, when the last character is wrong?**
 
 ## length, slice and indexing count UTF-16 code units, not characters [R:a-string-is-counted-in-code-units]
+
+> Partly held by lint:relearn/text-limit + lint:relearn/text-cut + lint:relearn/chunk-decoded-alone where the controls pack is installed; two spellings compared without normalize, and a limit or a cut written as a bare number is held by this instruction alone, and without the pack so is the whole rule.
 
 | Text | `length` | Code points, `[...s].length` | Seen by a person |
 |---|---|---|---|
@@ -880,4 +884,4 @@ It is `[R:a-value-is-bound-never-spliced]` for a page instead of a query.
 Failure-mode check, for each place that text reaches the page: **what happens if it is
 `<img src=x onerror=alert(1)>`?**
 
-<!-- relearn:generated v0.1.0 sha256=aaf50b8b9bbce7952aca2cf4567e29105d25a8fed94610797e92f99601ac2e33 rules=R:a-binding-is-const-and-never-var,R:a-callback-receives-more-than-you-named,R:a-callback-you-were-given-can-throw,R:a-caught-value-is-unknown,R:a-date-string-says-its-zone,R:a-delay-is-a-minimum-and-has-a-ceiling,R:a-dictionary-is-a-map,R:a-fetch-resolves-on-an-error-status,R:a-global-regex-keeps-its-place,R:a-key-press-may-belong-to-the-input-method,R:a-listener-is-removed-by-its-owner,R:a-long-task-blocks-every-other,R:a-method-passed-is-unbound,R:a-number-is-not-an-integer,R:a-regex-can-take-exponential-time,R:a-string-is-counted-in-code-units,R:an-array-is-walked-with-for-of,R:an-error-event-needs-a-listener,R:an-import-cycle-reads-a-name-too-early,R:an-install-runs-other-peoples-code,R:every-promise-is-awaited-or-handled,R:json-drops-what-it-cannot-say,R:nullish-is-not-falsy,R:plain-javascript-can-be-type-checked,R:readonly-is-a-compile-time-promise,R:sort-takes-a-comparator,R:state-read-before-an-await-is-stale-after-it,R:text-never-becomes-html -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=9cec0d8dc209ba5b9aa53c671feae6f7d2d8a5b976a25197c310a91cca6e25ae rules=R:a-binding-is-const-and-never-var,R:a-callback-receives-more-than-you-named,R:a-callback-you-were-given-can-throw,R:a-caught-value-is-unknown,R:a-date-string-says-its-zone,R:a-delay-is-a-minimum-and-has-a-ceiling,R:a-dictionary-is-a-map,R:a-fetch-resolves-on-an-error-status,R:a-global-regex-keeps-its-place,R:a-key-press-may-belong-to-the-input-method,R:a-listener-is-removed-by-its-owner,R:a-long-task-blocks-every-other,R:a-method-passed-is-unbound,R:a-number-is-not-an-integer,R:a-regex-can-take-exponential-time,R:a-string-is-counted-in-code-units,R:an-array-is-walked-with-for-of,R:an-error-event-needs-a-listener,R:an-import-cycle-reads-a-name-too-early,R:an-install-runs-other-peoples-code,R:every-promise-is-awaited-or-handled,R:json-drops-what-it-cannot-say,R:nullish-is-not-falsy,R:plain-javascript-can-be-type-checked,R:readonly-is-a-compile-time-promise,R:sort-takes-a-comparator,R:state-read-before-an-await-is-stale-after-it,R:text-never-becomes-html -- DO NOT EDIT; regenerate with `relearn build` -->

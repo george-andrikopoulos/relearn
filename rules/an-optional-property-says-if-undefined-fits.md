@@ -6,7 +6,7 @@ home = { kind = "domain", name = "typescript" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits radix-ui primitives 4a49a343; react-router fc85db63; floating-ui 73c1f762; better-auth 2f6ca3f37; typescript-eslint 716b7833e; TanStack query 6c067817d; redux-toolkit ff237714 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:relearn/optional-takes-undefined + lint:relearn/defaults-by-spread", uncovered = "a public type whose name does not say that it holds options", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Seven projects had changed code for it: most of them their published types, and redux-toolkit the reading side."
 +++
 

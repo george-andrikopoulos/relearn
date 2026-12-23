@@ -1,0 +1,1 @@
+{ "infra/iam/roles.tf": "resource \"aws_iam_role\" \"app\" {}\n", "infra/net/vpc.tf": "resource \"aws_vpc\" \"main\" {}\n", ".github/CODEOWNERS": "* @example/dev\n/infra/ # nobody\n/infra/iam/ @example/security\n/.github/ @example/security\n" }

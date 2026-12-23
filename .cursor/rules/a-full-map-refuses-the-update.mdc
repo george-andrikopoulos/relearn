@@ -35,4 +35,4 @@ Failure-mode check: **when this map is full, which counter moves, and who reads 
 A counter nobody reads is `[R:signal-needs-a-consequence]`. The same refusal on an event channel is
 `[R:a-dropped-event-is-counted]`.
 
-<!-- relearn:generated v0.1.0 sha256=c403888312ac6a5e2c5463d1628f3379e1c87f65753d5b68d675887238f99afe rules=R:a-full-map-refuses-the-update -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=c403888312ac6a5e2c5463d1628f3379e1c87f65753d5b68d675887238f99afe rules=R:a-full-map-refuses-the-update -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -32,4 +32,4 @@ This is `[R:verdict-survives-the-channel]` for a toolchain with several success 
 Failure-mode check: **which command produced the exit 0 I am about to call proved, and which
 modules did it leave out?**
 
-<!-- relearn:generated v0.1.0 sha256=33db7c3db49535a0ab6fc58c0fa25aae29d785f63899bf6c0d70f8950d5546a3 rules=R:only-a-program-build-gives-a-verdict -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=33db7c3db49535a0ab6fc58c0fa25aae29d785f63899bf6c0d70f8950d5546a3 rules=R:only-a-program-build-gives-a-verdict -- DO NOT EDIT; regenerate with `relearn build` -->

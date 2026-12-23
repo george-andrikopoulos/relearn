@@ -12,6 +12,10 @@
     "relearn/track-can-shrink": true,
     "relearn/no-fixed-width": true,
 
+    "property-layout-mappings": ["flow-relative", { "ignoreProperties": ["/^(?!.*(left|right))/"] }],
+    "value-keyword-layout-mappings": ["flow-relative", { "ignoreKeywords": ["top", "bottom", "vertical", "horizontal"] }],
+    "relearn/sides-in-a-shorthand": true,
+
     "relearn/motion-is-asked-for": true,
     "rule-selector-property-disallowed-list": { "/^(html|:root)$/": ["font-size"] },
 

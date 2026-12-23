@@ -43,4 +43,4 @@ number says so?**
 This is the bounded half of `[R:a-queue-without-a-bound-has-no-overload-behaviour]`: refusal, made
 visible. The same refusal on a map update is `[R:a-full-map-refuses-the-update]`.
 
-<!-- relearn:generated v0.1.0 sha256=1dbd2520ed8d502227c2a36a2412123621e45146b6efb85a5ee61309dde80f7b rules=R:a-dropped-event-is-counted -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=1dbd2520ed8d502227c2a36a2412123621e45146b6efb85a5ee61309dde80f7b rules=R:a-dropped-event-is-counted -- DO NOT EDIT; regenerate with `relearn build` -->

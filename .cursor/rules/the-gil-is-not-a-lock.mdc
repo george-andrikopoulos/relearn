@@ -45,4 +45,4 @@ both builds.
 Failure-mode check, for every piece of state two threads can reach: **which lock covers the
 whole invariant, and what happens if the switch comes between these two lines?**
 
-<!-- relearn:generated v0.1.0 sha256=550833542825e8a8668da834d92fc9e746f08fef55abd7a378177081231cf980 rules=R:the-gil-is-not-a-lock -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=550833542825e8a8668da834d92fc9e746f08fef55abd7a378177081231cf980 rules=R:the-gil-is-not-a-lock -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -41,4 +41,4 @@ Failure-mode check: **with the limit set to 1, how often does the other side see
 
 How long to wait between them is `[R:a-wait-is-capped-before-it-grows]`.
 
-<!-- relearn:generated v0.1.0 sha256=e3c6d0b8352ced1f1560438986ac7e97f8172afc462c85728a7e06701c36ca22 rules=R:a-retry-limit-counts-retries -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=e3c6d0b8352ced1f1560438986ac7e97f8172afc462c85728a7e06701c36ca22 rules=R:a-retry-limit-counts-retries -- DO NOT EDIT; regenerate with `relearn build` -->

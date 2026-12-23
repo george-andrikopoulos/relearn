@@ -54,4 +54,4 @@ hits="$(printf '%s\n' "$hits" | grep -vF -- 'allow:let-underscore')"
 } >&2
 exit 2
 
-# <!-- relearn:generated v0.1.0 sha256=3d810063664449c5be1ad125aab9b90c5177067ff8483d0da505a5f07f72f7d5 rules=R:no-let-underscore-on-a-local -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.8.0 sha256=3d810063664449c5be1ad125aab9b90c5177067ff8483d0da505a5f07f72f7d5 rules=R:no-let-underscore-on-a-local -- DO NOT EDIT; regenerate with `relearn build` -->

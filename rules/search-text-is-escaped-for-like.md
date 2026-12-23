@@ -6,7 +6,7 @@ home = { kind = "domain", name = "sql" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits discourse 20c48bef71, 2a7085d05a; zitadel 8bc56f6fe; strapi 5515b29fed; mastodon 8152584cf; metabase 90b3db6dec; hibernate-orm e17cdef9c4 -- read 2026-12-23"
-status = { kind = "partial", by = "lint:Relearn_RL11 + pack-property:law:search_text_is_no_pattern", uncovered = "a pattern put together in the program", date = "2026-12-23" }
+status = { kind = "partial", by = "lint:Relearn_RL11 + lint:like-from-text-py + pack-property:law:search_text_is_no_pattern", uncovered = "a pattern that a query builder makes", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Six projects had fixed it. In one of them it disclosed data. The examples ran on SQLite 3.50.4 and PostgreSQL 18.7."
 +++
 

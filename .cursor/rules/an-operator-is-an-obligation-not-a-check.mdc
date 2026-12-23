@@ -35,4 +35,4 @@ the check's place**.
 Failure-mode check, for each index and operator: **if the proofs were skipped in this build, what
 happens on the bad value?**
 
-<!-- relearn:generated v0.1.0 sha256=82d0ab051e843c3df12548d43a42ef55abe7d45b6cb118b8873e26868e396fa4 rules=R:an-operator-is-an-obligation-not-a-check -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=82d0ab051e843c3df12548d43a42ef55abe7d45b6cb118b8873e26868e396fa4 rules=R:an-operator-is-an-obligation-not-a-check -- DO NOT EDIT; regenerate with `relearn build` -->

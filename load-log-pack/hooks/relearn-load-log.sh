@@ -87,4 +87,4 @@ jq -nc \
     load_reason: ($reason | opt)}' >>"$log" || fail "cannot append to $log"
 exit 0
 
-# <!-- relearn:generated v0.1.0 sha256=f5fd5111b690c39141029768ccba2d29423fc14b02d30c96284a8569eb2d3191 rules= -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.8.0 sha256=f5fd5111b690c39141029768ccba2d29423fc14b02d30c96284a8569eb2d3191 rules= -- DO NOT EDIT; regenerate with `relearn build` -->

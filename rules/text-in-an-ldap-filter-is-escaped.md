@@ -6,7 +6,7 @@ home = { kind = "domain", name = "iam" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits gitea 6efbe4943; keycloak c8009b4627; authentik a1076d784; dex 3705207, for the password; metabase 51bb58265c and vault eadbe9650, for a name -- read 2026-12-23; RFC 4514 2.4; RFC 4515 3"
-status = { kind = "partial", by = "type:E0423 + lint:ldap-filter-from-text-go + pack-test:blackbox:text-in-an-ldap-filter-is-escaped", uncovered = "a filter put together with `+` or in a variable", date = "2026-12-23" }
+status = { kind = "partial", by = "type:E0423 + lint:ldap-filter-from-text-go + pack-test:blackbox:text-in-an-ldap-filter-is-escaped + lint:ldap-filter-from-text-py", uncovered = "a filter whose text comes from the configuration", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Three projects had fixed it: gitea, keycloak and authentik. authelia 47b34b402 is the mistake and not a repair: it put the escaping of a name into a filter. dex had escaped the password too, and metabase and vault repaired the escaping of a name. The example ran on OpenLDAP 2.6.13."
 +++
 

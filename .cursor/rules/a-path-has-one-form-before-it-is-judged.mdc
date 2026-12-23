@@ -42,4 +42,4 @@ Failure-mode check: **do the check and the router read the same value, or two sp
 
 The same for a user name is in `[R:authorization-is-per-object-and-fails-closed]`.
 
-<!-- relearn:generated v0.1.0 sha256=3a606e88e5ce907768e9bad6f3ffcbd6aa8193be1a7105ec5c483a4a92114afc rules=R:a-path-has-one-form-before-it-is-judged -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=3a606e88e5ce907768e9bad6f3ffcbd6aa8193be1a7105ec5c483a4a92114afc rules=R:a-path-has-one-form-before-it-is-judged -- DO NOT EDIT; regenerate with `relearn build` -->

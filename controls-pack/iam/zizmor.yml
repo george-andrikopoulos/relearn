@@ -1,0 +1,8 @@
+# Run from the root of a repository: zizmor --offline --config zizmor.yml .
+# Two audits hold a rule of this pack; the others are zizmor's own advice.
+#   dangerous-triggers      [R:a-forks-code-never-runs-with-your-secrets]
+#   use-trusted-publishing  [R:a-workload-holds-no-stored-key]
+# A `# zizmor: ignore[...]` comment switches an audit off for a line: read each one in review.
+rules:
+  dangerous-triggers: { disable: false }
+  use-trusted-publishing: { disable: false }

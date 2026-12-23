@@ -41,4 +41,4 @@ Java forms.
 Failure-mode check, for every error this function receives: **if it happens in production, does
 the log line say which input, at which layer, caused it?**
 
-<!-- relearn:generated v0.1.0 sha256=a35c3ebbf11034e7d916b0c86f794d33ac956f7b803d4412f57cd42e18d36f4c rules=R:every-error-is-checked-and-wrapped -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=a35c3ebbf11034e7d916b0c86f794d33ac956f7b803d4412f57cd42e18d36f4c rules=R:every-error-is-checked-and-wrapped -- DO NOT EDIT; regenerate with `relearn build` -->

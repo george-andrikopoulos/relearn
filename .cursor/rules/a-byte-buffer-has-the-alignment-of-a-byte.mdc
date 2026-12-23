@@ -44,4 +44,4 @@ Failure-mode check: **what in the type of this buffer says that its address is a
 
 The other promises of a reference are `[R:a-reference-promises-more-than-a-pointer]`.
 
-<!-- relearn:generated v0.1.0 sha256=c3442ce91a4531ce3816459116fb16e70c426fd5e17c68788dbd6c569150adbb rules=R:a-byte-buffer-has-the-alignment-of-a-byte -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=c3442ce91a4531ce3816459116fb16e70c426fd5e17c68788dbd6c569150adbb rules=R:a-byte-buffer-has-the-alignment-of-a-byte -- DO NOT EDIT; regenerate with `relearn build` -->

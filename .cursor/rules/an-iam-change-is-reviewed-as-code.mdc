@@ -6,6 +6,8 @@ alwaysApply: false
 
 # An IAM change -- a role, a policy, a trust, a grant -- is made in version-controlled code, reviewed for what it grants, linted, and reconciled against what is live [R:an-iam-change-is-reviewed-as-code]
 
+> Partly held by pack-detector:trail-check + pack-detector:owners-check + lint:grant-made-by-hand where the controls pack is installed; what a reviewer approves, and drift that is older than the audit log that is read is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from AWS IAM Access Analyzer, policy validation and custom policy checks; Google Cloud, Policy Intelligence and organisation policy constraints; the Open Policy Agent and Cedar policy languages.
 
 IAM configuration is the most security-sensitive code in the estate, and the code most often
@@ -32,4 +34,4 @@ changed by hand.
 Failure-mode check: **for the last permission granted in this account, can I find the pull request,
 the reviewer and the reason?**
 
-<!-- relearn:generated v0.1.0 sha256=6d0970e5c9542ce6a5045ae1c0441efe7b3b570457a21bc3f48be589305a914a rules=R:an-iam-change-is-reviewed-as-code -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=6caf0611e3a5184b4e03e8d4e56bf5d79041be101397ccb0144f852d75a357d9 rules=R:an-iam-change-is-reviewed-as-code -- DO NOT EDIT; regenerate with `relearn build` -->

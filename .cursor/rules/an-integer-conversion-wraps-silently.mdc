@@ -44,4 +44,4 @@ Money is never a float and never an `int` that can wrap (`[R:money-is-not-a-floa
 Failure-mode check, for every integer conversion: **what is the largest and the most negative
 value that can arrive here, and does the target type hold both?**
 
-<!-- relearn:generated v0.1.0 sha256=969166b538c06422b1aad92a01bd3487aefa46e805d6d747ca9901b9f61166e6 rules=R:an-integer-conversion-wraps-silently -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=969166b538c06422b1aad92a01bd3487aefa46e805d6d747ca9901b9f61166e6 rules=R:an-integer-conversion-wraps-silently -- DO NOT EDIT; regenerate with `relearn build` -->

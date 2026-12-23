@@ -54,4 +54,4 @@ hits="$(printf '%s\n' "$hits" | grep -vF -- 'allow:pub-field')"
 } >&2
 exit 2
 
-# <!-- relearn:generated v0.1.0 sha256=6bdc1a25ac82cee35678f575504291614b89176ae87f4c1d41142d180683b602 rules=R:private-fields-only -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.8.0 sha256=6bdc1a25ac82cee35678f575504291614b89176ae87f4c1d41142d180683b602 rules=R:private-fields-only -- DO NOT EDIT; regenerate with `relearn build` -->

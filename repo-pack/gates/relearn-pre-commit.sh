@@ -171,4 +171,4 @@ for selected in "$@"; do
 done
 exit "$blocked"
 
-# <!-- relearn:generated v0.1.0 sha256=1be581078dd310636a5c0a39a59959429533579bc40c65a5f9c0add8ed783313 rules=R:features-ledger-names-its-artefact,R:no-secrets-in-config-repo,R:no-tool-attribution-in-public-artefacts -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.8.0 sha256=1be581078dd310636a5c0a39a59959429533579bc40c65a5f9c0add8ed783313 rules=R:features-ledger-names-its-artefact,R:no-secrets-in-config-repo,R:no-tool-attribution-in-public-artefacts -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -45,4 +45,4 @@ verification consumes can be neither reused nor skipped.
 Failure-mode check: **if an attacker replays yesterday's assertion, or one signed for another
 origin, which check refuses it?**
 
-<!-- relearn:generated v0.1.0 sha256=98ffbaa290fc6e1c3985594f04f6dd667368e42f6afa53da71e1b9d9dcff1af4 rules=R:a-webauthn-ceremony-is-verified-server-side -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=98ffbaa290fc6e1c3985594f04f6dd667368e42f6afa53da71e1b9d9dcff1af4 rules=R:a-webauthn-ceremony-is-verified-server-side -- DO NOT EDIT; regenerate with `relearn build` -->

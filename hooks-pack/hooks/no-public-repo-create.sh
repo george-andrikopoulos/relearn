@@ -54,4 +54,4 @@ hits="$(printf '%s\n' "$hits" | grep -vF -- 'allow:public-repo')"
 } >&2
 exit 2
 
-# <!-- relearn:generated v0.1.0 sha256=61f5ab0bed5cd8d8be98f43f7753022c41ee09a87e86b9e21cad6142de2c2186 rules=R:repository-private-by-default -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.8.0 sha256=61f5ab0bed5cd8d8be98f43f7753022c41ee09a87e86b9e21cad6142de2c2186 rules=R:repository-private-by-default -- DO NOT EDIT; regenerate with `relearn build` -->

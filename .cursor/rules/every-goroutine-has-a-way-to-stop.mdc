@@ -48,4 +48,4 @@ if err := g.Wait(); err != nil { ... }            // waits for all; first error 
 Failure-mode check, for every `go` statement: **who waits for this goroutine, and what makes it
 return if the caller has gone?**
 
-<!-- relearn:generated v0.1.0 sha256=313e4a8fae09448307d2469777d9927645b7a7c8671990a085b61d5dc2dda953 rules=R:every-goroutine-has-a-way-to-stop -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=313e4a8fae09448307d2469777d9927645b7a7c8671990a085b61d5dc2dda953 rules=R:every-goroutine-has-a-way-to-stop -- DO NOT EDIT; regenerate with `relearn build` -->

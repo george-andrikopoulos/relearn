@@ -52,4 +52,4 @@ Failure-mode check, for each struct that reaches user space: **which byte of it 
 
 The same hole on the Rust side is `[R:memory-is-written-before-it-is-read]`.
 
-<!-- relearn:generated v0.1.0 sha256=34705321adfb07ce48fa5ab78ed2d9985b279e4ed670cf5d68c8128b378f8160 rules=R:a-struct-for-user-space-is-zeroed-first -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=34705321adfb07ce48fa5ab78ed2d9985b279e4ed670cf5d68c8128b378f8160 rules=R:a-struct-for-user-space-is-zeroed-first -- DO NOT EDIT; regenerate with `relearn build` -->

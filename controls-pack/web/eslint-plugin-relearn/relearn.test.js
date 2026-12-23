@@ -95,6 +95,38 @@ const CASES = {
     hit: ['export const f = (s: string): number => Number(s);'],
     clean: ['export const f = (n: bigint): string => String(n);'],
   },
+  'arrow-keys-ask-direction': {
+    hit: ["export const f = (key: string): number => (key === 'ArrowLeft' ? -1 : 1);", "export const f = (): string => document.dir;"],
+    clean: ["export const f = (key: string, dir: string): boolean => key === (dir === 'ltr' ? 'ArrowLeft' : 'ArrowRight');", "export const f = (key: string): boolean => key === 'ArrowDown';"],
+  },
+  'chunk-decoded-alone': {
+    hit: ["import { createReadStream } from 'node:fs'; export async function f(): Promise<string> { let s = ''; for await (const c of createReadStream('a')) s += c; return s; }"],
+    clean: ["import { createReadStream } from 'node:fs'; export function f(): void { createReadStream('a').on('data', (c) => { console.log(c.toString()); }); }"],
+  },
+  'defaults-by-spread': {
+    hit: ['const defaults = { n: 1 }; export const f = (o: { n?: number | undefined }): object => ({ ...defaults, ...o });'],
+    clean: ['const defaults = { n: 1 }; export const f = (o: { n: number }): object => ({ ...defaults, ...o });', 'export const f = (style: { n: number }, o: { n?: number | undefined }): object => ({ ...style, ...o });'],
+  },
+  'flattened-union': {
+    hit: ["export type A = Omit<{ k: 'a'; x: 1; id: 1 } | { k: 'b'; y: 1; id: 1 }, 'id'>;"],
+    clean: ["export type A = Omit<{ x: 1; id: 1 }, 'id'>;", 'export type A<T, K extends keyof T> = Omit<T, K>;'],
+  },
+  'hidden-by-hand': {
+    hit: ["export const f = (e: HTMLElement): void => { e.inert = true; };", "export const f = (e: Element): void => { e.toggleAttribute('inert'); };"],
+    clean: ["export const f = (e: HTMLElement): void => { e.hidden = true; };", "export const f = (e: Element): void => { e.setAttribute('aria-hidden', 'false'); };"],
+  },
+  'optional-takes-undefined': {
+    hit: [{ code: 'export interface Options { n?: number }', output: 'export interface Options { n?: number | undefined }' }, { code: 'export interface Options { f?: () => void }', output: 'export interface Options { f?: (() => void) | undefined }' }],
+    clean: ['interface Options { n?: number } export const f = (o: Options): number => o.n ?? 1;', 'export interface User { n?: number }', 'export interface Options { n?: number | undefined; u?: unknown }'],
+  },
+  'physical-side': {
+    hit: ['export const a = <p style={{ paddingRight: 1 }}>1</p>;', 'export const a = <p className={`x left-0`}>1</p>;'],
+    clean: ['export const a = <p style={{ paddingTop: 1 }}>1</p>;', 'export const a = <p className="pt-1 leftover">1</p>;'],
+  },
+  'text-limit': {
+    hit: ['export const f = (s: string, max: number): boolean => s.length > max;', 'export const f = (s: string, limit: number): string => s.slice(0, limit);'],
+    clean: ['export const f = (s: string[], max: number): boolean => s.length > max;', 'export const f = (s: string, n: number): string => s.slice(0, n);'],
+  },
 };
 
 for (const name of Object.keys(relearn.rules)) {
@@ -103,6 +135,6 @@ for (const name of Object.keys(relearn.rules)) {
   const filename = path.join(root, 'cases', 'a-key-press-may-belong-to-the-input-method', 'hit.tsx');
   tester.run(name, relearn.rules[name], {
     valid: cases.clean.map((code) => ({ code, filename })),
-    invalid: cases.hit.map((code) => ({ code, filename, errors: 1 })),
+    invalid: cases.hit.map((hit) => ({ ...(typeof hit === 'string' ? { code: hit } : hit), filename, errors: 1 })),
   });
 }

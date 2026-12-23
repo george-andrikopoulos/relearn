@@ -43,4 +43,4 @@ Failure-mode check: **if the parent has called this once and then forks, what do
 
 The Python side is `[R:a-forked-child-has-locks-and-no-threads]`.
 
-<!-- relearn:generated v0.1.0 sha256=1ceba6b58c5f384a2205ae512142ba5bc6e9585f3c48e668947c809327290baf rules=R:a-rust-thread-pool-does-not-survive-a-fork -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=1ceba6b58c5f384a2205ae512142ba5bc6e9585f3c48e668947c809327290baf rules=R:a-rust-thread-pool-does-not-survive-a-fork -- DO NOT EDIT; regenerate with `relearn build` -->

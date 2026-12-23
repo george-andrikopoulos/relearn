@@ -54,4 +54,4 @@ hits="$(printf '%s\n' "$hits" | grep -vF -- 'allow:string-error')"
 } >&2
 exit 2
 
-# <!-- relearn:generated v0.1.0 sha256=28a94a0847e247c8e246f9248f468bf0b7b421f2f884f83e62a5959a8fe6e831 rules=R:errors-name-what-failed -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.8.0 sha256=28a94a0847e247c8e246f9248f468bf0b7b421f2f884f83e62a5959a8fe6e831 rules=R:errors-name-what-failed -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -47,4 +47,4 @@ ruff's `SIM115` flags an `open` outside `with`, but not a socket, a `TemporaryDi
 Failure-mode check, for every resource: **if the next line raises, which construct releases
 this?** If the answer is the garbage collector, nothing does on a schedule anyone controls.
 
-<!-- relearn:generated v0.1.0 sha256=04af4ab3b32e53f6f70908d489a655bc81c5e4dc3a2f803b903611a03dd5f88f rules=R:a-with-block-owns-the-resource -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=04af4ab3b32e53f6f70908d489a655bc81c5e4dc3a2f803b903611a03dd5f88f rules=R:a-with-block-owns-the-resource -- DO NOT EDIT; regenerate with `relearn build` -->

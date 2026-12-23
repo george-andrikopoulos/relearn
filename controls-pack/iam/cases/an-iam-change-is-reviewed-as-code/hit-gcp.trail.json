@@ -1,0 +1,2 @@
+{ "pipelines": ["arn:aws:iam::111122223333:role/apply-iam"], "trail": [
+  { "timestamp": "2026-06-01T10:04:00Z", "protoPayload": { "methodName": "SetIamPolicy", "authenticationInfo": { "principalEmail": "somebody@example.com" } } } ] }

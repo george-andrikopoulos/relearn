@@ -39,4 +39,4 @@ and "less" once?**
 Rust and not only Rust: Java's sort throws "Comparison method violates its general contract!" for the same
 reason. The type that keeps NaN out is `[R:parse-dont-validate]`.
 
-<!-- relearn:generated v0.1.0 sha256=88ba3b8ee014d5ffa1187fed3827e653a6fb8b047baf69ae3ae056b57ad36c1b rules=R:a-comparator-is-a-total-order -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=88ba3b8ee014d5ffa1187fed3827e653a6fb8b047baf69ae3ae056b57ad36c1b rules=R:a-comparator-is-a-total-order -- DO NOT EDIT; regenerate with `relearn build` -->

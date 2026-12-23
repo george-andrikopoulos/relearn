@@ -46,4 +46,4 @@ git log --grep='Co-Authored-By' --oneline | wc -l                              #
 Failure-mode check, for any tool that can sign its own work: **what would I see if this were on,
 and have I looked at that rather than at a document about it?**
 
-<!-- relearn:generated v0.1.0 sha256=d890040c32ec189934e7f1818d3aa18881e2c60bcd31f3a147d2af526fea0e32 rules=R:no-tool-attribution-in-public-artefacts -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=d890040c32ec189934e7f1818d3aa18881e2c60bcd31f3a147d2af526fea0e32 rules=R:no-tool-attribution-in-public-artefacts -- DO NOT EDIT; regenerate with `relearn build` -->

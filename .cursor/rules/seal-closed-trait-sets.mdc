@@ -27,4 +27,4 @@ pub trait UnitKind: private::Sealed { fn path_suffix() -> &'static str; }
 Failure-mode check: **can a crate outside this one implement the trait, and does any code here
 assume it cannot?**
 
-<!-- relearn:generated v0.1.0 sha256=67919dda5a77b18ae561d41eac880480c77ffbd5bb976810ecd328413dc84079 rules=R:seal-closed-trait-sets -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=67919dda5a77b18ae561d41eac880480c77ffbd5bb976810ecd328413dc84079 rules=R:seal-closed-trait-sets -- DO NOT EDIT; regenerate with `relearn build` -->

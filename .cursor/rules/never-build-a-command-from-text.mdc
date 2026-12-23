@@ -33,4 +33,4 @@ find . -exec sh -c 'process "$1"' _ {} ';'
 
 Failure-mode check: **who can choose this value, and how many shells will read it?**
 
-<!-- relearn:generated v0.1.0 sha256=8e2d8e1eb8d46d8fb7e0e6c007b417636529c292d761ca2cdeafc3239c65f083 rules=R:never-build-a-command-from-text -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=8e2d8e1eb8d46d8fb7e0e6c007b417636529c292d761ca2cdeafc3239c65f083 rules=R:never-build-a-command-from-text -- DO NOT EDIT; regenerate with `relearn build` -->

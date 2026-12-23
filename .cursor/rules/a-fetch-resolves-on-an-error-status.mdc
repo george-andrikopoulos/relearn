@@ -31,4 +31,4 @@ const order = parseOrder(await res.json());
 Failure-mode check, for each request: **what does this code do with a 500, and with a server that
 never answers?**
 
-<!-- relearn:generated v0.1.0 sha256=0eeb695a078ba0e27f2efe8900330a0369e3b508726afc8fb71d0144468c1655 rules=R:a-fetch-resolves-on-an-error-status -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=0eeb695a078ba0e27f2efe8900330a0369e3b508726afc8fb71d0144468c1655 rules=R:a-fetch-resolves-on-an-error-status -- DO NOT EDIT; regenerate with `relearn build` -->

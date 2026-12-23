@@ -58,4 +58,4 @@ Two neighbours, deliberately separate:
 * `[R:verify-the-abstraction-compiled-away]`: the optimiser removed the work the benchmark was
   timing. That is a warm measurement of nothing at all.
 
-<!-- relearn:generated v0.1.0 sha256=62e783216bf61a1709d06c6c0e26025cbd020a5ebcffeb6b2e0605737a3f49e1 rules=R:a-measurement-matches-the-regime-it-reports -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=62e783216bf61a1709d06c6c0e26025cbd020a5ebcffeb6b2e0605737a3f49e1 rules=R:a-measurement-matches-the-regime-it-reports -- DO NOT EDIT; regenerate with `relearn build` -->

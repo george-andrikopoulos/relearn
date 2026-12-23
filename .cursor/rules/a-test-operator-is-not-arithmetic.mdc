@@ -29,4 +29,4 @@ alwaysApply: false
 
 Failure-mode check: **is this comparing numbers or text, and what is its status when the answer is zero?**
 
-<!-- relearn:generated v0.1.0 sha256=23b2976b10ed2f55b8e568c1b909cc1aa91ed006817c5e54f9aac6174799f2b2 rules=R:a-test-operator-is-not-arithmetic -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=23b2976b10ed2f55b8e568c1b909cc1aa91ed006817c5e54f9aac6174799f2b2 rules=R:a-test-operator-is-not-arithmetic -- DO NOT EDIT; regenerate with `relearn build` -->

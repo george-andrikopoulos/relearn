@@ -39,4 +39,4 @@ Run on Rust 1.96 on Windows. Two different names that are not Unicode became the
 
 Failure-mode check, for each path that becomes text: **who reads it, a person or a program?**
 
-<!-- relearn:generated v0.1.0 sha256=6501e6bab08dae11fc85b60077d42ec4f19732c100bdac986b47045124a34b26 rules=R:a-path-is-not-a-string -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=6501e6bab08dae11fc85b60077d42ec4f19732c100bdac986b47045124a34b26 rules=R:a-path-is-not-a-string -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -1,0 +1,4 @@
+ruleDirs: [ast-grep]
+# One grammar for all of JavaScript and TypeScript, so that each rule is written once.
+languageGlobs:
+  Tsx: ['*.ts', '*.mts', '*.cts', '*.tsx', '*.js', '*.mjs', '*.cjs', '*.jsx']

@@ -54,4 +54,4 @@ hits="$(printf '%s\n' "$hits" | grep -vF -- 'allow:clone')"
 } >&2
 exit 2
 
-# <!-- relearn:generated v0.1.0 sha256=16b5268c7d8ed27ea508af0d5fa1015159dfbb6d6f469c731fdfdf2b61a917f1 rules=R:justify-every-clone -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.8.0 sha256=16b5268c7d8ed27ea508af0d5fa1015159dfbb6d6f469c731fdfdf2b61a917f1 rules=R:justify-every-clone -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -74,4 +74,4 @@ passes locally, the ordering is unverified.
 * `[R:guarantee-needs-a-reader]` applies: an ordering that passes only locally is unverified,
   with the unread state being the hardware's.
 
-<!-- relearn:generated v0.1.0 sha256=10ac61c38b56882adac5b839d7dc32875a82f7326b05c58cb6938351f604fb42 rules=R:verify-ordering-on-the-weakest-target -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=10ac61c38b56882adac5b839d7dc32875a82f7326b05c58cb6938351f604fb42 rules=R:verify-ordering-on-the-weakest-target -- DO NOT EDIT; regenerate with `relearn build` -->

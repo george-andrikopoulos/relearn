@@ -1,0 +1,129 @@
+# SQL that is written inside a program: the linter for .sql files never sees it. Run: ast-grep scan -c sgconfig.yml
+id: like-from-text-py
+language: Python
+severity: error
+message: "R:search-text-is-escaped-for-like. % and _ in the text are patterns. Escape them, and name the ESCAPE character."
+rule:
+  any:
+    - { kind: string, regex: '^[rR]?[fF][rR]?["'']%\{[^}]*\}%?["'']$' }
+    - { kind: binary_operator, regex: '^["'']%["'']\s*\+\s*[\w.\[\]"''()]+(\s*\+\s*["'']%["''])?$', not: { inside: { kind: binary_operator } } }
+    - { kind: call, regex: '\.(not)?i?like\(\s*[fF]["''][^"'']*["'']\)$', not: { regex: '\(\s*f["'']%\{' } }
+  not: { regex: '(?i)(escap|sanit|safe)' }
+---
+id: like-from-text-js
+language: Tsx
+severity: error
+message: "R:search-text-is-escaped-for-like. % and _ in the text are patterns. Escape them, and name the ESCAPE character."
+rule:
+  any:
+    - { kind: template_string, regex: '^`%\$\{[^}]*\}%?`$' }
+    - { kind: template_string, regex: '^`\$\{[^}]*\}%`$', inside: { any: [ { kind: array }, { kind: pair, regex: '(?i)like' }, { kind: arguments, inside: { kind: call_expression, regex: '(?i)(like|where|query|execute|all|get|run)\(' } } ] } }
+    - { kind: binary_expression, regex: '^["'']%["'']\s*\+\s*[\w.()]+\s*\+\s*["'']%["'']$' }
+  not: { regex: '(?i)(escap|sanit|safe)' }
+---
+id: like-from-text-go
+language: Go
+severity: error
+message: "R:search-text-is-escaped-for-like. % and _ in the text are patterns. Escape them, and name the ESCAPE character."
+rule:
+  any:
+    - { kind: binary_expression, regex: '^"%"\s*\+\s*[\w.()]+(\s*\+\s*"%")?$', not: { inside: { kind: binary_expression } } }
+    - { kind: call_expression, regex: '^fmt\.Sprintf\("%%%s(%%)?",' }
+  not: { regex: '(?i)(escap|sanit)' }
+---
+id: like-from-text-rust
+language: Rust
+severity: error
+message: "R:search-text-is-escaped-for-like. % and _ in the text are patterns. Escape them, and name the ESCAPE character."
+rule:
+  kind: macro_invocation
+  regex: '^format!\(\s*"%\{\w*\}%?"'
+  not: { regex: '(?i)(escap|sanit)' }
+---
+id: like-from-text-ruby
+language: Ruby
+severity: error
+message: "R:search-text-is-escaped-for-like. % and _ in the text are patterns. Use sanitize_sql_like."
+rule:
+  kind: string
+  any: [ { regex: '^"%#\{[^}]*\}%?"$' }, { regex: '^"#\{[^}]*\}[^"\s]{0,3}%"$' } ]
+  not: { regex: '(?i)(escap|sanit)' }
+---
+id: sql-from-text-py
+language: Python
+severity: error
+message: "R:a-value-is-bound-never-spliced. Bind the value."
+rule:
+  any:
+    - { kind: string, regex: '(?is)^r?f["'']{1,3}.*\b(select\s|insert\s+into\s|update\s+\S+\s+set\s|delete\s+from\s|where\s).*(=|<|>|like|in|values|,)\s*\(?\s*''%?\{[^}]*\}%?''' }
+    - { kind: string, regex: '(?is)^r?f["'']{1,3}[^<]*(\b(where|and|or|like|in)\s*\(?|=)\s*''%?\{[^}]*\}%?''', not: { regex: '(?is)(https?:|<\w)' }, inside: { any: [ { kind: argument_list, inside: { kind: call, regex: '(?i)(where|condition|filter|clause|query|sql|execute)\w*(\.append)?\(' } }, { kind: assignment, regex: '(?i)^\w*(where|condition|filter|clause|query|sql)' } ] } }
+    - { kind: binary_operator, regex: '(?is)^["'']{1,3}\s*(select\s|insert\s+into\s|update\s+\S+\s+set\s|delete\s+from\s).*''%s''.*["'']\s*%\s*[\(\w]' }
+    - { kind: call, regex: '(?is)^["'']{1,3}\s*(select\s|insert\s+into\s|update\s+\S+\s+set\s|delete\s+from\s).*(=|like)\s*''?\{\w*\}''?.*["'']\.format\(' }
+---
+id: sql-from-text-js
+language: Tsx
+severity: error
+message: "R:a-value-is-bound-never-spliced. Bind the value."
+rule:
+  any:
+    - { kind: template_string, regex: '(?is)^`\s*(select\s|insert\s+into\s|update\s+\S+\s+set\s|delete\s+from\s|with\s+\w+\s+as\s).*((=|<|>|like|in|values|,)\s*\(?\s*''%?\$\{|\w\s*(=|<>|!=)\s*\$\{)' }
+    - { kind: binary_expression, regex: '(?is)^["''](select\s.*\sfrom\s|insert\s+into\s|update\s+\S+\s+set\s|delete\s+from\s)[^+]*(=|like)\s*\\?''?["'']\s*\+', not: { inside: { kind: binary_expression } } }
+  not:
+    any:
+      - { regex: '(?i)(quoteIdent|escapeIdentifier|escapeId|escapeLiteral|\$\{(sql|Prisma|raw)\W)' }
+      - { inside: { kind: call_expression, regex: '^[\w.$<>]*(sql|\$queryRaw|\$executeRaw)(<[^`(]*>)?`' } }
+---
+id: pages-with-no-last-key-py
+language: Python
+severity: error
+message: "R:rows-have-no-order-unless-asked. Rows with the same time have no order among themselves, so a page may repeat or lose one. End the order with a unique key."
+rule:
+  kind: call
+  regex: '(?s)\.order_by\(\s*[\w.\-"'']*(created|updated|modified|time|date|score|count|_at|name|title)\w*["'']?(\.(desc|asc)\(\))?\s*\)(\s*\.\w+\([^()]*\))*\s*\.(limit|offset|slice)\([^()]*\)$'
+  not: { regex: '\.limit\(1\)$' }
+---
+id: pages-with-no-last-key-text-py
+language: Python
+severity: error
+message: "R:rows-have-no-order-unless-asked. Rows with the same time have no order among themselves, so a page may repeat or lose one. End the order with a unique key."
+rule:
+  kind: keyword_argument
+  regex: '^order_by\s*=\s*["'']`?[\w.`]*(creation|created|updated|modified|time|date|score|count)\w*`?( (asc|desc))?["'']$'
+  inside: { kind: argument_list, has: { kind: keyword_argument, regex: '^(limit|limit_page_length|page_length|start|limit_start|offset)\s*=\s*[^1]' } }
+---
+id: pages-with-no-last-key-js
+language: Tsx
+severity: error
+message: "R:rows-have-no-order-unless-asked. Rows with the same time have no order among themselves, so a page may repeat or lose one. End the order with a unique key."
+rule:
+  kind: object
+  all:
+    - { has: { kind: pair, regex: '(?s)^orderBy:\s*\[?\s*\{\s*\w*(created|updated|time|date|score|count|At|name|title)\w*:\s*["'']?\w+["'']?,?\s*\}\s*\]?$' } }
+    - { has: { kind: pair, regex: '^(take|limit|skip|offset)\b' } }
+---
+id: write-transaction-starts-as-a-reader-rust
+language: Rust
+severity: error
+message: "R:a-write-transaction-says-so-at-the-start. A plain BEGIN takes the write lock late, and then fails at once. Use begin_with(\"BEGIN IMMEDIATE\")."
+rule:
+  kind: call_expression
+  regex: '^[\w.&()?]*(pool|conn|connection|db)(\(\))?\.begin\(\)$'
+  inside: { stopBy: end, kind: source_file, regex: '(?i)(SqlitePool|SqliteConnect|Pool<Sqlite>|sqlx::sqlite)' }
+---
+id: write-transaction-starts-as-a-reader-go
+language: Go
+severity: error
+message: "R:a-write-transaction-says-so-at-the-start. Without _txlock=immediate a transaction takes the write lock late, and then fails at once."
+rule:
+  any: [ { kind: interpreted_string_literal }, { kind: raw_string_literal } ]
+  regex: '^["`]file:.*\?.*(mode=rwc|_busy_timeout|_journal|_pragma|cache=shared)'
+  not: { any: [ { regex: '(_txlock|mode=ro|mode=memory|:memory:)' } ] }
+---
+id: index-made-under-a-lock-py
+language: Python
+severity: error
+message: "R:a-schema-change-takes-a-lock. This index stops every write while it is built. Build it concurrently, outside the transaction."
+rule:
+  any:
+    - { kind: call, has: { field: function, regex: '^(op|batch_op)\.create_index$' }, not: { regex: 'postgresql_concurrently' }, inside: { stopBy: end, kind: function_definition, regex: '^def upgrade', not: { has: { stopBy: end, kind: call, regex: '^op\.create_table\(' } } } }
+    - { kind: string, regex: '(?is)^\w?["'']{1,3}\s*create\s+(unique\s+)?index\s+(if\s+not\s+exists\s+)?\w', not: { regex: '(?i)concurrently' } }

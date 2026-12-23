@@ -78,4 +78,4 @@ printf '%s\n' global domain-rust project-x | sort
 
 Failure-mode check: **if one of these names were changed, would the order change with it?**
 
-<!-- relearn:generated v0.1.0 sha256=e7eec9b1534a3e2522d80e92982a10c4489b966517fb609eccf5c651aa79f1ee rules=R:a-rule-is-example-actions-and-check,R:generate-guards-unversioned,R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=e7eec9b1534a3e2522d80e92982a10c4489b966517fb609eccf5c651aa79f1ee rules=R:a-rule-is-example-actions-and-check,R:generate-guards-unversioned,R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->

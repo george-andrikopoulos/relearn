@@ -1,0 +1,1 @@
+{ "name": "names-what-it-installs", "version": "1.0.0", "type": "module", "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } }, "files": ["dist"], "dependencies": { "zod": "^4.0.0" }, "peerDependencies": { "@types/node": ">=22" }, "peerDependenciesMeta": { "@types/node": { "optional": true } } }

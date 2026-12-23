@@ -6,7 +6,7 @@ home = { kind = "domain", name = "iam" }
 created = "2026-12-12"
 origin = "codified"
 source = "Google Cloud, Workload Identity Federation and Best practices for managing service account keys; AWS IAM User Guide, OIDC federation and EKS Pod Identity; Microsoft Entra Workload ID, workload identity federation; the SPIFFE specification"
-status = { kind = "partial", by = "lint:stored-cloud-key-in-workflow + lint:long-lived-key-made", uncovered = "a key under another name, on a server or in a container", date = "2026-12-23" }
+status = { kind = "partial", by = "lint:stored-cloud-key-in-workflow + lint:long-lived-key-made + lint:zizmor:use-trusted-publishing", uncovered = "a key under another name, in an `.npmrc`, on a server or in a container", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the IAM set. A stored key is the commonest way a cloud credential leaks -- committed, printed in a build log, baked into an image layer -- and every major platform now offers the alternative: the runtime vouches for the workload, and the workload trades that attestation for a token that expires in minutes."
 +++
 

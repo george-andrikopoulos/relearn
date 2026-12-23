@@ -3,14 +3,14 @@ a-return-address-is-parsed-before-it-is-followed	lint	clippy::disallowed_methods
 a-return-address-is-parsed-before-it-is-followed	type	TS2345	ts/guards.ts	PART	res.redirect of a framework, and a Location header written by hand
 a-return-address-is-parsed-before-it-is-followed	property	whatever_is_given_the_browser_stays_on_our_site	rust/tests/laws.rs	PART	places that do not use SafeReturn
 a-return-address-is-parsed-before-it-is-followed	lint	redirect-to-request-value-js	ast-grep/http-api.yml	PART	a value that goes through a variable first
-a-return-address-is-parsed-before-it-is-followed	lint	redirect-to-request-value-py	ast-grep/http-api.yml	PART	a value that goes through a variable first
+a-return-address-is-parsed-before-it-is-followed	lint	redirect-to-request-value-py	ast-grep/http-api.yml	PART	an address that passes through a second function, a cookie or the storage of the browser
 a-return-address-is-parsed-before-it-is-followed	lint	redirect-to-request-value-go	ast-grep/http-api.yml	PART	a value that goes through a variable first
 a-return-address-is-parsed-before-it-is-followed	lint	return-address-by-prefix-js	ast-grep/http-api.yml	PART	a value that goes through a variable first
 a-return-address-is-parsed-before-it-is-followed	test	blackbox:a-return-address-is-parsed-before-it-is-followed	tests/blackbox.mjs	PART	addresses taken in a page that the target does not name
 a-cross-origin-grant-names-its-origins	lint	clippy::disallowed_methods	rust/src/who.rs rust/clippy.toml	PART	the header written by hand, and a grant made by a proxy
 a-cross-origin-grant-names-its-origins	test	an_origin_is_written_whole	rust/tests/laws.rs	PART	a named origin that has itself a hole
-a-cross-origin-grant-names-its-origins	lint	cors-any-origin-js	ast-grep/http-api.yml	PART	an origin tested with a loose pattern, and one kept in a variable
-a-cross-origin-grant-names-its-origins	lint	cors-any-origin-py	ast-grep/http-api.yml	PART	an origin tested with a loose pattern, and one kept in a variable
+a-cross-origin-grant-names-its-origins	lint	cors-any-origin-js	ast-grep/http-api.yml	PART	an origin tested with a loose pattern, and * that comes from the configuration
+a-cross-origin-grant-names-its-origins	lint	cors-any-origin-py	ast-grep/http-api.yml	PART	an origin tested with a loose pattern, and * that comes from the configuration
 a-cross-origin-grant-names-its-origins	lint	cors-any-origin-go	ast-grep/http-api.yml	PART	an origin tested with a loose pattern, and one kept in a variable
 a-cross-origin-grant-names-its-origins	lint	cors-any-origin-rust	ast-grep/http-api.yml	PART	an origin tested with a loose pattern, and one kept in a variable
 a-cross-origin-grant-names-its-origins	test	blackbox:a-cross-origin-grant-names-its-origins	tests/blackbox.mjs	PART	pages other than the one named personal
@@ -76,14 +76,14 @@ an-answer-is-not-the-database-row	type	E0277	rust/src/answer.rs	PART	a row type 
 an-answer-is-not-the-database-row	test	blackbox:an-answer-is-not-the-database-row	tests/blackbox.mjs	PART	pages that the target does not name
 an-error-answer-hides-the-cause	type	E0308	rust/src/answer.rs	PART	the cause put into Shape, the one variant with text
 an-error-answer-hides-the-cause	type	TS2322	ts/guards.ts	PART	an answer built with no ApiError
-an-error-answer-hides-the-cause	lint	error-text-in-answer-js	ast-grep/http-api.yml	PART	a text that goes through a variable, and an error type whose text is meant for users is reported too
+an-error-answer-hides-the-cause	lint	error-text-in-answer-js	ast-grep/http-api.yml	PART	a text that goes through a variable or a second function, and the answer of a partner passed on; an error type whose text is meant for users is reported too
 an-error-answer-hides-the-cause	lint	error-text-in-answer-go	ast-grep/http-api.yml	PART	a text that goes through a variable, and an error type whose text is meant for users is reported too
-an-error-answer-hides-the-cause	lint	error-text-in-answer-py	ast-grep/http-api.yml	PART	a text that goes through a variable, and an error type whose text is meant for users is reported too
+an-error-answer-hides-the-cause	lint	error-text-in-answer-py	ast-grep/http-api.yml	PART	a text that goes through a variable or a second function, and the answer of a partner passed on; an error type whose text is meant for users is reported too
 an-error-answer-hides-the-cause	test	blackbox:an-error-answer-hides-the-cause	tests/blackbox.mjs	PART	failures that the target cannot cause
 every-request-has-a-limit	lint	clippy::disallowed_methods	rust/src/server.rs rust/clippy.toml	PART	a limit per client, a header that comes slowly (axum::serve has no time for it), and streams
 every-request-has-a-limit	test	size_time_number_and_panic_are_answered	rust/tests/laws.rs	PART	a limit per client, a header that comes slowly (axum::serve has no time for it), and streams
 every-request-has-a-limit	lint	server-without-limits-go	ast-grep/http-api.yml	PART	limits that are too high, a limit per client, and work that one small request makes large
-every-request-has-a-limit	lint	body-read-without-limit-go	ast-grep/http-api.yml	PART	limits that are too high, a limit per client, and work that one small request makes large
+every-request-has-a-limit	lint	body-read-without-limit-go	ast-grep/http-api.yml	PART	a limit per client, a limit missing in a caller, and an option that was never given
 every-request-has-a-limit	test	blackbox:every-request-has-a-limit	tests/blackbox.mjs	PART	the number of requests at once, and memory used by one answer
 a-proxy-removes-the-headers-it-sets	lint	reverse-proxy-director-go	ast-grep/http-api.yml	PART	any proxy but the one in the Go library, and a header that is set and not deleted first
 a-proxy-removes-the-headers-it-sets	test	blackbox:a-proxy-removes-the-headers-it-sets	tests/blackbox.mjs	PART	a way to the service that goes round the proxy
@@ -91,3 +91,11 @@ a-size-limit-counts-the-unpacked-bytes	lint	unpacked-without-limit-go	ast-grep/h
 a-size-limit-counts-the-unpacked-bytes	lint	unpacked-without-limit-js	ast-grep/http-api.yml	PART	a Go reader under another name, and streams that unpack in JavaScript
 a-size-limit-counts-the-unpacked-bytes	test	blackbox:a-size-limit-counts-the-unpacked-bytes	tests/blackbox.mjs	PART	archives, images, WebSocket and gRPC messages, and answers that a client unpacks
 an-uploaded-file-is-not-a-page-of-yours	test	blackbox:an-uploaded-file-is-not-a-page-of-yours	tests/blackbox.mjs	PART	files that a storage service or the proxy serves at another address
+a-return-address-is-parsed-before-it-is-followed	lint	return-address-by-prefix-py	ast-grep/http-api.yml	PART	an address that passes through a second function, a cookie or the storage of the browser
+a-return-address-is-parsed-before-it-is-followed	lint	path-becomes-an-address-go	ast-grep/http-api.yml	PART	an address that passes through a second function, a cookie or the storage of the browser
+a-return-address-is-parsed-before-it-is-followed	lint	redirect-to-request-value-php	ast-grep/http-api.yml	PART	an address that passes through a second function, a cookie or the storage of the browser
+a-forwarded-address-is-a-claim	lint	forwarded-header-read-ruby	ast-grep/http-api.yml	PART	the Host header, and a framework that reads the header for you
+a-forwarded-address-is-a-claim	lint	first-forwarded-address-js	ast-grep/http-api.yml	PART	the Host header, and a framework that reads the header for you
+every-request-has-a-limit	lint	body-limit-is-none-js	ast-grep/http-api.yml	PART	a limit per client, a limit missing in a caller, and an option that was never given
+a-size-limit-counts-the-unpacked-bytes	lint	unpacked-without-limit-py	ast-grep/http-api.yml	PART	images, WebSocket and gRPC messages, and a size taken from the archive itself
+a-size-limit-counts-the-unpacked-bytes	lint	unpacked-without-limit-rust	ast-grep/http-api.yml	PART	images, WebSocket and gRPC messages, and a size taken from the archive itself

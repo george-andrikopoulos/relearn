@@ -45,4 +45,4 @@ and does the loader name it?**
 
 That the load is tried on those kernels is `[R:a-bpf-program-loads-on-every-kernel-it-ships-to]`.
 
-<!-- relearn:generated v0.1.0 sha256=706a831d703906a530305e86ffd9bb34329aff39d7d356b434aeee5960e214ec rules=R:a-kfunc-is-probed-on-the-running-kernel -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=706a831d703906a530305e86ffd9bb34329aff39d7d356b434aeee5960e214ec rules=R:a-kfunc-is-probed-on-the-running-kernel -- DO NOT EDIT; regenerate with `relearn build` -->

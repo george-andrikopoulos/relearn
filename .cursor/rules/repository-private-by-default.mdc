@@ -33,4 +33,4 @@ Exception:  gh repo create my-tool --public --source . # allow:public-repo: the 
 
 Failure-mode check, at creation: **did I choose this visibility, or accept it?**
 
-<!-- relearn:generated v0.1.0 sha256=1ff5876e9c1a0bb2a92934d49de6c17ecd944bff3536c97117636b55341ae595 rules=R:repository-private-by-default -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=1ff5876e9c1a0bb2a92934d49de6c17ecd944bff3536c97117636b55341ae595 rules=R:repository-private-by-default -- DO NOT EDIT; regenerate with `relearn build` -->

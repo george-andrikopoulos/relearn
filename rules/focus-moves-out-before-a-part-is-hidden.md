@@ -6,7 +6,7 @@ home = { kind = "domain", name = "html" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits carbon 3579befd4; focus-trap b6ea4b5; base-ui 9dd3b0d48; angular components a4e2b32cf; floating-ui c9f19ece; react-spectrum c4c32e755; zag 44445ae6b; headlessui 07c9f1f -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:relearn/hidden-by-hand + pack-test:lib/layer.ts + pack-test:dialog/page-is-back-too-early", uncovered = "a way out that never closes the layer, and a dialog of a library that no test opens", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Four projects had fixed the order, and four had fixed a mark that was left behind or put on the wrong layer."
 +++
 

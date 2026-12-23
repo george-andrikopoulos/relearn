@@ -32,4 +32,4 @@ trap 'rm -rf -- "${work:?}"' EXIT
 
 Failure-mode check: **if line three fails, what is left behind?**
 
-<!-- relearn:generated v0.1.0 sha256=c23b8f61a07affa3a055fca744dc7de807091d916d17614e9626c4414474fb18 rules=R:cleanup-lives-in-an-exit-trap -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=c23b8f61a07affa3a055fca744dc7de807091d916d17614e9626c4414474fb18 rules=R:cleanup-lives-in-an-exit-trap -- DO NOT EDIT; regenerate with `relearn build` -->

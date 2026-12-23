@@ -51,4 +51,4 @@ meanings, and every reader must remember which.
 Failure-mode check: **if a variant is added tomorrow, which functions stop compiling — and is
 that every one that branches on it?**
 
-<!-- relearn:generated v0.1.0 sha256=5dd51d7bff0229b43764a92ec132445c64ecd7983d4421e9ffb5405f383043e8 rules=R:a-discriminated-union-ends-in-never -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=5dd51d7bff0229b43764a92ec132445c64ecd7983d4421e9ffb5405f383043e8 rules=R:a-discriminated-union-ends-in-never -- DO NOT EDIT; regenerate with `relearn build` -->

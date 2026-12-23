@@ -54,4 +54,4 @@ hits="$(printf '%s\n' "$hits" | grep -vF -- 'allow:block-on')"
 } >&2
 exit 2
 
-# <!-- relearn:generated v0.1.0 sha256=235536de0d91603f8422e3b52093add461fea9f5782c3d97bb2804d1c3209f42 rules=R:async-all-the-way -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.8.0 sha256=235536de0d91603f8422e3b52093add461fea9f5782c3d97bb2804d1c3209f42 rules=R:async-all-the-way -- DO NOT EDIT; regenerate with `relearn build` -->

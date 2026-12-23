@@ -1,6 +1,6 @@
 [package]
 name = "relearn"
-version = "0.1.0"
+version = "0.8.0"
 edition = "2024"
 description = "Compile correction-derived rules from one neutral source form to every AI assistant's native instruction layer."
 license = "Apache-2.0"

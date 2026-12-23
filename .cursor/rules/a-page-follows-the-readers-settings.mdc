@@ -35,4 +35,4 @@ body { background: var(--page); color: var(--text); }
 
 Failure-mode check: **with the system on dark, large text and no motion, does the page look intended?**
 
-<!-- relearn:generated v0.1.0 sha256=62de48c7de0bd5211bd826106de9fb922f7f491c02da08d3c0e1d82ef68f967f rules=R:a-page-follows-the-readers-settings -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=62de48c7de0bd5211bd826106de9fb922f7f491c02da08d3c0e1d82ef68f967f rules=R:a-page-follows-the-readers-settings -- DO NOT EDIT; regenerate with `relearn build` -->

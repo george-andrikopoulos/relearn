@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Name the types in every entry of `exports` [R:each-export-names-its-types]
 
+> Partly held by pack-detector:attw:UntypedResolution + pack-detector:attw:InternalResolutionError + pack-detector:publint:EXPORTS_TYPES_SHOULD_BE_FIRST where the controls pack is installed; an entry whose types are found and describe something else is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits jose 5a6d8f0; effect 713e29a37; hono 26084dbd; svelte eaa9ffa33; angular da056a1fe2; sequelize 23a0cb45; socket.io 605de78d; deno d1cdf65b1, a way round for such packages -- read 2026-12-23.
 
 Once `package.json` has `exports`, a modern resolver no longer reads the `types` field at the top.
@@ -32,4 +34,4 @@ Failure-mode check: **does each entry of `exports` resolve to types under `noden
 
 What Node itself loads is `[R:test-the-javascript-you-ship]`.
 
-<!-- relearn:generated v0.1.0 sha256=8011058401513e4780d1b95b1d9c7ded3c2f815c6a10890403256c615610327a rules=R:each-export-names-its-types -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=edea649a902133955e5cdef868d71051dc3900e2e851686fb901d4937a437fdc rules=R:each-export-names-its-types -- DO NOT EDIT; regenerate with `relearn build` -->

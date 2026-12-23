@@ -37,4 +37,4 @@ Failure-mode check: **if this Enter picks a word in a Japanese keyboard, what do
 
 What a native control already does for you is `[R:a-control-is-a-native-element]`.
 
-<!-- relearn:generated v0.1.0 sha256=ce516a8a3e1fea2ea8cf90eff25a3fba6ec2e3a03c2849f37c75623b821318fa rules=R:a-key-press-may-belong-to-the-input-method -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=ce516a8a3e1fea2ea8cf90eff25a3fba6ec2e3a03c2849f37c75623b821318fa rules=R:a-key-press-may-belong-to-the-input-method -- DO NOT EDIT; regenerate with `relearn build` -->

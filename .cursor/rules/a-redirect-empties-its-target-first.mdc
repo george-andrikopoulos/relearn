@@ -31,4 +31,4 @@ sort "$file" > "$tmp" && mv -- "$tmp" "$file" || { rm -f -- "$tmp"; exit 1; }
 
 Failure-mode check: **if this is killed halfway, what is in the file?**
 
-<!-- relearn:generated v0.1.0 sha256=3191fb93ea81d0731700aa0dc18e400c96cfb693e2934d37a53ea95c8ed10d7e rules=R:a-redirect-empties-its-target-first -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=3191fb93ea81d0731700aa0dc18e400c96cfb693e2934d37a53ea95c8ed10d7e rules=R:a-redirect-empties-its-target-first -- DO NOT EDIT; regenerate with `relearn build` -->

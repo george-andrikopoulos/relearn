@@ -29,4 +29,4 @@ alwaysApply: false
 
 Failure-mode check: **if this fails with busy or 40001, what runs again, and from where?**
 
-<!-- relearn:generated v0.1.0 sha256=4e252e7b67b6a0804e2d35fda1e0d94c78b951717fc9987f7ce1d01665debebf rules=R:a-write-transaction-says-so-at-the-start -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=4e252e7b67b6a0804e2d35fda1e0d94c78b951717fc9987f7ce1d01665debebf rules=R:a-write-transaction-says-so-at-the-start -- DO NOT EDIT; regenerate with `relearn build` -->

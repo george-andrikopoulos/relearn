@@ -54,4 +54,4 @@ hits="$(printf '%s\n' "$hits" | grep -vF -- 'allow:anyhow')"
 } >&2
 exit 2
 
-# <!-- relearn:generated v0.1.0 sha256=b48f217ad82e82ed6ba078aeb20d8d9a8b73fd238a4fd486362402ddba9d8410 rules=R:no-anyhow-in-libraries -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.8.0 sha256=b48f217ad82e82ed6ba078aeb20d8d9a8b73fd238a4fd486362402ddba9d8410 rules=R:no-anyhow-in-libraries -- DO NOT EDIT; regenerate with `relearn build` -->

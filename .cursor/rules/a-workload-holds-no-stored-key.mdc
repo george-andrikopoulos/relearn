@@ -6,7 +6,7 @@ alwaysApply: false
 
 # A workload authenticates by the identity its platform attests, never by a key copied into it [R:a-workload-holds-no-stored-key]
 
-> Partly held by lint:stored-cloud-key-in-workflow + lint:long-lived-key-made where the controls pack is installed; a key under another name, on a server or in a container is held by this instruction alone, and without the pack so is the whole rule.
+> Partly held by lint:stored-cloud-key-in-workflow + lint:long-lived-key-made + lint:zizmor:use-trusted-publishing where the controls pack is installed; a key under another name, in an `.npmrc`, on a server or in a container is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Google Cloud, Workload Identity Federation and Best practices for managing service account keys; AWS IAM User Guide, OIDC federation and EKS Pod Identity; Microsoft Entra Workload ID, workload identity federation; the SPIFFE specification.
 
@@ -39,4 +39,4 @@ not un-leak it.
 Failure-mode check: **if this workload's whole configuration were published tomorrow, what in it
 would still authenticate?**
 
-<!-- relearn:generated v0.1.0 sha256=c55914608ed84e886db94caf03236f19117dbf0044f9183c4c22daeaa8be459e rules=R:a-workload-holds-no-stored-key -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=3aabeac85638b8d75ed658225bba46bdb5ab900313f64edd96e91ad26d51c2bf rules=R:a-workload-holds-no-stored-key -- DO NOT EDIT; regenerate with `relearn build` -->

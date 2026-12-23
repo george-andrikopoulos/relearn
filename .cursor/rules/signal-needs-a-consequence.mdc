@@ -49,4 +49,4 @@ The same chain, broken at other links:
 * `[R:reconcile-wiring-at-start]`: the control goes dark without saying so.
 * This rule: every link holds, and the chain still ends at a person with nothing at stake.
 
-<!-- relearn:generated v0.1.0 sha256=ae3cebcad4d5945e577bfb0b2cf30cebce16dcbdb660f96726b46495efc6f408 rules=R:signal-needs-a-consequence -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=ae3cebcad4d5945e577bfb0b2cf30cebce16dcbdb660f96726b46495efc6f408 rules=R:signal-needs-a-consequence -- DO NOT EDIT; regenerate with `relearn build` -->

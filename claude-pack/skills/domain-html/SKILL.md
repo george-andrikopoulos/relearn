@@ -1,6 +1,6 @@
 ---
 name: domain-html
-description: "Engineering discipline for working in html. Covers: a layout follows the text direction; colour is never the only signal; focus moves out before a part is hidden; a control is a native element; a layout holds at 320 pixels; a page follows the readers settings; a page starts with five lines; a page states what it may load; a table holds data and names its headers; an id names one element that exists; an image says what it is for; every field has a label; focus is seen and comes back; headings and landmarks are the outline; specificity stays flat with layers"
+description: "Engineering discipline for working in html. Covers: a control is a native element; a layout follows the text direction; a layout holds at 320 pixels; a page follows the readers settings; a page starts with five lines; a page states what it may load; a table holds data and names its headers; an id names one element that exists; an image says what it is for; colour is never the only signal; every field has a label; focus is seen and comes back; focus moves out before a part is hidden; headings and landmarks are the outline; specificity stays flat with layers"
 ---
 
 # domain: html rules
@@ -39,6 +39,8 @@ look in high-contrast mode. `role="button"` brings only the announcement, which 
 Failure-mode check: **unplug the mouse. Can everything still be reached, seen and pressed?**
 
 ## Use start and end, not left and right [R:a-layout-follows-the-text-direction]
+
+> Partly held by lint:property-layout-mappings + lint:relearn/arrow-keys-ask-direction + pack-test:page/stays-on-its-side where the controls pack is installed; an icon that is not mirrored, scrollLeft, and arrow keys that ask for the direction and swap wrongly is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits bootstrap 6258ed42f, a221626eb; base-ui 8db1aa95e; zag 4cdd554b8; ariakit 1bfcecc8; carbon 1821bd5c7 -- read 2026-12-23.
 
@@ -269,6 +271,8 @@ Failure-mode check, for each image: **if it did not load, what would the reader 
 
 ## Text has enough contrast, and nothing is said by colour alone [R:colour-is-never-the-only-signal]
 
+> Partly held by pack-test:axe/color-contrast + pack-test:page/told-by-colour-alone + pack-test:page/pale-field where the controls pack is installed; a word or a row that only its colour marks, text over an image, and a state that no test opens is held by this instruction alone, and without the pack so is the whole rule.
+
 | What | Least contrast with its background |
 |---|---|
 | Text | 4.5 : 1 |
@@ -342,6 +346,8 @@ Failure-mode check, for each input: **does a click on its label put the cursor i
 Failure-mode check: **press Tab from top to bottom. Is it clear at every moment where you are?**
 
 ## Move the focus out before you hide a part, and undo the hiding once [R:focus-moves-out-before-a-part-is-hidden]
+
+> Partly held by lint:relearn/hidden-by-hand + pack-test:lib/layer.ts + pack-test:dialog/page-is-back-too-early where the controls pack is installed; a way out that never closes the layer, and a dialog of a library that no test opens is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits carbon 3579befd4; focus-trap b6ea4b5; base-ui 9dd3b0d48; angular components a4e2b32cf; floating-ui c9f19ece; react-spectrum c4c32e755; zag 44445ae6b; headlessui 07c9f1f -- read 2026-12-23.
 
@@ -424,4 +430,4 @@ With layers, the order in the first line decides, and the selector's weight coun
 
 Failure-mode check, for each new rule: **what must the next person write to override this?**
 
-<!-- relearn:generated v0.1.0 sha256=d61fe460d6d4bbe4500fa5cf512fb2382fe3307794f5f9441d2812688edb4429 rules=R:a-control-is-a-native-element,R:a-layout-follows-the-text-direction,R:a-layout-holds-at-320-pixels,R:a-page-follows-the-readers-settings,R:a-page-starts-with-five-lines,R:a-page-states-what-it-may-load,R:a-table-holds-data-and-names-its-headers,R:an-id-names-one-element-that-exists,R:an-image-says-what-it-is-for,R:colour-is-never-the-only-signal,R:every-field-has-a-label,R:focus-is-seen-and-comes-back,R:focus-moves-out-before-a-part-is-hidden,R:headings-and-landmarks-are-the-outline,R:specificity-stays-flat-with-layers -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=1940feaf30685e888ab30a288cfe4fa0d58b03940ed18525067d03f4e868713a rules=R:a-control-is-a-native-element,R:a-layout-follows-the-text-direction,R:a-layout-holds-at-320-pixels,R:a-page-follows-the-readers-settings,R:a-page-starts-with-five-lines,R:a-page-states-what-it-may-load,R:a-table-holds-data-and-names-its-headers,R:an-id-names-one-element-that-exists,R:an-image-says-what-it-is-for,R:colour-is-never-the-only-signal,R:every-field-has-a-label,R:focus-is-seen-and-comes-back,R:focus-moves-out-before-a-part-is-hidden,R:headings-and-landmarks-are-the-outline,R:specificity-stays-flat-with-layers -- DO NOT EDIT; regenerate with `relearn build` -->

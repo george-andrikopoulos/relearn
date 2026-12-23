@@ -44,4 +44,4 @@ Failure-mode check: **if this name resolves to 127.0.0.1, or redirects there, wh
 Credentials on a redirect are `[R:a-credential-stays-with-its-origin]`. Limits are
 `[R:every-request-has-a-limit]`.
 
-<!-- relearn:generated v0.1.0 sha256=ef6765cec1348ec798169bacbeae16bae0379d8326ac7507f63cdf1b63a3fbdc rules=R:a-server-checks-the-address-it-connects-to -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=ef6765cec1348ec798169bacbeae16bae0379d8326ac7507f63cdf1b63a3fbdc rules=R:a-server-checks-the-address-it-connects-to -- DO NOT EDIT; regenerate with `relearn build` -->

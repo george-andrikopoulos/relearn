@@ -41,4 +41,4 @@ Python side receives none of that precision.
 Failure-mode check: **if a Rust signature changes, what fails before a Python caller finds out
 at runtime?**
 
-<!-- relearn:generated v0.1.0 sha256=c5f03f11523afa0d1c1ac1d2e9eebbcaf5035c5e2e0f2a00a8d9f6caea8d4bf8 rules=R:ship-type-stubs-with-the-extension -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=c5f03f11523afa0d1c1ac1d2e9eebbcaf5035c5e2e0f2a00a8d9f6caea8d4bf8 rules=R:ship-type-stubs-with-the-extension -- DO NOT EDIT; regenerate with `relearn build` -->

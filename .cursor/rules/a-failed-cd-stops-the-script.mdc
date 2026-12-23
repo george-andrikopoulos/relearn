@@ -28,4 +28,4 @@ alwaysApply: false
 
 Failure-mode check: **if this folder did not exist, what would the next line touch?**
 
-<!-- relearn:generated v0.1.0 sha256=ee0c12a32d8f6b29348d8d103901787d9a96a8d59f406a27321c0d89cad4e418 rules=R:a-failed-cd-stops-the-script -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=ee0c12a32d8f6b29348d8d103901787d9a96a8d59f406a27321c0d89cad4e418 rules=R:a-failed-cd-stops-the-script -- DO NOT EDIT; regenerate with `relearn build` -->

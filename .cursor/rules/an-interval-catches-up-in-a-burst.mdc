@@ -32,4 +32,4 @@ right for counting periods, and wrong for calling anyone.
 Failure-mode check, for each interval: **after ten missed periods, what does the next second look
 like to whoever is called?**
 
-<!-- relearn:generated v0.1.0 sha256=63a605ab38601c60559a9e5329d0216382fed42eb00cc5daa4a279cba6a8b9b1 rules=R:an-interval-catches-up-in-a-burst -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=63a605ab38601c60559a9e5329d0216382fed42eb00cc5daa4a279cba6a8b9b1 rules=R:an-interval-catches-up-in-a-burst -- DO NOT EDIT; regenerate with `relearn build` -->

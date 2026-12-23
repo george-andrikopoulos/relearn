@@ -42,4 +42,4 @@ compiler was free to make?**
 
 How to find which register lost its bound is `[R:a-verifier-rejection-is-read-at-its-instruction]`.
 
-<!-- relearn:generated v0.1.0 sha256=2dd8661bc51dc80d1533badbf1645a8756d7993a234419f4ca31671d925dd676 rules=R:a-bounds-check-is-on-the-register-it-guards -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=2dd8661bc51dc80d1533badbf1645a8756d7993a234419f4ca31671d925dd676 rules=R:a-bounds-check-is-on-the-register-it-guards -- DO NOT EDIT; regenerate with `relearn build` -->

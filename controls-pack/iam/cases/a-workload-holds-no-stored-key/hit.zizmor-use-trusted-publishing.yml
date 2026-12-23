@@ -1,0 +1,9 @@
+on: release
+permissions: {}
+jobs:
+  a:
+    runs-on: ubuntu-24.04
+    permissions: { contents: read }
+    steps:
+      - uses: pypa/gh-action-pypi-publish@ed0c53931b1dc9bd32cbe73a98c7f6766f8a527e
+        with: { password: "${{ secrets.PYPI_API_TOKEN }}" }

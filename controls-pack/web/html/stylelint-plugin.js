@@ -28,6 +28,15 @@ export default [
   plugin('track-can-shrink', 'A 1fr track is never narrower than its longest word. Write minmax(0, 1fr).', (root, say) => {
     root.walkDecls(/^grid-(template-columns|auto-columns)$/, (d) => { if (/\d*\.?\d+fr/.test(d.value.replaceAll(/minmax\([^()]*(\([^()]*\)[^()]*)*\)/g, ''))) say(d); });
   }),
+  // [R:a-layout-follows-the-text-direction] beside property-layout-mappings and value-keyword-layout-mappings of stylelint
+  plugin('sides-in-a-shorthand', 'The second value is always the right side and the fourth the left. Write the -inline-start or the -inline-end property.', (root, say) => {
+    root.walkDecls(/^(margin|padding|inset|border-width|border-style|border-color|scroll-margin|scroll-padding|border-radius)$/i, (d) => {
+      const [a, b, c, e, ...more] = d.value.replace(/\s*!important$/i, '').split(/\s+(?![^(]*\))/);
+      if (e === undefined || more.length > 0) return;
+      if (d.prop.toLowerCase() === 'border-radius' ? a !== b || c !== e : b !== e) say(d);
+    });
+  }),
+  // [R:a-layout-holds-at-320-pixels]
   plugin('no-fixed-width', 'This is wider than a phone. Limit it, and do not fix it: max-width, or width: min(100%, ..).', (root, say) => {
     root.walkDecls(/^(min-)?(width|inline-size)$/, (d) => {
       const [, n, unit] = /^(\d*\.?\d+)(px|rem|em)$/.exec(d.value) ?? [];

@@ -2,3 +2,4 @@ node 24                  it runs the .ts files as they are
 ast-grep 0.51.4          AST_GREP (npm @ast-grep/cli)
 typescript 5.9.3, @types/node 26.6.12    npm ci in ts/, or NODE_MODULES
 cargo 1.88 or later      with clippy; the crates of rust/Cargo.lock (cargo fetch). CARGO_TARGET_DIR keeps the build
+zizmor 1.33.1           ZIZMOR (pip install zizmor==1.33.1, MIT); it runs offline

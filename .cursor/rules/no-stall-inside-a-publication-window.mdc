@@ -72,4 +72,4 @@ rule is the invoice.
 `[R:transient-state-is-not-a-terminal-state]` is the reader's obligation inside the same window.
 Satisfying it is necessary, and does nothing whatever about a writer that has stopped.
 
-<!-- relearn:generated v0.1.0 sha256=9aeb5e619b414758eb49a513fbd6e0639fa5e3c7fe0a680d7903187d1a280814 rules=R:no-stall-inside-a-publication-window -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=9aeb5e619b414758eb49a513fbd6e0639fa5e3c7fe0a680d7903187d1a280814 rules=R:no-stall-inside-a-publication-window -- DO NOT EDIT; regenerate with `relearn build` -->
