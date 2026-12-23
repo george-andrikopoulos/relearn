@@ -2,6 +2,8 @@
 
 ## Cap a timeout or a backoff before the arithmetic that can overflow it [R:a-wait-is-capped-before-it-grows]
 
+> Partly held by type:house_types::Backoff + lint:clippy::arithmetic_side_effects + lint:clippy::disallowed_methods[std::thread::sleep] where the controls pack is installed; whether a timer that takes a plain duration was given a capped one is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits nomad f00bff09f; consul 9a9040082; grpc-go cfb96008; prometheus ba860bfd0; go-redis 94f0b7c; tokio 5d5ca118, 13d4800f, 483e4b9e; reqwest ea3d9ca; tonic 6e7619e; rust-libp2p 2d8497b2, c1127039; hickory-dns 90c71b40; hyper dcdd6d10; tikv a3860711c -- read 2026-12-23.
 
 The limit looks as if it protects you, and it is tested one step too late. The bug appears only after
@@ -93,6 +95,8 @@ reply as a suggestion.
   open. Here the target was plain, and more was written beside it.
 
 ## When the request does not fix what a write touches, ask before writing [R:an-ambiguous-write-target-is-a-question]
+
+> Partly held by pack-detector:ask-before[ambient-cluster] + pack-detector:ask-before[statement-without-where] + pack-detector:ask-before[sweep] where the controls pack is installed; whether a file, branch or service that the request left open was asked about is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Task Success Is Not Enough: Side-effect-Aware Evaluation of Tool-Using Language Model Agents (SABench), NeurIPS 2026 poster, https://neurips.cc/virtual/2026/poster/138911 (arXiv:2610.34167, listed in cs.AI 2026-10-27) -- abstract read 2026-10-27.
 
@@ -350,6 +354,8 @@ and run the diff experiment first.
 
 ## Update the doc in the same change as the thing it describes [R:doc-currency]
 
+> Partly held by pack-test:doc-names-a-gone-path + pack-test:doc-command-exists where the controls pack is installed; whether a path or command that is still there behaves as the document says is held by this instruction alone, and without the pack so is the whole rule.
+
 > Has recurred 1 time(s) since it was written; most recently 2026-09-13.
 
 When you change a process, a format or an artifact, update every checked-in description of it in
@@ -457,6 +463,8 @@ evidence. Here there is no check at all.
 
 ## Make illegal states unrepresentable [R:make-illegal-states-unrepresentable]
 
+> Partly held by pack-test:flag-beside-its-option where the controls pack is installed; whether two fields can contradict each other when their names do not show it is held by this instruction alone, and without the pack so is the whole rule.
+
 ```rust
 struct Job { running: bool, pid: Option<u32> }   // running: false, pid: Some(7) -- which is true?
 
@@ -527,7 +535,7 @@ The gate is `[R:prefer-by-construction]` applied to a number.
 
 ## Money is an exact quantity, and no binary float holds one [R:money-is-not-a-float]
 
-> Partly enforced by gate:scripts/no-float-money.sh (pre-push and CI, both platforms); the founding decision itself, which is the incident this rule was mined from -- a greenfield build has no declaration yet for a scan to read; every language but Rust, where `double` and `float` fail identically; a monetary field the vocabulary does not name; the whole division half -- a money type exposing `Div`, and a rounding mode defaulted on a caller's behalf; a cross-currency addition, which needs the currency in the type and cannot be read from a field name; a fixed-point type with a binary radix, which the scan reads as clean while the rounding is merely relocated; and any line marked `// money-scan: measured` is held by this instruction alone.
+> Partly enforced by gate:scripts/no-float-money.sh (pre-push and CI, both platforms), and by type:house_types::Money + lint:clippy::disallowed_types[f64] where the controls pack is installed; the founding decision itself, which is the incident this rule was mined from -- a greenfield build has no declaration yet for a scan to read; every language but Rust, where `double` and `float` fail identically; a monetary field the vocabulary does not name; the whole division half -- a money type exposing `Div`, and a rounding mode defaulted on a caller's behalf; a cross-currency addition, which needs the currency in the type and cannot be read from a field name; a fixed-point type with a binary radix, which the scan reads as clean while the rounding is merely relocated; and any line marked `// money-scan: measured` is held by this instruction alone.
 
 Money is an exact decimal quantity. No binary floating-point type holds one, and a money type
 does not expose division.
@@ -654,6 +662,8 @@ existed?** If the answer to the second half is no, you did not make a judgement 
 their call for them.
 
 ## Never push a stale copy over a fresher target [R:no-stale-push-over-fresh]
+
+> Partly held by pack-detector:ask-before[force-push] + pack-detector:ask-before[mirror-that-deletes] where the controls pack is installed; whether a plain copy replaces newer content, and which side is authoritative is held by this instruction alone, and without the pack so is the whole rule.
 
 ```text
 Run:     a sync script, with its apply and assume-yes flags
@@ -814,7 +824,7 @@ Failure-mode check: **could the next call site I write omit half of this and sti
 
 ## Every dependency is priced in the decisions log, and so is every dependency refused [R:price-every-dependency]
 
-> Partly enforced by test:tests/dependencies.rs; every repository but this one, and a dependency refused, which leaves no artefact is held by this instruction alone.
+> Partly enforced by test:tests/dependencies.rs, and by pack-test:dependency-has-a-reason where the controls pack is installed; every repository but this one, and a dependency refused, which leaves no artefact is held by this instruction alone.
 
 A crate arrives as one line in a manifest. It brings no design discussion and no diff worth
 reading, and nothing about it looks like a choice. The entry in the decisions log is what makes
@@ -952,6 +962,8 @@ landed.
   nothing.
 
 ## Review a change against the behaviour contract, never against the plan that produced it [R:review-against-contract-not-plan]
+
+> Partly held by pack-detector:review-names-its-contract where the controls pack is installed; whether the reviewer judges by the contract it was given, and any review in the same session is held by this instruction alone, and without the pack so is the whole rule.
 
 Plan code, scaffold code and reference implementations are **unreviewed input**. A faithful
 transcription of a defective template is still a defect. Review is worst at seeing the
@@ -1115,7 +1127,7 @@ describing what does not.
 
 ## A check's verdict reaches the decision intact, or the check did not run [R:verdict-survives-the-channel]
 
-> Partly enforced by hook:gate-verdict-intact (shell pipeline half) + hook:multiline-pattern-eol (multi-line shell edit patterns only); write paths that are not shell commands -- an API or service call whose caller-side return value reports dispatch rather than effect; a verdict read from a side channel that is structurally incapable of carrying a failure; and every shell edit that is not a multi-line pattern -- a missing interpreter, a single-line substitution matching nothing, an edit chained with ; ahead of the run that verifies it -- plus a counting instrument never calibrated on a known answer is held by this instruction alone.
+> Partly enforced by hook:gate-verdict-intact (shell pipeline half) + hook:multiline-pattern-eol (multi-line shell edit patterns only), and by pack-detector:edit-changed-something where the controls pack is installed; write paths that are not shell commands -- an API or service call whose caller-side return value reports dispatch rather than effect; a verdict read from a side channel that is structurally incapable of carrying a failure; and every shell edit that is not a multi-line pattern -- a missing interpreter, a single-line substitution matching nothing, an edit chained with ; ahead of the run that verifies it -- plus a counting instrument never calibrated on a known answer is held by this instruction alone.
 
 > Has recurred 3 time(s) since it was written; most recently 2026-09-26.
 
@@ -1747,7 +1759,7 @@ FROM, nothing covers the destination.
 
 ## Tool attribution is off by decision and verified, never off by assumption [R:no-tool-attribution-in-public-artefacts]
 
-> Partly enforced by hook:no-tool-attribution; trailers passed inline to git commit, the tool's own attribution setting, document metadata, and history already pushed is held by this instruction alone.
+> Partly enforced by hook:no-tool-attribution, and by pack-test:no-tool-trailer where the controls pack is installed; trailers passed inline to git commit, the tool's own attribution setting, document metadata, and history already pushed is held by this instruction alone.
 
 Attribution a tool inserts on your behalf is **off by decision and verified**, never off by
 assumption. The default is on, and the artefact is published. Commit trailers, generated-file
@@ -1789,7 +1801,7 @@ and have I looked at that rather than at a document about it?**
 
 ## Report the hit, never the match [R:report-the-hit-not-the-match]
 
-> Partly enforced by hook:banned-name-in-output; a secret that is neither on a banned-terms digest list nor in a file named on the machine's secret-files list -- a generated value the operator never listed, or one that appears JSON-escaped; output of a tool outside the hook's matcher, such as Read; and, for everything the hook does cover, the first printing, because it runs after the tool and can only stop the leak being repeated is held by this instruction alone.
+> Partly enforced by hook:banned-name-in-output, and by pack-detector:secret-file-is-not-printed where the controls pack is installed; a secret that is neither on a banned-terms digest list nor in a file named on the machine's secret-files list -- a generated value the operator never listed, or one that appears JSON-escaped; output of a tool outside the hook's matcher, such as Read; and, for everything the hook does cover, the first printing, because it runs after the tool and can only stop the leak being repeated is held by this instruction alone.
 
 > Has recurred 2 time(s) since it was written; most recently 2026-12-01.
 
@@ -1832,7 +1844,7 @@ it?**
 
 ## A repository is created private; going public is an explicit decision [R:repository-private-by-default]
 
-> Partly enforced by hook:no-public-repo-create; a create typed at a shell prompt, through the web UI or through the REST API -- the hook reads written files, not commands is held by this instruction alone.
+> Partly enforced by hook:no-public-repo-create, and by pack-detector:ask-before[public-repository] + pack-detector:ask-before[made-public] where the controls pack is installed; a create typed at a shell prompt, through the web UI or through the REST API -- the hook reads written files, not commands is held by this instruction alone.
 
 A new repository is created **private**. Going public is a decision somebody takes, states and
 can point at. The asymmetry is the whole argument: one default has an undo, and the other has not.
@@ -3715,6 +3727,8 @@ a required field, or spells it wrong?**
 
 ## What can be clicked is a button, a link or an input, never a div with a handler [R:a-control-is-a-native-element]
 
+> Partly held by lint:relearn/click-on-text + lint:jsx-a11y/no-static-element-interactions + pack-test:page/click-on-text where the controls pack is installed; a page or a state that no test opens, and one handler on a parent for text and controls is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits govuk-frontend 904cbcd03; base-ui 01ba3f56, 63be369c -- read 2026-12-23, for what was added that day; extended from commits next.js 7d4d709587, 1a3f950777; react-router 97c02f1c; react-spectrum 3ee3fd8dd; directus a7c16ca97, read 2026-12-23.
 
 ```html
@@ -3778,6 +3792,8 @@ This was measured in Edge 159.
 
 ## The page works at 320 pixels wide and at 400% zoom, and only wide content scrolls sideways [R:a-layout-holds-at-320-pixels]
 
+> Partly held by pack-test:page/too-wide + lint:relearn/track-can-shrink + lint:relearn/no-fixed-width where the controls pack is installed; a page or a state that no test opens is held by this instruction alone, and without the pack so is the whole rule.
+
 ```css
 .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 .layout > * { min-width: 0; }
@@ -3801,6 +3817,8 @@ people who enlarge.
 Failure-mode check: **at 320 pixels, does the page itself scroll sideways?**
 
 ## Dark mode, reduced motion and font size come from the reader's settings [R:a-page-follows-the-readers-settings]
+
+> Partly held by lint:relearn/motion-is-asked-for + pack-test:page/still-moving + pack-test:page/one-theme where the controls pack is installed; forced colours, print and larger text, and a page that no test opens is held by this instruction alone, and without the pack so is the whole rule.
 
 ```css
 :root { color-scheme: light dark; --page: light-dark(#fff, #16181d); --text: light-dark(#1b1e24, #e8eaee); }
@@ -3831,6 +3849,8 @@ Failure-mode check: **with the system on dark, large text and no motion, does th
 
 ## Every page states its doctype, language, encoding, viewport and title [R:a-page-starts-with-five-lines]
 
+> Partly held by lint:relearn/page-start + pack-test:page/start where the controls pack is installed; a `lang` or a title that is present and wrong is held by this instruction alone, and without the pack so is the whole rule.
+
 ```html
 <!doctype html>
 <html lang="en">
@@ -3860,6 +3880,8 @@ Failure-mode check, for each template: **do these five come from one shared plac
 
 ## A page names the sources it may load and run, so that injected code does nothing [R:a-page-states-what-it-may-load]
 
+> Partly held by lint:relearn/inline-script + lint:require-sri + pack-test:html/csp.mjs where the controls pack is installed; a page whose header no test reads, and an allowed host that serves what an attacker wants is held by this instruction alone, and without the pack so is the whole rule.
+
 ```http
 Content-Security-Policy: default-src 'self'; script-src 'self'; object-src 'none';
   base-uri 'none'; frame-ancestors 'none'; form-action 'self'
@@ -3884,6 +3906,8 @@ This is the second defence. The first is that text never becomes markup
 Failure-mode check: **if an attacker could add one tag to this page, what would it be able to do?**
 
 ## Data goes in a real table with header cells, and a layout never does [R:a-table-holds-data-and-names-its-headers]
+
+> Partly held by lint:relearn/table-headers + pack-test:page/figures-without-a-table where the controls pack is installed; `scope="col"` where `row` was meant, and figures with elements inside the cells is held by this instruction alone, and without the pack so is the whole rule.
 
 ```html
 <table>
@@ -3910,6 +3934,8 @@ Failure-mode check, for one cell in the middle: **read alone, does it still say 
 belongs to?**
 
 ## An id names one element, and every reference to it finds that element [R:an-id-names-one-element-that-exists]
+
+> Partly held by lint:no-dup-id + lint:no-missing-references + pack-test:page/points-at-nothing where the controls pack is installed; a reference to the wrong element that does exist, and a target inside a shadow root is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits base-ui d6ffbb02e; radix primitives c5cb4274, 63eab8e4, e6d30467; material-ui 0221d1785; govuk-frontend acdaa1f1b; gitea 4ea8f33ae; bootstrap b0cc69c62 -- read 2026-12-23.
 
@@ -3938,6 +3964,8 @@ Failure-mode check: **if this component is in the page twice, whose label is it?
 Names for fields are `[R:every-field-has-a-label]`.
 
 ## Every image has an alt text for its purpose, or an empty one, and states its size [R:an-image-says-what-it-is-for]
+
+> Partly held by lint:relearn/image-text + lint:jsx-a11y/alt-text where the controls pack is installed; whether the text tells the reader what the image is for is held by this instruction alone, and without the pack so is the whole rule.
 
 ```html
 <img src="q3.svg" alt="Orders rose from 1,200 in July to 1,900 in September" width="640" height="360">
@@ -3982,6 +4010,8 @@ Failure-mode check: **on a black-and-white print, which information is gone?**
 
 ## Every input has a visible label tied to it, and an error that says what to do [R:every-field-has-a-label]
 
+> Partly held by lint:relearn/field-label + lint:jsx-a11y/control-has-associated-label + pack-test:axe/label where the controls pack is installed; whether the label's words are right, and an error message tied to no field is held by this instruction alone, and without the pack so is the whole rule.
+
 ```html
 <label for="email">Email</label>
 <input id="email" name="email" type="email" autocomplete="email" required
@@ -4005,6 +4035,8 @@ Failure-mode check: **on a black-and-white print, which information is gone?**
 Failure-mode check, for each input: **does a click on its label put the cursor in it?**
 
 ## Keyboard focus is always visible, follows the reading order, and returns where it came from [R:focus-is-seen-and-comes-back]
+
+> Partly held by pack-test:page/focus-not-seen + pack-test:dialog/focus-does-not-come-back + lint:declaration-property-value-disallowed-list where the controls pack is installed; where the focus goes after a deletion, and a page or a dialog that no test opens is held by this instruction alone, and without the pack so is the whole rule.
 
 ```css
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
@@ -4065,6 +4097,8 @@ Failure-mode check: **at the moment this part is hidden, where is the focus, and
 
 ## Headings and landmarks describe the page's structure, and are never chosen for their size [R:headings-and-landmarks-are-the-outline]
 
+> Partly held by lint:relearn/outline + lint:heading-level + pack-test:page/looks-like-a-heading where the controls pack is installed; a false heading no larger than the text, and a page that no test opens is held by this instruction alone, and without the pack so is the whole rule.
+
 Sighted readers skim. Screen-reader users do the same with a key that jumps from heading to heading,
 and that works only if the headings are real.
 
@@ -4085,6 +4119,8 @@ and that works only if the headings are real.
 Failure-mode check: **with every style removed, is the page still in order and easy to skim?**
 
 ## Style with single classes in ordered layers, and never win an argument with !important [R:specificity-stays-flat-with-layers]
+
+> Partly held by lint:relearn/in-a-layer + lint:selector-max-id + lint:declaration-no-important where the controls pack is installed; a pseudo-class or an attribute added only for its weight, and styles set by a script is held by this instruction alone, and without the pack so is the whole rule.
 
 ```css
 @layer reset, base, components, utilities;
@@ -5549,6 +5585,8 @@ A block that is empty at the end is `[R:the-last-block-can-be-full]`.
 
 ## Sort what comes out of a hash map before anyone sees the order [R:a-hash-map-has-no-order]
 
+> Partly held by type:house_types::KeyMap + lint:clippy::disallowed_types[std::collections::HashMap] where the controls pack is installed; whether a hash map in another language, or inside a dependency, is walked to make an output is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits terraform 48aa56a3; helm 6991a0a5; tools fe90550fe; client-go d54b530c; vault 1bf1ea212; temporal 0223ca6fd; gvisor 439868ff1; swc 62f7f655a9; meilisearch 9eaf048a0; nomad 709f20c04 -- read 2026-12-23.
 
 Go and Rust change the order on purpose. A test with one entry never shows it.
@@ -5678,6 +5716,8 @@ Failure-mode check: **is `/data-old` inside `/data` for this code?**
 A redirect target is `[R:a-return-address-is-parsed-before-it-is-followed]`.
 
 ## Limit how deep input may nest before you follow it [R:nested-input-has-a-depth-limit]
+
+> Partly held by pack-detector:parser-without-a-depth where the controls pack is installed; whether functions that call each other, or a walk over the parsed value, have a limit is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits ripgrep 48242a7; helix 475345df; deno 6a9963a96; just bfceb8f; qdrant e99c1f009; meilisearch 1ad880002; nushell 00469de93; polars a51beee6d; wezterm 29d01fc8; go-redis 2366014; vault eedc2b742; go 6a6d115f9a -- read 2026-12-23.
 
@@ -6595,6 +6635,8 @@ and am I content for a byte stream to skip it?**
 
 ## Declare with const, use let to reassign, never var, and run everything in strict mode [R:a-binding-is-const-and-never-var]
 
+> Partly held by lint:no-var + lint:prefer-const + lint:no-undef where the controls pack is installed; whether a script inside an HTML file is checked is held by this instruction alone, and without the pack so is the whole rule.
+
 ```js
 for (var i = 0; i < 3; i++) later.push(() => i);   // 3, 3, 3: one variable
 for (let i = 0; i < 3; i++) later.push(() => i);   // 0, 1, 2: a new one each time
@@ -6616,6 +6658,8 @@ Failure-mode check, for a function made in a loop: **which variable does it see 
 there one for each turn?**
 
 ## Pass an arrow that names its arguments, because the caller may send more than you expect [R:a-callback-receives-more-than-you-named]
+
+> Partly held by lint:relearn/bare-callback + lint:max-params where the controls pack is installed; a wrapper typed `(...args: any[])` that passes on more than its caller sent is held by this instruction alone, and without the pack so is the whole rule.
 
 JavaScript never checks how many arguments a call has. Extra ones are dropped, missing ones are
 `undefined`, and neither is an error.
@@ -6641,6 +6685,8 @@ Failure-mode check, for each function passed by name: **what does the caller sen
 third argument, and what would mine do with them?**
 
 ## Finish your own bookkeeping before you call a function you were given, and catch what it throws [R:a-callback-you-were-given-can-throw]
+
+> Partly held by lint:relearn/callback-last + pack-property:guarded-handler-never-throws where the controls pack is installed; a handler whose name the lint does not know, and your own steps in a caller further out is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits trpc 33ee2ba5, 296b6e47, 8ff8793e; socket.io 2403b880; undici ff68e0b7; hono 5e5b83d; and in Java resilience4j 2f3d998c -- read 2026-12-23.
 
@@ -6679,6 +6725,8 @@ the same distrust, for locks.
 
 ## A caught value is unknown: narrow it, chain the cause, and throw Errors that name what failed [R:a-caught-value-is-unknown]
 
+> Partly held by lint:relearn/cause-kept + lint:@typescript-eslint/only-throw-error + compiler:TS18046 where the controls pack is installed; a cause lost in a helper that throws for you, and catching more than you can handle is held by this instruction alone, and without the pack so is the whole rule.
+
 `throw` accepts any value, so a `catch` binding has no type the checker can promise. With
 `useUnknownInCatchVariables` (part of `strict` since 4.4) it is `unknown`, which is the truth;
 `catch (e: any)` puts the lie back.
@@ -6716,6 +6764,8 @@ the handler do if it is not an Error?**
 
 ## A Date is an instant: parse only strings that state their offset, and do calendar arithmetic deliberately [R:a-date-string-says-its-zone]
 
+> Partly held by lint:relearn/date-names-its-zone + pack-property:text-with-no-offset-is-refused where the controls pack is installed; the month that counts from 0, and a day taken as 24 hours is held by this instruction alone, and without the pack so is the whole rule.
+
 A JavaScript `Date` is a count of milliseconds since the epoch — an instant, with no zone of its
 own. Every method that formats or decomposes it applies UTC or the *machine's* local zone, and
 the string parser chooses between them by the shape of the string:
@@ -6749,6 +6799,8 @@ will this line interpret it?**
 
 ## A timer's delay is a minimum, and one over 24.8 days fires at once [R:a-delay-is-a-minimum-and-has-a-ceiling]
 
+> Partly held by lint:no-restricted-globals + lint:no-restricted-imports + type:TS2345 where the controls pack is installed; time measured by counting ticks is held by this instruction alone, and without the pack so is the whole rule.
+
 ```js
 setTimeout(renew, 30 * 24 * 60 * 60 * 1000);   // 30 days: over the limit, so it fires now
 ```
@@ -6779,6 +6831,8 @@ Failure-mode check, for each timer: **can the delay pass 24 days, and what happe
 it?**
 
 ## Keyed data whose keys come from outside is a Map, never a plain object [R:a-dictionary-is-a-map]
+
+> Partly held by lint:relearn/dictionary-is-a-map + compiler:TS2532 where the controls pack is installed; a read `o[key]` that finds `constructor`, and a merge done by a package is held by this instruction alone, and without the pack so is the whole rule.
 
 A plain object inherits from `Object.prototype`. Used as a dictionary, its key space already
 holds `constructor`, `toString` and `hasOwnProperty`, and assigning to `obj["__proto__"]`
@@ -6812,6 +6866,8 @@ key is `__proto__`?**
 
 ## fetch resolves on a 404 or a 500 and sets no deadline: check ok, and pass a timeout [R:a-fetch-resolves-on-an-error-status]
 
+> Partly held by lint:no-restricted-globals + lint:no-restricted-imports + pack-test:lib/http.ts where the controls pack is installed; retries with no limit, and another HTTP library that resolves on an error status is held by this instruction alone, and without the pack so is the whole rule.
+
 `fetch` rejects when there is no response: no network, a refused connection, an abort. Any response at
 all is a success to it, a 500 included.
 
@@ -6836,6 +6892,8 @@ Failure-mode check, for each request: **what does this code do with a 500, and w
 never answers?**
 
 ## A regular expression with the g or y flag remembers where it stopped, so never share one between calls to test or exec [R:a-global-regex-keeps-its-place]
+
+> Partly held by lint:relearn/stateful-regex where the controls pack is installed; a replacement string that is data and holds a `$`, and a kept pattern that a package exports is held by this instruction alone, and without the pack so is the whole rule.
 
 A pattern with `g` or `y` is an object with state. `test` and `exec` start at its `lastIndex` and
 move it after a match.
@@ -6862,6 +6920,8 @@ Failure-mode check, for each pattern in a constant: **does it have `g` or `y`, a
 use `test` or `exec`?**
 
 ## A key press can belong to the input method, so look at the composition before you act on it [R:a-key-press-may-belong-to-the-input-method]
+
+> Partly held by lint:relearn/keys-through-own-key + pack-test:lib/own-key.ts where the controls pack is installed; a handler in a Vue or Svelte template, and an event name held in a variable is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits radix primitives ed3b0237; gitea ef529de0a, 58cd8244b; headlessui b98e642, dce2a1a; strapi b1e42fb746; material-ui 860fc72ef, c3d630917 -- read 2026-12-23.
 
@@ -6893,6 +6953,8 @@ Failure-mode check: **if this Enter picks a word in a Japanese keyboard, what do
 What a native control already does for you is `[R:a-control-is-a-native-element]`.
 
 ## Whatever adds a listener, timer or subscription also removes it, through one AbortSignal [R:a-listener-is-removed-by-its-owner]
+
+> Partly held by lint:relearn/listener-has-an-owner + compiler:TS2554 where the controls pack is installed; a Node `emitter.on` that nobody takes off, and a signal that nobody aborts is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits undici 313f4e01; got 3cc40b5, 602b179; react-router 19e1f0f2; trpc d10c84f7 -- read 2026-12-23, for what was added that day.
 
@@ -6956,6 +7018,8 @@ everyone else wait?**
 
 ## A method passed as a value loses its `this`: pass an arrow, or bind it [R:a-method-passed-is-unbound]
 
+> Partly held by lint:@typescript-eslint/unbound-method + compiler:TS2683 where the controls pack is installed; a method seen through an interface that declares it as a property is held by this instruction alone, and without the pack so is the whole rule.
+
 In JavaScript `this` is decided by how a function is called. `obj.method()` passes `obj`;
 `const f = obj.method; f()` passes `undefined` in strict-mode code, which every module and class
 body is; and an event emitter passes itself. A method reference carries no memory of the object
@@ -6987,6 +7051,8 @@ Failure-mode check, for every method reference that is not called on the spot: *
 
 ## A JavaScript number is a double: integers above 2^53 lose digits, and parsing a number is explicit [R:a-number-is-not-an-integer]
 
+> Partly held by lint:relearn/text-to-number + lint:no-restricted-properties + type:TS2345 where the controls pack is installed; a database driver that answers a rounded number, and a sum that grows past 2^53 is held by this instruction alone, and without the pack so is the whole rule.
+
 Every `number` is an IEEE 754 double. Integers are exact up to `Number.MAX_SAFE_INTEGER`
 (2^53 − 1); above that, not every integer is representable and the value rounds silently.
 
@@ -7017,6 +7083,8 @@ what did the parse refuse?**
 
 ## A regular expression applied to outside input can take exponential time, so bound the input and keep the pattern simple [R:a-regex-can-take-exponential-time]
 
+> Partly held by lint:redos/no-vulnerable + lint:relearn/pattern-from-text where the controls pack is installed; the length limit on outside text, and a pattern inside a package is held by this instruction alone, and without the pack so is the whole rule.
+
 The engine backtracks: when a match fails, it tries every other way to divide the text. Where one
 repetition sits inside another over the same characters, the number of ways doubles with each
 character.
@@ -7038,6 +7106,8 @@ request stops the server.
 * **Escape text that becomes part of a pattern** with `RegExp.escape(s)` where the runtime has it, as
   Node 24 does. Never accept a whole pattern from a user, unless a linear-time engine such as RE2
   runs it.
+* **Lint the patterns, and let a check that gives up fail.** `redos/no-vulnerable` in ESLint passes a
+  pattern when its own check fails or times out, unless `ignoreErrors` is `false`.
 * **Test the near miss.** A pattern is fast on what it accepts. The slow case is a long input that
   fails at its last character.
 
@@ -7069,6 +7139,8 @@ counts the same limit?**
 
 ## Walk an array with for...of, never for...in, and never leave holes in one [R:an-array-is-walked-with-for-of]
 
+> Partly held by lint:no-restricted-syntax + lint:@typescript-eslint/no-array-delete + lint:unicorn/no-new-array where the controls pack is installed; adding or removing while walking, and a hole made by writing past the end is held by this instruction alone, and without the pack so is the whole rule.
+
 ```js
 for (const i in [7, 8]) i + 1;             // "01", "11": the keys are strings
 new Array(3).map(() => 1);                 // three holes: the callback never ran
@@ -7093,6 +7165,8 @@ literal.
 Failure-mode check, for each loop: **are these keys or values, and what happens with an empty array?**
 
 ## An error event with no listener is thrown and ends the process, and a try around pipe does not catch it [R:an-error-event-needs-a-listener]
+
+> Partly held by lint:relearn/emitter-has-error-listener + pack-test:lib/owned.ts where the controls pack is installed; an emitter that is returned at once, or made by a function of a package is held by this instruction alone, and without the pack so is the whole rule.
 
 Node's emitters report failure as an event. With nobody listening for `error`, the event is thrown, and
 by then the `try` that started the work has ended.
@@ -7121,6 +7195,8 @@ Failure-mode check, for each emitter created: **if it fails one second from now,
 
 ## Modules that import each other see unfinished exports, so break the cycle [R:an-import-cycle-reads-a-name-too-early]
 
+> Partly held by lint:import-x/no-cycle + lint:@typescript-eslint/no-require-imports where the controls pack is installed; work done when a module loads, and every cycle in a CommonJS project is held by this instruction alone, and without the pack so is the whole rule.
+
 Modules run in order, once each. In a cycle, one of them must run before what it imports is ready.
 
 | | A constant or class used at load time | A function declaration |
@@ -7136,13 +7212,17 @@ It works from one entry point and fails from another, so a passing test proves o
   are the usual source of cycles that nobody wrote.
 * **Do nothing at load time but define.** Reading configuration, opening a connection or registering a
   handler goes into a function that `main` calls, and the order is then written down.
-* **Check for cycles in the gate**: `import/no-cycle` in ESLint, or `madge --circular`.
+* **Check for cycles in the gate**: `import-x/no-cycle` in ESLint, or `madge --circular`. For `.ts` files
+  the lint reports nothing until `import-x/extensions` lists `.ts`, and an import written as `./b` or
+  `./b.js` needs a resolver too. Make a cycle on purpose and see it reported.
 * **Read Node's warning** about a "non-existent property … inside circular dependency" as an error.
 
 Failure-mode check, for each import: **does anything this file loads import this file again, and do I
 use the name before both have finished?**
 
 ## An install runs other people's code, so install from the lockfile and choose which scripts may run [R:an-install-runs-other-peoples-code]
+
+> Partly held by pack-test:.npmrc + pack-detector:ci-install + pack-detector:npx-fetches where the controls pack is installed; a package that acts when it is imported, and an install in a script that CI calls is held by this instruction alone, and without the pack so is the whole rule.
 
 A dependency's install script runs as you, before you have used a line of it, and so does each of its
 own dependencies.
@@ -7169,6 +7249,8 @@ Failure-mode check, for each line of the lockfile's diff: **who published this, 
 this machine?**
 
 ## Every promise is awaited, returned or explicitly handled, and an async callback is never given to code that ignores it [R:every-promise-is-awaited-or-handled]
+
+> Partly held by lint:@typescript-eslint/no-floating-promises + lint:@typescript-eslint/no-misused-promises + lint:@typescript-eslint/return-await where the controls pack is installed; a promise kept in a variable and forgotten, and an async function set as `button.onclick` is held by this instruction alone, and without the pack so is the whole rule.
 
 A promise nobody awaits is work nobody waits for and a failure nobody hears. Node terminates
 the process on an unhandled rejection by default (since version 15); a browser logs it and
@@ -7203,6 +7285,8 @@ its rejection go?**
 
 ## JSON.stringify silently drops or changes what JSON cannot hold, so convert on purpose [R:json-drops-what-it-cannot-say]
 
+> Partly held by type:TS2322 + lint:no-restricted-properties + pack-property:what-was-sent-comes-back where the controls pack is installed; a logger or another library that calls `JSON.stringify` for you is held by this instruction alone, and without the pack so is the whole rule.
+
 | Value | After `JSON.stringify` |
 |---|---|
 | `undefined` or a function, in an object | the key is gone |
@@ -7228,6 +7312,8 @@ Failure-mode check, for each `JSON.stringify`: **what comes back from `JSON.pars
 field in it?**
 
 ## Default with `??` and compare with `===`: falsy is not the same as absent [R:nullish-is-not-falsy]
+
+> Partly held by lint:@typescript-eslint/prefer-nullish-coalescing + lint:@typescript-eslint/strict-boolean-expressions + lint:eqeqeq where the controls pack is installed; one absent value in the codebase, and a `?.` that hides a missing value is held by this instruction alone, and without the pack so is the whole rule.
 
 `||` falls back on any falsy value: `0`, `NaN`, `""`, `false`, `null`, `undefined`. `??` falls
 back only on `null` and `undefined`. The first is right when emptiness is the question, and
@@ -7260,6 +7346,8 @@ runs?**
 
 ## Plain JavaScript can still be checked: turn on checkJs and write the types in JSDoc [R:plain-javascript-can-be-type-checked]
 
+> Partly held by compiler:TS2551 + compiler:TS2345 + compiler:TS7006 where the controls pack is installed; whether the gate runs `tsc`, and a value that a package types as `any` is held by this instruction alone, and without the pack so is the whole rule.
+
 ```js
 // @ts-check
 /** @param {number} n */
@@ -7286,6 +7374,8 @@ Without the first line, both run, and the second quietly adds a property.
 Failure-mode check: **if I misspell a property name now, which command fails?**
 
 ## `readonly` and `as const` are compile-time and shallow: share data immutably, and copy deliberately [R:readonly-is-a-compile-time-promise]
+
+> Partly held by lint:relearn/shared-after-copy + lint:no-param-reassign + type:TS2540 where the controls pack is installed; a shallow copy that another function changes, and a second reference that is not read-only is held by this instruction alone, and without the pack so is the whole rule.
 
 JavaScript passes objects by reference, and every cheap copy it makes is one level deep.
 TypeScript's immutability markers are checks on one reference's view of a value — erased at
@@ -7318,6 +7408,8 @@ nested value through either reference, who else sees it?**
 
 ## `sort` compares as strings unless given a comparator, and it reorders in place [R:sort-takes-a-comparator]
 
+> Partly held by lint:@typescript-eslint/require-array-sort-compare + lint:unicorn/no-array-sort + compiler:TS2345 where the controls pack is installed; text for people sorted by code unit, and a comparator that contradicts itself is held by this instruction alone, and without the pack so is the whole rule.
+
 The default comparator converts elements to strings and compares them by UTF-16 code units. For
 plain ASCII strings that is roughly alphabetical; for everything else it is wrong in a way that
 looks almost right.
@@ -7345,6 +7437,8 @@ Failure-mode check, for every sort: **what does this compare — and for numbers
 or accented names, is that the order I meant?**
 
 ## What was read before an await may have changed after it, so read again, or make the change in one step [R:state-read-before-an-await-is-stale-after-it]
+
+> Partly held by lint:relearn/shared-state-in-async + lint:require-atomic-updates + type:TS2322 where the controls pack is installed; a decision made before the await, a field written after it, and two processes is held by this instruction alone, and without the pack so is the whole rule.
 
 One thread means that no other code runs *between* awaits. At each `await`, any other handler may run
 to its own next one.
@@ -7379,6 +7473,8 @@ Failure-mode check, for each `await`: **which values read above it are used belo
 have changed them?**
 
 ## Text enters a page through textContent, never through innerHTML [R:text-never-becomes-html]
+
+> Partly held by lint:no-unsanitized/property + lint:no-unsanitized/method + lint:relearn/address-is-safe where the controls pack is installed; raw HTML in Vue and Svelte templates, and HTML joined on a server is held by this instruction alone, and without the pack so is the whole rule.
 
 Markup parsed from a string cannot tell your tags from the user's. A script in a page acts as the
 person who is signed in.
@@ -9187,6 +9283,8 @@ Failure-mode check: **could this file still recreate the project?**
 
 ## The decisions log records the why and what was rejected, append-only [R:decisions-log-records-rejected-alternatives]
 
+> Partly held by pack-test:decision-names-what-it-rejected where the controls pack is installed; whether the alternative was a real one, and whether every decision was written down is held by this instruction alone, and without the pack so is the whole rule.
+
 Keep an append-only decisions log in the architecture document. Each entry records what was
 known when the decision was made.
 
@@ -9219,6 +9317,8 @@ reader cannot reconstruct is exactly what must be written.
 
 ## The definition of done runs on every change, and skips are declared [R:definition-of-done-every-change]
 
+> Partly held by pack-test:change-ships-with-its-record + pack-test:closed-item-names-its-artefact where the controls pack is installed; whether the tests and documents that came with the change say the right thing is held by this instruction alone, and without the pack so is the whole rule.
+
 A change is done only when five checks pass, in order:
 
 1. **Ship the code and its enforcing artefact together.** The type, property or test that locks
@@ -9249,6 +9349,8 @@ Failure-mode check: **does the closing statement give all five results, with eac
 inapplicable check named?**
 
 ## Every feature-ledger entry names the artefact that enforces it, or declares itself exposed [R:features-ledger-names-its-artefact]
+
+> Partly held by pack-test:ledger-artefact-is-real where the controls pack is installed; whether every feature has a row, and whether its artefact can see the failure is held by this instruction alone, and without the pack so is the whole rule.
 
 Every entry in the behaviour contract names the artefact that enforces it, or declares itself
 exposed.
@@ -9318,6 +9420,8 @@ before it gets a file of its own?**
 
 ## Put the condition, goal or place before the instruction it governs [R:a-condition-comes-before-its-instruction]
 
+> Partly held by lint:vale:House.ConditionFirst where the controls pack is installed; whether a condition that comes in a later sentence, or after an unlisted verb, is put first is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Google developer documentation style guide, Sentence structure and Procedures; digital.gov Plain language guide, Writing (the current adaptation of the Federal Plain Language Guidelines; the 2011 PDF now redirects to it), Avoid exceptions to exceptions -- read 2026-12-21.
 
 ```text
@@ -9384,6 +9488,8 @@ Failure-mode check: **does the page show the case that fails, and did that case 
 
 ## Give each sentence one idea, and each paragraph one point [R:one-idea-per-sentence]
 
+> Partly held by lint:vale:House.OneIdea where the controls pack is installed; whether a sentence of 30 words or less joins several ideas is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from digital.gov Plain language guide, Writing (the current adaptation of the Federal Plain Language Guidelines; the 2011 PDF now redirects to it), Write short sentences, and Paragraphs; Google developer documentation style guide, Lists -- read 2026-12-21.
 
 ```text
@@ -9406,6 +9512,8 @@ After:  A correct check that changes nothing is read once, then ignored. Meanwhi
 Failure-mode check: **how many things does this sentence ask the reader to hold at once?**
 
 ## Say what to do, not only what to avoid [R:say-what-to-do]
+
+> Partly held by lint:vale:House.SayWhatToDo where the controls pack is installed; whether a single negative hides what is allowed is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from digital.gov Plain language guide, Writing (the current adaptation of the Federal Plain Language Guidelines; the 2011 PDF now redirects to it), Use positive language, Avoid double negatives, and Avoid exceptions to exceptions -- read 2026-12-21.
 
@@ -9475,6 +9583,8 @@ Failure-mode check: **who does what in this sentence, and are they its subject a
 
 > Written for the rust and python audiences.
 
+> Partly held by lint:typed:native-call-per-element + lint:binding-lint:copied-buffer where the controls pack is installed; a crossing that copies strings, dicts or a returned list, and whether the call was measured from Python is held by this instruction alone, and without the pack so is the whole rule.
+
 An extension is fast where Rust runs for a long time per crossing. Every call pays for
 argument parsing, for converting each argument, and for converting the result — and the
 conversions are copies. Extracting a `Vec<f64>` from a list visits and converts every element;
@@ -9542,6 +9652,8 @@ Letting other threads run is `[R:detach-from-the-interpreter-for-long-rust-work]
 
 > Written for the rust and python audiences.
 
+> Partly held by lint:clippy::unwrap_used + lint:clippy::indexing_slicing + pack-property:extension::never_panics where the controls pack is installed; a panic inside a crate or std that the generated values did not reach is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from pyo3 0.30.1 API documentation, PanicException, https://docs.rs/pyo3/latest/pyo3/panic/struct.PanicException.html -- read 2026-12-12; extended from commits pydantic-core ea443ba; rpds cfdf53b, read 2026-12-23.
 
 PyO3 catches a panic at the boundary and raises `pyo3_runtime.PanicException`. Its
@@ -9588,6 +9700,8 @@ what does a Python `except Exception` around the call see?**
 
 > Written for the rust and python audiences.
 
+> Held by lint:binding-lint:pyclass-not-frozen where the controls pack is installed; elsewhere by this instruction alone.
+
 > Written down from PyO3 user guide, Python classes and Free-threading, https://pyo3.rs/main/class.html and https://pyo3.rs/main/free-threading.html -- read 2026-12-12.
 
 Python can hold any number of references to a `#[pyclass]` instance, so PyO3 cannot prove
@@ -9633,6 +9747,8 @@ while this borrow is held, and can that code reach this object?**
 
 > Written for the rust and python audiences.
 
+> Partly held by lint:binding-lint:python-field-untraversed + pack-test:extension::is_collected where the controls pack is installed; a field whose type is in another crate, in a class that the test does not list is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from PyO3 user guide, Garbage Collector Integration, https://pyo3.rs/main/class/protocols.html -- read 2026-12-12.
 
 CPython frees most objects by reference counting and finds the rest — cycles — with a
@@ -9666,7 +9782,8 @@ impl Emitter {
   maps too, and does nothing else: it only calls `visit.call`. It must not run Python code or
   create Python objects, and PyO3 panics if it tries to attach to the interpreter there.
 * **`__clear__` drops those references**, which is how the collector breaks a cycle once it
-  has found one.
+  has found one. A `frozen` class (`[R:a-pyclass-borrow-is-checked-at-runtime]`) takes `&self` there: keep the
+  references in a `Mutex`, use `try_lock` in both methods, and drop them after the lock is free.
 * **Prefer not to hold Python objects at all.** A struct that stores Rust data and receives
   callbacks as arguments per call creates no cycle. Hold a `Py<T>` when the lifetime genuinely
   needs it, and add both methods in the same change as the field.
@@ -9715,6 +9832,8 @@ Python's own exceptions are `[R:an-exception-survives-pickling]`.
 ## Each Rust error variant maps to a named Python exception type, never to a message string [R:a-rust-error-maps-to-a-python-exception-type]
 
 > Written for the rust and python audiences.
+
+> Partly held by lint:binding-lint:error-as-text + lint:binding-lint:variants-share-an-exception + compiler:E0004 where the controls pack is installed; a sentence as the only content of KeyError, TypeError or another named exception is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from PyO3 user guide, Python exceptions, https://pyo3.rs/main/exception.html -- read 2026-12-12; extended from commits vortex b34597ed6; polars cf06354f5; pydantic-core 1a17d42, read 2026-12-23.
 
@@ -9803,6 +9922,8 @@ The Python side is `[R:a-forked-child-has-locks-and-no-threads]`.
 
 > Written for the rust and python audiences.
 
+> Partly held by lint:binding-lint:core-call-while-attached + compiler:E0277 + pack-test:extension::longest_pause where the controls pack is installed; a long loop written in the binding crate, in a call that the pause test does not list is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from pyo3 0.30.1 API documentation, Python::detach and Ungil, https://docs.rs/pyo3/latest/pyo3/marker/struct.Python.html; PyO3 user guide, Parallelism and Migration, https://pyo3.rs/main/parallelism.html -- read 2026-12-12; extended from commits pyo3 e93393c8; polars d426c89bf, read 2026-12-23.
 
 A function called from Python runs attached to the interpreter. On a GIL-enabled build it
@@ -9840,6 +9961,8 @@ make progress — and if not, was that decided?**
 ## Never wait for a Rust lock, an initialiser or a worker thread while attached to the interpreter [R:never-block-on-a-rust-lock-while-attached]
 
 > Written for the rust and python audiences.
+
+> Partly held by lint:clippy::disallowed_methods[std::sync::Mutex::lock] + lint:clippy::disallowed_types[std::sync::LazyLock] where the controls pack is installed; a wait inside another crate, and a for loop over a channel is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from PyO3 user guide, FAQ and Free-threading, https://pyo3.rs/main/faq.html and https://pyo3.rs/main/free-threading.html -- read 2026-12-12; extended from commits qiskit 2440bbb99, a58029e23; Daft 10f1596c5; polars bace552ec, fd4ddde70, 32e7ee9f9, 9398fe91b; obstore 62f8487; vortex cca42a9d3; safetensors 5161af8, read 2026-12-23.
 
@@ -9883,8 +10006,9 @@ the same tools for the same cycle. There a wait inside the initialiser is harmle
 collection is not: it stops every attached thread first. On 3.14t two threads hung for ever in a
 `OnceLock` whose initialiser called `gc.collect()`.
 
-clippy holds this rule in the binding crate: list `std::sync::Mutex::lock`, `OnceLock::get_or_init` and
-`Once::call_once` under `disallowed-methods` in `clippy.toml`, and `LazyLock` under `disallowed-types`.
+clippy holds this rule in the binding crate: list `std::sync::Mutex::lock`, `RwLock::read` and `write`,
+`OnceLock::get_or_init`, `Once::call_once`, `Condvar::wait`, `mpsc::Receiver::recv` and `JoinHandle::join`
+under `disallowed-methods` in `clippy.toml`, and `LazyLock` under `disallowed-types`.
 
 Failure-mode check, for every lock or lazy initialiser reachable from an exposed function:
 **can the code holding it reach a Python call, and is anyone attached while waiting for it?**
@@ -9892,6 +10016,8 @@ Failure-mode check, for every lock or lazy initialiser reachable from an exposed
 ## Python input is parsed into Rust domain types at the PyO3 signature, and the core never sees the interpreter [R:parse-python-input-at-the-pyo3-boundary]
 
 > Written for the rust and python audiences.
+
+> Partly held by lint:binding-lint:untyped-argument + lint:binding-lint:sentinel-default + lint:binding-lint:core-knows-python where the controls pack is installed; a raw number or text that the body checks, where a domain type belongs is held by this instruction alone, and without the pack so is the whole rule.
 
 `[R:parse-dont-validate]` has its perimeter at the `#[pyfunction]` signature. PyO3 converts
 each argument with `FromPyObject` before the body runs and raises `TypeError` when conversion fails,
@@ -9931,6 +10057,8 @@ argument — and does the core crate depend on `pyo3`?**
 
 > Written for the rust and python audiences.
 
+> Partly held by pack-property:extension::keeps_its_stub + pack-test:extension::stub_of where the controls pack is installed; the types that a stub written by hand gives to a method is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from PyO3 user guide, Features (experimental-inspect), https://pyo3.rs/main/features.html -- read 2026-12-12.
 
 A type checker cannot read a shared library. Without a stub, mypy reports the import once
@@ -9951,8 +10079,11 @@ Python side receives none of that precision.
   the build. **It does not compare types**, because the module does not state them: a stub that said
   `(s: int) -> list[str]` for a function from `str` to `u16` passed. Only a test that calls each function
   with the types in its stub finds that. PyO3's `experimental-inspect` feature embeds introspection data
-  from which the `pyo3-introspection` crate can generate stubs; the guide calls it a first step, so treat a
-  generated stub as a draft that `stubtest` still checks.
+  from which the `pyo3-introspection` crate can generate stubs; `maturin build --generate-stubs`
+  (tried with maturin 1.17 and PyO3 0.30) writes the stub and `py.typed` into the wheel, so it cannot drift.
+  Read it once: `maturin generate-stubs` left out the names made by `create_exception!` and ended the stub
+  with a module `__getattr__`, which accepts every name. An exception written as
+  `#[pyclass(extends = PyException)]` was in the stub.
 * **Type-check the extension's Python tests strictly**, so the stubs are exercised by real
   calls as well as compared with the module.
 
@@ -9962,6 +10093,8 @@ at runtime?**
 ## An extension is tested by importing the built module from Python, not only by cargo test [R:test-the-extension-through-python]
 
 > Written for the rust and python audiences.
+
+> Partly held by pack-test:extension::Calls + pack-test:extension::is_installed + lint:binding-lint:not-exported where the controls pack is installed; whether a test asserts the result and the exception type of each call is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from PyO3 user guide, Building and distribution, FAQ, Features and Migration, https://pyo3.rs/main/building-and-distribution.html -- read 2026-12-12.
 
@@ -10022,6 +10155,8 @@ Parsing at the edge is `[R:parse-dont-validate]`.
 
 ## Do not put lru_cache on a method: the cache holds every instance [R:a-cached-method-keeps-its-instance]
 
+> Partly held by lint:typed:cached-method + lint:typed:cache-holds-argument + lint:typed:endless-cache where the controls pack is installed; whether a key that comes from outside is short enough to keep is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits pytest 614f5394b; poetry dba8df11; pip 24f460085; django c88b304cc2 -- read 2026-12-23.
 
 There is one cache, on the function, and `self` is part of each key. So the cache owns the instance.
@@ -10052,6 +10187,8 @@ class Report:
 Failure-mode check: **when the last user of this object lets it go, what still holds it?**
 
 ## Cancellation can arrive at any await: leave shared state whole at each one [R:a-cancelled-await-leaves-shared-state-whole]
+
+> Partly held by pack-test:cancel_at_each_await + lint:typed:cancel-reaches-shared-future where the controls pack is installed; a change of shared state in two steps, in a method that no test cancels at each await is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits aiohttp 5c75e63b, 9df7b2bc, 2f710a99, dea24897; cpython a3ea5d29f5, 49c43f7de0; celery 93b5ba0f; redis-py 30bd3cf, be1af1d -- read 2026-12-23; extended from commits redis-py 334cb3b; anyio 031412d, c7b992c; websockets 0ae899c, 8516801; psycopg bf06859d, 534e0cba, read 2026-12-23.
 
@@ -10095,6 +10232,8 @@ The Rust form is `[R:a-dropped-future-stops-at-its-await]`.
 
 ## A closure captures a variable, not its value at the time it was made [R:a-closure-binds-the-name-not-the-value]
 
+> Partly held by lint:ruff:B023 + lint:typed:late-binding where the controls pack is installed; a lambda that a function called from the loop makes from a shared, changing object is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits airflow af0a3770a6; poetry 113f9fa9 -- read 2026-12-23, for what was added that day.
 
 Python closures are late-binding: a nested function looks its free variables up **when it
@@ -10129,6 +10268,8 @@ bind it now.
 
 ## Assignment shares and a copy is shallow: decide which one you mean [R:a-copy-is-one-level-deep]
 
+> Partly held by lint:typed:mutates-argument + lint:typed:shallow-copy-of-nested + lint:typed:repeated-mutable where the controls pack is installed; a plain assignment that was taken for a copy, and a change made one function further down is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits tornado 1c0b97a4; aiohttp 35c979be; redis-py 6edf0f8, 273f032 -- read 2026-12-23, for what was added that day.
 
 Assignment never copies in Python; it binds another name to the same object. Every copy the
@@ -10145,7 +10286,8 @@ cfg["limits"]["max"] = 99  # base["limits"]["max"] is now 99 too
 ```
 
 The type checker holds the first of these: annotate a parameter as `Sequence` or `Mapping`, and
-`xs.sort()` or `cfg["a"] = 1` in the body is an error. Nothing finds `[[0] * n] * m`.
+`xs.sort()` or `cfg["a"] = 1` in the body is an error. No public linter
+finds `[[0] * n] * m`.
 
 Three disciplines, in order of preference:
 
@@ -10166,6 +10308,8 @@ Failure-mode check, for every value that crosses a function boundary or is "copi
 someone mutates an inner object through either name, who else sees the change?**
 
 ## A coroutine never makes a blocking call, and every coroutine is awaited [R:a-coroutine-never-blocks-the-loop]
+
+> Partly held by lint:typed:blocks-the-loop + compiler:mypy:unused-coroutine + pack-test:lib.runtime_guards where the controls pack is installed; a long computation in a coroutine that no test runs is held by this instruction alone, and without the pack so is the whole rule.
 
 An event loop is one thread taking turns. A coroutine gives up its turn only at an `await` on
 something that actually suspends. Anything else it does — a `time.sleep(1)`, a synchronous
@@ -10211,6 +10355,8 @@ the loop until it returns — and is its result awaited?**
 
 ## An instant is an aware datetime in UTC, and naive datetimes never meet aware ones [R:a-datetime-carries-its-zone]
 
+> Partly held by type:lib.instant.Instant + lint:ruff:TID251[datetime.datetime] + lint:typed:raw-datetime where the controls pack is installed; a naive value that a library or a database driver returns is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits celery ee90bed1, 2fa4aa28; airflow ae17954591, b2d1d8183d; redis-py 4ed8aba; tornado 88664396 -- read 2026-12-23, for what was added that day.
 
 A naive `datetime` carries no time zone: it is a wall-clock reading with no statement of whose
@@ -10254,6 +10400,8 @@ Failure-mode check, for every datetime: **which zone is this in, and where does 
 itself say so?** If only a variable name or a comment says so, the value does not.
 
 ## A default argument is evaluated once, so it is never a mutable object or a call [R:a-default-argument-is-evaluated-once]
+
+> Partly held by lint:ruff:B006 + lint:ruff:B008 + lint:typed:shared-default where the controls pack is installed; a default that is a named instance of a mutable class of your own is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits cpython 5a15e73789; starlette f934a65 -- read 2026-12-23, for what was added that day.
 
@@ -10300,6 +10448,8 @@ the type, and the type checker makes the body handle it. The truthiness half is
 
 ## A forked child inherits locks and sockets but no threads: rebuild them, or do not fork [R:a-forked-child-has-locks-and-no-threads]
 
+> Partly held by lint:ruff:TID251[os.fork] + lint:typed:start-method-not-named + pack-test:lib.runtime_guards where the controls pack is installed; a fork by a library, or with an open connection and no thread is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits redis-py 92371c8, e33e622; celery ef3237d2, 8ef663e8; trio a5bb531f; cpython 3a7df632c9; tornado 2535c7aa -- read 2026-12-23.
 
 `fork` copies the memory and the file descriptors, and only the thread that called it.
@@ -10340,6 +10490,8 @@ A lock that a thread waits for is `[R:the-gil-is-not-a-lock]`. An extension modu
 
 ## Do not keep an exception after you have handled it: it holds every local on its traceback [R:a-kept-exception-keeps-its-frames]
 
+> Partly held by lint:typed:exception-kept + lint:typed:shared-exception-raised + pack-test:frames_left_in_cycles where the controls pack is installed; an exception passed to a function that keeps it is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits redis-py 547efc3, 0fb05c7; aiohttp dfbf782b, 9d4e1161, af56a675; celery 4c7443d1; starlette 1a01a02 -- read 2026-12-23; extended from commits anyio f94ec6b, 163f10c, 7e13c49; pytest 4637f7cc2; cpython 13bea17666; trio 257e5ba7; psycopg b5361932, read 2026-12-23.
 
 An exception holds its traceback, the traceback holds the frames, and a frame holds its local variables. If
@@ -10379,6 +10531,8 @@ Failure-mode check: **after this error is handled, which name still points at it
 Which exceptions to catch is `[R:catch-only-what-you-can-handle]`.
 
 ## A closed set of states is an Enum or a Literal, and every branch over it ends in assert_never [R:a-match-ends-in-assert-never]
+
+> Partly held by compiler:mypy:exhaustive-match + lint:typed:forgotten-case + lint:typed:string-state where the controls pack is installed; a lookup in a table with a default, and one comparison that stands alone is held by this instruction alone, and without the pack so is the whole rule.
 
 Name the states as a type, then make the type checker prove that every branch over it
 handles all of them.
@@ -10428,6 +10582,8 @@ are they all of the ones that branch on it?**
 
 ## A function that wants several strings refuses a single string [R:a-string-is-a-list-of-letters]
 
+> Partly held by type:lib.shapes.SequenceNotStr + lint:typed:bare-string-fits + lint:typed:string-passed-as-list where the controls pack is installed; a string given to a parameter of a wider type, such as Iterable[object] is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits airflow b528a94154, 154e3c8cdf, 906ce986e9, 24d41b8909; django 84d7c93feb, f19284b85a; redis-py 0f3a2eb -- read 2026-12-23.
 
 A `str` is a `Sequence[str]`. Its items are its letters. The type checker agrees, so nobody complains.
@@ -10458,6 +10614,8 @@ Failure-mode check: **what does this function do if somebody forgets the bracket
 The checker that holds the first point is `[R:a-type-hint-is-checked-or-it-is-a-comment]`.
 
 ## A type annotation is enforced by a strict checker in the gate, or it is a comment [R:a-type-hint-is-checked-or-it-is-a-comment]
+
+> Partly held by compiler:mypy:no-untyped-def + compiler:mypy:return-value + lint:typed:any-trusted where the controls pack is installed; whether the gate runs the type checker over every file is held by this instruction alone, and without the pack so is the whole rule.
 
 Python evaluates annotations and then ignores them. `def f(x: int) -> str` accepts anything
 and returns anything. An annotation becomes a check only when a type checker reads it, and a
@@ -10492,6 +10650,8 @@ annotation is false?** If nothing does, it is documentation, and documentation d
 (`[R:doc-currency]`).
 
 ## A value type is a frozen dataclass that validates in its constructor, with raise, never assert [R:a-value-type-is-frozen-and-validated]
+
+> Partly held by lint:typed:dataclass-not-frozen + lint:typed:mutable-field-in-frozen + lint:ruff:S101 where the controls pack is installed; a dict or tuple used as a record, and a constructor that checks nothing is held by this instruction alone, and without the pack so is the whole rule.
 
 Python cannot make fields private or construction exclusive, so
 `[R:make-illegal-states-unrepresentable]` and `[R:parse-dont-validate]` are approximated with
@@ -10539,6 +10699,8 @@ refused, and does that place survive `python -O`?**
 
 ## A resource is acquired in a with statement, never left for the garbage collector to close [R:a-with-block-owns-the-resource]
 
+> Partly held by lint:typed:resource-without-with + lint:typed:acquired-outside-with + lint:typed:resource-across-yield where the controls pack is installed; a class of your own that has close() and no __exit__ is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits psycopg b5361932 -- read 2026-12-23, for what was added that day.
 
 Acquire every resource in a `with` header. The context manager's `__exit__` runs on every
@@ -10580,6 +10742,8 @@ this?** If the answer is the garbage collector, nothing does on a schedule anyon
 
 ## An exception with its own constructor passes the same arguments to super().__init__ [R:an-exception-survives-pickling]
 
+> Partly held by lint:typed:exception-not-rebuilt + pack-test:lost_by_pickling where the controls pack is installed; an argument that cannot be pickled, or that changes before super().__init__ is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits tornado 4fd1d483; airflow ab45296093; requests 3ff3ff21; sqlalchemy 2f4abe24d; urllib3 74bdf08, 97edbfa; paramiko 30f6f98, e1d09fe; aiohttp dd9db9a0; pydantic 03c7e0fb -- read 2026-12-23.
 
 `pickle` rebuilds an exception by calling the class with `self.args`, and `args` is what
@@ -10620,6 +10784,8 @@ Failure-mode check: **does `type(e)(*e.args)` build the same exception?**
 What an exception must carry is `[R:catch-only-what-you-can-handle]`.
 
 ## An iterator yields its items once, and a second pass silently sees nothing [R:an-iterator-is-consumed-once]
+
+> Partly held by lint:typed:iterator-read-twice + lint:ruff:B031 where the controls pack is installed; an iterator kept in an attribute and read by two methods is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits sqlalchemy a1a59d3a0 -- read 2026-12-23, for what was added that day.
 
@@ -10682,6 +10848,8 @@ Failure-mode check: **what does this operator return for a type that did not exi
 
 ## Catch the exception you can handle, keep its cause, and never swallow the rest [R:catch-only-what-you-can-handle]
 
+> Partly held by lint:ruff:BLE001 + lint:ruff:S110 + lint:typed:own-bug-caught where the controls pack is installed; a named exception that the handler turns into a wrong answer is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits anyio 003e5d6; celery 9258b0bb; psycopg bf06859d, 534e0cba; cpython 59cba59b15 -- read 2026-12-23, for what was added that day.
 
 A handler is a claim: **I know what this failure means and what to do instead.**
@@ -10720,6 +10888,8 @@ block included, and what does the program do instead for each?**
 Naming the failure is `[R:exceptions-name-what-failed]` in Java and `[R:errors-name-what-failed]` in Rust.
 
 ## Leaving an async for early does not close the generator: hold it in aclosing [R:close-an-async-generator-with-aclosing]
+
+> Partly held by lint:typed:async-generator-left-open + lint:typed:async-generator-hidden + pack-test:lib.runtime_guards where the controls pack is installed; a generator that a library returns under the type AsyncIterator is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits django 9e06baf2e4; starlette ff5b4df; redis-py 4058635; psycopg b5361932 -- read 2026-12-23.
 
@@ -10765,6 +10935,8 @@ The general form is `[R:a-with-block-owns-the-resource]`. Why the traceback hold
 
 ## Every task and thread has an owner that holds a reference and awaits its outcome [R:every-task-has-an-owner]
 
+> Partly held by lint:typed:task-without-owner + lint:typed:result-may-be-unread + lint:ruff:TID251[asyncio.create_task] where the controls pack is installed; a task or a future that a library starts is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits tornado bffed1aa; redis-py 56b254e; uvicorn 83303ff -- read 2026-12-23, for what was added that day.
 
 A task nobody holds is a task nobody can cancel, wait for, or hear fail. The event loop keeps
@@ -10804,6 +10976,8 @@ Failure-mode check, for every task or thread started: **who awaits this, who can
 shutdown, and where does its exception go?**
 
 ## Every text read and write names its encoding [R:open-names-its-encoding]
+
+> Partly held by lint:typed:text-without-encoding + lint:ruff:PLW1514 where the controls pack is installed; a text file that a library opens for you is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits black eedfc38; flask 33145c36; pip dc9efc856 -- read 2026-12-23, for what was added that day.
 
@@ -10847,6 +11021,8 @@ machine with a cp1252 locale, given a file containing one non-ASCII character?**
 
 ## A subprocess is run from an argument list, and its exit status is checked [R:subprocess-run-checks-its-exit]
 
+> Partly held by lint:ruff:TID251[subprocess] + lint:typed:raw-child + type:lib.child.run where the controls pack is installed; a child process that a library starts is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits poetry e92de61e -- read 2026-12-23, for what was added that day.
 
 `subprocess.run` reports a failure by **returning**. Without `check=True` a non-zero exit
@@ -10888,6 +11064,8 @@ and what does a filename with a space do to it?**
 
 ## The GIL serialises bytecode, not your invariants: shared state still needs a lock [R:the-gil-is-not-a-lock]
 
+> Partly held by type:lib.guarded.Guarded + lint:typed:written-without-its-lock + pack-test:lost_updates where the controls pack is installed; shared state in a class with no lock at all, a check then an act on a dict, and threads used for CPU work is held by this instruction alone, and without the pack so is the whole rule.
+
 The GIL guarantees that one thread executes Python bytecode at a time. It does not guarantee
 that **your** operation runs without another thread's in the middle of it. Since 3.10, CPython
 switches threads at calls and at the jump back of a loop, so any call between the read and the
@@ -10926,6 +11104,8 @@ Failure-mode check, for every piece of state two threads can reach: **which lock
 whole invariant, and what happens if the switch comes between these two lines?**
 
 ## Test for None with `is None`, never by truthiness, and use `is` for nothing but singletons [R:truthiness-is-not-presence]
+
+> Partly held by lint:typed:truth-of-optional + lint:typed:truth-of-unknown + lint:typed:is-on-value where the controls pack is installed; a type without None, where zero or the empty value was made to mean absent is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits celery 1ea3d4f6; poetry 1c61afe3, e6f1ded9; redis-py 5294559; airflow 37ab48778c; pandas 52f50f0578 -- read 2026-12-23, for what was added that day.
 
@@ -12549,6 +12729,8 @@ Go's `filepath.Ext` cuts at the last dot too.
 
 ## Repeat a check after you get the lock, and compare the thing itself, not only its name [R:a-check-before-the-lock-is-made-again-inside]
 
+> Partly held by type:house_types::OnceMap + lint:clippy::disallowed_types[std::sync::Mutex] where the controls pack is installed; whether a check in one lock call and the act in the next, or state outside the process, can race is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits nvm 739a1f2; zfs a2dee0d84; h2 be12983; kafka 23d53d245f; caddy 99687582; trpc 65cfaadc -- in shell, C, Rust, Java, Go and TypeScript -- read 2026-12-23.
 
 Waiting for a lock is time in which others work. What was true before the wait is a guess after it.
@@ -12579,6 +12761,8 @@ the line that uses it?**
 (SQL) are the same mistake where there is no lock.
 
 ## Sync a file before you rename it, and sync its directory before you rely on the new name [R:a-file-is-on-disk-before-its-name-points-to-it]
+
+> Partly held by type:house_types::Staged + lint:clippy::disallowed_methods[std::fs::rename] where the controls pack is installed; whether a rename by a script or an unlisted crate syncs the file first is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits etcd cf31e1f60, 780ec6178; pebble 79b311b8, 15b500fb, d9a912e8; prometheus 5ea6bdca1, e46ec89de; neon f3e4f85e, cde1654d; tantivy c3cc9340; raft-engine 29a4e7c -- read 2026-12-23.
 
@@ -12646,6 +12830,8 @@ Failure-mode check: **are these two paths on one file system on every machine, a
 What must be synced before and after the rename is `[R:a-file-is-on-disk-before-its-name-points-to-it]`.
 
 ## Finish the record before the step that lets anyone else act on it [R:a-state-is-recorded-before-it-is-announced]
+
+> Partly held by type:house_types::Pool where the controls pack is installed; whether a wake, cancel or send outside the pool comes after its state is recorded is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits sqlx 5d3787ef; vector 655e4a936; grpc-go e4711283; celery 0a21142a; zfs acd414732; guava ebffd0d52 -- read 2026-12-23.
 
@@ -12730,6 +12916,8 @@ does not keep its waker is `[R:a-poll-keeps-the-latest-waker]`.
 
 ## Every way out of a worker answers those who wait for it [R:a-worker-that-stops-tells-its-waiters]
 
+> Partly held by type:house_types::Reply where the controls pack is installed; whether a worker that hangs, or a promise made without Reply, tells its waiters is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits neon 72b3c9cd, 517a3d0d; consul 0ac8ae6c3; moby f138a5bba9; h2 30998f2; celery 992e9b5d; netty 1cc6a79d4, 3e8052465; undici 9ceae23f; trpc 89c7140c -- in Rust, Go, Python, Java and JavaScript -- read 2026-12-23.
 
 The normal path answers. The hang is on another path: an early return, a shutdown, a cancel, an error
@@ -12760,6 +12948,8 @@ The waiter's half is `[R:every-outside-wait-has-a-deadline]` in tokio and
 `[R:every-goroutine-has-a-way-to-stop]` in Go.
 
 ## Copy an object you were given before you change it, down to the part you change [R:an-argument-is-read-not-edited]
+
+> Partly held by type:Deep + lint:eslint:no-param-reassign where the controls pack is installed; whether a list method, a second name or Object.assign edits the argument, or a reference to it is kept is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits moby 9ebbf652bd; go 350118666d; go-redis 46ddf76; quic-go 5626d56b; fastify 5c081d4b; deno 3c5584106; vite b4bf59686; typeorm b8dbca51; socket.io a3961e05; urllib3 8afb98b; polars 3f58c8fc9; celery 028df35e -- read 2026-12-23.
 
@@ -12793,6 +12983,8 @@ Python's shared default value is `[R:a-default-argument-is-evaluated-once]`. How
 `[R:no-reference-to-internals-escapes]`.
 
 ## Under a lock, run only code that you can see to its end [R:only-your-own-code-runs-under-a-lock]
+
+> Partly held by type:house_types::EventLock + lint:clippy::disallowed_types[std::sync::Mutex] where the controls pack is installed; whether a blocking send, or the drop of a foreign value, runs inside the closure is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits h2 ab6f148; celery 30838641, 30402bd0; minio 22aa16ab, 3415c4dd; consul 1b3b4fc65; kafka 1808171138; spring-framework 66cce0bb3b, 50a26dbe97 -- in Rust, Python, Go and Java -- read 2026-12-23.
 
@@ -14585,6 +14777,8 @@ Failure-mode check: **if SIGTERM arrives while this line runs, what is lost?**
 
 ## Types are checked by tsc in the gate, in strict mode; the bundler only strips them [R:a-bundler-strips-types-it-never-checks]
 
+> Partly held by compiler:TS2322 + compiler:TS18047 + compiler:TS2532 where the controls pack is installed; whether the gate runs `tsc`, and a hand-written declaration file is held by this instruction alone, and without the pack so is the whole rule.
+
 TypeScript's types exist only for the checker. The tools that turn `.ts` into running
 JavaScript — esbuild, swc, Vite, Bun, `tsx`, Node's own type stripping — remove the
 annotations and emit what is left. They do not check. A program full of type errors builds,
@@ -14601,8 +14795,8 @@ bundles and runs.
   the other rules in this set hold nothing.
 * **Write `strict` down.** It is on by default since TypeScript 6 and was off in 5, so without it the same
   file is checked in one place and not in the other.
-* **Keep TypeScript 6 beside 7 for the type-aware lints.** typescript-eslint 8.77 stops with an error on
-  TypeScript 7. Oxlint with `--type-aware` runs without it.
+* **Keep TypeScript 6 beside 7 for the type-aware lints.** typescript-eslint 8.76 and 8.77 stop with an
+  error on TypeScript 7. Oxlint with `--type-aware` runs without it.
 * **Suppressions are counted.** `// @ts-ignore` silences whatever error is on the next line,
   including one introduced later; `// @ts-expect-error` fails once the error it expects is
   gone, so it cannot outlive its reason. Use the second, with the reason beside it, and lint
@@ -14648,6 +14842,8 @@ The same test for the code is `[R:test-the-javascript-you-ship]`.
 
 ## States are a discriminated union, and every switch over one ends in a never check [R:a-discriminated-union-ends-in-never]
 
+> Partly held by lint:@typescript-eslint/switch-exhaustiveness-check + lint:relearn/state-as-flags + type:TS2345 where the controls pack is installed; a chain of `if` with no last arm, and flags whose names the lint does not know is held by this instruction alone, and without the pack so is the whole rule.
+
 ```ts
 type Fetch<T> =
   | { kind: "idle" }
@@ -14692,6 +14888,8 @@ Failure-mode check: **if a variant is added tomorrow, which functions stop compi
 that every one that branches on it?**
 
 ## Data from outside the program is unknown until a schema parses it, and the type is derived from the schema [R:a-response-is-unknown-until-parsed]
+
+> Partly held by lint:no-restricted-syntax + lint:no-restricted-properties + lint:relearn/claimed-type where the controls pack is installed; a package that declares a type it does not check, and a schema that is wrong is held by this instruction alone, and without the pack so is the whole rule.
 
 `JSON.parse` returns `any`, and so do `response.json()` and most drivers. Assigning the result
 to a typed variable is an assertion with the syntax of a declaration: the checker accepts it,
@@ -14789,6 +14987,8 @@ The flag itself is in `[R:a-bundler-strips-types-it-never-checks]`.
 
 ## `any`, `as` and `!` switch the checker off where they appear: use unknown and narrow [R:any-as-and-bang-switch-the-checker-off]
 
+> Partly held by lint:@typescript-eslint/no-explicit-any + lint:@typescript-eslint/no-unsafe-type-assertion + lint:@typescript-eslint/no-non-null-assertion where the controls pack is installed; whether the reason beside a disabled lint is true is held by this instruction alone, and without the pack so is the whole rule.
+
 Each of the three is the programmer telling the checker to stop:
 
 * **`any`** opts a value out of checking, and everything derived from it: `x.foo.bar()` on an
@@ -14816,6 +15016,8 @@ Failure-mode check, for every assertion: **what verified this claim, and what ha
 runtime when it is false?**
 
 ## A domain identifier is a branded type with one constructor, because structural typing treats an alias as the same type [R:brand-a-domain-identifier]
+
+> Partly held by lint:relearn/primitive-alias + lint:relearn/mixed-brands + type:TS2345 where the controls pack is installed; two parameters typed plainly `string`, which a caller can swap is held by this instruction alone, and without the pack so is the whole rule.
 
 `[R:newtype-liberally]` does not survive structural typing as written. A type alias is another
 name for the same type: `type UserId = string` accepts every string, and a function taking
@@ -14879,6 +15081,8 @@ Failure-mode check: **does each entry of `exports` resolve to types under `noden
 What Node itself loads is `[R:test-the-javascript-you-ship]`.
 
 ## Tests and type checks run against the module resolution and the output that production runs [R:test-the-javascript-you-ship]
+
+> Partly held by compiler:TS2307 + pack-detector:import-not-found + pack-detector:does-not-load where the controls pack is installed; a path that only runs after start-up, and an entry that is not the main one is held by this instruction alone, and without the pack so is the whole rule.
 
 `[R:verify-through-production-path]`: in a TypeScript project the production path is the
 emitted JavaScript, loaded by the runtime's module resolver, with dependencies installed from
@@ -15479,6 +15683,8 @@ Failure-mode check: **can a reader act on this rule from its title and its bold 
 
 ## A generator never overwrites content it did not generate [R:generate-guards-unversioned]
 
+> Partly held by type:house_types::Plan + lint:clippy::disallowed_methods[std::fs::write] where the controls pack is installed; whether a generator that is a script, or in another language, checks the marker before it writes is held by this instruction alone, and without the pack so is the whole rule.
+
 A generator that writes into a directory shared with hand-authored files must never overwrite a file it
 did not itself generate.
 
@@ -15514,7 +15720,7 @@ Failure-mode check: **if one of these names were changed, would the order change
 
 ## Keep secret-bearing, machine-local config out of a shared config repo [R:no-secrets-in-config-repo]
 
-> Partly enforced by gate:listed-file-staged; a secret inside a tracked, whitelisted file, a secret-bearing file not on the machine-local list, and a commit made with --no-verify is held by this instruction alone.
+> Partly enforced by gate:listed-file-staged, and by pack-detector:gitleaks where the controls pack is installed; a secret inside a tracked, whitelisted file, a secret-bearing file not on the machine-local list, and a commit made with --no-verify is held by this instruction alone.
 
 A repository of shared configuration sits beside files that look like configuration and must not be
 shared.
@@ -15529,6 +15735,8 @@ Failure-mode check: **could I publish this file as it stands, and would it be ri
 machine?**
 
 ## Verify a moved file is still tracked in a whitelist-gitignore repo [R:verify-tracked-after-move]
+
+> Partly held by pack-test:moved-file-is-tracked where the controls pack is installed; whether a file that also changed its name or most of its content is still tracked is held by this instruction alone, and without the pack so is the whole rule.
 
 A whitelist `.gitignore` ignores everything, then re-includes named paths. A file moved outside those
 paths leaves version control with no error, and git reports only a deletion:
@@ -15559,4 +15767,4 @@ Failure-mode check: **what did this correct change quietly stop tracking?**
 (Clause recovered 2026-09-27. It survived only in the rules ledger's 2026-07-22 entry, in neither rule
 home, until the 2026-08-16 audit found it and the port to this corpus did not carry it.)
 
-<!-- relearn:generated v0.1.0 sha256=ea6e63ce3f4dfdcf5d32f0bcbe9f1ced5eb1e91bda758c45347c071663fded91 rules=R:a-wait-is-capped-before-it-grows,R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact,R:a-cloned-folder-is-not-trusted,R:a-file-tool-checks-the-path-after-its-links,R:a-model-turn-is-for-judgment,R:a-stdio-server-owns-its-stdout,R:a-stopped-command-takes-its-children,R:a-tool-answer-has-a-size-limit,R:a-tool-call-keeps-its-result,R:a-tool-call-with-broken-arguments-does-not-run,R:a-tool-name-is-short-and-unique,R:a-tools-failure-goes-back-to-the-model,R:an-approval-covers-every-command-in-the-text,R:a-mask-knows-one-spelling,R:a-secret-is-a-type-that-will-not-print,R:a-secret-is-not-an-argument,R:a-stored-secret-is-never-read-back,R:a-url-can-hold-a-password,R:employer-identity-not-in-public-artefacts,R:names-travel-with-the-quote,R:no-tool-attribution-in-public-artefacts,R:report-the-hit-not-the-match,R:repository-private-by-default,R:a-bounds-check-is-on-the-register-it-guards,R:a-bpf-loader-holds-cap-bpf-not-root,R:a-bpf-program-lives-as-long-as-its-last-reference,R:a-bpf-program-loads-on-every-kernel-it-ships-to,R:a-bpf-record-is-defined-once,R:a-bpf-timestamp-names-its-clock,R:a-dropped-event-is-counted,R:a-full-map-refuses-the-update,R:a-kernel-field-is-read-through-core,R:a-kfunc-is-probed-on-the-running-kernel,R:a-kprobe-names-a-symbol-the-compiler-chose,R:a-map-walk-is-not-a-snapshot,R:a-packet-header-may-not-be-in-the-linear-part,R:a-per-cpu-buffer-has-one-user-at-a-time,R:a-probe-runs-on-the-core-it-traces,R:a-shared-bpf-counter-is-per-cpu-or-atomic,R:a-skeleton-is-configured-before-load,R:a-syscall-number-needs-its-abi,R:a-verifier-rejection-is-read-at-its-instruction,R:a-context-is-passed-and-honoured,R:a-duration-keeps-its-unit,R:a-failed-step-releases-what-came-before,R:a-loop-exit-names-what-it-leaves,R:a-loop-that-ends-is-asked-why,R:a-nil-pointer-in-an-interface-is-not-nil,R:a-panic-stays-inside-its-package,R:a-pooled-buffer-is-not-yours-after-put,R:a-slice-shares-its-backing-array,R:a-time-is-compared-with-equal,R:a-trim-takes-a-set-of-characters,R:a-zero-value-is-a-state,R:an-empty-string-splits-into-one-element,R:an-integer-conversion-wraps-silently,R:an-iota-constant-is-not-a-closed-set,R:defer-runs-when-the-function-returns,R:every-error-is-checked-and-wrapped,R:every-goroutine-has-a-way-to-stop,R:filepath-is-for-this-machine-only,R:only-the-sender-closes-a-channel,R:shared-state-is-locked-or-owned,R:the-go-compiler-is-not-the-whole-checker,R:the-go-directive-decides-loop-semantics,R:a-fatal-log-runs-no-defer,R:a-retry-limit-counts-retries,R:a-second-try-needs-a-new-body,R:a-started-process-is-waited-for,R:a-wrapped-writer-keeps-its-abilities,R:an-address-is-joined-by-the-library,R:an-announced-length-is-a-claim,R:an-error-answer-ends-the-handler,R:an-http-call-has-a-timeout-and-closes-its-body,R:decoded-json-is-not-validated,R:a-control-is-a-native-element,R:a-layout-follows-the-text-direction,R:a-layout-holds-at-320-pixels,R:a-page-follows-the-readers-settings,R:a-page-starts-with-five-lines,R:a-page-states-what-it-may-load,R:a-table-holds-data-and-names-its-headers,R:an-id-names-one-element-that-exists,R:an-image-says-what-it-is-for,R:colour-is-never-the-only-signal,R:every-field-has-a-label,R:focus-is-seen-and-comes-back,R:focus-moves-out-before-a-part-is-hidden,R:headings-and-landmarks-are-the-outline,R:specificity-stays-flat-with-layers,R:a-credential-stays-with-its-origin,R:a-cross-origin-grant-names-its-origins,R:a-forwarded-address-is-a-claim,R:a-get-changes-nothing,R:a-handler-stops-when-its-client-leaves,R:a-list-comes-in-pages,R:a-local-server-checks-host-and-origin,R:a-path-has-one-form-before-it-is-judged,R:a-proxy-removes-the-headers-it-sets,R:a-request-is-parsed-before-the-handler,R:a-retried-request-acts-once,R:a-return-address-is-parsed-before-it-is-followed,R:a-server-checks-the-address-it-connects-to,R:a-server-finishes-what-it-accepted,R:a-shared-cache-keys-on-all-that-shaped-the-answer,R:a-signed-in-user-is-a-type,R:a-size-limit-counts-the-unpacked-bytes,R:a-status-says-who-must-act,R:an-answer-is-not-the-database-row,R:an-error-answer-hides-the-cause,R:an-uploaded-file-is-not-a-page-of-yours,R:every-request-has-a-limit,R:a-credential-expires-and-has-an-owner,R:a-disabled-account-loses-its-sessions-and-tokens,R:a-federated-trust-pins-the-subject,R:a-forks-code-never-runs-with-your-secrets,R:a-grant-ends-when-its-reason-ends,R:a-grant-is-derived-from-use,R:a-one-time-code-is-spent-in-one-step,R:a-passkey-is-two-factors-only-with-uv,R:a-principal-is-one-human-or-one-workload,R:a-secret-is-compared-in-constant-time,R:a-sign-in-starts-a-new-session,R:a-token-is-verified-not-decoded,R:a-webauthn-ceremony-is-verified-server-side,R:a-workload-holds-no-stored-key,R:an-answer-does-not-say-who-has-an-account,R:an-email-address-is-not-an-identity,R:an-iam-change-is-reviewed-as-code,R:an-ldap-bind-needs-a-password,R:an-oauth-client-uses-pkce-and-exact-redirects,R:authorization-is-per-object-and-fails-closed,R:phishing-resistant-means-origin-bound,R:recovery-is-the-weakest-authenticator,R:standing-privilege-is-elevation-that-expires,R:text-in-an-ldap-filter-is-escaped,R:a-count-of-zero-ends-the-loop,R:a-hash-map-has-no-order,R:a-key-marks-where-each-part-ends,R:a-mapped-file-can-shrink,R:a-path-prefix-ends-at-a-separator,R:nested-input-has-a-depth-limit,R:the-last-block-can-be-full,R:a-case-change-names-its-locale,R:a-map-function-leaves-the-map-alone,R:a-permit-is-given-back-once-on-every-path,R:a-repeating-task-catches-its-own-errors,R:a-speculated-path-deoptimises-when-the-input-changes,R:a-view-is-not-a-copy,R:a-wrapper-type-is-not-free-here,R:an-int-sum-wraps-without-a-word,R:an-interrupt-is-passed-on,R:close-what-you-open,R:design-for-inheritance-or-forbid-it,R:elapsed-time-is-a-nanotime-difference,R:equality-is-one-contract,R:exceptions-name-what-failed,R:identity-is-not-equality-for-boxes,R:no-reference-to-internals-escapes,R:null-is-not-a-value,R:publish-safely-or-not-at-all,R:seal-the-alternatives,R:serializable-is-a-second-constructor,R:a-binding-is-const-and-never-var,R:a-callback-receives-more-than-you-named,R:a-callback-you-were-given-can-throw,R:a-caught-value-is-unknown,R:a-date-string-says-its-zone,R:a-delay-is-a-minimum-and-has-a-ceiling,R:a-dictionary-is-a-map,R:a-fetch-resolves-on-an-error-status,R:a-global-regex-keeps-its-place,R:a-key-press-may-belong-to-the-input-method,R:a-listener-is-removed-by-its-owner,R:a-long-task-blocks-every-other,R:a-method-passed-is-unbound,R:a-number-is-not-an-integer,R:a-regex-can-take-exponential-time,R:a-string-is-counted-in-code-units,R:an-array-is-walked-with-for-of,R:an-error-event-needs-a-listener,R:an-import-cycle-reads-a-name-too-early,R:an-install-runs-other-peoples-code,R:every-promise-is-awaited-or-handled,R:json-drops-what-it-cannot-say,R:nullish-is-not-falsy,R:plain-javascript-can-be-type-checked,R:readonly-is-a-compile-time-promise,R:sort-takes-a-comparator,R:state-read-before-an-await-is-stale-after-it,R:text-never-becomes-html,R:a-field-from-the-wire-declares-its-byte-order,R:a-gpl-only-symbol-needs-a-gpl-module,R:a-large-local-does-not-fit-the-kernel-stack,R:a-message-on-a-hot-path-is-rate-limited,R:a-module-is-built-by-its-target-kernels-tree,R:a-module-is-signed-for-the-kernel-that-enforces-it,R:a-module-is-tested-on-a-debug-kernel,R:a-spinlock-disables-every-context-that-takes-it,R:a-struct-for-user-space-is-zeroed-first,R:a-user-pointer-is-copied-once-and-checked,R:an-allocation-from-a-count-uses-the-checked-helpers,R:an-allocation-under-a-reclaim-lock-does-no-reclaim,R:an-error-pointer-is-tested-with-is-err,R:an-in-kernel-api-is-checked-per-release,R:an-ioctl-struct-is-the-same-for-32-bit,R:every-return-gives-back-the-lock,R:exit-waits-for-everything-init-started,R:init-unwinds-in-reverse-what-it-did,R:jiffies-are-compared-with-time-after,R:nothing-sleeps-in-atomic-context,R:a-cpu-number-is-not-below-the-cpu-count,R:a-measurement-matches-the-regime-it-reports,R:a-queue-without-a-bound-has-no-overload-behaviour,R:a-sleeper-looks-again-after-it-says-it-sleeps,R:a-structure-keeps-the-regime-it-was-proved-under,R:allocated-is-not-resident,R:answer-the-requirement-at-its-layer,R:attack-the-design-in-a-second-pass,R:no-allocation-on-the-hot-path,R:no-coordinated-omission,R:no-false-sharing-on-a-hot-line,R:no-retry-loop-on-a-contended-path,R:no-stall-inside-a-publication-window,R:no-syscall-on-a-bounded-path,R:profiler-samples-where-it-can-stop,R:transient-state-is-not-a-terminal-state,R:verify-ordering-on-the-weakest-target,R:claude-md-recreates-the-project,R:decisions-log-records-rejected-alternatives,R:definition-of-done-every-change,R:features-ledger-names-its-artefact,R:five-files-no-more,R:a-condition-comes-before-its-instruction,R:a-requirement-says-must,R:an-example-carries-the-claim,R:one-idea-per-sentence,R:say-what-to-do,R:the-action-comes-before-the-reason,R:the-verb-names-the-action,R:a-boundary-crossing-is-not-free,R:a-long-rust-call-answers-ctrl-c,R:a-panic-never-crosses-into-python,R:a-pyclass-borrow-is-checked-at-runtime,R:a-pyclass-holding-python-objects-traverses-them,R:a-pyclass-says-how-it-pickles,R:a-rust-error-maps-to-a-python-exception-type,R:a-rust-thread-pool-does-not-survive-a-fork,R:detach-from-the-interpreter-for-long-rust-work,R:never-block-on-a-rust-lock-while-attached,R:parse-python-input-at-the-pyo3-boundary,R:ship-type-stubs-with-the-extension,R:test-the-extension-through-python,R:a-bool-passes-as-an-int,R:a-cached-method-keeps-its-instance,R:a-cancelled-await-leaves-shared-state-whole,R:a-closure-binds-the-name-not-the-value,R:a-copy-is-one-level-deep,R:a-coroutine-never-blocks-the-loop,R:a-datetime-carries-its-zone,R:a-default-argument-is-evaluated-once,R:a-forked-child-has-locks-and-no-threads,R:a-kept-exception-keeps-its-frames,R:a-match-ends-in-assert-never,R:a-string-is-a-list-of-letters,R:a-type-hint-is-checked-or-it-is-a-comment,R:a-value-type-is-frozen-and-validated,R:a-with-block-owns-the-resource,R:an-exception-survives-pickling,R:an-iterator-is-consumed-once,R:an-operator-returns-notimplemented,R:catch-only-what-you-can-handle,R:close-an-async-generator-with-aclosing,R:every-task-has-an-owner,R:open-names-its-encoding,R:subprocess-run-checks-its-exit,R:the-gil-is-not-a-lock,R:truthiness-is-not-presence,R:a-clause-is-antt-not-rust,R:a-fact-crosses-a-call-only-if-stated,R:a-foreign-contract-is-an-axiom,R:a-name-in-a-clause-pattern-binds,R:a-proof-never-weakens-the-claim,R:a-rattle-name-is-copied-not-guessed,R:a-rattle-panic-runs-no-destructor,R:a-value-is-linear-until-it-is-drop,R:a-verdict-bounds-no-stack-or-time,R:a-verdict-is-of-the-sources-it-read,R:an-operator-is-an-obligation-not-a-check,R:break-the-body-to-test-the-contract,R:only-a-program-build-gives-a-verdict,R:proved-safe-is-not-proved-correct,R:rattle-is-a-research-preview,R:settle-the-design-before-proving,R:the-rust-dialect-is-not-rust,R:a-macro-names-its-paths-in-full,R:a-rust-file-holds-more-than-rust,R:async-all-the-way,R:borrow-in-signatures,R:bytes-from-outside-never-reach-a-panic,R:design-types-first,R:each-feature-builds-alone,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures,R:a-canonical-path-is-for-comparing,R:a-closed-pipe-is-a-normal-end,R:a-comparator-is-a-total-order,R:a-path-is-not-a-string,R:a-refcell-borrow-ends-before-other-code-runs,R:a-string-is-cut-at-a-char-boundary,R:an-exit-runs-no-destructor,R:an-iterator-drops-the-errors-it-is-told-to-skip,R:an-unsigned-subtraction-checks-first,R:the-lowest-integer-has-no-positive,R:with-extension-cuts-at-the-last-dot,R:a-check-before-the-lock-is-made-again-inside,R:a-file-is-on-disk-before-its-name-points-to-it,R:a-rename-stays-on-one-file-system,R:a-state-is-recorded-before-it-is-announced,R:a-wakeup-finds-only-those-who-sleep,R:a-worker-that-stops-tells-its-waiters,R:an-argument-is-read-not-edited,R:only-your-own-code-runs-under-a-lock,R:a-command-in-a-loop-eats-its-input,R:a-declaration-hides-its-commands-exit,R:a-destructive-path-is-proved-non-empty,R:a-failed-cd-stops-the-script,R:a-filename-can-be-anything,R:a-function-returns-its-last-commands-status,R:a-lock-is-taken-in-one-step,R:a-loop-over-nothing-is-not-a-pass,R:a-piped-loop-runs-in-a-subshell,R:a-pipeline-reports-its-last-command,R:a-process-substitution-loses-its-exit,R:a-redirect-empties-its-target-first,R:a-sourced-file-runs-in-the-callers-shell,R:a-temporary-path-is-private,R:a-test-operator-is-not-arithmetic,R:a-tool-has-many-authors,R:a-tools-output-depends-on-the-locale,R:a-value-in-a-pattern-is-a-pattern,R:a-value-is-printed-with-printf,R:an-unmatched-glob-is-its-own-text,R:cleanup-lives-in-an-exit-trap,R:curl-calls-an-error-page-a-success,R:errexit-is-off-inside-a-condition,R:never-build-a-command-from-text,R:quote-every-expansion,R:shell-stays-small-and-checked,R:the-shebang-names-the-shell-it-needs,R:uname-names-the-kernel,R:a-column-type-is-a-hint-unless-strict,R:a-constraint-admits-null,R:a-foreign-key-is-checked-only-if-switched-on,R:a-join-multiplies-before-it-sums,R:a-long-name-is-cut-without-an-error,R:a-migration-is-tested-on-old-data,R:a-migration-runs-whole-or-not-at-all,R:a-read-then-write-is-one-transaction,R:a-schema-change-takes-a-lock,R:a-statement-has-a-limit-on-its-parameters,R:a-table-rebuild-can-delete-the-children,R:a-value-is-bound-never-spliced,R:a-write-checks-how-many-rows-it-changed,R:a-write-transaction-says-so-at-the-start,R:an-aggregate-over-nothing-is-null,R:an-index-is-used-only-if-the-plan-says-so,R:an-outer-join-is-undone-by-where,R:not-in-with-a-null-matches-nothing,R:postgres-text-refuses-the-nul,R:replace-is-a-delete,R:rows-are-locked-in-one-order,R:rows-have-no-order-unless-asked,R:search-text-is-escaped-for-like,R:a-dropped-future-stops-at-its-await,R:a-fan-out-has-a-limit,R:a-lagging-receiver-is-not-a-closed-one,R:a-lock-is-hidden-behind-sync-methods,R:a-poll-keeps-the-latest-waker,R:a-spawned-task-has-an-owner,R:a-spawned-task-loses-its-context,R:a-timer-in-a-select-loop-starts-again,R:a-tokio-file-is-flushed-before-it-is-dropped,R:an-interval-catches-up-in-a-burst,R:async-tests-run-on-paused-time,R:blocking-work-cannot-be-cancelled,R:every-outside-wait-has-a-deadline,R:shutdown-waits-for-what-was-started,R:a-bundler-strips-types-it-never-checks,R:a-declaration-depends-on-what-it-names,R:a-discriminated-union-ends-in-never,R:a-response-is-unknown-until-parsed,R:a-type-over-a-union-says-if-it-distributes,R:an-optional-property-says-if-undefined-fits,R:any-as-and-bang-switch-the-checker-off,R:brand-a-domain-identifier,R:each-export-names-its-types,R:test-the-javascript-you-ship,R:a-buffer-belongs-to-the-kernel-until-it-completes,R:a-byte-buffer-has-the-alignment-of-a-byte,R:a-c-string-outlives-its-pointer,R:a-callers-code-can-panic-half-way,R:a-foreign-type-states-its-layout,R:a-handle-closes-itself,R:a-last-error-is-read-at-once,R:a-panic-stops-at-a-foreign-caller,R:a-reference-promises-more-than-a-pointer,R:a-returned-length-is-checked-against-the-buffer,R:an-unsafe-block-states-its-proof,R:memory-is-written-before-it-is-read,R:send-and-sync-are-claims,R:unsafe-code-runs-under-miri,R:unsafe-stays-behind-a-safe-type,R:role-is-an-edge-property,R:seeded-data-needs-a-migration,R:verify-the-glyph-exists,R:a-rule-is-example-actions-and-check,R:generate-guards-unversioned,R:order-by-explicit-rank,R:no-secrets-in-config-repo,R:verify-tracked-after-move -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=be730ef863006a22551ed51724ec3d95028fa5bef7929b2735272dd33c58b6a5 rules=R:a-wait-is-capped-before-it-grows,R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact,R:a-cloned-folder-is-not-trusted,R:a-file-tool-checks-the-path-after-its-links,R:a-model-turn-is-for-judgment,R:a-stdio-server-owns-its-stdout,R:a-stopped-command-takes-its-children,R:a-tool-answer-has-a-size-limit,R:a-tool-call-keeps-its-result,R:a-tool-call-with-broken-arguments-does-not-run,R:a-tool-name-is-short-and-unique,R:a-tools-failure-goes-back-to-the-model,R:an-approval-covers-every-command-in-the-text,R:a-mask-knows-one-spelling,R:a-secret-is-a-type-that-will-not-print,R:a-secret-is-not-an-argument,R:a-stored-secret-is-never-read-back,R:a-url-can-hold-a-password,R:employer-identity-not-in-public-artefacts,R:names-travel-with-the-quote,R:no-tool-attribution-in-public-artefacts,R:report-the-hit-not-the-match,R:repository-private-by-default,R:a-bounds-check-is-on-the-register-it-guards,R:a-bpf-loader-holds-cap-bpf-not-root,R:a-bpf-program-lives-as-long-as-its-last-reference,R:a-bpf-program-loads-on-every-kernel-it-ships-to,R:a-bpf-record-is-defined-once,R:a-bpf-timestamp-names-its-clock,R:a-dropped-event-is-counted,R:a-full-map-refuses-the-update,R:a-kernel-field-is-read-through-core,R:a-kfunc-is-probed-on-the-running-kernel,R:a-kprobe-names-a-symbol-the-compiler-chose,R:a-map-walk-is-not-a-snapshot,R:a-packet-header-may-not-be-in-the-linear-part,R:a-per-cpu-buffer-has-one-user-at-a-time,R:a-probe-runs-on-the-core-it-traces,R:a-shared-bpf-counter-is-per-cpu-or-atomic,R:a-skeleton-is-configured-before-load,R:a-syscall-number-needs-its-abi,R:a-verifier-rejection-is-read-at-its-instruction,R:a-context-is-passed-and-honoured,R:a-duration-keeps-its-unit,R:a-failed-step-releases-what-came-before,R:a-loop-exit-names-what-it-leaves,R:a-loop-that-ends-is-asked-why,R:a-nil-pointer-in-an-interface-is-not-nil,R:a-panic-stays-inside-its-package,R:a-pooled-buffer-is-not-yours-after-put,R:a-slice-shares-its-backing-array,R:a-time-is-compared-with-equal,R:a-trim-takes-a-set-of-characters,R:a-zero-value-is-a-state,R:an-empty-string-splits-into-one-element,R:an-integer-conversion-wraps-silently,R:an-iota-constant-is-not-a-closed-set,R:defer-runs-when-the-function-returns,R:every-error-is-checked-and-wrapped,R:every-goroutine-has-a-way-to-stop,R:filepath-is-for-this-machine-only,R:only-the-sender-closes-a-channel,R:shared-state-is-locked-or-owned,R:the-go-compiler-is-not-the-whole-checker,R:the-go-directive-decides-loop-semantics,R:a-fatal-log-runs-no-defer,R:a-retry-limit-counts-retries,R:a-second-try-needs-a-new-body,R:a-started-process-is-waited-for,R:a-wrapped-writer-keeps-its-abilities,R:an-address-is-joined-by-the-library,R:an-announced-length-is-a-claim,R:an-error-answer-ends-the-handler,R:an-http-call-has-a-timeout-and-closes-its-body,R:decoded-json-is-not-validated,R:a-control-is-a-native-element,R:a-layout-follows-the-text-direction,R:a-layout-holds-at-320-pixels,R:a-page-follows-the-readers-settings,R:a-page-starts-with-five-lines,R:a-page-states-what-it-may-load,R:a-table-holds-data-and-names-its-headers,R:an-id-names-one-element-that-exists,R:an-image-says-what-it-is-for,R:colour-is-never-the-only-signal,R:every-field-has-a-label,R:focus-is-seen-and-comes-back,R:focus-moves-out-before-a-part-is-hidden,R:headings-and-landmarks-are-the-outline,R:specificity-stays-flat-with-layers,R:a-credential-stays-with-its-origin,R:a-cross-origin-grant-names-its-origins,R:a-forwarded-address-is-a-claim,R:a-get-changes-nothing,R:a-handler-stops-when-its-client-leaves,R:a-list-comes-in-pages,R:a-local-server-checks-host-and-origin,R:a-path-has-one-form-before-it-is-judged,R:a-proxy-removes-the-headers-it-sets,R:a-request-is-parsed-before-the-handler,R:a-retried-request-acts-once,R:a-return-address-is-parsed-before-it-is-followed,R:a-server-checks-the-address-it-connects-to,R:a-server-finishes-what-it-accepted,R:a-shared-cache-keys-on-all-that-shaped-the-answer,R:a-signed-in-user-is-a-type,R:a-size-limit-counts-the-unpacked-bytes,R:a-status-says-who-must-act,R:an-answer-is-not-the-database-row,R:an-error-answer-hides-the-cause,R:an-uploaded-file-is-not-a-page-of-yours,R:every-request-has-a-limit,R:a-credential-expires-and-has-an-owner,R:a-disabled-account-loses-its-sessions-and-tokens,R:a-federated-trust-pins-the-subject,R:a-forks-code-never-runs-with-your-secrets,R:a-grant-ends-when-its-reason-ends,R:a-grant-is-derived-from-use,R:a-one-time-code-is-spent-in-one-step,R:a-passkey-is-two-factors-only-with-uv,R:a-principal-is-one-human-or-one-workload,R:a-secret-is-compared-in-constant-time,R:a-sign-in-starts-a-new-session,R:a-token-is-verified-not-decoded,R:a-webauthn-ceremony-is-verified-server-side,R:a-workload-holds-no-stored-key,R:an-answer-does-not-say-who-has-an-account,R:an-email-address-is-not-an-identity,R:an-iam-change-is-reviewed-as-code,R:an-ldap-bind-needs-a-password,R:an-oauth-client-uses-pkce-and-exact-redirects,R:authorization-is-per-object-and-fails-closed,R:phishing-resistant-means-origin-bound,R:recovery-is-the-weakest-authenticator,R:standing-privilege-is-elevation-that-expires,R:text-in-an-ldap-filter-is-escaped,R:a-count-of-zero-ends-the-loop,R:a-hash-map-has-no-order,R:a-key-marks-where-each-part-ends,R:a-mapped-file-can-shrink,R:a-path-prefix-ends-at-a-separator,R:nested-input-has-a-depth-limit,R:the-last-block-can-be-full,R:a-case-change-names-its-locale,R:a-map-function-leaves-the-map-alone,R:a-permit-is-given-back-once-on-every-path,R:a-repeating-task-catches-its-own-errors,R:a-speculated-path-deoptimises-when-the-input-changes,R:a-view-is-not-a-copy,R:a-wrapper-type-is-not-free-here,R:an-int-sum-wraps-without-a-word,R:an-interrupt-is-passed-on,R:close-what-you-open,R:design-for-inheritance-or-forbid-it,R:elapsed-time-is-a-nanotime-difference,R:equality-is-one-contract,R:exceptions-name-what-failed,R:identity-is-not-equality-for-boxes,R:no-reference-to-internals-escapes,R:null-is-not-a-value,R:publish-safely-or-not-at-all,R:seal-the-alternatives,R:serializable-is-a-second-constructor,R:a-binding-is-const-and-never-var,R:a-callback-receives-more-than-you-named,R:a-callback-you-were-given-can-throw,R:a-caught-value-is-unknown,R:a-date-string-says-its-zone,R:a-delay-is-a-minimum-and-has-a-ceiling,R:a-dictionary-is-a-map,R:a-fetch-resolves-on-an-error-status,R:a-global-regex-keeps-its-place,R:a-key-press-may-belong-to-the-input-method,R:a-listener-is-removed-by-its-owner,R:a-long-task-blocks-every-other,R:a-method-passed-is-unbound,R:a-number-is-not-an-integer,R:a-regex-can-take-exponential-time,R:a-string-is-counted-in-code-units,R:an-array-is-walked-with-for-of,R:an-error-event-needs-a-listener,R:an-import-cycle-reads-a-name-too-early,R:an-install-runs-other-peoples-code,R:every-promise-is-awaited-or-handled,R:json-drops-what-it-cannot-say,R:nullish-is-not-falsy,R:plain-javascript-can-be-type-checked,R:readonly-is-a-compile-time-promise,R:sort-takes-a-comparator,R:state-read-before-an-await-is-stale-after-it,R:text-never-becomes-html,R:a-field-from-the-wire-declares-its-byte-order,R:a-gpl-only-symbol-needs-a-gpl-module,R:a-large-local-does-not-fit-the-kernel-stack,R:a-message-on-a-hot-path-is-rate-limited,R:a-module-is-built-by-its-target-kernels-tree,R:a-module-is-signed-for-the-kernel-that-enforces-it,R:a-module-is-tested-on-a-debug-kernel,R:a-spinlock-disables-every-context-that-takes-it,R:a-struct-for-user-space-is-zeroed-first,R:a-user-pointer-is-copied-once-and-checked,R:an-allocation-from-a-count-uses-the-checked-helpers,R:an-allocation-under-a-reclaim-lock-does-no-reclaim,R:an-error-pointer-is-tested-with-is-err,R:an-in-kernel-api-is-checked-per-release,R:an-ioctl-struct-is-the-same-for-32-bit,R:every-return-gives-back-the-lock,R:exit-waits-for-everything-init-started,R:init-unwinds-in-reverse-what-it-did,R:jiffies-are-compared-with-time-after,R:nothing-sleeps-in-atomic-context,R:a-cpu-number-is-not-below-the-cpu-count,R:a-measurement-matches-the-regime-it-reports,R:a-queue-without-a-bound-has-no-overload-behaviour,R:a-sleeper-looks-again-after-it-says-it-sleeps,R:a-structure-keeps-the-regime-it-was-proved-under,R:allocated-is-not-resident,R:answer-the-requirement-at-its-layer,R:attack-the-design-in-a-second-pass,R:no-allocation-on-the-hot-path,R:no-coordinated-omission,R:no-false-sharing-on-a-hot-line,R:no-retry-loop-on-a-contended-path,R:no-stall-inside-a-publication-window,R:no-syscall-on-a-bounded-path,R:profiler-samples-where-it-can-stop,R:transient-state-is-not-a-terminal-state,R:verify-ordering-on-the-weakest-target,R:claude-md-recreates-the-project,R:decisions-log-records-rejected-alternatives,R:definition-of-done-every-change,R:features-ledger-names-its-artefact,R:five-files-no-more,R:a-condition-comes-before-its-instruction,R:a-requirement-says-must,R:an-example-carries-the-claim,R:one-idea-per-sentence,R:say-what-to-do,R:the-action-comes-before-the-reason,R:the-verb-names-the-action,R:a-boundary-crossing-is-not-free,R:a-long-rust-call-answers-ctrl-c,R:a-panic-never-crosses-into-python,R:a-pyclass-borrow-is-checked-at-runtime,R:a-pyclass-holding-python-objects-traverses-them,R:a-pyclass-says-how-it-pickles,R:a-rust-error-maps-to-a-python-exception-type,R:a-rust-thread-pool-does-not-survive-a-fork,R:detach-from-the-interpreter-for-long-rust-work,R:never-block-on-a-rust-lock-while-attached,R:parse-python-input-at-the-pyo3-boundary,R:ship-type-stubs-with-the-extension,R:test-the-extension-through-python,R:a-bool-passes-as-an-int,R:a-cached-method-keeps-its-instance,R:a-cancelled-await-leaves-shared-state-whole,R:a-closure-binds-the-name-not-the-value,R:a-copy-is-one-level-deep,R:a-coroutine-never-blocks-the-loop,R:a-datetime-carries-its-zone,R:a-default-argument-is-evaluated-once,R:a-forked-child-has-locks-and-no-threads,R:a-kept-exception-keeps-its-frames,R:a-match-ends-in-assert-never,R:a-string-is-a-list-of-letters,R:a-type-hint-is-checked-or-it-is-a-comment,R:a-value-type-is-frozen-and-validated,R:a-with-block-owns-the-resource,R:an-exception-survives-pickling,R:an-iterator-is-consumed-once,R:an-operator-returns-notimplemented,R:catch-only-what-you-can-handle,R:close-an-async-generator-with-aclosing,R:every-task-has-an-owner,R:open-names-its-encoding,R:subprocess-run-checks-its-exit,R:the-gil-is-not-a-lock,R:truthiness-is-not-presence,R:a-clause-is-antt-not-rust,R:a-fact-crosses-a-call-only-if-stated,R:a-foreign-contract-is-an-axiom,R:a-name-in-a-clause-pattern-binds,R:a-proof-never-weakens-the-claim,R:a-rattle-name-is-copied-not-guessed,R:a-rattle-panic-runs-no-destructor,R:a-value-is-linear-until-it-is-drop,R:a-verdict-bounds-no-stack-or-time,R:a-verdict-is-of-the-sources-it-read,R:an-operator-is-an-obligation-not-a-check,R:break-the-body-to-test-the-contract,R:only-a-program-build-gives-a-verdict,R:proved-safe-is-not-proved-correct,R:rattle-is-a-research-preview,R:settle-the-design-before-proving,R:the-rust-dialect-is-not-rust,R:a-macro-names-its-paths-in-full,R:a-rust-file-holds-more-than-rust,R:async-all-the-way,R:borrow-in-signatures,R:bytes-from-outside-never-reach-a-panic,R:design-types-first,R:each-feature-builds-alone,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures,R:a-canonical-path-is-for-comparing,R:a-closed-pipe-is-a-normal-end,R:a-comparator-is-a-total-order,R:a-path-is-not-a-string,R:a-refcell-borrow-ends-before-other-code-runs,R:a-string-is-cut-at-a-char-boundary,R:an-exit-runs-no-destructor,R:an-iterator-drops-the-errors-it-is-told-to-skip,R:an-unsigned-subtraction-checks-first,R:the-lowest-integer-has-no-positive,R:with-extension-cuts-at-the-last-dot,R:a-check-before-the-lock-is-made-again-inside,R:a-file-is-on-disk-before-its-name-points-to-it,R:a-rename-stays-on-one-file-system,R:a-state-is-recorded-before-it-is-announced,R:a-wakeup-finds-only-those-who-sleep,R:a-worker-that-stops-tells-its-waiters,R:an-argument-is-read-not-edited,R:only-your-own-code-runs-under-a-lock,R:a-command-in-a-loop-eats-its-input,R:a-declaration-hides-its-commands-exit,R:a-destructive-path-is-proved-non-empty,R:a-failed-cd-stops-the-script,R:a-filename-can-be-anything,R:a-function-returns-its-last-commands-status,R:a-lock-is-taken-in-one-step,R:a-loop-over-nothing-is-not-a-pass,R:a-piped-loop-runs-in-a-subshell,R:a-pipeline-reports-its-last-command,R:a-process-substitution-loses-its-exit,R:a-redirect-empties-its-target-first,R:a-sourced-file-runs-in-the-callers-shell,R:a-temporary-path-is-private,R:a-test-operator-is-not-arithmetic,R:a-tool-has-many-authors,R:a-tools-output-depends-on-the-locale,R:a-value-in-a-pattern-is-a-pattern,R:a-value-is-printed-with-printf,R:an-unmatched-glob-is-its-own-text,R:cleanup-lives-in-an-exit-trap,R:curl-calls-an-error-page-a-success,R:errexit-is-off-inside-a-condition,R:never-build-a-command-from-text,R:quote-every-expansion,R:shell-stays-small-and-checked,R:the-shebang-names-the-shell-it-needs,R:uname-names-the-kernel,R:a-column-type-is-a-hint-unless-strict,R:a-constraint-admits-null,R:a-foreign-key-is-checked-only-if-switched-on,R:a-join-multiplies-before-it-sums,R:a-long-name-is-cut-without-an-error,R:a-migration-is-tested-on-old-data,R:a-migration-runs-whole-or-not-at-all,R:a-read-then-write-is-one-transaction,R:a-schema-change-takes-a-lock,R:a-statement-has-a-limit-on-its-parameters,R:a-table-rebuild-can-delete-the-children,R:a-value-is-bound-never-spliced,R:a-write-checks-how-many-rows-it-changed,R:a-write-transaction-says-so-at-the-start,R:an-aggregate-over-nothing-is-null,R:an-index-is-used-only-if-the-plan-says-so,R:an-outer-join-is-undone-by-where,R:not-in-with-a-null-matches-nothing,R:postgres-text-refuses-the-nul,R:replace-is-a-delete,R:rows-are-locked-in-one-order,R:rows-have-no-order-unless-asked,R:search-text-is-escaped-for-like,R:a-dropped-future-stops-at-its-await,R:a-fan-out-has-a-limit,R:a-lagging-receiver-is-not-a-closed-one,R:a-lock-is-hidden-behind-sync-methods,R:a-poll-keeps-the-latest-waker,R:a-spawned-task-has-an-owner,R:a-spawned-task-loses-its-context,R:a-timer-in-a-select-loop-starts-again,R:a-tokio-file-is-flushed-before-it-is-dropped,R:an-interval-catches-up-in-a-burst,R:async-tests-run-on-paused-time,R:blocking-work-cannot-be-cancelled,R:every-outside-wait-has-a-deadline,R:shutdown-waits-for-what-was-started,R:a-bundler-strips-types-it-never-checks,R:a-declaration-depends-on-what-it-names,R:a-discriminated-union-ends-in-never,R:a-response-is-unknown-until-parsed,R:a-type-over-a-union-says-if-it-distributes,R:an-optional-property-says-if-undefined-fits,R:any-as-and-bang-switch-the-checker-off,R:brand-a-domain-identifier,R:each-export-names-its-types,R:test-the-javascript-you-ship,R:a-buffer-belongs-to-the-kernel-until-it-completes,R:a-byte-buffer-has-the-alignment-of-a-byte,R:a-c-string-outlives-its-pointer,R:a-callers-code-can-panic-half-way,R:a-foreign-type-states-its-layout,R:a-handle-closes-itself,R:a-last-error-is-read-at-once,R:a-panic-stops-at-a-foreign-caller,R:a-reference-promises-more-than-a-pointer,R:a-returned-length-is-checked-against-the-buffer,R:an-unsafe-block-states-its-proof,R:memory-is-written-before-it-is-read,R:send-and-sync-are-claims,R:unsafe-code-runs-under-miri,R:unsafe-stays-behind-a-safe-type,R:role-is-an-edge-property,R:seeded-data-needs-a-migration,R:verify-the-glyph-exists,R:a-rule-is-example-actions-and-check,R:generate-guards-unversioned,R:order-by-explicit-rank,R:no-secrets-in-config-repo,R:verify-tracked-after-move -- DO NOT EDIT; regenerate with `relearn build` -->

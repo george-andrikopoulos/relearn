@@ -6,7 +6,7 @@ home = { kind = "domain", name = "python" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits redis-py 92371c8, e33e622; celery ef3237d2, 8ef663e8; trio a5bb531f; cpython 3a7df632c9; tornado 2535c7aa -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:ruff:TID251[os.fork] + lint:typed:start-method-not-named + pack-test:lib.runtime_guards", uncovered = "a fork by a library, or with an open connection and no thread", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Four projects had fixed it. In redis-py the child used the cache and the socket it shared with its parent, and took replies the parent was waiting for. Reproduced on Linux with Python 3.12, 3.14 and 3.15."
 +++
 

@@ -6,7 +6,7 @@ home = { kind = "domain", name = "python" }
 created = "2026-12-12"
 origin = "codified"
 source = "Commits cpython 5a15e73789; starlette f934a65 -- read 2026-12-23, for what was added that day"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:ruff:B006 + lint:ruff:B008 + lint:typed:shared-default", uncovered = "a default that is a named instance of a mutable class of your own", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 when `domain-python` was created. The corpus carried a Rust and a Java discipline and nothing for Python, although `python` had been in `emit::domain_globs` from the start -- a Python home would have attached on reading any `.py` file, and there was nothing to attach. This rule leads the set because its failure passes every test that calls the function once: the second call is the one that is wrong."
 +++
 

@@ -1,0 +1,23 @@
+R:a-cached-method-keeps-its-instance	lint:typed:cached-method + lint:typed:cache-holds-argument + lint:typed:endless-cache	whether a key that comes from outside is short enough to keep
+R:a-cancelled-await-leaves-shared-state-whole	pack-test:cancel_at_each_await + lint:typed:cancel-reaches-shared-future	a change of shared state in two steps, in a method that no test cancels at each await
+R:a-closure-binds-the-name-not-the-value	lint:ruff:B023 + lint:typed:late-binding	a lambda that a function called from the loop makes from a shared, changing object
+R:a-copy-is-one-level-deep	lint:typed:mutates-argument + lint:typed:shallow-copy-of-nested + lint:typed:repeated-mutable	a plain assignment that was taken for a copy, and a change made one function further down
+R:a-coroutine-never-blocks-the-loop	lint:typed:blocks-the-loop + compiler:mypy:unused-coroutine + pack-test:lib.runtime_guards	a long computation in a coroutine that no test runs
+R:a-datetime-carries-its-zone	type:lib.instant.Instant + lint:ruff:TID251[datetime.datetime] + lint:typed:raw-datetime	a naive value that a library or a database driver returns
+R:a-default-argument-is-evaluated-once	lint:ruff:B006 + lint:ruff:B008 + lint:typed:shared-default	a default that is a named instance of a mutable class of your own
+R:a-forked-child-has-locks-and-no-threads	lint:ruff:TID251[os.fork] + lint:typed:start-method-not-named + pack-test:lib.runtime_guards	a fork by a library, or with an open connection and no thread
+R:a-kept-exception-keeps-its-frames	lint:typed:exception-kept + lint:typed:shared-exception-raised + pack-test:frames_left_in_cycles	an exception passed to a function that keeps it
+R:a-match-ends-in-assert-never	compiler:mypy:exhaustive-match + lint:typed:forgotten-case + lint:typed:string-state	a lookup in a table with a default, and one comparison that stands alone
+R:a-string-is-a-list-of-letters	type:lib.shapes.SequenceNotStr + lint:typed:bare-string-fits + lint:typed:string-passed-as-list	a string given to a parameter of a wider type, such as Iterable[object]
+R:a-type-hint-is-checked-or-it-is-a-comment	compiler:mypy:no-untyped-def + compiler:mypy:return-value + lint:typed:any-trusted	whether the gate runs the type checker over every file
+R:a-value-type-is-frozen-and-validated	lint:typed:dataclass-not-frozen + lint:typed:mutable-field-in-frozen + lint:ruff:S101	a dict or tuple used as a record, and a constructor that checks nothing
+R:a-with-block-owns-the-resource	lint:typed:resource-without-with + lint:typed:acquired-outside-with + lint:typed:resource-across-yield	a class of your own that has close() and no __exit__
+R:an-exception-survives-pickling	lint:typed:exception-not-rebuilt + pack-test:lost_by_pickling	an argument that cannot be pickled, or that changes before super().__init__
+R:an-iterator-is-consumed-once	lint:typed:iterator-read-twice + lint:ruff:B031	an iterator kept in an attribute and read by two methods
+R:catch-only-what-you-can-handle	lint:ruff:BLE001 + lint:ruff:S110 + lint:typed:own-bug-caught	a named exception that the handler turns into a wrong answer
+R:close-an-async-generator-with-aclosing	lint:typed:async-generator-left-open + lint:typed:async-generator-hidden + pack-test:lib.runtime_guards	a generator that a library returns under the type AsyncIterator
+R:every-task-has-an-owner	lint:typed:task-without-owner + lint:typed:result-may-be-unread + lint:ruff:TID251[asyncio.create_task]	a task or a future that a library starts
+R:open-names-its-encoding	lint:typed:text-without-encoding + lint:ruff:PLW1514	a text file that a library opens for you
+R:subprocess-run-checks-its-exit	lint:ruff:TID251[subprocess] + lint:typed:raw-child + type:lib.child.run	a child process that a library starts
+R:the-gil-is-not-a-lock	type:lib.guarded.Guarded + lint:typed:written-without-its-lock + pack-test:lost_updates	shared state in a class with no lock at all, a check then an act on a dict, and threads used for CPU work
+R:truthiness-is-not-presence	lint:typed:truth-of-optional + lint:typed:truth-of-unknown + lint:typed:is-on-value	a type without None, where zero or the empty value was made to mean absent

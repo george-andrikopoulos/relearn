@@ -6,6 +6,8 @@ alwaysApply: false
 
 # What was read before an await may have changed after it, so read again, or make the change in one step [R:state-read-before-an-await-is-stale-after-it]
 
+> Partly held by lint:relearn/shared-state-in-async + lint:require-atomic-updates + type:TS2322 where the controls pack is installed; a decision made before the await, a field written after it, and two processes is held by this instruction alone, and without the pack so is the whole rule.
+
 One thread means that no other code runs *between* awaits. At each `await`, any other handler may run
 to its own next one.
 
@@ -38,4 +40,4 @@ const getConfig = () => (config ??= load().catch((e) => { config = undefined; th
 Failure-mode check, for each `await`: **which values read above it are used below it, and who could
 have changed them?**
 
-<!-- relearn:generated v0.1.0 sha256=288c0a760e727b11f921fa42fc001642d432344bb9207ef3cc37914498753633 rules=R:state-read-before-an-await-is-stale-after-it -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=541910114ad7efb8c9d7628bdb3baa35e9db853569714f66ef4109f3e4aabc96 rules=R:state-read-before-an-await-is-stale-after-it -- DO NOT EDIT; regenerate with `relearn build` -->

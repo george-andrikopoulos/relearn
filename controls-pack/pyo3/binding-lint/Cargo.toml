@@ -1,0 +1,20 @@
+[package]
+name = "binding-lint"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Checks on PyO3 source that clippy has no lint for"
+
+[dependencies]
+proc-macro2 = { version = "1", features = ["span-locations"] }
+quote = "1"
+thiserror = "2"
+syn = { version = "2", features = ["full", "visit", "extra-traits"] }
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+
+[workspace]

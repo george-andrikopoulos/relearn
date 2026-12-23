@@ -5,7 +5,7 @@ error_class = "Leaving a JavaScript codebase with no checker because it has no T
 home = { kind = "domain", name = "javascript" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "compiler:TS2551 + compiler:TS2345 + compiler:TS7006", uncovered = "whether the gate runs `tsc`, and a value that a package types as `any`", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the JavaScript set. TypeScript, run over one JavaScript file with a JSDoc type, reported a string passed for a number and a misspelled property. Both ran on Node 24 without an error."
 +++
 

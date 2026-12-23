@@ -38,6 +38,8 @@ Failure-mode check: **could this file still recreate the project?**
 
 ## The decisions log records the why and what was rejected, append-only [R:decisions-log-records-rejected-alternatives]
 
+> Partly held by pack-test:decision-names-what-it-rejected where the controls pack is installed; whether the alternative was a real one, and whether every decision was written down is held by this instruction alone, and without the pack so is the whole rule.
+
 Keep an append-only decisions log in the architecture document. Each entry records what was
 known when the decision was made.
 
@@ -70,6 +72,8 @@ reader cannot reconstruct is exactly what must be written.
 
 ## The definition of done runs on every change, and skips are declared [R:definition-of-done-every-change]
 
+> Partly held by pack-test:change-ships-with-its-record + pack-test:closed-item-names-its-artefact where the controls pack is installed; whether the tests and documents that came with the change say the right thing is held by this instruction alone, and without the pack so is the whole rule.
+
 A change is done only when five checks pass, in order:
 
 1. **Ship the code and its enforcing artefact together.** The type, property or test that locks
@@ -100,6 +104,8 @@ Failure-mode check: **does the closing statement give all five results, with eac
 inapplicable check named?**
 
 ## Every feature-ledger entry names the artefact that enforces it, or declares itself exposed [R:features-ledger-names-its-artefact]
+
+> Partly held by pack-test:ledger-artefact-is-real where the controls pack is installed; whether every feature has a row, and whether its artefact can see the failure is held by this instruction alone, and without the pack so is the whole rule.
 
 Every entry in the behaviour contract names the artefact that enforces it, or declares itself
 exposed.
@@ -167,4 +173,4 @@ A project keeps exactly five standing documents, each with one job:
 Failure-mode check: **does this new knowledge fit into one of the five, or into a domain rule,
 before it gets a file of its own?**
 
-<!-- relearn:generated v0.1.0 sha256=3cd1c89f837a0c7a649f47ddd9f316e3ff753e38404b0ce84940bf6d55d5dc6a rules=R:claude-md-recreates-the-project,R:decisions-log-records-rejected-alternatives,R:definition-of-done-every-change,R:features-ledger-names-its-artefact,R:five-files-no-more -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=fb9ecd529cd8c24cc80746c55cc7927f36640b115f1eb7eaa29c51861aab752e rules=R:claude-md-recreates-the-project,R:decisions-log-records-rejected-alternatives,R:definition-of-done-every-change,R:features-ledger-names-its-artefact,R:five-files-no-more -- DO NOT EDIT; regenerate with `relearn build` -->

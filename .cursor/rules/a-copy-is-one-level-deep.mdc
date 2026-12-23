@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Assignment shares and a copy is shallow: decide which one you mean [R:a-copy-is-one-level-deep]
 
+> Partly held by lint:typed:mutates-argument + lint:typed:shallow-copy-of-nested + lint:typed:repeated-mutable where the controls pack is installed; a plain assignment that was taken for a copy, and a change made one function further down is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits tornado 1c0b97a4; aiohttp 35c979be; redis-py 6edf0f8, 273f032 -- read 2026-12-23, for what was added that day.
 
 Assignment never copies in Python; it binds another name to the same object. Every copy the
@@ -22,7 +24,8 @@ cfg["limits"]["max"] = 99  # base["limits"]["max"] is now 99 too
 ```
 
 The type checker holds the first of these: annotate a parameter as `Sequence` or `Mapping`, and
-`xs.sort()` or `cfg["a"] = 1` in the body is an error. Nothing finds `[[0] * n] * m`.
+`xs.sort()` or `cfg["a"] = 1` in the body is an error. No public linter
+finds `[[0] * n] * m`.
 
 Three disciplines, in order of preference:
 
@@ -42,4 +45,4 @@ Three disciplines, in order of preference:
 Failure-mode check, for every value that crosses a function boundary or is "copied": **if
 someone mutates an inner object through either name, who else sees the change?**
 
-<!-- relearn:generated v0.1.0 sha256=ba0e352130a0212079e800b56aa0cd97e45c44a3ca8b3300ea663c9e5307fe07 rules=R:a-copy-is-one-level-deep -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=6898ba5d05e2b07dd3132ca845e5304c59650e396e4344171b009aab92cce0fd rules=R:a-copy-is-one-level-deep -- DO NOT EDIT; regenerate with `relearn build` -->

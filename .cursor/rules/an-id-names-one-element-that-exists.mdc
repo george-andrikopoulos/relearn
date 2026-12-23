@@ -6,6 +6,8 @@ alwaysApply: false
 
 # An id names one element, and every reference to it finds that element [R:an-id-names-one-element-that-exists]
 
+> Partly held by lint:no-dup-id + lint:no-missing-references + pack-test:page/points-at-nothing where the controls pack is installed; a reference to the wrong element that does exist, and a target inside a shadow root is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits base-ui d6ffbb02e; radix primitives c5cb4274, 63eab8e4, e6d30467; material-ui 0221d1785; govuk-frontend acdaa1f1b; gitea 4ea8f33ae; bootstrap b0cc69c62 -- read 2026-12-23.
 
 A reference by `id` is a pointer. HTML reports neither a second target nor a missing one.
@@ -32,4 +34,4 @@ Failure-mode check: **if this component is in the page twice, whose label is it?
 
 Names for fields are `[R:every-field-has-a-label]`.
 
-<!-- relearn:generated v0.1.0 sha256=0725a1e45c5e257399fcabe09a9e45ac809406db199d95627a15db03537aad79 rules=R:an-id-names-one-element-that-exists -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=3d9a74343b9373d9f8f4a7dcc82f04df72726b9828108649416070fa94230ac5 rules=R:an-id-names-one-element-that-exists -- DO NOT EDIT; regenerate with `relearn build` -->

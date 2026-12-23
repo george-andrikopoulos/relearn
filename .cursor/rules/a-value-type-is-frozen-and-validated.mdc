@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A value type is a frozen dataclass that validates in its constructor, with raise, never assert [R:a-value-type-is-frozen-and-validated]
 
+> Partly held by lint:typed:dataclass-not-frozen + lint:typed:mutable-field-in-frozen + lint:ruff:S101 where the controls pack is installed; a dict or tuple used as a record, and a constructor that checks nothing is held by this instruction alone, and without the pack so is the whole rule.
+
 Python cannot make fields private or construction exclusive, so
 `[R:make-illegal-states-unrepresentable]` and `[R:parse-dont-validate]` are approximated with
 the constructs that come closest — and the approximation is the default shape of a value,
@@ -50,4 +52,4 @@ escape hatch for normalising a field inside `__post_init__`, and nowhere else.
 Failure-mode check, for every domain value: **where is the one place an invalid instance is
 refused, and does that place survive `python -O`?**
 
-<!-- relearn:generated v0.1.0 sha256=655c6dc6568828a207595db5e0675e9c45283b924747d50d6b5906b0b15cefba rules=R:a-value-type-is-frozen-and-validated -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=1dd89511326995f8720d5b0ad5b68ad34510dacd9f647186c3d41120fff0dab6 rules=R:a-value-type-is-frozen-and-validated -- DO NOT EDIT; regenerate with `relearn build` -->

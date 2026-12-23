@@ -1,0 +1,89 @@
+# ruff 0.17.8. Copy, or paste under [tool.ruff] in pyproject.toml.
+target-version = "py312"
+preview = true                      # without it a preview rule prints a warning, checks nothing and exits 0
+
+[lint]
+explicit-preview-rules = true       # only the preview rules named in `select` are on
+select = [
+  "B023",                           # R:a-closure-binds-the-name-not-the-value
+  "B006", "B008", "B039", "RUF008", "RUF009", "RUF012",  # R:a-default-argument-is-evaluated-once
+  "RUF024", "PLW1507",              # R:a-copy-is-one-level-deep
+  "B031", "B909",                   # R:an-iterator-is-consumed-once
+  "ASYNC210", "ASYNC212", "ASYNC220", "ASYNC221", "ASYNC222", "ASYNC230", "ASYNC240", "ASYNC250", "ASYNC251",
+                                    # R:a-coroutine-never-blocks-the-loop
+  "ASYNC119",                       # R:close-an-async-generator-with-aclosing (preview)
+  "RUF006",                         # R:every-task-has-an-owner
+  "DTZ",                            # R:a-datetime-carries-its-zone
+  "PLW1514",                        # R:open-names-its-encoding (preview)
+  "PLW1509", "PLW1510", "S602", "S604", "S605",  # R:subprocess-run-checks-its-exit, R:a-forked-child-...
+  "SIM115", "RUF075",               # R:a-with-block-owns-the-resource (RUF075 preview)
+  "E722", "BLE001", "S110", "S112", "B904", "TRY002", "TRY203", "PLW0717",  # R:catch-only-what-you-can-handle
+  "E711", "F632",                   # R:truthiness-is-not-presence
+  "B019",                           # R:a-cached-method-keeps-its-instance
+  "S101", "PLW1641",                # R:a-value-type-is-frozen-and-validated
+  "FBT001", "FBT002", "FBT003",     # R:a-match-ends-in-assert-never: a named state is not a bool
+  "PLW0603",                        # R:the-gil-is-not-a-lock
+  "ANN001", "ANN002", "ANN003", "ANN2", "ANN401", "PGH003",  # R:a-type-hint-is-checked-or-it-is-a-comment
+  "TID251",                         # the bans below
+]
+
+# Each file here is the one door to what is banned elsewhere. Adjust the paths to where you copy them.
+[lint.per-file-ignores]
+"**/test_*.py" = ["S101", "PLW1510", "TID251", "DTZ"]
+"**/lib/runtime_*.py" = ["ANN401", "BLE001", "PLW0603", "S101", "TID251"]
+"**/typed_lint/*.py" = ["S101"]       # an assert that narrows a type for mypy
+"**/lib/child.py" = ["TID251", "PLW1510"]
+"**/lib/instant.py" = ["TID251"]
+"**/lib/owned.py" = ["TID251"]
+"**/lib/guarded.py" = ["TID251"]
+
+[lint.flake8-bandit]
+check-typed-exception = true        # S110 and S112 also for `except OSError: pass`
+
+[lint.pylint]
+max-statements-in-try = 5           # R:catch-only-what-you-can-handle: the smallest block that can raise it
+
+[lint.flake8-tidy-imports.banned-api]
+# R:subprocess-run-checks-its-exit
+"subprocess".msg = "use lib.child: run() raises on a non-zero exit, expect() names the codes that are answers"
+"os.system".msg = "use lib.child.run"
+"os.popen".msg = "use lib.child.run"
+"os.spawnl".msg = "use lib.child.run"
+"os.spawnv".msg = "use lib.child.run"
+"os.spawnvp".msg = "use lib.child.run"
+"os.spawnle".msg = "use lib.child.run"
+"os.spawnlp".msg = "use lib.child.run"
+"os.spawnlpe".msg = "use lib.child.run"
+"os.spawnve".msg = "use lib.child.run"
+"os.spawnvpe".msg = "use lib.child.run"
+"os.posix_spawn".msg = "use lib.child.run"
+"os.posix_spawnp".msg = "use lib.child.run"
+"os.startfile".msg = "use lib.child.run"
+"pty.spawn".msg = "use lib.child.run"
+"asyncio.create_subprocess_exec".msg = "await asyncio.to_thread(lib.child.run, ...)"
+"asyncio.create_subprocess_shell".msg = "await asyncio.to_thread(lib.child.run, ...)"
+# R:every-task-has-an-owner
+"asyncio.create_task".msg = "asyncio.TaskGroup, or lib.owned.TaskOwner for a task that outlives the block"
+"asyncio.ensure_future".msg = "asyncio.TaskGroup, or lib.owned.TaskOwner"
+"asyncio.Task".msg = "asyncio.TaskGroup, or lib.owned.TaskOwner"
+"asyncio.gather".msg = "asyncio.TaskGroup: gather leaves the others running after the first failure"
+"asyncio.run_coroutine_threadsafe".msg = "lib.owned.TaskOwner"
+"threading.Thread".msg = "lib.owned.run_all, which raises each failure"
+"threading.Timer".msg = "lib.owned.TaskOwner"
+"_thread".msg = "lib.owned.run_all"
+"concurrent.futures".msg = "lib.owned.run_all: a future nobody reads fails in silence"
+# R:a-forked-child-has-locks-and-no-threads
+"os.fork".msg = "copies the locks and none of the threads"
+"os.forkpty".msg = "copies the locks and none of the threads"
+"pty.fork".msg = "copies the locks and none of the threads"
+"multiprocessing".msg = "lib.owned.run_all(processes=True), which spawns"
+# R:a-datetime-carries-its-zone
+"datetime.datetime".msg = "lib.instant.Instant: a naive value cannot be one"
+# R:the-gil-is-not-a-lock
+"threading.Lock".msg = "lib.guarded.Guarded: the value is reachable only while the lock is held"
+"threading.RLock".msg = "lib.guarded.Guarded"
+# R:a-type-hint-is-checked-or-it-is-a-comment
+"typing.Any".msg = "object, and then a parse: Any switches the checker off for all that flows from it"
+"typing.cast".msg = "parse the value instead of asserting its type"
+# R:a-kept-exception-keeps-its-frames
+"sys.exc_info".msg = "traceback.format_exception(e) keeps no frame"

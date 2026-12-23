@@ -5,7 +5,7 @@ error_class = "Writing `catch (e: any)` or reading `e.message` from a caught val
 home = { kind = "domain", name = "javascript" }
 created = "2026-12-12"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:relearn/cause-kept + lint:@typescript-eslint/only-throw-error + compiler:TS18046", uncovered = "a cause lost in a helper that throws for you, and catching more than you can handle", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the TypeScript set. The checker has said the truth about caught values since `useUnknownInCatchVariables` joined `strict`, and `catch (e: any)` is the one-word way to stop it saying so; the handler written that way is the code that runs when something has already gone wrong, so its own failure hides the first."
 +++
 

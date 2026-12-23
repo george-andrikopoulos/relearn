@@ -5,7 +5,7 @@ error_class = "Moving a file in a repository whose .gitignore is a whitelist, so
 home = { kind = "project", path = "stochos-lab" }
 created = "2026-08-13"
 origin = "mined"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-test:moved-file-is-tracked", uncovered = "whether a file that also changed its name or most of its content is still tracked", date = "2026-12-23" }
 incident = "stochos-lab operating model, tagged [R:verify-tracked-after-move] there. The repo IS the live ~/.claude tree, guarded by a whitelist .gitignore, so a file moved out of a re-included path silently leaves version control -- the loss is invisible until something that depended on it is missing. The standing mitigation is to run the deploy/track verification (`verify-deploy`) after any relocation, which catches an artifact that dropped out of tracking."
 +++
 

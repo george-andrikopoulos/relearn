@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Do not keep an exception after you have handled it: it holds every local on its traceback [R:a-kept-exception-keeps-its-frames]
 
+> Partly held by lint:typed:exception-kept + lint:typed:shared-exception-raised + pack-test:frames_left_in_cycles where the controls pack is installed; an exception passed to a function that keeps it is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits redis-py 547efc3, 0fb05c7; aiohttp dfbf782b, 9d4e1161, af56a675; celery 4c7443d1; starlette 1a01a02 -- read 2026-12-23; extended from commits anyio f94ec6b, 163f10c, 7e13c49; pytest 4637f7cc2; cpython 13bea17666; trio 257e5ba7; psycopg b5361932, read 2026-12-23.
 
 An exception holds its traceback, the traceback holds the frames, and a frame holds its local variables. If
@@ -44,4 +46,4 @@ Failure-mode check: **after this error is handled, which name still points at it
 
 Which exceptions to catch is `[R:catch-only-what-you-can-handle]`.
 
-<!-- relearn:generated v0.1.0 sha256=efc522749180557ee3f5b9e5ac4a97e91bd439d5fdc764afe35c14fa4d9de001 rules=R:a-kept-exception-keeps-its-frames -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=382119770117d3fec0a3a85b22b8c1506cf4f5e5a7626fcfc9bcf7fb7a1b4460 rules=R:a-kept-exception-keeps-its-frames -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -6,6 +6,8 @@ alwaysApply: false
 
 # An exception with its own constructor passes the same arguments to super().__init__ [R:an-exception-survives-pickling]
 
+> Partly held by lint:typed:exception-not-rebuilt + pack-test:lost_by_pickling where the controls pack is installed; an argument that cannot be pickled, or that changes before super().__init__ is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits tornado 4fd1d483; airflow ab45296093; requests 3ff3ff21; sqlalchemy 2f4abe24d; urllib3 74bdf08, 97edbfa; paramiko 30f6f98, e1d09fe; aiohttp dd9db9a0; pydantic 03c7e0fb -- read 2026-12-23.
 
 `pickle` rebuilds an exception by calling the class with `self.args`, and `args` is what
@@ -45,4 +47,4 @@ Failure-mode check: **does `type(e)(*e.args)` build the same exception?**
 
 What an exception must carry is `[R:catch-only-what-you-can-handle]`.
 
-<!-- relearn:generated v0.1.0 sha256=7c739a7f9feda01b2e761267db5c7ece74e455861f9948b2854e143878e76d85 rules=R:an-exception-survives-pickling -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=3e5a66ac9f45513a2c460b597e6c8b598561d8829865c0ff64ca5b52cb640c6f rules=R:an-exception-survives-pickling -- DO NOT EDIT; regenerate with `relearn build` -->

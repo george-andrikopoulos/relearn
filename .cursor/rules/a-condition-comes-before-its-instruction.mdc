@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Put the condition, goal or place before the instruction it governs [R:a-condition-comes-before-its-instruction]
 
+> Partly held by lint:vale:House.ConditionFirst where the controls pack is installed; whether a condition that comes in a later sentence, or after an unlisted verb, is put first is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Google developer documentation style guide, Sentence structure and Procedures; digital.gov Plain language guide, Writing (the current adaptation of the Federal Plain Language Guidelines; the 2011 PDF now redirects to it), Avoid exceptions to exceptions -- read 2026-12-21.
 
 ```text
@@ -25,4 +27,4 @@ After:  In Cargo.toml, add the feature flag.
 
 Failure-mode check: **can a reader this does not apply to tell that before acting on it?**
 
-<!-- relearn:generated v0.1.0 sha256=34ae5de8e4fa8f4fdfdf9cef16d9686b822a1f12ece80d7b456dbbdbb3727030 rules=R:a-condition-comes-before-its-instruction -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=a7f620077d5c88a6dba019c013fdf71d6c7c7c85586065c0502c95f16e87d1d2 rules=R:a-condition-comes-before-its-instruction -- DO NOT EDIT; regenerate with `relearn build` -->

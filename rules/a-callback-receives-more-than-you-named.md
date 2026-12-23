@@ -5,7 +5,7 @@ error_class = "Passing an existing function straight to `map`, `forEach` or an e
 home = { kind = "domain", name = "javascript" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:relearn/bare-callback + lint:max-params", uncovered = "a wrapper typed `(...args: any[])` that passes on more than its caller sent", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the JavaScript set. On Node 24, `[\"1\", \"2\", \"3\"].map(parseInt)` gave 1, NaN, NaN."
 +++
 

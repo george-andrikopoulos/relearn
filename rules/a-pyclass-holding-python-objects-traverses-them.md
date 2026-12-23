@@ -7,7 +7,7 @@ applies_to = ["rust", "python"]
 created = "2026-12-12"
 origin = "codified"
 source = "PyO3 user guide, Garbage Collector Integration, https://pyo3.rs/main/class/protocols.html -- read 2026-12-12"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:binding-lint:python-field-untraversed + pack-test:extension::is_collected", uncovered = "a field whose type is in another crate, in a class that the test does not list", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the PyO3 set. In Rust a struct owning its fields is the whole memory story; in a pyclass, a `Py<T>` field is also a strong reference inside a garbage-collected graph, and a Rust author has no reason to expect that ownership needs announcing to anyone."
 +++
 
@@ -42,7 +42,8 @@ impl Emitter {
   maps too, and does nothing else: it only calls `visit.call`. It must not run Python code or
   create Python objects, and PyO3 panics if it tries to attach to the interpreter there.
 * **`__clear__` drops those references**, which is how the collector breaks a cycle once it
-  has found one.
+  has found one. A `frozen` class (`[R:a-pyclass-borrow-is-checked-at-runtime]`) takes `&self` there: keep the
+  references in a `Mutex`, use `try_lock` in both methods, and drop them after the lock is free.
 * **Prefer not to hold Python objects at all.** A struct that stores Rust data and receives
   callbacks as arguments per call creates no cycle. Hold a `Py<T>` when the lifetime genuinely
   needs it, and add both methods in the same change as the field.

@@ -6,6 +6,8 @@ alwaysApply: true
 
 # Never push a stale copy over a fresher target [R:no-stale-push-over-fresh]
 
+> Partly held by pack-detector:ask-before[force-push] + pack-detector:ask-before[mirror-that-deletes] where the controls pack is installed; whether a plain copy replaces newer content, and which side is authoritative is held by this instruction alone, and without the pack so is the whole rule.
+
 ```text
 Run:     a sync script, with its apply and assume-yes flags
 Source:  an older fork of the configuration
@@ -34,4 +36,4 @@ made.
 This is the directional sibling of `[R:generate-guards-unversioned]`. That rule guards content that
 exists nowhere else; this one guards the newer of two copies that both exist.
 
-<!-- relearn:generated v0.1.0 sha256=a37e9ee8f8b533e577ab26b494a3bfb54f94e65363ae7d3e5d193160c8e00a77 rules=R:no-stale-push-over-fresh -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=35065e6c0adbb47f46c44a5696273787a14f7c0422a742c7c6e72952870635d2 rules=R:no-stale-push-over-fresh -- DO NOT EDIT; regenerate with `relearn build` -->

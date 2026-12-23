@@ -5,7 +5,7 @@ error_class = "Building a grid of figures from `<div>`s, or a table with bold ce
 home = { kind = "domain", name = "html" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:relearn/table-headers + pack-test:page/figures-without-a-table", uncovered = "`scope=\"col\"` where `row` was meant, and figures with elements inside the cells", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the HTML and CSS set. Codified from WCAG 2.2, section 1.3.1, and the HTML standard's section on tables."
 +++
 

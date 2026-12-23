@@ -6,7 +6,7 @@ home = { kind = "domain", name = "shared-state" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits etcd cf31e1f60, 780ec6178; pebble 79b311b8, 15b500fb, d9a912e8; prometheus 5ea6bdca1, e46ec89de; neon f3e4f85e, cde1654d; tantivy c3cc9340; raft-engine 29a4e7c -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:house_types::Staged + lint:clippy::disallowed_methods[std::fs::rename]", uncovered = "whether a rename by a script or an unlisted crate syncs the file first", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Five storage projects in two languages had fixed a missing or misplaced sync. No power cut was simulated here, so the order rests on their commits and on fsync(2)."
 +++
 

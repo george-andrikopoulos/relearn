@@ -5,7 +5,7 @@ error_class = "Using a placeholder as the label, or placing label text near an i
 home = { kind = "domain", name = "html" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:relearn/field-label + lint:jsx-a11y/control-has-associated-label + pack-test:axe/label", uncovered = "whether the label's words are right, and an error message tied to no field", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the HTML and CSS set. In Edge 159 an input after an unconnected `<label>` had no label at all, although it looked right, and an input with no `name` was missing from the form's data."
 +++
 

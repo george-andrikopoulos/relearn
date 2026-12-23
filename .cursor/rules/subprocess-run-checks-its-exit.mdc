@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A subprocess is run from an argument list, and its exit status is checked [R:subprocess-run-checks-its-exit]
 
+> Partly held by lint:ruff:TID251[subprocess] + lint:typed:raw-child + type:lib.child.run where the controls pack is installed; a child process that a library starts is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits poetry e92de61e -- read 2026-12-23, for what was added that day.
 
 `subprocess.run` reports a failure by **returning**. Without `check=True` a non-zero exit
@@ -45,4 +47,4 @@ are not literals, so it marks a place to read, not a mistake.
 Failure-mode check, for every external command: **if this exits non-zero, which line notices —
 and what does a filename with a space do to it?**
 
-<!-- relearn:generated v0.1.0 sha256=12f3cd3f659f044585d935c1b5675aa3373feea36eb29f538da3f99ab682960a rules=R:subprocess-run-checks-its-exit -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=241cc80c483bd868b2fd884c3aed13f4bb677519cdbd5acfdedc6e21752a5287 rules=R:subprocess-run-checks-its-exit -- DO NOT EDIT; regenerate with `relearn build` -->

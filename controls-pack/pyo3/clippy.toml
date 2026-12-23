@@ -1,0 +1,66 @@
+# clippy.toml of the BINDING crate only. The core crate has no interpreter, so there these are ordinary Rust.
+# Needs [lints.clippy] from lints.toml.
+disallowed-methods = [
+  # R:never-block-on-a-rust-lock-while-attached
+  { path = "std::sync::Mutex::lock", reason = "waits while attached: pyo3::sync::MutexExt::lock_py_attached" },
+  { path = "std::sync::RwLock::read", reason = "waits while attached: pyo3::sync::RwLockExt::read_py_attached" },
+  { path = "std::sync::RwLock::write", reason = "waits while attached: pyo3::sync::RwLockExt::write_py_attached" },
+  { path = "std::sync::OnceLock::get_or_init", reason = "PyOnceLock, or OnceLockExt::get_or_init_py_attached" },
+  { path = "std::sync::OnceLock::wait", reason = "waits while attached: PyOnceLock" },
+  { path = "std::sync::Once::call_once", reason = "OnceExt::call_once_py_attached" },
+  { path = "std::sync::Once::call_once_force", reason = "OnceExt::call_once_force_py_attached" },
+  { path = "std::sync::Once::wait", reason = "waits while attached" },
+  { path = "std::sync::Condvar::wait", reason = "detach before you wait" },
+  { path = "std::sync::Condvar::wait_while", reason = "detach before you wait" },
+  { path = "std::sync::Condvar::wait_timeout", reason = "detach before you wait" },
+  { path = "std::sync::Barrier::wait", reason = "detach before you wait" },
+  { path = "std::sync::mpsc::Receiver::recv", reason = "detach before you wait" },
+  { path = "std::sync::mpsc::Receiver::recv_timeout", reason = "detach before you wait" },
+  { path = "std::sync::mpsc::Receiver::iter", reason = "detach before you wait" },
+  { path = "std::sync::mpsc::SyncSender::send", reason = "waits when the channel is full: detach first" },
+  { path = "std::thread::JoinHandle::join", reason = "detach before you wait for a thread" },
+  { path = "std::thread::scope", reason = "waits for its threads at the end: detach first" },
+  { path = "std::thread::park", reason = "detach before you wait" },
+  # R:detach-from-the-interpreter-for-long-rust-work
+  { path = "std::thread::sleep", reason = "holds the interpreter: detach first" },
+  { path = "pyo3::Python::attach", reason = "panics while Python shuts down: Python::try_attach" },
+  # R:a-panic-never-crosses-into-python: std functions that panic on a value the caller may choose
+  { path = "std::panic::catch_unwind", reason = "return PyResult, do not hide a panic" },
+  { path = "slice::copy_from_slice", reason = "panics on a length mismatch" },
+  { path = "slice::split_at", reason = "panics past the end: split_at_checked" },
+  { path = "str::split_at", reason = "panics inside a character: split_at_checked" },
+  { path = "slice::chunks", reason = "panics on 0: NonZero, then allow it here" },
+  { path = "slice::windows", reason = "panics on 0" },
+  { path = "std::vec::Vec::remove", reason = "panics past the end" },
+  { path = "std::vec::Vec::swap_remove", reason = "panics past the end" },
+  { path = "std::vec::Vec::insert", reason = "panics past the end" },
+  { path = "std::vec::Vec::drain", reason = "panics past the end" },
+  { path = "std::vec::Vec::split_off", reason = "panics past the end" },
+  { path = "std::string::String::remove", reason = "panics past the end" },
+  { path = "std::string::String::insert", reason = "panics inside a character" },
+  { path = "std::iter::Iterator::step_by", reason = "panics on 0" },
+  { path = "std::time::Duration::from_secs_f64", reason = "panics on a negative number or NaN: try_from_secs_f64" },
+  { path = "std::time::Duration::from_secs_f32", reason = "panics on a negative number or NaN: try_from_secs_f32" },
+  { path = "f64::clamp", reason = "panics when min is above max or NaN" },
+  { path = "std::cmp::Ord::clamp", reason = "panics when min is above max" },
+  { path = "std::cell::RefCell::borrow", reason = "try_borrow" },
+  { path = "std::cell::RefCell::borrow_mut", reason = "try_borrow_mut" },
+  # borrow() on a pyclass panics too: R:a-pyclass-borrow-is-checked-at-runtime
+  { path = "pyo3::Bound::borrow_mut", reason = "panics when borrowed: a frozen class, or try_borrow_mut" },
+  { path = "pyo3::Py::borrow_mut", reason = "panics when borrowed: a frozen class, or try_borrow_mut" },
+]
+disallowed-types = [
+  { path = "std::sync::LazyLock", reason = "its initialiser runs while attached: PyOnceLock" },
+  { path = "once_cell::sync::Lazy", reason = "its initialiser runs while attached: PyOnceLock", allow-invalid = true },
+  { path = "once_cell::sync::OnceCell", reason = "PyOnceLock", allow-invalid = true },
+  { path = "parking_lot::Mutex", reason = "waits while attached: std Mutex with lock_py_attached", allow-invalid = true },
+  { path = "parking_lot::RwLock", reason = "waits while attached: std RwLock with read_py_attached", allow-invalid = true },
+  # R:detach-from-the-interpreter-for-long-rust-work
+  { path = "send_wrapper::SendWrapper", reason = "defeats the Send bound of Python::detach", allow-invalid = true },
+]
+disallowed-macros = [
+  { path = "lazy_static::lazy_static", reason = "PyOnceLock", allow-invalid = true },
+  { path = "std::assert", reason = "return Err" },
+  { path = "std::assert_eq", reason = "return Err" },
+  { path = "std::assert_ne", reason = "return Err" },
+]

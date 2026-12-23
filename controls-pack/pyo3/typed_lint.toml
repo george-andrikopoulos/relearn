@@ -1,0 +1,4 @@
+# For typed_lint of the python pack: `python -m typed_lint --config typed_lint.toml src`.
+# R:a-boundary-crossing-is-not-free: the names of your compiled modules.
+[tool.typed_lint]
+native = ["fast_rows"]

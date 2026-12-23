@@ -5,7 +5,7 @@ error_class = "Passing an object's method as a callback -- `addEventListener(\"c
 home = { kind = "domain", name = "javascript" }
 created = "2026-12-12"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:@typescript-eslint/unbound-method + compiler:TS2683", uncovered = "a method seen through an interface that declares it as a property", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the TypeScript set. In the class-based languages this corpus also covers, a method reference keeps its receiver; in JavaScript it does not, and the type checker accepts the reference unless told otherwise, so the habit transfers and the binding does not."
 +++
 

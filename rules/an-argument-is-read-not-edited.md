@@ -6,7 +6,7 @@ home = { kind = "domain", name = "shared-state" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits moby 9ebbf652bd; go 350118666d; go-redis 46ddf76; quic-go 5626d56b; fastify 5c081d4b; deno 3c5584106; vite b4bf59686; typeorm b8dbca51; socket.io a3961e05; urllib3 8afb98b; polars 3f58c8fc9; celery 028df35e -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:Deep + lint:eslint:no-param-reassign", uncovered = "whether a list method, a second name or Object.assign edits the argument, or a reference to it is kept", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Twelve projects in Go, JavaScript, Python and Rust had fixed it. In moby the second client built from one http.Client spoke cleartext to a TLS port."
 +++
 

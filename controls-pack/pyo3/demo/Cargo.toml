@@ -1,0 +1,17 @@
+[package]
+name = "demo"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[features]
+# The functions that the hit tests call. A project has no such feature.
+hit = []
+
+[dependencies]
+pyo3 = { version = "0.30", features = ["experimental-inspect"] }
+
+[workspace]

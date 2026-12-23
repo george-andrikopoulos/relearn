@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A type annotation is enforced by a strict checker in the gate, or it is a comment [R:a-type-hint-is-checked-or-it-is-a-comment]
 
+> Partly held by compiler:mypy:no-untyped-def + compiler:mypy:return-value + lint:typed:any-trusted where the controls pack is installed; whether the gate runs the type checker over every file is held by this instruction alone, and without the pack so is the whole rule.
+
 Python evaluates annotations and then ignores them. `def f(x: int) -> str` accepts anything
 and returns anything. An annotation becomes a check only when a type checker reads it, and a
 checker that does not run in the gate is a reader nobody consults
@@ -38,4 +40,4 @@ Failure-mode check, for every annotation relied on: **what fails the build if th
 annotation is false?** If nothing does, it is documentation, and documentation drifts
 (`[R:doc-currency]`).
 
-<!-- relearn:generated v0.1.0 sha256=814d79b7ef07d9d03ecaf4b0b7f2778607153aae9b1d4fb4d299dfcc48c58ffd rules=R:a-type-hint-is-checked-or-it-is-a-comment -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=3546febb9133bc2917f4307fefe4288a983f96d5560d4575d962c389ff653f11 rules=R:a-type-hint-is-checked-or-it-is-a-comment -- DO NOT EDIT; regenerate with `relearn build` -->

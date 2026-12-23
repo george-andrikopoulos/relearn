@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A default argument is evaluated once, so it is never a mutable object or a call [R:a-default-argument-is-evaluated-once]
 
+> Partly held by lint:ruff:B006 + lint:ruff:B008 + lint:typed:shared-default where the controls pack is installed; a default that is a named instance of a mutable class of your own is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits cpython 5a15e73789; starlette f934a65 -- read 2026-12-23, for what was added that day.
 
 A default value is evaluated **once, when the `def` statement executes**, and stored on the
@@ -49,4 +51,4 @@ and is that what I meant?**
 the type, and the type checker makes the body handle it. The truthiness half is
 `[R:truthiness-is-not-presence]`.
 
-<!-- relearn:generated v0.1.0 sha256=b4c3a26a22816dc013504969daa9d264b965c48b49b7d71c442afc4084e43a84 rules=R:a-default-argument-is-evaluated-once -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=1d7ef5fe461ee92d0471319af4efb2e3ffe402ffcdd8b08d1e81a95e2b2930c8 rules=R:a-default-argument-is-evaluated-once -- DO NOT EDIT; regenerate with `relearn build` -->

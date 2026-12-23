@@ -6,7 +6,7 @@ home = { kind = "domain", name = "prose" }
 created = "2026-12-21"
 origin = "codified"
 source = "digital.gov Plain language guide, Writing (the current adaptation of the Federal Plain Language Guidelines; the 2011 PDF now redirects to it), Write short sentences, and Paragraphs; Google developer documentation style guide, Lists -- read 2026-12-21"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:vale:House.OneIdea", uncovered = "whether a sentence of 30 words or less joins several ideas", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the prose set, after measuring rules/ at commit 20920cc. The December sets (SQL, shell, JavaScript, Rattle) average 16 to 19 words a sentence, with 1 to 5 percent over 35 words. The global, low-latency and Java sets average 24 to 26 words, with 17 to 22 percent over 35."
 +++
 

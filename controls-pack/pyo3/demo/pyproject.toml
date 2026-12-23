@@ -1,0 +1,10 @@
+[build-system]
+requires = ["maturin>=1.17,<2"]
+build-backend = "maturin"
+
+[project]
+name = "demo"
+version = "0.1.0"
+requires-python = ">=3.12"
+
+[tool.maturin]

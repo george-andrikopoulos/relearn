@@ -1,6 +1,6 @@
 ---
 name: domain-input-output
-description: "Engineering discipline for working in input-output. Covers: a count of zero ends the loop; a hash map has no order; a key marks where each part ends; a mapped file can shrink; a path prefix ends at a separator; nested input has a depth limit; the last block can be full"
+description: "Engineering discipline for working in input-output. Covers: a count of zero ends the loop; a key marks where each part ends; a mapped file can shrink; a path prefix ends at a separator; the last block can be full; a hash map has no order; nested input has a depth limit"
 ---
 
 # domain: input-output rules
@@ -41,6 +41,8 @@ again?**
 A block that is empty at the end is `[R:the-last-block-can-be-full]`.
 
 ## Sort what comes out of a hash map before anyone sees the order [R:a-hash-map-has-no-order]
+
+> Partly held by type:house_types::KeyMap + lint:clippy::disallowed_types[std::collections::HashMap] where the controls pack is installed; whether a hash map in another language, or inside a dependency, is walked to make an output is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits terraform 48aa56a3; helm 6991a0a5; tools fe90550fe; client-go d54b530c; vault 1bf1ea212; temporal 0223ca6fd; gvisor 439868ff1; swc 62f7f655a9; meilisearch 9eaf048a0; nomad 709f20c04 -- read 2026-12-23.
 
@@ -172,6 +174,8 @@ A redirect target is `[R:a-return-address-is-parsed-before-it-is-followed]`.
 
 ## Limit how deep input may nest before you follow it [R:nested-input-has-a-depth-limit]
 
+> Partly held by pack-detector:parser-without-a-depth where the controls pack is installed; whether functions that call each other, or a walk over the parsed value, have a limit is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits ripgrep 48242a7; helix 475345df; deno 6a9963a96; just bfceb8f; qdrant e99c1f009; meilisearch 1ad880002; nushell 00469de93; polars a51beee6d; wezterm 29d01fc8; go-redis 2366014; vault eedc2b742; go 6a6d115f9a -- read 2026-12-23.
 
 A stack that is used up is not an error you can catch in Go or Rust. The process ends, with every other
@@ -231,4 +235,4 @@ Failure-mode check: **what does this do when the input is exactly one block long
 
 Pages from a service that names the next page are `[R:a-list-comes-in-pages]`.
 
-<!-- relearn:generated v0.1.0 sha256=ed18a4eef96fdadbb8e835ea58c482162bc27c5989e5bf81aceb4f379ce3f444 rules=R:a-count-of-zero-ends-the-loop,R:a-hash-map-has-no-order,R:a-key-marks-where-each-part-ends,R:a-mapped-file-can-shrink,R:a-path-prefix-ends-at-a-separator,R:nested-input-has-a-depth-limit,R:the-last-block-can-be-full -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=f7124f34b96c6c7ad136ffce51f606b53c8fdf28af0bfa8cfd9175e865ec98cb rules=R:a-count-of-zero-ends-the-loop,R:a-hash-map-has-no-order,R:a-key-marks-where-each-part-ends,R:a-mapped-file-can-shrink,R:a-path-prefix-ends-at-a-separator,R:nested-input-has-a-depth-limit,R:the-last-block-can-be-full -- DO NOT EDIT; regenerate with `relearn build` -->

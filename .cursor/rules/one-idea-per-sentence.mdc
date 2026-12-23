@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Give each sentence one idea, and each paragraph one point [R:one-idea-per-sentence]
 
+> Partly held by lint:vale:House.OneIdea where the controls pack is installed; whether a sentence of 30 words or less joins several ideas is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from digital.gov Plain language guide, Writing (the current adaptation of the Federal Plain Language Guidelines; the 2011 PDF now redirects to it), Write short sentences, and Paragraphs; Google developer documentation style guide, Lists -- read 2026-12-21.
 
 ```text
@@ -27,4 +29,4 @@ After:  A correct check that changes nothing is read once, then ignored. Meanwhi
 
 Failure-mode check: **how many things does this sentence ask the reader to hold at once?**
 
-<!-- relearn:generated v0.1.0 sha256=caf456cc16ef7463aa8d0c6e8fe5529b03534b933c4b24c41941fbac1e779145 rules=R:one-idea-per-sentence -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=57d436e47d22e5b99c382edaa58eb957f404fc4d910ce2f56774fb6778dbe38e rules=R:one-idea-per-sentence -- DO NOT EDIT; regenerate with `relearn build` -->

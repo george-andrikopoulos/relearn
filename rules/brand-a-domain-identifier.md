@@ -5,7 +5,7 @@ error_class = "Declaring `type UserId = string` or `type Cents = number` and exp
 home = { kind = "domain", name = "typescript" }
 created = "2026-12-12"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:relearn/primitive-alias + lint:relearn/mixed-brands + type:TS2345", uncovered = "two parameters typed plainly `string`, which a caller can swap", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the TypeScript set. The Rust layer's newtype rule does not survive structural typing as written: the obvious transcription, a type alias, is accepted by the checker and protects nothing, so a reader holding both disciplines needs the TypeScript form stated rather than inferred."
 +++
 

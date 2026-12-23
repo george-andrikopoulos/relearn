@@ -6,7 +6,7 @@ home = { kind = "domain", name = "shared-state" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits h2 ab6f148; celery 30838641, 30402bd0; minio 22aa16ab, 3415c4dd; consul 1b3b4fc65; kafka 1808171138; spring-framework 66cce0bb3b, 50a26dbe97 -- in Rust, Python, Go and Java -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:house_types::EventLock + lint:clippy::disallowed_types[std::sync::Mutex]", uncovered = "whether a blocking send, or the drop of a foreign value, runs inside the closure", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Six projects in four languages, and tokio and Prometheus from the first reading, had fixed a deadlock of this kind. Most needed a full queue or a rare order of events, so tests had passed."
 +++
 

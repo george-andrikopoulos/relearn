@@ -8,6 +8,8 @@ alwaysApply: false
 
 > Written for the rust and python audiences.
 
+> Partly held by lint:binding-lint:untyped-argument + lint:binding-lint:sentinel-default + lint:binding-lint:core-knows-python where the controls pack is installed; a raw number or text that the body checks, where a domain type belongs is held by this instruction alone, and without the pack so is the whole rule.
+
 `[R:parse-dont-validate]` has its perimeter at the `#[pyfunction]` signature. PyO3 converts
 each argument with `FromPyObject` before the body runs and raises `TypeError` when conversion fails,
 with the argument's name in the exception's notes (0.30: `while processing 'port'`),
@@ -42,4 +44,4 @@ fn schedule(name: &str, port: Option<u16>) -> PyResult<u64> {
 Failure-mode check: **where is the first line that refuses an ill-typed or out-of-range
 argument — and does the core crate depend on `pyo3`?**
 
-<!-- relearn:generated v0.1.0 sha256=06cb89b54c39ec97888cdf11dcf4807350a2cb10dcd7f7e5fe96fc56f5d27a77 rules=R:parse-python-input-at-the-pyo3-boundary -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=b8c9082dc2183d07ea6265a5313901fd4d8504af126cf425b957b568294cb0ff rules=R:parse-python-input-at-the-pyo3-boundary -- DO NOT EDIT; regenerate with `relearn build` -->

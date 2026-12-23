@@ -5,7 +5,7 @@ error_class = "Fixing one theme, one text size and an animation for everybody, o
 home = { kind = "domain", name = "html" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:relearn/motion-is-asked-for + pack-test:page/still-moving + pack-test:page/one-theme", uncovered = "forced colours, print and larger text, and a page that no test opens", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the HTML and CSS set. Codified from WCAG 2.2, sections 1.4.4, 2.2.2 and 2.3.3, and CSS Media Queries level 5."
 +++
 

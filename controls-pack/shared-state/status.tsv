@@ -1,0 +1,10 @@
+a-check-before-the-lock-is-made-again-inside	type:house_types::OnceMap + lint:clippy::disallowed_types[std::sync::Mutex]	whether a check in one lock call and the act in the next, or state outside the process, can race
+a-file-is-on-disk-before-its-name-points-to-it	type:house_types::Staged + lint:clippy::disallowed_methods[std::fs::rename]	whether a rename by a script or an unlisted crate syncs the file first
+a-state-is-recorded-before-it-is-announced	type:house_types::Pool	whether a wake, cancel or send outside the pool comes after its state is recorded
+a-worker-that-stops-tells-its-waiters	type:house_types::Reply	whether a worker that hangs, or a promise made without Reply, tells its waiters
+an-argument-is-read-not-edited	type:Deep + lint:eslint:no-param-reassign	whether a list method, a second name or Object.assign edits the argument, or a reference to it is kept
+only-your-own-code-runs-under-a-lock	type:house_types::EventLock + lint:clippy::disallowed_types[std::sync::Mutex]	whether a blocking send, or the drop of a foreign value, runs inside the closure
+a-wait-is-capped-before-it-grows	type:house_types::Backoff + lint:clippy::arithmetic_side_effects + lint:clippy::disallowed_methods[std::thread::sleep]	whether a timer that takes a plain duration was given a capped one
+money-is-not-a-float	type:house_types::Money + lint:clippy::disallowed_types[f64]	whether an amount outside the money crate, or in a language other than Rust, is a float
+generate-guards-unversioned	type:house_types::Plan + lint:clippy::disallowed_methods[std::fs::write]	whether a generator that is a script, or in another language, checks the marker before it writes
+a-hash-map-has-no-order	type:house_types::KeyMap + lint:clippy::disallowed_types[std::collections::HashMap]	whether a hash map in another language, or inside a dependency, is walked to make an output

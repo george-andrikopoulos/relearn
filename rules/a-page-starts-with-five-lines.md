@@ -5,7 +5,7 @@ error_class = "Generating a page that begins at its content, so that the browser
 home = { kind = "domain", name = "html" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:relearn/page-start + pack-test:page/start", uncovered = "a `lang` or a title that is present and wrong", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the HTML and CSS set. In Edge 159 a page without a doctype reported `BackCompat`, the quirks mode, and one with it `CSS1Compat`."
 +++
 

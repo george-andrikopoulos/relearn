@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Every text read and write names its encoding [R:open-names-its-encoding]
 
+> Partly held by lint:typed:text-without-encoding + lint:ruff:PLW1514 where the controls pack is installed; a text file that a library opens for you is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits black eedfc38; flask 33145c36; pip dc9efc856 -- read 2026-12-23, for what was added that day.
 
 Text I/O without an `encoding` argument uses the locale's preferred encoding. On Linux and
@@ -46,4 +48,4 @@ platforms differ, and a suite that runs on one platform cannot see it.
 Failure-mode check, for every text read or write: **what does this line do on a Windows
 machine with a cp1252 locale, given a file containing one non-ASCII character?**
 
-<!-- relearn:generated v0.1.0 sha256=9cb2bf7c0ac1c858204584c5098affbf6c2e5350f7f31a34e55ac8a9a408a838 rules=R:open-names-its-encoding -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=f7b0a4ec88f57dbb262a65a17a4806b5489f4da70666f7f224d025ca7a26b22e rules=R:open-names-its-encoding -- DO NOT EDIT; regenerate with `relearn build` -->

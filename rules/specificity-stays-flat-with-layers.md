@@ -5,7 +5,7 @@ error_class = "Overriding a style with a longer selector, an ID or `!important`,
 home = { kind = "domain", name = "html" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:relearn/in-a-layer + lint:selector-max-id + lint:declaration-no-important", uncovered = "a pseudo-class or an attribute added only for its weight, and styles set by a script", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the HTML and CSS set. In Edge 159 a plain class outside any layer beat an ID with a class inside one, and an `!important` inside a layer beat an unlayered `!important`."
 +++
 

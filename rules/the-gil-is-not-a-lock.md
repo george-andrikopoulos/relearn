@@ -5,7 +5,7 @@ error_class = "Treating the global interpreter lock as making threaded code safe
 home = { kind = "domain", name = "python" }
 created = "2026-12-12"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:lib.guarded.Guarded + lint:typed:written-without-its-lock + pack-test:lost_updates", uncovered = "shared state in a class with no lock at all, a check then an act on a dict, and threads used for CPU work", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Python set. The GIL is the one lock every Python programmer has heard of, which is why it is mistaken for one that protects their data; and the free-threaded interpreter removes it, so code that was correct only by accident of the GIL now has a version of Python on which it is visibly wrong."
 +++
 

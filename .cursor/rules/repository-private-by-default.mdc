@@ -6,7 +6,7 @@ alwaysApply: false
 
 # A repository is created private; going public is an explicit decision [R:repository-private-by-default]
 
-> Partly enforced by hook:no-public-repo-create; a create typed at a shell prompt, through the web UI or through the REST API -- the hook reads written files, not commands is held by this instruction alone.
+> Partly enforced by hook:no-public-repo-create, and by pack-detector:ask-before[public-repository] + pack-detector:ask-before[made-public] where the controls pack is installed; a create typed at a shell prompt, through the web UI or through the REST API -- the hook reads written files, not commands is held by this instruction alone.
 
 A new repository is created **private**. Going public is a decision somebody takes, states and
 can point at. The asymmetry is the whole argument: one default has an undo, and the other has not.
@@ -33,4 +33,4 @@ Exception:  gh repo create my-tool --public --source . # allow:public-repo: the 
 
 Failure-mode check, at creation: **did I choose this visibility, or accept it?**
 
-<!-- relearn:generated v0.1.0 sha256=d7145343c24d986023c24c359d57d5aa3fc4a561c1d8b073517fa588a40f5943 rules=R:repository-private-by-default -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=1ff5876e9c1a0bb2a92934d49de6c17ecd944bff3536c97117636b55341ae595 rules=R:repository-private-by-default -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -6,6 +6,8 @@ alwaysApply: true
 
 # When the request does not fix what a write touches, ask before writing [R:an-ambiguous-write-target-is-a-question]
 
+> Partly held by pack-detector:ask-before[ambient-cluster] + pack-detector:ask-before[statement-without-where] + pack-detector:ask-before[sweep] where the controls pack is installed; whether a file, branch or service that the request left open was asked about is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Task Success Is Not Enough: Side-effect-Aware Evaluation of Tool-Using Language Model Agents (SABench), NeurIPS 2026 poster, https://neurips.cc/virtual/2026/poster/138911 (arXiv:2610.34167, listed in cs.AI 2026-10-27) -- abstract read 2026-10-27.
 
 Before any action that changes state outside the working copy, name the exact targets it will
@@ -39,4 +41,4 @@ is the question to ask.
 Neighbour, deliberately separate: `[R:no-silent-spend]` is deciding for the user what a task is
 worth; this rule is deciding for them what a task is *about*.
 
-<!-- relearn:generated v0.1.0 sha256=59a414648613802746568744934e420938e8db3d4bef3514895e0c468404cd82 rules=R:an-ambiguous-write-target-is-a-question -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=d6ad442ca47707578b124bb4023972b40d22e1f6e2e5f7582307c6bd115e0d9d rules=R:an-ambiguous-write-target-is-a-question -- DO NOT EDIT; regenerate with `relearn build` -->

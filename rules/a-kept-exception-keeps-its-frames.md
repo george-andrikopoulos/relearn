@@ -6,7 +6,7 @@ home = { kind = "domain", name = "python" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits redis-py 547efc3, 0fb05c7; aiohttp dfbf782b, 9d4e1161, af56a675; celery 4c7443d1; starlette 1a01a02 -- read 2026-12-23; extended from commits anyio f94ec6b, 163f10c, 7e13c49; pytest 4637f7cc2; cpython 13bea17666; trio 257e5ba7; psycopg b5361932, read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:typed:exception-kept + lint:typed:shared-exception-raised + pack-test:frames_left_in_cycles", uncovered = "an exception passed to a function that keeps it", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Seven projects had fixed it. Celery reports about 70 MB kept by 500 failing tasks, and 0.6 MB after the fix. The example ran the same day on Python 3.12, 3.14 and 3.15, with and without the GIL: without the first `error = None` or the `del`, a local of the frame stayed alive."
 +++
 

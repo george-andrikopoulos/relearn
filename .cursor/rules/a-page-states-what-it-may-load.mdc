@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A page names the sources it may load and run, so that injected code does nothing [R:a-page-states-what-it-may-load]
 
+> Partly held by lint:relearn/inline-script + lint:require-sri + pack-test:html/csp.mjs where the controls pack is installed; a page whose header no test reads, and an allowed host that serves what an attacker wants is held by this instruction alone, and without the pack so is the whole rule.
+
 ```http
 Content-Security-Policy: default-src 'self'; script-src 'self'; object-src 'none';
   base-uri 'none'; frame-ancestors 'none'; form-action 'self'
@@ -29,4 +31,4 @@ This is the second defence. The first is that text never becomes markup
 
 Failure-mode check: **if an attacker could add one tag to this page, what would it be able to do?**
 
-<!-- relearn:generated v0.1.0 sha256=64515383575faf24886441433f27e87958e7296f6a12ac6c48c06d7b47dabe38 rules=R:a-page-states-what-it-may-load -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=5a9e596674bdb05a7016cd1c553127165d5e0164eb5ca5346d8b61128991788c rules=R:a-page-states-what-it-may-load -- DO NOT EDIT; regenerate with `relearn build` -->

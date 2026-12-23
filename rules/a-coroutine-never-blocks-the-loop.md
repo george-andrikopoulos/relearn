@@ -5,7 +5,7 @@ error_class = "Calling a blocking function inside `async def` -- `time.sleep`, a
 home = { kind = "domain", name = "python" }
 created = "2026-12-12"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:typed:blocks-the-loop + compiler:mypy:unused-coroutine + pack-test:lib.runtime_guards", uncovered = "a long computation in a coroutine that no test runs", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Python set. Both halves are invisible to a test that runs one task: a blocking call is slow but correct when nothing else is waiting on the loop, and an un-awaited call raises nothing, leaving only a warning printed whenever the abandoned object happens to be collected."
 +++
 

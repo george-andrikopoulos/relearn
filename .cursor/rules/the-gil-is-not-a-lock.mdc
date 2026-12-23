@@ -6,6 +6,8 @@ alwaysApply: false
 
 # The GIL serialises bytecode, not your invariants: shared state still needs a lock [R:the-gil-is-not-a-lock]
 
+> Partly held by type:lib.guarded.Guarded + lint:typed:written-without-its-lock + pack-test:lost_updates where the controls pack is installed; shared state in a class with no lock at all, a check then an act on a dict, and threads used for CPU work is held by this instruction alone, and without the pack so is the whole rule.
+
 The GIL guarantees that one thread executes Python bytecode at a time. It does not guarantee
 that **your** operation runs without another thread's in the middle of it. Since 3.10, CPython
 switches threads at calls and at the jump back of a loop, so any call between the read and the
@@ -43,4 +45,4 @@ both builds.
 Failure-mode check, for every piece of state two threads can reach: **which lock covers the
 whole invariant, and what happens if the switch comes between these two lines?**
 
-<!-- relearn:generated v0.1.0 sha256=a28a3d3a5e21e17d07b236f3738e72718dc384da2af545b3c749645e5b76211f rules=R:the-gil-is-not-a-lock -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=550833542825e8a8668da834d92fc9e746f08fef55abd7a378177081231cf980 rules=R:the-gil-is-not-a-lock -- DO NOT EDIT; regenerate with `relearn build` -->

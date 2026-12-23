@@ -5,7 +5,7 @@ error_class = "Relying on the build to catch type errors when the build is esbui
 home = { kind = "domain", name = "typescript" }
 created = "2026-12-12"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "compiler:TS2322 + compiler:TS18047 + compiler:TS2532", uncovered = "whether the gate runs `tsc`, and a hand-written declaration file", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 when `domain-typescript` was created, the same day as the Python and PyO3 homes. The corpus carried disciplines for Rust, Java and Python and nothing for TypeScript, although `typescript` had been in `emit::domain_globs` from the start, so a home would have attached on reading any `.ts` or `.tsx` file. This rule leads because every other rule in the set assumes a checker runs, and in a modern TypeScript toolchain the default build does not run one: the fast tools are fast because they skip it."
 +++
 
@@ -25,8 +25,8 @@ bundles and runs.
   the other rules in this set hold nothing.
 * **Write `strict` down.** It is on by default since TypeScript 6 and was off in 5, so without it the same
   file is checked in one place and not in the other.
-* **Keep TypeScript 6 beside 7 for the type-aware lints.** typescript-eslint 8.77 stops with an error on
-  TypeScript 7. Oxlint with `--type-aware` runs without it.
+* **Keep TypeScript 6 beside 7 for the type-aware lints.** typescript-eslint 8.76 and 8.77 stop with an
+  error on TypeScript 7. Oxlint with `--type-aware` runs without it.
 * **Suppressions are counted.** `// @ts-ignore` silences whatever error is on the next line,
   including one introduced later; `// @ts-expect-error` fails once the error it expects is
   gone, so it cannot outlive its reason. Use the second, with the reason beside it, and lint

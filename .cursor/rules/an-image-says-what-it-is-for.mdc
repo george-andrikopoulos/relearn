@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Every image has an alt text for its purpose, or an empty one, and states its size [R:an-image-says-what-it-is-for]
 
+> Partly held by lint:relearn/image-text + lint:jsx-a11y/alt-text where the controls pack is installed; whether the text tells the reader what the image is for is held by this instruction alone, and without the pack so is the whole rule.
+
 ```html
 <img src="q3.svg" alt="Orders rose from 1,200 in July to 1,900 in September" width="640" height="360">
 <img src="divider.svg" alt="" width="640" height="8">
@@ -26,4 +28,4 @@ alwaysApply: false
 
 Failure-mode check, for each image: **if it did not load, what would the reader miss?**
 
-<!-- relearn:generated v0.1.0 sha256=a725dca312c879324f5f758e33568d1bd18f9b36c0c5d3ceb21ff1083f43e61c rules=R:an-image-says-what-it-is-for -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=0f16cbfc6d011df71a3e4dc69df95e5dc0765111df02d073af0e8085eb43c646 rules=R:an-image-says-what-it-is-for -- DO NOT EDIT; regenerate with `relearn build` -->

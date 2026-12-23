@@ -6,6 +6,8 @@ alwaysApply: false
 
 # What can be clicked is a button, a link or an input, never a div with a handler [R:a-control-is-a-native-element]
 
+> Partly held by lint:relearn/click-on-text + lint:jsx-a11y/no-static-element-interactions + pack-test:page/click-on-text where the controls pack is installed; a page or a state that no test opens, and one handler on a parent for text and controls is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits govuk-frontend 904cbcd03; base-ui 01ba3f56, 63be369c -- read 2026-12-23, for what was added that day; extended from commits next.js 7d4d709587, 1a3f950777; react-router 97c02f1c; react-spectrum 3ee3fd8dd; directus a7c16ca97, read 2026-12-23.
 
 ```html
@@ -35,4 +37,4 @@ look in high-contrast mode. `role="button"` brings only the announcement, which 
 
 Failure-mode check: **unplug the mouse. Can everything still be reached, seen and pressed?**
 
-<!-- relearn:generated v0.1.0 sha256=04af157b5ee1f80fb6acfedca1f9f844319ce0060edc9f4e89b36d4621a94adb rules=R:a-control-is-a-native-element -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=d31a4c6e85089ca6643c97ee2e0bcefd40638fcdf67f08f5abe2d79596d6e8b1 rules=R:a-control-is-a-native-element -- DO NOT EDIT; regenerate with `relearn build` -->

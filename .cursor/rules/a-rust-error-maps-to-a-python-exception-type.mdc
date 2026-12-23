@@ -8,6 +8,8 @@ alwaysApply: false
 
 > Written for the rust and python audiences.
 
+> Partly held by lint:binding-lint:error-as-text + lint:binding-lint:variants-share-an-exception + compiler:E0004 where the controls pack is installed; a sentence as the only content of KeyError, TypeError or another named exception is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from PyO3 user guide, Python exceptions, https://pyo3.rs/main/exception.html -- read 2026-12-12; extended from commits vortex b34597ed6; polars cf06354f5; pydantic-core 1a17d42, read 2026-12-23.
 
 The Rust side carries its failures as an enum with fields (`[R:errors-name-what-failed]`); the
@@ -52,4 +54,4 @@ impl From<ConfigError> for PyErr {
 Failure-mode check: **can a Python caller handle this failure differently from that one
 without reading the message?**
 
-<!-- relearn:generated v0.1.0 sha256=f56ccf6f08ddbdc6bb5d9f1ea174a10cd370654456c04565cacbda15d8e4ccb3 rules=R:a-rust-error-maps-to-a-python-exception-type -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=962e4d24a187d7c456e29744a42f84d9e533ce46e9d923d5e734ec6846b95884 rules=R:a-rust-error-maps-to-a-python-exception-type -- DO NOT EDIT; regenerate with `relearn build` -->

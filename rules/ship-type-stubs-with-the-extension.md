@@ -7,7 +7,7 @@ applies_to = ["rust", "python"]
 created = "2026-12-12"
 origin = "codified"
 source = "PyO3 user guide, Features (experimental-inspect), https://pyo3.rs/main/features.html -- read 2026-12-12"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-property:extension::keeps_its_stub + pack-test:extension::stub_of", uncovered = "the types that a stub written by hand gives to a method", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the PyO3 set. The Rust side of an extension is the most precisely typed code in the program and, to the Python code calling it, the least: a type checker cannot read a shared library, so without a stub the boundary is where Python's type discipline silently ends."
 +++
 
@@ -29,8 +29,11 @@ Python side receives none of that precision.
   the build. **It does not compare types**, because the module does not state them: a stub that said
   `(s: int) -> list[str]` for a function from `str` to `u16` passed. Only a test that calls each function
   with the types in its stub finds that. PyO3's `experimental-inspect` feature embeds introspection data
-  from which the `pyo3-introspection` crate can generate stubs; the guide calls it a first step, so treat a
-  generated stub as a draft that `stubtest` still checks.
+  from which the `pyo3-introspection` crate can generate stubs; `maturin build --generate-stubs`
+  (tried with maturin 1.17 and PyO3 0.30) writes the stub and `py.typed` into the wheel, so it cannot drift.
+  Read it once: `maturin generate-stubs` left out the names made by `create_exception!` and ended the stub
+  with a module `__getattr__`, which accepts every name. An exception written as
+  `#[pyclass(extends = PyException)]` was in the stub.
 * **Type-check the extension's Python tests strictly**, so the stubs are exercised by real
   calls as well as compared with the module.
 

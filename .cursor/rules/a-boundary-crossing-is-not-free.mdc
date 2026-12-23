@@ -8,6 +8,8 @@ alwaysApply: false
 
 > Written for the rust and python audiences.
 
+> Partly held by lint:typed:native-call-per-element + lint:binding-lint:copied-buffer where the controls pack is installed; a crossing that copies strings, dicts or a returned list, and whether the call was measured from Python is held by this instruction alone, and without the pack so is the whole rule.
+
 An extension is fast where Rust runs for a long time per crossing. Every call pays for
 argument parsing, for converting each argument, and for converting the result — and the
 conversions are copies. Extracting a `Vec<f64>` from a list visits and converts every element;
@@ -34,4 +36,4 @@ total = rust_score_all(items)               # one crossing; the loop runs in Rus
 Failure-mode check: **per crossing, how much work runs in Rust compared with what is converted
 on the way in and on the way out?**
 
-<!-- relearn:generated v0.1.0 sha256=4c45a1ac136266a7072ad9e1202d37b9bcf1ecd9f7822084895ed73fd43a03ba rules=R:a-boundary-crossing-is-not-free -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=2ca19b4f049a79570bc604a7a9c5c41ea7e14022c4d912dc7d318c3e17f9cd5e rules=R:a-boundary-crossing-is-not-free -- DO NOT EDIT; regenerate with `relearn build` -->

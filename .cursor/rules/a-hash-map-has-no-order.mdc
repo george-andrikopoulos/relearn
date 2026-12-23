@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Sort what comes out of a hash map before anyone sees the order [R:a-hash-map-has-no-order]
 
+> Partly held by type:house_types::KeyMap + lint:clippy::disallowed_types[std::collections::HashMap] where the controls pack is installed; whether a hash map in another language, or inside a dependency, is walked to make an output is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits terraform 48aa56a3; helm 6991a0a5; tools fe90550fe; client-go d54b530c; vault 1bf1ea212; temporal 0223ca6fd; gvisor 439868ff1; swc 62f7f655a9; meilisearch 9eaf048a0; nomad 709f20c04 -- read 2026-12-23.
 
 Go and Rust change the order on purpose. A test with one entry never shows it.
@@ -34,4 +36,4 @@ program see?**
 Rows from a database have the same property: `[R:rows-have-no-order-unless-asked]`. Which order to choose is
 `[R:order-by-explicit-rank]`.
 
-<!-- relearn:generated v0.1.0 sha256=455216df268094c5d34e03c46933dc1dea023bee01b8249f9ba032b6450ff2e4 rules=R:a-hash-map-has-no-order -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=52f0d6925df8c29963dcb5fced6a8223e09ec41004487713a937aed706282e8c rules=R:a-hash-map-has-no-order -- DO NOT EDIT; regenerate with `relearn build` -->

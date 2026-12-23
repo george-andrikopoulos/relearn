@@ -5,7 +5,7 @@ error_class = "Matching text from outside against a pattern with nested or overl
 home = { kind = "domain", name = "javascript" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:redos/no-vulnerable + lint:relearn/pattern-from-text", uncovered = "the length limit on outside text, and a pattern inside a package", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the JavaScript set. On Node 24, `/^(a+)+$/` against 28 letters `a` and one `!` took 1.4 seconds."
 +++
 
@@ -30,6 +30,8 @@ request stops the server.
 * **Escape text that becomes part of a pattern** with `RegExp.escape(s)` where the runtime has it, as
   Node 24 does. Never accept a whole pattern from a user, unless a linear-time engine such as RE2
   runs it.
+* **Lint the patterns, and let a check that gives up fail.** `redos/no-vulnerable` in ESLint passes a
+  pattern when its own check fails or times out, unless `ignoreErrors` is `false`.
 * **Test the near miss.** A pattern is fast on what it accepts. The slow case is a long input that
   fails at its last character.
 

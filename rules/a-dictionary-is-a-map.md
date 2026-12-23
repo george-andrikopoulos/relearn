@@ -5,7 +5,7 @@ error_class = "Using a plain object as a dictionary keyed by external input -- u
 home = { kind = "domain", name = "javascript" }
 created = "2026-12-12"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:relearn/dictionary-is-a-map + compiler:TS2532", uncovered = "a read `o[key]` that finds `constructor`, and a merge done by a package", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the TypeScript set. An object literal is the shortest way to write a dictionary in this language, and its key space is not empty: it already holds everything `Object.prototype` defines, including one key that rewrites the object's prototype when assigned, which is how a counting bug and a security vulnerability come from the same line."
 +++
 

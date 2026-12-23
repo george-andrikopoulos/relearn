@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Dark mode, reduced motion and font size come from the reader's settings [R:a-page-follows-the-readers-settings]
 
+> Partly held by lint:relearn/motion-is-asked-for + pack-test:page/still-moving + pack-test:page/one-theme where the controls pack is installed; forced colours, print and larger text, and a page that no test opens is held by this instruction alone, and without the pack so is the whole rule.
+
 ```css
 :root { color-scheme: light dark; --page: light-dark(#fff, #16181d); --text: light-dark(#1b1e24, #e8eaee); }
 body { background: var(--page); color: var(--text); }
@@ -33,4 +35,4 @@ body { background: var(--page); color: var(--text); }
 
 Failure-mode check: **with the system on dark, large text and no motion, does the page look intended?**
 
-<!-- relearn:generated v0.1.0 sha256=fc9ae0455c05f9d8ea152482d4cc906579ad8f5b1e174d2def099b0003d4fac3 rules=R:a-page-follows-the-readers-settings -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=62de48c7de0bd5211bd826106de9fb922f7f491c02da08d3c0e1d82ef68f967f rules=R:a-page-follows-the-readers-settings -- DO NOT EDIT; regenerate with `relearn build` -->

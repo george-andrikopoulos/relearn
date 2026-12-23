@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Tests and type checks run against the module resolution and the output that production runs [R:test-the-javascript-you-ship]
 
+> Partly held by compiler:TS2307 + pack-detector:import-not-found + pack-detector:does-not-load where the controls pack is installed; a path that only runs after start-up, and an entry that is not the main one is held by this instruction alone, and without the pack so is the whole rule.
+
 `[R:verify-through-production-path]`: in a TypeScript project the production path is the
 emitted JavaScript, loaded by the runtime's module resolver, with dependencies installed from
 the lockfile. The test runner usually runs none of that: it transforms each file on the fly,
@@ -36,4 +38,4 @@ So:
 Failure-mode check: **which file and which resolver does production load — and did any test go
 through them?**
 
-<!-- relearn:generated v0.1.0 sha256=3dfb69684effc70b8b5b98279825692418eb26c842994a4bdbc3cf59423103fc rules=R:test-the-javascript-you-ship -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=ff8fadb202832ee65165a545c5ada8a705edddd6837536dc4a741ae91a0f88fc rules=R:test-the-javascript-you-ship -- DO NOT EDIT; regenerate with `relearn build` -->

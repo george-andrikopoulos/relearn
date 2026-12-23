@@ -1,0 +1,19 @@
+doc-currency	pack-test:doc-names-a-gone-path + pack-test:doc-command-exists	whether a path or command that is still there behaves as the document says
+definition-of-done-every-change	pack-test:change-ships-with-its-record + pack-test:closed-item-names-its-artefact	whether the tests and documents that came with the change say the right thing
+price-every-dependency	pack-test:dependency-has-a-reason	whether a refused dependency is recorded, and whether the reason given is a good one
+decisions-log-records-rejected-alternatives	pack-test:decision-names-what-it-rejected	whether the alternative was a real one, and whether every decision was written down
+features-ledger-names-its-artefact	pack-test:ledger-artefact-is-real	whether every feature has a row, and whether its artefact can see the failure
+verify-tracked-after-move	pack-test:moved-file-is-tracked	whether a file that also changed its name or most of its content is still tracked
+no-tool-attribution-in-public-artefacts	pack-test:no-tool-trailer	whether document metadata or pull request text credits a tool
+make-illegal-states-unrepresentable	pack-test:flag-beside-its-option	whether two fields can contradict each other when their names do not show it
+nested-input-has-a-depth-limit	pack-detector:parser-without-a-depth	whether functions that call each other, or a walk over the parsed value, have a limit
+no-secrets-in-config-repo	pack-detector:gitleaks	whether a secret with no known form and an ordinary name is in a tracked file
+report-the-hit-not-the-match	pack-detector:secret-file-is-not-printed	whether a program's output, or a secret whose name says nothing, is printed
+verdict-survives-the-channel	pack-detector:edit-changed-something	whether an edit by an interpreter or an API happened, and whether an edit changed the right line
+no-stale-push-over-fresh	pack-detector:ask-before[force-push] + pack-detector:ask-before[mirror-that-deletes]	whether a plain copy replaces newer content, and which side is authoritative
+an-ambiguous-write-target-is-a-question	pack-detector:ask-before[ambient-cluster] + pack-detector:ask-before[statement-without-where] + pack-detector:ask-before[sweep]	whether a file, branch or service that the request left open was asked about
+repository-private-by-default	pack-detector:ask-before[public-repository] + pack-detector:ask-before[made-public]	whether a repository made on the web page or by a script is private
+review-against-contract-not-plan	pack-detector:review-names-its-contract	whether the reviewer judges by the contract it was given, and any review in the same session
+a-condition-comes-before-its-instruction	lint:vale:House.ConditionFirst	whether a condition that comes in a later sentence, or after an unlisted verb, is put first
+one-idea-per-sentence	lint:vale:House.OneIdea	whether a sentence of 30 words or less joins several ideas
+say-what-to-do	lint:vale:House.SayWhatToDo	whether a single negative hides what is allowed

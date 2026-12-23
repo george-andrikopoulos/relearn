@@ -1,0 +1,4 @@
+# flake8 7.5.0 with flake8-bugbear 26.12.21, for the one check ruff 0.17.8 does not have.
+[flake8]
+# B042: R:an-exception-survives-pickling
+select = B042

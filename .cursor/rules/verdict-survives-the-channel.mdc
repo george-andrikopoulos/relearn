@@ -6,7 +6,7 @@ alwaysApply: true
 
 # A check's verdict reaches the decision intact, or the check did not run [R:verdict-survives-the-channel]
 
-> Partly enforced by hook:gate-verdict-intact (shell pipeline half) + hook:multiline-pattern-eol (multi-line shell edit patterns only); write paths that are not shell commands -- an API or service call whose caller-side return value reports dispatch rather than effect; a verdict read from a side channel that is structurally incapable of carrying a failure; and every shell edit that is not a multi-line pattern -- a missing interpreter, a single-line substitution matching nothing, an edit chained with ; ahead of the run that verifies it -- plus a counting instrument never calibrated on a known answer is held by this instruction alone.
+> Partly enforced by hook:gate-verdict-intact (shell pipeline half) + hook:multiline-pattern-eol (multi-line shell edit patterns only), and by pack-detector:edit-changed-something where the controls pack is installed; write paths that are not shell commands -- an API or service call whose caller-side return value reports dispatch rather than effect; a verdict read from a side channel that is structurally incapable of carrying a failure; and every shell edit that is not a multi-line pattern -- a missing interpreter, a single-line substitution matching nothing, an edit chained with ; ahead of the run that verifies it -- plus a counting instrument never calibrated on a known answer is held by this instruction alone.
 
 > Has recurred 3 time(s) since it was written; most recently 2026-09-26.
 
@@ -51,4 +51,4 @@ The same chain, broken at its neighbouring links:
 * `[R:wired-artifact]`: a check exists and accepts the wrong evidence.
 * This rule: a correct check's answer does not survive the trip to the reader.
 
-<!-- relearn:generated v0.1.0 sha256=f22d2a4643a55c6c1c34d5128262ceead01c622e5c00bc5c6af6459542e3f8f2 rules=R:verdict-survives-the-channel -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=07f47758198248f499b53b28f2815cd122b24f45e6466eeb1b07f75864d4953c rules=R:verdict-survives-the-channel -- DO NOT EDIT; regenerate with `relearn build` -->

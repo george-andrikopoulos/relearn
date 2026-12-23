@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A resource is acquired in a with statement, never left for the garbage collector to close [R:a-with-block-owns-the-resource]
 
+> Partly held by lint:typed:resource-without-with + lint:typed:acquired-outside-with + lint:typed:resource-across-yield where the controls pack is installed; a class of your own that has close() and no __exit__ is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits psycopg b5361932 -- read 2026-12-23, for what was added that day.
 
 Acquire every resource in a `with` header. The context manager's `__exit__` runs on every
@@ -45,4 +47,4 @@ ruff's `SIM115` flags an `open` outside `with`, but not a socket, a `TemporaryDi
 Failure-mode check, for every resource: **if the next line raises, which construct releases
 this?** If the answer is the garbage collector, nothing does on a schedule anyone controls.
 
-<!-- relearn:generated v0.1.0 sha256=4fd4ec385591f083acbaf5d72d28f3652f6c672c8e725637c918bfa5c495a6ed rules=R:a-with-block-owns-the-resource -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=04af4ab3b32e53f6f70908d489a655bc81c5e4dc3a2f803b903611a03dd5f88f rules=R:a-with-block-owns-the-resource -- DO NOT EDIT; regenerate with `relearn build` -->

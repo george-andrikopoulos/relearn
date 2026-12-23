@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Every promise is awaited, returned or explicitly handled, and an async callback is never given to code that ignores it [R:every-promise-is-awaited-or-handled]
 
+> Partly held by lint:@typescript-eslint/no-floating-promises + lint:@typescript-eslint/no-misused-promises + lint:@typescript-eslint/return-await where the controls pack is installed; a promise kept in a variable and forgotten, and an async function set as `button.onclick` is held by this instruction alone, and without the pack so is the whole rule.
+
 A promise nobody awaits is work nobody waits for and a failure nobody hears. Node terminates
 the process on an unhandled rejection by default (since version 15); a browser logs it and
 carries on. Neither is a decision the code made.
@@ -37,4 +39,4 @@ void callback or a condition is expected). Turn both on, and fail the gate on th
 Failure-mode check, for every call that returns a promise: **who waits for this, and where does
 its rejection go?**
 
-<!-- relearn:generated v0.1.0 sha256=3987a2369d69e1ce15f56f52b2cf189e0e9b5a6a82aec0cb64943e848d16084f rules=R:every-promise-is-awaited-or-handled -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=9d013de1f401ed8dae49a654c7883c57846e418460abd7d5b22c0e6a50894101 rules=R:every-promise-is-awaited-or-handled -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Say what to do, not only what to avoid [R:say-what-to-do]
 
+> Partly held by lint:vale:House.SayWhatToDo where the controls pack is installed; whether a single negative hides what is allowed is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from digital.gov Plain language guide, Writing (the current adaptation of the Federal Plain Language Guidelines; the 2011 PDF now redirects to it), Use positive language, Avoid double negatives, and Avoid exceptions to exceptions -- read 2026-12-21.
 
 ```text
@@ -26,4 +28,4 @@ After:  At least two reviewers.
 
 Failure-mode check: **after one reading, can the reader say what to do, and not only what to avoid?**
 
-<!-- relearn:generated v0.1.0 sha256=59c5ac6e5c21ef493b19fc37ebd38b98772b1b9c03a4a074b47aa7ab189fff7c rules=R:say-what-to-do -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=5f274740e29b32d26c9051a372bbc294f0177c04cc245142c7a063d4b20fa6f1 rules=R:say-what-to-do -- DO NOT EDIT; regenerate with `relearn build` -->

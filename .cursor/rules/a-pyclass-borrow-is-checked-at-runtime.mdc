@@ -8,6 +8,8 @@ alwaysApply: false
 
 > Written for the rust and python audiences.
 
+> Held by lint:binding-lint:pyclass-not-frozen where the controls pack is installed; elsewhere by this instruction alone.
+
 > Written down from PyO3 user guide, Python classes and Free-threading, https://pyo3.rs/main/class.html and https://pyo3.rs/main/free-threading.html -- read 2026-12-12.
 
 Python can hold any number of references to a `#[pyclass]` instance, so PyO3 cannot prove
@@ -49,4 +51,4 @@ impl Pipeline {
 Failure-mode check, for every `&mut self` method and `PyRefMut`: **what Python code can run
 while this borrow is held, and can that code reach this object?**
 
-<!-- relearn:generated v0.1.0 sha256=0a7bf88b24149a860c310b50ad71d5c83a85dc416d8499a6106435927b6d70c1 rules=R:a-pyclass-borrow-is-checked-at-runtime -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=c1c0b3753abc79bd2551a941c55b09e83163b94bbfb1b6a3908c3917ed5c5e33 rules=R:a-pyclass-borrow-is-checked-at-runtime -- DO NOT EDIT; regenerate with `relearn build` -->

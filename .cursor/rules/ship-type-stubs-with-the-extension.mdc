@@ -8,6 +8,8 @@ alwaysApply: false
 
 > Written for the rust and python audiences.
 
+> Partly held by pack-property:extension::keeps_its_stub + pack-test:extension::stub_of where the controls pack is installed; the types that a stub written by hand gives to a method is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from PyO3 user guide, Features (experimental-inspect), https://pyo3.rs/main/features.html -- read 2026-12-12.
 
 A type checker cannot read a shared library. Without a stub, mypy reports the import once
@@ -28,12 +30,15 @@ Python side receives none of that precision.
   the build. **It does not compare types**, because the module does not state them: a stub that said
   `(s: int) -> list[str]` for a function from `str` to `u16` passed. Only a test that calls each function
   with the types in its stub finds that. PyO3's `experimental-inspect` feature embeds introspection data
-  from which the `pyo3-introspection` crate can generate stubs; the guide calls it a first step, so treat a
-  generated stub as a draft that `stubtest` still checks.
+  from which the `pyo3-introspection` crate can generate stubs; `maturin build --generate-stubs`
+  (tried with maturin 1.17 and PyO3 0.30) writes the stub and `py.typed` into the wheel, so it cannot drift.
+  Read it once: `maturin generate-stubs` left out the names made by `create_exception!` and ended the stub
+  with a module `__getattr__`, which accepts every name. An exception written as
+  `#[pyclass(extends = PyException)]` was in the stub.
 * **Type-check the extension's Python tests strictly**, so the stubs are exercised by real
   calls as well as compared with the module.
 
 Failure-mode check: **if a Rust signature changes, what fails before a Python caller finds out
 at runtime?**
 
-<!-- relearn:generated v0.1.0 sha256=77ab61e3ac9ada2072f9d516e773a305c713e3b7f512e9e2cab67fced7115124 rules=R:ship-type-stubs-with-the-extension -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=c5f03f11523afa0d1c1ac1d2e9eebbcaf5035c5e2e0f2a00a8d9f6caea8d4bf8 rules=R:ship-type-stubs-with-the-extension -- DO NOT EDIT; regenerate with `relearn build` -->

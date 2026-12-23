@@ -6,7 +6,7 @@ home = { kind = "domain", name = "shared-state" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits nvm 739a1f2; zfs a2dee0d84; h2 be12983; kafka 23d53d245f; caddy 99687582; trpc 65cfaadc -- in shell, C, Rust, Java, Go and TypeScript -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:house_types::OnceMap + lint:clippy::disallowed_types[std::sync::Mutex]", uncovered = "whether a check in one lock call and the act in the next, or state outside the process, can race", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Five projects in five languages had fixed it, and h2 a near relative with no lock in it. nvm replaced an installation that had finished while it waited, with the packages the user had put in it."
 +++
 

@@ -5,7 +5,7 @@ error_class = "Declaring with `var`, which belongs to the whole function, so tha
 home = { kind = "domain", name = "javascript" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:no-var + lint:prefer-const + lint:no-undef", uncovered = "whether a script inside an HTML file is checked", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the JavaScript set. On Node 24, three closures over a `var` loop gave 3, 3, 3 where `let` gave 0, 1, 2, and a misspelled assignment made a global in a sloppy script and threw a ReferenceError in a strict one."
 +++
 

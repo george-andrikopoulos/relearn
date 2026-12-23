@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Every input has a visible label tied to it, and an error that says what to do [R:every-field-has-a-label]
 
+> Partly held by lint:relearn/field-label + lint:jsx-a11y/control-has-associated-label + pack-test:axe/label where the controls pack is installed; whether the label's words are right, and an error message tied to no field is held by this instruction alone, and without the pack so is the whole rule.
+
 ```html
 <label for="email">Email</label>
 <input id="email" name="email" type="email" autocomplete="email" required
@@ -28,4 +30,4 @@ alwaysApply: false
 
 Failure-mode check, for each input: **does a click on its label put the cursor in it?**
 
-<!-- relearn:generated v0.1.0 sha256=107642cc8ec1829c2714e71bb3c4f53e8ed81e40be4e31e95f0b3c0f25f68868 rules=R:every-field-has-a-label -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=86bcc8531e2b4b43132f68d7e78eaeb5dfee7421398bb36df32866219a232781 rules=R:every-field-has-a-label -- DO NOT EDIT; regenerate with `relearn build` -->

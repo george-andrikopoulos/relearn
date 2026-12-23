@@ -5,7 +5,7 @@ error_class = "Building with fixed widths, or letting one long word, table or co
 home = { kind = "domain", name = "html" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-test:page/too-wide + lint:relearn/track-can-shrink + lint:relearn/no-fixed-width", uncovered = "a page or a state that no test opens", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the HTML and CSS set. In Edge 159, in a 200-pixel container, a flex item holding a long line was 476 pixels wide and 200 with `min-width: 0`; a grid column of `1fr` was 455, and 200 as `minmax(0, 1fr)`."
 +++
 

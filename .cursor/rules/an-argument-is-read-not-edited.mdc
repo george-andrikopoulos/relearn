@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Copy an object you were given before you change it, down to the part you change [R:an-argument-is-read-not-edited]
 
+> Partly held by type:Deep + lint:eslint:no-param-reassign where the controls pack is installed; whether a list method, a second name or Object.assign edits the argument, or a reference to it is kept is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits moby 9ebbf652bd; go 350118666d; go-redis 46ddf76; quic-go 5626d56b; fastify 5c081d4b; deno 3c5584106; vite b4bf59686; typeorm b8dbca51; socket.io a3961e05; urllib3 8afb98b; polars 3f58c8fc9; celery 028df35e -- read 2026-12-23.
 
 The first call works. The second one, with the same options object, gets what the first one left in it.
@@ -37,4 +39,4 @@ Python's shared default value is `[R:a-default-argument-is-evaluated-once]`. How
 `[R:a-copy-is-one-level-deep]`. The same from the owner's side, in Java, is
 `[R:no-reference-to-internals-escapes]`.
 
-<!-- relearn:generated v0.1.0 sha256=92e37d552611ed5bb1712c36488007c5a96510d735a4dd60611e4f4e38eb8487 rules=R:an-argument-is-read-not-edited -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=1796fcbd4211cc8268abbb9251409b9514621bd429fd53d205658761dd4d93b1 rules=R:an-argument-is-read-not-edited -- DO NOT EDIT; regenerate with `relearn build` -->

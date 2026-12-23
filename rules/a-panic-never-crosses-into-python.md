@@ -7,7 +7,7 @@ applies_to = ["rust", "python"]
 created = "2026-12-12"
 origin = "codified"
 source = "pyo3 0.30.1 API documentation, PanicException, https://docs.rs/pyo3/latest/pyo3/panic/struct.PanicException.html -- read 2026-12-12; extended from commits pydantic-core ea443ba; rpds cfdf53b, read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:clippy::unwrap_used + lint:clippy::indexing_slicing + pack-property:extension::never_panics", uncovered = "a panic inside a crate or std that the generated values did not reach", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 as the first of the PyO3 set, the same day `domain-python` was created, because the corpus now carried a Rust and a Python discipline and nothing for the boundary between them. Homed `domain=pyo3` rather than in either language: every error class in the set needs both runtimes, and homing it in `domain-rust` would load the boundary rules on every `.rs` read in projects that never touch Python. `pyo3` is not a language and has no glob, so the home is OnRequest, reached by its skill description or by a project charter naming the skill. This rule leads because the boundary changes what a panic costs: in a Rust binary it ends a thread with a message; across PyO3 it becomes an exception deliberately placed outside the hierarchy Python code catches."
 +++
 

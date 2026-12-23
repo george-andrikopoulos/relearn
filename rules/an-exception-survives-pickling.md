@@ -6,7 +6,7 @@ home = { kind = "domain", name = "python" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits tornado 4fd1d483; airflow ab45296093; requests 3ff3ff21; sqlalchemy 2f4abe24d; urllib3 74bdf08, 97edbfa; paramiko 30f6f98, e1d09fe; aiohttp dd9db9a0; pydantic 03c7e0fb -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:typed:exception-not-rebuilt + pack-test:lost_by_pickling", uncovered = "an argument that cannot be pickled, or that changes before super().__init__", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Seven projects had fixed it, two of them twice. In requests one invalid JSON document in a worker broke the entire process pool. Reproduced on Python 3.12 and 3.14."
 +++
 

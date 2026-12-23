@@ -6,7 +6,7 @@ home = { kind = "domain", name = "javascript" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits trpc 33ee2ba5, 296b6e47, 8ff8793e; socket.io 2403b880; undici ff68e0b7; hono 5e5b83d; and in Java resilience4j 2f3d998c -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:relearn/callback-last + pack-property:guarded-handler-never-throws", uncovered = "a handler whose name the lint does not know, and your own steps in a caller further out", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Three JavaScript projects and one in Java had fixed it, trpc in three places in one month. In a small client a handler that threw left the caller waiting for ever; with the bookkeeping first, the caller had its answer and the error was still reported."
 +++
 

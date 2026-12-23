@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Limit how deep input may nest before you follow it [R:nested-input-has-a-depth-limit]
 
+> Partly held by pack-detector:parser-without-a-depth where the controls pack is installed; whether functions that call each other, or a walk over the parsed value, have a limit is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits ripgrep 48242a7; helix 475345df; deno 6a9963a96; just bfceb8f; qdrant e99c1f009; meilisearch 1ad880002; nushell 00469de93; polars a51beee6d; wezterm 29d01fc8; go-redis 2366014; vault eedc2b742; go 6a6d115f9a -- read 2026-12-23.
 
 A stack that is used up is not an error you can catch in Go or Rust. The process ends, with every other
@@ -36,4 +38,4 @@ Failure-mode check, for each function that calls itself: **who decides how often
 
 A length from outside is `[R:an-announced-length-is-a-claim]`.
 
-<!-- relearn:generated v0.1.0 sha256=18340aeb4ea51e1710446acbacdee437a0e744caf52bf8409d883ee0a814ef0e rules=R:nested-input-has-a-depth-limit -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=8e022f0621b8c7dcd84259a3593260070a4b3b02bf2bf05400aca2e1b302a5b2 rules=R:nested-input-has-a-depth-limit -- DO NOT EDIT; regenerate with `relearn build` -->

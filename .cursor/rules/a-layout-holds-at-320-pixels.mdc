@@ -6,6 +6,8 @@ alwaysApply: false
 
 # The page works at 320 pixels wide and at 400% zoom, and only wide content scrolls sideways [R:a-layout-holds-at-320-pixels]
 
+> Partly held by pack-test:page/too-wide + lint:relearn/track-can-shrink + lint:relearn/no-fixed-width where the controls pack is installed; a page or a state that no test opens is held by this instruction alone, and without the pack so is the whole rule.
+
 ```css
 .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 .layout > * { min-width: 0; }
@@ -28,4 +30,4 @@ people who enlarge.
 
 Failure-mode check: **at 320 pixels, does the page itself scroll sideways?**
 
-<!-- relearn:generated v0.1.0 sha256=9ab9e87e3b3c1021f08cf908a434075302e0ceb55705629483209a14845b28a5 rules=R:a-layout-holds-at-320-pixels -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=ae36b400dc416e4a7ac62ab679a6d54da6852e4e42a86b9d83365e5749eebdaf rules=R:a-layout-holds-at-320-pixels -- DO NOT EDIT; regenerate with `relearn build` -->

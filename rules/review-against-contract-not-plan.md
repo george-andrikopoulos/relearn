@@ -5,7 +5,7 @@ error_class = "Reviewing a change against the plan, specification or template th
 home = { kind = "global" }
 created = "2026-09-19"
 origin = "mined"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-detector:review-names-its-contract", uncovered = "whether the reviewer judges by the contract it was given, and any review in the same session", date = "2026-12-23" }
 incident = "2026-07-16, the mesh-watchdog build. Every one of the four Important findings and the single Critical originated in plan-template code that implementers had transcribed faithfully, and every one of them was caught by a reviewer holding the project's FEATURES.md rather than the plan. Reviewers armed only with the plan approved the diff, correctly by their own lights: the code matched what the plan said to write. The Critical was a stopped service mapped to a zero-valued age, which an anti-thrash gate then read as \"too young to restart\" and suppressed the restart forever -- the exact recovery the tool existed to perform. Every per-task review passed it; only the whole-branch review against the behaviour contract caught it. The plan was not careless. It was unreviewed input that arrived wearing the authority of a design document, and its authorship cannot grade its own work."
 +++
 

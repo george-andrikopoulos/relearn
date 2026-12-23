@@ -6,7 +6,7 @@ home = { kind = "domain", name = "python" }
 created = "2026-12-12"
 origin = "codified"
 source = "Commits poetry e92de61e -- read 2026-12-23, for what was added that day"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:ruff:TID251[subprocess] + lint:typed:raw-child + type:lib.child.run", uncovered = "a child process that a library starts", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Python set. The global layer already carries a rule about a verdict lost between a check and the decision; `subprocess.run` loses it by default, because a failure is reported by returning normally. That makes it a language rule, not only an instance of the global one: the safe call is the longer one."
 +++
 

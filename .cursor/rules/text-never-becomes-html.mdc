@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Text enters a page through textContent, never through innerHTML [R:text-never-becomes-html]
 
+> Partly held by lint:no-unsanitized/property + lint:no-unsanitized/method + lint:relearn/address-is-safe where the controls pack is installed; raw HTML in Vue and Svelte templates, and HTML joined on a server is held by this instruction alone, and without the pack so is the whole rule.
+
 Markup parsed from a string cannot tell your tags from the user's. A script in a page acts as the
 person who is signed in.
 
@@ -38,4 +40,4 @@ It is `[R:a-value-is-bound-never-spliced]` for a page instead of a query.
 Failure-mode check, for each place that text reaches the page: **what happens if it is
 `<img src=x onerror=alert(1)>`?**
 
-<!-- relearn:generated v0.1.0 sha256=4374ce99792417857fa9bfccbb527e549ab3b794cfb1a898c4cc98020c98f712 rules=R:text-never-becomes-html -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=1f4d1418653045a90b71be5dfcf099403a480197fa5df36ca50c64488a956252 rules=R:text-never-becomes-html -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -5,7 +5,7 @@ error_class = "Writing type annotations and treating them as guarantees when the
 home = { kind = "domain", name = "python" }
 created = "2026-12-12"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "compiler:mypy:no-untyped-def + compiler:mypy:return-value + lint:typed:any-trusted", uncovered = "whether the gate runs the type checker over every file", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Python set. The Rust and Java disciplines in this corpus lean on a compiler that refuses a wrong program; Python has none, so every type-driven rule in this set depends on this one installing the substitute. It is the Python instance of a guarantee with no reader."
 +++
 

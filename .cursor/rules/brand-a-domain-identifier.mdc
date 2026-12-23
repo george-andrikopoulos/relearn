@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A domain identifier is a branded type with one constructor, because structural typing treats an alias as the same type [R:brand-a-domain-identifier]
 
+> Partly held by lint:relearn/primitive-alias + lint:relearn/mixed-brands + type:TS2345 where the controls pack is installed; two parameters typed plainly `string`, which a caller can swap is held by this instruction alone, and without the pack so is the whole rule.
+
 `[R:newtype-liberally]` does not survive structural typing as written. A type alias is another
 name for the same type: `type UserId = string` accepts every string, and a function taking
 `(user: UserId, order: OrderId)` accepts its arguments in either order.
@@ -39,4 +41,4 @@ export function UserId(s: string): UserId {
 Failure-mode check, for every primitive in a signature: **if a caller swaps two of these
 arguments, does it still compile?**
 
-<!-- relearn:generated v0.1.0 sha256=1d06b61d7677e408c1d5211fd243f22548ac23f6d8297bd87b86c05264ae83e3 rules=R:brand-a-domain-identifier -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=3e5d75bdb63048e713a8af607b105880205a9ccc9195da3741fe5ff00acdc198 rules=R:brand-a-domain-identifier -- DO NOT EDIT; regenerate with `relearn build` -->

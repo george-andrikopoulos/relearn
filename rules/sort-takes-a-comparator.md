@@ -5,7 +5,7 @@ error_class = "Calling `Array.prototype.sort()` without a comparator on numbers 
 home = { kind = "domain", name = "javascript" }
 created = "2026-12-12"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:@typescript-eslint/require-array-sort-compare + lint:unicorn/no-array-sort + compiler:TS2345", uncovered = "text for people sorted by code unit, and a comparator that contradicts itself", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the TypeScript set. The default comparator is right for the examples people test with -- short lowercase words, single-digit numbers -- and wrong from the first two-digit number, so the bug survives the test and ships in the ordering of a real list."
 +++
 

@@ -5,7 +5,7 @@ error_class = "Treating a resolved `fetch` as success, so that an error page is 
 home = { kind = "domain", name = "javascript" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:no-restricted-globals + lint:no-restricted-imports + pack-test:lib/http.ts", uncovered = "retries with no limit, and another HTTP library that resolves on an error status", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the JavaScript set. On Node 24, a 500 response resolved with `ok` false, a second read of the body threw a TypeError, and `AbortSignal.timeout(200)` ended a request that was never answered after 211 ms."
 +++
 

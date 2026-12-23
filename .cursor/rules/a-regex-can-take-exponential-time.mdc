@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A regular expression applied to outside input can take exponential time, so bound the input and keep the pattern simple [R:a-regex-can-take-exponential-time]
 
+> Partly held by lint:redos/no-vulnerable + lint:relearn/pattern-from-text where the controls pack is installed; the length limit on outside text, and a pattern inside a package is held by this instruction alone, and without the pack so is the whole rule.
+
 The engine backtracks: when a match fails, it tries every other way to divide the text. Where one
 repetition sits inside another over the same characters, the number of ways doubles with each
 character.
@@ -27,10 +29,12 @@ request stops the server.
 * **Escape text that becomes part of a pattern** with `RegExp.escape(s)` where the runtime has it, as
   Node 24 does. Never accept a whole pattern from a user, unless a linear-time engine such as RE2
   runs it.
+* **Lint the patterns, and let a check that gives up fail.** `redos/no-vulnerable` in ESLint passes a
+  pattern when its own check fails or times out, unless `ignoreErrors` is `false`.
 * **Test the near miss.** A pattern is fast on what it accepts. The slow case is a long input that
   fails at its last character.
 
 Failure-mode check, for each pattern that meets outside text: **how long does it take on the longest
 input allowed, when the last character is wrong?**
 
-<!-- relearn:generated v0.1.0 sha256=785e21308657c2da9eb8e3161fc6f12e8b028ff515e627b2d13373b12ba92ef8 rules=R:a-regex-can-take-exponential-time -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=96969ea8967edf64373973f3f2f4166913e96fa54075602424505e363489e534 rules=R:a-regex-can-take-exponential-time -- DO NOT EDIT; regenerate with `relearn build` -->

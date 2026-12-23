@@ -8,6 +8,8 @@ alwaysApply: false
 
 > Written for the rust and python audiences.
 
+> Partly held by lint:binding-lint:python-field-untraversed + pack-test:extension::is_collected where the controls pack is installed; a field whose type is in another crate, in a class that the test does not list is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from PyO3 user guide, Garbage Collector Integration, https://pyo3.rs/main/class/protocols.html -- read 2026-12-12.
 
 CPython frees most objects by reference counting and finds the rest — cycles — with a
@@ -41,7 +43,8 @@ impl Emitter {
   maps too, and does nothing else: it only calls `visit.call`. It must not run Python code or
   create Python objects, and PyO3 panics if it tries to attach to the interpreter there.
 * **`__clear__` drops those references**, which is how the collector breaks a cycle once it
-  has found one.
+  has found one. A `frozen` class (`[R:a-pyclass-borrow-is-checked-at-runtime]`) takes `&self` there: keep the
+  references in a `Mutex`, use `try_lock` in both methods, and drop them after the lock is free.
 * **Prefer not to hold Python objects at all.** A struct that stores Rust data and receives
   callbacks as arguments per call creates no cycle. Hold a `Py<T>` when the lifetime genuinely
   needs it, and add both methods in the same change as the field.
@@ -49,4 +52,4 @@ impl Emitter {
 Failure-mode check, for every `Py<T>` field: **if the object this points to refers back to the
 struct, who finds the cycle?**
 
-<!-- relearn:generated v0.1.0 sha256=3366ac2404d8041bfb5bdb8859f46a45da5bbe4d2dc672225242aaaeb91f11be rules=R:a-pyclass-holding-python-objects-traverses-them -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=bc604356ab571389b7e44e69283a10820fe3b5381b7a9833d81a90ac7007485a rules=R:a-pyclass-holding-python-objects-traverses-them -- DO NOT EDIT; regenerate with `relearn build` -->

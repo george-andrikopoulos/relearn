@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Tool attribution is off by decision and verified, never off by assumption [R:no-tool-attribution-in-public-artefacts]
 
-> Partly enforced by hook:no-tool-attribution; trailers passed inline to git commit, the tool's own attribution setting, document metadata, and history already pushed is held by this instruction alone.
+> Partly enforced by hook:no-tool-attribution, and by pack-test:no-tool-trailer where the controls pack is installed; trailers passed inline to git commit, the tool's own attribution setting, document metadata, and history already pushed is held by this instruction alone.
 
 Attribution a tool inserts on your behalf is **off by decision and verified**, never off by
 assumption. The default is on, and the artefact is published. Commit trailers, generated-file
@@ -46,4 +46,4 @@ git log --grep='Co-Authored-By' --oneline | wc -l                              #
 Failure-mode check, for any tool that can sign its own work: **what would I see if this were on,
 and have I looked at that rather than at a document about it?**
 
-<!-- relearn:generated v0.1.0 sha256=2acc450c7b5e05986545fa5bd0878af370b41ab326d8990990580e86978eaf11 rules=R:no-tool-attribution-in-public-artefacts -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=d890040c32ec189934e7f1818d3aa18881e2c60bcd31f3a147d2af526fea0e32 rules=R:no-tool-attribution-in-public-artefacts -- DO NOT EDIT; regenerate with `relearn build` -->

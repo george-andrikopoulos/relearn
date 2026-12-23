@@ -5,7 +5,7 @@ error_class = "Using bold text for a heading, or picking `<h4>` because it looks
 home = { kind = "domain", name = "html" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:relearn/outline + lint:heading-level + pack-test:page/looks-like-a-heading", uncovered = "a false heading no larger than the text, and a page that no test opens", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the HTML and CSS set. Codified from WCAG 2.2, sections 1.3.1 and 2.4.6; an HTML parser also closed a `<p>` as soon as a `<div>` was put in it."
 +++
 

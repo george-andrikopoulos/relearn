@@ -7,7 +7,7 @@ applies_to = ["rust", "python"]
 created = "2026-12-12"
 origin = "codified"
 source = "PyO3 user guide, FAQ and Free-threading, https://pyo3.rs/main/faq.html and https://pyo3.rs/main/free-threading.html -- read 2026-12-12; extended from commits qiskit 2440bbb99, a58029e23; Daft 10f1596c5; polars bace552ec, fd4ddde70, 32e7ee9f9, 9398fe91b; obstore 62f8487; vortex cca42a9d3; safetensors 5161af8, read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:clippy::disallowed_methods[std::sync::Mutex::lock] + lint:clippy::disallowed_types[std::sync::LazyLock]", uncovered = "a wait inside another crate, and a for loop over a channel", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the PyO3 set. PyO3's FAQ carries this exact cycle as a named entry for four of the most common Rust lazy-initialisation types, which is the sign of an error class rather than an edge case: the idiomatic Rust way to initialise a global once is the one that deadlocks here."
 +++
 
@@ -51,8 +51,9 @@ the same tools for the same cycle. There a wait inside the initialiser is harmle
 collection is not: it stops every attached thread first. On 3.14t two threads hung for ever in a
 `OnceLock` whose initialiser called `gc.collect()`.
 
-clippy holds this rule in the binding crate: list `std::sync::Mutex::lock`, `OnceLock::get_or_init` and
-`Once::call_once` under `disallowed-methods` in `clippy.toml`, and `LazyLock` under `disallowed-types`.
+clippy holds this rule in the binding crate: list `std::sync::Mutex::lock`, `RwLock::read` and `write`,
+`OnceLock::get_or_init`, `Once::call_once`, `Condvar::wait`, `mpsc::Receiver::recv` and `JoinHandle::join`
+under `disallowed-methods` in `clippy.toml`, and `LazyLock` under `disallowed-types`.
 
 Failure-mode check, for every lock or lazy initialiser reachable from an exposed function:
 **can the code holding it reach a Python call, and is anyone attached while waiting for it?**

@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A Date is an instant: parse only strings that state their offset, and do calendar arithmetic deliberately [R:a-date-string-says-its-zone]
 
+> Partly held by lint:relearn/date-names-its-zone + pack-property:text-with-no-offset-is-refused where the controls pack is installed; the month that counts from 0, and a day taken as 24 hours is held by this instruction alone, and without the pack so is the whole rule.
+
 A JavaScript `Date` is a count of milliseconds since the epoch — an instant, with no zone of its
 own. Every method that formats or decomposes it applies UTC or the *machine's* local zone, and
 the string parser chooses between them by the shape of the string:
@@ -37,4 +39,4 @@ Displayed in New York, the first is 11 December.
 Failure-mode check, for every date: **is this an instant or a calendar date, and in which zone
 will this line interpret it?**
 
-<!-- relearn:generated v0.1.0 sha256=8431d877efa15916613d37f491b74ab1e7c0199d329c770cbe2a4bb0cfb5aa1a rules=R:a-date-string-says-its-zone -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=34420cc34d2b3df3cd484ef077da33db1c41ae1aaf89cf392d251a9a3be85d5e rules=R:a-date-string-says-its-zone -- DO NOT EDIT; regenerate with `relearn build` -->

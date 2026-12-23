@@ -6,7 +6,7 @@ home = { kind = "domain", name = "python" }
 created = "2026-12-12"
 origin = "codified"
 source = "Commits anyio 003e5d6; celery 9258b0bb; psycopg bf06859d, 534e0cba; cpython 59cba59b15 -- read 2026-12-23, for what was added that day"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:ruff:BLE001 + lint:ruff:S110 + lint:typed:own-bug-caught", uncovered = "a named exception that the handler turns into a wrong answer", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Python set. Python's exceptions are unchecked and its broadest handler is one keyword, so the handler that hides a typo as an outage is the shortest one to write; the rule exists because the shortest handler is also the one that catches cancellation."
 +++
 

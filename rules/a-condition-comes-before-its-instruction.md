@@ -6,7 +6,7 @@ home = { kind = "domain", name = "prose" }
 created = "2026-12-21"
 origin = "codified"
 source = "Google developer documentation style guide, Sentence structure and Procedures; digital.gov Plain language guide, Writing (the current adaptation of the Federal Plain Language Guidelines; the 2011 PDF now redirects to it), Avoid exceptions to exceptions -- read 2026-12-21"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:vale:House.ConditionFirst", uncovered = "whether a condition that comes in a later sentence, or after an unlisted verb, is put first", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the prose set, after measuring rules/ at commit 20920cc. Google states the reason: mentioning the circumstance first lets the reader skip the instruction if it does not apply."
 +++
 

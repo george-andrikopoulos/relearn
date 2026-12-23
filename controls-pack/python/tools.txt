@@ -1,0 +1,8 @@
+ruff==0.17.8
+mypy==2.5.0
+pyright==1.1.414
+flake8==7.5.0
+flake8-bugbear==26.12.21
+pytest==9.2.0
+hypothesis==6.177.3
+tzdata==2026.6

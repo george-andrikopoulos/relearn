@@ -5,7 +5,7 @@ error_class = "Constructing dates from strings without an offset, where `new Dat
 home = { kind = "domain", name = "javascript" }
 created = "2026-12-12"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:relearn/date-names-its-zone + pack-property:text-with-no-offset-is-refused", uncovered = "the month that counts from 0, and a day taken as 24 hours", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the TypeScript set. The language's date parser picks UTC or local time from the shape of the string, so two inputs that differ only by a time component land on different days, and the difference shows only on a machine in a different zone from the one the code was written on."
 +++
 

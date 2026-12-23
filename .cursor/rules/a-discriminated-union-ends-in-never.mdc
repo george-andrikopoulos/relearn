@@ -6,6 +6,8 @@ alwaysApply: false
 
 # States are a discriminated union, and every switch over one ends in a never check [R:a-discriminated-union-ends-in-never]
 
+> Partly held by lint:@typescript-eslint/switch-exhaustiveness-check + lint:relearn/state-as-flags + type:TS2345 where the controls pack is installed; a chain of `if` with no last arm, and flags whose names the lint does not know is held by this instruction alone, and without the pack so is the whole rule.
+
 ```ts
 type Fetch<T> =
   | { kind: "idle" }
@@ -49,4 +51,4 @@ meanings, and every reader must remember which.
 Failure-mode check: **if a variant is added tomorrow, which functions stop compiling — and is
 that every one that branches on it?**
 
-<!-- relearn:generated v0.1.0 sha256=73abd34474d8ad3b0e7341faa4424d6f5777b7af6ca74f14665350a6635738c7 rules=R:a-discriminated-union-ends-in-never -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=5dd51d7bff0229b43764a92ec132445c64ecd7983d4421e9ffb5405f383043e8 rules=R:a-discriminated-union-ends-in-never -- DO NOT EDIT; regenerate with `relearn build` -->

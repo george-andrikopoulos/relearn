@@ -6,7 +6,7 @@ home = { kind = "global" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits nomad f00bff09f; consul 9a9040082; grpc-go cfb96008; prometheus ba860bfd0; go-redis 94f0b7c; tokio 5d5ca118, 13d4800f, 483e4b9e; reqwest ea3d9ca; tonic 6e7619e; rust-libp2p 2d8497b2, c1127039; hickory-dns 90c71b40; hyper dcdd6d10; tikv a3860711c -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:house_types::Backoff + lint:clippy::arithmetic_side_effects + lint:clippy::disallowed_methods[std::thread::sleep]", uncovered = "whether a timer that takes a plain duration was given a capped one", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Ten Go and Rust projects had fixed it. In Go 1.27 a base of 100 ms was negative at the 37th doubling, and a negative timer fired at once. In Rust 1.96 the same sums ended in a panic."
 +++
 

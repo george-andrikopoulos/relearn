@@ -6,7 +6,7 @@ home = { kind = "domain", name = "python" }
 created = "2026-12-12"
 origin = "codified"
 source = "Commits celery 1ea3d4f6; poetry 1c61afe3, e6f1ded9; redis-py 5294559; airflow 37ab48778c; pandas 52f50f0578 -- read 2026-12-23, for what was added that day"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:typed:truth-of-optional + lint:typed:truth-of-unknown + lint:typed:is-on-value", uncovered = "a type without None, where zero or the empty value was made to mean absent", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Python set. It is the Python form of the sentinel problem the global layer already names: the language gives every value a truth value, so every falsy value is available as an accidental sentinel for absent, and the code that relies on it rarely checks whether zero was legitimate."
 +++
 

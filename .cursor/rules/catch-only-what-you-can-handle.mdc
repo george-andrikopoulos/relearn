@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Catch the exception you can handle, keep its cause, and never swallow the rest [R:catch-only-what-you-can-handle]
 
+> Partly held by lint:ruff:BLE001 + lint:ruff:S110 + lint:typed:own-bug-caught where the controls pack is installed; a named exception that the handler turns into a wrong answer is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits anyio 003e5d6; celery 9258b0bb; psycopg bf06859d, 534e0cba; cpython 59cba59b15 -- read 2026-12-23, for what was added that day.
 
 A handler is a claim: **I know what this failure means and what to do instead.**
@@ -43,4 +45,4 @@ block included, and what does the program do instead for each?**
 
 Naming the failure is `[R:exceptions-name-what-failed]` in Java and `[R:errors-name-what-failed]` in Rust.
 
-<!-- relearn:generated v0.1.0 sha256=72c8aa77859e3f68a56e5e13e7091f18058fdb7e83da2992816622c8587630da rules=R:catch-only-what-you-can-handle -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=4a3a3309e402fae127e79db546cd9200046716ef806f1a5475c78b32e1cfa5b7 rules=R:catch-only-what-you-can-handle -- DO NOT EDIT; regenerate with `relearn build` -->

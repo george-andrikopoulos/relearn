@@ -6,6 +6,8 @@ alwaysApply: false
 
 # An iterator yields its items once, and a second pass silently sees nothing [R:an-iterator-is-consumed-once]
 
+> Partly held by lint:typed:iterator-read-twice + lint:ruff:B031 where the controls pack is installed; an iterator kept in an attribute and read by two methods is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits sqlalchemy a1a59d3a0 -- read 2026-12-23, for what was added that day.
 
 An *iterable* can be iterated many times; an *iterator* once. A `list` is an iterable. A
@@ -37,4 +39,4 @@ Every one of those is a confident answer.
 Failure-mode check, for every iterable a function receives or builds: **how many times is
 this iterated, and what does the second pass see?**
 
-<!-- relearn:generated v0.1.0 sha256=5bad113d4c6583dc30f62f9c572c6fbc7f89f357ff76e07c1c532b2df694dc03 rules=R:an-iterator-is-consumed-once -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=25ec07b6dedfe686bf9479dfee71d7c37a772978f82cae687ecfd744224d2c3c rules=R:an-iterator-is-consumed-once -- DO NOT EDIT; regenerate with `relearn build` -->

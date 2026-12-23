@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A closure captures a variable, not its value at the time it was made [R:a-closure-binds-the-name-not-the-value]
 
+> Partly held by lint:ruff:B023 + lint:typed:late-binding where the controls pack is installed; a lambda that a function called from the loop makes from a shared, changing object is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits airflow af0a3770a6; poetry 113f9fa9 -- read 2026-12-23, for what was added that day.
 
 Python closures are late-binding: a nested function looks its free variables up **when it
@@ -38,4 +40,4 @@ Failure-mode check, for every function defined inside a loop or comprehension: *
 runs, which iteration's value will the name hold?** If the answer is "whichever ran last",
 bind it now.
 
-<!-- relearn:generated v0.1.0 sha256=1e75247e4446d976c544a37e1b696184b80940fb8480bac702f2b3b1dc4f09f2 rules=R:a-closure-binds-the-name-not-the-value -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=ef35bfc704d4e52e17ac1373ed0eecede822ae0290d4924959e68a9df0f652f6 rules=R:a-closure-binds-the-name-not-the-value -- DO NOT EDIT; regenerate with `relearn build` -->

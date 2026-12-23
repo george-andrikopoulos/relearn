@@ -5,7 +5,7 @@ error_class = "Creating a stream, socket, server or child process with no `error
 home = { kind = "domain", name = "javascript" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:relearn/emitter-has-error-listener + pack-test:lib/owned.ts", uncovered = "an emitter that is returned at once, or made by a function of a package", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the JavaScript set. On Node 24, `emit(\"error\")` with no listener threw, and piping from a missing file inside a `try` passed the `catch` and ended the process with code 1, while `pipeline` rejected with ENOENT."
 +++
 

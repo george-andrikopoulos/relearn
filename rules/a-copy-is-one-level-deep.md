@@ -6,7 +6,7 @@ home = { kind = "domain", name = "python" }
 created = "2026-12-12"
 origin = "codified"
 source = "Commits tornado 1c0b97a4; aiohttp 35c979be; redis-py 6edf0f8, 273f032 -- read 2026-12-23, for what was added that day"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:typed:mutates-argument + lint:typed:shallow-copy-of-nested + lint:typed:repeated-mutable", uncovered = "a plain assignment that was taken for a copy, and a change made one function further down", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Python set. Python is the language in this corpus where every name is a reference and no copy is deep by default, so the aliasing that Rust's borrow checker refuses at compile time arrives here as a value changing under a name nobody wrote to."
 +++
 
@@ -24,7 +24,8 @@ cfg["limits"]["max"] = 99  # base["limits"]["max"] is now 99 too
 ```
 
 The type checker holds the first of these: annotate a parameter as `Sequence` or `Mapping`, and
-`xs.sort()` or `cfg["a"] = 1` in the body is an error. Nothing finds `[[0] * n] * m`.
+`xs.sort()` or `cfg["a"] = 1` in the body is an error. No public linter
+finds `[[0] * n] * m`.
 
 Three disciplines, in order of preference:
 

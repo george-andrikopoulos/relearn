@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A key press can belong to the input method, so look at the composition before you act on it [R:a-key-press-may-belong-to-the-input-method]
 
+> Partly held by lint:relearn/keys-through-own-key + pack-test:lib/own-key.ts where the controls pack is installed; a handler in a Vue or Svelte template, and an event name held in a variable is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits radix primitives ed3b0237; gitea ef529de0a, 58cd8244b; headlessui b98e642, dce2a1a; strapi b1e42fb746; material-ui 860fc72ef, c3d630917 -- read 2026-12-23.
 
 A person who writes Japanese, Chinese or Korean types sounds, and presses Enter to pick the word. Your
@@ -35,4 +37,4 @@ Failure-mode check: **if this Enter picks a word in a Japanese keyboard, what do
 
 What a native control already does for you is `[R:a-control-is-a-native-element]`.
 
-<!-- relearn:generated v0.1.0 sha256=63f25f82904d8e7199e24969f0a47e9a22fb04504339c4c87ef05f4f060288e6 rules=R:a-key-press-may-belong-to-the-input-method -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=ce516a8a3e1fea2ea8cf90eff25a3fba6ec2e3a03c2849f37c75623b821318fa rules=R:a-key-press-may-belong-to-the-input-method -- DO NOT EDIT; regenerate with `relearn build` -->

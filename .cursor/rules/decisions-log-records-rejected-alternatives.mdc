@@ -6,6 +6,8 @@ alwaysApply: false
 
 # The decisions log records the why and what was rejected, append-only [R:decisions-log-records-rejected-alternatives]
 
+> Partly held by pack-test:decision-names-what-it-rejected where the controls pack is installed; whether the alternative was a real one, and whether every decision was written down is held by this instruction alone, and without the pack so is the whole rule.
+
 Keep an append-only decisions log in the architecture document. Each entry records what was
 known when the decision was made.
 
@@ -36,4 +38,4 @@ Failure-mode check: **does this entry say what was rejected, and why?**
 `[R:claude-md-recreates-the-project]` applies the same discipline to the charter: what a future
 reader cannot reconstruct is exactly what must be written.
 
-<!-- relearn:generated v0.1.0 sha256=645017520d07d7b4b070ed22176ab231e5b0f25247b23d675b2c3136243eeda4 rules=R:decisions-log-records-rejected-alternatives -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=ad24892cc44213b3ba9aad4f588dc9fef8b80aae27e77c13faf4fd8e32c84461 rules=R:decisions-log-records-rejected-alternatives -- DO NOT EDIT; regenerate with `relearn build` -->

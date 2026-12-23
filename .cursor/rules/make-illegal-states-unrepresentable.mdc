@@ -6,6 +6,8 @@ alwaysApply: true
 
 # Make illegal states unrepresentable [R:make-illegal-states-unrepresentable]
 
+> Partly held by pack-test:flag-beside-its-option where the controls pack is installed; whether two fields can contradict each other when their names do not show it is held by this instruction alone, and without the pack so is the whole rule.
+
 ```rust
 struct Job { running: bool, pid: Option<u32> }   // running: false, pid: Some(7) -- which is true?
 
@@ -23,4 +25,4 @@ enum Job { Stopped, Running { pid: u32 } }       // a pid exists exactly when th
 Failure-mode check: **which combination of these fields means nothing, and what stops the code
 building it?**
 
-<!-- relearn:generated v0.1.0 sha256=1d8e9c1c421dc901b110c82e7b9e0b9b9b1ee30e7e193d58f35fb0ad28884cb9 rules=R:make-illegal-states-unrepresentable -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=5124aeba1efd388595851137c1df5ca283d6463657a1c96445a222b590c9b1f7 rules=R:make-illegal-states-unrepresentable -- DO NOT EDIT; regenerate with `relearn build` -->

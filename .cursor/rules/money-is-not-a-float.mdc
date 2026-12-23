@@ -6,7 +6,7 @@ alwaysApply: true
 
 # Money is an exact quantity, and no binary float holds one [R:money-is-not-a-float]
 
-> Partly enforced by gate:scripts/no-float-money.sh (pre-push and CI, both platforms); the founding decision itself, which is the incident this rule was mined from -- a greenfield build has no declaration yet for a scan to read; every language but Rust, where `double` and `float` fail identically; a monetary field the vocabulary does not name; the whole division half -- a money type exposing `Div`, and a rounding mode defaulted on a caller's behalf; a cross-currency addition, which needs the currency in the type and cannot be read from a field name; a fixed-point type with a binary radix, which the scan reads as clean while the rounding is merely relocated; and any line marked `// money-scan: measured` is held by this instruction alone.
+> Partly enforced by gate:scripts/no-float-money.sh (pre-push and CI, both platforms), and by type:house_types::Money + lint:clippy::disallowed_types[f64] where the controls pack is installed; the founding decision itself, which is the incident this rule was mined from -- a greenfield build has no declaration yet for a scan to read; every language but Rust, where `double` and `float` fail identically; a monetary field the vocabulary does not name; the whole division half -- a money type exposing `Div`, and a rounding mode defaulted on a caller's behalf; a cross-currency addition, which needs the currency in the type and cannot be read from a field name; a fixed-point type with a binary radix, which the scan reads as clean while the rounding is merely relocated; and any line marked `// money-scan: measured` is held by this instruction alone.
 
 Money is an exact decimal quantity. No binary floating-point type holds one, and a money type
 does not expose division.
@@ -77,4 +77,4 @@ precision you think you need.
 `[R:newtype-liberally]` composes with this rule rather than overlapping it: a reader who has
 applied that one has not applied this one.
 
-<!-- relearn:generated v0.1.0 sha256=77ad8f82c8739119d820a8f28118b5f3283c529db94d619ea7ee5c944262ba5e rules=R:money-is-not-a-float -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=f5d51599d84a37f96c040540c65f4e1237fd4ac71c2663ccafbc095db4f6c8d3 rules=R:money-is-not-a-float -- DO NOT EDIT; regenerate with `relearn build` -->

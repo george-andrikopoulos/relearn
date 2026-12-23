@@ -1,6 +1,6 @@
 ---
 name: domain-python
-description: "Engineering discipline for working in python. Covers: a bool passes as an int; a cached method keeps its instance; a cancelled await leaves shared state whole; a closure binds the name not the value; a copy is one level deep; a coroutine never blocks the loop; a datetime carries its zone; a default argument is evaluated once; a forked child has locks and no threads; a kept exception keeps its frames; a match ends in assert never; a string is a list of letters; a type hint is checked or it is a comment; a value type is frozen and validated; a with block owns the resource; an exception survives pickling; an iterator is consumed once; an operator returns notimplemented; catch only what you can handle; close an async generator with aclosing; every task has an owner; open names its encoding; subprocess run checks its exit; the gil is not a lock; truthiness is not presence"
+description: "Engineering discipline for working in python. Covers: a bool passes as an int; an operator returns notimplemented; a cached method keeps its instance; a cancelled await leaves shared state whole; a closure binds the name not the value; a copy is one level deep; a coroutine never blocks the loop; a datetime carries its zone; a default argument is evaluated once; a forked child has locks and no threads; a kept exception keeps its frames; a match ends in assert never; a string is a list of letters; a type hint is checked or it is a comment; a value type is frozen and validated; a with block owns the resource; an exception survives pickling; an iterator is consumed once; catch only what you can handle; close an async generator with aclosing; every task has an owner; open names its encoding; subprocess run checks its exit; the gil is not a lock; truthiness is not presence"
 ---
 
 # domain: python rules
@@ -34,6 +34,8 @@ Parsing at the edge is `[R:parse-dont-validate]`.
 
 ## Do not put lru_cache on a method: the cache holds every instance [R:a-cached-method-keeps-its-instance]
 
+> Partly held by lint:typed:cached-method + lint:typed:cache-holds-argument + lint:typed:endless-cache where the controls pack is installed; whether a key that comes from outside is short enough to keep is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits pytest 614f5394b; poetry dba8df11; pip 24f460085; django c88b304cc2 -- read 2026-12-23.
 
 There is one cache, on the function, and `self` is part of each key. So the cache owns the instance.
@@ -64,6 +66,8 @@ class Report:
 Failure-mode check: **when the last user of this object lets it go, what still holds it?**
 
 ## Cancellation can arrive at any await: leave shared state whole at each one [R:a-cancelled-await-leaves-shared-state-whole]
+
+> Partly held by pack-test:cancel_at_each_await + lint:typed:cancel-reaches-shared-future where the controls pack is installed; a change of shared state in two steps, in a method that no test cancels at each await is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits aiohttp 5c75e63b, 9df7b2bc, 2f710a99, dea24897; cpython a3ea5d29f5, 49c43f7de0; celery 93b5ba0f; redis-py 30bd3cf, be1af1d -- read 2026-12-23; extended from commits redis-py 334cb3b; anyio 031412d, c7b992c; websockets 0ae899c, 8516801; psycopg bf06859d, 534e0cba, read 2026-12-23.
 
@@ -107,6 +111,8 @@ The Rust form is `[R:a-dropped-future-stops-at-its-await]`.
 
 ## A closure captures a variable, not its value at the time it was made [R:a-closure-binds-the-name-not-the-value]
 
+> Partly held by lint:ruff:B023 + lint:typed:late-binding where the controls pack is installed; a lambda that a function called from the loop makes from a shared, changing object is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits airflow af0a3770a6; poetry 113f9fa9 -- read 2026-12-23, for what was added that day.
 
 Python closures are late-binding: a nested function looks its free variables up **when it
@@ -141,6 +147,8 @@ bind it now.
 
 ## Assignment shares and a copy is shallow: decide which one you mean [R:a-copy-is-one-level-deep]
 
+> Partly held by lint:typed:mutates-argument + lint:typed:shallow-copy-of-nested + lint:typed:repeated-mutable where the controls pack is installed; a plain assignment that was taken for a copy, and a change made one function further down is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits tornado 1c0b97a4; aiohttp 35c979be; redis-py 6edf0f8, 273f032 -- read 2026-12-23, for what was added that day.
 
 Assignment never copies in Python; it binds another name to the same object. Every copy the
@@ -157,7 +165,8 @@ cfg["limits"]["max"] = 99  # base["limits"]["max"] is now 99 too
 ```
 
 The type checker holds the first of these: annotate a parameter as `Sequence` or `Mapping`, and
-`xs.sort()` or `cfg["a"] = 1` in the body is an error. Nothing finds `[[0] * n] * m`.
+`xs.sort()` or `cfg["a"] = 1` in the body is an error. No public linter
+finds `[[0] * n] * m`.
 
 Three disciplines, in order of preference:
 
@@ -178,6 +187,8 @@ Failure-mode check, for every value that crosses a function boundary or is "copi
 someone mutates an inner object through either name, who else sees the change?**
 
 ## A coroutine never makes a blocking call, and every coroutine is awaited [R:a-coroutine-never-blocks-the-loop]
+
+> Partly held by lint:typed:blocks-the-loop + compiler:mypy:unused-coroutine + pack-test:lib.runtime_guards where the controls pack is installed; a long computation in a coroutine that no test runs is held by this instruction alone, and without the pack so is the whole rule.
 
 An event loop is one thread taking turns. A coroutine gives up its turn only at an `await` on
 something that actually suspends. Anything else it does — a `time.sleep(1)`, a synchronous
@@ -223,6 +234,8 @@ the loop until it returns — and is its result awaited?**
 
 ## An instant is an aware datetime in UTC, and naive datetimes never meet aware ones [R:a-datetime-carries-its-zone]
 
+> Partly held by type:lib.instant.Instant + lint:ruff:TID251[datetime.datetime] + lint:typed:raw-datetime where the controls pack is installed; a naive value that a library or a database driver returns is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits celery ee90bed1, 2fa4aa28; airflow ae17954591, b2d1d8183d; redis-py 4ed8aba; tornado 88664396 -- read 2026-12-23, for what was added that day.
 
 A naive `datetime` carries no time zone: it is a wall-clock reading with no statement of whose
@@ -266,6 +279,8 @@ Failure-mode check, for every datetime: **which zone is this in, and where does 
 itself say so?** If only a variable name or a comment says so, the value does not.
 
 ## A default argument is evaluated once, so it is never a mutable object or a call [R:a-default-argument-is-evaluated-once]
+
+> Partly held by lint:ruff:B006 + lint:ruff:B008 + lint:typed:shared-default where the controls pack is installed; a default that is a named instance of a mutable class of your own is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits cpython 5a15e73789; starlette f934a65 -- read 2026-12-23, for what was added that day.
 
@@ -312,6 +327,8 @@ the type, and the type checker makes the body handle it. The truthiness half is
 
 ## A forked child inherits locks and sockets but no threads: rebuild them, or do not fork [R:a-forked-child-has-locks-and-no-threads]
 
+> Partly held by lint:ruff:TID251[os.fork] + lint:typed:start-method-not-named + pack-test:lib.runtime_guards where the controls pack is installed; a fork by a library, or with an open connection and no thread is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits redis-py 92371c8, e33e622; celery ef3237d2, 8ef663e8; trio a5bb531f; cpython 3a7df632c9; tornado 2535c7aa -- read 2026-12-23.
 
 `fork` copies the memory and the file descriptors, and only the thread that called it.
@@ -352,6 +369,8 @@ A lock that a thread waits for is `[R:the-gil-is-not-a-lock]`. An extension modu
 
 ## Do not keep an exception after you have handled it: it holds every local on its traceback [R:a-kept-exception-keeps-its-frames]
 
+> Partly held by lint:typed:exception-kept + lint:typed:shared-exception-raised + pack-test:frames_left_in_cycles where the controls pack is installed; an exception passed to a function that keeps it is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits redis-py 547efc3, 0fb05c7; aiohttp dfbf782b, 9d4e1161, af56a675; celery 4c7443d1; starlette 1a01a02 -- read 2026-12-23; extended from commits anyio f94ec6b, 163f10c, 7e13c49; pytest 4637f7cc2; cpython 13bea17666; trio 257e5ba7; psycopg b5361932, read 2026-12-23.
 
 An exception holds its traceback, the traceback holds the frames, and a frame holds its local variables. If
@@ -391,6 +410,8 @@ Failure-mode check: **after this error is handled, which name still points at it
 Which exceptions to catch is `[R:catch-only-what-you-can-handle]`.
 
 ## A closed set of states is an Enum or a Literal, and every branch over it ends in assert_never [R:a-match-ends-in-assert-never]
+
+> Partly held by compiler:mypy:exhaustive-match + lint:typed:forgotten-case + lint:typed:string-state where the controls pack is installed; a lookup in a table with a default, and one comparison that stands alone is held by this instruction alone, and without the pack so is the whole rule.
 
 Name the states as a type, then make the type checker prove that every branch over it
 handles all of them.
@@ -440,6 +461,8 @@ are they all of the ones that branch on it?**
 
 ## A function that wants several strings refuses a single string [R:a-string-is-a-list-of-letters]
 
+> Partly held by type:lib.shapes.SequenceNotStr + lint:typed:bare-string-fits + lint:typed:string-passed-as-list where the controls pack is installed; a string given to a parameter of a wider type, such as Iterable[object] is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits airflow b528a94154, 154e3c8cdf, 906ce986e9, 24d41b8909; django 84d7c93feb, f19284b85a; redis-py 0f3a2eb -- read 2026-12-23.
 
 A `str` is a `Sequence[str]`. Its items are its letters. The type checker agrees, so nobody complains.
@@ -470,6 +493,8 @@ Failure-mode check: **what does this function do if somebody forgets the bracket
 The checker that holds the first point is `[R:a-type-hint-is-checked-or-it-is-a-comment]`.
 
 ## A type annotation is enforced by a strict checker in the gate, or it is a comment [R:a-type-hint-is-checked-or-it-is-a-comment]
+
+> Partly held by compiler:mypy:no-untyped-def + compiler:mypy:return-value + lint:typed:any-trusted where the controls pack is installed; whether the gate runs the type checker over every file is held by this instruction alone, and without the pack so is the whole rule.
 
 Python evaluates annotations and then ignores them. `def f(x: int) -> str` accepts anything
 and returns anything. An annotation becomes a check only when a type checker reads it, and a
@@ -504,6 +529,8 @@ annotation is false?** If nothing does, it is documentation, and documentation d
 (`[R:doc-currency]`).
 
 ## A value type is a frozen dataclass that validates in its constructor, with raise, never assert [R:a-value-type-is-frozen-and-validated]
+
+> Partly held by lint:typed:dataclass-not-frozen + lint:typed:mutable-field-in-frozen + lint:ruff:S101 where the controls pack is installed; a dict or tuple used as a record, and a constructor that checks nothing is held by this instruction alone, and without the pack so is the whole rule.
 
 Python cannot make fields private or construction exclusive, so
 `[R:make-illegal-states-unrepresentable]` and `[R:parse-dont-validate]` are approximated with
@@ -551,6 +578,8 @@ refused, and does that place survive `python -O`?**
 
 ## A resource is acquired in a with statement, never left for the garbage collector to close [R:a-with-block-owns-the-resource]
 
+> Partly held by lint:typed:resource-without-with + lint:typed:acquired-outside-with + lint:typed:resource-across-yield where the controls pack is installed; a class of your own that has close() and no __exit__ is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits psycopg b5361932 -- read 2026-12-23, for what was added that day.
 
 Acquire every resource in a `with` header. The context manager's `__exit__` runs on every
@@ -592,6 +621,8 @@ this?** If the answer is the garbage collector, nothing does on a schedule anyon
 
 ## An exception with its own constructor passes the same arguments to super().__init__ [R:an-exception-survives-pickling]
 
+> Partly held by lint:typed:exception-not-rebuilt + pack-test:lost_by_pickling where the controls pack is installed; an argument that cannot be pickled, or that changes before super().__init__ is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits tornado 4fd1d483; airflow ab45296093; requests 3ff3ff21; sqlalchemy 2f4abe24d; urllib3 74bdf08, 97edbfa; paramiko 30f6f98, e1d09fe; aiohttp dd9db9a0; pydantic 03c7e0fb -- read 2026-12-23.
 
 `pickle` rebuilds an exception by calling the class with `self.args`, and `args` is what
@@ -632,6 +663,8 @@ Failure-mode check: **does `type(e)(*e.args)` build the same exception?**
 What an exception must carry is `[R:catch-only-what-you-can-handle]`.
 
 ## An iterator yields its items once, and a second pass silently sees nothing [R:an-iterator-is-consumed-once]
+
+> Partly held by lint:typed:iterator-read-twice + lint:ruff:B031 where the controls pack is installed; an iterator kept in an attribute and read by two methods is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits sqlalchemy a1a59d3a0 -- read 2026-12-23, for what was added that day.
 
@@ -694,6 +727,8 @@ Failure-mode check: **what does this operator return for a type that did not exi
 
 ## Catch the exception you can handle, keep its cause, and never swallow the rest [R:catch-only-what-you-can-handle]
 
+> Partly held by lint:ruff:BLE001 + lint:ruff:S110 + lint:typed:own-bug-caught where the controls pack is installed; a named exception that the handler turns into a wrong answer is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits anyio 003e5d6; celery 9258b0bb; psycopg bf06859d, 534e0cba; cpython 59cba59b15 -- read 2026-12-23, for what was added that day.
 
 A handler is a claim: **I know what this failure means and what to do instead.**
@@ -732,6 +767,8 @@ block included, and what does the program do instead for each?**
 Naming the failure is `[R:exceptions-name-what-failed]` in Java and `[R:errors-name-what-failed]` in Rust.
 
 ## Leaving an async for early does not close the generator: hold it in aclosing [R:close-an-async-generator-with-aclosing]
+
+> Partly held by lint:typed:async-generator-left-open + lint:typed:async-generator-hidden + pack-test:lib.runtime_guards where the controls pack is installed; a generator that a library returns under the type AsyncIterator is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits django 9e06baf2e4; starlette ff5b4df; redis-py 4058635; psycopg b5361932 -- read 2026-12-23.
 
@@ -777,6 +814,8 @@ The general form is `[R:a-with-block-owns-the-resource]`. Why the traceback hold
 
 ## Every task and thread has an owner that holds a reference and awaits its outcome [R:every-task-has-an-owner]
 
+> Partly held by lint:typed:task-without-owner + lint:typed:result-may-be-unread + lint:ruff:TID251[asyncio.create_task] where the controls pack is installed; a task or a future that a library starts is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits tornado bffed1aa; redis-py 56b254e; uvicorn 83303ff -- read 2026-12-23, for what was added that day.
 
 A task nobody holds is a task nobody can cancel, wait for, or hear fail. The event loop keeps
@@ -816,6 +855,8 @@ Failure-mode check, for every task or thread started: **who awaits this, who can
 shutdown, and where does its exception go?**
 
 ## Every text read and write names its encoding [R:open-names-its-encoding]
+
+> Partly held by lint:typed:text-without-encoding + lint:ruff:PLW1514 where the controls pack is installed; a text file that a library opens for you is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits black eedfc38; flask 33145c36; pip dc9efc856 -- read 2026-12-23, for what was added that day.
 
@@ -859,6 +900,8 @@ machine with a cp1252 locale, given a file containing one non-ASCII character?**
 
 ## A subprocess is run from an argument list, and its exit status is checked [R:subprocess-run-checks-its-exit]
 
+> Partly held by lint:ruff:TID251[subprocess] + lint:typed:raw-child + type:lib.child.run where the controls pack is installed; a child process that a library starts is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits poetry e92de61e -- read 2026-12-23, for what was added that day.
 
 `subprocess.run` reports a failure by **returning**. Without `check=True` a non-zero exit
@@ -900,6 +943,8 @@ and what does a filename with a space do to it?**
 
 ## The GIL serialises bytecode, not your invariants: shared state still needs a lock [R:the-gil-is-not-a-lock]
 
+> Partly held by type:lib.guarded.Guarded + lint:typed:written-without-its-lock + pack-test:lost_updates where the controls pack is installed; shared state in a class with no lock at all, a check then an act on a dict, and threads used for CPU work is held by this instruction alone, and without the pack so is the whole rule.
+
 The GIL guarantees that one thread executes Python bytecode at a time. It does not guarantee
 that **your** operation runs without another thread's in the middle of it. Since 3.10, CPython
 switches threads at calls and at the jump back of a loop, so any call between the read and the
@@ -939,6 +984,8 @@ whole invariant, and what happens if the switch comes between these two lines?**
 
 ## Test for None with `is None`, never by truthiness, and use `is` for nothing but singletons [R:truthiness-is-not-presence]
 
+> Partly held by lint:typed:truth-of-optional + lint:typed:truth-of-unknown + lint:typed:is-on-value where the controls pack is installed; a type without None, where zero or the empty value was made to mean absent is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits celery 1ea3d4f6; poetry 1c61afe3, e6f1ded9; redis-py 5294559; airflow 37ab48778c; pandas 52f50f0578 -- read 2026-12-23, for what was added that day.
 
 Truthiness answers **is this empty or zero?**, and Python lets it stand in for **is this
@@ -977,4 +1024,4 @@ meaning is *absent*, and `is None` is the one test that means only that.
 Failure-mode check, for every condition on a value that may be absent: **can this value be
 0, empty or False legitimately — and if it is, which branch runs?**
 
-<!-- relearn:generated v0.1.0 sha256=f996ba04e1bf9fa1fa06a02596e4bd3eef42cf465b9ca7fa1fabc8ed35960d3e rules=R:a-bool-passes-as-an-int,R:a-cached-method-keeps-its-instance,R:a-cancelled-await-leaves-shared-state-whole,R:a-closure-binds-the-name-not-the-value,R:a-copy-is-one-level-deep,R:a-coroutine-never-blocks-the-loop,R:a-datetime-carries-its-zone,R:a-default-argument-is-evaluated-once,R:a-forked-child-has-locks-and-no-threads,R:a-kept-exception-keeps-its-frames,R:a-match-ends-in-assert-never,R:a-string-is-a-list-of-letters,R:a-type-hint-is-checked-or-it-is-a-comment,R:a-value-type-is-frozen-and-validated,R:a-with-block-owns-the-resource,R:an-exception-survives-pickling,R:an-iterator-is-consumed-once,R:an-operator-returns-notimplemented,R:catch-only-what-you-can-handle,R:close-an-async-generator-with-aclosing,R:every-task-has-an-owner,R:open-names-its-encoding,R:subprocess-run-checks-its-exit,R:the-gil-is-not-a-lock,R:truthiness-is-not-presence -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=9452e480efaee63590b5a774a50a44826aea637c564781a840d113f7a768db43 rules=R:a-bool-passes-as-an-int,R:a-cached-method-keeps-its-instance,R:a-cancelled-await-leaves-shared-state-whole,R:a-closure-binds-the-name-not-the-value,R:a-copy-is-one-level-deep,R:a-coroutine-never-blocks-the-loop,R:a-datetime-carries-its-zone,R:a-default-argument-is-evaluated-once,R:a-forked-child-has-locks-and-no-threads,R:a-kept-exception-keeps-its-frames,R:a-match-ends-in-assert-never,R:a-string-is-a-list-of-letters,R:a-type-hint-is-checked-or-it-is-a-comment,R:a-value-type-is-frozen-and-validated,R:a-with-block-owns-the-resource,R:an-exception-survives-pickling,R:an-iterator-is-consumed-once,R:an-operator-returns-notimplemented,R:catch-only-what-you-can-handle,R:close-an-async-generator-with-aclosing,R:every-task-has-an-owner,R:open-names-its-encoding,R:subprocess-run-checks-its-exit,R:the-gil-is-not-a-lock,R:truthiness-is-not-presence -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -8,6 +8,8 @@ alwaysApply: false
 
 > Written for the rust and python audiences.
 
+> Partly held by lint:clippy::disallowed_methods[std::sync::Mutex::lock] + lint:clippy::disallowed_types[std::sync::LazyLock] where the controls pack is installed; a wait inside another crate, and a for loop over a channel is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from PyO3 user guide, FAQ and Free-threading, https://pyo3.rs/main/faq.html and https://pyo3.rs/main/free-threading.html -- read 2026-12-12; extended from commits qiskit 2440bbb99, a58029e23; Daft 10f1596c5; polars bace552ec, fd4ddde70, 32e7ee9f9, 9398fe91b; obstore 62f8487; vortex cca42a9d3; safetensors 5161af8, read 2026-12-23.
 
 Two locks, two threads, opposite order — the classic deadlock, with the interpreter as one of
@@ -50,10 +52,11 @@ the same tools for the same cycle. There a wait inside the initialiser is harmle
 collection is not: it stops every attached thread first. On 3.14t two threads hung for ever in a
 `OnceLock` whose initialiser called `gc.collect()`.
 
-clippy holds this rule in the binding crate: list `std::sync::Mutex::lock`, `OnceLock::get_or_init` and
-`Once::call_once` under `disallowed-methods` in `clippy.toml`, and `LazyLock` under `disallowed-types`.
+clippy holds this rule in the binding crate: list `std::sync::Mutex::lock`, `RwLock::read` and `write`,
+`OnceLock::get_or_init`, `Once::call_once`, `Condvar::wait`, `mpsc::Receiver::recv` and `JoinHandle::join`
+under `disallowed-methods` in `clippy.toml`, and `LazyLock` under `disallowed-types`.
 
 Failure-mode check, for every lock or lazy initialiser reachable from an exposed function:
 **can the code holding it reach a Python call, and is anyone attached while waiting for it?**
 
-<!-- relearn:generated v0.1.0 sha256=95762295a31f02ae4b39428e4d67ec78d1bc06d7efb48d99e419bc7f3b078907 rules=R:never-block-on-a-rust-lock-while-attached -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=b8ea19f99d1038db2c2263d2f51eba112339732cf5173a684852d34b2c6af225 rules=R:never-block-on-a-rust-lock-while-attached -- DO NOT EDIT; regenerate with `relearn build` -->

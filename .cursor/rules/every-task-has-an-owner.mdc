@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Every task and thread has an owner that holds a reference and awaits its outcome [R:every-task-has-an-owner]
 
+> Partly held by lint:typed:task-without-owner + lint:typed:result-may-be-unread + lint:ruff:TID251[asyncio.create_task] where the controls pack is installed; a task or a future that a library starts is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits tornado bffed1aa; redis-py 56b254e; uvicorn 83303ff -- read 2026-12-23, for what was added that day.
 
 A task nobody holds is a task nobody can cancel, wait for, or hear fail. The event loop keeps
@@ -44,4 +46,4 @@ used. It does not see `loop.create_task`, a thread or an executor future. mypy's
 Failure-mode check, for every task or thread started: **who awaits this, who cancels it on
 shutdown, and where does its exception go?**
 
-<!-- relearn:generated v0.1.0 sha256=398d4c2c8e723af62b698775066a04fac678f816ac7a184db194a8c74b13af27 rules=R:every-task-has-an-owner -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=0230203fa565c0616d0dd85f383a21d305c4b6d308fce6c12a62bd3c2039ce7b rules=R:every-task-has-an-owner -- DO NOT EDIT; regenerate with `relearn build` -->

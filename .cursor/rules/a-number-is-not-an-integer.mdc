@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A JavaScript number is a double: integers above 2^53 lose digits, and parsing a number is explicit [R:a-number-is-not-an-integer]
 
+> Partly held by lint:relearn/text-to-number + lint:no-restricted-properties + type:TS2345 where the controls pack is installed; a database driver that answers a rounded number, and a sum that grows past 2^53 is held by this instruction alone, and without the pack so is the whole rule.
+
 Every `number` is an IEEE 754 double. Integers are exact up to `Number.MAX_SAFE_INTEGER`
 (2^53 − 1); above that, not every integer is representable and the value rounds silently.
 
@@ -34,4 +36,4 @@ JSON.parse('{"id": 9007199254740993}').id   // 9007199254740992: a different ID
 Failure-mode check, for every numeric value: **can it exceed 2^53, and if it arrived as text,
 what did the parse refuse?**
 
-<!-- relearn:generated v0.1.0 sha256=22185f3341362658e11d4e07ccc1dc1109e6cde7e131b2ed1894b2782ebfe1c2 rules=R:a-number-is-not-an-integer -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=77ad9643353264e6e761ac75243a5a282c6722f3deb832031a5ae90eaf540cde rules=R:a-number-is-not-an-integer -- DO NOT EDIT; regenerate with `relearn build` -->

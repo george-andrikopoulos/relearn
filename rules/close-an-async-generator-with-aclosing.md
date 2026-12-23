@@ -6,7 +6,7 @@ home = { kind = "domain", name = "python" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits django 9e06baf2e4; starlette ff5b4df; redis-py 4058635; psycopg b5361932 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:typed:async-generator-left-open + lint:typed:async-generator-hidden + pack-test:lib.runtime_guards", uncovered = "a generator that a library returns under the type AsyncIterator", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Three projects had fixed it. In psycopg, with a plain generator, an abandoned connection generator kept the libpq connection open, because the exception's traceback still held it. The example ran on Python 3.12 and 3.14."
 +++
 

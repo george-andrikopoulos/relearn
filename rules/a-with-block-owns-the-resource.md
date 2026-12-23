@@ -6,7 +6,7 @@ home = { kind = "domain", name = "python" }
 created = "2026-12-12"
 origin = "codified"
 source = "Commits psycopg b5361932 -- read 2026-12-23, for what was added that day"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:typed:resource-without-with + lint:typed:acquired-outside-with + lint:typed:resource-across-yield", uncovered = "a class of your own that has close() and no __exit__", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Python set. It needs its own rule beside the Java one because CPython's reference counting makes the missing `with` work almost every time -- the file is closed the moment its last name goes -- so the leak arrives only through a traceback, a cycle or another interpreter, which is to say under the conditions that are hardest to reproduce."
 +++
 

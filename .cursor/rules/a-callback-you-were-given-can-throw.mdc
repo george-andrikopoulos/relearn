@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Finish your own bookkeeping before you call a function you were given, and catch what it throws [R:a-callback-you-were-given-can-throw]
 
+> Partly held by lint:relearn/callback-last + pack-property:guarded-handler-never-throws where the controls pack is installed; a handler whose name the lint does not know, and your own steps in a caller further out is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits trpc 33ee2ba5, 296b6e47, 8ff8793e; socket.io 2403b880; undici ff68e0b7; hono 5e5b83d; and in Java resilience4j 2f3d998c -- read 2026-12-23.
 
 A handler belongs to someone else. If it throws, the exception comes up through your code, and your
@@ -41,4 +43,4 @@ run?**
 `[R:every-promise-is-awaited-or-handled]` covers your own promises. `[R:only-your-own-code-runs-under-a-lock]` is
 the same distrust, for locks.
 
-<!-- relearn:generated v0.1.0 sha256=7a1706570e5a74dbff19a7274c5f8d9f45c76ca78040160138eaf1eff9377cfa rules=R:a-callback-you-were-given-can-throw -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=75d4352e69412eb660d61c0ef4e418ba2183c03ca77221c6dfc8ab901321f41e rules=R:a-callback-you-were-given-can-throw -- DO NOT EDIT; regenerate with `relearn build` -->

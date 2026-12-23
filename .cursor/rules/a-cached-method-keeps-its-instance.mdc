@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Do not put lru_cache on a method: the cache holds every instance [R:a-cached-method-keeps-its-instance]
 
+> Partly held by lint:typed:cached-method + lint:typed:cache-holds-argument + lint:typed:endless-cache where the controls pack is installed; whether a key that comes from outside is short enough to keep is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits pytest 614f5394b; poetry dba8df11; pip 24f460085; django c88b304cc2 -- read 2026-12-23.
 
 There is one cache, on the function, and `self` is part of each key. So the cache owns the instance.
@@ -35,4 +37,4 @@ class Report:
 
 Failure-mode check: **when the last user of this object lets it go, what still holds it?**
 
-<!-- relearn:generated v0.1.0 sha256=4ab6b03ad545cec2fbfd0e13ef497cd0c8b4886b40417afa6f373e9918531315 rules=R:a-cached-method-keeps-its-instance -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=232a1d69febbb9e7f6f6c1979dac02cdb9c551fcffadc46b466cf55179d82278 rules=R:a-cached-method-keeps-its-instance -- DO NOT EDIT; regenerate with `relearn build` -->

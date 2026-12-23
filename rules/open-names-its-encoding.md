@@ -6,7 +6,7 @@ home = { kind = "domain", name = "python" }
 created = "2026-12-12"
 origin = "codified"
 source = "Commits black eedfc38; flask 33145c36; pip dc9efc856 -- read 2026-12-23, for what was added that day"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:typed:text-without-encoding + lint:ruff:PLW1514", uncovered = "a text file that a library opens for you", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Python set. The omission passes on every machine whose locale is UTF-8, which is every Mac and every Linux runner, so the platform where it fails is exactly the one the test suite does not run on."
 +++
 

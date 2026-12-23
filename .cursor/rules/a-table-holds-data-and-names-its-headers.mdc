@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Data goes in a real table with header cells, and a layout never does [R:a-table-holds-data-and-names-its-headers]
 
+> Partly held by lint:relearn/table-headers + pack-test:page/figures-without-a-table where the controls pack is installed; `scope="col"` where `row` was meant, and figures with elements inside the cells is held by this instruction alone, and without the pack so is the whole rule.
+
 ```html
 <table>
   <caption>Orders by month, 2026</caption>
@@ -30,4 +32,4 @@ alwaysApply: false
 Failure-mode check, for one cell in the middle: **read alone, does it still say which row and column it
 belongs to?**
 
-<!-- relearn:generated v0.1.0 sha256=9f1fdf2835a9eba0d111534d0fd3b5ea8e653ae9963ae555d93e8c0b8ecb6232 rules=R:a-table-holds-data-and-names-its-headers -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=9a070f1afb066a465325aef67e03f99f2440b4537d715575c3edac7791e4516c rules=R:a-table-holds-data-and-names-its-headers -- DO NOT EDIT; regenerate with `relearn build` -->

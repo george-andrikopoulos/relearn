@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Plain JavaScript can still be checked: turn on checkJs and write the types in JSDoc [R:plain-javascript-can-be-type-checked]
 
+> Partly held by compiler:TS2551 + compiler:TS2345 + compiler:TS7006 where the controls pack is installed; whether the gate runs `tsc`, and a value that a package types as `any` is held by this instruction alone, and without the pack so is the whole rule.
+
 ```js
 // @ts-check
 /** @param {number} n */
@@ -31,4 +33,4 @@ Without the first line, both run, and the second quietly adds a property.
 
 Failure-mode check: **if I misspell a property name now, which command fails?**
 
-<!-- relearn:generated v0.1.0 sha256=4d833d14268814d5d36fc61d1c8ba10704efdd18cfda14a8e836295ea8f1ca0e rules=R:plain-javascript-can-be-type-checked -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=11060b7dc11f8cbd392989f50206d9996023139e912482bc270c637292ab10c2 rules=R:plain-javascript-can-be-type-checked -- DO NOT EDIT; regenerate with `relearn build` -->

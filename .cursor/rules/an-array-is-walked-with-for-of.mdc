@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Walk an array with for...of, never for...in, and never leave holes in one [R:an-array-is-walked-with-for-of]
 
+> Partly held by lint:no-restricted-syntax + lint:@typescript-eslint/no-array-delete + lint:unicorn/no-new-array where the controls pack is installed; adding or removing while walking, and a hole made by writing past the end is held by this instruction alone, and without the pack so is the whole rule.
+
 ```js
 for (const i in [7, 8]) i + 1;             // "01", "11": the keys are strings
 new Array(3).map(() => 1);                 // three holes: the callback never ran
@@ -29,4 +31,4 @@ literal.
 
 Failure-mode check, for each loop: **are these keys or values, and what happens with an empty array?**
 
-<!-- relearn:generated v0.1.0 sha256=0d7f65c38cc37d9b44dec2655e00084aff2a18d4e7e94fa3e2e0641eb036558a rules=R:an-array-is-walked-with-for-of -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=36a3dabb97b7a04e90a47da8634be00f4cb21016aacbe21a4423dc9b4cce1bad rules=R:an-array-is-walked-with-for-of -- DO NOT EDIT; regenerate with `relearn build` -->

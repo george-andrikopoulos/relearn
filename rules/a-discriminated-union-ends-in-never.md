@@ -5,7 +5,7 @@ error_class = "Modelling state as a bag of optional fields and booleans -- `{ lo
 home = { kind = "domain", name = "typescript" }
 created = "2026-12-12"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:@typescript-eslint/switch-exhaustiveness-check + lint:relearn/state-as-flags + type:TS2345", uncovered = "a chain of `if` with no last arm, and flags whose names the lint does not know", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the TypeScript set. TypeScript makes the unrepresentable-state discipline cheaper than any other language in this corpus -- a union of object literals and one helper -- and the optional-field bag is still the shape most commonly written, including in widely copied response-envelope patterns."
 +++
 

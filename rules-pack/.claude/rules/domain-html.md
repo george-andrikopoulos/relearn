@@ -9,6 +9,8 @@ paths:
 
 ## What can be clicked is a button, a link or an input, never a div with a handler [R:a-control-is-a-native-element]
 
+> Partly held by lint:relearn/click-on-text + lint:jsx-a11y/no-static-element-interactions + pack-test:page/click-on-text where the controls pack is installed; a page or a state that no test opens, and one handler on a parent for text and controls is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits govuk-frontend 904cbcd03; base-ui 01ba3f56, 63be369c -- read 2026-12-23, for what was added that day; extended from commits next.js 7d4d709587, 1a3f950777; react-router 97c02f1c; react-spectrum 3ee3fd8dd; directus a7c16ca97, read 2026-12-23.
 
 ```html
@@ -72,6 +74,8 @@ This was measured in Edge 159.
 
 ## The page works at 320 pixels wide and at 400% zoom, and only wide content scrolls sideways [R:a-layout-holds-at-320-pixels]
 
+> Partly held by pack-test:page/too-wide + lint:relearn/track-can-shrink + lint:relearn/no-fixed-width where the controls pack is installed; a page or a state that no test opens is held by this instruction alone, and without the pack so is the whole rule.
+
 ```css
 .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 .layout > * { min-width: 0; }
@@ -95,6 +99,8 @@ people who enlarge.
 Failure-mode check: **at 320 pixels, does the page itself scroll sideways?**
 
 ## Dark mode, reduced motion and font size come from the reader's settings [R:a-page-follows-the-readers-settings]
+
+> Partly held by lint:relearn/motion-is-asked-for + pack-test:page/still-moving + pack-test:page/one-theme where the controls pack is installed; forced colours, print and larger text, and a page that no test opens is held by this instruction alone, and without the pack so is the whole rule.
 
 ```css
 :root { color-scheme: light dark; --page: light-dark(#fff, #16181d); --text: light-dark(#1b1e24, #e8eaee); }
@@ -125,6 +131,8 @@ Failure-mode check: **with the system on dark, large text and no motion, does th
 
 ## Every page states its doctype, language, encoding, viewport and title [R:a-page-starts-with-five-lines]
 
+> Partly held by lint:relearn/page-start + pack-test:page/start where the controls pack is installed; a `lang` or a title that is present and wrong is held by this instruction alone, and without the pack so is the whole rule.
+
 ```html
 <!doctype html>
 <html lang="en">
@@ -154,6 +162,8 @@ Failure-mode check, for each template: **do these five come from one shared plac
 
 ## A page names the sources it may load and run, so that injected code does nothing [R:a-page-states-what-it-may-load]
 
+> Partly held by lint:relearn/inline-script + lint:require-sri + pack-test:html/csp.mjs where the controls pack is installed; a page whose header no test reads, and an allowed host that serves what an attacker wants is held by this instruction alone, and without the pack so is the whole rule.
+
 ```http
 Content-Security-Policy: default-src 'self'; script-src 'self'; object-src 'none';
   base-uri 'none'; frame-ancestors 'none'; form-action 'self'
@@ -178,6 +188,8 @@ This is the second defence. The first is that text never becomes markup
 Failure-mode check: **if an attacker could add one tag to this page, what would it be able to do?**
 
 ## Data goes in a real table with header cells, and a layout never does [R:a-table-holds-data-and-names-its-headers]
+
+> Partly held by lint:relearn/table-headers + pack-test:page/figures-without-a-table where the controls pack is installed; `scope="col"` where `row` was meant, and figures with elements inside the cells is held by this instruction alone, and without the pack so is the whole rule.
 
 ```html
 <table>
@@ -204,6 +216,8 @@ Failure-mode check, for one cell in the middle: **read alone, does it still say 
 belongs to?**
 
 ## An id names one element, and every reference to it finds that element [R:an-id-names-one-element-that-exists]
+
+> Partly held by lint:no-dup-id + lint:no-missing-references + pack-test:page/points-at-nothing where the controls pack is installed; a reference to the wrong element that does exist, and a target inside a shadow root is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits base-ui d6ffbb02e; radix primitives c5cb4274, 63eab8e4, e6d30467; material-ui 0221d1785; govuk-frontend acdaa1f1b; gitea 4ea8f33ae; bootstrap b0cc69c62 -- read 2026-12-23.
 
@@ -232,6 +246,8 @@ Failure-mode check: **if this component is in the page twice, whose label is it?
 Names for fields are `[R:every-field-has-a-label]`.
 
 ## Every image has an alt text for its purpose, or an empty one, and states its size [R:an-image-says-what-it-is-for]
+
+> Partly held by lint:relearn/image-text + lint:jsx-a11y/alt-text where the controls pack is installed; whether the text tells the reader what the image is for is held by this instruction alone, and without the pack so is the whole rule.
 
 ```html
 <img src="q3.svg" alt="Orders rose from 1,200 in July to 1,900 in September" width="640" height="360">
@@ -276,6 +292,8 @@ Failure-mode check: **on a black-and-white print, which information is gone?**
 
 ## Every input has a visible label tied to it, and an error that says what to do [R:every-field-has-a-label]
 
+> Partly held by lint:relearn/field-label + lint:jsx-a11y/control-has-associated-label + pack-test:axe/label where the controls pack is installed; whether the label's words are right, and an error message tied to no field is held by this instruction alone, and without the pack so is the whole rule.
+
 ```html
 <label for="email">Email</label>
 <input id="email" name="email" type="email" autocomplete="email" required
@@ -299,6 +317,8 @@ Failure-mode check: **on a black-and-white print, which information is gone?**
 Failure-mode check, for each input: **does a click on its label put the cursor in it?**
 
 ## Keyboard focus is always visible, follows the reading order, and returns where it came from [R:focus-is-seen-and-comes-back]
+
+> Partly held by pack-test:page/focus-not-seen + pack-test:dialog/focus-does-not-come-back + lint:declaration-property-value-disallowed-list where the controls pack is installed; where the focus goes after a deletion, and a page or a dialog that no test opens is held by this instruction alone, and without the pack so is the whole rule.
 
 ```css
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
@@ -359,6 +379,8 @@ Failure-mode check: **at the moment this part is hidden, where is the focus, and
 
 ## Headings and landmarks describe the page's structure, and are never chosen for their size [R:headings-and-landmarks-are-the-outline]
 
+> Partly held by lint:relearn/outline + lint:heading-level + pack-test:page/looks-like-a-heading where the controls pack is installed; a false heading no larger than the text, and a page that no test opens is held by this instruction alone, and without the pack so is the whole rule.
+
 Sighted readers skim. Screen-reader users do the same with a key that jumps from heading to heading,
 and that works only if the headings are real.
 
@@ -379,6 +401,8 @@ and that works only if the headings are real.
 Failure-mode check: **with every style removed, is the page still in order and easy to skim?**
 
 ## Style with single classes in ordered layers, and never win an argument with !important [R:specificity-stays-flat-with-layers]
+
+> Partly held by lint:relearn/in-a-layer + lint:selector-max-id + lint:declaration-no-important where the controls pack is installed; a pseudo-class or an attribute added only for its weight, and styles set by a script is held by this instruction alone, and without the pack so is the whole rule.
 
 ```css
 @layer reset, base, components, utilities;
@@ -402,4 +426,4 @@ With layers, the order in the first line decides, and the selector's weight coun
 
 Failure-mode check, for each new rule: **what must the next person write to override this?**
 
-<!-- relearn:generated v0.1.0 sha256=59d853cf4c2b4419cd2d6bc54c0a0ae1fec3b21f41fdab4d149962b9d676f645 rules=R:a-control-is-a-native-element,R:a-layout-follows-the-text-direction,R:a-layout-holds-at-320-pixels,R:a-page-follows-the-readers-settings,R:a-page-starts-with-five-lines,R:a-page-states-what-it-may-load,R:a-table-holds-data-and-names-its-headers,R:an-id-names-one-element-that-exists,R:an-image-says-what-it-is-for,R:colour-is-never-the-only-signal,R:every-field-has-a-label,R:focus-is-seen-and-comes-back,R:focus-moves-out-before-a-part-is-hidden,R:headings-and-landmarks-are-the-outline,R:specificity-stays-flat-with-layers -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=74a89c1d18df8a0555ad859f7fd690b416f82fafb1207a18a370e7254ca3d61f rules=R:a-control-is-a-native-element,R:a-layout-follows-the-text-direction,R:a-layout-holds-at-320-pixels,R:a-page-follows-the-readers-settings,R:a-page-starts-with-five-lines,R:a-page-states-what-it-may-load,R:a-table-holds-data-and-names-its-headers,R:an-id-names-one-element-that-exists,R:an-image-says-what-it-is-for,R:colour-is-never-the-only-signal,R:every-field-has-a-label,R:focus-is-seen-and-comes-back,R:focus-moves-out-before-a-part-is-hidden,R:headings-and-landmarks-are-the-outline,R:specificity-stays-flat-with-layers -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A timer's delay is a minimum, and one over 24.8 days fires at once [R:a-delay-is-a-minimum-and-has-a-ceiling]
 
+> Partly held by lint:no-restricted-globals + lint:no-restricted-imports + type:TS2345 where the controls pack is installed; time measured by counting ticks is held by this instruction alone, and without the pack so is the whole rule.
+
 ```js
 setTimeout(renew, 30 * 24 * 60 * 60 * 1000);   // 30 days: over the limit, so it fires now
 ```
@@ -35,4 +37,4 @@ Here `setTimeout` comes from `node:timers/promises`, and rejects when the signal
 Failure-mode check, for each timer: **can the delay pass 24 days, and what happens if the work outlasts
 it?**
 
-<!-- relearn:generated v0.1.0 sha256=c265e4bc4585a54781a2d7eac51f16e2d2ee752e874d1b2ae9771cc0531aee1d rules=R:a-delay-is-a-minimum-and-has-a-ceiling -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=6fde4dee4baa70a3957417766edc53422e49a021026e63be2c33d28d4188780a rules=R:a-delay-is-a-minimum-and-has-a-ceiling -- DO NOT EDIT; regenerate with `relearn build` -->

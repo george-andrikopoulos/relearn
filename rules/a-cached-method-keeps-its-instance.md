@@ -6,7 +6,7 @@ home = { kind = "domain", name = "python" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits pytest 614f5394b; poetry dba8df11; pip 24f460085; django c88b304cc2 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:typed:cached-method + lint:typed:cache-holds-argument + lint:typed:endless-cache", uncovered = "whether a key that comes from outside is short enough to keep", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Three projects had removed it from their methods. Django had a security fix for the other half: a language code of any length, sent by a client, was kept as a cache key. The example ran on Python 3.12 and 3.14."
 +++
 

@@ -7,7 +7,7 @@ applies_to = ["rust", "python"]
 created = "2026-12-12"
 origin = "codified"
 source = "pyo3 0.30.1 API documentation, Python::detach and Ungil, https://docs.rs/pyo3/latest/pyo3/marker/struct.Python.html; PyO3 user guide, Parallelism and Migration, https://pyo3.rs/main/parallelism.html -- read 2026-12-12; extended from commits pyo3 e93393c8; polars d426c89bf, read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:binding-lint:core-call-while-attached + compiler:E0277 + pack-test:extension::longest_pause", uncovered = "a long loop written in the binding crate, in a call that the pause test does not list", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the PyO3 set. Escaping the GIL is one of the main reasons to move work into Rust, and the escape is not automatic: a Rust function runs attached unless it says otherwise, so the extension inherits the very serialisation it was written to avoid."
 +++
 

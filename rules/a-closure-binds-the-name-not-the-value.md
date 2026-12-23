@@ -6,7 +6,7 @@ home = { kind = "domain", name = "python" }
 created = "2026-12-12"
 origin = "codified"
 source = "Commits airflow af0a3770a6; poetry 113f9fa9 -- read 2026-12-23, for what was added that day"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:ruff:B023 + lint:typed:late-binding", uncovered = "a lambda that a function called from the loop makes from a shared, changing object", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Python set. It is a rule rather than a style note because nothing fails: every callback runs, every one produces a plausible result, and all of the results are about the same item."
 +++
 

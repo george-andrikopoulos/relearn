@@ -5,7 +5,7 @@ error_class = "Reading shared state, awaiting, and then writing a value computed
 home = { kind = "domain", name = "javascript" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:relearn/shared-state-in-async + lint:require-atomic-updates + type:TS2322", uncovered = "a decision made before the await, a field written after it, and two processes", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the JavaScript set. On Node 24, two overlapping payments of 30 and 50 from a balance of 100 left 50 and not 20."
 +++
 

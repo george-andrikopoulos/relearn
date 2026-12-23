@@ -5,7 +5,7 @@ error_class = "Writing `x || fallback`, `if (!x)` or loose `==` comparisons to m
 home = { kind = "domain", name = "javascript" }
 created = "2026-12-12"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:@typescript-eslint/prefer-nullish-coalescing + lint:@typescript-eslint/strict-boolean-expressions + lint:eqeqeq", uncovered = "one absent value in the codebase, and a `?.` that hides a missing value", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the TypeScript set. `||` was the only defaulting operator for most of the language's history, so it is the idiom in most existing code and most training text, and it is wrong for the more common question -- was a value supplied -- whenever zero or empty is legitimate."
 +++
 

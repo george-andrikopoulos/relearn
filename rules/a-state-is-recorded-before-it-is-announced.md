@@ -6,7 +6,7 @@ home = { kind = "domain", name = "shared-state" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits sqlx 5d3787ef; vector 655e4a936; grpc-go e4711283; celery 0a21142a; zfs acd414732; guava ebffd0d52 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:house_types::Pool", uncovered = "whether a wake, cancel or send outside the pool comes after its state is recorded", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Six projects in five languages had fixed the same order. In sqlx the cost was a counter that went below zero, wrapped to the largest number, and kept a worker thread at full load. In a small program with a pause between the two steps, the counter went below zero when the send came first, and never when the count did."
 +++
 

@@ -6,6 +6,8 @@ alwaysApply: false
 
 # JSON.stringify silently drops or changes what JSON cannot hold, so convert on purpose [R:json-drops-what-it-cannot-say]
 
+> Partly held by type:TS2322 + lint:no-restricted-properties + pack-property:what-was-sent-comes-back where the controls pack is installed; a logger or another library that calls `JSON.stringify` for you is held by this instruction alone, and without the pack so is the whole rule.
+
 | Value | After `JSON.stringify` |
 |---|---|
 | `undefined` or a function, in an object | the key is gone |
@@ -30,4 +32,4 @@ Only the last row says that anything is wrong. An error logged as `{}` is the mo
 Failure-mode check, for each `JSON.stringify`: **what comes back from `JSON.parse`, for every type of
 field in it?**
 
-<!-- relearn:generated v0.1.0 sha256=894283615bb1fe695ba56866c59ed705c067b619f4020a5f31c4c22d0ebf4426 rules=R:json-drops-what-it-cannot-say -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=f967597658243ca878b6cfe388f6d66e72bd85fe7e85b52ce751958173ae6c0c rules=R:json-drops-what-it-cannot-say -- DO NOT EDIT; regenerate with `relearn build` -->

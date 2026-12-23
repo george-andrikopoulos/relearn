@@ -5,7 +5,7 @@ error_class = "Loading scripts, fonts and styles from wherever is convenient, wi
 home = { kind = "domain", name = "html" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:relearn/inline-script + lint:require-sri + pack-test:html/csp.mjs", uncovered = "a page whose header no test reads, and an allowed host that serves what an attacker wants", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the HTML and CSS set. In Edge 159, under `script-src` with a hash that did not match, an inline script did not run; without a policy, HTML inserted through `innerHTML` ran its `onerror`."
 +++
 

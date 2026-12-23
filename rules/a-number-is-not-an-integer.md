@@ -5,7 +5,7 @@ error_class = "Treating `number` as an integer type -- holding 64-bit identifier
 home = { kind = "domain", name = "javascript" }
 created = "2026-12-12"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:relearn/text-to-number + lint:no-restricted-properties + type:TS2345", uncovered = "a database driver that answers a rounded number, and a sum that grows past 2^53", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the TypeScript set. The global layer already forbids binary floating point for money; this rule exists because in this language every number is binary floating point, so the same hazard reaches identifiers and counters, and `JSON.parse` applies it to data before any code sees it."
 +++
 

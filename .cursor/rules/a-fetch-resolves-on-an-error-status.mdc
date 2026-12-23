@@ -6,6 +6,8 @@ alwaysApply: false
 
 # fetch resolves on a 404 or a 500 and sets no deadline: check ok, and pass a timeout [R:a-fetch-resolves-on-an-error-status]
 
+> Partly held by lint:no-restricted-globals + lint:no-restricted-imports + pack-test:lib/http.ts where the controls pack is installed; retries with no limit, and another HTTP library that resolves on an error status is held by this instruction alone, and without the pack so is the whole rule.
+
 `fetch` rejects when there is no response: no network, a refused connection, an abort. Any response at
 all is a success to it, a 500 included.
 
@@ -29,4 +31,4 @@ const order = parseOrder(await res.json());
 Failure-mode check, for each request: **what does this code do with a 500, and with a server that
 never answers?**
 
-<!-- relearn:generated v0.1.0 sha256=ebeda5b9f363f6cf005cdfdc36485ed1bf84a6b4c6f0539dd9bca08d34962069 rules=R:a-fetch-resolves-on-an-error-status -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=0eeb695a078ba0e27f2efe8900330a0369e3b508726afc8fb71d0144468c1655 rules=R:a-fetch-resolves-on-an-error-status -- DO NOT EDIT; regenerate with `relearn build` -->

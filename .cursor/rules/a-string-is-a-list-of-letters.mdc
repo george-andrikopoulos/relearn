@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A function that wants several strings refuses a single string [R:a-string-is-a-list-of-letters]
 
+> Partly held by type:lib.shapes.SequenceNotStr + lint:typed:bare-string-fits + lint:typed:string-passed-as-list where the controls pack is installed; a string given to a parameter of a wider type, such as Iterable[object] is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits airflow b528a94154, 154e3c8cdf, 906ce986e9, 24d41b8909; django 84d7c93feb, f19284b85a; redis-py 0f3a2eb -- read 2026-12-23.
 
 A `str` is a `Sequence[str]`. Its items are its letters. The type checker agrees, so nobody complains.
@@ -35,4 +37,4 @@ Failure-mode check: **what does this function do if somebody forgets the bracket
 
 The checker that holds the first point is `[R:a-type-hint-is-checked-or-it-is-a-comment]`.
 
-<!-- relearn:generated v0.1.0 sha256=579148765f7644ee052548a4b772ad635aaee6273618db180763f90db5c1f885 rules=R:a-string-is-a-list-of-letters -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=bf3e643dd83367c221d42450d06f8a3ff3acf67a2915ab7139a798c1118e8776 rules=R:a-string-is-a-list-of-letters -- DO NOT EDIT; regenerate with `relearn build` -->

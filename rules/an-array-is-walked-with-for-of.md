@@ -5,7 +5,7 @@ error_class = "Using `for...in` on an array, which gives string keys and include
 home = { kind = "domain", name = "javascript" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:no-restricted-syntax + lint:@typescript-eslint/no-array-delete + lint:unicorn/no-new-array", uncovered = "adding or removing while walking, and a hole made by writing past the end", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the JavaScript set. On Node 24, `for...in` over a two-element array gave the strings \"0\" and \"1\" and a property added to the prototype, and `new Array(3).map(() => 1)` filled nothing."
 +++
 

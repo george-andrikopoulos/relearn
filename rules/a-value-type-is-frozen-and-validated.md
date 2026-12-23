@@ -5,7 +5,7 @@ error_class = "Modelling domain values as bare dicts, tuples or mutable classes,
 home = { kind = "domain", name = "python" }
 created = "2026-12-12"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:typed:dataclass-not-frozen + lint:typed:mutable-field-in-frozen + lint:ruff:S101", uncovered = "a dict or tuple used as a record, and a constructor that checks nothing", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Python set. Python can make no field private and no constructor exclusive, so the global rule about unrepresentable illegal states can only be approximated here; this rule fixes the approximation as the default shape rather than leaving it to care."
 +++
 

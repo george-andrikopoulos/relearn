@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Every page states its doctype, language, encoding, viewport and title [R:a-page-starts-with-five-lines]
 
+> Partly held by lint:relearn/page-start + pack-test:page/start where the controls pack is installed; a `lang` or a title that is present and wrong is held by this instruction alone, and without the pack so is the whole rule.
+
 ```html
 <!doctype html>
 <html lang="en">
@@ -33,4 +35,4 @@ alwaysApply: false
 
 Failure-mode check, for each template: **do these five come from one shared place, or from memory?**
 
-<!-- relearn:generated v0.1.0 sha256=f1b29a39a3048fc18be06fcf5468cce38f216c1adfceeb5ce305f76569eb7138 rules=R:a-page-starts-with-five-lines -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=2b237c079f85ac1d80d51d7e6927134ede122f110b6e29f6ef80356ae2d89043 rules=R:a-page-starts-with-five-lines -- DO NOT EDIT; regenerate with `relearn build` -->

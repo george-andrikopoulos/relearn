@@ -1,0 +1,10 @@
+R:a-boundary-crossing-is-not-free	lint:typed:native-call-per-element + lint:binding-lint:copied-buffer	a crossing that copies strings, dicts or a returned list, and whether the call was measured from Python
+R:a-panic-never-crosses-into-python	lint:clippy::unwrap_used + lint:clippy::indexing_slicing + pack-property:extension::never_panics	a panic inside a crate or std that the generated values did not reach
+R:a-pyclass-borrow-is-checked-at-runtime	lint:binding-lint:pyclass-not-frozen	-
+R:a-pyclass-holding-python-objects-traverses-them	lint:binding-lint:python-field-untraversed + pack-test:extension::is_collected	a field whose type is in another crate, in a class that the test does not list
+R:a-rust-error-maps-to-a-python-exception-type	lint:binding-lint:error-as-text + lint:binding-lint:variants-share-an-exception + compiler:E0004	a sentence as the only content of KeyError, TypeError or another named exception
+R:detach-from-the-interpreter-for-long-rust-work	lint:binding-lint:core-call-while-attached + compiler:E0277 + pack-test:extension::longest_pause	a long loop written in the binding crate, in a call that the pause test does not list
+R:never-block-on-a-rust-lock-while-attached	lint:clippy::disallowed_methods[std::sync::Mutex::lock] + lint:clippy::disallowed_types[std::sync::LazyLock]	a wait inside another crate, and a for loop over a channel
+R:parse-python-input-at-the-pyo3-boundary	lint:binding-lint:untyped-argument + lint:binding-lint:sentinel-default + lint:binding-lint:core-knows-python	a raw number or text that the body checks, where a domain type belongs
+R:ship-type-stubs-with-the-extension	pack-property:extension::keeps_its_stub + pack-test:extension::stub_of	the types that a stub written by hand gives to a method
+R:test-the-extension-through-python	pack-test:extension::Calls + pack-test:extension::is_installed + lint:binding-lint:not-exported	whether a test asserts the result and the exception type of each call

@@ -6,6 +6,8 @@ alwaysApply: true
 
 # Update the doc in the same change as the thing it describes [R:doc-currency]
 
+> Partly held by pack-test:doc-names-a-gone-path + pack-test:doc-command-exists where the controls pack is installed; whether a path or command that is still there behaves as the document says is held by this instruction alone, and without the pack so is the whole rule.
+
 > Has recurred 1 time(s) since it was written; most recently 2026-09-13.
 
 When you change a process, a format or an artifact, update every checked-in description of it in
@@ -32,4 +34,4 @@ still true?**
   citation would have dangled. It was ported into this library on 2026-08-25. The citation above
   is now a live reference, and this line records why it was not one before.
 
-<!-- relearn:generated v0.1.0 sha256=1e20a39ef103a843d247f4e5a4ae1ef1cd3bf554cd074ebb4fae1e63c3352bf4 rules=R:doc-currency -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=382d09aad71636ada67f15679839eb84b5a7b8eb0176a7109d8862caea38f803 rules=R:doc-currency -- DO NOT EDIT; regenerate with `relearn build` -->

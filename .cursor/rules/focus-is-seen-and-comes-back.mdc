@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Keyboard focus is always visible, follows the reading order, and returns where it came from [R:focus-is-seen-and-comes-back]
 
+> Partly held by pack-test:page/focus-not-seen + pack-test:dialog/focus-does-not-come-back + lint:declaration-property-value-disallowed-list where the controls pack is installed; where the focus goes after a deletion, and a page or a dialog that no test opens is held by this instruction alone, and without the pack so is the whole rule.
+
 ```css
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 ```
@@ -29,4 +31,4 @@ alwaysApply: false
 
 Failure-mode check: **press Tab from top to bottom. Is it clear at every moment where you are?**
 
-<!-- relearn:generated v0.1.0 sha256=7ac351dbc44abab3e81064e13d7f3ca8a58a78b6920ca48eead0272cdb885e0e rules=R:focus-is-seen-and-comes-back -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=3b33bedcc8e4dbc10557db7747b4499277652402df2b6e5cefb09e0aadb18c3d rules=R:focus-is-seen-and-comes-back -- DO NOT EDIT; regenerate with `relearn build` -->

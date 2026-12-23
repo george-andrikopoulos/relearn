@@ -1,11 +1,13 @@
 ---
 name: domain-shared-state
-description: "Engineering discipline for working in shared-state. Covers: a check before the lock is made again inside; a file is on disk before its name points to it; a rename stays on one file system; a state is recorded before it is announced; a wakeup finds only those who sleep; a worker that stops tells its waiters; an argument is read not edited; only your own code runs under a lock"
+description: "Engineering discipline for working in shared-state. Covers: a rename stays on one file system; a wakeup finds only those who sleep; a check before the lock is made again inside; a file is on disk before its name points to it; a state is recorded before it is announced; a worker that stops tells its waiters; an argument is read not edited; only your own code runs under a lock"
 ---
 
 # domain: shared-state rules
 
 ## Repeat a check after you get the lock, and compare the thing itself, not only its name [R:a-check-before-the-lock-is-made-again-inside]
+
+> Partly held by type:house_types::OnceMap + lint:clippy::disallowed_types[std::sync::Mutex] where the controls pack is installed; whether a check in one lock call and the act in the next, or state outside the process, can race is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits nvm 739a1f2; zfs a2dee0d84; h2 be12983; kafka 23d53d245f; caddy 99687582; trpc 65cfaadc -- in shell, C, Rust, Java, Go and TypeScript -- read 2026-12-23.
 
@@ -37,6 +39,8 @@ the line that uses it?**
 (SQL) are the same mistake where there is no lock.
 
 ## Sync a file before you rename it, and sync its directory before you rely on the new name [R:a-file-is-on-disk-before-its-name-points-to-it]
+
+> Partly held by type:house_types::Staged + lint:clippy::disallowed_methods[std::fs::rename] where the controls pack is installed; whether a rename by a script or an unlisted crate syncs the file first is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits etcd cf31e1f60, 780ec6178; pebble 79b311b8, 15b500fb, d9a912e8; prometheus 5ea6bdca1, e46ec89de; neon f3e4f85e, cde1654d; tantivy c3cc9340; raft-engine 29a4e7c -- read 2026-12-23.
 
@@ -104,6 +108,8 @@ Failure-mode check: **are these two paths on one file system on every machine, a
 What must be synced before and after the rename is `[R:a-file-is-on-disk-before-its-name-points-to-it]`.
 
 ## Finish the record before the step that lets anyone else act on it [R:a-state-is-recorded-before-it-is-announced]
+
+> Partly held by type:house_types::Pool where the controls pack is installed; whether a wake, cancel or send outside the pool comes after its state is recorded is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits sqlx 5d3787ef; vector 655e4a936; grpc-go e4711283; celery 0a21142a; zfs acd414732; guava ebffd0d52 -- read 2026-12-23.
 
@@ -188,6 +194,8 @@ does not keep its waker is `[R:a-poll-keeps-the-latest-waker]`.
 
 ## Every way out of a worker answers those who wait for it [R:a-worker-that-stops-tells-its-waiters]
 
+> Partly held by type:house_types::Reply where the controls pack is installed; whether a worker that hangs, or a promise made without Reply, tells its waiters is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits neon 72b3c9cd, 517a3d0d; consul 0ac8ae6c3; moby f138a5bba9; h2 30998f2; celery 992e9b5d; netty 1cc6a79d4, 3e8052465; undici 9ceae23f; trpc 89c7140c -- in Rust, Go, Python, Java and JavaScript -- read 2026-12-23.
 
 The normal path answers. The hang is on another path: an early return, a shutdown, a cancel, an error
@@ -218,6 +226,8 @@ The waiter's half is `[R:every-outside-wait-has-a-deadline]` in tokio and
 `[R:every-goroutine-has-a-way-to-stop]` in Go.
 
 ## Copy an object you were given before you change it, down to the part you change [R:an-argument-is-read-not-edited]
+
+> Partly held by type:Deep + lint:eslint:no-param-reassign where the controls pack is installed; whether a list method, a second name or Object.assign edits the argument, or a reference to it is kept is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits moby 9ebbf652bd; go 350118666d; go-redis 46ddf76; quic-go 5626d56b; fastify 5c081d4b; deno 3c5584106; vite b4bf59686; typeorm b8dbca51; socket.io a3961e05; urllib3 8afb98b; polars 3f58c8fc9; celery 028df35e -- read 2026-12-23.
 
@@ -252,6 +262,8 @@ Python's shared default value is `[R:a-default-argument-is-evaluated-once]`. How
 
 ## Under a lock, run only code that you can see to its end [R:only-your-own-code-runs-under-a-lock]
 
+> Partly held by type:house_types::EventLock + lint:clippy::disallowed_types[std::sync::Mutex] where the controls pack is installed; whether a blocking send, or the drop of a foreign value, runs inside the closure is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits h2 ab6f148; celery 30838641, 30402bd0; minio 22aa16ab, 3415c4dd; consul 1b3b4fc65; kafka 1808171138; spring-framework 66cce0bb3b, 50a26dbe97 -- in Rust, Python, Go and Java -- read 2026-12-23.
 
 A lock is safe to hold while you can name every line that runs until it is released. A call that leaves
@@ -279,4 +291,4 @@ no lock and waits for nothing?**
 Local forms: `[R:shared-state-is-locked-or-owned]` (Go), `[R:a-lock-is-hidden-behind-sync-methods]`
 (tokio), `[R:never-block-on-a-rust-lock-while-attached]` (pyo3).
 
-<!-- relearn:generated v0.1.0 sha256=e7725aec9b0e8c58cafadeb053f1020a3cdcf654efb951ee192537bd6f201cc0 rules=R:a-check-before-the-lock-is-made-again-inside,R:a-file-is-on-disk-before-its-name-points-to-it,R:a-rename-stays-on-one-file-system,R:a-state-is-recorded-before-it-is-announced,R:a-wakeup-finds-only-those-who-sleep,R:a-worker-that-stops-tells-its-waiters,R:an-argument-is-read-not-edited,R:only-your-own-code-runs-under-a-lock -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=e2fa669476c39209100beae443cfbad9c743fabfc0dd74c25bcc4e59f8e68f6f rules=R:a-check-before-the-lock-is-made-again-inside,R:a-file-is-on-disk-before-its-name-points-to-it,R:a-rename-stays-on-one-file-system,R:a-state-is-recorded-before-it-is-announced,R:a-wakeup-finds-only-those-who-sleep,R:a-worker-that-stops-tells-its-waiters,R:an-argument-is-read-not-edited,R:only-your-own-code-runs-under-a-lock -- DO NOT EDIT; regenerate with `relearn build` -->

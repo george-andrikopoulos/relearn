@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A caught value is unknown: narrow it, chain the cause, and throw Errors that name what failed [R:a-caught-value-is-unknown]
 
+> Partly held by lint:relearn/cause-kept + lint:@typescript-eslint/only-throw-error + compiler:TS18046 where the controls pack is installed; a cause lost in a helper that throws for you, and catching more than you can handle is held by this instruction alone, and without the pack so is the whole rule.
+
 `throw` accepts any value, so a `catch` binding has no type the checker can promise. With
 `useUnknownInCatchVariables` (part of `strict` since 4.4) it is `unknown`, which is the truth;
 `catch (e: any)` puts the lie back.
@@ -41,4 +43,4 @@ try {
 Failure-mode check, for every handler: **what can actually arrive in this binding, and what does
 the handler do if it is not an Error?**
 
-<!-- relearn:generated v0.1.0 sha256=b256bfe23aa880c9dca229af856fe1692eeb02e40277fcc66ef3b7aed2fafa08 rules=R:a-caught-value-is-unknown -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=4a217cdadacbbf0f2962cca5547cf9b21b0a0a2eefc76e08d355aefec4fcf9a9 rules=R:a-caught-value-is-unknown -- DO NOT EDIT; regenerate with `relearn build` -->

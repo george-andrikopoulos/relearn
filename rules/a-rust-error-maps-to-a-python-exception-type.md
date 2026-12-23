@@ -7,7 +7,7 @@ applies_to = ["rust", "python"]
 created = "2026-12-12"
 origin = "codified"
 source = "PyO3 user guide, Python exceptions, https://pyo3.rs/main/exception.html -- read 2026-12-12; extended from commits vortex b34597ed6; polars cf06354f5; pydantic-core 1a17d42, read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:binding-lint:error-as-text + lint:binding-lint:variants-share-an-exception + compiler:E0004", uncovered = "a sentence as the only content of KeyError, TypeError or another named exception", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the PyO3 set. Both disciplines this corpus carries insist that a failure is a type with fields -- an error enum in Rust, an exception hierarchy in Python -- and the boundary between them is the one place the shortest code throws both away, because `to_string()` compiles and a string is accepted everywhere."
 +++
 

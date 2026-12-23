@@ -5,7 +5,7 @@ error_class = "Running npm's `install` in CI instead of its `ci`, which may reso
 home = { kind = "domain", name = "javascript" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-test:.npmrc + pack-detector:ci-install + pack-detector:npx-fetches", uncovered = "a package that acts when it is imported, and an install in a script that CI calls", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the JavaScript set. With TypeScript not installed, `npx tsc` offered to fetch `tsc@2.0.4`, a package that is not the TypeScript compiler. npm 11.19 has `ignore-scripts` off by default."
 +++
 

@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A forked child inherits locks and sockets but no threads: rebuild them, or do not fork [R:a-forked-child-has-locks-and-no-threads]
 
+> Partly held by lint:ruff:TID251[os.fork] + lint:typed:start-method-not-named + pack-test:lib.runtime_guards where the controls pack is installed; a fork by a library, or with an open connection and no thread is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits redis-py 92371c8, e33e622; celery ef3237d2, 8ef663e8; trio a5bb531f; cpython 3a7df632c9; tornado 2535c7aa -- read 2026-12-23.
 
 `fork` copies the memory and the file descriptors, and only the thread that called it.
@@ -44,4 +46,4 @@ open?**
 A lock that a thread waits for is `[R:the-gil-is-not-a-lock]`. An extension module with threads of its own is
 `[R:a-rust-thread-pool-does-not-survive-a-fork]`.
 
-<!-- relearn:generated v0.1.0 sha256=23ef66e3965956c677eb2ce53c7c24e79105077b6e083c2582c326c2b9908beb rules=R:a-forked-child-has-locks-and-no-threads -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=1dcb81b986efca4646088406f1b7ef919a7b0fa19204f052364cdea8ad1f72bb rules=R:a-forked-child-has-locks-and-no-threads -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -6,7 +6,7 @@ home = { kind = "domain", name = "pyo3" }
 applies_to = ["rust", "python"]
 created = "2026-12-12"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:binding-lint:untyped-argument + lint:binding-lint:sentinel-default + lint:binding-lint:core-knows-python", uncovered = "a raw number or text that the body checks, where a domain type belongs", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the PyO3 set. Parse-don't-validate needs a perimeter, and in an extension module the perimeter is drawn by the binding layer or not at all: PyO3 makes it easy to pass the interpreter's types inward, and every function that accepts them becomes a place where validation must be repeated and a place that cannot run without Python."
 +++
 

@@ -6,7 +6,7 @@ home = { kind = "domain", name = "prose" }
 created = "2026-12-21"
 origin = "codified"
 source = "digital.gov Plain language guide, Writing (the current adaptation of the Federal Plain Language Guidelines; the 2011 PDF now redirects to it), Use positive language, Avoid double negatives, and Avoid exceptions to exceptions -- read 2026-12-21"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:vale:House.SayWhatToDo", uncovered = "whether a single negative hides what is allowed", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the prose set, after measuring rules/ at commit 20920cc. Across the library there is a not, no or never every 40 words; in make-illegal-states-unrepresentable, one every 12."
 +++
 

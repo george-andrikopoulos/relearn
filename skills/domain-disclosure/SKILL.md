@@ -231,7 +231,7 @@ FROM, nothing covers the destination.
 
 ## Tool attribution is off by decision and verified, never off by assumption [R:no-tool-attribution-in-public-artefacts]
 
-> Partly enforced by hook:no-tool-attribution; trailers passed inline to git commit, the tool's own attribution setting, document metadata, and history already pushed is held by this instruction alone.
+> Partly enforced by hook:no-tool-attribution, and by pack-test:no-tool-trailer where the controls pack is installed; trailers passed inline to git commit, the tool's own attribution setting, document metadata, and history already pushed is held by this instruction alone.
 
 Attribution a tool inserts on your behalf is **off by decision and verified**, never off by
 assumption. The default is on, and the artefact is published. Commit trailers, generated-file
@@ -273,7 +273,7 @@ and have I looked at that rather than at a document about it?**
 
 ## Report the hit, never the match [R:report-the-hit-not-the-match]
 
-> Partly enforced by hook:banned-name-in-output; a secret that is neither on a banned-terms digest list nor in a file named on the machine's secret-files list -- a generated value the operator never listed, or one that appears JSON-escaped; output of a tool outside the hook's matcher, such as Read; and, for everything the hook does cover, the first printing, because it runs after the tool and can only stop the leak being repeated is held by this instruction alone.
+> Partly enforced by hook:banned-name-in-output, and by pack-detector:secret-file-is-not-printed where the controls pack is installed; a secret that is neither on a banned-terms digest list nor in a file named on the machine's secret-files list -- a generated value the operator never listed, or one that appears JSON-escaped; output of a tool outside the hook's matcher, such as Read; and, for everything the hook does cover, the first printing, because it runs after the tool and can only stop the leak being repeated is held by this instruction alone.
 
 > Has recurred 2 time(s) since it was written; most recently 2026-12-01.
 
@@ -316,7 +316,7 @@ it?**
 
 ## A repository is created private; going public is an explicit decision [R:repository-private-by-default]
 
-> Partly enforced by hook:no-public-repo-create; a create typed at a shell prompt, through the web UI or through the REST API -- the hook reads written files, not commands is held by this instruction alone.
+> Partly enforced by hook:no-public-repo-create, and by pack-detector:ask-before[public-repository] + pack-detector:ask-before[made-public] where the controls pack is installed; a create typed at a shell prompt, through the web UI or through the REST API -- the hook reads written files, not commands is held by this instruction alone.
 
 A new repository is created **private**. Going public is a decision somebody takes, states and
 can point at. The asymmetry is the whole argument: one default has an undo, and the other has not.
@@ -343,4 +343,4 @@ Exception:  gh repo create my-tool --public --source . # allow:public-repo: the 
 
 Failure-mode check, at creation: **did I choose this visibility, or accept it?**
 
-<!-- relearn:generated v0.1.0 sha256=6e70d4779c5e71b791e6f501bc33b23a9489d9f900b9954385e2d8addd12ad54 rules=R:a-mask-knows-one-spelling,R:a-secret-is-a-type-that-will-not-print,R:a-secret-is-not-an-argument,R:a-stored-secret-is-never-read-back,R:a-url-can-hold-a-password,R:employer-identity-not-in-public-artefacts,R:names-travel-with-the-quote,R:no-tool-attribution-in-public-artefacts,R:report-the-hit-not-the-match,R:repository-private-by-default -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=7ce46e198d57356ceffc6ec51705171f14c9347cc596d732844a98e25490b860 rules=R:a-mask-knows-one-spelling,R:a-secret-is-a-type-that-will-not-print,R:a-secret-is-not-an-argument,R:a-stored-secret-is-never-read-back,R:a-url-can-hold-a-password,R:employer-identity-not-in-public-artefacts,R:names-travel-with-the-quote,R:no-tool-attribution-in-public-artefacts,R:report-the-hit-not-the-match,R:repository-private-by-default -- DO NOT EDIT; regenerate with `relearn build` -->

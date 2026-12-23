@@ -10,6 +10,8 @@ paths:
 
 > Written for the rust and python audiences.
 
+> Partly held by lint:typed:native-call-per-element + lint:binding-lint:copied-buffer where the controls pack is installed; a crossing that copies strings, dicts or a returned list, and whether the call was measured from Python is held by this instruction alone, and without the pack so is the whole rule.
+
 An extension is fast where Rust runs for a long time per crossing. Every call pays for
 argument parsing, for converting each argument, and for converting the result — and the
 conversions are copies. Extracting a `Vec<f64>` from a list visits and converts every element;
@@ -77,6 +79,8 @@ Letting other threads run is `[R:detach-from-the-interpreter-for-long-rust-work]
 
 > Written for the rust and python audiences.
 
+> Partly held by lint:clippy::unwrap_used + lint:clippy::indexing_slicing + pack-property:extension::never_panics where the controls pack is installed; a panic inside a crate or std that the generated values did not reach is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from pyo3 0.30.1 API documentation, PanicException, https://docs.rs/pyo3/latest/pyo3/panic/struct.PanicException.html -- read 2026-12-12; extended from commits pydantic-core ea443ba; rpds cfdf53b, read 2026-12-23.
 
 PyO3 catches a panic at the boundary and raises `pyo3_runtime.PanicException`. Its
@@ -123,6 +127,8 @@ what does a Python `except Exception` around the call see?**
 
 > Written for the rust and python audiences.
 
+> Held by lint:binding-lint:pyclass-not-frozen where the controls pack is installed; elsewhere by this instruction alone.
+
 > Written down from PyO3 user guide, Python classes and Free-threading, https://pyo3.rs/main/class.html and https://pyo3.rs/main/free-threading.html -- read 2026-12-12.
 
 Python can hold any number of references to a `#[pyclass]` instance, so PyO3 cannot prove
@@ -168,6 +174,8 @@ while this borrow is held, and can that code reach this object?**
 
 > Written for the rust and python audiences.
 
+> Partly held by lint:binding-lint:python-field-untraversed + pack-test:extension::is_collected where the controls pack is installed; a field whose type is in another crate, in a class that the test does not list is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from PyO3 user guide, Garbage Collector Integration, https://pyo3.rs/main/class/protocols.html -- read 2026-12-12.
 
 CPython frees most objects by reference counting and finds the rest — cycles — with a
@@ -201,7 +209,8 @@ impl Emitter {
   maps too, and does nothing else: it only calls `visit.call`. It must not run Python code or
   create Python objects, and PyO3 panics if it tries to attach to the interpreter there.
 * **`__clear__` drops those references**, which is how the collector breaks a cycle once it
-  has found one.
+  has found one. A `frozen` class (`[R:a-pyclass-borrow-is-checked-at-runtime]`) takes `&self` there: keep the
+  references in a `Mutex`, use `try_lock` in both methods, and drop them after the lock is free.
 * **Prefer not to hold Python objects at all.** A struct that stores Rust data and receives
   callbacks as arguments per call creates no cycle. Hold a `Py<T>` when the lifetime genuinely
   needs it, and add both methods in the same change as the field.
@@ -250,6 +259,8 @@ Python's own exceptions are `[R:an-exception-survives-pickling]`.
 ## Each Rust error variant maps to a named Python exception type, never to a message string [R:a-rust-error-maps-to-a-python-exception-type]
 
 > Written for the rust and python audiences.
+
+> Partly held by lint:binding-lint:error-as-text + lint:binding-lint:variants-share-an-exception + compiler:E0004 where the controls pack is installed; a sentence as the only content of KeyError, TypeError or another named exception is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from PyO3 user guide, Python exceptions, https://pyo3.rs/main/exception.html -- read 2026-12-12; extended from commits vortex b34597ed6; polars cf06354f5; pydantic-core 1a17d42, read 2026-12-23.
 
@@ -338,6 +349,8 @@ The Python side is `[R:a-forked-child-has-locks-and-no-threads]`.
 
 > Written for the rust and python audiences.
 
+> Partly held by lint:binding-lint:core-call-while-attached + compiler:E0277 + pack-test:extension::longest_pause where the controls pack is installed; a long loop written in the binding crate, in a call that the pause test does not list is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from pyo3 0.30.1 API documentation, Python::detach and Ungil, https://docs.rs/pyo3/latest/pyo3/marker/struct.Python.html; PyO3 user guide, Parallelism and Migration, https://pyo3.rs/main/parallelism.html -- read 2026-12-12; extended from commits pyo3 e93393c8; polars d426c89bf, read 2026-12-23.
 
 A function called from Python runs attached to the interpreter. On a GIL-enabled build it
@@ -375,6 +388,8 @@ make progress — and if not, was that decided?**
 ## Never wait for a Rust lock, an initialiser or a worker thread while attached to the interpreter [R:never-block-on-a-rust-lock-while-attached]
 
 > Written for the rust and python audiences.
+
+> Partly held by lint:clippy::disallowed_methods[std::sync::Mutex::lock] + lint:clippy::disallowed_types[std::sync::LazyLock] where the controls pack is installed; a wait inside another crate, and a for loop over a channel is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from PyO3 user guide, FAQ and Free-threading, https://pyo3.rs/main/faq.html and https://pyo3.rs/main/free-threading.html -- read 2026-12-12; extended from commits qiskit 2440bbb99, a58029e23; Daft 10f1596c5; polars bace552ec, fd4ddde70, 32e7ee9f9, 9398fe91b; obstore 62f8487; vortex cca42a9d3; safetensors 5161af8, read 2026-12-23.
 
@@ -418,8 +433,9 @@ the same tools for the same cycle. There a wait inside the initialiser is harmle
 collection is not: it stops every attached thread first. On 3.14t two threads hung for ever in a
 `OnceLock` whose initialiser called `gc.collect()`.
 
-clippy holds this rule in the binding crate: list `std::sync::Mutex::lock`, `OnceLock::get_or_init` and
-`Once::call_once` under `disallowed-methods` in `clippy.toml`, and `LazyLock` under `disallowed-types`.
+clippy holds this rule in the binding crate: list `std::sync::Mutex::lock`, `RwLock::read` and `write`,
+`OnceLock::get_or_init`, `Once::call_once`, `Condvar::wait`, `mpsc::Receiver::recv` and `JoinHandle::join`
+under `disallowed-methods` in `clippy.toml`, and `LazyLock` under `disallowed-types`.
 
 Failure-mode check, for every lock or lazy initialiser reachable from an exposed function:
 **can the code holding it reach a Python call, and is anyone attached while waiting for it?**
@@ -427,6 +443,8 @@ Failure-mode check, for every lock or lazy initialiser reachable from an exposed
 ## Python input is parsed into Rust domain types at the PyO3 signature, and the core never sees the interpreter [R:parse-python-input-at-the-pyo3-boundary]
 
 > Written for the rust and python audiences.
+
+> Partly held by lint:binding-lint:untyped-argument + lint:binding-lint:sentinel-default + lint:binding-lint:core-knows-python where the controls pack is installed; a raw number or text that the body checks, where a domain type belongs is held by this instruction alone, and without the pack so is the whole rule.
 
 `[R:parse-dont-validate]` has its perimeter at the `#[pyfunction]` signature. PyO3 converts
 each argument with `FromPyObject` before the body runs and raises `TypeError` when conversion fails,
@@ -466,6 +484,8 @@ argument — and does the core crate depend on `pyo3`?**
 
 > Written for the rust and python audiences.
 
+> Partly held by pack-property:extension::keeps_its_stub + pack-test:extension::stub_of where the controls pack is installed; the types that a stub written by hand gives to a method is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from PyO3 user guide, Features (experimental-inspect), https://pyo3.rs/main/features.html -- read 2026-12-12.
 
 A type checker cannot read a shared library. Without a stub, mypy reports the import once
@@ -486,8 +506,11 @@ Python side receives none of that precision.
   the build. **It does not compare types**, because the module does not state them: a stub that said
   `(s: int) -> list[str]` for a function from `str` to `u16` passed. Only a test that calls each function
   with the types in its stub finds that. PyO3's `experimental-inspect` feature embeds introspection data
-  from which the `pyo3-introspection` crate can generate stubs; the guide calls it a first step, so treat a
-  generated stub as a draft that `stubtest` still checks.
+  from which the `pyo3-introspection` crate can generate stubs; `maturin build --generate-stubs`
+  (tried with maturin 1.17 and PyO3 0.30) writes the stub and `py.typed` into the wheel, so it cannot drift.
+  Read it once: `maturin generate-stubs` left out the names made by `create_exception!` and ended the stub
+  with a module `__getattr__`, which accepts every name. An exception written as
+  `#[pyclass(extends = PyException)]` was in the stub.
 * **Type-check the extension's Python tests strictly**, so the stubs are exercised by real
   calls as well as compared with the module.
 
@@ -497,6 +520,8 @@ at runtime?**
 ## An extension is tested by importing the built module from Python, not only by cargo test [R:test-the-extension-through-python]
 
 > Written for the rust and python audiences.
+
+> Partly held by pack-test:extension::Calls + pack-test:extension::is_installed + lint:binding-lint:not-exported where the controls pack is installed; whether a test asserts the result and the exception type of each call is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from PyO3 user guide, Building and distribution, FAQ, Features and Migration, https://pyo3.rs/main/building-and-distribution.html -- read 2026-12-12.
 
@@ -528,4 +553,4 @@ Python loads.
 Failure-mode check: **which line of PyO3-generated code did my tests execute — and did they
 import the module the way a user will?**
 
-<!-- relearn:generated v0.1.0 sha256=bf86e0539ee9917e78337149b2e1bf158bcdb6747e7ce15e852cfff868c4de11 rules=R:a-boundary-crossing-is-not-free,R:a-long-rust-call-answers-ctrl-c,R:a-panic-never-crosses-into-python,R:a-pyclass-borrow-is-checked-at-runtime,R:a-pyclass-holding-python-objects-traverses-them,R:a-pyclass-says-how-it-pickles,R:a-rust-error-maps-to-a-python-exception-type,R:a-rust-thread-pool-does-not-survive-a-fork,R:detach-from-the-interpreter-for-long-rust-work,R:never-block-on-a-rust-lock-while-attached,R:parse-python-input-at-the-pyo3-boundary,R:ship-type-stubs-with-the-extension,R:test-the-extension-through-python -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=0f64e2d1109b8c2c640b12715ae4da8dbd13272c8304bcada20e44f5a5397917 rules=R:a-boundary-crossing-is-not-free,R:a-long-rust-call-answers-ctrl-c,R:a-panic-never-crosses-into-python,R:a-pyclass-borrow-is-checked-at-runtime,R:a-pyclass-holding-python-objects-traverses-them,R:a-pyclass-says-how-it-pickles,R:a-rust-error-maps-to-a-python-exception-type,R:a-rust-thread-pool-does-not-survive-a-fork,R:detach-from-the-interpreter-for-long-rust-work,R:never-block-on-a-rust-lock-while-attached,R:parse-python-input-at-the-pyo3-boundary,R:ship-type-stubs-with-the-extension,R:test-the-extension-through-python -- DO NOT EDIT; regenerate with `relearn build` -->

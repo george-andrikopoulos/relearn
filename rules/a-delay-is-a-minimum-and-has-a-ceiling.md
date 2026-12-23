@@ -5,7 +5,7 @@ error_class = "Scheduling far ahead with `setTimeout`, whose delay overflows at 
 home = { kind = "domain", name = "javascript" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:no-restricted-globals + lint:no-restricted-imports + type:TS2345", uncovered = "time measured by counting ticks", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the JavaScript set. On Node 24, `setTimeout(resolve, 2 ** 31)` fired after 3 ms, with a warning."
 +++
 

@@ -1,11 +1,13 @@
 ---
 name: global
-description: "Engineering discipline that applies to every project and language. Covers: guarantee needs a reader; verdict survives the channel; check the claim you inherit; verify through production path; doc currency; measure the claim not a subset; no silent spend; prefer by construction; repair the lying artefact; signal needs a consequence; detector excludes own definitions; a wait is capped before it grows; add only what was asked; an ambiguous write target is a question; anchor outside the checked partys reach; delegate a fan out; diff against the known good state; evidence must discriminate; make illegal states unrepresentable; measure cost per task; no sentinel values; no stale push over fresh; one home per rule; review against contract not plan; search before you build; source practice from its artefact; wired artifact; money is not a float; no weak model for judgment; pin eol for executable text; price every dependency; reconcile wiring at start; revision integrity; case collision"
+description: "Engineering discipline that applies to every project and language. Covers: guarantee needs a reader; verdict survives the channel; check the claim you inherit; verify through production path; measure the claim not a subset; no silent spend; prefer by construction; repair the lying artefact; signal needs a consequence; detector excludes own definitions; doc currency; add only what was asked; anchor outside the checked partys reach; delegate a fan out; diff against the known good state; evidence must discriminate; measure cost per task; no sentinel values; one home per rule; search before you build; source practice from its artefact; wired artifact; a wait is capped before it grows; an ambiguous write target is a question; make illegal states unrepresentable; money is not a float; no stale push over fresh; no weak model for judgment; pin eol for executable text; price every dependency; reconcile wiring at start; review against contract not plan; revision integrity; case collision"
 ---
 
 # global rules
 
 ## Cap a timeout or a backoff before the arithmetic that can overflow it [R:a-wait-is-capped-before-it-grows]
+
+> Partly held by type:house_types::Backoff + lint:clippy::arithmetic_side_effects + lint:clippy::disallowed_methods[std::thread::sleep] where the controls pack is installed; whether a timer that takes a plain duration was given a capped one is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits nomad f00bff09f; consul 9a9040082; grpc-go cfb96008; prometheus ba860bfd0; go-redis 94f0b7c; tokio 5d5ca118, 13d4800f, 483e4b9e; reqwest ea3d9ca; tonic 6e7619e; rust-libp2p 2d8497b2, c1127039; hickory-dns 90c71b40; hyper dcdd6d10; tikv a3860711c -- read 2026-12-23.
 
@@ -98,6 +100,8 @@ reply as a suggestion.
   open. Here the target was plain, and more was written beside it.
 
 ## When the request does not fix what a write touches, ask before writing [R:an-ambiguous-write-target-is-a-question]
+
+> Partly held by pack-detector:ask-before[ambient-cluster] + pack-detector:ask-before[statement-without-where] + pack-detector:ask-before[sweep] where the controls pack is installed; whether a file, branch or service that the request left open was asked about is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Task Success Is Not Enough: Side-effect-Aware Evaluation of Tool-Using Language Model Agents (SABench), NeurIPS 2026 poster, https://neurips.cc/virtual/2026/poster/138911 (arXiv:2610.34167, listed in cs.AI 2026-10-27) -- abstract read 2026-10-27.
 
@@ -355,6 +359,8 @@ and run the diff experiment first.
 
 ## Update the doc in the same change as the thing it describes [R:doc-currency]
 
+> Partly held by pack-test:doc-names-a-gone-path + pack-test:doc-command-exists where the controls pack is installed; whether a path or command that is still there behaves as the document says is held by this instruction alone, and without the pack so is the whole rule.
+
 > Has recurred 1 time(s) since it was written; most recently 2026-09-13.
 
 When you change a process, a format or an artifact, update every checked-in description of it in
@@ -462,6 +468,8 @@ evidence. Here there is no check at all.
 
 ## Make illegal states unrepresentable [R:make-illegal-states-unrepresentable]
 
+> Partly held by pack-test:flag-beside-its-option where the controls pack is installed; whether two fields can contradict each other when their names do not show it is held by this instruction alone, and without the pack so is the whole rule.
+
 ```rust
 struct Job { running: bool, pid: Option<u32> }   // running: false, pid: Some(7) -- which is true?
 
@@ -532,7 +540,7 @@ The gate is `[R:prefer-by-construction]` applied to a number.
 
 ## Money is an exact quantity, and no binary float holds one [R:money-is-not-a-float]
 
-> Partly enforced by gate:scripts/no-float-money.sh (pre-push and CI, both platforms); the founding decision itself, which is the incident this rule was mined from -- a greenfield build has no declaration yet for a scan to read; every language but Rust, where `double` and `float` fail identically; a monetary field the vocabulary does not name; the whole division half -- a money type exposing `Div`, and a rounding mode defaulted on a caller's behalf; a cross-currency addition, which needs the currency in the type and cannot be read from a field name; a fixed-point type with a binary radix, which the scan reads as clean while the rounding is merely relocated; and any line marked `// money-scan: measured` is held by this instruction alone.
+> Partly enforced by gate:scripts/no-float-money.sh (pre-push and CI, both platforms), and by type:house_types::Money + lint:clippy::disallowed_types[f64] where the controls pack is installed; the founding decision itself, which is the incident this rule was mined from -- a greenfield build has no declaration yet for a scan to read; every language but Rust, where `double` and `float` fail identically; a monetary field the vocabulary does not name; the whole division half -- a money type exposing `Div`, and a rounding mode defaulted on a caller's behalf; a cross-currency addition, which needs the currency in the type and cannot be read from a field name; a fixed-point type with a binary radix, which the scan reads as clean while the rounding is merely relocated; and any line marked `// money-scan: measured` is held by this instruction alone.
 
 Money is an exact decimal quantity. No binary floating-point type holds one, and a money type
 does not expose division.
@@ -659,6 +667,8 @@ existed?** If the answer to the second half is no, you did not make a judgement 
 their call for them.
 
 ## Never push a stale copy over a fresher target [R:no-stale-push-over-fresh]
+
+> Partly held by pack-detector:ask-before[force-push] + pack-detector:ask-before[mirror-that-deletes] where the controls pack is installed; whether a plain copy replaces newer content, and which side is authoritative is held by this instruction alone, and without the pack so is the whole rule.
 
 ```text
 Run:     a sync script, with its apply and assume-yes flags
@@ -819,7 +829,7 @@ Failure-mode check: **could the next call site I write omit half of this and sti
 
 ## Every dependency is priced in the decisions log, and so is every dependency refused [R:price-every-dependency]
 
-> Partly enforced by test:tests/dependencies.rs; every repository but this one, and a dependency refused, which leaves no artefact is held by this instruction alone.
+> Partly enforced by test:tests/dependencies.rs, and by pack-test:dependency-has-a-reason where the controls pack is installed; every repository but this one, and a dependency refused, which leaves no artefact is held by this instruction alone.
 
 A crate arrives as one line in a manifest. It brings no design discussion and no diff worth
 reading, and nothing about it looks like a choice. The entry in the decisions log is what makes
@@ -957,6 +967,8 @@ landed.
   nothing.
 
 ## Review a change against the behaviour contract, never against the plan that produced it [R:review-against-contract-not-plan]
+
+> Partly held by pack-detector:review-names-its-contract where the controls pack is installed; whether the reviewer judges by the contract it was given, and any review in the same session is held by this instruction alone, and without the pack so is the whole rule.
 
 Plan code, scaffold code and reference implementations are **unreviewed input**. A faithful
 transcription of a defective template is still a defect. Review is worst at seeing the
@@ -1120,7 +1132,7 @@ describing what does not.
 
 ## A check's verdict reaches the decision intact, or the check did not run [R:verdict-survives-the-channel]
 
-> Partly enforced by hook:gate-verdict-intact (shell pipeline half) + hook:multiline-pattern-eol (multi-line shell edit patterns only); write paths that are not shell commands -- an API or service call whose caller-side return value reports dispatch rather than effect; a verdict read from a side channel that is structurally incapable of carrying a failure; and every shell edit that is not a multi-line pattern -- a missing interpreter, a single-line substitution matching nothing, an edit chained with ; ahead of the run that verifies it -- plus a counting instrument never calibrated on a known answer is held by this instruction alone.
+> Partly enforced by hook:gate-verdict-intact (shell pipeline half) + hook:multiline-pattern-eol (multi-line shell edit patterns only), and by pack-detector:edit-changed-something where the controls pack is installed; write paths that are not shell commands -- an API or service call whose caller-side return value reports dispatch rather than effect; a verdict read from a side channel that is structurally incapable of carrying a failure; and every shell edit that is not a multi-line pattern -- a missing interpreter, a single-line substitution matching nothing, an edit chained with ; ahead of the run that verifies it -- plus a counting instrument never calibrated on a known answer is held by this instruction alone.
 
 > Has recurred 3 time(s) since it was written; most recently 2026-09-26.
 
@@ -1216,4 +1228,4 @@ Failure-mode check: **what else in this system can produce the string my check a
 * `[R:guarantee-needs-a-reader]`: same family. That rule fires when nothing enforces the claim; this
   one fires when something does and accepts the wrong evidence.
 
-<!-- relearn:generated v0.1.0 sha256=403a2d521e3da000246779f600ea2e98e64618b4d215e3fde1247344c76e3761 rules=R:a-wait-is-capped-before-it-grows,R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=623f0ebf538ae76601cd13981135409b81a1e32df231a5fc906476c103868c68 rules=R:a-wait-is-capped-before-it-grows,R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact -- DO NOT EDIT; regenerate with `relearn build` -->

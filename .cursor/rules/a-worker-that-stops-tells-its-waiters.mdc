@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Every way out of a worker answers those who wait for it [R:a-worker-that-stops-tells-its-waiters]
 
+> Partly held by type:house_types::Reply where the controls pack is installed; whether a worker that hangs, or a promise made without Reply, tells its waiters is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits neon 72b3c9cd, 517a3d0d; consul 0ac8ae6c3; moby f138a5bba9; h2 30998f2; celery 992e9b5d; netty 1cc6a79d4, 3e8052465; undici 9ceae23f; trpc 89c7140c -- in Rust, Go, Python, Java and JavaScript -- read 2026-12-23.
 
 The normal path answers. The hang is on another path: an early return, a shutdown, a cancel, an error
@@ -35,4 +37,4 @@ Failure-mode check, for each `return` in this worker: **who is waiting now, and 
 The waiter's half is `[R:every-outside-wait-has-a-deadline]` in tokio and
 `[R:every-goroutine-has-a-way-to-stop]` in Go.
 
-<!-- relearn:generated v0.1.0 sha256=c03a7990dfe3d5dd2d6ebe7753b7338f6b04cb38e63328ab122f85aadae87661 rules=R:a-worker-that-stops-tells-its-waiters -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=81634e4cf5226388e1abead2963f78aa91bbc2346b96c15c80cbf2b31998c6d1 rules=R:a-worker-that-stops-tells-its-waiters -- DO NOT EDIT; regenerate with `relearn build` -->

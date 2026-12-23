@@ -8,6 +8,8 @@ paths:
 
 ## Types are checked by tsc in the gate, in strict mode; the bundler only strips them [R:a-bundler-strips-types-it-never-checks]
 
+> Partly held by compiler:TS2322 + compiler:TS18047 + compiler:TS2532 where the controls pack is installed; whether the gate runs `tsc`, and a hand-written declaration file is held by this instruction alone, and without the pack so is the whole rule.
+
 TypeScript's types exist only for the checker. The tools that turn `.ts` into running
 JavaScript — esbuild, swc, Vite, Bun, `tsx`, Node's own type stripping — remove the
 annotations and emit what is left. They do not check. A program full of type errors builds,
@@ -24,8 +26,8 @@ bundles and runs.
   the other rules in this set hold nothing.
 * **Write `strict` down.** It is on by default since TypeScript 6 and was off in 5, so without it the same
   file is checked in one place and not in the other.
-* **Keep TypeScript 6 beside 7 for the type-aware lints.** typescript-eslint 8.77 stops with an error on
-  TypeScript 7. Oxlint with `--type-aware` runs without it.
+* **Keep TypeScript 6 beside 7 for the type-aware lints.** typescript-eslint 8.76 and 8.77 stop with an
+  error on TypeScript 7. Oxlint with `--type-aware` runs without it.
 * **Suppressions are counted.** `// @ts-ignore` silences whatever error is on the next line,
   including one introduced later; `// @ts-expect-error` fails once the error it expects is
   gone, so it cannot outlive its reason. Use the second, with the reason beside it, and lint
@@ -71,6 +73,8 @@ The same test for the code is `[R:test-the-javascript-you-ship]`.
 
 ## States are a discriminated union, and every switch over one ends in a never check [R:a-discriminated-union-ends-in-never]
 
+> Partly held by lint:@typescript-eslint/switch-exhaustiveness-check + lint:relearn/state-as-flags + type:TS2345 where the controls pack is installed; a chain of `if` with no last arm, and flags whose names the lint does not know is held by this instruction alone, and without the pack so is the whole rule.
+
 ```ts
 type Fetch<T> =
   | { kind: "idle" }
@@ -115,6 +119,8 @@ Failure-mode check: **if a variant is added tomorrow, which functions stop compi
 that every one that branches on it?**
 
 ## Data from outside the program is unknown until a schema parses it, and the type is derived from the schema [R:a-response-is-unknown-until-parsed]
+
+> Partly held by lint:no-restricted-syntax + lint:no-restricted-properties + lint:relearn/claimed-type where the controls pack is installed; a package that declares a type it does not check, and a schema that is wrong is held by this instruction alone, and without the pack so is the whole rule.
 
 `JSON.parse` returns `any`, and so do `response.json()` and most drivers. Assigning the result
 to a typed variable is an assertion with the syntax of a declaration: the checker accepts it,
@@ -212,6 +218,8 @@ The flag itself is in `[R:a-bundler-strips-types-it-never-checks]`.
 
 ## `any`, `as` and `!` switch the checker off where they appear: use unknown and narrow [R:any-as-and-bang-switch-the-checker-off]
 
+> Partly held by lint:@typescript-eslint/no-explicit-any + lint:@typescript-eslint/no-unsafe-type-assertion + lint:@typescript-eslint/no-non-null-assertion where the controls pack is installed; whether the reason beside a disabled lint is true is held by this instruction alone, and without the pack so is the whole rule.
+
 Each of the three is the programmer telling the checker to stop:
 
 * **`any`** opts a value out of checking, and everything derived from it: `x.foo.bar()` on an
@@ -239,6 +247,8 @@ Failure-mode check, for every assertion: **what verified this claim, and what ha
 runtime when it is false?**
 
 ## A domain identifier is a branded type with one constructor, because structural typing treats an alias as the same type [R:brand-a-domain-identifier]
+
+> Partly held by lint:relearn/primitive-alias + lint:relearn/mixed-brands + type:TS2345 where the controls pack is installed; two parameters typed plainly `string`, which a caller can swap is held by this instruction alone, and without the pack so is the whole rule.
 
 `[R:newtype-liberally]` does not survive structural typing as written. A type alias is another
 name for the same type: `type UserId = string` accepts every string, and a function taking
@@ -303,6 +313,8 @@ What Node itself loads is `[R:test-the-javascript-you-ship]`.
 
 ## Tests and type checks run against the module resolution and the output that production runs [R:test-the-javascript-you-ship]
 
+> Partly held by compiler:TS2307 + pack-detector:import-not-found + pack-detector:does-not-load where the controls pack is installed; a path that only runs after start-up, and an entry that is not the main one is held by this instruction alone, and without the pack so is the whole rule.
+
 `[R:verify-through-production-path]`: in a TypeScript project the production path is the
 emitted JavaScript, loaded by the runtime's module resolver, with dependencies installed from
 the lockfile. The test runner usually runs none of that: it transforms each file on the fly,
@@ -333,4 +345,4 @@ So:
 Failure-mode check: **which file and which resolver does production load — and did any test go
 through them?**
 
-<!-- relearn:generated v0.1.0 sha256=f812412b644bd3b1b14ca28d0bfdb86891a84482f2b22d94fbdb981c3a1f5a9f rules=R:a-bundler-strips-types-it-never-checks,R:a-declaration-depends-on-what-it-names,R:a-discriminated-union-ends-in-never,R:a-response-is-unknown-until-parsed,R:a-type-over-a-union-says-if-it-distributes,R:an-optional-property-says-if-undefined-fits,R:any-as-and-bang-switch-the-checker-off,R:brand-a-domain-identifier,R:each-export-names-its-types,R:test-the-javascript-you-ship -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=c5343af237633630e97f9fb0c11a4f8cd1cf6c71d062bcf2bc00281af6494814 rules=R:a-bundler-strips-types-it-never-checks,R:a-declaration-depends-on-what-it-names,R:a-discriminated-union-ends-in-never,R:a-response-is-unknown-until-parsed,R:a-type-over-a-union-says-if-it-distributes,R:an-optional-property-says-if-undefined-fits,R:any-as-and-bang-switch-the-checker-off,R:brand-a-domain-identifier,R:each-export-names-its-types,R:test-the-javascript-you-ship -- DO NOT EDIT; regenerate with `relearn build` -->

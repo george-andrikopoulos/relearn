@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A coroutine never makes a blocking call, and every coroutine is awaited [R:a-coroutine-never-blocks-the-loop]
 
+> Partly held by lint:typed:blocks-the-loop + compiler:mypy:unused-coroutine + pack-test:lib.runtime_guards where the controls pack is installed; a long computation in a coroutine that no test runs is held by this instruction alone, and without the pack so is the whole rule.
+
 An event loop is one thread taking turns. A coroutine gives up its turn only at an `await` on
 something that actually suspends. Anything else it does — a `time.sleep(1)`, a synchronous
 HTTP request, a synchronous driver's query, a parse of a large document — holds the loop for
@@ -48,4 +50,4 @@ passes. Set pytest's `filterwarnings = ["error"]`, which also turns its
 Failure-mode check, for every call inside a coroutine: **does this suspend, or does it hold
 the loop until it returns — and is its result awaited?**
 
-<!-- relearn:generated v0.1.0 sha256=dd71114c1762104f47b5b32bd5c04dcbb976c808c6187a1c6b4581761bf1ed04 rules=R:a-coroutine-never-blocks-the-loop -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=d5f7155ace4e35e33f1b2d79ac299fda0ade0e5ae98162410b8452e821dfd661 rules=R:a-coroutine-never-blocks-the-loop -- DO NOT EDIT; regenerate with `relearn build` -->

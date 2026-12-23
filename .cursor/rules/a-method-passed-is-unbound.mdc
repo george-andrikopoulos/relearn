@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A method passed as a value loses its `this`: pass an arrow, or bind it [R:a-method-passed-is-unbound]
 
+> Partly held by lint:@typescript-eslint/unbound-method + compiler:TS2683 where the controls pack is installed; a method seen through an interface that declares it as a property is held by this instruction alone, and without the pack so is the whole rule.
+
 In JavaScript `this` is decided by how a function is called. `obj.method()` passes `obj`;
 `const f = obj.method; f()` passes `undefined` in strict-mode code, which every module and class
 body is; and an event emitter passes itself. A method reference carries no memory of the object
@@ -35,4 +37,4 @@ lost.
 Failure-mode check, for every method reference that is not called on the spot: **what will
 `this` be when it runs?**
 
-<!-- relearn:generated v0.1.0 sha256=f7db4c09477230afdb5b0f1ddfa21f26251ab07862f8cc6777a1f4639af2acd7 rules=R:a-method-passed-is-unbound -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=ccbbb20da0f3eaa032a2844bbe36e38610025d7c442058471c7d307993b25906 rules=R:a-method-passed-is-unbound -- DO NOT EDIT; regenerate with `relearn build` -->

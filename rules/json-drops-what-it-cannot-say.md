@@ -5,7 +5,7 @@ error_class = "Sending or storing a value through `JSON.stringify` and expecting
 home = { kind = "domain", name = "javascript" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:TS2322 + lint:no-restricted-properties + pack-property:what-was-sent-comes-back", uncovered = "a logger or another library that calls `JSON.stringify` for you", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the JavaScript set. On Node 24, `JSON.stringify(new Error(\"boom\"))` gave `{}`, a Map and a Set gave `{}`, and a BigInt threw a TypeError."
 +++
 

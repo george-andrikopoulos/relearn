@@ -6,6 +6,8 @@ alwaysApply: false
 
 # The definition of done runs on every change, and skips are declared [R:definition-of-done-every-change]
 
+> Partly held by pack-test:change-ships-with-its-record + pack-test:closed-item-names-its-artefact where the controls pack is installed; whether the tests and documents that came with the change say the right thing is held by this instruction alone, and without the pack so is the whole rule.
+
 A change is done only when five checks pass, in order:
 
 1. **Ship the code and its enforcing artefact together.** The type, property or test that locks
@@ -35,4 +37,4 @@ A change is done only when five checks pass, in order:
 Failure-mode check: **does the closing statement give all five results, with each skip and each
 inapplicable check named?**
 
-<!-- relearn:generated v0.1.0 sha256=e91d6d25584b64ff280fba8b4513757f1453e6be7bd734f52dade77e35fefca7 rules=R:definition-of-done-every-change -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=dda6b894ef4dba531f0caa0d488d29c8531a56eaf450ec106b23e85aa0362da0 rules=R:definition-of-done-every-change -- DO NOT EDIT; regenerate with `relearn build` -->

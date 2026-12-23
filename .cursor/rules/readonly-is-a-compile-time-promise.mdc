@@ -6,6 +6,8 @@ alwaysApply: false
 
 # `readonly` and `as const` are compile-time and shallow: share data immutably, and copy deliberately [R:readonly-is-a-compile-time-promise]
 
+> Partly held by lint:relearn/shared-after-copy + lint:no-param-reassign + type:TS2540 where the controls pack is installed; a shallow copy that another function changes, and a second reference that is not read-only is held by this instruction alone, and without the pack so is the whole rule.
+
 JavaScript passes objects by reference, and every cheap copy it makes is one level deep.
 TypeScript's immutability markers are checks on one reference's view of a value — erased at
 runtime, and shallow at compile time.
@@ -35,4 +37,4 @@ next.items.push(item);           // mutates state.items as well
 Failure-mode check, for every object that crosses a function boundary: **if anything mutates a
 nested value through either reference, who else sees it?**
 
-<!-- relearn:generated v0.1.0 sha256=a311cbfb3b6ece5dc05ef571b9e618b49804371a65873d5d3e716ef6a8d82725 rules=R:readonly-is-a-compile-time-promise -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=d1852819dfd7143f3738e9bdaa249e4f6d4982f9f72e2eb62dd2e0ad5d43b063 rules=R:readonly-is-a-compile-time-promise -- DO NOT EDIT; regenerate with `relearn build` -->

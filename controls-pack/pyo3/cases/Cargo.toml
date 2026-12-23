@@ -1,0 +1,157 @@
+# One example per case, so a case that does not compile leaves the others alone.
+[package]
+name = "cases"
+version = "0.1.0"
+edition = "2024"
+publish = false
+autoexamples = false
+
+[lib]
+path = "lib.rs"
+
+[dependencies]
+pyo3 = "0.30"
+
+[workspace]
+
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+# R:a-panic-never-crosses-into-python
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+unreachable = "deny"
+indexing_slicing = "deny"
+string_slice = "deny"
+arithmetic_side_effects = "deny"
+# R:a-rust-error-maps-to-a-python-exception-type: a variant added later must be mapped
+wildcard_enum_match_arm = "deny"
+match_wildcard_for_single_variants = "deny"
+# The lists in clippy.toml
+disallowed_methods = "deny"
+disallowed_types = "deny"
+disallowed_macros = "deny"
+
+[[example]]
+name = "a-panic-never-crosses-into-python__hit"
+path = "a-panic-never-crosses-into-python/hit.rs"
+crate-type = ["cdylib"]
+
+[[example]]
+name = "a-panic-never-crosses-into-python__clean"
+path = "a-panic-never-crosses-into-python/clean.rs"
+crate-type = ["cdylib"]
+
+[[example]]
+name = "a-pyclass-borrow-is-checked-at-runtime__hit"
+path = "a-pyclass-borrow-is-checked-at-runtime/hit.rs"
+crate-type = ["cdylib"]
+
+[[example]]
+name = "a-pyclass-borrow-is-checked-at-runtime__clean"
+path = "a-pyclass-borrow-is-checked-at-runtime/clean.rs"
+crate-type = ["cdylib"]
+
+[[example]]
+name = "a-pyclass-borrow-is-checked-at-runtime__refused_1"
+path = "a-pyclass-borrow-is-checked-at-runtime/refused_1.rs"
+crate-type = ["cdylib"]
+
+[[example]]
+name = "a-pyclass-borrow-is-checked-at-runtime__refused_2"
+path = "a-pyclass-borrow-is-checked-at-runtime/refused_2.rs"
+crate-type = ["cdylib"]
+
+[[example]]
+name = "a-pyclass-borrow-is-checked-at-runtime__refused_3"
+path = "a-pyclass-borrow-is-checked-at-runtime/refused_3.rs"
+crate-type = ["cdylib"]
+
+[[example]]
+name = "a-pyclass-holding-python-objects-traverses-them__hit"
+path = "a-pyclass-holding-python-objects-traverses-them/hit.rs"
+crate-type = ["cdylib"]
+
+[[example]]
+name = "a-pyclass-holding-python-objects-traverses-them__clean"
+path = "a-pyclass-holding-python-objects-traverses-them/clean.rs"
+crate-type = ["cdylib"]
+
+[[example]]
+name = "a-rust-error-maps-to-a-python-exception-type__hit"
+path = "a-rust-error-maps-to-a-python-exception-type/hit.rs"
+crate-type = ["cdylib"]
+
+[[example]]
+name = "a-rust-error-maps-to-a-python-exception-type__clean"
+path = "a-rust-error-maps-to-a-python-exception-type/clean.rs"
+crate-type = ["cdylib"]
+
+[[example]]
+name = "a-rust-error-maps-to-a-python-exception-type__refused_1"
+path = "a-rust-error-maps-to-a-python-exception-type/refused_1.rs"
+crate-type = ["cdylib"]
+
+[[example]]
+name = "detach-from-the-interpreter-for-long-rust-work__hit"
+path = "detach-from-the-interpreter-for-long-rust-work/hit.rs"
+crate-type = ["cdylib"]
+
+[[example]]
+name = "detach-from-the-interpreter-for-long-rust-work__clean"
+path = "detach-from-the-interpreter-for-long-rust-work/clean.rs"
+crate-type = ["cdylib"]
+
+[[example]]
+name = "detach-from-the-interpreter-for-long-rust-work__refused_1"
+path = "detach-from-the-interpreter-for-long-rust-work/refused_1.rs"
+crate-type = ["cdylib"]
+
+[[example]]
+name = "detach-from-the-interpreter-for-long-rust-work__refused_2"
+path = "detach-from-the-interpreter-for-long-rust-work/refused_2.rs"
+crate-type = ["cdylib"]
+
+[[example]]
+name = "never-block-on-a-rust-lock-while-attached__hit"
+path = "never-block-on-a-rust-lock-while-attached/hit.rs"
+crate-type = ["cdylib"]
+
+[[example]]
+name = "never-block-on-a-rust-lock-while-attached__clean"
+path = "never-block-on-a-rust-lock-while-attached/clean.rs"
+crate-type = ["cdylib"]
+
+[[example]]
+name = "parse-python-input-at-the-pyo3-boundary__hit"
+path = "parse-python-input-at-the-pyo3-boundary/hit.rs"
+crate-type = ["cdylib"]
+
+[[example]]
+name = "parse-python-input-at-the-pyo3-boundary__clean"
+path = "parse-python-input-at-the-pyo3-boundary/clean.rs"
+crate-type = ["cdylib"]
+
+[[example]]
+name = "a-boundary-crossing-is-not-free__hit"
+path = "a-boundary-crossing-is-not-free/hit.rs"
+crate-type = ["cdylib"]
+
+[[example]]
+name = "a-boundary-crossing-is-not-free__clean"
+path = "a-boundary-crossing-is-not-free/clean.rs"
+crate-type = ["cdylib"]
+
+[[example]]
+name = "test-the-extension-through-python__hit"
+path = "test-the-extension-through-python/hit.rs"
+crate-type = ["cdylib"]
+
+[[example]]
+name = "test-the-extension-through-python__clean"
+path = "test-the-extension-through-python/clean.rs"
+crate-type = ["cdylib"]

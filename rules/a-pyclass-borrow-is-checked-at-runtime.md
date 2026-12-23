@@ -7,7 +7,7 @@ applies_to = ["rust", "python"]
 created = "2026-12-12"
 origin = "codified"
 source = "PyO3 user guide, Python classes and Free-threading, https://pyo3.rs/main/class.html and https://pyo3.rs/main/free-threading.html -- read 2026-12-12"
-status = { kind = "active" }
+status = { kind = "graduated", to = "lint:binding-lint:pyclass-not-frozen", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the PyO3 set. A Rust author reads `&mut self` as a guarantee the compiler has already proved; on a pyclass it is a runtime check, because Python may hold any number of references to the object, and the proof the author relies on was never made."
 +++
 

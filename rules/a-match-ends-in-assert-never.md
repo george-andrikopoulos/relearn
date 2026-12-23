@@ -5,7 +5,7 @@ error_class = "Representing a closed set of states as strings, booleans or integ
 home = { kind = "domain", name = "python" }
 created = "2026-12-12"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "compiler:mypy:exhaustive-match + lint:typed:forgotten-case + lint:typed:string-state", uncovered = "a lookup in a table with a default, and one comparison that stands alone", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Python set. Rust's exhaustive match and Java's sealed switch make an unhandled state a compile error; Python reaches the same guarantee only through a type checker and one idiom, and without the idiom a new state is handled by whatever the final else happens to do."
 +++
 

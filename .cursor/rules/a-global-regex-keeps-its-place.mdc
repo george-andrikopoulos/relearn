@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A regular expression with the g or y flag remembers where it stopped, so never share one between calls to test or exec [R:a-global-regex-keeps-its-place]
 
+> Partly held by lint:relearn/stateful-regex where the controls pack is installed; a replacement string that is data and holds a `$`, and a kept pattern that a package exports is held by this instruction alone, and without the pack so is the whole rule.
+
 A pattern with `g` or `y` is an object with state. `test` and `exec` start at its `lastIndex` and
 move it after a match.
 
@@ -30,4 +32,4 @@ As a validator, it refuses every second valid input. A test that calls it once p
 Failure-mode check, for each pattern in a constant: **does it have `g` or `y`, and does any caller
 use `test` or `exec`?**
 
-<!-- relearn:generated v0.1.0 sha256=d4f07caa842a0a2ed9d0f264d49fece8f471eb5beab83e58af882b05c88fb56c rules=R:a-global-regex-keeps-its-place -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=97dc2186cb87c00607dc4095968bacb1ea459531c623f0b1138241f2ff249591 rules=R:a-global-regex-keeps-its-place -- DO NOT EDIT; regenerate with `relearn build` -->

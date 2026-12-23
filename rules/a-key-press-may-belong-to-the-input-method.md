@@ -6,7 +6,7 @@ home = { kind = "domain", name = "javascript" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits radix primitives ed3b0237; gitea ef529de0a, 58cd8244b; headlessui b98e642, dce2a1a; strapi b1e42fb746; material-ui 860fc72ef, c3d630917 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:relearn/keys-through-own-key + pack-test:lib/own-key.ts", uncovered = "a handler in a Vue or Svelte template, and an event name held in a variable", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Five projects had fixed it. The rule was run in Edge 159 with a composition started through the DevTools protocol; Safari was read in the radix commit and not run."
 +++
 

@@ -6,6 +6,8 @@ alwaysApply: false
 
 # An error event with no listener is thrown and ends the process, and a try around pipe does not catch it [R:an-error-event-needs-a-listener]
 
+> Partly held by lint:relearn/emitter-has-error-listener + pack-test:lib/owned.ts where the controls pack is installed; an emitter that is returned at once, or made by a function of a package is held by this instruction alone, and without the pack so is the whole rule.
+
 Node's emitters report failure as an event. With nobody listening for `error`, the event is thrown, and
 by then the `try` that started the work has ended.
 
@@ -31,4 +33,4 @@ A rejected promise has the same fate (`[R:every-promise-is-awaited-or-handled]`)
 
 Failure-mode check, for each emitter created: **if it fails one second from now, which line runs?**
 
-<!-- relearn:generated v0.1.0 sha256=7e58842af234094676cfef8749032b440e44c37be4a25cb88d01bc0e21bc3efb rules=R:an-error-event-needs-a-listener -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=da382db3a846de08312300b2e32854ef20bdec4df6315d30cbaf09d1723f9290 rules=R:an-error-event-needs-a-listener -- DO NOT EDIT; regenerate with `relearn build` -->

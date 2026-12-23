@@ -5,7 +5,7 @@ error_class = "Removing the outline because it is ugly, setting positive `tabind
 home = { kind = "domain", name = "html" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-test:page/focus-not-seen + pack-test:dialog/focus-does-not-come-back + lint:declaration-property-value-disallowed-list", uncovered = "where the focus goes after a deletion, and a page or a dialog that no test opens", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the HTML and CSS set. In Edge 159 a `<dialog>` opened with `showModal()` took the focus, kept it from the page behind, and gave it back to the button on closing."
 +++
 

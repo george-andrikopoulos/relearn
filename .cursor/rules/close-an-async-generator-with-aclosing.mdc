@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Leaving an async for early does not close the generator: hold it in aclosing [R:close-an-async-generator-with-aclosing]
 
+> Partly held by lint:typed:async-generator-left-open + lint:typed:async-generator-hidden + pack-test:lib.runtime_guards where the controls pack is installed; a generator that a library returns under the type AsyncIterator is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits django 9e06baf2e4; starlette ff5b4df; redis-py 4058635; psycopg b5361932 -- read 2026-12-23.
 
 `async for` never calls `aclose()`. When you leave the loop early, the event loop closes the generator
@@ -48,4 +50,4 @@ Failure-mode check: **if this loop ends after its first item, which line closes 
 The general form is `[R:a-with-block-owns-the-resource]`. Why the traceback holds it is
 `[R:a-kept-exception-keeps-its-frames]`.
 
-<!-- relearn:generated v0.1.0 sha256=875c0203df7ca6dd8bb70283829433edd953f60123ffa56a4c20092967026ed6 rules=R:close-an-async-generator-with-aclosing -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=467b9d7386c6d4ec8fa77fb9efd3422d76da9ff41418cb465fc5eb414627f442 rules=R:close-an-async-generator-with-aclosing -- DO NOT EDIT; regenerate with `relearn build` -->

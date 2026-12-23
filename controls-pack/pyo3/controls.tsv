@@ -1,0 +1,37 @@
+tag	kind	control-id	config-file	covers	uncovered
+R:a-boundary-crossing-is-not-free	lint	binding-lint:copied-buffer	binding-lint/src/checks.rs	PART	a list of strings, a dict, and the list that a function returns
+R:a-boundary-crossing-is-not-free	lint	typed:native-call-per-element	typed_lint.toml	PART	a call one function further down; needs typed_lint of the python pack
+R:a-panic-never-crosses-into-python	lint	clippy::unwrap_used	lints.toml	PART	every other panic, and one inside a crate or std
+R:a-panic-never-crosses-into-python	lint	clippy::expect_used	lints.toml	PART	every other panic, and one inside a crate or std
+R:a-panic-never-crosses-into-python	lint	clippy::panic	lints.toml	PART	every other panic, and one inside a crate or std
+R:a-panic-never-crosses-into-python	lint	clippy::todo	lints.toml	PART	every other panic, and one inside a crate or std
+R:a-panic-never-crosses-into-python	lint	clippy::indexing_slicing	lints.toml	PART	every other panic, and one inside a crate or std
+R:a-panic-never-crosses-into-python	lint	clippy::string_slice	lints.toml	PART	every other panic, and one inside a crate or std
+R:a-panic-never-crosses-into-python	lint	clippy::arithmetic_side_effects	lints.toml	PART	every other panic, and one inside a crate or std
+R:a-panic-never-crosses-into-python	lint	clippy::disallowed_methods[std::panic::catch_unwind]	clippy.toml,lints.toml	PART	a std function that panics and is not in the list
+R:a-panic-never-crosses-into-python	lint	clippy::disallowed_macros[std::assert]	clippy.toml,lints.toml	PART	every other panic, and one inside a crate or std
+R:a-panic-never-crosses-into-python	property	extension::never_panics	testing/extension.py,testing/test_extension.py	PART	a value that was not generated, a method, and a panic only a debug build has
+R:a-pyclass-borrow-is-checked-at-runtime	lint	binding-lint:pyclass-not-frozen	binding-lint/src/checks.rs	WHOLE	-
+R:a-pyclass-borrow-is-checked-at-runtime	compiler	E0271	lints.toml	PART	a class that is not frozen
+R:a-pyclass-borrow-is-checked-at-runtime	lint	clippy::disallowed_methods[pyo3::Bound::borrow_mut]	clippy.toml,lints.toml	PART	a method that takes &mut self
+R:a-pyclass-holding-python-objects-traverses-them	lint	binding-lint:python-field-untraversed	binding-lint/src/checks.rs	PART	a field whose type is in another crate, and a method that names the field and does not visit it
+R:a-pyclass-holding-python-objects-traverses-them	test	extension::is_collected	testing/extension.py,testing/test_extension.py	PART	a class that is not listed in the test
+R:a-rust-error-maps-to-a-python-exception-type	compiler	E0004	lints.toml	PART	a match with a wildcard arm, and two variants with one exception
+R:a-rust-error-maps-to-a-python-exception-type	lint	clippy::match_wildcard_for_single_variants	lints.toml	PART	a wildcard that stands for more than one variant
+R:a-rust-error-maps-to-a-python-exception-type	lint	binding-lint:variants-share-an-exception	binding-lint/src/checks.rs	PART	a conversion written outside impl From for PyErr
+R:a-rust-error-maps-to-a-python-exception-type	lint	binding-lint:error-as-text	binding-lint/src/checks.rs	PART	a sentence in KeyError, TypeError or another exception with a meaning of its own
+R:detach-from-the-interpreter-for-long-rust-work	compiler	E0277	lints.toml	PART	work that is never detached
+R:detach-from-the-interpreter-for-long-rust-work	compiler	unsafe_code	lints.toml	PART	work that is never detached
+R:detach-from-the-interpreter-for-long-rust-work	lint	clippy::disallowed_methods[pyo3::Python::attach]	clippy.toml,lints.toml	PART	work that is never detached
+R:detach-from-the-interpreter-for-long-rust-work	lint	binding-lint:core-call-while-attached	binding-lint/src/checks.rs	PART	a loop written in the binding crate, and a core call through a helper function
+R:detach-from-the-interpreter-for-long-rust-work	test	extension::longest_pause	testing/extension.py,testing/test_extension.py	PART	a call that is not listed in the test
+R:never-block-on-a-rust-lock-while-attached	lint	clippy::disallowed_methods[std::sync::Mutex::lock]	clippy.toml,lints.toml	PART	a for loop over a channel, and a wait inside another crate
+R:never-block-on-a-rust-lock-while-attached	lint	clippy::disallowed_types[std::sync::LazyLock]	clippy.toml,lints.toml	PART	every wait except an initialiser, and one inside another crate
+R:parse-python-input-at-the-pyo3-boundary	lint	binding-lint:untyped-argument	binding-lint/src/checks.rs	PART	a raw number or text that the body still has to check
+R:parse-python-input-at-the-pyo3-boundary	lint	binding-lint:sentinel-default	binding-lint/src/checks.rs	PART	a sentinel other than 0, 0.0, -1 and the empty text
+R:parse-python-input-at-the-pyo3-boundary	lint	binding-lint:core-knows-python	binding-lint/src/checks.rs	PART	a core that takes raw values and checks them deep inside
+R:ship-type-stubs-with-the-extension	property	extension::keeps_its_stub	testing/extension.py,testing/test_extension.py,demo/pyproject.toml	PART	the types of a method, and of a value that the stub calls Any
+R:ship-type-stubs-with-the-extension	test	extension::stub_of	testing/extension.py	PART	a stub whose types are wrong
+R:test-the-extension-through-python	lint	binding-lint:not-exported	binding-lint/src/checks.rs	PART	a class that is missing from the module
+R:test-the-extension-through-python	test	extension::Calls	testing/conftest.py,testing/extension.py	PART	a property, and a call whose result nothing asserts
+R:test-the-extension-through-python	test	extension::is_installed	testing/extension.py	PART	a wheel for another platform or Python than the one the tests ran on

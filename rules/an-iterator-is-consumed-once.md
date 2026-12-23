@@ -6,7 +6,7 @@ home = { kind = "domain", name = "python" }
 created = "2026-12-12"
 origin = "codified"
 source = "Commits sqlalchemy a1a59d3a0 -- read 2026-12-23, for what was added that day"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:typed:iterator-read-twice + lint:ruff:B031", uncovered = "an iterator kept in an attribute and read by two methods", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Python set. It earns a rule because the second pass returns a plausible answer rather than a wrong-looking one -- zero, an empty file, no violations -- which is the silent-failure shape this corpus keeps naming."
 +++
 

@@ -5,7 +5,7 @@ error_class = "Running tests through a transform -- vitest, jest with a TypeScri
 home = { kind = "domain", name = "typescript" }
 created = "2026-12-12"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "compiler:TS2307 + pack-detector:import-not-found + pack-detector:does-not-load", uncovered = "a path that only runs after start-up, and an entry that is not the main one", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the TypeScript set. The global rule on verifying through the production path names a stand-in channel; in a TypeScript project the stand-in is the test runner's own transform and resolver, and the breaks it lets through are all configuration, which is exactly what a unit test cannot see."
 +++
 

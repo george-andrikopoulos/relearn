@@ -5,7 +5,7 @@ error_class = "Annotating or asserting the result of `JSON.parse`, `response.jso
 home = { kind = "domain", name = "typescript" }
 created = "2026-12-12"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:no-restricted-syntax + lint:no-restricted-properties + lint:relearn/claimed-type", uncovered = "a package that declares a type it does not check, and a schema that is wrong", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the TypeScript set. `JSON.parse` and `response.json()` return `any`, so the declaration `const user: User = ...` compiles with no assertion visible at all: it is the one boundary where the unchecked claim does not even look like a cast."
 +++
 

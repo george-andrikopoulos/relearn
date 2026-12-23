@@ -6,6 +6,8 @@ alwaysApply: false
 
 # An install runs other people's code, so install from the lockfile and choose which scripts may run [R:an-install-runs-other-peoples-code]
 
+> Partly held by pack-test:.npmrc + pack-detector:ci-install + pack-detector:npx-fetches where the controls pack is installed; a package that acts when it is imported, and an install in a script that CI calls is held by this instruction alone, and without the pack so is the whole rule.
+
 A dependency's install script runs as you, before you have used a line of it, and so does each of its
 own dependencies.
 
@@ -30,4 +32,4 @@ own dependencies.
 Failure-mode check, for each line of the lockfile's diff: **who published this, and what did it run on
 this machine?**
 
-<!-- relearn:generated v0.1.0 sha256=7364172170d7ff57058c89e00a86ddd995a594fd5aefcaf42ad900d24ce3666e rules=R:an-install-runs-other-peoples-code -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=391a0ff6bb4e310744299c4d994ef1e7bd23a5b4153055ccbb1ccc140b18db2a rules=R:an-install-runs-other-peoples-code -- DO NOT EDIT; regenerate with `relearn build` -->

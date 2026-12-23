@@ -1,0 +1,4 @@
+says_int returned str, and its stub says
+no stub in the wheel
+no py.typed beside the stub
+leaves names open

@@ -8,6 +8,8 @@ alwaysApply: false
 
 > Written for the rust and python audiences.
 
+> Partly held by pack-test:extension::Calls + pack-test:extension::is_installed + lint:binding-lint:not-exported where the controls pack is installed; whether a test asserts the result and the exception type of each call is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from PyO3 user guide, Building and distribution, FAQ, Features and Migration, https://pyo3.rs/main/building-and-distribution.html -- read 2026-12-12.
 
 `[R:verify-through-production-path]`: the production path of an extension is `import mylib`
@@ -38,4 +40,4 @@ Python loads.
 Failure-mode check: **which line of PyO3-generated code did my tests execute — and did they
 import the module the way a user will?**
 
-<!-- relearn:generated v0.1.0 sha256=e2b4d1b6c6e60430cc1a5766148934ea77e4366b35d086a83a7e82c366046185 rules=R:test-the-extension-through-python -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=95238244eefaf13dbe60c74b22a233f7ccbb35030e87aecc73f6e8849ac3f3c2 rules=R:test-the-extension-through-python -- DO NOT EDIT; regenerate with `relearn build` -->

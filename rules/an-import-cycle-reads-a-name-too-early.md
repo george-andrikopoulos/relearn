@@ -5,7 +5,7 @@ error_class = "Letting two modules import each other, directly or through an ind
 home = { kind = "domain", name = "javascript" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:import-x/no-cycle + lint:@typescript-eslint/no-require-imports", uncovered = "work done when a module loads, and every cycle in a CommonJS project", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the JavaScript set. On Node 24, the ES module pair threw `Cannot access 'LIMIT' before initialization`, and the CommonJS pair computed NaN and went on with a warning."
 +++
 
@@ -24,7 +24,9 @@ It works from one entry point and fails from another, so a passing test proves o
   are the usual source of cycles that nobody wrote.
 * **Do nothing at load time but define.** Reading configuration, opening a connection or registering a
   handler goes into a function that `main` calls, and the order is then written down.
-* **Check for cycles in the gate**: `import/no-cycle` in ESLint, or `madge --circular`.
+* **Check for cycles in the gate**: `import-x/no-cycle` in ESLint, or `madge --circular`. For `.ts` files
+  the lint reports nothing until `import-x/extensions` lists `.ts`, and an import written as `./b` or
+  `./b.js` needs a resolver too. Make a cycle on purpose and see it reported.
 * **Read Node's warning** about a "non-existent property … inside circular dependency" as an error.
 
 Failure-mode check, for each import: **does anything this file loads import this file again, and do I

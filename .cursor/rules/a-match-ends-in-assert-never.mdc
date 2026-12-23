@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A closed set of states is an Enum or a Literal, and every branch over it ends in assert_never [R:a-match-ends-in-assert-never]
 
+> Partly held by compiler:mypy:exhaustive-match + lint:typed:forgotten-case + lint:typed:string-state where the controls pack is installed; a lookup in a table with a default, and one comparison that stands alone is held by this instruction alone, and without the pack so is the whole rule.
+
 Name the states as a type, then make the type checker prove that every branch over it
 handles all of them.
 
@@ -52,4 +54,4 @@ discovered in production.
 Failure-mode check: **if a member is added tomorrow, which functions fail to type-check — and
 are they all of the ones that branch on it?**
 
-<!-- relearn:generated v0.1.0 sha256=25245df289203b49a9c0545a363ad6393c67c7f64a39ac8e345bfc5cebebbef9 rules=R:a-match-ends-in-assert-never -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=4b333715d5e5104aa8c37e02bcf93412918dd09f416712d4acfbb5a85ce7ce3b rules=R:a-match-ends-in-assert-never -- DO NOT EDIT; regenerate with `relearn build` -->

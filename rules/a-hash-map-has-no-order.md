@@ -6,7 +6,7 @@ home = { kind = "domain", name = "input-output" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits terraform 48aa56a3; helm 6991a0a5; tools fe90550fe; client-go d54b530c; vault 1bf1ea212; temporal 0223ca6fd; gvisor 439868ff1; swc 62f7f655a9; meilisearch 9eaf048a0; nomad 709f20c04 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:house_types::KeyMap + lint:clippy::disallowed_types[std::collections::HashMap]", uncovered = "whether a hash map in another language, or inside a dependency, is walked to make an output", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Ten projects had fixed it. In temporal the order of a map decided which version of a worker was chosen. In gvisor two builds of one source differed."
 +++
 

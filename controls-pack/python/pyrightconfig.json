@@ -1,0 +1,8 @@
+{
+  "typeCheckingMode": "strict",
+  "reportMatchNotExhaustive": "error",
+  "reportUnusedCoroutine": "error",
+  "reportUnnecessaryTypeIgnoreComment": "error",
+  "reportImplicitOverride": "error",
+  "enableTypeIgnoreComments": false
+}

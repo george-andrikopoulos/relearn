@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Types are checked by tsc in the gate, in strict mode; the bundler only strips them [R:a-bundler-strips-types-it-never-checks]
 
+> Partly held by compiler:TS2322 + compiler:TS18047 + compiler:TS2532 where the controls pack is installed; whether the gate runs `tsc`, and a hand-written declaration file is held by this instruction alone, and without the pack so is the whole rule.
+
 TypeScript's types exist only for the checker. The tools that turn `.ts` into running
 JavaScript — esbuild, swc, Vite, Bun, `tsx`, Node's own type stripping — remove the
 annotations and emit what is left. They do not check. A program full of type errors builds,
@@ -22,8 +24,8 @@ bundles and runs.
   the other rules in this set hold nothing.
 * **Write `strict` down.** It is on by default since TypeScript 6 and was off in 5, so without it the same
   file is checked in one place and not in the other.
-* **Keep TypeScript 6 beside 7 for the type-aware lints.** typescript-eslint 8.77 stops with an error on
-  TypeScript 7. Oxlint with `--type-aware` runs without it.
+* **Keep TypeScript 6 beside 7 for the type-aware lints.** typescript-eslint 8.76 and 8.77 stop with an
+  error on TypeScript 7. Oxlint with `--type-aware` runs without it.
 * **Suppressions are counted.** `// @ts-ignore` silences whatever error is on the next line,
   including one introduced later; `// @ts-expect-error` fails once the error it expects is
   gone, so it cannot outlive its reason. Use the second, with the reason beside it, and lint
@@ -36,4 +38,4 @@ This is `[R:guarantee-needs-a-reader]` for a language whose reader is optional b
 
 Failure-mode check: **if I introduce a type error now, which command in the gate fails?**
 
-<!-- relearn:generated v0.1.0 sha256=7390d75054eb59f90dbf2a22265c04be2c4ae9a6dfa0ec9a06966d7fcb745df2 rules=R:a-bundler-strips-types-it-never-checks -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=27fe70fd14d4d3d3aab1e8b3062d9f67948e10bbf39de51e40128505f97c9f8d rules=R:a-bundler-strips-types-it-never-checks -- DO NOT EDIT; regenerate with `relearn build` -->

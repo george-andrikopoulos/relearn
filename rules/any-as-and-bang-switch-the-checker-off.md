@@ -5,7 +5,7 @@ error_class = "Using `any`, a type assertion (`x as User`, `as unknown as T`) or
 home = { kind = "domain", name = "typescript" }
 created = "2026-12-12"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:@typescript-eslint/no-explicit-any + lint:@typescript-eslint/no-unsafe-type-assertion + lint:@typescript-eslint/no-non-null-assertion", uncovered = "whether the reason beside a disabled lint is true", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the TypeScript set. Each of the three is the shortest edit that turns a red underline green, which is why an assistant reaches for them; the rule exists because the edit removes the check rather than satisfying it, and nothing records that it did."
 +++
 

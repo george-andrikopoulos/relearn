@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Headings and landmarks describe the page's structure, and are never chosen for their size [R:headings-and-landmarks-are-the-outline]
 
+> Partly held by lint:relearn/outline + lint:heading-level + pack-test:page/looks-like-a-heading where the controls pack is installed; a false heading no larger than the text, and a page that no test opens is held by this instruction alone, and without the pack so is the whole rule.
+
 Sighted readers skim. Screen-reader users do the same with a key that jumps from heading to heading,
 and that works only if the headings are real.
 
@@ -25,4 +27,4 @@ and that works only if the headings are real.
 
 Failure-mode check: **with every style removed, is the page still in order and easy to skim?**
 
-<!-- relearn:generated v0.1.0 sha256=43e86d9acc03e8869c5ef67d718d0546922f19e18aff262d8d7a5ddda5906bdb rules=R:headings-and-landmarks-are-the-outline -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=27c0202572bf09f732bd5a119e03ef3d2f810c1b722e3632ca9255ada301c7af rules=R:headings-and-landmarks-are-the-outline -- DO NOT EDIT; regenerate with `relearn build` -->

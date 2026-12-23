@@ -6,7 +6,7 @@ home = { kind = "domain", name = "python" }
 created = "2026-12-12"
 origin = "codified"
 source = "Commits celery ee90bed1, 2fa4aa28; airflow ae17954591, b2d1d8183d; redis-py 4ed8aba; tornado 88664396 -- read 2026-12-23, for what was added that day"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:lib.instant.Instant + lint:ruff:TID251[datetime.datetime] + lint:typed:raw-datetime", uncovered = "a naive value that a library or a database driver returns", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Python set. The standard library's own UTC functions were the trap: `utcnow()` returned a naive value holding UTC digits that every later operation read as local time, and it took until 3.12 for the language to deprecate it. A rule is warranted where the obvious name does the wrong thing."
 +++
 

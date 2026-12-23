@@ -5,7 +5,7 @@ error_class = "Calling an async function without `await`, `return` or a `.catch`
 home = { kind = "domain", name = "javascript" }
 created = "2026-12-12"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:@typescript-eslint/no-floating-promises + lint:@typescript-eslint/no-misused-promises + lint:@typescript-eslint/return-await", uncovered = "a promise kept in a variable and forgotten, and an async function set as `button.onclick`", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the TypeScript set. A missing `await` is not a type error unless the type-aware lints are on, and `forEach(async ...)` type-checks perfectly; the failure arrives later, out of order, and in Node as a process exit attributed to no line the reader can find."
 +++
 

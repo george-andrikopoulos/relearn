@@ -1,13 +1,13 @@
 ---
 name: project-stochos-lab
-description: "Engineering discipline for the stochos-lab repository. Covers: verify tracked after move; no secrets in config repo"
+description: "Engineering discipline for the stochos-lab repository. Covers: no secrets in config repo; verify tracked after move"
 ---
 
 # project: stochos-lab rules
 
 ## Keep secret-bearing, machine-local config out of a shared config repo [R:no-secrets-in-config-repo]
 
-> Partly enforced by gate:listed-file-staged; a secret inside a tracked, whitelisted file, a secret-bearing file not on the machine-local list, and a commit made with --no-verify is held by this instruction alone.
+> Partly enforced by gate:listed-file-staged, and by pack-detector:gitleaks where the controls pack is installed; a secret inside a tracked, whitelisted file, a secret-bearing file not on the machine-local list, and a commit made with --no-verify is held by this instruction alone.
 
 A repository of shared configuration sits beside files that look like configuration and must not be
 shared.
@@ -22,6 +22,8 @@ Failure-mode check: **could I publish this file as it stands, and would it be ri
 machine?**
 
 ## Verify a moved file is still tracked in a whitelist-gitignore repo [R:verify-tracked-after-move]
+
+> Partly held by pack-test:moved-file-is-tracked where the controls pack is installed; whether a file that also changed its name or most of its content is still tracked is held by this instruction alone, and without the pack so is the whole rule.
 
 A whitelist `.gitignore` ignores everything, then re-includes named paths. A file moved outside those
 paths leaves version control with no error, and git reports only a deletion:
@@ -52,4 +54,4 @@ Failure-mode check: **what did this correct change quietly stop tracking?**
 (Clause recovered 2026-09-27. It survived only in the rules ledger's 2026-07-22 entry, in neither rule
 home, until the 2026-08-16 audit found it and the port to this corpus did not carry it.)
 
-<!-- relearn:generated v0.1.0 sha256=89a8afb0a451513089cc65c21e0eebf35af43d33e3dd132229d8d1217fb9b256 rules=R:no-secrets-in-config-repo,R:verify-tracked-after-move -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=06149bdfd90622404c782896c8e613af9b0de3f631c296ab7d06935c6557f510 rules=R:no-secrets-in-config-repo,R:verify-tracked-after-move -- DO NOT EDIT; regenerate with `relearn build` -->

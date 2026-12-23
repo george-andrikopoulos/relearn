@@ -5,7 +5,7 @@ error_class = "Treating `readonly`, `Readonly<T>`, `ReadonlyArray` or `as const`
 home = { kind = "domain", name = "javascript" }
 created = "2026-12-12"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:relearn/shared-after-copy + lint:no-param-reassign + type:TS2540", uncovered = "a shallow copy that another function changes, and a second reference that is not read-only", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the TypeScript set. The language's immutability markers read like guarantees and are checks on one reference's view, erased at runtime and shallow at compile time; the spread that looks like a copy is one level deep, so the mutation they were meant to prevent passes through both."
 +++
 

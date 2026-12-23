@@ -1,6 +1,6 @@
 ---
 name: project-relearn
-description: "Engineering discipline for the relearn repository. Covers: generate guards unversioned; order by explicit rank; a rule is example actions and check"
+description: "Engineering discipline for the relearn repository. Covers: order by explicit rank; a rule is example actions and check; generate guards unversioned"
 ---
 
 # project: relearn rules
@@ -43,6 +43,8 @@ Failure-mode check: **can a reader act on this rule from its title and its bold 
 
 ## A generator never overwrites content it did not generate [R:generate-guards-unversioned]
 
+> Partly held by type:house_types::Plan + lint:clippy::disallowed_methods[std::fs::write] where the controls pack is installed; whether a generator that is a script, or in another language, checks the marker before it writes is held by this instruction alone, and without the pack so is the whole rule.
+
 A generator that writes into a directory shared with hand-authored files must never overwrite a file it
 did not itself generate.
 
@@ -76,4 +78,4 @@ printf '%s\n' global domain-rust project-x | sort
 
 Failure-mode check: **if one of these names were changed, would the order change with it?**
 
-<!-- relearn:generated v0.1.0 sha256=21325d2258206195f4638d5eee620c0348a9ac89bcc990bd2496701fad213e4c rules=R:a-rule-is-example-actions-and-check,R:generate-guards-unversioned,R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=e7eec9b1534a3e2522d80e92982a10c4489b966517fb609eccf5c651aa79f1ee rules=R:a-rule-is-example-actions-and-check,R:generate-guards-unversioned,R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->

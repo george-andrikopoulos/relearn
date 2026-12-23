@@ -1,0 +1,22 @@
+# Paste into Cargo.toml of the binding crate.
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+# R:a-panic-never-crosses-into-python
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+unreachable = "deny"
+indexing_slicing = "deny"
+string_slice = "deny"
+arithmetic_side_effects = "deny"
+# R:a-rust-error-maps-to-a-python-exception-type: a variant added later must be mapped
+wildcard_enum_match_arm = "deny"
+match_wildcard_for_single_variants = "deny"
+# The lists in clippy.toml
+disallowed_methods = "deny"
+disallowed_types = "deny"
+disallowed_macros = "deny"

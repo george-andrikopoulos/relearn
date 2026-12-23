@@ -1,0 +1,1 @@
+FAILED test_extension.py::test_is_collected[Leaky-on]

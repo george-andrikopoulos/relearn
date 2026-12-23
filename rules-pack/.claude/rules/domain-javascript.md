@@ -12,6 +12,8 @@ paths:
 
 ## Declare with const, use let to reassign, never var, and run everything in strict mode [R:a-binding-is-const-and-never-var]
 
+> Partly held by lint:no-var + lint:prefer-const + lint:no-undef where the controls pack is installed; whether a script inside an HTML file is checked is held by this instruction alone, and without the pack so is the whole rule.
+
 ```js
 for (var i = 0; i < 3; i++) later.push(() => i);   // 3, 3, 3: one variable
 for (let i = 0; i < 3; i++) later.push(() => i);   // 0, 1, 2: a new one each time
@@ -33,6 +35,8 @@ Failure-mode check, for a function made in a loop: **which variable does it see 
 there one for each turn?**
 
 ## Pass an arrow that names its arguments, because the caller may send more than you expect [R:a-callback-receives-more-than-you-named]
+
+> Partly held by lint:relearn/bare-callback + lint:max-params where the controls pack is installed; a wrapper typed `(...args: any[])` that passes on more than its caller sent is held by this instruction alone, and without the pack so is the whole rule.
 
 JavaScript never checks how many arguments a call has. Extra ones are dropped, missing ones are
 `undefined`, and neither is an error.
@@ -58,6 +62,8 @@ Failure-mode check, for each function passed by name: **what does the caller sen
 third argument, and what would mine do with them?**
 
 ## Finish your own bookkeeping before you call a function you were given, and catch what it throws [R:a-callback-you-were-given-can-throw]
+
+> Partly held by lint:relearn/callback-last + pack-property:guarded-handler-never-throws where the controls pack is installed; a handler whose name the lint does not know, and your own steps in a caller further out is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits trpc 33ee2ba5, 296b6e47, 8ff8793e; socket.io 2403b880; undici ff68e0b7; hono 5e5b83d; and in Java resilience4j 2f3d998c -- read 2026-12-23.
 
@@ -96,6 +102,8 @@ the same distrust, for locks.
 
 ## A caught value is unknown: narrow it, chain the cause, and throw Errors that name what failed [R:a-caught-value-is-unknown]
 
+> Partly held by lint:relearn/cause-kept + lint:@typescript-eslint/only-throw-error + compiler:TS18046 where the controls pack is installed; a cause lost in a helper that throws for you, and catching more than you can handle is held by this instruction alone, and without the pack so is the whole rule.
+
 `throw` accepts any value, so a `catch` binding has no type the checker can promise. With
 `useUnknownInCatchVariables` (part of `strict` since 4.4) it is `unknown`, which is the truth;
 `catch (e: any)` puts the lie back.
@@ -133,6 +141,8 @@ the handler do if it is not an Error?**
 
 ## A Date is an instant: parse only strings that state their offset, and do calendar arithmetic deliberately [R:a-date-string-says-its-zone]
 
+> Partly held by lint:relearn/date-names-its-zone + pack-property:text-with-no-offset-is-refused where the controls pack is installed; the month that counts from 0, and a day taken as 24 hours is held by this instruction alone, and without the pack so is the whole rule.
+
 A JavaScript `Date` is a count of milliseconds since the epoch — an instant, with no zone of its
 own. Every method that formats or decomposes it applies UTC or the *machine's* local zone, and
 the string parser chooses between them by the shape of the string:
@@ -166,6 +176,8 @@ will this line interpret it?**
 
 ## A timer's delay is a minimum, and one over 24.8 days fires at once [R:a-delay-is-a-minimum-and-has-a-ceiling]
 
+> Partly held by lint:no-restricted-globals + lint:no-restricted-imports + type:TS2345 where the controls pack is installed; time measured by counting ticks is held by this instruction alone, and without the pack so is the whole rule.
+
 ```js
 setTimeout(renew, 30 * 24 * 60 * 60 * 1000);   // 30 days: over the limit, so it fires now
 ```
@@ -196,6 +208,8 @@ Failure-mode check, for each timer: **can the delay pass 24 days, and what happe
 it?**
 
 ## Keyed data whose keys come from outside is a Map, never a plain object [R:a-dictionary-is-a-map]
+
+> Partly held by lint:relearn/dictionary-is-a-map + compiler:TS2532 where the controls pack is installed; a read `o[key]` that finds `constructor`, and a merge done by a package is held by this instruction alone, and without the pack so is the whole rule.
 
 A plain object inherits from `Object.prototype`. Used as a dictionary, its key space already
 holds `constructor`, `toString` and `hasOwnProperty`, and assigning to `obj["__proto__"]`
@@ -229,6 +243,8 @@ key is `__proto__`?**
 
 ## fetch resolves on a 404 or a 500 and sets no deadline: check ok, and pass a timeout [R:a-fetch-resolves-on-an-error-status]
 
+> Partly held by lint:no-restricted-globals + lint:no-restricted-imports + pack-test:lib/http.ts where the controls pack is installed; retries with no limit, and another HTTP library that resolves on an error status is held by this instruction alone, and without the pack so is the whole rule.
+
 `fetch` rejects when there is no response: no network, a refused connection, an abort. Any response at
 all is a success to it, a 500 included.
 
@@ -253,6 +269,8 @@ Failure-mode check, for each request: **what does this code do with a 500, and w
 never answers?**
 
 ## A regular expression with the g or y flag remembers where it stopped, so never share one between calls to test or exec [R:a-global-regex-keeps-its-place]
+
+> Partly held by lint:relearn/stateful-regex where the controls pack is installed; a replacement string that is data and holds a `$`, and a kept pattern that a package exports is held by this instruction alone, and without the pack so is the whole rule.
 
 A pattern with `g` or `y` is an object with state. `test` and `exec` start at its `lastIndex` and
 move it after a match.
@@ -279,6 +297,8 @@ Failure-mode check, for each pattern in a constant: **does it have `g` or `y`, a
 use `test` or `exec`?**
 
 ## A key press can belong to the input method, so look at the composition before you act on it [R:a-key-press-may-belong-to-the-input-method]
+
+> Partly held by lint:relearn/keys-through-own-key + pack-test:lib/own-key.ts where the controls pack is installed; a handler in a Vue or Svelte template, and an event name held in a variable is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits radix primitives ed3b0237; gitea ef529de0a, 58cd8244b; headlessui b98e642, dce2a1a; strapi b1e42fb746; material-ui 860fc72ef, c3d630917 -- read 2026-12-23.
 
@@ -310,6 +330,8 @@ Failure-mode check: **if this Enter picks a word in a Japanese keyboard, what do
 What a native control already does for you is `[R:a-control-is-a-native-element]`.
 
 ## Whatever adds a listener, timer or subscription also removes it, through one AbortSignal [R:a-listener-is-removed-by-its-owner]
+
+> Partly held by lint:relearn/listener-has-an-owner + compiler:TS2554 where the controls pack is installed; a Node `emitter.on` that nobody takes off, and a signal that nobody aborts is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits undici 313f4e01; got 3cc40b5, 602b179; react-router 19e1f0f2; trpc d10c84f7 -- read 2026-12-23, for what was added that day.
 
@@ -373,6 +395,8 @@ everyone else wait?**
 
 ## A method passed as a value loses its `this`: pass an arrow, or bind it [R:a-method-passed-is-unbound]
 
+> Partly held by lint:@typescript-eslint/unbound-method + compiler:TS2683 where the controls pack is installed; a method seen through an interface that declares it as a property is held by this instruction alone, and without the pack so is the whole rule.
+
 In JavaScript `this` is decided by how a function is called. `obj.method()` passes `obj`;
 `const f = obj.method; f()` passes `undefined` in strict-mode code, which every module and class
 body is; and an event emitter passes itself. A method reference carries no memory of the object
@@ -404,6 +428,8 @@ Failure-mode check, for every method reference that is not called on the spot: *
 
 ## A JavaScript number is a double: integers above 2^53 lose digits, and parsing a number is explicit [R:a-number-is-not-an-integer]
 
+> Partly held by lint:relearn/text-to-number + lint:no-restricted-properties + type:TS2345 where the controls pack is installed; a database driver that answers a rounded number, and a sum that grows past 2^53 is held by this instruction alone, and without the pack so is the whole rule.
+
 Every `number` is an IEEE 754 double. Integers are exact up to `Number.MAX_SAFE_INTEGER`
 (2^53 − 1); above that, not every integer is representable and the value rounds silently.
 
@@ -434,6 +460,8 @@ what did the parse refuse?**
 
 ## A regular expression applied to outside input can take exponential time, so bound the input and keep the pattern simple [R:a-regex-can-take-exponential-time]
 
+> Partly held by lint:redos/no-vulnerable + lint:relearn/pattern-from-text where the controls pack is installed; the length limit on outside text, and a pattern inside a package is held by this instruction alone, and without the pack so is the whole rule.
+
 The engine backtracks: when a match fails, it tries every other way to divide the text. Where one
 repetition sits inside another over the same characters, the number of ways doubles with each
 character.
@@ -455,6 +483,8 @@ request stops the server.
 * **Escape text that becomes part of a pattern** with `RegExp.escape(s)` where the runtime has it, as
   Node 24 does. Never accept a whole pattern from a user, unless a linear-time engine such as RE2
   runs it.
+* **Lint the patterns, and let a check that gives up fail.** `redos/no-vulnerable` in ESLint passes a
+  pattern when its own check fails or times out, unless `ignoreErrors` is `false`.
 * **Test the near miss.** A pattern is fast on what it accepts. The slow case is a long input that
   fails at its last character.
 
@@ -486,6 +516,8 @@ counts the same limit?**
 
 ## Walk an array with for...of, never for...in, and never leave holes in one [R:an-array-is-walked-with-for-of]
 
+> Partly held by lint:no-restricted-syntax + lint:@typescript-eslint/no-array-delete + lint:unicorn/no-new-array where the controls pack is installed; adding or removing while walking, and a hole made by writing past the end is held by this instruction alone, and without the pack so is the whole rule.
+
 ```js
 for (const i in [7, 8]) i + 1;             // "01", "11": the keys are strings
 new Array(3).map(() => 1);                 // three holes: the callback never ran
@@ -510,6 +542,8 @@ literal.
 Failure-mode check, for each loop: **are these keys or values, and what happens with an empty array?**
 
 ## An error event with no listener is thrown and ends the process, and a try around pipe does not catch it [R:an-error-event-needs-a-listener]
+
+> Partly held by lint:relearn/emitter-has-error-listener + pack-test:lib/owned.ts where the controls pack is installed; an emitter that is returned at once, or made by a function of a package is held by this instruction alone, and without the pack so is the whole rule.
 
 Node's emitters report failure as an event. With nobody listening for `error`, the event is thrown, and
 by then the `try` that started the work has ended.
@@ -538,6 +572,8 @@ Failure-mode check, for each emitter created: **if it fails one second from now,
 
 ## Modules that import each other see unfinished exports, so break the cycle [R:an-import-cycle-reads-a-name-too-early]
 
+> Partly held by lint:import-x/no-cycle + lint:@typescript-eslint/no-require-imports where the controls pack is installed; work done when a module loads, and every cycle in a CommonJS project is held by this instruction alone, and without the pack so is the whole rule.
+
 Modules run in order, once each. In a cycle, one of them must run before what it imports is ready.
 
 | | A constant or class used at load time | A function declaration |
@@ -553,13 +589,17 @@ It works from one entry point and fails from another, so a passing test proves o
   are the usual source of cycles that nobody wrote.
 * **Do nothing at load time but define.** Reading configuration, opening a connection or registering a
   handler goes into a function that `main` calls, and the order is then written down.
-* **Check for cycles in the gate**: `import/no-cycle` in ESLint, or `madge --circular`.
+* **Check for cycles in the gate**: `import-x/no-cycle` in ESLint, or `madge --circular`. For `.ts` files
+  the lint reports nothing until `import-x/extensions` lists `.ts`, and an import written as `./b` or
+  `./b.js` needs a resolver too. Make a cycle on purpose and see it reported.
 * **Read Node's warning** about a "non-existent property … inside circular dependency" as an error.
 
 Failure-mode check, for each import: **does anything this file loads import this file again, and do I
 use the name before both have finished?**
 
 ## An install runs other people's code, so install from the lockfile and choose which scripts may run [R:an-install-runs-other-peoples-code]
+
+> Partly held by pack-test:.npmrc + pack-detector:ci-install + pack-detector:npx-fetches where the controls pack is installed; a package that acts when it is imported, and an install in a script that CI calls is held by this instruction alone, and without the pack so is the whole rule.
 
 A dependency's install script runs as you, before you have used a line of it, and so does each of its
 own dependencies.
@@ -586,6 +626,8 @@ Failure-mode check, for each line of the lockfile's diff: **who published this, 
 this machine?**
 
 ## Every promise is awaited, returned or explicitly handled, and an async callback is never given to code that ignores it [R:every-promise-is-awaited-or-handled]
+
+> Partly held by lint:@typescript-eslint/no-floating-promises + lint:@typescript-eslint/no-misused-promises + lint:@typescript-eslint/return-await where the controls pack is installed; a promise kept in a variable and forgotten, and an async function set as `button.onclick` is held by this instruction alone, and without the pack so is the whole rule.
 
 A promise nobody awaits is work nobody waits for and a failure nobody hears. Node terminates
 the process on an unhandled rejection by default (since version 15); a browser logs it and
@@ -620,6 +662,8 @@ its rejection go?**
 
 ## JSON.stringify silently drops or changes what JSON cannot hold, so convert on purpose [R:json-drops-what-it-cannot-say]
 
+> Partly held by type:TS2322 + lint:no-restricted-properties + pack-property:what-was-sent-comes-back where the controls pack is installed; a logger or another library that calls `JSON.stringify` for you is held by this instruction alone, and without the pack so is the whole rule.
+
 | Value | After `JSON.stringify` |
 |---|---|
 | `undefined` or a function, in an object | the key is gone |
@@ -645,6 +689,8 @@ Failure-mode check, for each `JSON.stringify`: **what comes back from `JSON.pars
 field in it?**
 
 ## Default with `??` and compare with `===`: falsy is not the same as absent [R:nullish-is-not-falsy]
+
+> Partly held by lint:@typescript-eslint/prefer-nullish-coalescing + lint:@typescript-eslint/strict-boolean-expressions + lint:eqeqeq where the controls pack is installed; one absent value in the codebase, and a `?.` that hides a missing value is held by this instruction alone, and without the pack so is the whole rule.
 
 `||` falls back on any falsy value: `0`, `NaN`, `""`, `false`, `null`, `undefined`. `??` falls
 back only on `null` and `undefined`. The first is right when emptiness is the question, and
@@ -677,6 +723,8 @@ runs?**
 
 ## Plain JavaScript can still be checked: turn on checkJs and write the types in JSDoc [R:plain-javascript-can-be-type-checked]
 
+> Partly held by compiler:TS2551 + compiler:TS2345 + compiler:TS7006 where the controls pack is installed; whether the gate runs `tsc`, and a value that a package types as `any` is held by this instruction alone, and without the pack so is the whole rule.
+
 ```js
 // @ts-check
 /** @param {number} n */
@@ -703,6 +751,8 @@ Without the first line, both run, and the second quietly adds a property.
 Failure-mode check: **if I misspell a property name now, which command fails?**
 
 ## `readonly` and `as const` are compile-time and shallow: share data immutably, and copy deliberately [R:readonly-is-a-compile-time-promise]
+
+> Partly held by lint:relearn/shared-after-copy + lint:no-param-reassign + type:TS2540 where the controls pack is installed; a shallow copy that another function changes, and a second reference that is not read-only is held by this instruction alone, and without the pack so is the whole rule.
 
 JavaScript passes objects by reference, and every cheap copy it makes is one level deep.
 TypeScript's immutability markers are checks on one reference's view of a value — erased at
@@ -735,6 +785,8 @@ nested value through either reference, who else sees it?**
 
 ## `sort` compares as strings unless given a comparator, and it reorders in place [R:sort-takes-a-comparator]
 
+> Partly held by lint:@typescript-eslint/require-array-sort-compare + lint:unicorn/no-array-sort + compiler:TS2345 where the controls pack is installed; text for people sorted by code unit, and a comparator that contradicts itself is held by this instruction alone, and without the pack so is the whole rule.
+
 The default comparator converts elements to strings and compares them by UTF-16 code units. For
 plain ASCII strings that is roughly alphabetical; for everything else it is wrong in a way that
 looks almost right.
@@ -762,6 +814,8 @@ Failure-mode check, for every sort: **what does this compare — and for numbers
 or accented names, is that the order I meant?**
 
 ## What was read before an await may have changed after it, so read again, or make the change in one step [R:state-read-before-an-await-is-stale-after-it]
+
+> Partly held by lint:relearn/shared-state-in-async + lint:require-atomic-updates + type:TS2322 where the controls pack is installed; a decision made before the await, a field written after it, and two processes is held by this instruction alone, and without the pack so is the whole rule.
 
 One thread means that no other code runs *between* awaits. At each `await`, any other handler may run
 to its own next one.
@@ -797,6 +851,8 @@ have changed them?**
 
 ## Text enters a page through textContent, never through innerHTML [R:text-never-becomes-html]
 
+> Partly held by lint:no-unsanitized/property + lint:no-unsanitized/method + lint:relearn/address-is-safe where the controls pack is installed; raw HTML in Vue and Svelte templates, and HTML joined on a server is held by this instruction alone, and without the pack so is the whole rule.
+
 Markup parsed from a string cannot tell your tags from the user's. A script in a page acts as the
 person who is signed in.
 
@@ -829,4 +885,4 @@ It is `[R:a-value-is-bound-never-spliced]` for a page instead of a query.
 Failure-mode check, for each place that text reaches the page: **what happens if it is
 `<img src=x onerror=alert(1)>`?**
 
-<!-- relearn:generated v0.1.0 sha256=ea209aab893efbe902ca8fb44783ddb403ebdd6de71af98ab00d5a3d6848828d rules=R:a-binding-is-const-and-never-var,R:a-callback-receives-more-than-you-named,R:a-callback-you-were-given-can-throw,R:a-caught-value-is-unknown,R:a-date-string-says-its-zone,R:a-delay-is-a-minimum-and-has-a-ceiling,R:a-dictionary-is-a-map,R:a-fetch-resolves-on-an-error-status,R:a-global-regex-keeps-its-place,R:a-key-press-may-belong-to-the-input-method,R:a-listener-is-removed-by-its-owner,R:a-long-task-blocks-every-other,R:a-method-passed-is-unbound,R:a-number-is-not-an-integer,R:a-regex-can-take-exponential-time,R:a-string-is-counted-in-code-units,R:an-array-is-walked-with-for-of,R:an-error-event-needs-a-listener,R:an-import-cycle-reads-a-name-too-early,R:an-install-runs-other-peoples-code,R:every-promise-is-awaited-or-handled,R:json-drops-what-it-cannot-say,R:nullish-is-not-falsy,R:plain-javascript-can-be-type-checked,R:readonly-is-a-compile-time-promise,R:sort-takes-a-comparator,R:state-read-before-an-await-is-stale-after-it,R:text-never-becomes-html -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=3d1994f50ab0a923e9b6c1467026ab2f7cdc31995cefc53165ed4b75a480f6ae rules=R:a-binding-is-const-and-never-var,R:a-callback-receives-more-than-you-named,R:a-callback-you-were-given-can-throw,R:a-caught-value-is-unknown,R:a-date-string-says-its-zone,R:a-delay-is-a-minimum-and-has-a-ceiling,R:a-dictionary-is-a-map,R:a-fetch-resolves-on-an-error-status,R:a-global-regex-keeps-its-place,R:a-key-press-may-belong-to-the-input-method,R:a-listener-is-removed-by-its-owner,R:a-long-task-blocks-every-other,R:a-method-passed-is-unbound,R:a-number-is-not-an-integer,R:a-regex-can-take-exponential-time,R:a-string-is-counted-in-code-units,R:an-array-is-walked-with-for-of,R:an-error-event-needs-a-listener,R:an-import-cycle-reads-a-name-too-early,R:an-install-runs-other-peoples-code,R:every-promise-is-awaited-or-handled,R:json-drops-what-it-cannot-say,R:nullish-is-not-falsy,R:plain-javascript-can-be-type-checked,R:readonly-is-a-compile-time-promise,R:sort-takes-a-comparator,R:state-read-before-an-await-is-stale-after-it,R:text-never-becomes-html -- DO NOT EDIT; regenerate with `relearn build` -->

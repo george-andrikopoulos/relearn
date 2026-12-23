@@ -5,7 +5,7 @@ error_class = "Building HTML by joining strings and assigning it to `innerHTML`,
 home = { kind = "domain", name = "javascript" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:no-unsanitized/property + lint:no-unsanitized/method + lint:relearn/address-is-safe", uncovered = "raw HTML in Vue and Svelte templates, and HTML joined on a server", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the JavaScript set. Written from how browsers parse markup. It was not run, because Node has no page."
 +++
 

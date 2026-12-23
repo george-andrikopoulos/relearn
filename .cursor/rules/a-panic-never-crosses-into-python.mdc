@@ -8,6 +8,8 @@ alwaysApply: false
 
 > Written for the rust and python audiences.
 
+> Partly held by lint:clippy::unwrap_used + lint:clippy::indexing_slicing + pack-property:extension::never_panics where the controls pack is installed; a panic inside a crate or std that the generated values did not reach is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from pyo3 0.30.1 API documentation, PanicException, https://docs.rs/pyo3/latest/pyo3/panic/struct.PanicException.html -- read 2026-12-12; extended from commits pydantic-core ea443ba; rpds cfdf53b, read 2026-12-23.
 
 PyO3 catches a panic at the boundary and raises `pyo3_runtime.PanicException`. Its
@@ -50,4 +52,4 @@ fn parse_port(s: &str) -> PyResult<u16> {
 Failure-mode check, for every exposed function: **which argument values make this panic, and
 what does a Python `except Exception` around the call see?**
 
-<!-- relearn:generated v0.1.0 sha256=7081699972db84aa9604fc874eeccbf4cf1104cb1645c1b821e190c8c68f5f33 rules=R:a-panic-never-crosses-into-python -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=5c51639c76dfb25fd9ce058755a377b5e497033590e380419e7a5e753cccee8c rules=R:a-panic-never-crosses-into-python -- DO NOT EDIT; regenerate with `relearn build` -->

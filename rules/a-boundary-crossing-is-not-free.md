@@ -6,7 +6,7 @@ home = { kind = "domain", name = "pyo3" }
 applies_to = ["rust", "python"]
 created = "2026-12-12"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:typed:native-call-per-element + lint:binding-lint:copied-buffer", uncovered = "a crossing that copies strings, dicts or a returned list, and whether the call was measured from Python", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the PyO3 set. An extension module is usually written for speed, and the speed is measured where it is easiest to measure -- inside Rust -- so the cost that decides the result, paid at every crossing, is the one the justifying number leaves out."
 +++
 

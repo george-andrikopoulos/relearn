@@ -6,6 +6,8 @@ alwaysApply: false
 
 # `any`, `as` and `!` switch the checker off where they appear: use unknown and narrow [R:any-as-and-bang-switch-the-checker-off]
 
+> Partly held by lint:@typescript-eslint/no-explicit-any + lint:@typescript-eslint/no-unsafe-type-assertion + lint:@typescript-eslint/no-non-null-assertion where the controls pack is installed; whether the reason beside a disabled lint is true is held by this instruction alone, and without the pack so is the whole rule.
+
 Each of the three is the programmer telling the checker to stop:
 
 * **`any`** opts a value out of checking, and everything derived from it: `x.foo.bar()` on an
@@ -32,4 +34,4 @@ family, which follows an `any` that arrived from a library; `no-non-null-asserti
 Failure-mode check, for every assertion: **what verified this claim, and what happens at
 runtime when it is false?**
 
-<!-- relearn:generated v0.1.0 sha256=70672de7003372733afde09ae72f33c793112779610cf6816d54cbc306f82ba2 rules=R:any-as-and-bang-switch-the-checker-off -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=5a04acba8b70ce85c86f0cc4c6e296d900ef3dd52416a2cc074c693b84cb91ff rules=R:any-as-and-bang-switch-the-checker-off -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -1,0 +1,44 @@
+R:a-binding-is-const-and-never-var	lint:no-var + lint:prefer-const + lint:no-undef	whether a script inside an HTML file is checked
+R:a-callback-receives-more-than-you-named	lint:relearn/bare-callback + lint:max-params	a wrapper typed `(...args: any[])` that passes on more than its caller sent
+R:a-callback-you-were-given-can-throw	lint:relearn/callback-last + pack-property:guarded-handler-never-throws	a handler whose name the lint does not know, and your own steps in a caller further out
+R:a-caught-value-is-unknown	lint:relearn/cause-kept + lint:@typescript-eslint/only-throw-error + compiler:TS18046	a cause lost in a helper that throws for you, and catching more than you can handle
+R:a-date-string-says-its-zone	lint:relearn/date-names-its-zone + pack-property:text-with-no-offset-is-refused	the month that counts from 0, and a day taken as 24 hours
+R:a-delay-is-a-minimum-and-has-a-ceiling	lint:no-restricted-globals + lint:no-restricted-imports + type:TS2345	time measured by counting ticks
+R:a-dictionary-is-a-map	lint:relearn/dictionary-is-a-map + compiler:TS2532	a read `o[key]` that finds `constructor`, and a merge done by a package
+R:a-fetch-resolves-on-an-error-status	lint:no-restricted-globals + lint:no-restricted-imports + pack-test:lib/http.ts	retries with no limit, and another HTTP library that resolves on an error status
+R:a-global-regex-keeps-its-place	lint:relearn/stateful-regex	a replacement string that is data and holds a `$`, and a kept pattern that a package exports
+R:a-key-press-may-belong-to-the-input-method	lint:relearn/keys-through-own-key + pack-test:lib/own-key.ts	a handler in a Vue or Svelte template, and an event name held in a variable
+R:a-listener-is-removed-by-its-owner	lint:relearn/listener-has-an-owner + compiler:TS2554	a Node `emitter.on` that nobody takes off, and a signal that nobody aborts
+R:a-method-passed-is-unbound	lint:@typescript-eslint/unbound-method + compiler:TS2683	a method seen through an interface that declares it as a property
+R:a-number-is-not-an-integer	lint:relearn/text-to-number + lint:no-restricted-properties + type:TS2345	a database driver that answers a rounded number, and a sum that grows past 2^53
+R:a-regex-can-take-exponential-time	lint:redos/no-vulnerable + lint:relearn/pattern-from-text	the length limit on outside text, and a pattern inside a package
+R:an-array-is-walked-with-for-of	lint:no-restricted-syntax + lint:@typescript-eslint/no-array-delete + lint:unicorn/no-new-array	adding or removing while walking, and a hole made by writing past the end
+R:an-error-event-needs-a-listener	lint:relearn/emitter-has-error-listener + pack-test:lib/owned.ts	an emitter that is returned at once, or made by a function of a package
+R:an-import-cycle-reads-a-name-too-early	lint:import-x/no-cycle + lint:@typescript-eslint/no-require-imports	work done when a module loads, and every cycle in a CommonJS project
+R:an-install-runs-other-peoples-code	pack-test:.npmrc + pack-detector:ci-install + pack-detector:npx-fetches	a package that acts when it is imported, and an install in a script that CI calls
+R:every-promise-is-awaited-or-handled	lint:@typescript-eslint/no-floating-promises + lint:@typescript-eslint/no-misused-promises + lint:@typescript-eslint/return-await	a promise kept in a variable and forgotten, and an async function set as `button.onclick`
+R:json-drops-what-it-cannot-say	type:TS2322 + lint:no-restricted-properties + pack-property:what-was-sent-comes-back	a logger or another library that calls `JSON.stringify` for you
+R:nullish-is-not-falsy	lint:@typescript-eslint/prefer-nullish-coalescing + lint:@typescript-eslint/strict-boolean-expressions + lint:eqeqeq	one absent value in the codebase, and a `?.` that hides a missing value
+R:plain-javascript-can-be-type-checked	compiler:TS2551 + compiler:TS2345 + compiler:TS7006	whether the gate runs `tsc`, and a value that a package types as `any`
+R:readonly-is-a-compile-time-promise	lint:relearn/shared-after-copy + lint:no-param-reassign + type:TS2540	a shallow copy that another function changes, and a second reference that is not read-only
+R:sort-takes-a-comparator	lint:@typescript-eslint/require-array-sort-compare + lint:unicorn/no-array-sort + compiler:TS2345	text for people sorted by code unit, and a comparator that contradicts itself
+R:state-read-before-an-await-is-stale-after-it	lint:relearn/shared-state-in-async + lint:require-atomic-updates + type:TS2322	a decision made before the await, a field written after it, and two processes
+R:text-never-becomes-html	lint:no-unsanitized/property + lint:no-unsanitized/method + lint:relearn/address-is-safe	raw HTML in Vue and Svelte templates, and HTML joined on a server
+R:a-bundler-strips-types-it-never-checks	compiler:TS2322 + compiler:TS18047 + compiler:TS2532	whether the gate runs `tsc`, and a hand-written declaration file
+R:a-discriminated-union-ends-in-never	lint:@typescript-eslint/switch-exhaustiveness-check + lint:relearn/state-as-flags + type:TS2345	a chain of `if` with no last arm, and flags whose names the lint does not know
+R:a-response-is-unknown-until-parsed	lint:no-restricted-syntax + lint:no-restricted-properties + lint:relearn/claimed-type	a package that declares a type it does not check, and a schema that is wrong
+R:any-as-and-bang-switch-the-checker-off	lint:@typescript-eslint/no-explicit-any + lint:@typescript-eslint/no-unsafe-type-assertion + lint:@typescript-eslint/no-non-null-assertion	whether the reason beside a disabled lint is true
+R:brand-a-domain-identifier	lint:relearn/primitive-alias + lint:relearn/mixed-brands + type:TS2345	two parameters typed plainly `string`, which a caller can swap
+R:test-the-javascript-you-ship	compiler:TS2307 + pack-detector:import-not-found + pack-detector:does-not-load	a path that only runs after start-up, and an entry that is not the main one
+R:a-control-is-a-native-element	lint:relearn/click-on-text + lint:jsx-a11y/no-static-element-interactions + pack-test:page/click-on-text	a page or a state that no test opens, and one handler on a parent for text and controls
+R:a-layout-holds-at-320-pixels	pack-test:page/too-wide + lint:relearn/track-can-shrink + lint:relearn/no-fixed-width	a page or a state that no test opens
+R:a-page-follows-the-readers-settings	lint:relearn/motion-is-asked-for + pack-test:page/still-moving + pack-test:page/one-theme	forced colours, print and larger text, and a page that no test opens
+R:a-page-starts-with-five-lines	lint:relearn/page-start + pack-test:page/start	a `lang` or a title that is present and wrong
+R:a-page-states-what-it-may-load	lint:relearn/inline-script + lint:require-sri + pack-test:html/csp.mjs	a page whose header no test reads, and an allowed host that serves what an attacker wants
+R:a-table-holds-data-and-names-its-headers	lint:relearn/table-headers + pack-test:page/figures-without-a-table	`scope="col"` where `row` was meant, and figures with elements inside the cells
+R:an-id-names-one-element-that-exists	lint:no-dup-id + lint:no-missing-references + pack-test:page/points-at-nothing	a reference to the wrong element that does exist, and a target inside a shadow root
+R:an-image-says-what-it-is-for	lint:relearn/image-text + lint:jsx-a11y/alt-text	whether the text tells the reader what the image is for
+R:every-field-has-a-label	lint:relearn/field-label + lint:jsx-a11y/control-has-associated-label + pack-test:axe/label	whether the label's words are right, and an error message tied to no field
+R:focus-is-seen-and-comes-back	pack-test:page/focus-not-seen + pack-test:dialog/focus-does-not-come-back + lint:declaration-property-value-disallowed-list	where the focus goes after a deletion, and a page or a dialog that no test opens
+R:headings-and-landmarks-are-the-outline	lint:relearn/outline + lint:heading-level + pack-test:page/looks-like-a-heading	a false heading no larger than the text, and a page that no test opens
+R:specificity-stays-flat-with-layers	lint:relearn/in-a-layer + lint:selector-max-id + lint:declaration-no-important	a pseudo-class or an attribute added only for its weight, and styles set by a script

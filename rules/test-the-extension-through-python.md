@@ -7,7 +7,7 @@ applies_to = ["rust", "python"]
 created = "2026-12-12"
 origin = "codified"
 source = "PyO3 user guide, Building and distribution, FAQ, Features and Migration, https://pyo3.rs/main/building-and-distribution.html -- read 2026-12-12"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-test:extension::Calls + pack-test:extension::is_installed + lint:binding-lint:not-exported", uncovered = "whether a test asserts the result and the exception type of each call", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the PyO3 set. The global rule on verifying through the production path names a stand-in channel; for an extension the stand-in is the Rust test harness, which executes none of the code PyO3 generates and none of the configuration that produces the importable library."
 +++
 

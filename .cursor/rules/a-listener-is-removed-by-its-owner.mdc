@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Whatever adds a listener, timer or subscription also removes it, through one AbortSignal [R:a-listener-is-removed-by-its-owner]
 
+> Partly held by lint:relearn/listener-has-an-owner + compiler:TS2554 where the controls pack is installed; a Node `emitter.on` that nobody takes off, and a signal that nobody aborts is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits undici 313f4e01; got 3cc40b5, 602b179; react-router 19e1f0f2; trpc d10c84f7 -- read 2026-12-23, for what was added that day.
 
 A listener is a reference from a long-lived object to your function, and from it to everything the
@@ -40,4 +42,4 @@ scope.abort();                                    // removes both
 Failure-mode check, for each `addEventListener`, `.on` and `setInterval`: **which line removes it, and
 what makes that line run?**
 
-<!-- relearn:generated v0.1.0 sha256=d084c11efdf6de748eca43963ed3a8772a07a09eff11e160574d4d9699b33316 rules=R:a-listener-is-removed-by-its-owner -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=1555425452c385424b254af7d223e6b117c07498e06e7e37171a21f1590f4c4a rules=R:a-listener-is-removed-by-its-owner -- DO NOT EDIT; regenerate with `relearn build` -->

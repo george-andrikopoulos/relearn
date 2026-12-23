@@ -1,11 +1,13 @@
 ---
 name: domain-prose
-description: "Engineering discipline for working in prose. Covers: a condition comes before its instruction; an example carries the claim; one idea per sentence; say what to do; the action comes before the reason; the verb names the action; a requirement says must"
+description: "Engineering discipline for working in prose. Covers: an example carries the claim; the action comes before the reason; the verb names the action; a condition comes before its instruction; a requirement says must; one idea per sentence; say what to do"
 ---
 
 # domain: prose rules
 
 ## Put the condition, goal or place before the instruction it governs [R:a-condition-comes-before-its-instruction]
+
+> Partly held by lint:vale:House.ConditionFirst where the controls pack is installed; whether a condition that comes in a later sentence, or after an unlisted verb, is put first is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Google developer documentation style guide, Sentence structure and Procedures; digital.gov Plain language guide, Writing (the current adaptation of the Federal Plain Language Guidelines; the 2011 PDF now redirects to it), Avoid exceptions to exceptions -- read 2026-12-21.
 
@@ -73,6 +75,8 @@ Failure-mode check: **does the page show the case that fails, and did that case 
 
 ## Give each sentence one idea, and each paragraph one point [R:one-idea-per-sentence]
 
+> Partly held by lint:vale:House.OneIdea where the controls pack is installed; whether a sentence of 30 words or less joins several ideas is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from digital.gov Plain language guide, Writing (the current adaptation of the Federal Plain Language Guidelines; the 2011 PDF now redirects to it), Write short sentences, and Paragraphs; Google developer documentation style guide, Lists -- read 2026-12-21.
 
 ```text
@@ -95,6 +99,8 @@ After:  A correct check that changes nothing is read once, then ignored. Meanwhi
 Failure-mode check: **how many things does this sentence ask the reader to hold at once?**
 
 ## Say what to do, not only what to avoid [R:say-what-to-do]
+
+> Partly held by lint:vale:House.SayWhatToDo where the controls pack is installed; whether a single negative hides what is allowed is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from digital.gov Plain language guide, Writing (the current adaptation of the Federal Plain Language Guidelines; the 2011 PDF now redirects to it), Use positive language, Avoid double negatives, and Avoid exceptions to exceptions -- read 2026-12-21.
 
@@ -160,4 +166,4 @@ After:  Before you deploy, decide the retry budget.
 
 Failure-mode check: **who does what in this sentence, and are they its subject and its verb?**
 
-<!-- relearn:generated v0.1.0 sha256=5435f56b1d24a7c5dccbd6efcc1943bac8bf0926b0a3c92a10713fb2d505e04d rules=R:a-condition-comes-before-its-instruction,R:a-requirement-says-must,R:an-example-carries-the-claim,R:one-idea-per-sentence,R:say-what-to-do,R:the-action-comes-before-the-reason,R:the-verb-names-the-action -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=4d670bffc19de9ddfe8335847bf27fa02ade4f8ff5a4907007d0947ca3651776 rules=R:a-condition-comes-before-its-instruction,R:a-requirement-says-must,R:an-example-carries-the-claim,R:one-idea-per-sentence,R:say-what-to-do,R:the-action-comes-before-the-reason,R:the-verb-names-the-action -- DO NOT EDIT; regenerate with `relearn build` -->

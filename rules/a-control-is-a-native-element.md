@@ -6,7 +6,7 @@ home = { kind = "domain", name = "html" }
 created = "2026-12-21"
 origin = "codified"
 source = "Commits govuk-frontend 904cbcd03; base-ui 01ba3f56, 63be369c -- read 2026-12-23, for what was added that day; extended from commits next.js 7d4d709587, 1a3f950777; react-router 97c02f1c; react-spectrum 3ee3fd8dd; directus a7c16ca97, read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:relearn/click-on-text + lint:jsx-a11y/no-static-element-interactions + pack-test:page/click-on-text", uncovered = "a page or a state that no test opens, and one handler on a parent for text and controls", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the HTML and CSS set. In Edge 159 a `<div>` with a click handler could not take focus, one with `role=\"button\"` and `tabindex` did not react to Enter, and a `<button>` with no type submitted its form."
 +++
 

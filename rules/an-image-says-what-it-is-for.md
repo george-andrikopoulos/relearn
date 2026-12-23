@@ -5,7 +5,7 @@ error_class = "Leaving `alt` out, so that a screen reader may read the file name
 home = { kind = "domain", name = "html" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:relearn/image-text + lint:jsx-a11y/alt-text", uncovered = "whether the text tells the reader what the image is for", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the HTML and CSS set. Codified from WCAG 2.2, section 1.1.1, and the HTML standard's section on images."
 +++
 

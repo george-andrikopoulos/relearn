@@ -6,7 +6,7 @@ home = { kind = "domain", name = "javascript" }
 created = "2026-12-21"
 origin = "codified"
 source = "Commits undici 313f4e01; got 3cc40b5, 602b179; react-router 19e1f0f2; trpc d10c84f7 -- read 2026-12-23, for what was added that day"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:relearn/listener-has-an-owner + compiler:TS2554", uncovered = "a Node `emitter.on` that nobody takes off, and a signal that nobody aborts", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the JavaScript set. On Node 24, `removeEventListener` with an equal but separate function left the first one attached, and aborting a signal removed the two added with it."
 +++
 
