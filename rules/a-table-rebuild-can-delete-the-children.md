@@ -6,7 +6,7 @@ home = { kind = "domain", name = "sql" }
 created = "2026-12-21"
 origin = "codified"
 source = "SQLite ALTER TABLE, section 7, Making Other Kinds Of Table Schema Changes; SQLite Foreign Key Support, section 5 -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from SQLite ALTER TABLE and a run on SQLite 3.55.0, 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-test:rust:a_rebuild_keeps_the_children_and_one_that_loses_them_is_undone + pack-test:law:upgraded_equals_new", uncovered = "a migration that another tool runs", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the SQL set. Reproduced on SQLite 3.45.1: a create, copy, drop and rename inside a transaction with foreign keys on kept the parent row and left the child table empty. No error was raised."
 +++
 

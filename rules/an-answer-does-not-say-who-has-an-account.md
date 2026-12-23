@@ -6,7 +6,7 @@ home = { kind = "domain", name = "iam" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits keycloak 72baa368c1, a46b9453ec; authelia e95c6a294, 9a8c6602d; better-auth caf9ceeea; vaultwarden 88bea44; gitea 2cb5ec598; discourse 5b9da3ab3b -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-test:blackbox:an-answer-does-not-say-who-has-an-account", uncovered = "a page that the test does not name, and a difference too small for a stopwatch", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Six projects had fixed it, two of them twice. The timing ran on Node 24 with scrypt at N = 32768."
 +++
 

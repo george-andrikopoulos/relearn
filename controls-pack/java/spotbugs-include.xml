@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- spotbugs -effort:max -low -include spotbugs-include.xml. Only the patterns that hold a rule. -->
+<FindBugsFilter>
+  <!-- no-reference-to-internals-escapes -->
+  <Match><Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2,MS_EXPOSE_REP,EI_EXPOSE_STATIC_REP2,MS_MUTABLE_ARRAY,MS_MUTABLE_COLLECTION"/></Match>
+  <!-- design-for-inheritance-or-forbid-it: also package-private classes, clone and readObject, which javac leaves out -->
+  <Match><Bug pattern="MC_OVERRIDABLE_METHOD_CALL_IN_CONSTRUCTOR,MC_OVERRIDABLE_METHOD_CALL_IN_CLONE,MC_OVERRIDABLE_METHOD_CALL_IN_READ_OBJECT,SC_START_IN_CTOR"/></Match>
+  <!-- publish-safely-or-not-at-all -->
+  <Match><Bug pattern="IS2_INCONSISTENT_SYNC,LI_LAZY_INIT_STATIC,LI_LAZY_INIT_UPDATE_STATIC,VO_VOLATILE_REFERENCE_TO_ARRAY,VO_VOLATILE_INCREMENT"/></Match>
+</FindBugsFilter>

@@ -6,7 +6,7 @@ home = { kind = "domain", name = "http-api" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits undici cb75bbb3, 26c42c25, 270a8639; django 6e365f8d01, c0b7e5e4e4; netty f4081c5e9; deno 74ddcdd4e -- two of them with CVE numbers -- read 2026-12-23; extended from commits hono 568c2ec; directus 9b82d1284; next.js 7bb8889792, read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:E0061 + pack-test:blackbox:a-shared-cache-keys-on-all-that-shaped-the-answer", uncovered = "a header that was read and not named, and cache rules set in the proxy", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Four projects had fixed a cache that could give one client the answer meant for another. In undici and Django a new session cookie could be stored and served again."
 +++
 

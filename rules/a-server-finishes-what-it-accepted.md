@@ -5,7 +5,7 @@ error_class = "Running a server with no graceful shutdown, so that each deployme
 home = { kind = "domain", name = "http-api" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:clippy::disallowed_methods + pack-test:blackbox:a-server-finishes-what-it-accepted", uncovered = "the readiness check, and the time that the platform gives before it kills", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the HTTP API set. With axum 0.8.9, a graceful shutdown let a 200 ms request finish with 200, and with one hanging request the server had still not ended after a second."
 +++
 

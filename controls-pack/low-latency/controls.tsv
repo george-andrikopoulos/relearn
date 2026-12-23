@@ -1,0 +1,23 @@
+tag	kind	control-id	config-file	covers	uncovered
+R:a-measurement-matches-the-regime-it-reports	type	measure::Measured<Warm> for a Budget<Cold>	src/measure.rs	PART	warm against cold, where the author names production's regime rightly; not the load, the data or the sharing
+R:a-measurement-matches-the-regime-it-reports	test	machine::Ready refuses	src/machine.rs	PART	eight settings of the machine and a debug build; not its temperature, its firmware or its neighbours
+R:a-queue-without-a-bound-has-no-overload-behaviour	type	queue::bounded	src/queue.rs	PART	queues made with it; the policy can still be the wrong one
+R:a-queue-without-a-bound-has-no-overload-behaviour	lint	clippy.toml, unbounded constructors	clippy.toml	PART	the six constructors it lists; not a Vec, a task per item or a queue on the network
+R:a-queue-without-a-bound-has-no-overload-behaviour	test	queue::OnFull does what it says	src/queue.rs	PART	this queue only
+R:a-structure-keeps-the-regime-it-was-proved-under	type	mpsc::Consumer, not Clone	src/mpsc.rs	PART	this queue; every other structure needs its own ends
+R:a-structure-keeps-the-regime-it-was-proved-under	type	mpsc::Consumer, not Sync	src/mpsc.rs	PART	this queue; `unsafe impl Sync` around it removes the protection
+R:allocated-is-not-resident	test	usage::Resident, assert_resident	src/usage.rs	PART	the pages that the test touched; a page the kernel takes back later
+R:answer-the-requirement-at-its-layer	test	cores::assert_cores_owned	src/cores.rs	PART	one requirement, that no other thread of this process may run on a core; not other processes, interrupts or kernel threads
+R:no-allocation-on-the-hot-path	test	alloc_count::Counting	src/alloc_count.rs	PART	the paths that the test ran; not a call to malloc from C
+R:no-allocation-on-the-hot-path	compiler	a no_std crate without alloc	src/alloc_count.rs	PART	the crate's own text; a dependency or a closure that the crate calls can allocate
+R:no-coordinated-omission	type	open_loop::Due	src/open_loop.rs	PART	generators that use its recorder; a schedule restarted after each answer is closed again
+R:no-coordinated-omission	lint	clippy.toml, Instant::elapsed	clippy.toml	PART	one way to time a call; not a subtraction of two instants, and not a generator in another language
+R:no-coordinated-omission	test	open_loop: one stall is late for every request it delayed	src/open_loop.rs	PART	this generator only
+R:no-false-sharing-on-a-hot-line	compiler	lines::separate_lines!	src/lines.rs	PART	the fields that the author names, in one struct; not elements of an array or two small allocations
+R:no-retry-loop-on-a-contended-path	lint	clippy.toml, compare_exchange	clippy.toml	PART	the standard atomics in this crate; not a dependency, nor a loop with a load and a store
+R:no-stall-inside-a-publication-window	test	publication::assert_producers_not_below	src/publication.rs	PART	priority only, at the moment it is called; a producer can still fault, be interrupted or lose its virtual CPU
+R:no-syscall-on-a-bounded-path	test	syscalls::assert_no_syscalls	src/syscalls.rs	PART	the paths that the test ran; a page fault is not seen
+R:transient-state-is-not-a-terminal-state	type	mpsc::Pop, an exhaustive match	src/mpsc.rs	PART	the reader must name Retry; it can still treat it as Empty
+R:transient-state-is-not-a-terminal-state	lint	clippy::wildcard_enum_match_arm	src/mpsc.rs	PART	a wildcard arm; not `if let Pop::Item(..)` with an else
+R:transient-state-is-not-a-terminal-state	property	loom: the window is reached and no item is lost	tests/mpsc.rs	PART	two producers with one item each, in the interleavings that loom tries
+R:verify-ordering-on-the-weakest-target	property	loom	cases/verify-ordering-on-the-weakest-target/clean.rs	PART	the pairs that have a model; loom does not produce every outcome that Relaxed allows, so also run on the weakest target

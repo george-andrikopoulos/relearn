@@ -5,7 +5,7 @@ error_class = "Serialising the database or domain type directly as the response,
 home = { kind = "domain", name = "http-api" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:E0277 + pack-test:blackbox:an-answer-is-not-the-database-row", uncovered = "a database type that somebody marks as fit to send", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the HTTP API set. A row type that can be serialised publishes whatever is added to it."
 +++
 

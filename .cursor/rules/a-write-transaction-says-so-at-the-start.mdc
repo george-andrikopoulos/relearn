@@ -6,6 +6,8 @@ alwaysApply: false
 
 # In SQLite begin a writing transaction with `BEGIN IMMEDIATE`, and expect to retry [R:a-write-transaction-says-so-at-the-start]
 
+> Partly held by type:E0599 + lint:clippy::disallowed_methods where the controls pack is installed; a mail or a slow call inside the transaction is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from SQLite Transaction, DEFERRED and IMMEDIATE; SQLite Result Codes, SQLITE_BUSY_SNAPSHOT; PostgreSQL 19 documentation, Transaction Isolation -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; extended from commits gitea a7d313ab9; immich dc3d6eeec, read 2026-12-23; corrected from a run on PostgreSQL 19.0, 2026-12-23.
 
 * **`BEGIN IMMEDIATE` whenever the transaction may write.** It takes the write lock first, so the timeout
@@ -27,4 +29,4 @@ alwaysApply: false
 
 Failure-mode check: **if this fails with busy or 40001, what runs again, and from where?**
 
-<!-- relearn:generated v0.1.0 sha256=325d012754b8e18c2f2808ad3f1051a87c680bbfb9807d4b6483024a4ad1ffd4 rules=R:a-write-transaction-says-so-at-the-start -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=4e252e7b67b6a0804e2d35fda1e0d94c78b951717fc9987f7ce1d01665debebf rules=R:a-write-transaction-says-so-at-the-start -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A pipeline's status is its last command's, and `pipefail` has a trap of its own [R:a-pipeline-reports-its-last-command]
 
+> Partly held by lint:SC2312 + lint:sg:early-reader-under-pipefail where the controls pack is installed; a pipeline under `pipefail` whose status nobody reads is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from bash(1) 5.2, Pipelines and SIGPIPE; ShellCheck SC2312 -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run on zsh 5.9.3, 2026-12-23.
 
 `a | b` exits with the status of `b`. The global rule about checks is
@@ -31,4 +33,4 @@ if grep -q x <<<"$out"; then ...           # and then the question
 
 Failure-mode check: **if the first command of this pipeline failed, which line would notice?**
 
-<!-- relearn:generated v0.1.0 sha256=7bf3a6d85a61b60ec23596cdfc93daf325d4b29788470dcfd0dd638a0d34bac2 rules=R:a-pipeline-reports-its-last-command -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=34bd5e0ffc9f6d69e6cf9a68f01b65647167891b560a277b0eaa5d12edc97e61 rules=R:a-pipeline-reports-its-last-command -- DO NOT EDIT; regenerate with `relearn build` -->

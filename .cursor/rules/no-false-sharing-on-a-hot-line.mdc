@@ -8,6 +8,8 @@ alwaysApply: false
 
 > Written for the rust and java audiences.
 
+> Partly held by compiler:lines::separate_lines! where the controls pack is installed; whether the fields named are all the fields that different cores write is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Ulrich Drepper, "What Every Programmer Should Know About Memory" (2007), §3.3 on cache coherency and §6.4 on multi-threaded optimisation; extended from commits disruptor bd5d7d8; tokio 5260a867, 38d1bcd9; aeron 5199e94d3, read 2026-12-23; extended from commits dpdk 1aa79b747b, a7ba9d0489, 0b765b4335; crossbeam 0f81a69, 4bb27db; ovs 15ba075d3, read 2026-12-23; measured with rustc 1.100.1 on a Ryzen 9 5950X, 2026-12-23.
 
 Coherence is maintained per line, not per variable: 64 bytes on x86-64 and most ARM, 128 on
@@ -58,4 +60,4 @@ struct RingPadded { head: Line, tail: Line }               // separated
 Failure-mode check: **which line does each of these hot fields land on, and which cores write
 that line?** If the answer needs a diagram of the struct, draw it. That diagram is the design.
 
-<!-- relearn:generated v0.1.0 sha256=35f79e9097bcb7af6880a0600cf5714c7e3f81efc39b4aeb1690cdba232e6565 rules=R:no-false-sharing-on-a-hot-line -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=9c5de8b64f72eb9d7a0db6d590e30bce71bf9d702edd2c3d2e791fd9dd4b9011 rules=R:no-false-sharing-on-a-hot-line -- DO NOT EDIT; regenerate with `relearn build` -->

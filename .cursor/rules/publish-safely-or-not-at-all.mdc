@@ -6,6 +6,8 @@ alwaysApply: false
 
 # An object handed to another thread is published safely, or it arrives half-built [R:publish-safely-or-not-at-all]
 
+> Partly held by lint:GuardedBy + lint:DoubleCheckedLocking + pack-test:jcstress where the controls pack is installed; a shared field that nobody annotated or tested is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Corrected 2026-12-23 on JDK 25, from JLS 25 section 17.4.5; commits tomcat f8e17ffa5a, elasticsearch fe3228a99ab.
 
 Handing a reference to another thread is not the same as handing it the object. Name the
@@ -50,4 +52,4 @@ edge makes its fields visible, and can I name it?** If the answer is that the re
 assigned earlier than the reader looks, that is an argument about time, and the JMM makes no
 promises about time.
 
-<!-- relearn:generated v0.1.0 sha256=ef4d29ae2e1c6d9e37678e3adeb026a58d9ae410c2bfa96211c8fd8d07694d8a rules=R:publish-safely-or-not-at-all -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=2ec156d8ee164132ea73aac1433f2422ce3f5752868c128d5c42b5e7777edbe1 rules=R:publish-safely-or-not-at-all -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -6,6 +6,8 @@ alwaysApply: false
 
 # `local x=$(cmd)` succeeds whatever `cmd` did: declare first, then assign [R:a-declaration-hides-its-commands-exit]
 
+> Held by lint:sg:declared-with-its-command where the controls pack is installed; elsewhere by this instruction alone.
+
 > Written down from ShellCheck SC2155 and SC2312 (optional check); bash(1) 5.2, SIMPLE COMMAND EXPANSION -- read, and the examples run on bash 5.2.21, 2026-12-21.
 
 A plain assignment carries the status of its command substitution. Add `local` in front and the
@@ -26,8 +28,9 @@ dir=$(mktemp -d) || return   # the failure is seen
 * **An empty result is not an error either.** If the value must exist, say so on use with
   `"${dir:?}"` (`[R:a-destructive-path-is-proved-non-empty]`).
 
-ShellCheck holds the first by default. The second needs `enable=check-extra-masked-returns`.
+ShellCheck reports the first by default, but not for `declare -r x=$(cmd)` or `local -a x=($(cmd))`. The
+second needs `enable=check-extra-masked-returns`.
 
 Failure-mode check: **if this command printed nothing and failed, what would the variable hold?**
 
-<!-- relearn:generated v0.1.0 sha256=8d2f380325b893aad7677ca1a6570ee25f9b25b4e68d04f174c6cbdfd0f7ae2c rules=R:a-declaration-hides-its-commands-exit -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=555f4d910dc15fee7dea7e78527cc8e3b03174a273ec50841d2a6c069ebaa23b rules=R:a-declaration-hides-its-commands-exit -- DO NOT EDIT; regenerate with `relearn build` -->

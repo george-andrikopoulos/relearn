@@ -6,7 +6,7 @@ home = { kind = "domain", name = "http-api" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits discourse 772f611f49; casdoor 4e2f98c0; cal.com 821bd37b3; authentik 418998199; gitea 682632157 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-test:blackbox:an-uploaded-file-is-not-a-page-of-yours", uncovered = "files that a storage service or the proxy serves at another address", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Four projects had fixed it, and gitea had set `nosniff` on every answer. The table was made in Chrome."
 +++
 

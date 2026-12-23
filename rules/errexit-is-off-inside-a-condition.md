@@ -6,7 +6,7 @@ home = { kind = "domain", name = "shell" }
 created = "2026-12-21"
 origin = "codified"
 source = "bash(1) 5.2, SHELL BUILTIN COMMANDS, set -e, and shopt inherit_errexit; ShellCheck SC2310 (optional check) -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run on bash 5.2 and 3.2.57, dash 0.5.12, zsh 5.9.3 and busybox 1.36.1, 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:SC2310 + lint:SC2311", uncovered = "a function of a file that ShellCheck cannot follow, and `set -e` that the caller switched on", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the shell set. Reproduced: under `set -e`, a function of `false; echo carried on` called as `f || echo handler` printed `carried on`, and the handler never ran. Adding error handling is what removed it."
 +++
 

@@ -6,7 +6,7 @@ home = { kind = "domain", name = "java" }
 created = "2026-09-19"
 origin = "codified"
 source = "Corrected 2026-12-23 on JDK 25, from an allocation count of five shapes"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-test:Allocation + lint:HotPathAllocates", uncovered = "a hot path that nobody marked or measured", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-09-19 with the rest of the Java set, and it exists because the corpus itself creates the hazard. `[R:newtype-liberally]` is stated for Rust with the argument that a newtype is ordinarily zero-cost -- which is true there and is not true here, and a reader holding both disciplines needs the difference stated rather than inferred."
 +++
 

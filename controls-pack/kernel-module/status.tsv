@@ -1,0 +1,14 @@
+R:a-gpl-only-symbol-needs-a-gpl-module	compiler:modpost + pack-detector:module-gate.sh --source	whether the licence that the source and MODULE_LICENSE both state is true
+R:a-message-on-a-hot-path-is-rate-limited	lint:hot_message.cocci	whether a message in a called function, an ioctl or a work item runs at event rate
+R:a-module-is-built-by-its-target-kernels-tree	pack-detector:module-gate.sh	whether a target kernel without symbol versions has the same configuration
+R:a-module-is-signed-for-the-kernel-that-enforces-it	pack-test:load-enforced.sh + pack-detector:module-gate.sh --signed	whether the image tested is the kernel it ships to, with the keys enrolled there
+R:a-module-is-tested-on-a-debug-kernel	pack-detector:debug-kernel-gate.sh config + pack-detector:debug-kernel-gate.sh log	whether the test reaches the paths that the checkers should watch
+R:a-spinlock-disables-every-context-that-takes-it	type:irq_lock.h + lint:irq_shared_lock.cocci	whether a lock's type names every context that takes it, across files
+R:a-struct-for-user-space-is-zeroed-first	compiler:uapi_record.h + lint:smatch	whether a struct filled in another function, or outside the markers, is zeroed
+R:a-user-pointer-is-copied-once-and-checked	lint:sparse noderef + lint:user_copy.cocci twice + lint:user_copy.cocci return	whether two functions read the same user memory
+R:an-allocation-from-a-count-uses-the-checked-helpers	compiler:alloc_checked.h + lint:open_multiply.cocci earlier	whether a size computed in another function can wrap
+R:an-error-pointer-is-tested-with-is-err	lint:err_ptr_null_test.cocci + lint:the kernel's eno.cocci	whether a function outside the lists returns ERR_PTR or NULL
+R:an-in-kernel-api-is-checked-per-release	pack-test:build-matrix.sh	whether a function that kept its signature changed its meaning
+R:exit-waits-for-everything-init-started	pack-detector:module-gate.sh timer + pack-test:debug kernel in a VM	whether the stop that exit calls waits for the same timer or work, in the right order
+R:init-unwinds-in-reverse-what-it-did	pack-test:init_step.h, init-steps.sh	whether every step of init is written as an INIT_STEP, and whether memory leaks
+R:nothing-sleeps-in-atomic-context	lint:sleep_in_atomic.cocci + pack-test:debug kernel in a VM	whether a call that sleeps in another function runs on a path no test reached

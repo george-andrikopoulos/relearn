@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A pattern that matches nothing is passed on as itself: decide what no files means [R:an-unmatched-glob-is-its-own-text]
 
+> Partly held by lint:sg:glob-loop-untested + pack-test:test:empty-folder.sh where the controls pack is installed; a pattern passed straight to a command is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from bash(1) 5.2, Pathname Expansion, shopt nullglob and failglob -- read, and the examples run on bash 5.2.21, 2026-12-21.
 
 * **In a loop, test before use.** It is right in every shell and changes nothing else:
@@ -29,4 +31,4 @@ done
 
 Failure-mode check: **what does this line do in an empty folder?**
 
-<!-- relearn:generated v0.1.0 sha256=591cb0dcd82196e4dbaf59585c28c98d7c2d977800e7e1130bc8732feac57477 rules=R:an-unmatched-glob-is-its-own-text -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=1189b88feae8472976b02137a8c3fff5995f56dd6b27cc3356cb421dc8cd809c rules=R:an-unmatched-glob-is-its-own-text -- DO NOT EDIT; regenerate with `relearn build` -->

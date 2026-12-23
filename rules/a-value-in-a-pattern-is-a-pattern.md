@@ -6,7 +6,7 @@ home = { kind = "domain", name = "shell" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits nvm 03f74a8, ed2de88; acme.sh 4756183e; pi-hole a3e32d9a, 70f2b26c; git c5fdd6e33 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:SC2295 + lint:sg:value-as-a-grep-pattern + lint:sg:value-in-a-sed-script", uncovered = "a pattern held in a variable, and `awk -v`", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Three projects had fixed it, and git a nearby case. In nvm, version 20.1.1 was found as v20.111.1. In acme.sh a saved value with a backslash and a digit made sed fail after the file had been emptied. Both were reproduced with GNU grep and sed on bash 5.2."
 +++
 

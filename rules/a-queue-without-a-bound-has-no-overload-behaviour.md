@@ -7,7 +7,7 @@ applies_to = ["rust", "java"]
 created = "2026-09-18"
 origin = "codified"
 source = "Little's Law (J. D. C. Little, 1961): L = lambda W, so for a queue that never refuses, wait grows without bound once arrival rate exceeds service rate"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:UnboundedQueue + lint:clippy.toml, unbounded constructors + type:queue::bounded", uncovered = "a list used as a queue under a lock, and whether the bound is small enough", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-09-18 from the same review, and it is the rule that argues against the structure the other queue rules recommend. Vyukov's MPSC is unbounded and lists that as an advantage -- correctly, for producer-side cost. Unboundedness is not free elsewhere, and the place it is charged is the consumer's deadline."
 +++
 

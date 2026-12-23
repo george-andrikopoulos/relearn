@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Rebuilding a SQLite table with foreign keys on can delete its child rows: switch them off first [R:a-table-rebuild-can-delete-the-children]
 
+> Partly held by pack-test:rust:a_rebuild_keeps_the_children_and_one_that_loses_them_is_undone + pack-test:law:upgraded_equals_new where the controls pack is installed; a migration that another tool runs is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from SQLite ALTER TABLE, section 7, Making Other Kinds Of Table Schema Changes; SQLite Foreign Key Support, section 5 -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from SQLite ALTER TABLE and a run on SQLite 3.55.0, 2026-12-23.
 
 SQLite can add, rename and drop a column in place, and from 3.53 also set or drop `NOT NULL` and add or drop
@@ -38,4 +40,4 @@ PRAGMA foreign_keys = ON;           -- and read it back
 
 Failure-mode check: **how many child rows were there before, and how many now?**
 
-<!-- relearn:generated v0.1.0 sha256=d1eeed1e31ff63a65e39715a9c18ca519bd286368407814bdab609009c775072 rules=R:a-table-rebuild-can-delete-the-children -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=35e9d1bbb7cf83c4172d1cfaccb2f392536360a1f3a80cec86cfbf23c56eac55 rules=R:a-table-rebuild-can-delete-the-children -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -7,7 +7,7 @@ applies_to = ["rust", "java"]
 created = "2026-09-18"
 origin = "codified"
 source = "Ulrich Drepper, \"What Every Programmer Should Know About Memory\" (2007), on demand paging and the cost of a first touch"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-test:HotJvm.require + pack-test:usage::Resident, assert_resident", uncovered = "memory outside the Java heap", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-09-18 from the same review, split out of the allocation rule rather than left as its closing paragraph. The two are separable and the distinction is the point: a path can satisfy `no allocation on the hot path` completely and still fault on its first message, because the two rules are about different moments -- one about calling the allocator, one about the memory the allocator already returned."
 +++
 

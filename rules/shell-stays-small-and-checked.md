@@ -6,7 +6,7 @@ home = { kind = "domain", name = "shell" }
 created = "2026-12-21"
 origin = "codified"
 source = "Google Shell Style Guide, When to use Shell; ShellCheck 0.9.0, run over one bad example of each rule in this set -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run of ShellCheck 0.11.0, 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:sg:disable-without-a-reason + pack-test:test:check-shell-in-a-repo.sh", uncovered = "whether a script holds logic that belongs in a program", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the shell set. By default ShellCheck 0.9.0 flagged the bad line of about half the rules here. With two optional checks on it also saw a lost process substitution and a set -e switched off by its caller. It said nothing about eval, an unmatched glob, or an unchecked cd once the script had `set -e`."
 +++
 

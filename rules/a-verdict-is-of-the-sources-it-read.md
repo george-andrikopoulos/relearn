@@ -6,7 +6,7 @@ home = { kind = "domain", name = "rattle" }
 created = "2026-12-21"
 origin = "codified"
 source = "anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), README.md (Security considerations), rattle/docs/THREAT_MODEL.md (Known holes) and rattle/docs/THREAT_MODEL_DETAILS.md (The adversary) -- read 2026-12-21"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-detector:verdict.sh, a dirty tree + pack-detector:verdict.sh, a file saved during the build", uncovered = "whether the build cache is shared with someone you do not trust", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the Rattle set, four days after the language was released. The threat model reports using a stale-file fault to verify a false contract by running the prover's steps by hand, says the ways found are now refused or visible, and says there may be others. An agent that edits while a build runs in the background is a likely way to meet the edit-during-build case, which applies under Bazel too."
 +++
 

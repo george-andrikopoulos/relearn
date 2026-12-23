@@ -6,7 +6,7 @@ home = { kind = "domain", name = "rattle" }
 created = "2026-12-21"
 origin = "codified"
 source = "anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), rattle/docs/GUIDE.md (Types are linear unless they implement Drop) and rattle/docs/REFERENCE.md (A type is linear unless it has Drop) -- read 2026-12-21; corrected from a run of the compiler at that commit, still the newest, 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "compiler:the prover + pack-detector:rattle_gate.py obligations", uncovered = "whether every obligation type is on the project's list", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the Rattle set, four days after the language was released. Rust's default is the reverse, so Rust habit meets this error early, and the quickest repair for each instance is the same derive whether or not it is right."
 +++
 

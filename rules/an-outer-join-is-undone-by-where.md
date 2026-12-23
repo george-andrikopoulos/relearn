@@ -6,7 +6,7 @@ home = { kind = "domain", name = "sql" }
 created = "2026-12-21"
 origin = "codified"
 source = "PostgreSQL 19 documentation, Table Expressions, Joined Tables; Aggregate Functions, count -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:Relearn_RL02 + lint:Relearn_RL07 + pack-property:law:lonely_parent_appears", uncovered = "a condition with `OR` or with no table name before the column, in a query with no test", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the SQL set. Reproduced: the condition in WHERE lost the order with no items and in ON kept it. For that order `count(*)` was 1 and `count(item.order_id)` was 0."
 +++
 

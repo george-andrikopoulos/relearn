@@ -6,7 +6,7 @@ home = { kind = "domain", name = "http-api" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits vite bd896fb5f; next.js 7985900ab7; playwright 40d39ac89; deno 85a2842c6 -- read 2026-12-23; the Fetch standard, on when Origin is sent"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:dev-server-for-everybody + pack-test:blackbox:a-local-server-checks-host-and-origin", uncovered = "debug ports and WebSockets of a tool that no test reaches", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Four projects had fixed it. It was run in Edge 159: a page of another site opened the WebSocket, and a name that resolves to 127.0.0.1 read the JSON."
 +++
 

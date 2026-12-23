@@ -6,7 +6,7 @@ home = { kind = "domain", name = "ebpf" }
 created = "2026-12-21"
 origin = "codified"
 source = "libbpf src/libbpf.h at master (bpf_link__pin, bpf_link__unpin: 'decrements link's in-kernel reference count'; bpf_program__attach_xdp beside the netlink bpf_xdp_attach) -- read 2026-12-21. The bpffs mount was checked on this machine; nothing was attached or pinned"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-test:bpf_leftovers.c + lint:attach_without_link.cocci", uncovered = "whether a pinned link is removed with its service, on a path no test stops", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the eBPF set. A link attach ends with the last reference to the link: the loader's file descriptor or a pin in bpffs. A netlink XDP or tc attach is held by the interface and outlives the loader. On this WSL2 VM no bpffs is mounted, so a pin under /sys/fs/bpf fails until one is."
 +++
 

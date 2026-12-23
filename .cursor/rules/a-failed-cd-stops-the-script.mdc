@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A `cd` that fails leaves the script in the old folder: check it on the same line [R:a-failed-cd-stops-the-script]
 
+> Partly held by lint:SC2164 + lint:sg:cd-unchecked where the controls pack is installed; a `cd` in a sourced file, and a `CDPATH` that leads elsewhere is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from ShellCheck SC2164 -- read, and the examples run on bash 5.2.21, 2026-12-21.
 
 * **`cd "$dir" || exit`** in a script, `|| return` in a function. Do it under `set -e` too: a caller
@@ -26,4 +28,4 @@ alwaysApply: false
 
 Failure-mode check: **if this folder did not exist, what would the next line touch?**
 
-<!-- relearn:generated v0.1.0 sha256=c0e107edac6a16096e81a0d5b885fd421a397ef598d7b62fd9b7669eec3c47ca rules=R:a-failed-cd-stops-the-script -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=ee0c12a32d8f6b29348d8d103901787d9a96a8d59f406a27321c0d89cad4e418 rules=R:a-failed-cd-stops-the-script -- DO NOT EDIT; regenerate with `relearn build` -->

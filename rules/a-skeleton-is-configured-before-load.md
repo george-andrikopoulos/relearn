@@ -6,7 +6,7 @@ home = { kind = "domain", name = "ebpf" }
 created = "2026-12-21"
 origin = "codified"
 source = "libbpf src/libbpf.c at master: bpf_object__populate_internal_map ('Freeze .rodata and .kconfig map as read-only from syscall side') and the re-mmap() with PROT_READ for a BPF_F_RDONLY_PROG map after load; aya-rs/aya at main, aya/src/bpf.rs (EbpfLoader::set_global: with must_exist true, load fails with ParseError::SymbolNotFound) -- read 2026-12-21. Not run: nothing may be loaded into the kernel on this machine"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:skeleton_late_write.cocci", uncovered = "whether a loader outside C, or one that loads in another function, writes too late", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the eBPF set. In libbpf.c, load freezes .rodata with bpf_map_freeze, then maps the skeleton's copy again with PROT_READ, so a write through skel->rodata after load faults. Before load, the same write is how the verifier learns the value and removes the branches it rules out."
 +++
 

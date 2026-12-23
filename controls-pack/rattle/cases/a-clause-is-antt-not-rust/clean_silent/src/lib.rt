@@ -1,0 +1,5 @@
+#[total]
+pub fn diff(a: u8, b: u8) -> u8
+    requires { b ≤ a }
+    ensures { result + b ≡ a }
+{ a - b }

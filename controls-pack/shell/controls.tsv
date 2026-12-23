@@ -1,0 +1,76 @@
+tag	kind	control-id	config-file	covers	uncovered
+a-command-in-a-loop-eats-its-input	lint	SC2095	.shellcheckrc	PART	any reader but ssh, ffmpeg and three more that ShellCheck knows by name
+a-command-in-a-loop-eats-its-input	lint	sg:loop-body-reads-stdin	ast-grep/shell.yml	PART	a function, script or program of yours that reads its standard input
+a-declaration-hides-its-commands-exit	lint	SC2155	.shellcheckrc	PART	declare -r, and command export
+a-declaration-hides-its-commands-exit	lint	SC2312	.shellcheckrc	PART	the plain forms, which SC2155 reports
+a-declaration-hides-its-commands-exit	lint	sg:declared-with-its-command	ast-grep/shell.yml	WHOLE	-
+a-destructive-path-is-proved-non-empty	lint	SC2115	.shellcheckrc	PART	mv, a path put together earlier in a variable, and git clean or rsync --delete
+a-destructive-path-is-proved-non-empty	lint	sg:destructive-path-unproved	ast-grep/shell.yml	PART	mv, a path put together earlier in a variable, and git clean or rsync --delete
+a-failed-cd-stops-the-script	lint	SC2164	.shellcheckrc	PART	cd inside eval or a sourced file, and a CDPATH that leads elsewhere
+a-failed-cd-stops-the-script	lint	sg:cd-unchecked	ast-grep/shell.yml	PART	cd inside eval or a sourced file, and a CDPATH that leads elsewhere
+a-filename-can-be-anything	lint	SC2045	.shellcheckrc	PART	a missing -- before a variable, which nothing here reports
+a-filename-can-be-anything	lint	SC2044	.shellcheckrc	PART	a missing -- before a variable, which nothing here reports
+a-filename-can-be-anything	lint	sg:names-by-the-line	ast-grep/shell.yml	PART	a missing -- before a variable, which nothing here reports
+a-function-returns-its-last-commands-status	lint	sg:function-ends-in-test-and	ast-grep/shell.yml	PART	a last line that is an if, a cleanup or a message without a word such as success or done
+a-function-returns-its-last-commands-status	lint	sg:function-ends-in-a-message	ast-grep/shell.yml	PART	a last line that is an if, a cleanup or a message without a word such as success or done
+a-function-returns-its-last-commands-status	test	test:fails-with-its-tool.sh	tests/fails-with-its-tool.sh	PART	tools and paths that the test does not name
+a-lock-is-taken-in-one-step	lint	sg:lock-tested-then-made	ast-grep/shell.yml	PART	a lock file whose name does not say lock, and a work file shared with no lock
+a-lock-is-taken-in-one-step	test	test:ten-at-once.sh	tests/ten-at-once.sh	PART	a script nobody runs it on, and the stale lock that a crash leaves
+a-loop-over-nothing-is-not-a-pass	test	test:empty-folder.sh	tests/empty-folder.sh	PART	a script nobody runs it on, and a tool that is missing
+a-piped-loop-runs-in-a-subshell	lint	SC2030	.shellcheckrc	PART	a value read after the loop in another function or file
+a-piped-loop-runs-in-a-subshell	lint	SC2031	.shellcheckrc	PART	a value read after the loop in another function or file
+a-piped-loop-runs-in-a-subshell	lint	sg:exit-in-piped-loop	ast-grep/shell.yml	PART	a value read after the loop in another function or file
+a-pipeline-reports-its-last-command	lint	SC2312	.shellcheckrc	PART	a pipeline in a file where pipefail is on and nothing reads its status
+a-pipeline-reports-its-last-command	lint	sg:early-reader-under-pipefail	ast-grep/shell.yml	PART	a program of yours that stops reading early, and pipefail switched on by the caller
+a-process-substitution-loses-its-exit	lint	SC2312	.shellcheckrc	PART	a command followed by || or by &&
+a-redirect-empties-its-target-first	lint	SC2094	.shellcheckrc	PART	grep x f | tee f, and a real file written in place
+a-redirect-empties-its-target-first	lint	SC2069	.shellcheckrc	PART	grep x f | tee f, and a real file written in place
+a-redirect-empties-its-target-first	test	test:leaves-nothing-behind.sh	tests/leaves-nothing-behind.sh	PART	files and tools that the test does not name
+a-sourced-file-runs-in-the-callers-shell	lint	sg:sourced-file-changes-the-caller	ast-grep/shell.yml	PART	a sourced file that has a first line of its own, and everything it does not survive
+a-sourced-file-runs-in-the-callers-shell	test	test:sourced-leaves-no-trace.sh	tests/sourced-leaves-no-trace.sh	PART	functions the test does not call, and zsh
+a-temporary-path-is-private	lint	sg:guessable-tmp-path	ast-grep/shell.yml	PART	root writing into a folder that another user owns, and a name built from parts
+a-test-operator-is-not-arithmetic	lint	SC2071	.shellcheckrc	PART	[[ $a > $b ]] with two variables, and a zero-padded value that is held in a variable
+a-test-operator-is-not-arithmetic	lint	SC2080	.shellcheckrc	PART	[[ $a > $b ]] with two variables, and a zero-padded value that is held in a variable
+a-test-operator-is-not-arithmetic	lint	sg:arithmetic-as-a-statement	ast-grep/shell.yml	PART	[[ $a > $b ]] with two variables, and a zero-padded value that is held in a variable
+a-test-operator-is-not-arithmetic	lint	sg:date-part-in-arithmetic	ast-grep/shell.yml	PART	[[ $a > $b ]] with two variables, and a zero-padded value that is held in a variable
+a-tools-output-depends-on-the-locale	lint	sg:locale-shaped-output	ast-grep/shell.yml	PART	sort, ranges such as [a-z], and the text of an error message
+a-tools-output-depends-on-the-locale	test	test:under-locales.sh	tests/under-locales.sh	PART	languages and paths that the test does not run
+a-value-in-a-pattern-is-a-pattern	lint	SC2295	.shellcheckrc	PART	awk -v, a pattern held in a variable, and grep with an option of its own before the pattern
+a-value-in-a-pattern-is-a-pattern	lint	SC2053	.shellcheckrc	PART	awk -v, a pattern held in a variable, and grep with an option of its own before the pattern
+a-value-in-a-pattern-is-a-pattern	lint	sg:value-in-a-sed-script	ast-grep/shell.yml	PART	awk -v, a pattern held in a variable, and grep with an option of its own before the pattern
+a-value-in-a-pattern-is-a-pattern	lint	sg:value-as-a-grep-pattern	ast-grep/shell.yml	PART	awk -v, a pattern held in a variable, and grep with an option of its own before the pattern
+a-value-in-a-pattern-is-a-pattern	property	test:any-value-comes-back.sh	tests/any-value-comes-back.sh	PART	scripts with no set and get to call
+a-value-is-printed-with-printf	lint	SC2059	.shellcheckrc	PART	a backslash in a value in the middle of the text: echo "at: $v" under dash
+a-value-is-printed-with-printf	lint	SC3037	.shellcheckrc	PART	a backslash in a value in the middle of the text: echo "at: $v" under dash
+a-value-is-printed-with-printf	lint	sg:echo-of-a-value	ast-grep/shell.yml	PART	a backslash in a value in the middle of the text: echo "at: $v" under dash
+an-unmatched-glob-is-its-own-text	lint	sg:glob-loop-untested	ast-grep/shell.yml	PART	a pattern passed straight to a command, and nullglob set for a whole script
+an-unmatched-glob-is-its-own-text	test	test:empty-folder.sh	tests/empty-folder.sh	PART	a script nobody runs it on
+cleanup-lives-in-an-exit-trap	lint	SC2064	.shellcheckrc	PART	a background process nobody stops, and a trap that forgets one of two files
+cleanup-lives-in-an-exit-trap	lint	sg:mktemp-without-trap	ast-grep/shell.yml	PART	a background process nobody stops, and a trap that forgets one of two files
+cleanup-lives-in-an-exit-trap	lint	sg:second-exit-trap	ast-grep/shell.yml	PART	a background process nobody stops, and a trap that forgets one of two files
+cleanup-lives-in-an-exit-trap	test	test:leaves-nothing-behind.sh	tests/leaves-nothing-behind.sh	PART	tools that the test does not name, and SIGKILL
+curl-calls-an-error-page-a-success	lint	sg:curl-without-fail	ast-grep/shell.yml	PART	a login page sent with status 200, options held in a variable, and bash <(curl ...)
+curl-calls-an-error-page-a-success	lint	sg:download-piped-to-shell	ast-grep/shell.yml	PART	a login page sent with status 200, options held in a variable, and bash <(curl ...)
+errexit-is-off-inside-a-condition	lint	SC2310	.shellcheckrc	PART	set -e switched on by the caller or the command line, and functions of a file ShellCheck cannot follow
+errexit-is-off-inside-a-condition	lint	SC2311	.shellcheckrc	PART	set -e switched on by the caller or the command line, and functions of a file ShellCheck cannot follow
+never-build-a-command-from-text	lint	SC2029	.shellcheckrc	PART	arithmetic on a value, a sourced settings file, and text run by trap, cron or watch
+never-build-a-command-from-text	lint	SC2156	.shellcheckrc	PART	arithmetic on a value, a sourced settings file, and text run by trap, cron or watch
+never-build-a-command-from-text	lint	sg:eval-of-a-value	ast-grep/shell.yml	PART	arithmetic on a value, a sourced settings file, and text run by trap, cron or watch
+never-build-a-command-from-text	lint	sg:shell-c-with-a-value	ast-grep/shell.yml	PART	arithmetic on a value, a sourced settings file, and text run by trap, cron or watch
+quote-every-expansion	lint	SC2086	.shellcheckrc	PART	a list kept in a string and passed on quoted, or split by eval
+quote-every-expansion	lint	SC2068	.shellcheckrc	PART	a list kept in a string and passed on quoted, or split by eval
+quote-every-expansion	lint	SC2046	.shellcheckrc	PART	a list kept in a string and passed on quoted, or split by eval
+quote-every-expansion	lint	SC2207	.shellcheckrc	PART	a list kept in a string and passed on quoted, or split by eval
+quote-every-expansion	lint	SC2089	.shellcheckrc	PART	a list kept in a string and passed on quoted, or split by eval
+quote-every-expansion	lint	SC2090	.shellcheckrc	PART	a list kept in a string and passed on quoted, or split by eval
+quote-every-expansion	lint	sg:for-over-a-string	ast-grep/shell.yml	PART	a list kept in a string and passed on quoted, or split by eval
+shell-stays-small-and-checked	lint	sg:disable-without-a-reason	ast-grep/shell.yml	PART	a reason that is no reason
+shell-stays-small-and-checked	test	test:check-shell-in-a-repo.sh	tests/check-shell.sh	PART	whether a short script holds logic that belongs in a program
+the-shebang-names-the-shell-it-needs	lint	SC3010	.shellcheckrc	PART	a caller that is no shell script, such as package.json or cron, and GNU against BSD tools
+the-shebang-names-the-shell-it-needs	lint	SC3040	.shellcheckrc	PART	a caller that is no shell script, such as package.json or cron, and GNU against BSD tools
+the-shebang-names-the-shell-it-needs	lint	SC3043	.shellcheckrc	PART	a caller that is no shell script, such as package.json or cron, and GNU against BSD tools
+the-shebang-names-the-shell-it-needs	lint	SC1017	.shellcheckrc	PART	a caller that is no shell script, such as package.json or cron, and GNU against BSD tools
+the-shebang-names-the-shell-it-needs	lint	sg:sh-runs-a-script	ast-grep/shell.yml	PART	a caller that is no shell script, such as package.json or cron, and GNU against BSD tools
+a-process-substitution-loses-its-exit	lint	sg:process-substitution-unread	ast-grep/shell.yml	WHOLE	outside the class: echo, printf and compgen, which read nothing that can fail
+a-tool-has-many-authors	lint	sg:gnu-only-option	ast-grep/shell.yml	PART	options beyond the ones listed, and a tool that takes the option and prints something else
+uname-names-the-kernel	lint	sg:architecture-from-uname-alone	ast-grep/shell.yml	PART	a script that does look and decides wrongly, and the C library

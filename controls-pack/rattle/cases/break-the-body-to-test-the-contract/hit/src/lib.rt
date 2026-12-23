@@ -1,0 +1,4 @@
+#[total]
+pub fn keep(n: u8) -> Option<u8>
+    ensures { (i : ℕ) → result ≡ Some i → i ≡ n }
+{ Some(n) }

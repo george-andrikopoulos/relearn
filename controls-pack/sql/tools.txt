@@ -1,0 +1,6 @@
+python 3.12 or later     PYTHON
+sqlfluff 4.6.1           and this folder's plugin: pip install ./sqlfluff-relearn
+squawk-cli 2.76.0
+psycopg[binary] 3.3.11
+PostgreSQL 19.0          PG_BIN names the folder of initdb, pg_ctl, postgres. Version 18 is the oldest that will do
+cargo 1.88 or later      with clippy; the crates of rust/Cargo.lock (cargo fetch). CARGO_TARGET_DIR keeps the build

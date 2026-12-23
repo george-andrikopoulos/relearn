@@ -6,7 +6,7 @@ home = { kind = "domain", name = "rattle" }
 created = "2026-12-21"
 origin = "codified"
 source = "anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), rattle/docs/THREAT_MODEL.md and rattle/docs/THREAT_MODEL_DETAILS.md (What a proved build guarantees, What isn't claimed) -- read 2026-12-21"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-test:run-largest.sh", uncovered = "whether the input tried is the largest one, and what latency was promised", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the Rattle set, four days after the language was released. The threat model prints the counterexample: a body that asks for an impossible allocation meets any ensures, even as total, and one of the repository's own test scripts proves it in place of a solver."
 +++
 

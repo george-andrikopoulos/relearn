@@ -6,7 +6,7 @@ home = { kind = "domain", name = "sql" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits gitea c6e1a45dd; immich e26229809; keycloak a27346ad57; paperless-ngx e35452bee; django 1b823b8f18, 211b631427; rails 795c0f8205, 029d05fb43; SQLite Limits -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:E0716 + pack-test:law:takes_a_long_list", uncovered = "whether the program should hold the list at all, and code in other languages with no long-list test", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Six projects had fixed it. Reproduced on PostgreSQL 19.0: 65,535 parameters were accepted and 65,536 refused, while one array of 70,000 was one parameter."
 +++
 

@@ -1,0 +1,92 @@
+# Error Prone, NullAway and the checks in checks/. One option a line; # starts a comment. Pass the rest to
+# -Xplugin:ErrorProne as one string, or to options.errorprone in the Gradle plugin. Needs checks.jar on the processor path.
+# A name after "strict:" asks for a wrapper type from lib/. Leave it out where the project cannot take the wrapper.
+
+# a-case-change-names-its-locale
+-Xep:DefaultLocale:ERROR
+-Xep:LocaleLeftOut:ERROR
+# a-map-function-leaves-the-map-alone
+-Xep:MapFunctionTouchesMap:ERROR
+# a-permit-is-given-back-once-on-every-path; strict: RawSemaphore
+-Xep:ReleaseMayNotRun:ERROR
+-Xep:MustBeClosed:ERROR
+-Xep:RawSemaphore:ERROR
+# a-repeating-task-catches-its-own-errors; strict: RawSchedule
+-Xep:RawSchedule:ERROR
+-Xep:FutureReturnValueIgnored:ERROR
+# a-view-is-not-a-copy
+-Xep:FixedCollectionChanged:ERROR
+-Xep:ViewKept:ERROR
+-Xep:ModifyCollectionInEnhancedForLoop:ERROR
+# an-int-sum-wraps-without-a-word
+-Xep:IntLongMath:ERROR
+-Xep:NarrowCalculation:ERROR
+-Xep:ConstantOverflow:ERROR
+-Xep:MathAbsoluteNegative:ERROR
+-Xep:BadComparable:ERROR
+# an-interrupt-is-passed-on
+-Xep:InterruptForgotten:ERROR
+-Xep:InterruptSpins:ERROR
+-Xep:InterruptedExceptionSwallowed:ERROR
+# close-what-you-open; ecj.prefs holds more of it
+-Xep:StreamResourceLeak:ERROR
+# design-for-inheritance-or-forbid-it; a policy: expect about one report for every two classes on old code
+-Xep:ClassLeftOpen:ERROR
+# elapsed-time-is-a-nanotime-difference; strict: RawClock
+-Xep:WallClockElapsed:ERROR
+-Xep:NanoTimeCompared:ERROR
+-Xep:RawClock:ERROR
+# equality-is-one-contract
+-Xep:EqualsHashCode:ERROR
+-Xep:MutableKey:ERROR
+-Xep:ArrayRecordComponent:ERROR
+-Xep:BigDecimalEquals:ERROR
+# exceptions-name-what-failed
+-Xep:EmptyCatch:ERROR
+-Xep:UnusedException:ERROR
+-Xep:Finally:ERROR
+-Xep:CatchesEverything:ERROR
+-Xep:ThrowsEverything:ERROR
+-Xep:ThrowSpecificExceptions:ERROR
+# identity-is-not-equality-for-boxes. ReferenceEquality also reports a deliberate identity test, which concurrency and
+# collection code is full of. There, keep the first line alone, and the rule is held in part only.
+-Xep:BoxedPrimitiveEquality:ERROR
+-Xep:ReferenceEquality:ERROR
+-Xep:EqualsIncompatibleType:ERROR
+# no-reference-to-internals-escapes; spotbugs-include.xml holds more of it, MutableKey the record component
+-Xep:MutablePublicArray:ERROR
+# null-is-not-a-value; every package is @NullMarked, or AddNullMarkedToPackageInfo reports it
+-Xep:NullAway:ERROR
+-Xep:AddNullMarkedToPackageInfo:ERROR
+-XepOpt:NullAway:OnlyNullMarked=true
+-XepOpt:NullAway:JSpecifyMode=true
+# publish-safely-or-not-at-all
+-Xep:DoubleCheckedLocking:ERROR
+-Xep:NonAtomicVolatileUpdate:ERROR
+-Xep:GuardedBy:ERROR
+-Xep:Immutable:ERROR
+# seal-the-alternatives
+-Xep:DefaultOverClosedSet:ERROR
+-Xep:MissingCasesInEnumSwitch:ERROR
+-Xep:InstanceofChainOverSealed:ERROR
+-Xep:TypeTagWithNullableFields:ERROR
+# serializable-is-a-second-constructor
+-Xep:SerializableClass:ERROR
+-Xep:BanSerializableRead:ERROR
+
+# low-latency, the JVM side
+# a-measurement-matches-the-regime-it-reports
+-Xep:BenchmarkRegime:ERROR
+# a-queue-without-a-bound-has-no-overload-behaviour
+-Xep:UnboundedQueue:ERROR
+# a-structure-keeps-the-regime-it-was-proved-under
+-Xep:RawSingleSidedQueue:ERROR
+# no-allocation-on-the-hot-path, a-wrapper-type-is-not-free-here
+-Xep:HotPathAllocates:ERROR
+# no-allocation-on-the-hot-path, no-syscall-on-a-bounded-path. Add methods you have checked:
+# -XepOpt:HotPath:Allow=org.agrona.DirectBuffer,com.example.Codec#encode
+-Xep:HotPathLeaves:ERROR
+# no-retry-loop-on-a-contended-path
+-Xep:HotPathRetries:ERROR
+# no-coordinated-omission
+-Xep:RawHistogram:ERROR

@@ -6,6 +6,8 @@ alwaysApply: false
 
 # An error answer carries a code and a reference, and the cause goes to the log [R:an-error-answer-hides-the-cause]
 
+> Partly held by type:E0308 + lint:error-text-in-answer-go + pack-test:blackbox:an-error-answer-hides-the-cause where the controls pack is installed; a cause that passes through a variable, in a failure that no test causes is held by this instruction alone, and without the pack so is the whole rule.
+
 ```json
 { "type": "https://api.example.com/errors/out-of-stock", "title": "Out of stock",
   "status": 409, "code": "out_of_stock", "reference": "01JF8Q3W" }
@@ -27,4 +29,4 @@ alwaysApply: false
 
 Failure-mode check, for each error response: **which words in it came from a library?**
 
-<!-- relearn:generated v0.1.0 sha256=f8fb0ddc3e9a714aba940528b1ef9a57168b4a44e98f5aa7ed7ead0d2cc72eb3 rules=R:an-error-answer-hides-the-cause -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=2b4a8fe6ee29d9f3d03a564af14707a88772c528ab3e26a4ed132dec9ca75dd9 rules=R:an-error-answer-hides-the-cause -- DO NOT EDIT; regenerate with `relearn build` -->

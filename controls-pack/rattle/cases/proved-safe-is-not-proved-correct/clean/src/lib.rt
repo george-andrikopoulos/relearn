@@ -1,0 +1,2 @@
+#![total]
+pub fn give() -> u8 ensures { result ≡ 42 } { 42 }

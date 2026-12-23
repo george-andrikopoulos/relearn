@@ -8,6 +8,8 @@ alwaysApply: false
 
 > Written for the rust and java audiences.
 
+> Partly held by lint:UnboundedQueue + lint:clippy.toml, unbounded constructors + type:queue::bounded where the controls pack is installed; a list used as a queue under a lock, and whether the bound is small enough is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Little's Law (J. D. C. Little, 1961): L = lambda W, so for a queue that never refuses, wait grows without bound once arrival rate exceeds service rate.
 
 Decide what the queue does when consumption falls behind production. Growing is not a decision.
@@ -55,4 +57,4 @@ Failure-mode check: **if consumption falls behind production for ten seconds, wh
 do and who finds out?** If the answer is "it grows" and "nobody", there is no overload behaviour
 here, only an overload symptom waiting.
 
-<!-- relearn:generated v0.1.0 sha256=efd97e4a438114407cf9ab80b3c617cfa24b7fb214df3aea8676ac22de496d43 rules=R:a-queue-without-a-bound-has-no-overload-behaviour -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=b6175eeb436594391757d18b99addfecf34b8abfd26a30e0a4d412444de5078d rules=R:a-queue-without-a-bound-has-no-overload-behaviour -- DO NOT EDIT; regenerate with `relearn build` -->

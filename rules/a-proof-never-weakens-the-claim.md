@@ -6,7 +6,7 @@ home = { kind = "domain", name = "rattle" }
 created = "2026-12-21"
 origin = "codified"
 source = "anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), skills/rattle/SKILL.md (The loop) and rattle/docs/THREAT_MODEL_DETAILS.md (The adversary) -- read 2026-12-21"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-detector:rattle_gate.py weaken", uncovered = "whether a changed definition that contracts reach outside specs/ and lemmas/ says less", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the Rattle set, four days after the language was released. The checker refuses holes and undeclared axioms in proofs/, so a proof's author has no cheap way to cheat there. The cheap way is one directory over, in the contract, and nothing mechanical can see it: the threat model takes a lazy proof author as its adversary and leaves the contracts and specs for a person to read."
 +++
 

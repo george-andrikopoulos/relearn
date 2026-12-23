@@ -1,0 +1,6 @@
+jobs:
+  a:
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-secret-access-key: ${{ secrets.KEY }}

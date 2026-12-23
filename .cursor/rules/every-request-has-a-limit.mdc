@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Every request is limited in size, time and number before any work is done for it [R:every-request-has-a-limit]
 
+> Partly held by lint:clippy::disallowed_methods + lint:server-without-limits-go + pack-test:blackbox:every-request-has-a-limit where the controls pack is installed; a limit for each client, and work that one small request makes large is held by this instruction alone, and without the pack so is the whole rule.
+
 ```rust
 let app = routes
     .layer(RequestBodyLimitLayer::new(MAX_BODY_BYTES))
@@ -29,4 +31,4 @@ let app = routes
 Failure-mode check, for each route: **what is the most that one request may cost, and which line says
 so?**
 
-<!-- relearn:generated v0.1.0 sha256=95a51f4ac16d8b8ca6bcfc323b026d8392977c5b46821af10e3fe73114cb5527 rules=R:every-request-has-a-limit -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=501f9d38d7b91ab1b56337c267e4008451b5592b8d9df2276ba1181ac3cbba2d rules=R:every-request-has-a-limit -- DO NOT EDIT; regenerate with `relearn build` -->

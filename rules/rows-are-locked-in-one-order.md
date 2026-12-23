@@ -6,7 +6,7 @@ home = { kind = "domain", name = "sql" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits mattermost b70f1d859; keycloak 2a95d0abfa; metabase 420f9f0092; discourse dd4650d609; mastodon 1a22eff1e; coolify d9ab3d1e8 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:Relearn_RL08 + pack-test:law:either_order_commits", uncovered = "single updates in a loop, and two tables taken in two orders", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Six projects had fixed a deadlock. In three the cause was the order, or a lock made stronger later: mattermost, keycloak and coolify. Reproduced on PostgreSQL 19.0: rows 1, 2 against 2, 1 ended with SQLSTATE 40P01, and both in the order 1, 2 committed. On MySQL 9.7.4 two sessions that deleted a missing row and then inserted it ended with error 1213."
 +++
 

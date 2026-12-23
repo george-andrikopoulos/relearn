@@ -7,7 +7,7 @@ applies_to = ["rust", "java"]
 created = "2026-09-18"
 origin = "codified"
 source = "Linux seccomp(2) and vdso(7); a filter run on kernel 6.6.114 with the TSC clocksource -- run 2026-12-23, for what was added that day"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:HotPathLeaves + pack-test:syscalls::assert_no_syscalls", uncovered = "a path that nobody marked @HotPath, and a page fault", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-09-18 from the same review. The reason it is worth a rule rather than general knowledge is the clock: `clock_gettime` is a vDSO call costing tens of nanoseconds on one machine and a genuine syscall costing a microsecond on another, decided by a sysfs setting nobody in the code path has read, and the call looks identical in both."
 +++
 

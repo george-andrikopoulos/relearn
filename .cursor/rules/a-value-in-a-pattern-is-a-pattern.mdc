@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A variable inside a `sed`, `grep` or `[[ =~ ]]` pattern is read as a pattern: match it literally [R:a-value-in-a-pattern-is-a-pattern]
 
+> Partly held by lint:SC2295 + lint:sg:value-as-a-grep-pattern + lint:sg:value-in-a-sed-script where the controls pack is installed; a pattern held in a variable, and `awk -v` is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits nvm 03f74a8, ed2de88; acme.sh 4756183e; pi-hole a3e32d9a, 70f2b26c; git c5fdd6e33 -- read 2026-12-23.
 
 ```bash
@@ -32,4 +34,4 @@ Failure-mode check: **if this value were `.*`, or `a/b&c`, what would the line m
 The same mistake with a whole command is `[R:never-build-a-command-from-text]`, and in SQL
 `[R:a-value-is-bound-never-spliced]`.
 
-<!-- relearn:generated v0.1.0 sha256=47fce3610176b2b85594fdf7fb9e472ac27157850a5afc647cc347a6cf35289a rules=R:a-value-in-a-pattern-is-a-pattern -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=f2afcd88ffde3d4bf06b1eff6891bb4b8038031f0ce0b4995b135eb05964241c rules=R:a-value-in-a-pattern-is-a-pattern -- DO NOT EDIT; regenerate with `relearn build` -->

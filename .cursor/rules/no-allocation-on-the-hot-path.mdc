@@ -8,6 +8,8 @@ alwaysApply: false
 
 > Written for the rust and java audiences.
 
+> Partly held by lint:HotPathAllocates + lint:HotPathLeaves + pack-test:Allocation + pack-test:alloc_count::Counting + compiler:a no_std crate without alloc where the controls pack is installed; a hot path that nobody marked @HotPath is held by this instruction alone, and without the pack so is the whole rule.
+
 A path with a latency bound owns its memory before the path starts. A bound you can state about
 an algorithm is a bound on the algorithm. Allocation is how it stops being a bound on the
 program.
@@ -58,4 +60,4 @@ fn encode(m: &Msg, out: &mut [u8]) -> usize   // writes into the caller's buffer
 Failure-mode check, for every call on a bounded path: **what does this do when the allocator
 takes its slow path, and what proved this cannot reach the allocator at all?**
 
-<!-- relearn:generated v0.1.0 sha256=23db1ce3a991c40ca42394951be0d955055f4b6e317684a814331ec8047a1106 rules=R:no-allocation-on-the-hot-path -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=a50737ee7eec3cfeb93e41e41a3e2f59bc43568d9901261c164e93032205d4ed rules=R:no-allocation-on-the-hot-path -- DO NOT EDIT; regenerate with `relearn build` -->

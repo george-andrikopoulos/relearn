@@ -1,0 +1,489 @@
+# relearn shell rules that ShellCheck 0.11.0 does not report. ast-grep 0.51.
+# Run: ast-grep scan -c sgconfig.yml .        One line off, with a reason: # ast-grep-ignore: cd-unchecked
+#
+# a-failed-cd-stops-the-script. ShellCheck SC2164 goes silent once the file says set -e; this does not.
+id: cd-unchecked
+language: bash
+severity: error
+message: "a failed cd leaves the script in the old folder: cd ... || exit, or ( cd ... && cmd )"
+ignores: ["**/*.bats"]          # bats stops a test at any failure and has its own teardown
+rule:
+  kind: command
+  has: { field: name, regex: ^(cd|pushd|popd)$ }
+  not: { regex: '^cd (/|\.\.|-)$' }
+  any:
+    - inside: { kind: program }
+    - inside: { kind: compound_statement }
+    - inside: { kind: subshell }
+    - inside: { kind: do_group }
+    - inside: { kind: else_clause }
+    - inside: { kind: case_item }
+    - all:
+        - inside: { any: [{ kind: if_statement }, { kind: elif_clause }] }
+        - not: { any: [{ inside: { kind: if_statement, field: condition } }, { inside: { kind: elif_clause, field: condition } }] }
+        - not: { precedes: { regex: ^then$, stopBy: end } }
+    - inside: { kind: redirected_statement, inside: { any: [{ kind: program }, { kind: compound_statement }, { kind: do_group }] } }
+---
+# a-destructive-path-is-proved-non-empty. SC2115 sees only "$d/"*; this sees any path that shrinks to a
+# larger one when a variable is empty.
+id: destructive-path-unproved
+language: bash
+severity: error
+message: "an empty variable makes this path a larger one: write ${name:?}"
+utils:
+  unproved-path:
+    any: [{ kind: string }, { kind: concatenation }]
+    regex: /
+    not: { regex: '\*\.[a-z]+"?$' }
+    has:
+      stopBy: end
+      any:
+        - kind: simple_expansion
+          not: { regex: '^\$([0-9#?$!@*]|HOME|PWD)$' }
+        - kind: expansion
+          not: { regex: ':[?]|:-[^}]|^\$\{#' }
+rule:
+  kind: command
+  any:
+    - all:
+        - has: { field: name, regex: ^rm$ }
+        - has: { kind: word, regex: '^(-[a-zA-Z]*[rR][a-zA-Z]*|--recursive)$' }
+    - all:
+        - has: { field: name, regex: ^(chown|chmod|chgrp)$ }
+        - has: { kind: word, regex: '^(-[a-zA-Z]*R[a-zA-Z]*|--recursive)$' }
+    - all:
+        - has: { field: name, regex: ^find$ }
+        - has: { kind: word, regex: ^-delete$ }
+    - all:
+        - has: { field: name, regex: ^sudo$ }
+        - has: { kind: word, regex: ^rm$ }
+        - has: { kind: word, regex: '^-[a-zA-Z]*[rR]' }
+  has: { matches: unproved-path }
+---
+# a-command-in-a-loop-eats-its-input. SC2095 knows ssh, ffmpeg and three more.
+id: loop-body-reads-stdin
+language: bash
+severity: error
+message: "this command reads the loop's input: give it </dev/null, or the loop a descriptor (read -u 3 ... 3< list)"
+rule:
+  kind: command
+  any:
+    - has: { field: name, regex: '^(ssh|ffmpeg|mplayer|psql|mysql|mariadb|sftp|lftp|adb|rsh|mosh)$' }
+    - all:
+        - has: { field: name, regex: ^(docker|podman|kubectl|oc)$ }
+        - has: { kind: word, regex: ^(exec|run)$ }
+        - has: { kind: word, regex: '^(-[a-z]*i[a-z]*|--interactive|--stdin)$' }
+  not:
+    any:
+      - has: { kind: word, regex: '^(-n|-nostdin|-[a-zA-Z]*n[a-zA-Z]*)$' }
+      - inside: { kind: redirected_statement, has: { any: [{ kind: file_redirect, regex: '^<' }, { kind: herestring_redirect }, { kind: heredoc_redirect }] } }
+      - has: { any: [{ kind: herestring_redirect }, { kind: file_redirect, regex: '^<' }] }
+      - follows: { regex: '^[|]&?$', stopBy: neighbor }
+      - has: { kind: word, regex: ^-f$ }
+  inside:
+    stopBy: { kind: command_substitution, not: { kind: command_substitution } }
+    kind: while_statement
+    has: { field: condition, regex: '^(IFS=\S* )?read\b' }
+    not: { has: { field: condition, regex: '\s-u\s*[0-9$]' } }
+---
+# a-piped-loop-runs-in-a-subshell. SC2030/SC2031 see the lost variable; this sees the lost exit.
+id: exit-in-piped-loop
+language: bash
+severity: error
+message: "exit or return in a piped loop ends the loop, not the script: feed the loop by redirection"
+rule:
+  kind: command
+  has: { field: name, regex: ^(exit|return)$ }
+  inside:
+    stopBy: { any: [{ kind: subshell }, { kind: command_substitution }, { kind: function_definition }] }
+    kind: while_statement
+    any:
+      - all: [{ inside: { kind: pipeline } }, { follows: { regex: '^[|]&?$' } }]
+      - inside: { kind: redirected_statement, all: [{ inside: { kind: pipeline } }, { follows: { regex: '^[|]&?$' } }] }
+---
+# a-pipeline-reports-its-last-command. Under pipefail an early reader turns a match into 141.
+id: early-reader-under-pipefail
+language: bash
+severity: error
+message: "under pipefail this command stops reading and the producer dies of SIGPIPE: capture the output first"
+rule:
+  kind: command
+  any:
+    - all:
+        - has: { field: name, regex: '^[ef]?grep$' }
+        - has: { kind: word, regex: '^(-[a-zA-Z]*q[a-zA-Z]*|--quiet|--silent|-m[0-9]*|--max-count.*)$' }
+    - has: { field: name, regex: ^head$ }
+    - all:
+        - has: { field: name, regex: ^sed$ }
+        - has: { regex: '^.?([0-9]+)?q.?$' }
+    - all:
+        - has: { field: name, regex: ^awk$ }
+        - has: { regex: 'exit' }
+  inside: { kind: pipeline }
+  follows: { regex: '^[|]&?$' }
+  not:
+    follows: { stopBy: end, kind: command, has: { field: name, regex: ^(echo|printf)$ } }
+  all:
+    - inside: { kind: program, stopBy: end, has: { stopBy: end, kind: command, regex: '^set .*pipefail' } }
+---
+# a-function-returns-its-last-commands-status, the false-test half.
+id: function-ends-in-test-and
+language: bash
+severity: error
+message: "a false test becomes this function's status: use if, or end with return 0"
+ignores: ["**/*.bats"]          # bats stops a test at any failure and has its own teardown
+rule:
+  kind: list
+  all:
+    - has: { any: [{ kind: test_command }, { kind: list, not: { has: { regex: '^[|][|]$' } }, has: { kind: test_command } }] }
+    - has: { regex: ^&&$ }
+    - not: { has: { regex: '^[|][|]$' } }
+    - not: { has: { nthChild: { position: 1, reverse: true }, any: [{ kind: test_command }, { kind: command, regex: '^(return|exit|false|true)\b' }] } }
+  inside: { kind: compound_statement, inside: { kind: function_definition } }
+  not: { precedes: { stopBy: end, pattern: $X, not: { regex: '^(;|}|#.*)$' } } }
+---
+# a-function-returns-its-last-commands-status, the lost-failure half: the last line only tells.
+id: function-ends-in-a-message
+language: bash
+severity: error
+message: "this last line's status hides the failure of the command before it: cmd || return"
+ignores: ["**/*.bats"]          # bats stops a test at any failure and has its own teardown
+rule:
+  kind: command
+  has: { field: name, regex: ^(echo|printf)$ }
+  regex: '(?i)(success|done|complete|finished|created|installed|exported|updated)'
+  inside: { kind: compound_statement, inside: { kind: function_definition } }
+  not: { precedes: { stopBy: end, pattern: $X, not: { regex: '^(;|}|#.*)$' } } }
+  follows:
+    stopBy: { kind: command }
+    kind: command
+    not: { has: { field: name, regex: '^(echo|printf|local|shift|set|unset|export|trap|read|:|cd|return|exit|declare|readonly|eval|log\w*|info|warn|msg|print\w*|_\w+)$' } }
+---
+# a-lock-is-taken-in-one-step
+id: lock-tested-then-made
+language: bash
+severity: error
+message: "two runs both pass this test: take the lock with flock -n, mkdir, or noclobber"
+ignores: ["**/*.bats"]          # bats stops a test at any failure and has its own teardown
+rule:
+  kind: test_command
+  regex: '^\[\[? (! )?-[efsd] .*(?i)lock(_?file|_?dir|_?path)?\}?"?\s*\]'
+  not: { regex: '(?i)(package|cargo|yarn|poetry|flake|composer|gemfile|pnpm|uv|pip|block|clock|unlock|\.lock"|podfile|blocklist)' }
+---
+# a-temporary-path-is-private
+id: guessable-tmp-path
+language: bash
+severity: error
+message: "anyone can make this name first: work=$(mktemp -d) and put it inside"
+rule:
+  any:
+    - kind: file_redirect
+      regex: '^(\d|&)?>[>|&]?\s*"?(/tmp|/var/tmp|\$\{?TMPDIR[^/]*)/'
+    - kind: variable_assignment
+      regex: '^\w+="?(/tmp|/var/tmp|\$\{?TMPDIR[^/]*)/[^"X]*"?$'
+    - kind: command
+      has: { field: name, regex: ^(tee|touch|mkdir|curl|wget|cp|mv|tar|unzip|git)$ }
+      regex: '\s"?(/tmp|/var/tmp|\$\{?TMPDIR[^/]*)/[^*]'
+  not:
+    any:
+      - has: { stopBy: end, regex: XXXX }
+      - regex: '/\*'
+---
+# a-test-operator-is-not-arithmetic: ((n++)) as a statement is a failure at 0
+id: arithmetic-as-a-statement
+language: bash
+severity: error
+message: "under set -e this stops the script when the result is 0: n=$((n+1))"
+rule:
+  kind: compound_statement
+  regex: '^\(\(\s*(\w+(\+\+|--)|(\+\+|--)\w+|\w+\s*[-+*]=.*)\s*\)\)$'
+  not:
+    any:
+      - inside: { kind: list }
+      - inside: { kind: if_statement, field: condition }
+      - inside: { kind: elif_clause, field: condition }
+      - inside: { kind: while_statement, field: condition }
+  inside: { kind: program, stopBy: end, has: { stopBy: end, kind: command, regex: '^set (-[a-zA-Z]*e|.*errexit)' } }
+---
+# a-test-operator-is-not-arithmetic: 08 is octal
+id: date-part-in-arithmetic
+language: bash
+severity: error
+message: "a zero-padded value is octal: $((10#$x)), or date +%-m"
+rule:
+  any: [{ kind: arithmetic_expansion }, { kind: compound_statement, regex: '^\(\(' }]
+  regex: 'date [^)]*\+["'']?%[dmHMSjUWVgyIl]\b'
+  not: { regex: '10#' }
+---
+# an-unmatched-glob-is-its-own-text
+id: glob-loop-untested
+language: bash
+severity: error
+message: "with no match this loop runs once on the pattern itself: [ -e \"$f\" ] || continue"
+rule:
+  kind: for_statement
+  has:
+    any: [{ kind: word }, { kind: concatenation }]
+    regex: '^[^''{]*[*?]'
+  not:
+    any:
+      - has: { kind: do_group, has: { stopBy: end, any: [{ kind: test_command, regex: '-[efdsrxLh] ' }, { kind: command, regex: '^test .*-[efdsrxLh] ' }] } }
+      - inside: { kind: program, stopBy: end, has: { stopBy: end, kind: command, regex: '^(shopt -s .*(nullglob|failglob)|set(opt)? .*(null_?glob))' } }
+---
+# cleanup-lives-in-an-exit-trap: mktemp in a file with no trap for EXIT
+id: mktemp-without-trap
+language: bash
+severity: error
+message: "a failure leaves this behind: trap 'rm -rf -- \"${work:?}\"' EXIT on the next line"
+ignores: ["**/*.bats"]          # bats stops a test at any failure and has its own teardown
+rule:
+  kind: command
+  has: { field: name, regex: ^mktemp$ }
+  not: { has: { kind: word, regex: '^(-[a-z]*u[a-z]*|--dry-run)$' } }
+  inside:
+    kind: program
+    stopBy: end
+    not: { has: { stopBy: end, kind: command, regex: '^(builtin )?trap [^#]*\b(EXIT|0|RETURN)\b' } }
+---
+# cleanup-lives-in-an-exit-trap: the second trap replaces the first
+id: second-exit-trap
+language: bash
+severity: error
+message: "this replaces the EXIT trap set above: one cleanup function, one trap"
+rule:
+  kind: command
+  regex: '^trap [^-].*\b(EXIT|0)\b'
+  not: { regex: '^trap (-|"")? ' }
+  follows: { stopBy: end, kind: command, regex: '^trap [^-].*\b(EXIT|0)\b' }
+---
+# curl-calls-an-error-page-a-success
+id: curl-without-fail
+language: bash
+severity: error
+message: "curl exits 0 on a 404: curl -fsSL"
+rule:
+  kind: command
+  has: { field: name, regex: ^curl$ }
+  not:
+    any:
+      - has: { kind: word, regex: '^(-[a-zA-Z]*f[a-zA-Z]*|--fail|--fail-with-body|--fail-early|--version|-V)$' }
+      - regex: 'http_code|response_code'
+      - has: { stopBy: end, regex: '^"?\$\{?\w*(?i)(opt|arg|flag|param)' }
+---
+id: download-piped-to-shell
+language: bash
+severity: error
+message: "a dropped line runs half a script: download, check the sum, then run"
+rule:
+  kind: command
+  any:
+    - has: { field: name, regex: '^(ba|z|da|k)?sh$' }
+    - all: [{ has: { field: name, regex: ^sudo$ } }, { has: { kind: word, regex: '^(ba|z|da|k)?sh$' } }]
+  inside: { kind: pipeline }
+  follows: { stopBy: end, kind: command, has: { field: name, regex: ^(curl|wget)$ } }
+---
+# never-build-a-command-from-text
+id: eval-of-a-value
+language: bash
+severity: error
+message: "the value becomes code: use an array, declare -n, or a fixed list of names"
+rule:
+  kind: command
+  all:
+    - has: { field: name, regex: ^eval$ }
+    - has: { stopBy: end, any: [{ kind: simple_expansion }, { kind: expansion }] }
+---
+id: shell-c-with-a-value
+language: bash
+severity: error
+message: "the value is parsed as code: sh -c 'cmd \"$1\"' _ \"$value\""
+rule:
+  kind: command
+  any:
+    - has: { field: name, regex: '^(ba|z|da|k)?sh$' }
+    - has: { field: name, regex: '^(su|xargs|find|watch|sudo|docker|kubectl|nohup|timeout)$' }
+  has:
+    kind: string
+    has: { any: [{ kind: simple_expansion }, { kind: expansion }] }
+    follows: { kind: word, regex: '^-[a-z]*c$', stopBy: neighbor }
+---
+# a-value-in-a-pattern-is-a-pattern
+id: value-in-a-sed-script
+language: bash
+severity: error
+message: "a & or / in the value changes the edit: pass it to awk through ENVIRON"
+rule:
+  kind: command
+  has: { field: name, regex: ^g?sed$ }
+  all:
+    - has:
+        any: [{ kind: string }, { kind: concatenation }]
+        regex: '^["'']*([0-9]+|/[^/]*/)?\s*(s|[0-9]*[aic]\\?)[^a-zA-Z0-9\s]'
+        has: { stopBy: end, any: [{ kind: simple_expansion }, { kind: expansion }] }
+---
+id: value-as-a-grep-pattern
+language: bash
+severity: error
+message: "the value is a regular expression here: grep -F -- \"$v\""
+rule:
+  kind: command
+  has: { field: name, regex: ^e?grep$ }
+  not: { has: { kind: word, regex: '^(-[a-zA-Z]*F[a-zA-Z]*|--fixed-strings|-[a-zA-Z]*P[a-zA-Z]*)$' } }
+  all:
+    - has:
+        kind: string
+        regex: '\$'
+        has: { any: [{ kind: simple_expansion }, { kind: expansion }] }
+        not: { follows: { kind: string, stopBy: end } }
+        any:
+          - follows: { kind: word, regex: '^-', stopBy: neighbor }
+          - follows: { kind: command_name, stopBy: neighbor }
+    - not: { has: { kind: word, regex: '^[^-]' , precedes: { kind: string, stopBy: end } } }
+---
+# a-value-is-printed-with-printf. echo of a bare value; "text: $v" cannot be taken for an option.
+id: echo-of-a-value
+language: bash
+severity: warning
+message: "a value of -n, or one with a backslash, is not printed as it is: printf '%s\\n' \"$v\""
+rule:
+  kind: command
+  has: { field: name, regex: ^echo$ }
+  all:
+    - has:
+        any: [{ kind: string }, { kind: simple_expansion }, { kind: expansion }]
+        regex: '^"?\$(\w+|\{\w[^}]*\})"?$'
+        follows: { any: [{ kind: command_name }, { kind: word, regex: '^-[neE]+$' }], stopBy: neighbor }
+---
+# a-filename-can-be-anything: lists of names that end in newlines
+id: names-by-the-line
+language: bash
+severity: error
+message: "a name can hold a newline: find -print0 | while IFS= read -r -d '' f, or git ... -z"
+rule:
+  kind: command
+  any:
+    - all:
+        - has: { field: name, regex: ^find$ }
+        - not: { regex: '-print0|-printf|-exec|-delete|-quit' }
+    - all:
+        - has: { field: name, regex: ^git$ }
+        - has: { kind: word, regex: '^(ls-files|--name-only)$' }
+        - not: { has: { kind: word, regex: '^-[a-z]*z' } }
+  inside: { kind: pipeline }
+  precedes: { stopBy: end, any: [{ kind: while_statement }, { kind: command, regex: '^xargs\b' }, { kind: redirected_statement, has: { kind: while_statement } }] }
+---
+# a-tools-output-depends-on-the-locale
+id: locale-shaped-output
+language: bash
+severity: error
+message: "the user's language and order shape this: LC_ALL=C in front of it"
+rule:
+  kind: command
+  any:
+    - all: [{ has: { field: name, regex: ^date$ } }, { regex: '%[aAbBcxXpr]' }]
+    - has: { field: name, regex: ^(comm|join)$ }
+    - all: [{ has: { field: name, regex: ^printf$ } }, { has: { nthChild: 2, regex: '%[0-9.]*[feg]' } }]
+  not:
+    any:
+      - has: { kind: variable_assignment, regex: ^LC_ALL= }
+      - inside: { kind: program, stopBy: end, has: { stopBy: end, any: [{ kind: variable_assignment, regex: '^LC_ALL=["'']?(C|POSIX)', not: { inside: { kind: command } } }] } }
+---
+# the-shebang-names-the-shell-it-needs
+id: sh-runs-a-script
+language: bash
+severity: error
+message: "sh ignores the first line of the script: run it as bash x.sh, or ./x.sh"
+rule:
+  kind: command
+  has: { field: name, regex: ^(sh|/bin/sh)$ }
+  all:
+    - has: { nthChild: 2, regex: '^["'']?[^-].*\.(sh|bash)["'']?$' }
+---
+# a-sourced-file-runs-in-the-callers-shell: a file with no first line of its own is one that others source
+id: sourced-file-changes-the-caller
+language: bash
+severity: error
+message: "the caller keeps this: move it into a function with a subshell body, or into a script"
+ignores: ["**/*.bats"]          # bats stops a test at any failure and has its own teardown
+rule:
+  all:
+    - any:
+        - { kind: command, regex: '^(set [-+][a-zA-Z]|shopt |cd |exit\b|trap )' }
+        - { kind: variable_assignment, regex: ^IFS= }
+    - any: [{ inside: { kind: program } }, { inside: { kind: list, inside: { kind: program } } }]
+  not: { inside: { kind: program, has: { kind: comment, regex: '^#!' }, stopBy: end } }
+---
+# shell-stays-small-and-checked: a switched-off check says why
+id: disable-without-a-reason
+language: bash
+severity: error
+message: "say why: # shellcheck disable=SC2086 # split on purpose"
+rule:
+  kind: comment
+  regex: '^#\s*shellcheck\s+disable=[A-Za-z0-9,-]+\s*$'
+  not: { follows: { kind: comment, regex: '^#[^!]', not: { regex: 'shellcheck' }, stopBy: neighbor } }
+---
+# a-declaration-hides-its-commands-exit. SC2155 is silent for declare -r x=$(cmd) and for an array.
+id: declared-with-its-command
+language: bash
+severity: error
+message: "the status is the declaration's, always 0: declare first, assign on the next line"
+rule:
+  any:
+    - kind: declaration_command
+      has: { kind: variable_assignment, has: { stopBy: end, kind: command_substitution } }
+    - kind: command # command export x=$(cmd)
+      regex: '^(command|builtin)\s+(local|declare|typeset|export|readonly)\s'
+      has: { stopBy: end, kind: command_substitution }
+---
+# quote-every-expansion. ShellCheck does not report an unquoted list in a for loop.
+id: for-over-a-string
+language: bash
+severity: error
+message: "the text is split at spaces and its * is expanded: keep the list in an array, for x in \"${a[@]}\""
+rule:
+  any: [{ kind: simple_expansion }, { kind: expansion }]
+  not: { regex: '^\$\{!|^\$[0-9#?$]$|^\$\{#' }
+  inside: { kind: for_statement, field: value }
+---
+# a-process-substitution-loses-its-exit. ShellCheck's SC2312 is silent when `||` or `&&` follows.
+id: process-substitution-unread
+language: bash
+severity: error
+message: "nobody reads the status of this command: write its output to a file first, or read it with wait $! on the next line"
+rule:
+  kind: process_substitution
+  not:
+    any:
+      - regex: '^<\(\s*(echo|printf|compgen)\s[^|;&]*\)$'
+      - inside: { stopBy: end, precedes: { regex: '\bwait "?\$(!|\{!\})' } }
+---
+# a-tool-has-many-authors. Turn it off (ignores:) for scripts that run on GNU systems only.
+id: gnu-only-option
+language: bash
+severity: warning
+message: "BSD or BusyBox refuses this option, or takes it for something else: use the POSIX form"
+rule:
+  kind: command
+  any:
+    - regex: '^(command\s+)?grep\s+(-[a-zA-Z]+\s+)*-[a-zA-Z]*P'
+    - regex: '^(command\s+)?date\s+(-u\s+)?(-d\b|--date|.*\+\S*%[0-9]*N)'
+    - regex: '^(command\s+)?xargs\s+(\S+\s+)*-d\b'
+    - regex: '^(command\s+)?find\s(.|\n)*\s-printf\b'
+    - regex: '^(command\s+)?sed\s+(-[nErs]+\s+)*(-i\s|-[nErs]*i\s|--in-place\b)'
+    - regex: '^(command\s+)?mktemp\s+(-[dqu]+\s+)*(-[dqu]*p\b|--tmpdir|--suffix)'
+    - regex: '^(command\s+)?(sort\s+(\S+\s+)*-V|stat\s+(-c|--format)|cp\s+(\S+\s+)*--reflink|head\s+-n\s*-)'
+---
+id: architecture-from-uname-alone
+language: bash
+severity: error
+message: "uname -m names the kernel: read the ELF class of /bin/sh as well, and sysctl hw.optional.arm64 on macOS"
+rule:
+  kind: command
+  regex: '^(command\s+)?uname\s+-(m|sm|ms|srm)$'
+  inside:
+    stopBy: end
+    kind: program
+    all:
+      - regex: '\b(curl|wget|fetch|download)'
+      - not: { regex: 'LONG_BIT|dpkg --print-architecture|apk --print-arch|\bod\b.*/bin|hw\.optional\.arm64|rpm --eval' }

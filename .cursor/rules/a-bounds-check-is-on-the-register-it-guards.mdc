@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A bounds check counts only on the register the access uses [R:a-bounds-check-is-on-the-register-it-guards]
 
+> Partly held by pack-test:load-matrix.sh where the controls pack is installed; whether every kernel and compiler it ships with is in the load matrix is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from libbpf src/bpf_helpers.h, the comment on barrier_var, at master; Linux kernel documentation, BPF > eBPF verifier (register value tracking) -- read 2026-12-21; compiled with clang 18 to 22 at -mcpu v2, v3 and v4 and loaded in virtual machines on kernels 5.10, 5.15, 6.1, 6.6, 6.12 and 7.0, 2026-12-23, which corrected the place of the barrier; extended from commits tetragon 7faff8272; falcosecurity/libs 00916225, read 2026-12-23.
 
 The verifier tracks bounds per register, not per C variable. The compiler is free to check one copy
@@ -40,4 +42,4 @@ compiler was free to make?**
 
 How to find which register lost its bound is `[R:a-verifier-rejection-is-read-at-its-instruction]`.
 
-<!-- relearn:generated v0.1.0 sha256=678a2a00ca5708586b19261fd1467848ec682edddbe9fefce0d1c6a261544675 rules=R:a-bounds-check-is-on-the-register-it-guards -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=2dd8661bc51dc80d1533badbf1645a8756d7993a234419f4ca31671d925dd676 rules=R:a-bounds-check-is-on-the-register-it-guards -- DO NOT EDIT; regenerate with `relearn build` -->

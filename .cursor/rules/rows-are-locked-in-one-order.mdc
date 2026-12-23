@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Transactions that change the same rows take them in the same order, or one is killed [R:rows-are-locked-in-one-order]
 
+> Partly held by lint:Relearn_RL08 + pack-test:law:either_order_commits where the controls pack is installed; single updates in a loop, and two tables taken in two orders is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits mattermost b70f1d859; keycloak 2a95d0abfa; metabase 420f9f0092; discourse dd4650d609; mastodon 1a22eff1e; coolify d9ab3d1e8 -- read 2026-12-23.
 
 ```sql
@@ -33,4 +35,4 @@ Failure-mode check: **who else writes these rows, and in which order do they rea
 
 A lock outside the database counts as well: paperless-ngx held a file lock and a row lock in two orders.
 
-<!-- relearn:generated v0.1.0 sha256=8759441600b7a9a0fc1fd3ab9ce76d55251a7c3010e60284cf63544e4440623b rules=R:rows-are-locked-in-one-order -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=c64994abb14a11829113e004a7cbeb61ee2caceb0701480131b58eeeba8b4b44 rules=R:rows-are-locked-in-one-order -- DO NOT EDIT; regenerate with `relearn build` -->

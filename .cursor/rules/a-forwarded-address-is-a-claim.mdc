@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Headers such as X-Forwarded-For are claims, believed only when your own proxy wrote them [R:a-forwarded-address-is-a-claim]
 
+> Partly held by type:E0423 + lint:forwarded-header-read-js + pack-test:blackbox:a-forwarded-address-is-a-claim where the controls pack is installed; links and logs that use the `Host` header, and a wrong list of proxies is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits hono 41adbf5 -- read 2026-12-23, for what was added that day.
 
 A header is text from whoever is at the other end. `X-Forwarded-For: 127.0.0.1` costs an attacker
@@ -30,4 +32,4 @@ nothing, and defeats an allowlist that believes it.
 
 Failure-mode check, for each header read: **what happens if I send it myself with curl?**
 
-<!-- relearn:generated v0.1.0 sha256=6ce7b649105805a79b33e94793e5fba82d7bea537f5f677ff8543bbf41eaf2fe rules=R:a-forwarded-address-is-a-claim -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=886e72322ce5b64afa71d7cac94aca1c795ae1e3b17b447be4c3eb43d196a3cc rules=R:a-forwarded-address-is-a-claim -- DO NOT EDIT; regenerate with `relearn build` -->

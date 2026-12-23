@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Comparing boxed numbers with == works until the value exceeds 127 [R:identity-is-not-equality-for-boxes]
 
+> Held by lint:ReferenceEquality where the controls pack is installed; elsewhere by this instruction alone.
+
 > Written down from Corrected 2026-12-23 on JDK 25, from the comparisons named here.
 
 `==` on a reference asks whether these are the same object. On a boxed number or a string
@@ -50,4 +52,4 @@ Failure-mode check, at every `==` between two references: **is this asking about
 If the answer is that it is asking whether the values are the same, it is the wrong
 operator and it will pass the tests.
 
-<!-- relearn:generated v0.1.0 sha256=3a842558105bfb31d98986ecad5684143c08ae393c049ed4bed28638897e6ec7 rules=R:identity-is-not-equality-for-boxes -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=2362d6c1e83938f6fff490b01f6890072e7e2c10f63ed47a3cfdc98b9bfaf84b rules=R:identity-is-not-equality-for-boxes -- DO NOT EDIT; regenerate with `relearn build` -->

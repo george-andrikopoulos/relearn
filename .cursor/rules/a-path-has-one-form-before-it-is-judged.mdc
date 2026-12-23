@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Judge the path that the router will use, not the text that arrived [R:a-path-has-one-form-before-it-is-judged]
 
+> Partly held by lint:raw-path-decides-js + pack-test:blackbox:a-path-has-one-form-before-it-is-judged where the controls pack is installed; a check made in the proxy, and paths that the test does not name is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits caddy 4ec5a5c3; astro bf9e6f9c1, 492e95f87, f38dec76a; vault e1c728322; consul d9206fc7e, 17874a546; keycloak 725d8aec32, 372cbab5c3; authelia 664d65d7f; vite 813ddd615; fasthttp 634ef44; authentik a751bc2b9; envoy 0aea250f89 -- read 2026-12-23.
 
 One path has many spellings. If the check reads one and the router another, the difference is a way in.
@@ -40,4 +42,4 @@ Failure-mode check: **do the check and the router read the same value, or two sp
 
 The same for a user name is in `[R:authorization-is-per-object-and-fails-closed]`.
 
-<!-- relearn:generated v0.1.0 sha256=b871fcd18dc097ee86892d39c3a4cdc8b8a5c0d07a0ece0022512fca703c00f5 rules=R:a-path-has-one-form-before-it-is-judged -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=3a606e88e5ce907768e9bad6f3ffcbd6aa8193be1a7105ec5c483a4a92114afc rules=R:a-path-has-one-form-before-it-is-judged -- DO NOT EDIT; regenerate with `relearn build` -->

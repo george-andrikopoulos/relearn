@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A path another user can guess is not a temporary file: use `mktemp`, and rename into place [R:a-temporary-path-is-private]
 
+> Partly held by lint:sg:guessable-tmp-path where the controls pack is installed; a name built from parts, and root writing into a folder of another user is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits fzf dd60c50, cbc11e4, f7392a8; nvm cb7b66c, f39a6cb; pi-hole c1062f43; dkms 6bd8875 -- read 2026-12-23.
 
 ```bash
@@ -33,4 +35,4 @@ Failure-mode check: **who else can create this name before the script does?**
 
 Removing it again is `[R:cleanup-lives-in-an-exit-trap]`.
 
-<!-- relearn:generated v0.1.0 sha256=5449943c1dbe180e787650d57e8fd39b21bcdf124a75a39b62504b9882d8d606 rules=R:a-temporary-path-is-private -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=bbeef46f54cf7db5eef9c992ad27146861d704d8552321ed77b0a78740275f47 rules=R:a-temporary-path-is-private -- DO NOT EDIT; regenerate with `relearn build` -->

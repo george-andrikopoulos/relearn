@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A permit, a lock or a pool slot is given back once, on every path out [R:a-permit-is-given-back-once-on-every-path]
 
+> Partly held by type:Permit + lint:RawSemaphore + lint:ReleaseMayNotRun where the controls pack is installed; a slot that a counter or a library pool keeps is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits spring-framework 14579b7848; resilience4j 2f3d998c; redisson c1b02f29e; netty 430fdff6b, 21dd89eb6, da4c183d9; pulsar 5be997af1b; pgjdbc b5080e76; tomcat babbe9deb1, eb0a043e66; trino 414730194e; kafka 446b071a2e, 2cf3c3ad9b; elasticsearch e4bc1f8e93e; vert.x 802eb446c; jetty.project 5b0427f9cc; logging-log4j2 6c9418ff4; caffeine 21e94dd1 -- read 2026-12-23.
 
 A leaked permit makes no noise. The service loses one slot for each failure, and stops at the last one.
@@ -59,4 +61,4 @@ Failure-mode check: **if the next line throws, or never runs, who gives this bac
 For streams and connections see `[R:close-what-you-open]`; for the interrupted wait,
 `[R:an-interrupt-is-passed-on]`. The Go cousin is `[R:a-failed-step-releases-what-came-before]`.
 
-<!-- relearn:generated v0.1.0 sha256=4b7bb2cd358fb83f55e043650e80f90803b2001748088e694af73745974732c1 rules=R:a-permit-is-given-back-once-on-every-path -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=5ac4c7ca4cff1e39432121a95ce6729b97af6f798f4b792b2c9a513d9e7f1190 rules=R:a-permit-is-given-back-once-on-every-path -- DO NOT EDIT; regenerate with `relearn build` -->

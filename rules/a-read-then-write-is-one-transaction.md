@@ -6,7 +6,7 @@ home = { kind = "domain", name = "sql" }
 created = "2026-12-21"
 origin = "codified"
 source = "PostgreSQL 19 documentation, Transaction Isolation -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0 and MySQL 9.7.4, 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-property:law:two_at_once_add_up", uncovered = "decisions that no test makes two callers take at once", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the SQL set. Reproduced on SQLite: two connections read 100, one took 30 and the other 50, and the balance ended at 50 where 20 was right. No error was raised."
 +++
 

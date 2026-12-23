@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A closed set of alternatives is a sealed hierarchy, matched exhaustively [R:seal-the-alternatives]
 
+> Partly held by compiler:compiler.err.not.exhaustive + lint:DefaultOverClosedSet where the controls pack is installed; a closed set of cases that nobody sealed is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Corrected 2026-12-23 on JDK 25, from the same switches compiled before and after a case was added.
 
 When the set of cases is fixed, say so in the type and let the compiler find every place
@@ -58,4 +60,4 @@ tells them, the set was not closed.
 it; `[R:seal-closed-trait-sets]` is the same decision in Rust, where the mechanism is a
 private supertrait rather than a `permits` clause.
 
-<!-- relearn:generated v0.1.0 sha256=9893645d5a7e27020a64421af2c606461488446ee0fca99c9d41c649b92af6b4 rules=R:seal-the-alternatives -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=f9a91aaeb3da83d603504986436355e4d4621b08cbbea85aad42b2b256ca3eab rules=R:seal-the-alternatives -- DO NOT EDIT; regenerate with `relearn build` -->

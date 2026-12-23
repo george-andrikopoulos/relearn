@@ -6,7 +6,7 @@ home = { kind = "domain", name = "java" }
 created = "2026-09-19"
 origin = "codified"
 source = "Corrected 2026-12-23 on JDK 25, from JEP 513, and an override called from a constructor"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:ClassLeftOpen + compiler:this-escape", uncovered = "whether an open class describes its own self-use correctly", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-09-19 with the rest of the Java set. It is in the set because Java's default is the unsafe one -- a class is extensible unless it says otherwise, so inheritance is something a class opts *out* of, and the opt-out is the decision nobody makes."
 +++
 

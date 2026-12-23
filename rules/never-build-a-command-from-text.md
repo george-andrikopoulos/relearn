@@ -6,7 +6,7 @@ home = { kind = "domain", name = "shell" }
 created = "2026-12-21"
 origin = "codified"
 source = "Google Shell Style Guide, Eval; bash(1) 5.2, OPTIONS, -c, and Parameter transformation -- read, and the examples run on bash 5.2.21, 2026-12-21; extended from commits acme.sh 99b153c2, b90c487c; dokku e9dc76a02; pi-hole e001c874, read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:SC2029 + lint:sg:eval-of-a-value + lint:sg:shell-c-with-a-value", uncovered = "arithmetic on a value, a sourced settings file, and text run by `trap`, cron or `watch`", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the shell set. Reproduced: x set to `a; echo INJ` ran its second half when pasted into `sh -c` and printed as text when passed as an argument."
 +++
 

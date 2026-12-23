@@ -1,0 +1,2 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+rattle_binary(name = "clean", deps = ["@rattle//library/std"], cc_deps = [], axioms = ["clean"])

@@ -1,0 +1,2 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+rattle_library(name = "clean_silent", deps = ["@rattle//library/std"])

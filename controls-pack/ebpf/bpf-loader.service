@@ -1,0 +1,7 @@
+# [R:a-bpf-loader-holds-cap-bpf-not-root] a tracing loader. For networking use CAP_NET_ADMIN in place of CAP_PERFMON.
+[Service]
+ExecStart=/usr/libexec/acme/loader
+User=bpfloader
+AmbientCapabilities=CAP_BPF CAP_PERFMON
+CapabilityBoundingSet=CAP_BPF CAP_PERFMON
+NoNewPrivileges=yes

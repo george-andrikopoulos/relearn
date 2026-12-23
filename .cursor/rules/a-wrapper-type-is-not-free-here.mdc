@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A wrapper type costs an object until escape analysis removes it [R:a-wrapper-type-is-not-free-here]
 
+> Partly held by pack-test:Allocation + lint:HotPathAllocates where the controls pack is installed; a hot path that nobody marked or measured is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Corrected 2026-12-23 on JDK 25, from an allocation count of five shapes.
 
 Give domain concepts their own types here too — an `OrderId` that cannot be passed where
@@ -47,4 +49,4 @@ Failure-mode check, before wrapping a primitive on a path with a budget: **does 
 object still exist after the JIT has finished, and what told me?** "It is just a wrapper"
 is the Rust answer, and it is the one that does not transfer.
 
-<!-- relearn:generated v0.1.0 sha256=c19c30b464b4471b236537fe279c4f09d1c665f23d9bc19716f55fd1bb2afc54 rules=R:a-wrapper-type-is-not-free-here -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=4351bb62cfaa05925185b0637e796477e89d85be0049837e01f68a8018d03445 rules=R:a-wrapper-type-is-not-free-here -- DO NOT EDIT; regenerate with `relearn build` -->

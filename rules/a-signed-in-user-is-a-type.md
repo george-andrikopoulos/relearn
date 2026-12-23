@@ -5,7 +5,7 @@ error_class = "Protecting routes with a middleware that somebody has to remember
 home = { kind = "domain", name = "http-api" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:E0451 + type:TS2673 + pack-test:blackbox:a-signed-in-user-is-a-type", uncovered = "a handler that asks for no user, on a route missing from the test's list", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the HTTP API set. With axum 0.8.9, a route added after `.layer(auth)` answered 200 without credentials, where the one added before it answered 401."
 +++
 

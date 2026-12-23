@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A file name can hold spaces, newlines and a leading dash: never parse `ls`, and end the options [R:a-filename-can-be-anything]
 
+> Partly held by lint:SC2045 + lint:SC2044 + lint:sg:names-by-the-line where the controls pack is installed; a missing `--` before a name that begins with `-` is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from ShellCheck SC2045 and SC2035; bash(1) 5.2, Pathname Expansion -- read, and the examples run on bash 5.2.21, 2026-12-21.
 
 Only `/` and the NUL byte are ruled out in a name. Every text list of names is ambiguous.
@@ -27,4 +29,4 @@ while IFS= read -r -d '' f; do ...; done < <(find . -print0)
 
 Failure-mode check: **what happens here to a file named `-rf`, and to one named `a b`?**
 
-<!-- relearn:generated v0.1.0 sha256=772f68108f96c40eea0ead7d4e9e26356f70f60c04b70faaaa8956f8001d7fed rules=R:a-filename-can-be-anything -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=751b2ef781b22ec49358b9f6cddd86395236cd6f41cff4cc23673d27ffac36cc rules=R:a-filename-can-be-anything -- DO NOT EDIT; regenerate with `relearn build` -->

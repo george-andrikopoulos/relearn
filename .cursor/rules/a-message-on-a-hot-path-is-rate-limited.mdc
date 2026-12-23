@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Rate-limit every kernel message on a path that runs per packet, per interrupt or per request [R:a-message-on-a-hot-path-is-rate-limited]
 
+> Partly held by lint:hot_message.cocci where the controls pack is installed; whether a message in a called function, an ioctl or a work item runs at event rate is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Linux Documentation/core-api/printk-basics.rst at docs.kernel.org; include/linux/ratelimit_types.h in Ubuntu linux-headers-6.8.0-155-generic; /proc/sys/kernel/printk_ratelimit on WSL 6.6.114.1 -- read 2026-12-21; no flood was reproduced; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21.
 
 A message is cheap until the condition that prints it happens at event rate. Then it fills the log,
@@ -40,4 +42,4 @@ Failure-mode check, for each message: **if the condition that prints this held o
 
 The userspace form of a log write on a bounded path is `[R:no-syscall-on-a-bounded-path]`.
 
-<!-- relearn:generated v0.1.0 sha256=641e88c17192cd238b5950931e9ad4436aaf5dfd20f4f43e520adf57770665a7 rules=R:a-message-on-a-hot-path-is-rate-limited -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=c63704aa84c91f0a94b6a6cd3f214b48f6e267d2884d7f63d81bd1784636b77c rules=R:a-message-on-a-hot-path-is-rate-limited -- DO NOT EDIT; regenerate with `relearn build` -->

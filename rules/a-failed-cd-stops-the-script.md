@@ -6,7 +6,7 @@ home = { kind = "domain", name = "shell" }
 created = "2026-12-21"
 origin = "codified"
 source = "ShellCheck SC2164 -- read, and the examples run on bash 5.2.21, 2026-12-21"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:SC2164 + lint:sg:cd-unchecked", uncovered = "a `cd` in a sourced file, and a `CDPATH` that leads elsewhere", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the shell set. Reproduced: after a `cd` to a missing folder the script printed an error and carried on in the folder it started in."
 +++
 

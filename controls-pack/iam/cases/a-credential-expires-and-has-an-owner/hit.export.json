@@ -1,0 +1,44 @@
+{
+ "people": [
+  {
+   "id": "p1"
+  },
+  {
+   "id": "p2",
+   "left": "2026-01-01"
+  }
+ ],
+ "credentials": [
+  {
+   "id": "k1",
+   "kind": "api key",
+   "owner": "p2",
+   "purpose": "backup",
+   "created": "2026-05-01",
+   "rotated": "2026-05-01",
+   "held_by": "workload",
+   "used_by": [
+    "backup-job"
+   ]
+  }
+ ],
+ "grants": [
+  {
+   "id": "g1",
+   "principal": "p1",
+   "role": "reader",
+   "reason": "on call",
+   "until": "2026-12-31",
+   "last_used": "2026-05-30"
+  },
+  {
+   "id": "g2",
+   "principal": "p1",
+   "role": "admin",
+   "reason": "emergency",
+   "break_glass": true,
+   "alerted": true,
+   "privileged": true
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 ---
 name: domain-low-latency
-description: "Engineering discipline for working in low-latency. Covers: attack the design in a second pass; a cpu number is not below the cpu count; a measurement matches the regime it reports; a queue without a bound has no overload behaviour; a sleeper looks again after it says it sleeps; a structure keeps the regime it was proved under; allocated is not resident; answer the requirement at its layer; no allocation on the hot path; no coordinated omission; no false sharing on a hot line; no retry loop on a contended path; no stall inside a publication window; no syscall on a bounded path; profiler samples where it can stop; transient state is not a terminal state; verify ordering on the weakest target"
+description: "Engineering discipline for working in low-latency. Covers: attack the design in a second pass; a cpu number is not below the cpu count; a sleeper looks again after it says it sleeps; answer the requirement at its layer; no stall inside a publication window; profiler samples where it can stop; a measurement matches the regime it reports; a queue without a bound has no overload behaviour; a structure keeps the regime it was proved under; allocated is not resident; no allocation on the hot path; no coordinated omission; no false sharing on a hot line; no retry loop on a contended path; no syscall on a bounded path; transient state is not a terminal state; verify ordering on the weakest target"
 ---
 
 # domain: low-latency rules
@@ -40,6 +40,8 @@ Keeping two CPUs off one line is `[R:no-false-sharing-on-a-hot-line]`.
 ## A measurement states whether it ran warm or cold, and matches production [R:a-measurement-matches-the-regime-it-reports]
 
 > Written for the rust and java audiences.
+
+> Partly held by lint:BenchmarkRegime + type:measure::Measured<Warm> for a Budget<Cold> + pack-test:machine::Ready refuses where the controls pack is installed; whether the regime a benchmark states is the one production has is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from JMH and its samples (Aleksey Shipilev), whose existence is the standing claim that a hand-rolled microbenchmark on the JVM is wrong by default.
 
@@ -92,6 +94,8 @@ Two neighbours, deliberately separate:
 ## An unbounded queue converts overload into latency instead of refusal [R:a-queue-without-a-bound-has-no-overload-behaviour]
 
 > Written for the rust and java audiences.
+
+> Partly held by lint:UnboundedQueue + lint:clippy.toml, unbounded constructors + type:queue::bounded where the controls pack is installed; a list used as a queue under a lock, and whether the bound is small enough is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Little's Law (J. D. C. Little, 1961): L = lambda W, so for a queue that never refuses, wait grows without bound once arrival rate exceeds service rate.
 
@@ -188,6 +192,8 @@ Why a green test does not settle this is `[R:verify-ordering-on-the-weakest-targ
 
 > Written for the rust and java audiences.
 
+> Partly held by type:SingleOwner + lint:RawSingleSidedQueue + type:mpsc::Consumer, not Clone + type:mpsc::Consumer, not Sync where the controls pack is installed; any structure that is not wrapped, such as a HashMap that two threads use is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Dmitry Vyukov, Intrusive MPSC node-based queue, 1024cores -- where the regime is stated in the algorithm's name and nowhere in its code.
 
 MPSC means multi-producer, **single**-consumer, and the single is a precondition rather than a
@@ -245,6 +251,8 @@ careful", the structure is unguarded. The next person to reach for it will not k
 ## Memory that has never been touched is not yet memory [R:allocated-is-not-resident]
 
 > Written for the rust and java audiences.
+
+> Partly held by pack-test:HotJvm.require + pack-test:usage::Resident, assert_resident where the controls pack is installed; memory outside the Java heap is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Ulrich Drepper, "What Every Programmer Should Know About Memory" (2007), on demand paging and the cost of a first touch.
 
@@ -390,6 +398,8 @@ true?**
 
 > Written for the rust and java audiences.
 
+> Partly held by lint:HotPathAllocates + lint:HotPathLeaves + pack-test:Allocation + pack-test:alloc_count::Counting + compiler:a no_std crate without alloc where the controls pack is installed; a hot path that nobody marked @HotPath is held by this instruction alone, and without the pack so is the whole rule.
+
 A path with a latency bound owns its memory before the path starts. A bound you can state about
 an algorithm is a bound on the algorithm. Allocation is how it stops being a bound on the
 program.
@@ -443,6 +453,8 @@ takes its slow path, and what proved this cannot reach the allocator at all?**
 ## A load generator that waits for the system deletes the system's worst latencies [R:no-coordinated-omission]
 
 > Written for the rust and java audiences.
+
+> Partly held by type:OpenLoop + lint:RawHistogram + type:open_loop::Due + lint:clippy.toml, Instant::elapsed where the controls pack is installed; a load generator outside this code, and samples kept without HdrHistogram is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Gil Tene, "How NOT to Measure Latency"; and HdrHistogram's recordValueWithExpectedInterval, which exists to correct it.
 
@@ -503,6 +515,8 @@ different fix.
 
 > Written for the rust and java audiences.
 
+> Partly held by compiler:lines::separate_lines! where the controls pack is installed; whether the fields named are all the fields that different cores write is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Ulrich Drepper, "What Every Programmer Should Know About Memory" (2007), §3.3 on cache coherency and §6.4 on multi-threaded optimisation; extended from commits disruptor bd5d7d8; tokio 5260a867, 38d1bcd9; aeron 5199e94d3, read 2026-12-23; extended from commits dpdk 1aa79b747b, a7ba9d0489, 0b765b4335; crossbeam 0f81a69, 4bb27db; ovs 15ba075d3, read 2026-12-23; measured with rustc 1.100.1 on a Ryzen 9 5950X, 2026-12-23.
 
 Coherence is maintained per line, not per variable: 64 bytes on x86-64 and most ARM, 128 on
@@ -556,6 +570,8 @@ that line?** If the answer needs a diagram of the struct, draw it. That diagram 
 ## A contended path completes in a fixed number of steps, or its worst case is unbounded [R:no-retry-loop-on-a-contended-path]
 
 > Written for the rust and java audiences.
+
+> Partly held by lint:HotPathRetries + lint:clippy.toml, compare_exchange where the controls pack is installed; a contended path that nobody marked @HotPath is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Dmitry Vyukov, Intrusive MPSC node-based queue, 1024cores (sites.google.com/site/1024cores); corrected 2026-12-23 on JDK 25, from a run of both pushes at 1 to 16 threads on x86.
 
@@ -694,6 +710,8 @@ Satisfying it is necessary, and does nothing whatever about a writer that has st
 
 > Written for the rust and java audiences.
 
+> Partly held by lint:HotPathLeaves + pack-test:syscalls::assert_no_syscalls where the controls pack is installed; a path that nobody marked @HotPath, and a page fault is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Linux seccomp(2) and vdso(7); a filter run on kernel 6.6.114 with the TSC clocksource -- run 2026-12-23, for what was added that day.
 
 Which calls on a path enter the kernel cannot be read from the source. Nothing about the
@@ -814,6 +832,8 @@ samples during the events that matter; here it fails to take them in the code th
 
 > Written for the rust and java audiences.
 
+> Partly held by type:PollState + type:mpsc::Pop, an exhaustive match + lint:clippy::wildcard_enum_match_arm where the controls pack is installed; a queue of your own that still answers null for both states is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Dmitry Vyukov, Intrusive MPSC node-based queue, 1024cores; and grivet/mpsc-queue, a C11 implementation whose poll() splits the window out as MPSC_QUEUE_RETRY.
 
 When a writer publishes in two steps, the reader can see the middle. The Vyukov MPSC enqueue
@@ -894,6 +914,8 @@ states, and collapsing them into one null is exactly the sentinel that rule forb
 
 > Written for the rust and java audiences.
 
+> Partly held by pack-property:loom where the controls pack is installed; whether each pair of orderings has a model, and a run on the weakest target is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits crossbeam b66094e; mimalloc 5c2ca7d2, 98d2fcea, 1d7e5875; tokio d4fb4bb9 -- read 2026-12-23, for what was added that day; extended from commits dpdk cd02f9c247; tokio-uring 13f7409, read 2026-12-23; loom 0.7.3 failed the relaxed form of the example and passed the release form, 2026-12-23.
 
 State the weakest memory model the binary will run under, and verify the ordering there, not on
@@ -958,4 +980,4 @@ passes locally, the ordering is unverified.
 * `[R:guarantee-needs-a-reader]` applies: an ordering that passes only locally is unverified,
   with the unread state being the hardware's.
 
-<!-- relearn:generated v0.1.0 sha256=d18cde5a11f3579a047b8e62cfdf9df122c9091bd628a83ce72649f648a64242 rules=R:a-cpu-number-is-not-below-the-cpu-count,R:a-measurement-matches-the-regime-it-reports,R:a-queue-without-a-bound-has-no-overload-behaviour,R:a-sleeper-looks-again-after-it-says-it-sleeps,R:a-structure-keeps-the-regime-it-was-proved-under,R:allocated-is-not-resident,R:answer-the-requirement-at-its-layer,R:attack-the-design-in-a-second-pass,R:no-allocation-on-the-hot-path,R:no-coordinated-omission,R:no-false-sharing-on-a-hot-line,R:no-retry-loop-on-a-contended-path,R:no-stall-inside-a-publication-window,R:no-syscall-on-a-bounded-path,R:profiler-samples-where-it-can-stop,R:transient-state-is-not-a-terminal-state,R:verify-ordering-on-the-weakest-target -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=ea49b9762d3b18a2224d256e320cd032d28e44ce58015813faf4d901a982b0db rules=R:a-cpu-number-is-not-below-the-cpu-count,R:a-measurement-matches-the-regime-it-reports,R:a-queue-without-a-bound-has-no-overload-behaviour,R:a-sleeper-looks-again-after-it-says-it-sleeps,R:a-structure-keeps-the-regime-it-was-proved-under,R:allocated-is-not-resident,R:answer-the-requirement-at-its-layer,R:attack-the-design-in-a-second-pass,R:no-allocation-on-the-hot-path,R:no-coordinated-omission,R:no-false-sharing-on-a-hot-line,R:no-retry-loop-on-a-contended-path,R:no-stall-inside-a-publication-window,R:no-syscall-on-a-bounded-path,R:profiler-samples-where-it-can-stop,R:transient-state-is-not-a-terminal-state,R:verify-ordering-on-the-weakest-target -- DO NOT EDIT; regenerate with `relearn build` -->

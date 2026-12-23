@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A collection view is a window onto someone else's data [R:a-view-is-not-a-copy]
 
+> Partly held by lint:FixedCollectionChanged + lint:ViewKept where the controls pack is installed; a view that is returned, or kept in a local variable while its parent changes is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Corrected 2026-12-23 on JDK 25, from each factory method named here.
 
 Know whether you are holding data or a window onto data. The static type is `List<T>`
@@ -45,4 +47,4 @@ Failure-mode check, for any collection received or returned: **if somebody write
 what else changes?** If you cannot answer without opening the factory method's Javadoc,
 copy it.
 
-<!-- relearn:generated v0.1.0 sha256=9391cc446cfb9c9c71067fb59ccb47b9d5d1bf2d903859268d7f263f2d46ac4c rules=R:a-view-is-not-a-copy -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=8725ea200b3bc8299efd1191e9ad84c3e9096a43b22286ce30fb6b6286748371 rules=R:a-view-is-not-a-copy -- DO NOT EDIT; regenerate with `relearn build` -->

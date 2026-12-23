@@ -6,7 +6,7 @@ home = { kind = "domain", name = "ebpf" }
 created = "2026-12-21"
 origin = "codified"
 source = "libbpf src/bpf_helpers.h, the comment on barrier_var, at master; Linux kernel documentation, BPF > eBPF verifier (register value tracking) -- read 2026-12-21; compiled with clang 18 to 22 at -mcpu v2, v3 and v4 and loaded in virtual machines on kernels 5.10, 5.15, 6.1, 6.6, 6.12 and 7.0, 2026-12-23, which corrected the place of the barrier; extended from commits tetragon 7faff8272; falcosecurity/libs 00916225, read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-test:load-matrix.sh", uncovered = "whether every kernel and compiler it ships with is in the load matrix", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the eBPF set. libbpf ships barrier_var for this case, and its comment names the cause: the compiler 'might often delay or even omit 32-bit to 64-bit casting of a variable, making some code patterns unverifiable'."
 +++
 

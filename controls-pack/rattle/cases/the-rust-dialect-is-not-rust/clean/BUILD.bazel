@@ -1,0 +1,4 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+rattle_binary(name = "clean", deps = ["@rattle//library/std"], crate_edition = "2021")
+load("@rules_rust//rust:defs.bzl", "rust_binary")
+rust_binary(name = "rustc", srcs = ["src/main.rs"], edition = "2021")

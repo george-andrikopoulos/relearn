@@ -6,7 +6,7 @@ home = { kind = "domain", name = "java" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits kafka dedacd06e4; netty 985656314; tomcat 4e27e0086f, 363edc980c; jetty.project c34483e52b; flink 3c789bf937; elasticsearch ea7df12e5ea; grpc-java bd87b3f73 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:Deadline + lint:RawClock", uncovered = "a time that arrives as a number from a file, a library or another host", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Seven Java projects had fixed one half of it or the other. In Tomcat a clock correction gave a query a negative duration, so the slow-query report left it out. The wrap was computed on JDK 25; no system clock was moved."
 +++
 

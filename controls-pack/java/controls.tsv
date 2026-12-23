@@ -1,0 +1,79 @@
+tag	kind	control-id	config-file	covers	uncovered
+a-case-change-names-its-locale	lint	LocaleLeftOut	errorprone.flags checks/controls/checks/Values.java	WHOLE	-
+a-case-change-names-its-locale	lint	DefaultLocale	errorprone.flags	PART	adds DecimalFormat, SimpleDateFormat and the other formatters; passes over printf and method references
+a-case-change-names-its-locale	test	ArchRules.LOCALE	testlib/controls/ArchRules.java	PART	reads bytecode, Kotlin included; passes over printf and DecimalFormat
+a-map-function-leaves-the-map-alone	type	OnceMap	lib/controls/OnceMap.java	PART	a loader that waits for another thread, and any map a project does not put behind OnceMap
+a-map-function-leaves-the-map-alone	lint	MapFunctionTouchesMap	errorprone.flags checks/controls/checks/Threads.java	PART	a function that reaches the map through another class, or waits for a key another thread holds
+a-measurement-matches-the-regime-it-reports	lint	BenchmarkRegime	errorprone.flags checks/controls/checks/Timing.java lib/controls/Regime.java	PART	a benchmark whose stated regime is not production's, and a timing loop written without JMH
+a-permit-is-given-back-once-on-every-path	type	Permit	lib/controls/Permit.java	PART	a permit taken on the bare Semaphore where RawSemaphore is off, and a slot a library pool or a counter keeps
+a-permit-is-given-back-once-on-every-path	lint	RawSemaphore	errorprone.flags checks/controls/checks/Threads.java	PART	a slot kept in a counter or in a library pool, which is no Semaphore
+a-permit-is-given-back-once-on-every-path	lint	ReleaseMayNotRun	errorprone.flags checks/controls/checks/Threads.java	PART	a permit released in another method or in a callback that never runs
+a-queue-without-a-bound-has-no-overload-behaviour	lint	UnboundedQueue	errorprone.flags checks/controls/checks/Threads.java	PART	a list or ArrayDeque used as a queue under a lock, and a bound so large that every item is late
+a-repeating-task-catches-its-own-errors	lint	RawSchedule	errorprone.flags checks/controls/checks/Threads.java lib/controls/Repeating.java	WHOLE	-
+a-repeating-task-catches-its-own-errors	type	Repeating	lib/controls/Repeating.java	PART	the bare schedule call stays open to anybody where RawSchedule is off
+a-repeating-task-catches-its-own-errors	test	ArchRules.REPEATING	testlib/controls/ArchRules.java	PART	reads the project's own bytecode, so a repeating task that a framework starts is not seen
+a-speculated-path-deoptimises-when-the-input-changes	test	WarmUp	testlib/controls/WarmUp.java	PART	an unusual input that nobody gave to the test
+a-structure-keeps-the-regime-it-was-proved-under	type	SingleOwner	lib/controls/SingleOwner.java	PART	found at run time only, and only for a structure wrapped in SingleOwner
+a-structure-keeps-the-regime-it-was-proved-under	type	MpscInbox	lib/controls/jctools/MpscInbox.java	PART	the consumer half is checked at run time, and only for this queue
+a-structure-keeps-the-regime-it-was-proved-under	lint	RawSingleSidedQueue	errorprone.flags checks/controls/checks/Threads.java	PART	a structure that is not from JCTools, such as a HashMap or a hand-written ring that two threads use
+a-view-is-not-a-copy	lint	FixedCollectionChanged	errorprone.flags checks/controls/checks/Values.java	PART	a fixed-size list that reaches the add through a parameter, a field or another method
+a-view-is-not-a-copy	lint	ViewKept	errorprone.flags checks/controls/checks/Values.java	PART	a local subList or keySet used after its parent changed, and a view returned from a method
+a-wrapper-type-is-not-free-here	test	Allocation	testlib/controls/Allocation.java	PART	a path nobody measures, and the cache misses of wrappers that are kept
+a-wrapper-type-is-not-free-here	lint	HotPathAllocates	errorprone.flags checks/controls/checks/HotPath.java lib/controls/HotPath.java	PART	a path nobody marked @HotPath
+allocated-is-not-resident	test	HotJvm.require	lib/controls/HotJvm.java jvm.flags	PART	checks the heap flag only: off-heap and mapped memory, and pages the kernel takes back, still fault
+an-int-sum-wraps-without-a-word	lint	NarrowCalculation	errorprone.flags	PART	a sum or a product that stays in one type, such as end + count > limit, which wraps in silence
+an-int-sum-wraps-without-a-word	lint	IntLongMath	errorprone.flags	PART	a returned or assigned int expression that widens to long; nothing where both sides are long
+an-int-sum-wraps-without-a-word	lint	ConstantOverflow	errorprone.flags	PART	constant products and the like; not Integer.MAX_VALUE + 5, and nothing with a variable in it
+an-int-sum-wraps-without-a-word	lint	MathAbsoluteNegative	errorprone.flags	PART	the absolute value of a hash or a random number only
+an-int-sum-wraps-without-a-word	lint	BadComparable	errorprone.flags	PART	a subtraction of longs cast to int inside a comparison method; an int subtraction is not seen
+an-interrupt-is-passed-on	lint	InterruptForgotten	errorprone.flags checks/controls/checks/Threads.java	PART	a permit or lock the interrupted path keeps, and a helper named like interrupt that does not restore the flag
+an-interrupt-is-passed-on	lint	InterruptSpins	errorprone.flags checks/controls/checks/Threads.java	PART	only a loop whose catch does nothing but restore the flag
+an-interrupt-is-passed-on	lint	InterruptedExceptionSwallowed	errorprone.flags	PART	reports the hidden catch (Exception), not what the handler then does
+close-what-you-open	lint	ecj-resource-analysis	ecj.prefs	PART	a stream left open when the wrapper around it throws in the same try header, and a resource that is not AutoCloseable
+close-what-you-open	lint	StreamResourceLeak	errorprone.flags	PART	java.nio.file.Files streams only
+design-for-inheritance-or-forbid-it	lint	ClassLeftOpen	errorprone.flags checks/controls/checks/Values.java lib/controls/DesignedForExtension.java	PART	a class marked @DesignedForExtension whose described self-use is wrong or out of date
+design-for-inheritance-or-forbid-it	compiler	this-escape	javac.flags	PART	the constructor half only, and only a public class that a subclass in another package can reach
+design-for-inheritance-or-forbid-it	lint	MC_OVERRIDABLE_METHOD_CALL_IN_CONSTRUCTOR	spotbugs-include.xml	PART	the constructor half only
+elapsed-time-is-a-nanotime-difference	type	Deadline	lib/controls/Deadline.java lib/controls/Stopwatch.java lib/controls/WallTime.java	PART	the bare clocks stay open where RawClock is off, and two WallTime stamps can be subtracted on purpose
+elapsed-time-is-a-nanotime-difference	lint	RawClock	errorprone.flags checks/controls/checks/Timing.java	PART	a time that arrives as a number from a library, a file or another host
+elapsed-time-is-a-nanotime-difference	lint	WallClockElapsed	errorprone.flags checks/controls/checks/Timing.java	PART	a start time that arrives as a parameter
+elapsed-time-is-a-nanotime-difference	lint	NanoTimeCompared	errorprone.flags checks/controls/checks/Timing.java	PART	a reading that passed through a method or a collection first
+elapsed-time-is-a-nanotime-difference	test	ArchRules.CLOCK	testlib/controls/ArchRules.java	PART	new Date(), Calendar and Clock.millis()
+equality-is-one-contract	lint	EqualsHashCode	errorprone.flags	PART	the missing hashCode only, not a hash that changes
+equality-is-one-contract	lint	MutableKey	errorprone.flags checks/controls/checks/Values.java	PART	a key whose mutable part belongs to a type from a library or behind an interface
+equality-is-one-contract	property	EqualityLaws	testlib/controls/EqualityLaws.java	PART	a class nobody wrote a generator for
+exceptions-name-what-failed	lint	CatchesEverything	errorprone.flags checks/controls/checks/Values.java	PART	every cause wrapped in one custom type that tells the caller nothing
+exceptions-name-what-failed	lint	ThrowsEverything	errorprone.flags checks/controls/checks/Values.java	PART	a custom type that is as wide as Exception
+exceptions-name-what-failed	lint	UnusedException	errorprone.flags	PART	a cause that is kept but logged and carried on from
+identity-is-not-equality-for-boxes	lint	ReferenceEquality	errorprone.flags	WHOLE	-
+identity-is-not-equality-for-boxes	lint	BoxedPrimitiveEquality	errorprone.flags	PART	strings, and a box behind Object or a type parameter
+identity-is-not-equality-for-boxes	lint	EqualsIncompatibleType	errorprone.flags	PART	the equals of a Long with an Integer, unless one of them is typed Object
+no-allocation-on-the-hot-path	lint	HotPathAllocates	errorprone.flags checks/controls/checks/HotPath.java lib/controls/HotPath.java	PART	a path nobody marked @HotPath
+no-allocation-on-the-hot-path	lint	HotPathLeaves	errorprone.flags checks/controls/checks/HotPath.java	PART	a method on the Allow list that allocates after all
+no-allocation-on-the-hot-path	test	Allocation	testlib/controls/Allocation.java	PART	a branch the measured run did not take
+no-coordinated-omission	type	OpenLoop	lib/controls/OpenLoop.java	PART	a load generator that does not use OpenLoop, such as a tool outside this code
+no-coordinated-omission	lint	RawHistogram	errorprone.flags checks/controls/checks/Timing.java	PART	samples kept in an array, a list or a library other than HdrHistogram
+no-false-sharing-on-a-hot-line	test	LineLayout	testlib/controls/LineLayout.java	PART	two fields nobody named to the test, two objects that lie side by side, and array elements
+no-reference-to-internals-escapes	lint	EI_EXPOSE_REP	spotbugs-include.xml	PART	mutable elements inside an unmodifiable list, and a reference that leaves through a callback
+no-reference-to-internals-escapes	lint	EI_EXPOSE_REP2	spotbugs-include.xml	PART	a type SpotBugs takes for immutable from its name or its missing setters
+no-reference-to-internals-escapes	lint	MutablePublicArray	errorprone.flags	PART	public constant arrays only
+no-reference-to-internals-escapes	lint	MutableKey	errorprone.flags checks/controls/checks/Values.java	PART	for this rule, record components that are arrays or collections
+no-retry-loop-on-a-contended-path	lint	HotPathRetries	errorprone.flags checks/controls/checks/HotPath.java	PART	a path nobody marked @HotPath, and a retry inside a method on the Allow list
+no-syscall-on-a-bounded-path	lint	HotPathLeaves	errorprone.flags checks/controls/checks/HotPath.java lib/controls/HotPath.java	PART	a path nobody marked, a page fault, a safepoint, and nanoTime where the clock source needs the kernel
+null-is-not-a-value	lint	NullAway	errorprone.flags	PART	null from a library without annotations, and a method that says @Nullable where empty or a type would do
+null-is-not-a-value	lint	AddNullMarkedToPackageInfo	errorprone.flags	PART	only that each package is marked
+profiler-samples-where-it-can-stop	test	ProfilerCalibration	testlib/controls/ProfilerCalibration.java jvm.flags	PART	a profile read without the calibration, and time in native or kernel code
+publish-safely-or-not-at-all	test	jcstress	cases/publish-safely-or-not-at-all/hit.jcstress.java	PART	a hand-over nobody wrote a jcstress test for, and an order that the test computer never shows
+publish-safely-or-not-at-all	lint	GuardedBy	errorprone.flags	PART	a field nobody annotated
+publish-safely-or-not-at-all	lint	DoubleCheckedLocking	errorprone.flags	PART	this one idiom
+publish-safely-or-not-at-all	lint	IS2_INCONSISTENT_SYNC	spotbugs-include.xml	PART	a field that is never locked anywhere
+publish-safely-or-not-at-all	lint	LI_LAZY_INIT_STATIC	spotbugs-include.xml	PART	static fields only
+seal-the-alternatives	compiler	compiler.err.not.exhaustive	cases/seal-the-alternatives/hit.javac.java	PART	a closed set that nobody sealed, and a switch with a default
+seal-the-alternatives	lint	DefaultOverClosedSet	errorprone.flags checks/controls/checks/Values.java	PART	a default that throws, which fails at run time and not in the build
+seal-the-alternatives	lint	InstanceofChainOverSealed	errorprone.flags checks/controls/checks/Values.java	PART	an open interface that nobody sealed
+seal-the-alternatives	lint	TypeTagWithNullableFields	errorprone.flags checks/controls/checks/Values.java	PART	a type field with another name or type, beside fields that are not marked @Nullable
+serializable-is-a-second-constructor	lint	SerializableClass	errorprone.flags checks/controls/checks/Values.java	PART	an exception with fields of its own, which is Serializable from birth, and an anonymous class
+serializable-is-a-second-constructor	lint	BanSerializableRead	errorprone.flags	PART	a library that reads the stream itself
+serializable-is-a-second-constructor	test	ArchRules.SERIALIZABLE	testlib/controls/ArchRules.java	PART	an exception with fields of its own
+transient-state-is-not-a-terminal-state	type	PollState	lib/controls/PollState.java lib/controls/jctools/MpscInbox.java	PART	a queue of the project's own that still answers null for both states
+verify-ordering-on-the-weakest-target	test	jcstress	cases/verify-ordering-on-the-weakest-target/hit.jcstress.java jcstress-aarch64.yml	PART	an ordering without a test; and the aarch64 job is written but was never run

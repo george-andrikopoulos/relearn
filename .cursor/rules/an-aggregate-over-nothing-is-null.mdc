@@ -6,6 +6,8 @@ alwaysApply: false
 
 # `sum` over no rows is null, and a grouped query over no rows is no row at all [R:an-aggregate-over-nothing-is-null]
 
+> Partly held by lint:Relearn_RL03 + pack-test:law:answers_with_no_data where the controls pack is installed; `max`, `min` and `avg` in a query with no test is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from PostgreSQL 19 documentation, Aggregate Functions; SQLite Built-in Aggregate Functions -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
 
 * **`COALESCE(sum(x), 0)`** where zero is the true answer. For `max`, `min` and `avg` there usually is no
@@ -21,4 +23,4 @@ alwaysApply: false
 
 Failure-mode check: **what does this return on the first day, before there is any data?**
 
-<!-- relearn:generated v0.1.0 sha256=9e1791e6bd5313bf7df59c5af943f961b603b2b406af66eba644e720442e98ac rules=R:an-aggregate-over-nothing-is-null -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=5e401f61a47066d56aad0f38da33c6e28a1d0680e172b8d28d7287147a341cc0 rules=R:an-aggregate-over-nothing-is-null -- DO NOT EDIT; regenerate with `relearn build` -->

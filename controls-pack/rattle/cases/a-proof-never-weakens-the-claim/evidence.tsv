@@ -1,0 +1,6 @@
+hit_ensures	no longer claims `ensures \{ result
+hit_requires	now asks its callers for `n < 1`
+hit_mark	lost `#\[total\]`
+hit_build	the build gained `proved = False`
+hit_spec	a definition that contracts use has changed
+hit_gone	`next` and its contract are gone

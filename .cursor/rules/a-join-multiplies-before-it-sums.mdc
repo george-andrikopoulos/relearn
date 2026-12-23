@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Joining one row to two lists multiplies them: aggregate each side before joining [R:a-join-multiplies-before-it-sums]
 
+> Partly held by lint:Relearn_RL05 + pack-property:law:unrelated_row_changes_nothing where the controls pack is installed; one join that multiplies the sum of its own left table, in a query with no test is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from PostgreSQL 19 documentation, Table Expressions, Joined Tables -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0, 2026-12-23.
 
 ```sql
@@ -30,4 +32,4 @@ LEFT JOIN (SELECT order_id, count(*)    AS notes FROM note GROUP BY order_id) n 
 
 Failure-mode check: **for one parent row, how many rows leave this join?**
 
-<!-- relearn:generated v0.1.0 sha256=01e09b5590ddffcc4c5a11dd23475d03cb42ee46b9649173232193c900adb3ab rules=R:a-join-multiplies-before-it-sums -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=af987e3e556a8b2bb04f059f1cf1fa6cac3593cb377f4870c15198c891ee00b4 rules=R:a-join-multiplies-before-it-sums -- DO NOT EDIT; regenerate with `relearn build` -->

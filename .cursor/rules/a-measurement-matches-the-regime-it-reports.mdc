@@ -8,6 +8,8 @@ alwaysApply: false
 
 > Written for the rust and java audiences.
 
+> Partly held by lint:BenchmarkRegime + type:measure::Measured<Warm> for a Budget<Cold> + pack-test:machine::Ready refuses where the controls pack is installed; whether the regime a benchmark states is the one production has is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from JMH and its samples (Aleksey Shipilev), whose existence is the standing claim that a hand-rolled microbenchmark on the JVM is wrong by default.
 
 A measurement ran either warm or cold, and so does production. Two errors live here, and only one
@@ -56,4 +58,4 @@ Two neighbours, deliberately separate:
 * `[R:verify-the-abstraction-compiled-away]`: the optimiser removed the work the benchmark was
   timing. That is a warm measurement of nothing at all.
 
-<!-- relearn:generated v0.1.0 sha256=c691d530bb801fb0d1bb1ad3b4c0d833cb9c2e1bbab6c83360106213bd2f8f03 rules=R:a-measurement-matches-the-regime-it-reports -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=62e783216bf61a1709d06c6c0e26025cbd020a5ebcffeb6b2e0605737a3f49e1 rules=R:a-measurement-matches-the-regime-it-reports -- DO NOT EDIT; regenerate with `relearn build` -->

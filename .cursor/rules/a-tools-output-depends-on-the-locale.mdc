@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Set `LC_ALL=C` on a command whose output, order or character classes the script depends on [R:a-tools-output-depends-on-the-locale]
 
+> Partly held by lint:sg:locale-shaped-output + pack-test:test:under-locales.sh where the controls pack is installed; `sort`, ranges such as `[a-z]`, and the text of an error message is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits acme.sh 534a1714; testssl.sh da436e7; bats-core 3d638a9, befdb35; nvm 93da659; dkms 808ff52; pyenv d51999ad; ohmyzsh 146461f7 -- read 2026-12-23.
 
 ```bash
@@ -33,4 +35,4 @@ Failure-mode check: **what does this command print on a machine set to German?**
 
 A `git` or `stat` that differs between systems is `[R:the-shebang-names-the-shell-it-needs]`.
 
-<!-- relearn:generated v0.1.0 sha256=fc92ccf5195ae15fe5be5086ab8288b459cf1b961b070332ad416e34c110025d rules=R:a-tools-output-depends-on-the-locale -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=d8b2e8c0d46dc008d113ae5436a92970634adb955c3cf0b87bd77ce6ed9ea081 rules=R:a-tools-output-depends-on-the-locale -- DO NOT EDIT; regenerate with `relearn build` -->

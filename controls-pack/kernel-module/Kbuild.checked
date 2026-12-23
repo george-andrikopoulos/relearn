@@ -1,0 +1,5 @@
+# Include it from the module's Kbuild:  include $(src)/Kbuild.checked
+subdir-ccflags-y += -Werror -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wno-sign-compare
+# clang 22 and a 7.0 tree: an access to a __guarded_by() field without its lock is an error
+# [R:a-spinlock-disables-every-context-that-takes-it]
+CONTEXT_ANALYSIS := y

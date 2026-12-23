@@ -1,0 +1,5 @@
+#[total]
+pub fn next(n: u8) -> u8
+    requires { n < 1 }
+    ensures { result ≡ specs.after n }
+{ n + 1 }

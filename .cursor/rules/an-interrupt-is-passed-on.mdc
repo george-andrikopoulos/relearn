@@ -6,6 +6,8 @@ alwaysApply: false
 
 # When you catch an interrupt, throw it on or set the flag again [R:an-interrupt-is-passed-on]
 
+> Partly held by lint:InterruptForgotten + lint:InterruptedExceptionSwallowed where the controls pack is installed; whether the interrupted path gives back the permits and locks it holds is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits netty 7ba7da0f0; caffeine 9aee1dfb, c6bbcd0d; guava 8f0350a21; spring-framework 7565c51dc5, 66125a569e; kafka f51696cdbe, 1fd9dd5805; redisson 2644b2b57, c1b02f29e, f96b1e409; agrona 853c1dbd; elasticsearch b93625360f7, 4e553c2eae7; tomcat 208f0e537a, d9cb0b0635 -- read 2026-12-23.
 
 Throwing `InterruptedException` clears the thread's flag. If you catch it and go on, nobody above you can
@@ -47,4 +49,4 @@ Error Prone's `InterruptedExceptionSwallowed` finds the wide catch and says noth
 and Python cousins are `[R:a-dropped-future-stops-at-its-await]` and
 `[R:a-cancelled-await-leaves-shared-state-whole]`.
 
-<!-- relearn:generated v0.1.0 sha256=d834057407409567c13ce33f899fcc22d4a6537f2b0424d0b3c907ac048f1923 rules=R:an-interrupt-is-passed-on -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=09aa7605244772cc91a1d691779158415333a9ca96b0c94f897577c71a8b7428 rules=R:an-interrupt-is-passed-on -- DO NOT EDIT; regenerate with `relearn build` -->

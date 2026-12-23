@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A request becomes a domain type before the handler runs, and unknown fields are refused [R:a-request-is-parsed-before-the-handler]
 
+> Partly held by lint:clippy::disallowed_types + lint:body-without-schema-js + pack-test:blackbox:a-request-is-parsed-before-the-handler where the controls pack is installed; a request type of plain strings and numbers whose range the handler checks is held by this instruction alone, and without the pack so is the whole rule.
+
 ```rust
 #[derive(serde::Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -33,4 +35,4 @@ to make one. This is `[R:parse-dont-validate]` at the edge of an HTTP service.
 
 Failure-mode check, for each handler: **which `if` in its body is about the shape of the request?**
 
-<!-- relearn:generated v0.1.0 sha256=c09843440423974fd17b1c341ac599c08fb14325b8256c40de63bc0d00ff0174 rules=R:a-request-is-parsed-before-the-handler -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=cf646fbf2fe6cfd2ecda51208e904c88e30698c517061954954cdd8256c57262 rules=R:a-request-is-parsed-before-the-handler -- DO NOT EDIT; regenerate with `relearn build` -->

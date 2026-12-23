@@ -6,7 +6,7 @@ home = { kind = "domain", name = "ebpf" }
 created = "2026-12-21"
 origin = "codified"
 source = "Linux kernel documentation, BPF > BPF ring buffer, Motivation and Semantics and APIs; kernel/bpf/ringbuf.c at master (__bpf_ringbuf_reserve returns NULL when there is no space) -- read 2026-12-21. The map type was observed in the running kernel's BTF; nothing was loaded"
-status = { kind = "active" }
+status = { kind = "partial", by = "compiler:bpf_checked.h + lint:drop_uncounted.cocci", uncovered = "whether a drop that is counted reaches the person who reads the data", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the eBPF set. The kernel documentation says that when the ring buffer is full, 'reservation fails, no blocking', and ringbuf.c returns NULL. BPF_MAP_TYPE_RINGBUF is in the BTF of WSL2 kernel 6.6.114. A program cannot wait for the consumer, so the only choices are to drop the event and count it, or to drop it unseen."
 +++
 

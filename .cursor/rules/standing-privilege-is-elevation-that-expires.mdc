@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Administrative access is elevated just in time, for a stated reason, and expires; standing admin is reserved for monitored break-glass accounts [R:standing-privilege-is-elevation-that-expires]
 
+> Partly held by type:E0308 + lint:standing-grant-to-a-person + pack-detector:grants-check:standing-privilege-is-elevation-that-expires where the controls pack is installed; a grant to a group whose members are permanent, and rights on servers is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from NIST SP 800-207, Zero Trust Architecture; NIST SP 800-53 Rev. 5, AC-6 Least Privilege; Microsoft Entra, Privileged Identity Management and emergency access account guidance.
 
 Privilege that is always on is always available to whoever holds the session. Make it something
@@ -28,4 +30,4 @@ you ask for.
 Failure-mode check: **if an administrator's laptop were compromised right now, what could the
 attacker do without triggering an approval or an alert?**
 
-<!-- relearn:generated v0.1.0 sha256=8d57b1100a06eafe8da45cae66b06efd1f290132a22a9280c571885572d47a0e rules=R:standing-privilege-is-elevation-that-expires -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=2dc6e87e8b742157ca30c4c7d81299d5d312322a50228f0877b933ec7054aba7 rules=R:standing-privilege-is-elevation-that-expires -- DO NOT EDIT; regenerate with `relearn build` -->

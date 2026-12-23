@@ -6,7 +6,7 @@ home = { kind = "domain", name = "shell" }
 created = "2026-12-21"
 origin = "codified"
 source = "bash(1) 5.2, Pathname Expansion, shopt nullglob and failglob -- read, and the examples run on bash 5.2.21, 2026-12-21"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:sg:glob-loop-untested + pack-test:test:empty-folder.sh", uncovered = "a pattern passed straight to a command", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the shell set. Reproduced: a loop over `*.none` in an empty folder ran once with that text, and under nullglob `ls *.none` listed the whole folder."
 +++
 

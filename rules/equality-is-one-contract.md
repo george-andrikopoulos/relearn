@@ -6,7 +6,7 @@ home = { kind = "domain", name = "java" }
 created = "2026-09-19"
 origin = "codified"
 source = "Corrected 2026-12-23 on JDK 25, from commits lucene fadd63e0eb, pulsar f56ae72565"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:EqualsHashCode + lint:MutableKey + pack-property:EqualityLaws", uncovered = "a key whose mutable part is a type from a library", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-09-19 with the rest of the Java set. It earns a rule rather than a style note because the failure is silent in the specific way this corpus keeps naming: nothing throws, nothing logs, and the collection reports an answer that is wrong rather than an error that is right."
 +++
 

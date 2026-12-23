@@ -1,0 +1,3 @@
+case: loading out-of-tree module taints kernel.
+TAINTED 4096
+LOCKDEP 1

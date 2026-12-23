@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A federated trust names exactly which workload may assume it, by issuer, audience and subject [R:a-federated-trust-pins-the-subject]
 
+> Partly held by lint:federated-trust-without-subject-json + lint:federated-trust-without-subject-hcl where the controls pack is installed; a trust made in a console, and a name that was freed and taken by somebody else is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from GitHub Docs, Security hardening with OpenID Connect (the sub claim, its customisation, and the repository_id and repository_owner_id claims); AWS IAM User Guide, creating a role for OIDC federation; Google Cloud, Workload Identity Federation with deployment pipelines (attribute conditions).
 
 Federation replaces "who holds the key" with "who satisfies the condition". A token from a shared
@@ -46,4 +48,4 @@ granted itself whatever that role can reach.
 Failure-mode check: **which other repository, branch or pull request on this issuer could mint a
 token that satisfies this condition?**
 
-<!-- relearn:generated v0.1.0 sha256=a54653bb11f317a5980e3687664e386a6cf216e9c34fb0b3cd3f2c7d5621d95c rules=R:a-federated-trust-pins-the-subject -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=93d60c4b8b61a2388d177ff0d400b1d83abb4a1d47a3ae58f5c46e4ed8ce7b0b rules=R:a-federated-trust-pins-the-subject -- DO NOT EDIT; regenerate with `relearn build` -->

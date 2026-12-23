@@ -6,6 +6,8 @@ alwaysApply: false
 
 # In plain Rattle `+`, `[i]` and `as` are proved and never checked: an unproved build has no bounds check at all [R:an-operator-is-an-obligation-not-a-check]
 
+> Partly held by compiler:the prover where the controls pack is installed; whether a build with proofs off, or an unproved caller, reaches the code is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), rattle/docs/GUIDE.md (Operators need proofs, Skipping proofs), rattle/docs/REFERENCE.md and rattle/tests/dialect/README.md -- read 2026-12-21.
 
 Rattle replaces run-time checks with proof obligations. When the proof is skipped, **nothing takes
@@ -33,4 +35,4 @@ the check's place**.
 Failure-mode check, for each index and operator: **if the proofs were skipped in this build, what
 happens on the bad value?**
 
-<!-- relearn:generated v0.1.0 sha256=0dafd031826041dbd94e779a443de13b10cde8c8979a53616b65f6b11df4f1c4 rules=R:an-operator-is-an-obligation-not-a-check -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=82d0ab051e843c3df12548d43a42ef55abe7d45b6cb118b8873e26868e396fa4 rules=R:an-operator-is-an-obligation-not-a-check -- DO NOT EDIT; regenerate with `relearn build` -->

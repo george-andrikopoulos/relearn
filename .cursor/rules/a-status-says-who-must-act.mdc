@@ -6,6 +6,8 @@ alwaysApply: false
 
 # The status code tells the client whether to fix the request, to try again, or to give up [R:a-status-says-who-must-act]
 
+> Partly held by type:E0004 + lint:ok-with-an-error-inside-js + pack-test:blackbox:a-status-says-who-must-act where the controls pack is installed; whether a new error is mapped to the right status is held by this instruction alone, and without the pack so is the whole rule.
+
 Software reads the number. A retry library repeats a 503 and not a 400, a cache may keep a 200, and an
 alert counts the 500s. The text in the body reaches none of them.
 
@@ -32,4 +34,4 @@ alert counts the 500s. The text in the body reaches none of them.
 Failure-mode check, for each error a handler can return: **reading only the number, would a client do
 the right thing next?**
 
-<!-- relearn:generated v0.1.0 sha256=afbda9728a5999d3768767f4ad0868cbe4b10701af2b63b4ddd9cbba75b44608 rules=R:a-status-says-who-must-act -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=c9e19ce1fd3095799d2d98653e94e459081d8435dd2f7ac2189066f61c31f71e rules=R:a-status-says-who-must-act -- DO NOT EDIT; regenerate with `relearn build` -->

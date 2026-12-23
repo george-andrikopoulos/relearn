@@ -7,6 +7,8 @@ paths:
 
 ## In SQLite a column's type is a hint: create every table `STRICT` [R:a-column-type-is-a-hint-unless-strict]
 
+> Partly held by lint:clippy::disallowed_methods + pack-test:schema:not_strict where the controls pack is installed; dates, booleans and decimals kept as `TEXT` or `INTEGER`, which each reader has to parse is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from SQLite STRICT Tables; SQLite Quirks, Double-quoted String Literals Are Accepted -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
 
 ```sql
@@ -31,6 +33,8 @@ CREATE TABLE shift (
 Failure-mode check: **what stops a string being stored in this number column?**
 
 ## `CHECK` and `UNIQUE` let null through: say `NOT NULL` as well [R:a-constraint-admits-null]
+
+> Partly held by pack-test:schema:null_passes_the_unique + pack-test:schema:null_passes_the_check where the controls pack is installed; a unique index on an expression, and a composite foreign key with one null column is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from PostgreSQL 19 documentation, Constraints; SQLite documentation, table constraints -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on SQLite 3.55.0, PostgreSQL 19.0 and MySQL 9.7.4, 2026-12-23.
 
@@ -57,6 +61,8 @@ Failure-mode check: **which insert proves that this constraint refuses anything?
 
 ## SQLite ignores foreign keys unless each connection switches them on [R:a-foreign-key-is-checked-only-if-switched-on]
 
+> Partly held by lint:clippy::disallowed_methods + pack-test:schema:orphan where the controls pack is installed; another program that opens the same file is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from SQLite Foreign Key Support, sections 2 and 3 -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0 and MySQL 9.7.4, 2026-12-23.
 
 * **One function opens every connection**, runs `PRAGMA foreign_keys = ON`, **reads it back**, and refuses
@@ -76,6 +82,8 @@ Failure-mode check: **which insert proves that this constraint refuses anything?
 Failure-mode check: **which connections to this file did not go through that function?**
 
 ## Joining one row to two lists multiplies them: aggregate each side before joining [R:a-join-multiplies-before-it-sums]
+
+> Partly held by lint:Relearn_RL05 + pack-property:law:unrelated_row_changes_nothing where the controls pack is installed; one join that multiplies the sum of its own left table, in a query with no test is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from PostgreSQL 19 documentation, Table Expressions, Joined Tables -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0, 2026-12-23.
 
@@ -102,6 +110,8 @@ LEFT JOIN (SELECT order_id, count(*)    AS notes FROM note GROUP BY order_id) n 
 Failure-mode check: **for one parent row, how many rows leave this join?**
 
 ## Keep generated names inside the database's limit, and keep them different [R:a-long-name-is-cut-without-an-error]
+
+> Partly held by lint:Relearn_RL12 where the controls pack is installed; a name that a program or an ORM puts together is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits gorm 26663ab; mikro-orm 1987833d, 5b866fab; rails 3682aa1016; dbt-core c3b5b88cd; prisma 71b946c49; django 6bdc3c58b6, a5c49174b9; alembic bd07706; typeorm b55a417e, for Oracle's limit; sequelize 5c3b4e3b, for a savepoint -- read 2026-12-23.
 
@@ -131,6 +141,8 @@ Tool names have the same trouble: `[R:a-tool-name-is-short-and-unique]`.
 
 ## Test a migration on a database that already has rows, from the version before [R:a-migration-is-tested-on-old-data]
 
+> Partly held by lint:adding-required-field + pack-test:law:upgraded_equals_new where the controls pack is installed; awkward old rows that nobody put into the kept database is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from SQLite ALTER TABLE, ADD COLUMN; relearn rule R:seeded-data-needs-a-migration -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on MySQL 9.7.4, 2026-12-23.
 
 * **Keep a database file, or a dump, of each released version**, with awkward rows in it: nulls, duplicates,
@@ -152,6 +164,8 @@ Tool names have the same trouble: `[R:a-tool-name-is-short-and-unique]`.
 Failure-mode check: **which databases has this migration been run on, and what was in them?**
 
 ## A migration and its version number commit together, and a shipped one never changes [R:a-migration-runs-whole-or-not-at-all]
+
+> Partly held by pack-property:law:every_fault_can_be_repeated + pack-test:rust:eight_programs_starting_together_migrate_once where the controls pack is installed; a migration that is edited after a database has run it is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from SQLite Transaction; PostgreSQL 19 documentation, CREATE INDEX; SQLite PRAGMA user_version -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0 and commit discourse 6820622467, 2026-12-23; for the lock, commits dbmate e1ae745, sea-orm c453c64e, knex e6d5873c, golang-migrate 7208a16, sqlx 0e56a91b and flyway 4a185ebcd, and a run on PostgreSQL 18.7, 2026-12-23.
 
@@ -178,6 +192,8 @@ Failure-mode check: **if the power fails at the third statement, what does the n
 
 ## A decision and the write it leads to belong in one transaction, or in one statement [R:a-read-then-write-is-one-transaction]
 
+> Partly held by pack-property:law:two_at_once_add_up where the controls pack is installed; decisions that no test makes two callers take at once is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from PostgreSQL 19 documentation, Transaction Isolation -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0 and MySQL 9.7.4, 2026-12-23.
 
 In order of preference:
@@ -201,6 +217,8 @@ In order of preference:
 Failure-mode check: **if two requests run this line by line in step, what is the final value?**
 
 ## On a live PostgreSQL table, know which lock a change takes, and set a `lock_timeout` [R:a-schema-change-takes-a-lock]
+
+> Partly held by lint:require-lock-timeout + lint:require-concurrent-index-creation + lint:constraint-missing-not-valid where the controls pack is installed; a backfill in the transaction that holds the lock, and databases other than PostgreSQL is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from PostgreSQL 19 documentation, ALTER TABLE, CREATE INDEX and Explicit Locking -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0 and commits discourse 6820622467; strong_migrations 422c28d, 2026-12-23.
 
@@ -228,6 +246,8 @@ Failure-mode check: **if two requests run this line by line in step, what is the
 Failure-mode check: **what can other sessions not do while this runs, and for how long?**
 
 ## A list bound one parameter per item has a limit: send an array, or send it in parts [R:a-statement-has-a-limit-on-its-parameters]
+
+> Partly held by type:E0716 + pack-test:law:takes_a_long_list where the controls pack is installed; whether the program should hold the list at all, and code in other languages with no long-list test is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits gitea c6e1a45dd; immich e26229809; keycloak a27346ad57; paperless-ngx e35452bee; django 1b823b8f18, 211b631427; rails 795c0f8205, 029d05fb43; SQLite Limits -- read 2026-12-23.
 
@@ -258,6 +278,8 @@ Failure-mode check: **how long is this list for the largest customer, and what i
 Binding itself is `[R:a-value-is-bound-never-spliced]`.
 
 ## Rebuilding a SQLite table with foreign keys on can delete its child rows: switch them off first [R:a-table-rebuild-can-delete-the-children]
+
+> Partly held by pack-test:rust:a_rebuild_keeps_the_children_and_one_that_loses_them_is_undone + pack-test:law:upgraded_equals_new where the controls pack is installed; a migration that another tool runs is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from SQLite ALTER TABLE, section 7, Making Other Kinds Of Table Schema Changes; SQLite Foreign Key Support, section 5 -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from SQLite ALTER TABLE and a run on SQLite 3.55.0, 2026-12-23.
 
@@ -293,6 +315,8 @@ Failure-mode check: **how many child rows were there before, and how many now?**
 
 ## A value reaches SQL as a bound parameter, and a name comes from a list in the code [R:a-value-is-bound-never-spliced]
 
+> Partly held by type:E0716 + lint:clippy::disallowed_methods where the controls pack is installed; a column name chosen by the user, and languages other than Rust is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from OWASP SQL Injection Prevention and Query Parameterization Cheat Sheets -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
 
 ```rust
@@ -316,6 +340,8 @@ Failure-mode check: **is any part of this statement's text chosen outside this s
 
 ## An `UPDATE` that matched nothing succeeds: check the count, and put the condition in it [R:a-write-checks-how-many-rows-it-changed]
 
+> Partly held by lint:unused_must_use + lint:Relearn_RL09 + pack-test:law:nothing_matched_is_reported where the controls pack is installed; a count that is read and not compared with the number that was meant is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from PostgreSQL 19 documentation, UPDATE, Outputs -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
 
 * **Name the count you expect.** For one row, anything but 1 is an error with the id in it. In code, make
@@ -336,6 +362,8 @@ UPDATE shift SET booked_by = ?1 WHERE id = ?2 AND booked_by IS NULL;   -- 1: you
 Failure-mode check: **what does the caller see if this matched no row, and if it matched them all?**
 
 ## In SQLite begin a writing transaction with `BEGIN IMMEDIATE`, and expect to retry [R:a-write-transaction-says-so-at-the-start]
+
+> Partly held by type:E0599 + lint:clippy::disallowed_methods where the controls pack is installed; a mail or a slow call inside the transaction is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from SQLite Transaction, DEFERRED and IMMEDIATE; SQLite Result Codes, SQLITE_BUSY_SNAPSHOT; PostgreSQL 19 documentation, Transaction Isolation -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; extended from commits gitea a7d313ab9; immich dc3d6eeec, read 2026-12-23; corrected from a run on PostgreSQL 19.0, 2026-12-23.
 
@@ -360,6 +388,8 @@ Failure-mode check: **if this fails with busy or 40001, what runs again, and fro
 
 ## `sum` over no rows is null, and a grouped query over no rows is no row at all [R:an-aggregate-over-nothing-is-null]
 
+> Partly held by lint:Relearn_RL03 + pack-test:law:answers_with_no_data where the controls pack is installed; `max`, `min` and `avg` in a query with no test is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from PostgreSQL 19 documentation, Aggregate Functions; SQLite Built-in Aggregate Functions -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
 
 * **`COALESCE(sum(x), 0)`** where zero is the true answer. For `max`, `min` and `avg` there usually is no
@@ -376,6 +406,8 @@ Failure-mode check: **if this fails with busy or 40001, what runs again, and fro
 Failure-mode check: **what does this return on the first day, before there is any data?**
 
 ## Read the query plan: a function, a wrong leading column or a `LIKE` leaves the index unused [R:an-index-is-used-only-if-the-plan-says-so]
+
+> Partly held by lint:Relearn_RL10 + pack-test:law:no_scan + pack-test:schema:foreign_key_with_no_index_on_the_child where the controls pack is installed; a query whose plan no test pins is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from SQLite EXPLAIN QUERY PLAN; SQLite Foreign Key Support, section 3; PostgreSQL 19 documentation, Constraints, Foreign Keys -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0, SQLite 3.55.0 and MySQL 9.7.4, and the PostgreSQL 18 release notes, 2026-12-23.
 
@@ -403,6 +435,8 @@ Failure-mode check: **what does the plan say, on how many rows?**
 
 ## A condition on the right table belongs in `ON`, or the `LEFT JOIN` becomes an inner one [R:an-outer-join-is-undone-by-where]
 
+> Partly held by lint:Relearn_RL02 + lint:Relearn_RL07 + pack-property:law:lonely_parent_appears where the controls pack is installed; a condition with `OR` or with no table name before the column, in a query with no test is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from PostgreSQL 19 documentation, Table Expressions, Joined Tables; Aggregate Functions, count -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
 
 An unmatched left row has null in every right column, and `null = x` is not true, so `WHERE` drops it.
@@ -427,6 +461,8 @@ Failure-mode check: **does a left row with no match appear in the result, and wi
 
 ## `NOT IN` over a set holding one null returns no rows: use `NOT EXISTS` [R:not-in-with-a-null-matches-nothing]
 
+> Partly held by lint:Relearn_RL01 + lint:CV05 + pack-property:law:unrelated_row_changes_nothing where the controls pack is installed; `<>` over a column that can be null is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from PostgreSQL 19 documentation, Subquery Expressions, NOT IN -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
 
 A comparison with null is neither true nor false, and `WHERE` keeps only true.
@@ -449,6 +485,8 @@ WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id);
 Failure-mode check: **what does this filter do with a row where the column is null?**
 
 ## PostgreSQL cannot store the character U+0000 in text: remove it or refuse it where the text arrives [R:postgres-text-refuses-the-nul]
+
+> Partly held by pack-test:law:text_with_a_nul_is_decided where the controls pack is installed; a field that no test sends a zero byte to is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits synapse 0bcae8ad5, f78b68a96, 4325be1a5; mattermost c47f72640; paperless-ngx d2f710222; keycloak df9c635b35; metabase 091c4a68d8; sequelize 7cb7394e; rails 89e6f85413 -- read 2026-12-23.
 
@@ -476,6 +514,8 @@ Failure-mode check: **what happens to a request whose text holds `\u0000`, and t
 
 ## `INSERT OR REPLACE` deletes the old row first: use `ON CONFLICT DO UPDATE` [R:replace-is-a-delete]
 
+> Partly held by lint:Relearn_RL04 + pack-property:law:upsert_keeps_the_rest where the controls pack is installed; an upsert that an ORM or a string in the program makes is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from SQLite ON CONFLICT clause; SQLite UPSERT -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on MySQL 9.7.4, 2026-12-23.
 
 ```sql
@@ -499,6 +539,8 @@ ON CONFLICT (key) DO UPDATE SET value = excluded.value;
 Failure-mode check: **what happens to the columns and the child rows that this statement does not mention?**
 
 ## Transactions that change the same rows take them in the same order, or one is killed [R:rows-are-locked-in-one-order]
+
+> Partly held by lint:Relearn_RL08 + pack-test:law:either_order_commits where the controls pack is installed; single updates in a loop, and two tables taken in two orders is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits mattermost b70f1d859; keycloak 2a95d0abfa; metabase 420f9f0092; discourse dd4650d609; mastodon 1a22eff1e; coolify d9ab3d1e8 -- read 2026-12-23.
 
@@ -529,6 +571,8 @@ A lock outside the database counts as well: paperless-ngx held a file lock and a
 
 ## Without `ORDER BY` on a unique key, any order and any page can come back [R:rows-have-no-order-unless-asked]
 
+> Partly held by lint:AM09 + lint:Relearn_RL06 + pack-property:law:pages_show_each_row_once where the controls pack is installed; code that takes the first row of a query with no `LIMIT` is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from PostgreSQL 19 documentation, Sorting Rows, and LIMIT and OFFSET -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0, 2026-12-23.
 
 * **End every `ORDER BY` with a unique column**: `ORDER BY created_at DESC, id DESC`. Any `LIMIT`,
@@ -552,6 +596,8 @@ ORDER BY created_at DESC, id DESC LIMIT 50;
 Failure-mode check: **if two rows tie here, which one comes first, and who decided that?**
 
 ## Escape `%`, `_` and the escape character in text that a user searches for [R:search-text-is-escaped-for-like]
+
+> Partly held by lint:Relearn_RL11 + pack-property:law:search_text_is_no_pattern where the controls pack is installed; a pattern put together in the program is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits discourse 20c48bef71, 2a7085d05a; zitadel 8bc56f6fe; strapi 5515b29fed; mastodon 8152584cf; metabase 90b3db6dec; hibernate-orm e17cdef9c4 -- read 2026-12-23.
 
@@ -580,4 +626,4 @@ Failure-mode check: **what does this search return for a single `_`?**
 
 The binding is `[R:a-value-is-bound-never-spliced]`.
 
-<!-- relearn:generated v0.1.0 sha256=55318d7ae5d8d09e7a6e0740285d62d4520efd234607605df55203484cc6b83d rules=R:a-column-type-is-a-hint-unless-strict,R:a-constraint-admits-null,R:a-foreign-key-is-checked-only-if-switched-on,R:a-join-multiplies-before-it-sums,R:a-long-name-is-cut-without-an-error,R:a-migration-is-tested-on-old-data,R:a-migration-runs-whole-or-not-at-all,R:a-read-then-write-is-one-transaction,R:a-schema-change-takes-a-lock,R:a-statement-has-a-limit-on-its-parameters,R:a-table-rebuild-can-delete-the-children,R:a-value-is-bound-never-spliced,R:a-write-checks-how-many-rows-it-changed,R:a-write-transaction-says-so-at-the-start,R:an-aggregate-over-nothing-is-null,R:an-index-is-used-only-if-the-plan-says-so,R:an-outer-join-is-undone-by-where,R:not-in-with-a-null-matches-nothing,R:postgres-text-refuses-the-nul,R:replace-is-a-delete,R:rows-are-locked-in-one-order,R:rows-have-no-order-unless-asked,R:search-text-is-escaped-for-like -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=20fea35be57fa4b942f9e40ed452ee93bb9761633dd66cfee0718753d6119b97 rules=R:a-column-type-is-a-hint-unless-strict,R:a-constraint-admits-null,R:a-foreign-key-is-checked-only-if-switched-on,R:a-join-multiplies-before-it-sums,R:a-long-name-is-cut-without-an-error,R:a-migration-is-tested-on-old-data,R:a-migration-runs-whole-or-not-at-all,R:a-read-then-write-is-one-transaction,R:a-schema-change-takes-a-lock,R:a-statement-has-a-limit-on-its-parameters,R:a-table-rebuild-can-delete-the-children,R:a-value-is-bound-never-spliced,R:a-write-checks-how-many-rows-it-changed,R:a-write-transaction-says-so-at-the-start,R:an-aggregate-over-nothing-is-null,R:an-index-is-used-only-if-the-plan-says-so,R:an-outer-join-is-undone-by-where,R:not-in-with-a-null-matches-nothing,R:postgres-text-refuses-the-nul,R:replace-is-a-delete,R:rows-are-locked-in-one-order,R:rows-have-no-order-unless-asked,R:search-text-is-escaped-for-like -- DO NOT EDIT; regenerate with `relearn build` -->

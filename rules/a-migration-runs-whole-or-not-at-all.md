@@ -6,7 +6,7 @@ home = { kind = "domain", name = "sql" }
 created = "2026-12-21"
 origin = "codified"
 source = "SQLite Transaction; PostgreSQL 19 documentation, CREATE INDEX; SQLite PRAGMA user_version -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0 and commit discourse 6820622467, 2026-12-23; for the lock, commits dbmate e1ae745, sea-orm c453c64e, knex e6d5873c, golang-migrate 7208a16, sqlx 0e56a91b and flyway 4a185ebcd, and a run on PostgreSQL 18.7, 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-property:law:every_fault_can_be_repeated + pack-test:rust:eight_programs_starting_together_migrate_once", uncovered = "a migration that is edited after a database has run it", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the SQL set. Reproduced on SQLite: a script of three statements that failed on its second left the first table behind. The same script between BEGIN and COMMIT, rolled back, left nothing."
 +++
 

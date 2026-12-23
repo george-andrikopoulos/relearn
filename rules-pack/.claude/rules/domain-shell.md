@@ -8,6 +8,8 @@ paths:
 
 ## A command inside `while read` shares its standard input and can swallow the rest of the list [R:a-command-in-a-loop-eats-its-input]
 
+> Partly held by lint:SC2095 + lint:sg:loop-body-reads-stdin where the controls pack is installed; whether a program of your own inside the loop reads its standard input is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from ShellCheck SC2095; bash(1) 5.2, REDIRECTION -- read, and the examples run on bash 5.2.21, 2026-12-21.
 
 The loop and every command in its body read the same descriptor. The first one that reads it wins.
@@ -34,6 +36,8 @@ Failure-mode check: **does anything in this body, or anything it calls, read sta
 
 ## `local x=$(cmd)` succeeds whatever `cmd` did: declare first, then assign [R:a-declaration-hides-its-commands-exit]
 
+> Held by lint:sg:declared-with-its-command where the controls pack is installed; elsewhere by this instruction alone.
+
 > Written down from ShellCheck SC2155 and SC2312 (optional check); bash(1) 5.2, SIMPLE COMMAND EXPANSION -- read, and the examples run on bash 5.2.21, 2026-12-21.
 
 A plain assignment carries the status of its command substitution. Add `local` in front and the
@@ -54,11 +58,14 @@ dir=$(mktemp -d) || return   # the failure is seen
 * **An empty result is not an error either.** If the value must exist, say so on use with
   `"${dir:?}"` (`[R:a-destructive-path-is-proved-non-empty]`).
 
-ShellCheck holds the first by default. The second needs `enable=check-extra-masked-returns`.
+ShellCheck reports the first by default, but not for `declare -r x=$(cmd)` or `local -a x=($(cmd))`. The
+second needs `enable=check-extra-masked-returns`.
 
 Failure-mode check: **if this command printed nothing and failed, what would the variable hold?**
 
 ## Before `rm -rf` under a variable, prove the variable is not empty [R:a-destructive-path-is-proved-non-empty]
+
+> Partly held by lint:SC2115 + lint:sg:destructive-path-unproved where the controls pack is installed; a path put together earlier in a variable, and `git clean`, `mv` or `rsync --delete` is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from ShellCheck SC2115; bash(1) 5.2, Parameter Expansion -- read, and the examples run on bash 5.2.21, 2026-12-21.
 
@@ -80,6 +87,8 @@ rm -rf -- "${dir:?}/"*       # empty dir: the script stops
 Failure-mode check: **what is the largest thing this line deletes if one variable is empty?**
 
 ## A `cd` that fails leaves the script in the old folder: check it on the same line [R:a-failed-cd-stops-the-script]
+
+> Partly held by lint:SC2164 + lint:sg:cd-unchecked where the controls pack is installed; a `cd` in a sourced file, and a `CDPATH` that leads elsewhere is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from ShellCheck SC2164 -- read, and the examples run on bash 5.2.21, 2026-12-21.
 
@@ -103,6 +112,8 @@ Failure-mode check: **if this folder did not exist, what would the next line tou
 
 ## A file name can hold spaces, newlines and a leading dash: never parse `ls`, and end the options [R:a-filename-can-be-anything]
 
+> Partly held by lint:SC2045 + lint:SC2044 + lint:sg:names-by-the-line where the controls pack is installed; a missing `--` before a name that begins with `-` is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from ShellCheck SC2045 and SC2035; bash(1) 5.2, Pathname Expansion -- read, and the examples run on bash 5.2.21, 2026-12-21.
 
 Only `/` and the NUL byte are ruled out in a name. Every text list of names is ambiguous.
@@ -125,6 +136,8 @@ while IFS= read -r -d '' f; do ...; done < <(find . -print0)
 Failure-mode check: **what happens here to a file named `-rf`, and to one named `a b`?**
 
 ## A function's status is that of its last command: return the failure where it happens [R:a-function-returns-its-last-commands-status]
+
+> Partly held by lint:sg:function-ends-in-test-and + pack-test:test:fails-with-its-tool.sh where the controls pack is installed; a function whose last line is an `if`, a cleanup or a message, on paths that the test does not run is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits acme.sh 787b05ed, f5f2242d; nvm 0bcbb6f, a549731; pi-hole 1d61ab09, 2aa38f4f; bats-core 87380dc -- read 2026-12-23.
 
@@ -159,6 +172,8 @@ one line. This loses it across lines.
 
 ## Runs of one script overlap: take the lock with a single command that fails for the later run [R:a-lock-is-taken-in-one-step]
 
+> Partly held by lint:sg:lock-tested-then-made + pack-test:test:ten-at-once.sh where the controls pack is installed; a shared work file with no lock, and the stale lock that a crash leaves is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits bats-core e5b6e1b; nvm 67ac28d; pi-hole 165dde9c; dokku 9df45f6a6; pyenv cf6f3c32, for the stale lock -- read 2026-12-23.
 
 Cron starts a second run while the first is slow. Two terminals open together.
@@ -191,6 +206,8 @@ Failure-mode check: **if cron starts this twice in one second, what do the two r
 
 ## A script that checks things fails when it found nothing to check, or a tool it needs is missing [R:a-loop-over-nothing-is-not-a-pass]
 
+> Partly held by pack-test:test:empty-folder.sh where the controls pack is installed; a script that nobody runs in an empty folder, and a tool that is missing is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from relearn scripts/check.sh, which exits 2 for a missing jq; bash(1) 5.2, Shell Function Definitions and exit -- read, and the examples run on bash 5.2.21, 2026-12-21.
 
 * **Count, print the count, and refuse zero:**
@@ -219,6 +236,8 @@ Failure-mode check: **if every path in this script were wrong, what would it exi
 
 ## A loop at the end of a pipe runs in a subshell: its variables and its `exit` stay there [R:a-piped-loop-runs-in-a-subshell]
 
+> Partly held by lint:SC2030 + lint:SC2031 + lint:sg:exit-in-piped-loop where the controls pack is installed; a value that another function or file reads after the loop is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from bash(1) 5.2, Pipelines and shopt lastpipe; ShellCheck SC2030 and SC2031; Google Shell Style Guide, Pipes to While -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run on bash 5.2 and 3.2.57, dash 0.5.12, zsh 5.9.3 and busybox 1.36.1, 2026-12-23.
 
 In bash, dash and busybox each command in a pipeline runs in its own subshell. Nothing it sets comes back.
@@ -243,6 +262,8 @@ exit "$failed"                                   # right, but list's own status 
 Failure-mode check: **is anything set inside this loop read after `done`?**
 
 ## A pipeline's status is its last command's, and `pipefail` has a trap of its own [R:a-pipeline-reports-its-last-command]
+
+> Partly held by lint:SC2312 + lint:sg:early-reader-under-pipefail where the controls pack is installed; a pipeline under `pipefail` whose status nobody reads is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from bash(1) 5.2, Pipelines and SIGPIPE; ShellCheck SC2312 -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run on zsh 5.9.3, 2026-12-23.
 
@@ -271,6 +292,8 @@ Failure-mode check: **if the first command of this pipeline failed, which line w
 
 ## The command inside `<(...)` can fail and nothing sees it: capture it, or `wait` for it [R:a-process-substitution-loses-its-exit]
 
+> Held by lint:sg:process-substitution-unread where the controls pack is installed; elsewhere by this instruction alone.
+
 > Written down from bash(1) 5.2, Process Substitution; ShellCheck SC2312 (optional check) -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run on bash 3.2.57, zsh 5.9.3 and ShellCheck 0.11.0, 2026-12-23.
 
 This is the other side of `[R:a-piped-loop-runs-in-a-subshell]`: the usual fix for the lost variable
@@ -291,7 +314,8 @@ wait $! || exit                  # find_targets' own status
 ```
 
   Before 4.4, and in zsh, that `wait` gives 127 even when all went well. ShellCheck reports the line with
-  SC2312 all the same, so disable it there with the reason.
+  SC2312 all the same, so disable it there with the reason. It says nothing when `||` follows, as in
+  `cat <(cmd) || true`.
   It must be the next command, since `$!` is only the most recent one. With two substitutions on a line,
   as in `diff <(a) <(b)`, write the first to a temporary file.
 * **`diff <(a) <(b)` of two failures is `diff` of two empty inputs**, which is "no difference". A
@@ -301,6 +325,8 @@ wait $! || exit                  # find_targets' own status
 Failure-mode check: **if this command printed nothing because it failed, how would the script know?**
 
 ## `>` truncates before the command starts: write to a new file, then rename it [R:a-redirect-empties-its-target-first]
+
+> Partly held by lint:SC2094 + pack-test:test:leaves-nothing-behind.sh where the controls pack is installed; a real file written in place, and `cmd file | tee file` is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from bash(1) 5.2, REDIRECTION; ShellCheck SC2094 and SC2069 -- read, and the examples run on bash 5.2.21, 2026-12-21.
 
@@ -326,6 +352,8 @@ sort "$file" > "$tmp" && mv -- "$tmp" "$file" || { rm -f -- "$tmp"; exit 1; }
 Failure-mode check: **if this is killed halfway, what is in the file?**
 
 ## A file that others `source` runs under their options, aliases and `IFS`, and must leave them as it found them [R:a-sourced-file-runs-in-the-callers-shell]
+
+> Partly held by lint:sg:sourced-file-changes-the-caller + pack-test:test:sourced-leaves-no-trace.sh where the controls pack is installed; functions that the test does not call, and zsh is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits rbenv a5a1c4d; asdf b7dd291; fzf 4603d54, 1ecfa38, 56100f0; bash-it a336f99; oh-my-bash 098e3ff; nvm b1b3a00, c5ed25a; ohmyzsh 9a67e3b3, 303ae797; direnv fc7d7d1 -- read 2026-12-23.
 
@@ -360,6 +388,8 @@ An `EXIT` trap that a function sets is the caller's as well: `[R:cleanup-lives-i
 
 ## A path another user can guess is not a temporary file: use `mktemp`, and rename into place [R:a-temporary-path-is-private]
 
+> Partly held by lint:sg:guessable-tmp-path where the controls pack is installed; a name built from parts, and root writing into a folder of another user is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits fzf dd60c50, cbc11e4, f7392a8; nvm cb7b66c, f39a6cb; pi-hole c1062f43; dkms 6bd8875 -- read 2026-12-23.
 
 ```bash
@@ -389,6 +419,8 @@ Removing it again is `[R:cleanup-lives-in-an-exit-trap]`.
 
 ## `[ a > b ]` writes a file, `((n++))` can fail, and `08` is not a number [R:a-test-operator-is-not-arithmetic]
 
+> Partly held by lint:SC2071 + lint:sg:arithmetic-as-a-statement + lint:sg:date-part-in-arithmetic where the controls pack is installed; `[[ $a > $b ]]` with two variables, and a value such as `08` held in a variable is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from ShellCheck SC2071 and SC2080; bash(1) 5.2, CONDITIONAL EXPRESSIONS and ARITHMETIC EVALUATION -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run on dash 0.5.12, 2026-12-23.
 
 | You wrote | What it does | Write |
@@ -411,6 +443,8 @@ Removing it again is `[R:cleanup-lives-in-an-exit-trap]`.
 Failure-mode check: **is this comparing numbers or text, and what is its status when the answer is zero?**
 
 ## Use only the options that every version of a tool has, or check which one is there [R:a-tool-has-many-authors]
+
+> Partly held by lint:sg:gnu-only-option where the controls pack is installed; an option that is not on the list, and one that is accepted and does something else is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits pyenv 68918e69, a944da76; dokku 3ca6245b0; helm 98a6fc5a; asdf 5398d89; bash-it f29a195; direnv 3bb35d3; ohmyzsh 27506acc -- read 2026-12-23.
 
@@ -443,6 +477,8 @@ The shell itself is `[R:the-shebang-names-the-shell-it-needs]`.
 
 ## Set `LC_ALL=C` on a command whose output, order or character classes the script depends on [R:a-tools-output-depends-on-the-locale]
 
+> Partly held by lint:sg:locale-shaped-output + pack-test:test:under-locales.sh where the controls pack is installed; `sort`, ranges such as `[a-z]`, and the text of an error message is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits acme.sh 534a1714; testssl.sh da436e7; bats-core 3d638a9, befdb35; nvm 93da659; dkms 808ff52; pyenv d51999ad; ohmyzsh 146461f7 -- read 2026-12-23.
 
 ```bash
@@ -472,6 +508,8 @@ A `git` or `stat` that differs between systems is `[R:the-shebang-names-the-shel
 
 ## A variable inside a `sed`, `grep` or `[[ =~ ]]` pattern is read as a pattern: match it literally [R:a-value-in-a-pattern-is-a-pattern]
 
+> Partly held by lint:SC2295 + lint:sg:value-as-a-grep-pattern + lint:sg:value-in-a-sed-script where the controls pack is installed; a pattern held in a variable, and `awk -v` is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits nvm 03f74a8, ed2de88; acme.sh 4756183e; pi-hole a3e32d9a, 70f2b26c; git c5fdd6e33 -- read 2026-12-23.
 
 ```bash
@@ -500,6 +538,8 @@ The same mistake with a whole command is `[R:never-build-a-command-from-text]`, 
 
 ## Print a value with `printf '%s\n'`: `echo` reads some of them as options or escapes [R:a-value-is-printed-with-printf]
 
+> Partly held by lint:SC2059 + lint:SC3037 + lint:sg:echo-of-a-value where the controls pack is installed; a backslash in a value in the middle of an `echo` is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits acme.sh 3288c35c, 4756183e; dehydrated 4aa48d3; dkms adc1c43; ohmyzsh a7f4e499; nvm f7280d1; testssl.sh 37dbe14 -- read 2026-12-23.
 
 | `v` holds | `echo "$v"` in bash | in dash, zsh | `printf '%s\n' "$v"` |
@@ -523,6 +563,8 @@ Failure-mode check: **what is printed when this value is `-n`, and when it holds
 ShellCheck does not report `echo "$v"` under a bash first line. Splitting is `[R:quote-every-expansion]`.
 
 ## A pattern that matches nothing is passed on as itself: decide what no files means [R:an-unmatched-glob-is-its-own-text]
+
+> Partly held by lint:sg:glob-loop-untested + pack-test:test:empty-folder.sh where the controls pack is installed; a pattern passed straight to a command is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from bash(1) 5.2, Pathname Expansion, shopt nullglob and failglob -- read, and the examples run on bash 5.2.21, 2026-12-21.
 
@@ -549,6 +591,8 @@ Failure-mode check: **what does this line do in an empty folder?**
 
 ## Clean up in one `trap ... EXIT`, set as soon as there is something to clean [R:cleanup-lives-in-an-exit-trap]
 
+> Partly held by lint:SC2064 + lint:sg:mktemp-without-trap + pack-test:test:leaves-nothing-behind.sh where the controls pack is installed; a background process that nobody stops, and a trap that forgets one of two files is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from bash(1) 5.2, trap -- read, and the examples run on bash 5.2.21, 2026-12-21; extended from commits dokku 8d6a2d3a9; bats-core 87380dc, read 2026-12-23.
 
 ```bash
@@ -574,6 +618,8 @@ trap 'rm -rf -- "${work:?}"' EXIT
 Failure-mode check: **if line three fails, what is left behind?**
 
 ## `curl` exits 0 on a 404: use `--fail`, and never run or install what arrived half-way [R:curl-calls-an-error-page-a-success]
+
+> Partly held by lint:sg:curl-without-fail + lint:sg:download-piped-to-shell where the controls pack is installed; a sign-in page sent with status 200, and options held in a variable is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits nvm 11370fe, cac4c8d; bash-it 7a83c56; dehydrated 2d6cb75 -- read 2026-12-23.
 
@@ -605,6 +651,8 @@ The status lost in the pipe is `[R:a-pipeline-reports-its-last-command]`.
 
 ## `set -e` is off inside anything whose status is tested, all the way down [R:errexit-is-off-inside-a-condition]
 
+> Partly held by lint:SC2310 + lint:SC2311 where the controls pack is installed; a function of a file that ShellCheck cannot follow, and `set -e` that the caller switched on is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from bash(1) 5.2, SHELL BUILTIN COMMANDS, set -e, and shopt inherit_errexit; ShellCheck SC2310 (optional check) -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run on bash 5.2 and 3.2.57, dash 0.5.12, zsh 5.9.3 and busybox 1.36.1, 2026-12-23.
 
 `set -e` is a backstop, not error handling. It is ignored in the test of an `if`, `while` or
@@ -633,6 +681,8 @@ Failure-mode check: **is anything on the call path testing this function's statu
 
 ## Pass values as arguments, never pasted into a string that a shell will run [R:never-build-a-command-from-text]
 
+> Partly held by lint:SC2029 + lint:sg:eval-of-a-value + lint:sg:shell-c-with-a-value where the controls pack is installed; arithmetic on a value, a sourced settings file, and text run by `trap`, cron or `watch` is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Google Shell Style Guide, Eval; bash(1) 5.2, OPTIONS, -c, and Parameter transformation -- read, and the examples run on bash 5.2.21, 2026-12-21; extended from commits acme.sh 99b153c2, b90c487c; dokku e9dc76a02; pi-hole e001c874, read 2026-12-23.
 
 ```bash
@@ -660,6 +710,8 @@ Failure-mode check: **who can choose this value, and how many shells will read i
 
 ## Quote every expansion, and keep a list in an array, never in a string [R:quote-every-expansion]
 
+> Partly held by lint:SC2086 + lint:SC2046 + lint:sg:for-over-a-string where the controls pack is installed; a list kept in one string and passed on is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from bash(1) 5.2, Word Splitting and Pathname Expansion; ShellCheck SC2086 and SC2068; Google Shell Style Guide, Arrays -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run on bash 3.2.57 and commits direnv f57cba6, 5dc605c, 2026-12-23.
 
 An unquoted expansion is a request to split and glob. It is almost never the request you meant.
@@ -680,10 +732,13 @@ opts=(--name "my file"); cmd "${opts[@]}"     # two arguments, as written
 * **Before bash 4.4 an empty array is an error under `set -u`**, on macOS for example. There write
   `${a[@]+"${a[@]}"}`. direnv had to (f57cba6, 5dc605c).
 * **Splitting on purpose is rare enough to mark**: a `# shellcheck disable=SC2086` with its reason.
+  ShellCheck does not report `for x in $list`.
 
 Failure-mode check: **what does this line do if the value holds a space, a `*`, or nothing?**
 
 ## Shell is for short glue: ShellCheck every script, and rewrite one that has grown logic [R:shell-stays-small-and-checked]
+
+> Partly held by lint:sg:disable-without-a-reason + pack-test:test:check-shell-in-a-repo.sh where the controls pack is installed; whether a script holds logic that belongs in a program is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Google Shell Style Guide, When to use Shell; ShellCheck 0.9.0, run over one bad example of each rule in this set -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run of ShellCheck 0.11.0, 2026-12-23.
 
@@ -712,6 +767,8 @@ Failure-mode check: **could a colleague say what this script does if its fifth c
 
 ## A script that uses bash says so, is run as bash, and has Unix line endings [R:the-shebang-names-the-shell-it-needs]
 
+> Partly held by lint:SC3010 + lint:SC1017 + lint:sg:sh-runs-a-script where the controls pack is installed; a caller that is no shell script, such as `package.json` or cron is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from ShellCheck SC3010, SC3040 and SC3043; Google Shell Style Guide, Which Shell to Use -- read, and the examples run on bash 5.2.21, 2026-12-21.
 
 * **`#!/usr/bin/env bash`** when the script uses anything bash adds. `#!/bin/sh` is a promise to use
@@ -729,6 +786,8 @@ Failure-mode check: **could a colleague say what this script does if its fifth c
 Failure-mode check: **which program will run this file on each machine it is meant for?**
 
 ## Choose a download by what the system's programs are, not by `uname -m` [R:uname-names-the-kernel]
+
+> Partly held by lint:sg:architecture-from-uname-alone where the controls pack is installed; a script that looks at more than `uname` and still decides wrongly is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits nvm 779a34e; rustup bd08d35a; Homebrew install 3811bc4; containerd 89de113de, for the same mistake with `/proc/cpuinfo` -- read 2026-12-23.
 
@@ -753,4 +812,4 @@ Failure-mode check: **what would this script install in a 32-bit container on a 
 
 Tools with one name and several authors are `[R:a-tool-has-many-authors]`.
 
-<!-- relearn:generated v0.1.0 sha256=f39e19690aa739afc2fc93fe7ce6ed75b15a9bc8d98ad464ad46afc902a2c636 rules=R:a-command-in-a-loop-eats-its-input,R:a-declaration-hides-its-commands-exit,R:a-destructive-path-is-proved-non-empty,R:a-failed-cd-stops-the-script,R:a-filename-can-be-anything,R:a-function-returns-its-last-commands-status,R:a-lock-is-taken-in-one-step,R:a-loop-over-nothing-is-not-a-pass,R:a-piped-loop-runs-in-a-subshell,R:a-pipeline-reports-its-last-command,R:a-process-substitution-loses-its-exit,R:a-redirect-empties-its-target-first,R:a-sourced-file-runs-in-the-callers-shell,R:a-temporary-path-is-private,R:a-test-operator-is-not-arithmetic,R:a-tool-has-many-authors,R:a-tools-output-depends-on-the-locale,R:a-value-in-a-pattern-is-a-pattern,R:a-value-is-printed-with-printf,R:an-unmatched-glob-is-its-own-text,R:cleanup-lives-in-an-exit-trap,R:curl-calls-an-error-page-a-success,R:errexit-is-off-inside-a-condition,R:never-build-a-command-from-text,R:quote-every-expansion,R:shell-stays-small-and-checked,R:the-shebang-names-the-shell-it-needs,R:uname-names-the-kernel -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=9d0b45b25c14899e5f5b17c9ed167fa38a1c975755d4160f4015aa0708c0e253 rules=R:a-command-in-a-loop-eats-its-input,R:a-declaration-hides-its-commands-exit,R:a-destructive-path-is-proved-non-empty,R:a-failed-cd-stops-the-script,R:a-filename-can-be-anything,R:a-function-returns-its-last-commands-status,R:a-lock-is-taken-in-one-step,R:a-loop-over-nothing-is-not-a-pass,R:a-piped-loop-runs-in-a-subshell,R:a-pipeline-reports-its-last-command,R:a-process-substitution-loses-its-exit,R:a-redirect-empties-its-target-first,R:a-sourced-file-runs-in-the-callers-shell,R:a-temporary-path-is-private,R:a-test-operator-is-not-arithmetic,R:a-tool-has-many-authors,R:a-tools-output-depends-on-the-locale,R:a-value-in-a-pattern-is-a-pattern,R:a-value-is-printed-with-printf,R:an-unmatched-glob-is-its-own-text,R:cleanup-lives-in-an-exit-trap,R:curl-calls-an-error-page-a-success,R:errexit-is-off-inside-a-condition,R:never-build-a-command-from-text,R:quote-every-expansion,R:shell-stays-small-and-checked,R:the-shebang-names-the-shell-it-needs,R:uname-names-the-kernel -- DO NOT EDIT; regenerate with `relearn build` -->

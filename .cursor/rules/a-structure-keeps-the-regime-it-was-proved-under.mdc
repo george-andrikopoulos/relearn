@@ -8,6 +8,8 @@ alwaysApply: false
 
 > Written for the rust and java audiences.
 
+> Partly held by type:SingleOwner + lint:RawSingleSidedQueue + type:mpsc::Consumer, not Clone + type:mpsc::Consumer, not Sync where the controls pack is installed; any structure that is not wrapped, such as a HashMap that two threads use is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Dmitry Vyukov, Intrusive MPSC node-based queue, 1024cores -- where the regime is stated in the algorithm's name and nowhere in its code.
 
 MPSC means multi-producer, **single**-consumer, and the single is a precondition rather than a
@@ -62,4 +64,4 @@ Failure-mode check: **what regime does this structure's correctness argument ass
 would fail if I violated it right now?** If the honest answer is "the name says so" or "we are
 careful", the structure is unguarded. The next person to reach for it will not know.
 
-<!-- relearn:generated v0.1.0 sha256=5978f372475fff40b9ad3438adc6905ab5e5b2c5336352e33fc2d00ba056fc76 rules=R:a-structure-keeps-the-regime-it-was-proved-under -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=35304ea7417ad9ad539f37ce702bb4faaecadffbfc10505d1666b73493a9e278 rules=R:a-structure-keeps-the-regime-it-was-proved-under -- DO NOT EDIT; regenerate with `relearn build` -->

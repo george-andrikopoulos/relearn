@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A shared cache keys on everything that shaped the answer, and never stores one that is personal [R:a-shared-cache-keys-on-all-that-shaped-the-answer]
 
+> Partly held by type:E0061 + pack-test:blackbox:a-shared-cache-keys-on-all-that-shaped-the-answer where the controls pack is installed; a header that was read and not named, and cache rules set in the proxy is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits undici cb75bbb3, 26c42c25, 270a8639; django 6e365f8d01, c0b7e5e4e4; netty f4081c5e9; deno 74ddcdd4e -- two of them with CVE numbers -- read 2026-12-23; extended from commits hono 568c2ec; directus 9b82d1284; next.js 7bb8889792, read 2026-12-23.
 
 A cache answers the question "is this the same request?" with a key. Whatever changed the answer and is
@@ -41,4 +43,4 @@ Failure-mode check: **which input could I change that changes the answer and not
 
 What a cross-origin grant must say is `[R:a-cross-origin-grant-names-its-origins]`.
 
-<!-- relearn:generated v0.1.0 sha256=83356bad3c8c0dd0c36d15aef73894cc525cb3576c2cae1aca9e88458433b76e rules=R:a-shared-cache-keys-on-all-that-shaped-the-answer -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=95a9d213dcd80b6566811e92f9ce0b3862757c8c641d8b5142aeb9945dba7b0c rules=R:a-shared-cache-keys-on-all-that-shaped-the-answer -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -6,7 +6,7 @@ home = { kind = "domain", name = "shell" }
 created = "2026-12-21"
 origin = "codified"
 source = "ShellCheck SC2045 and SC2035; bash(1) 5.2, Pathname Expansion -- read, and the examples run on bash 5.2.21, 2026-12-21"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:SC2045 + lint:SC2044 + lint:sg:names-by-the-line", uncovered = "a missing `--` before a name that begins with `-`", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the shell set. Reproduced: in a folder holding a file named `-rf` and a subfolder, `rm *` deleted the subfolder and left the file."
 +++
 

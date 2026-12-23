@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Read the skill in the pinned checkout and copy names from the build's output: Rattle is not Rust, and AnTT is not Lean or Agda [R:a-rattle-name-is-copied-not-guessed]
 
+> Partly held by compiler:the prover where the controls pack is installed; whether a name was looked up before it cost a build is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), the root agent instructions, skills/rattle/SKILL.md and skills/antt/SKILL.md -- read 2026-12-21.
 
 Rattle looks like Rust, and its contracts look like Agda. Both resemblances mislead, and no
@@ -32,4 +34,4 @@ assistant should be assumed to know either language from training: it was releas
 Failure-mode check, for each name just written: **which file in the checkout, or which line of
 the last build's output, did it come from?**
 
-<!-- relearn:generated v0.1.0 sha256=5fe56502bad12d5ff3a405e260b80894807785e59bc8bbcda384d1e075038516 rules=R:a-rattle-name-is-copied-not-guessed -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=7129cc67c769645f2296261bd1c0a8c7261046b9a7bc7973988bc01eb8a48207 rules=R:a-rattle-name-is-copied-not-guessed -- DO NOT EDIT; regenerate with `relearn build` -->

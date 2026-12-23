@@ -6,7 +6,7 @@ home = { kind = "domain", name = "kernel-module" }
 created = "2026-12-21"
 origin = "codified"
 source = "Linux Documentation/admin-guide/tainted-kernels.rst at docs.kernel.org, and Module.symvers in Ubuntu linux-headers-6.8.0-155-generic -- read, and the builds below run with gcc 13.3.0 and GNU make 4.3 under WSL, nothing loaded, 2026-12-21"
-status = { kind = "active" }
+status = { kind = "partial", by = "compiler:modpost + pack-detector:module-gate.sh --source", uncovered = "whether the licence that the source and MODULE_LICENSE both state is true", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the kernel-module set. Against 6.8.0-155-generic, a module with MODULE_LICENSE(\"Proprietary\") calling debugfs_create_dir and debugfs_remove stopped at modpost: GPL-incompatible module gplsym.ko uses GPL-only symbol, once for each. A module with no MODULE_LICENSE stopped with missing MODULE_LICENSE()."
 +++
 

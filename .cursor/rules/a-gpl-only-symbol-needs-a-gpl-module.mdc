@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Declare the module's real licence, and check which of the symbols it calls are GPL-only, before choosing that licence [R:a-gpl-only-symbol-needs-a-gpl-module]
 
+> Partly held by compiler:modpost + pack-detector:module-gate.sh --source where the controls pack is installed; whether the licence that the source and MODULE_LICENSE both state is true is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Linux Documentation/admin-guide/tainted-kernels.rst at docs.kernel.org, and Module.symvers in Ubuntu linux-headers-6.8.0-155-generic -- read, and the builds below run with gcc 13.3.0 and GNU make 4.3 under WSL, nothing loaded, 2026-12-21.
 
 The licence is part of the build, not a comment. modpost compares it with the export type of every
@@ -35,4 +37,4 @@ ERROR: modpost: GPL-incompatible module gplsym.ko uses GPL-only symbol 'debugfs_
 
 Failure-mode check, for each call into the kernel: **how is this symbol exported in the target tree, and does the module's licence permit it?**
 
-<!-- relearn:generated v0.1.0 sha256=38ade75f51011abf48ea2557141ef77b3d1d8255d6bf45cbe195235803eda935 rules=R:a-gpl-only-symbol-needs-a-gpl-module -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=3d1c615f12c028a34780558bf64ba728d9e6bdd125cfe3d6cdc087bc54015ab9 rules=R:a-gpl-only-symbol-needs-a-gpl-module -- DO NOT EDIT; regenerate with `relearn build` -->

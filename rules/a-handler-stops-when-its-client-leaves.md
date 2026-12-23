@@ -5,7 +5,7 @@ error_class = "Writing a handler as a sequence of steps -- charge, record, send 
 home = { kind = "domain", name = "http-api" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:E0423 + pack-test:work_goes_on_when_its_client_leaves + pack-test:blackbox:a-handler-stops-when-its-client-leaves", uncovered = "a process that dies between two steps", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the HTTP API set. With axum 0.8.9, a client that closed its connection after 80 ms left a 300 ms handler stopped at step 1 of 2, with only its destructors run."
 +++
 

@@ -7,6 +7,8 @@ paths:
 
 ## Text for a machine is made with Locale.ROOT [R:a-case-change-names-its-locale]
 
+> Held by lint:LocaleLeftOut where the controls pack is installed; elsewhere by this instruction alone.
+
 > Written down from Commits kafka c9e355086b, 9d71489ff0; netty b9eaceaf6, e6d7cf793; pgjdbc c4b21e4c; jetty.project 145e4bee71, cbe543c77e; quarkus 45840fb8c9; junit5 347e3119d; neo4j f96ac2f0144; tomcat 5d651e4949; jedis 81caef76; grpc-java 0e45e0404; micrometer 0e6575627 -- read 2026-12-23.
 
 The short forms use the locale of the computer they run on. Your test computer hides it.
@@ -27,7 +29,7 @@ String.format("i=%d", 4096);                       // ar-EG: i= and four Arabic 
   decimal sign: `1,5` in German. `%s` and `%x` do not.
 * **`DecimalFormat` takes `DecimalFormatSymbols.getInstance(Locale.ROOT)`** when a program reads the result.
 * **Let the build find it**: Error Prone `StringCaseLocaleUsage` for the case change and `DefaultLocale` for
-  the formats. Neither is on by default at error level.
+  the formats. Neither is on by default at error level, and neither sees `String::toUpperCase` or `printf`.
 * **Run the tests once with `-Duser.language=tr -Duser.country=TR`**, and once with `ar` and `EG`.
 
 Failure-mode check: **who reads this text next, a person or a program?**
@@ -35,6 +37,8 @@ Failure-mode check: **who reads this text next, a person or a program?**
 The same mistake with character sets is `[R:open-names-its-encoding]`.
 
 ## The function you give computeIfAbsent does not touch the map [R:a-map-function-leaves-the-map-alone]
+
+> Partly held by type:OnceMap + lint:MapFunctionTouchesMap where the controls pack is installed; whether the function reaches the map through another class, or waits for a key another thread holds is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits spring-framework f5d36aa47a; trino 8a6390c245; pulsar 344905f136; junit5 f29de38d1; elasticsearch b154c843065 -- read 2026-12-23.
 
@@ -75,6 +79,8 @@ Failure-mode check: **does this function, or anything it calls, reach the same m
 The general rule is `[R:only-your-own-code-runs-under-a-lock]`.
 
 ## A permit, a lock or a pool slot is given back once, on every path out [R:a-permit-is-given-back-once-on-every-path]
+
+> Partly held by type:Permit + lint:RawSemaphore + lint:ReleaseMayNotRun where the controls pack is installed; a slot that a counter or a library pool keeps is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits spring-framework 14579b7848; resilience4j 2f3d998c; redisson c1b02f29e; netty 430fdff6b, 21dd89eb6, da4c183d9; pulsar 5be997af1b; pgjdbc b5080e76; tomcat babbe9deb1, eb0a043e66; trino 414730194e; kafka 446b071a2e, 2cf3c3ad9b; elasticsearch e4bc1f8e93e; vert.x 802eb446c; jetty.project 5b0427f9cc; logging-log4j2 6c9418ff4; caffeine 21e94dd1 -- read 2026-12-23.
 
@@ -130,6 +136,8 @@ For streams and connections see `[R:close-what-you-open]`; for the interrupted w
 `[R:an-interrupt-is-passed-on]`. The Go cousin is `[R:a-failed-step-releases-what-came-before]`.
 
 ## A repeating task that throws once never runs again [R:a-repeating-task-catches-its-own-errors]
+
+> Held by lint:RawSchedule where the controls pack is installed; elsewhere by this instruction alone.
 
 > Written down from Commits kafka 6145974fef; micrometer 175cc7b58; jedis 6e5a3934; resilience4j bdae34ae; jetty.project c07bab8a05 -- read 2026-12-23.
 
@@ -208,6 +216,8 @@ Matching the warm-up to the traffic is `[R:a-measurement-matches-the-regime-it-r
 
 ## A collection view is a window onto someone else's data [R:a-view-is-not-a-copy]
 
+> Partly held by lint:FixedCollectionChanged + lint:ViewKept where the controls pack is installed; a view that is returned, or kept in a local variable while its parent changes is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Corrected 2026-12-23 on JDK 25, from each factory method named here.
 
 Know whether you are holding data or a window onto data. The static type is `List<T>`
@@ -248,6 +258,8 @@ what else changes?** If you cannot answer without opening the factory method's J
 copy it.
 
 ## A wrapper type costs an object until escape analysis removes it [R:a-wrapper-type-is-not-free-here]
+
+> Partly held by pack-test:Allocation + lint:HotPathAllocates where the controls pack is installed; a hot path that nobody marked or measured is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Corrected 2026-12-23 on JDK 25, from an allocation count of five shapes.
 
@@ -292,6 +304,8 @@ is the Rust answer, and it is the one that does not transfer.
 
 ## Widen before you multiply or add, and test a limit by subtraction [R:an-int-sum-wraps-without-a-word]
 
+> Partly held by lint:NarrowCalculation + lint:MathAbsoluteNegative + lint:BadComparable where the controls pack is installed; a sum that wraps inside one type, such as end + count > limit is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits tomcat 05de4e7a6f; lettuce 3acddf50, d87474ff; lucene 8506598d7a; flink ea273d29db; pulsar aed1fec3b9 -- read 2026-12-23.
 
 Java integers wrap without an error. The type you assign to does not matter, only that of the operands.
@@ -323,6 +337,8 @@ Failure-mode check: **with the largest values that can arrive here, is every ste
 This ran on JDK 25. Go says the same in `[R:an-integer-conversion-wraps-silently]`.
 
 ## When you catch an interrupt, throw it on or set the flag again [R:an-interrupt-is-passed-on]
+
+> Partly held by lint:InterruptForgotten + lint:InterruptedExceptionSwallowed where the controls pack is installed; whether the interrupted path gives back the permits and locks it holds is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits netty 7ba7da0f0; caffeine 9aee1dfb, c6bbcd0d; guava 8f0350a21; spring-framework 7565c51dc5, 66125a569e; kafka f51696cdbe, 1fd9dd5805; redisson 2644b2b57, c1b02f29e, f96b1e409; agrona 853c1dbd; elasticsearch b93625360f7, 4e553c2eae7; tomcat 208f0e537a, d9cb0b0635 -- read 2026-12-23.
 
@@ -366,6 +382,8 @@ and Python cousins are `[R:a-dropped-future-stops-at-its-await]` and
 `[R:a-cancelled-await-leaves-shared-state-whole]`.
 
 ## A resource is closed by the construct that opened it, on every path [R:close-what-you-open]
+
+> Partly held by lint:ecj-resource-analysis where the controls pack is installed; a stream left open when the wrapper around it fails to construct is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits netty 9dde43000; kafka 412363e818 -- read 2026-12-23, for what was added that day; corrected 2026-12-23 on JDK 25, from commit elasticsearch edd388ef635.
 
@@ -414,6 +432,8 @@ throws?** If the answer is a `close()` call further down the method, nothing doe
 
 ## A class is final, or its inheritance is designed and documented [R:design-for-inheritance-or-forbid-it]
 
+> Partly held by lint:ClassLeftOpen + compiler:this-escape where the controls pack is installed; whether an open class describes its own self-use correctly is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Corrected 2026-12-23 on JDK 25, from JEP 513, and an override called from a constructor.
 
 Make the class `final` unless you have designed for a subclass, and if you have, say
@@ -458,6 +478,8 @@ cannot be answered, the class was extensible by accident.
 
 ## Measure elapsed time with System.nanoTime(), and compare by subtracting [R:elapsed-time-is-a-nanotime-difference]
 
+> Partly held by type:Deadline + lint:RawClock where the controls pack is installed; a time that arrives as a number from a file, a library or another host is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits kafka dedacd06e4; netty 985656314; tomcat 4e27e0086f, 363edc980c; jetty.project c34483e52b; flink 3c789bf937; elasticsearch ea7df12e5ea; grpc-java bd87b3f73 -- read 2026-12-23.
 
 The wall clock is set, corrected and stopped with the virtual machine. `nanoTime` only counts.
@@ -487,6 +509,8 @@ Python and JavaScript say the same in `[R:a-datetime-carries-its-zone]` and
 `[R:a-date-string-says-its-zone]`. No sentinel value: `[R:no-sentinel-values]`.
 
 ## equals and hashCode are one decision, and a mutable key breaks both [R:equality-is-one-contract]
+
+> Partly held by lint:EqualsHashCode + lint:MutableKey + pack-property:EqualityLaws where the controls pack is installed; a key whose mutable part is a type from a library is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Corrected 2026-12-23 on JDK 25, from commits lucene fadd63e0eb, pulsar f56ae72565.
 
@@ -534,6 +558,8 @@ cannot stop you writing an inconsistent contract, so the remedy is to generate i
 (`record`) rather than to write it carefully.
 
 ## Catch what you can answer; never catch Exception [R:exceptions-name-what-failed]
+
+> Partly held by lint:CatchesEverything + lint:ThrowsEverything where the controls pack is installed; whether a custom exception type tells its caller which failure happened is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits netty 7ba7da0f0; caffeine 9aee1dfb, 0aab7718; kafka 1fd9dd5805 -- read 2026-12-23, for what was added that day.
 
@@ -585,6 +611,8 @@ thought of?** If the answer is "the same thing", the caught type is too wide.
 
 ## Comparing boxed numbers with == works until the value exceeds 127 [R:identity-is-not-equality-for-boxes]
 
+> Held by lint:ReferenceEquality where the controls pack is installed; elsewhere by this instruction alone.
+
 > Written down from Corrected 2026-12-23 on JDK 25, from the comparisons named here.
 
 `==` on a reference asks whether these are the same object. On a boxed number or a string
@@ -631,6 +659,8 @@ operator and it will pass the tests.
 
 ## A class that hands out its own mutable state has no invariant [R:no-reference-to-internals-escapes]
 
+> Partly held by lint:EI_EXPOSE_REP + lint:EI_EXPOSE_REP2 + lint:MutableKey where the controls pack is installed; mutable elements inside an unmodifiable list is held by this instruction alone, and without the pack so is the whole rule.
+
 `private` is about who may *name* the field, not about who may change what it points at.
 A getter returning the field hands out the field.
 
@@ -672,6 +702,8 @@ one: **can the caller change what this points at, and would the class survive it
 separate: satisfying that one is nearly automatic there and is only the first half here.
 
 ## Never return null to mean absent [R:null-is-not-a-value]
+
+> Partly held by lint:NullAway + lint:AddNullMarkedToPackageInfo where the controls pack is installed; null from a library without annotations, and @Nullable where an empty value would do is held by this instruction alone, and without the pack so is the whole rule.
 
 A method that can return nothing says so in its type. `null` does not say it; it only
 does it.
@@ -715,6 +747,8 @@ reference type, which is why it needs its own rule rather than an instance of th
 you cannot stop `null` existing, only stop it meaning something.
 
 ## An object handed to another thread is published safely, or it arrives half-built [R:publish-safely-or-not-at-all]
+
+> Partly held by lint:GuardedBy + lint:DoubleCheckedLocking + pack-test:jcstress where the controls pack is installed; a shared field that nobody annotated or tested is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Corrected 2026-12-23 on JDK 25, from JLS 25 section 17.4.5; commits tomcat f8e17ffa5a, elasticsearch fe3228a99ab.
 
@@ -761,6 +795,8 @@ assigned earlier than the reader looks, that is an argument about time, and the 
 promises about time.
 
 ## A closed set of alternatives is a sealed hierarchy, matched exhaustively [R:seal-the-alternatives]
+
+> Partly held by compiler:compiler.err.not.exhaustive + lint:DefaultOverClosedSet where the controls pack is installed; a closed set of cases that nobody sealed is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Corrected 2026-12-23 on JDK 25, from the same switches compiled before and after a case was added.
 
@@ -816,6 +852,8 @@ private supertrait rather than a `permits` clause.
 
 ## Implementing Serializable adds a constructor that checks nothing [R:serializable-is-a-second-constructor]
 
+> Partly held by lint:SerializableClass + lint:BanSerializableRead where the controls pack is installed; an exception class with fields of its own is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Corrected 2026-12-23 on JDK 25, from the Java Object Serialization Specification on records.
 
 `implements Serializable` is not a marker. It is a second, invisible, public constructor
@@ -860,4 +898,4 @@ serializable.
 Failure-mode check, before adding the interface: **what does this class's constructor check,
 and am I content for a byte stream to skip it?**
 
-<!-- relearn:generated v0.1.0 sha256=f97226529d42e47785f30a2ad6e43a9e735dd9b0ed3148f4ea6217f12f003b84 rules=R:a-case-change-names-its-locale,R:a-map-function-leaves-the-map-alone,R:a-permit-is-given-back-once-on-every-path,R:a-repeating-task-catches-its-own-errors,R:a-speculated-path-deoptimises-when-the-input-changes,R:a-view-is-not-a-copy,R:a-wrapper-type-is-not-free-here,R:an-int-sum-wraps-without-a-word,R:an-interrupt-is-passed-on,R:close-what-you-open,R:design-for-inheritance-or-forbid-it,R:elapsed-time-is-a-nanotime-difference,R:equality-is-one-contract,R:exceptions-name-what-failed,R:identity-is-not-equality-for-boxes,R:no-reference-to-internals-escapes,R:null-is-not-a-value,R:publish-safely-or-not-at-all,R:seal-the-alternatives,R:serializable-is-a-second-constructor -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=e4a87f1f4332eacf7bd9097f6e60aab246ab5e5ec86d7e16c8231847a28f02ee rules=R:a-case-change-names-its-locale,R:a-map-function-leaves-the-map-alone,R:a-permit-is-given-back-once-on-every-path,R:a-repeating-task-catches-its-own-errors,R:a-speculated-path-deoptimises-when-the-input-changes,R:a-view-is-not-a-copy,R:a-wrapper-type-is-not-free-here,R:an-int-sum-wraps-without-a-word,R:an-interrupt-is-passed-on,R:close-what-you-open,R:design-for-inheritance-or-forbid-it,R:elapsed-time-is-a-nanotime-difference,R:equality-is-one-contract,R:exceptions-name-what-failed,R:identity-is-not-equality-for-boxes,R:no-reference-to-internals-escapes,R:null-is-not-a-value,R:publish-safely-or-not-at-all,R:seal-the-alternatives,R:serializable-is-a-second-constructor -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -1,0 +1,2 @@
+#[total]
+pub fn up(x: u8) -> u8 requires { x < 100 } ensures { result ≡ x + 1 } { x + 1 }

@@ -6,7 +6,7 @@ home = { kind = "domain", name = "iam" }
 created = "2026-12-12"
 origin = "codified"
 source = "GitHub Docs, Security hardening with OpenID Connect (the sub claim, its customisation, and the repository_id and repository_owner_id claims); AWS IAM User Guide, creating a role for OIDC federation; Google Cloud, Workload Identity Federation with deployment pipelines (attribute conditions)"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:federated-trust-without-subject-json + lint:federated-trust-without-subject-hcl", uncovered = "a trust made in a console, and a name that was freed and taken by somebody else", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the IAM set. A CI provider's OIDC issuer is shared by every customer it has. A trust policy that accepts the issuer and the audience accepts every repository on that provider: the token is genuine, signed, unexpired, and from a stranger. The misconfiguration has been found in published scans of real cloud accounts."
 +++
 

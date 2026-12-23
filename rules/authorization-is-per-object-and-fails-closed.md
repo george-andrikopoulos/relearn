@@ -6,7 +6,7 @@ home = { kind = "domain", name = "iam" }
 created = "2026-12-12"
 origin = "codified"
 source = "OWASP API Security Top 10 (2023), API1 Broken Object Level Authorization and API5 Broken Function Level Authorization; OWASP Authorization Cheat Sheet; extended from commits keycloak f2326fc9f4, 6619484c65, f115df863f; authentik 5a185bbb5; gitea a5a323ccc; authelia b8985b57b, b6d1d60ba, read 2026-12-23; extended from commits supabase auth b6878c2; next-auth d008b9b7, read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:E0616 + type:TS2339 + pack-test:blackbox:authorization-is-per-object-and-fails-closed", uncovered = "a policy that is wrong, and a route or list that the test does not name", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the IAM set. Broken object-level authorization heads the OWASP API list because it is invisible to the happy path: every test signs in as the owner of the object it fetches, so the missing check never fails a test."
 +++
 

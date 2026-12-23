@@ -5,7 +5,7 @@ error_class = "Handling a POST that charges, orders or sends as though it arrive
 home = { kind = "domain", name = "http-api" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:E0061 + pack-test:blackbox:a-retried-request-acts-once", uncovered = "a key that is stored outside the transaction of the effect, and the call to a partner", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the HTTP API set. Codified from RFC 9110, section 9.2.2, on idempotent methods and automatic retries."
 +++
 

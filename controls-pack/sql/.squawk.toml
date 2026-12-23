@@ -1,0 +1,6 @@
+# squawk 2.76. R:a-schema-change-takes-a-lock, R:a-migration-is-tested-on-old-data (adding-required-field)
+pg_version = "19.0"
+assume_in_transaction = false
+# For the one file that builds an index CONCURRENTLY, turn three of these off in its first line, because a lock
+# timeout there leaves an invalid index and IF NOT EXISTS then accepts it (R:a-migration-runs-whole-or-not-at-all):
+# -- squawk-ignore-file require-lock-timeout, require-statement-timeout, prefer-robust-stmts

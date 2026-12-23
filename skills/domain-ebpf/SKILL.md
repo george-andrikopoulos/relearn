@@ -1,11 +1,13 @@
 ---
 name: domain-ebpf
-description: "Engineering discipline for working in ebpf. Covers: a bounds check is on the register it guards; a bpf loader holds cap bpf not root; a bpf program lives as long as its last reference; a bpf program loads on every kernel it ships to; a bpf record is defined once; a bpf timestamp names its clock; a dropped event is counted; a full map refuses the update; a kernel field is read through core; a kfunc is probed on the running kernel; a kprobe names a symbol the compiler chose; a map walk is not a snapshot; a packet header may not be in the linear part; a per cpu buffer has one user at a time; a probe runs on the core it traces; a shared bpf counter is per cpu or atomic; a skeleton is configured before load; a syscall number needs its abi; a verifier rejection is read at its instruction"
+description: "Engineering discipline for working in ebpf. Covers: a bpf timestamp names its clock; a map walk is not a snapshot; a packet header may not be in the linear part; a probe runs on the core it traces; a syscall number needs its abi; a verifier rejection is read at its instruction; a bounds check is on the register it guards; a bpf loader holds cap bpf not root; a bpf program lives as long as its last reference; a bpf program loads on every kernel it ships to; a bpf record is defined once; a dropped event is counted; a full map refuses the update; a kernel field is read through core; a kfunc is probed on the running kernel; a kprobe names a symbol the compiler chose; a per cpu buffer has one user at a time; a shared bpf counter is per cpu or atomic; a skeleton is configured before load"
 ---
 
 # domain: ebpf rules
 
 ## A bounds check counts only on the register the access uses [R:a-bounds-check-is-on-the-register-it-guards]
+
+> Partly held by pack-test:load-matrix.sh where the controls pack is installed; whether every kernel and compiler it ships with is in the load matrix is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from libbpf src/bpf_helpers.h, the comment on barrier_var, at master; Linux kernel documentation, BPF > eBPF verifier (register value tracking) -- read 2026-12-21; compiled with clang 18 to 22 at -mcpu v2, v3 and v4 and loaded in virtual machines on kernels 5.10, 5.15, 6.1, 6.6, 6.12 and 7.0, 2026-12-23, which corrected the place of the barrier; extended from commits tetragon 7faff8272; falcosecurity/libs 00916225, read 2026-12-23.
 
@@ -43,6 +45,8 @@ How to find which register lost its bound is `[R:a-verifier-rejection-is-read-at
 
 ## A BPF loader holds CAP_BPF and the one capability its program type needs, never root [R:a-bpf-loader-holds-cap-bpf-not-root]
 
+> Partly held by pack-test:bpf_loader_guard.h where the controls pack is installed; whether the loader includes the guard, and which other capabilities it holds is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Linux kernel kernel/bpf/syscall.c at master (bpf_token_capable checks for CAP_BPF, CAP_NET_ADMIN on networking program types, CAP_PERFMON on tracing types); include/uapi/linux/capability.h; LWN 965141, BPF token merged in the 6.9 merge window after the 6.8 attempt was reverted -- read 2026-12-21. The sysctl, the config and the capability numbers were read on this machine; no capability was granted; run as uid 1000 in virtual machines on kernels 6.1 and 7.0, 2026-12-23; extended from commits beyla 1d150a30, read 2026-12-23.
 
 Since 5.8, loading a BPF program needs `CAP_BPF`, plus `CAP_PERFMON` for tracing or `CAP_NET_ADMIN`
@@ -77,6 +81,8 @@ derives.
 
 ## A BPF program stays attached as long as its last reference, so its lifetime is chosen [R:a-bpf-program-lives-as-long-as-its-last-reference]
 
+> Partly held by pack-test:bpf_leftovers.c + lint:attach_without_link.cocci where the controls pack is installed; whether a pinned link is removed with its service, on a path no test stops is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from libbpf src/libbpf.h at master (bpf_link__pin, bpf_link__unpin: 'decrements link's in-kernel reference count'; bpf_program__attach_xdp beside the netlink bpf_xdp_attach) -- read 2026-12-21. The bpffs mount was checked on this machine; nothing was attached or pinned.
 
 The kernel keeps a program attached while something refers to it. With a `bpf_link`, that is the
@@ -104,6 +110,8 @@ attached, and what removes them?**
 The owner type for the file descriptor itself is `[R:a-handle-closes-itself]`.
 
 ## A BPF program is loaded in CI on every kernel it ships to, because each kernel verifies it again [R:a-bpf-program-loads-on-every-kernel-it-ships-to]
+
+> Partly held by pack-test:load-matrix.sh where the controls pack is installed; whether the list of kernels holds every kernel it ships to is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Linux kernel include/linux/bpf.h at master (BPF_COMPLEXITY_LIMIT_INSNS 1000000); Linux kernel documentation, BPF > eBPF verifier; virtme-ng README at main (vng -r <version> -- <command>) -- read 2026-12-21. Not run: nothing may be loaded into the kernel on this machine; veristat ca3717b and the two 5.10 traps run in virtual machines on kernels 5.10 to 7.0, 2026-12-23.
 
@@ -139,6 +147,8 @@ The general form is `[R:verify-through-production-path]`, and the same argument 
 `[R:verify-ordering-on-the-weakest-target]`.
 
 ## A record that crosses between a BPF program and user space is defined once, for both sides [R:a-bpf-record-is-defined-once]
+
+> Partly held by pack-detector:record-layout.sh + compiler:bpf_record.h where the controls pack is installed; whether a loader in Rust or Go, or a struct under another name, has the same layout is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from aya-rs/aya-template at main: the {{project-name}}-common crate (#![no_std], #[repr(C)], unsafe impl aya::Pod behind the user feature) shared by the -ebpf and user crates -- read 2026-12-21. Not built: the BPF target needs bpf-linker, absent on this machine; extended from commits bcc d3b8def9, c2d8f9b4; tetragon d86c94244, read 2026-12-23; the padding claims run in virtual machines on kernels 5.10, 5.15, 6.1, 6.6, 6.12 and 7.0, 2026-12-23.
 
@@ -215,6 +225,8 @@ A map or record shared by two programs is `[R:a-bpf-record-is-defined-once]`.
 
 ## An event the ring buffer could not take is counted, never lost in silence [R:a-dropped-event-is-counted]
 
+> Partly held by compiler:bpf_checked.h + lint:drop_uncounted.cocci where the controls pack is installed; whether a drop that is counted reaches the person who reads the data is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Linux kernel documentation, BPF > BPF ring buffer, Motivation and Semantics and APIs; kernel/bpf/ringbuf.c at master (__bpf_ringbuf_reserve returns NULL when there is no space) -- read 2026-12-21. The map type was observed in the running kernel's BTF; nothing was loaded.
 
 A BPF program cannot block. When the buffer is full, the event is gone. The only question is whether
@@ -252,6 +264,8 @@ visible. The same refusal on a map update is `[R:a-full-map-refuses-the-update]`
 
 ## A full BPF map refuses the update, so every update's result is counted [R:a-full-map-refuses-the-update]
 
+> Partly held by compiler:bpf_checked.h where the controls pack is installed; whether a tested failure is counted or only dropped is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Linux kernel kernel/bpf/hashtab.c at master, alloc_htab_elem (both paths return -E2BIG when full); Linux kernel documentation, BPF > BPF_MAP_TYPE_HASH, with PERCPU and LRU Variants, Usage -- read 2026-12-21. Not run: nothing may be loaded into the kernel on this machine.
 
 A hash map holds at most `max_entries` keys. After that, an update with a new key returns `-E2BIG`.
@@ -280,6 +294,8 @@ A counter nobody reads is `[R:signal-needs-a-consequence]`. The same refusal on 
 `[R:a-dropped-event-is-counted]`.
 
 ## A kernel struct field is read through a CO-RE relocation, never at a compiled-in offset [R:a-kernel-field-is-read-through-core]
+
+> Partly held by pack-detector:object-gate.sh + lint:raw_kernel_offset.cocci where the controls pack is installed; whether an offset computed before the read came from the build host's headers is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Linux kernel documentation, BPF > libbpf > libbpf Overview, BPF CO-RE (Compile Once - Run Everywhere); libbpf src/bpf_core_read.h (bpf_core_field_exists) at master -- read 2026-12-21. The task_struct facts were observed on the running kernel's BTF; the C was not compiled (no clang on the machine).
 
@@ -321,6 +337,8 @@ is `[R:a-bpf-program-loads-on-every-kernel-it-ships-to]`.
 
 ## A kfunc or BPF feature is probed on the kernel it runs on, not assumed from the build host [R:a-kfunc-is-probed-on-the-running-kernel]
 
+> Partly held by pack-detector:object-gate.sh + pack-test:load-matrix.sh where the controls pack is installed; whether a program that loads without the feature says so is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Linux kernel documentation, BPF > BPF Kernel Functions (kfuncs), 1. Introduction and 3. kfunc lifecycle expectations; libbpf src/bpf_helpers.h (bpf_ksym_exists, __ksym) at master -- read 2026-12-21. The helper and kfunc counts were observed on the running kernel's BTF; the C was not compiled.
 
 A header on the build host says what that host's kernel offered, and says nothing about the target.
@@ -359,6 +377,8 @@ and does the loader name it?**
 That the load is tried on those kernels is `[R:a-bpf-program-loads-on-every-kernel-it-ships-to]`.
 
 ## A kprobe attaches to a symbol the compiler chose, so prefer a tracepoint or fentry, and check the target [R:a-kprobe-names-a-symbol-the-compiler-chose]
+
+> Partly held by pack-detector:object-gate.sh --maps where the controls pack is installed; whether some calls to the function were inlined and are missed is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Linux kernel documentation, Trace > Kernel Probes (Kprobes) and BPF > BPF Type Format (BTF); /proc/kallsyms and /sys/kernel/btf/vmlinux of the running kernel -- read and counted 2026-12-21. On kernel 6.1 in a virtual machine a kprobe on a bare name with only an .isra.0 form failed with No such file or directory, and one on the suffixed name attached, 2026-12-23.
 
@@ -474,6 +494,8 @@ What the verifier wants from the test itself is `[R:a-bounds-check-is-on-the-reg
 
 ## A per-CPU map keeps other CPUs out, and does not keep out another program on the same CPU [R:a-per-cpu-buffer-has-one-user-at-a-time]
 
+> Partly held by pack-detector:load-matrix.sh where the controls pack is installed; whether two programs that share a per-CPU map can interrupt each other is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits falcosecurity/libs 4bbd7852, a3b62311, c8036ab2; tetragon 75469da95, 3653256d4; tracee 35bd8c1b; opentelemetry-ebpf-profiler 83655bb; kernel/trace/bpf_trace.c in the 7.0 source -- read 2026-12-23. Reproduced the same day in virtual machines on kernels 6.1, 6.6, 6.12 and 7.0.0-56 with clang 21.1.8.
 
 A program too big for its 512-byte stack builds its event in a per-CPU map. That is safe from the other
@@ -548,6 +570,8 @@ path is already `[R:no-syscall-on-a-bounded-path]`. A probe makes it cost more.
 
 ## A counter that every CPU writes is per-CPU, or updated atomically [R:a-shared-bpf-counter-is-per-cpu-or-atomic]
 
+> Partly held by lint:shared_plain_add.cocci where the controls pack is installed; whether a counter reached through a helper or a pointer is atomic is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Linux kernel documentation, BPF > BPF_MAP_TYPE_ARRAY and BPF_MAP_TYPE_PERCPU_ARRAY, Usage > Concurrency and Examples > Userspace -- read 2026-12-21. The CPU masks were read on this machine; nothing was loaded; run in virtual machines on kernels 6.1 and 7.0, 2026-12-23: four threads made 4,000,000 plain increments and the count read 3,024,610 on 7.0; the atomic and the per-CPU form were exact.
 
 The same program runs on every CPU at once. A shared map value is one memory location, and `*n +=
@@ -582,6 +606,8 @@ increment when two of them do?**
 The cost of the atomic choice is `[R:no-false-sharing-on-a-hot-line]`.
 
 ## A program's read-only configuration is set before load, because load freezes it [R:a-skeleton-is-configured-before-load]
+
+> Partly held by lint:skeleton_late_write.cocci where the controls pack is installed; whether a loader outside C, or one that loads in another function, writes too late is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from libbpf src/libbpf.c at master: bpf_object__populate_internal_map ('Freeze .rodata and .kconfig map as read-only from syscall side') and the re-mmap() with PROT_READ for a BPF_F_RDONLY_PROG map after load; aya-rs/aya at main, aya/src/bpf.rs (EbpfLoader::set_global: with must_exist true, load fails with ParseError::SymbolNotFound) -- read 2026-12-21. Not run: nothing may be loaded into the kernel on this machine.
 
@@ -681,4 +707,4 @@ clang release keep it fixed?**
 
 The commonest cause found this way is `[R:a-bounds-check-is-on-the-register-it-guards]`.
 
-<!-- relearn:generated v0.1.0 sha256=bded3d436f7a1a2916987c84a1c326f5e5527a00d3f236bd72bd5a48b6efd239 rules=R:a-bounds-check-is-on-the-register-it-guards,R:a-bpf-loader-holds-cap-bpf-not-root,R:a-bpf-program-lives-as-long-as-its-last-reference,R:a-bpf-program-loads-on-every-kernel-it-ships-to,R:a-bpf-record-is-defined-once,R:a-bpf-timestamp-names-its-clock,R:a-dropped-event-is-counted,R:a-full-map-refuses-the-update,R:a-kernel-field-is-read-through-core,R:a-kfunc-is-probed-on-the-running-kernel,R:a-kprobe-names-a-symbol-the-compiler-chose,R:a-map-walk-is-not-a-snapshot,R:a-packet-header-may-not-be-in-the-linear-part,R:a-per-cpu-buffer-has-one-user-at-a-time,R:a-probe-runs-on-the-core-it-traces,R:a-shared-bpf-counter-is-per-cpu-or-atomic,R:a-skeleton-is-configured-before-load,R:a-syscall-number-needs-its-abi,R:a-verifier-rejection-is-read-at-its-instruction -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=88d4ff7524ae6a009ff9413b1c9e673b2e4c2625102dc9719a5bc67c6c48aa2e rules=R:a-bounds-check-is-on-the-register-it-guards,R:a-bpf-loader-holds-cap-bpf-not-root,R:a-bpf-program-lives-as-long-as-its-last-reference,R:a-bpf-program-loads-on-every-kernel-it-ships-to,R:a-bpf-record-is-defined-once,R:a-bpf-timestamp-names-its-clock,R:a-dropped-event-is-counted,R:a-full-map-refuses-the-update,R:a-kernel-field-is-read-through-core,R:a-kfunc-is-probed-on-the-running-kernel,R:a-kprobe-names-a-symbol-the-compiler-chose,R:a-map-walk-is-not-a-snapshot,R:a-packet-header-may-not-be-in-the-linear-part,R:a-per-cpu-buffer-has-one-user-at-a-time,R:a-probe-runs-on-the-core-it-traces,R:a-shared-bpf-counter-is-per-cpu-or-atomic,R:a-skeleton-is-configured-before-load,R:a-syscall-number-needs-its-abi,R:a-verifier-rejection-is-read-at-its-instruction -- DO NOT EDIT; regenerate with `relearn build` -->

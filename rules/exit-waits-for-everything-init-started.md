@@ -6,7 +6,7 @@ home = { kind = "domain", name = "kernel-module" }
 created = "2026-12-21"
 origin = "codified"
 source = "Linux Documentation/RCU/rcubarrier.rst and Documentation/driver-api/basics.rst (the timer_delete_sync and timer_shutdown_sync kernel-doc) at docs.kernel.org; include/linux/timer.h and include/linux/fs.h in Ubuntu linux-headers-6.8.0-155-generic -- read 2026-12-21; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21; reproduced on a 7.0.14 debug kernel in a virtual machine, 2026-12-23: a timer deleted without waiting gave a KASAN use-after-free, a missing rcu_barrier an oops and a panic, and both waiting forms were clean"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-detector:module-gate.sh timer + pack-test:debug kernel in a VM", uncovered = "whether the stop that exit calls waits for the same timer or work, in the right order", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the kernel-module set. From rcubarrier.rst: synchronize_rcu waits for a grace period but not for the callbacks queued by call_rcu, so a module that frees on unload after synchronize_rcu alone can still have its callbacks run in freed memory; rcu_barrier waits for them. The 6.8 timer.h provides timer_shutdown_sync, which deletes a timer and refuses to let it be armed again."
 +++
 

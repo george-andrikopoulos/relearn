@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A return address is parsed, compared by origin and sent back whole [R:a-return-address-is-parsed-before-it-is-followed]
 
+> Partly held by type:TS2345 + pack-property:whatever_is_given_the_browser_stays_on_our_site + pack-test:blackbox:a-return-address-is-parsed-before-it-is-followed where the controls pack is installed; a `Location` header written by hand, on a page that the test does not name is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits gitea 9aaaf980f, 801843b01; oauth2-proxy ee5662e, 289a6cc; react-router c291048f; express 0867302d, 0b746953; authelia 42581dfe9; grafana be022d4239; casdoor 29897dda; mattermost 9d72bbfbd; metabase ebe2b8726f -- read 2026-12-23.
 
 `/login?next=/orders` is safe only while the value stays on your site. A browser reads an address more
@@ -41,4 +43,4 @@ Failure-mode check: **if `next` is a slash, a backslash and another host, where 
 The exact match that OAuth needs is `[R:an-oauth-client-uses-pkce-and-exact-redirects]`. The address in
 `Host` is `[R:a-forwarded-address-is-a-claim]`.
 
-<!-- relearn:generated v0.1.0 sha256=91b0441aae5c7fe94e722ae0b241e43e694ab6b1885ab93ba36778a3c5173fa5 rules=R:a-return-address-is-parsed-before-it-is-followed -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=f6c29eb49a769c477dc9074d6178785876397d7626e1f3c8ebaa9cead01593f9 rules=R:a-return-address-is-parsed-before-it-is-followed -- DO NOT EDIT; regenerate with `relearn build` -->

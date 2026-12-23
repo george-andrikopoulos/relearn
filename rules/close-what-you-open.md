@@ -6,7 +6,7 @@ home = { kind = "domain", name = "java" }
 created = "2026-09-19"
 origin = "codified"
 source = "Commits netty 9dde43000; kafka 412363e818 -- read 2026-12-23, for what was added that day; corrected 2026-12-23 on JDK 25, from commit elasticsearch edd388ef635"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:ecj-resource-analysis", uncovered = "a stream left open when the wrapper around it fails to construct", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-09-19 with the rest of the Java set. The reason it is a rule and not a style note is the second half of the error class: a hand-written finally block does not merely risk a leak, it can *replace the diagnosis*, so the incident that leaked is also the incident nobody can read."
 +++
 

@@ -6,6 +6,8 @@ alwaysApply: false
 
 # The command inside `<(...)` can fail and nothing sees it: capture it, or `wait` for it [R:a-process-substitution-loses-its-exit]
 
+> Held by lint:sg:process-substitution-unread where the controls pack is installed; elsewhere by this instruction alone.
+
 > Written down from bash(1) 5.2, Process Substitution; ShellCheck SC2312 (optional check) -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run on bash 3.2.57, zsh 5.9.3 and ShellCheck 0.11.0, 2026-12-23.
 
 This is the other side of `[R:a-piped-loop-runs-in-a-subshell]`: the usual fix for the lost variable
@@ -26,7 +28,8 @@ wait $! || exit                  # find_targets' own status
 ```
 
   Before 4.4, and in zsh, that `wait` gives 127 even when all went well. ShellCheck reports the line with
-  SC2312 all the same, so disable it there with the reason.
+  SC2312 all the same, so disable it there with the reason. It says nothing when `||` follows, as in
+  `cat <(cmd) || true`.
   It must be the next command, since `$!` is only the most recent one. With two substitutions on a line,
   as in `diff <(a) <(b)`, write the first to a temporary file.
 * **`diff <(a) <(b)` of two failures is `diff` of two empty inputs**, which is "no difference". A
@@ -35,4 +38,4 @@ wait $! || exit                  # find_targets' own status
 
 Failure-mode check: **if this command printed nothing because it failed, how would the script know?**
 
-<!-- relearn:generated v0.1.0 sha256=71ffc5ffffed634a39b7ae19750c389516e1d88f95d25f76686e30b497849212 rules=R:a-process-substitution-loses-its-exit -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=09b5297b1a51748b735a78b66b6599dd061dad99414fdc53aebadaa062e96984 rules=R:a-process-substitution-loses-its-exit -- DO NOT EDIT; regenerate with `relearn build` -->

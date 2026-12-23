@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Spend a one-time code in the same step that accepts it [R:a-one-time-code-is-spent-in-one-step]
 
+> Partly held by type:E0382 + type:TS2673 + pack-test:blackbox:a-one-time-code-is-spent-in-one-step where the controls pack is installed; a store behind the type that reads first and deletes afterwards is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits keycloak 11c147887a (CVE-2026-118030), 641c549949; dex da93fee; gitea f3bdcc58a, a5a323ccc; authelia 5d3e7a018 -- read 2026-12-23; extended from commits supabase auth bdbf01e; node-oidc-provider 9fec9d67, 5f95881a; better-auth 54c1b693c, read 2026-12-23.
 
 A one-time password, an authorization code, a device code, a reset link and an invitation are all good for
@@ -41,4 +43,4 @@ second?**
 The database half is `[R:a-write-checks-how-many-rows-it-changed]`. Codes in OAuth also need
 `[R:an-oauth-client-uses-pkce-and-exact-redirects]`.
 
-<!-- relearn:generated v0.1.0 sha256=ba7855a68c9df7294bbeb6b9e7bb6c9c7442f76ff33b735b1e6ce94dbc615258 rules=R:a-one-time-code-is-spent-in-one-step -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=c5050158909d0b0d33538c3082b3fd4689c6fa1d8935c60369262449c117b073 rules=R:a-one-time-code-is-spent-in-one-step -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -1,0 +1,4 @@
+#[total]
+fn two() -> u8 { 2 }
+#[total]
+pub fn give() -> u8 ensures { result ≡ 2 } { two() }

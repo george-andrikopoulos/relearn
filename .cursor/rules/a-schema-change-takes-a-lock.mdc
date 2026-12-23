@@ -6,6 +6,8 @@ alwaysApply: false
 
 # On a live PostgreSQL table, know which lock a change takes, and set a `lock_timeout` [R:a-schema-change-takes-a-lock]
 
+> Partly held by lint:require-lock-timeout + lint:require-concurrent-index-creation + lint:constraint-missing-not-valid where the controls pack is installed; a backfill in the transaction that holds the lock, and databases other than PostgreSQL is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from PostgreSQL 19 documentation, ALTER TABLE, CREATE INDEX and Explicit Locking -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0 and commits discourse 6820622467; strong_migrations 422c28d, 2026-12-23.
 
 * **`ALTER TABLE` takes `ACCESS EXCLUSIVE` unless its documentation says otherwise.** That stops reads
@@ -31,4 +33,4 @@ alwaysApply: false
 
 Failure-mode check: **what can other sessions not do while this runs, and for how long?**
 
-<!-- relearn:generated v0.1.0 sha256=d42c564f3719beb2a45b685f2c17dffaf59a49f17a5c43015bdde20dfddb3a1f rules=R:a-schema-change-takes-a-lock -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=e83130b05896936047e5ccb6b7b9f7ccfd8217b97fd4db025bf8d207e9d0057e rules=R:a-schema-change-takes-a-lock -- DO NOT EDIT; regenerate with `relearn build` -->

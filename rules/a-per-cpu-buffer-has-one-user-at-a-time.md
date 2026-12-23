@@ -6,7 +6,7 @@ home = { kind = "domain", name = "ebpf" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits falcosecurity/libs 4bbd7852, a3b62311, c8036ab2; tetragon 75469da95, 3653256d4; tracee 35bd8c1b; opentelemetry-ebpf-profiler 83655bb; kernel/trace/bpf_trace.c in the 7.0 source -- read 2026-12-23. Reproduced the same day in virtual machines on kernels 6.1, 6.6, 6.12 and 7.0.0-56 with clang 21.1.8"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-detector:load-matrix.sh", uncovered = "whether two programs that share a per-CPU map can interrupt each other", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Falco, Tetragon, Tracee and the OpenTelemetry profiler had each built events in one per-CPU buffer and sent records made of two events. Falco's commit names the kernels that widened the window: syscall tracepoints can be preempted since 6.13 and ordinary tracepoints since 7.0. The 7.0 source read here still turns preemption off around BPF programs on syscall tracepoints, and the test agrees."
 +++
 

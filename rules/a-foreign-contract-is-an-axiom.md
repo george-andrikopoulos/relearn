@@ -6,7 +6,7 @@ home = { kind = "domain", name = "rattle" }
 created = "2026-12-21"
 origin = "codified"
 source = "anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), rattle/docs/THREAT_MODEL.md (With foreign code, With axioms in proofs) and rattle/docs/THREAT_MODEL_DETAILS.md (With foreign code) -- read 2026-12-21"
-status = { kind = "active" }
+status = { kind = "partial", by = "compiler:the prover, axioms = + pack-detector:verdict.sh, axioms.lock", uncovered = "whether each axiom in the committed list is true of the C code", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the Rattle set, four days after the language was released. Omission normally weakens a claim. On a foreign declaration it strengthens one: saying nothing about a raw pointer asserts that the callee touches nothing behind it. The build prints the axioms and stays green, so reading them is the control."
 +++
 

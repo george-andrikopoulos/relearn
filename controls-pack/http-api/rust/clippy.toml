@@ -1,0 +1,19 @@
+# Copy into the project. These are the ways round the types in src/. The files that hold the types say
+# #![allow(clippy::disallowed_methods, clippy::disallowed_types)].
+disallowed-methods = [
+  { path = "axum::response::Redirect::to", reason = "R:a-return-address-is-parsed-before-it-is-followed: SafeReturn" },
+  { path = "axum::response::Redirect::temporary", reason = "R:a-return-address-is-parsed-before-it-is-followed: SafeReturn" },
+  { path = "axum::response::Redirect::permanent", reason = "R:a-return-address-is-parsed-before-it-is-followed: SafeReturn" },
+  { path = "axum::serve", reason = "R:every-request-has-a-limit, R:a-server-finishes-what-it-accepted: server::serve" },
+  { path = "reqwest::get", reason = "R:a-server-checks-the-address-it-connects-to: client::Outside or client::Partner" },
+  { path = "reqwest::Client::new", reason = "R:a-credential-stays-with-its-origin: client::Outside or client::Partner" },
+  { path = "reqwest::Client::builder", reason = "R:a-credential-stays-with-its-origin: client::Outside or client::Partner" },
+  { path = "reqwest::ClientBuilder::new", reason = "R:a-credential-stays-with-its-origin: client::Outside or client::Partner" },
+  { path = "tower_http::cors::CorsLayer::new", reason = "R:a-cross-origin-grant-names-its-origins: Origins::layer" },
+  { path = "tower_http::cors::CorsLayer::permissive", reason = "R:a-cross-origin-grant-names-its-origins: Origins::layer" },
+  { path = "tower_http::cors::CorsLayer::very_permissive", reason = "R:a-cross-origin-grant-names-its-origins: Origins::layer" },
+]
+disallowed-types = [
+  { path = "axum::Json", reason = "R:a-request-is-parsed-before-the-handler: Strict. R:an-answer-is-not-the-database-row: Answer" },
+  { path = "axum::extract::ConnectInfo", reason = "R:a-forwarded-address-is-a-claim: ClientAddr" },
+]

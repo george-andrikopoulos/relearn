@@ -5,7 +5,7 @@ error_class = "Serving requests with the framework's defaults and assuming that 
 home = { kind = "domain", name = "http-api" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:clippy::disallowed_methods + lint:server-without-limits-go + pack-test:blackbox:every-request-has-a-limit", uncovered = "a limit for each client, and work that one small request makes large", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the HTTP API set. With axum 0.8.9, a handler that slept was still running when the client gave up after 1.5 seconds, and a body of just over 2 MiB was refused as `Bytes` but accepted when the handler read the `Request` itself."
 +++
 

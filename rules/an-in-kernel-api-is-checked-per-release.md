@@ -6,7 +6,7 @@ home = { kind = "domain", name = "kernel-module" }
 created = "2026-12-21"
 origin = "codified"
 source = "Linux Documentation/process/stable-api-nonsense.rst at docs.kernel.org; include/linux/device/class.h at torvalds/linux tag v6.3, and class.h and include/linux/timer.h in Ubuntu linux-headers-6.8.0-155-generic -- read, and the build below run with gcc 13.3.0 under WSL, nothing loaded, 2026-12-21"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-test:build-matrix.sh", uncovered = "whether a function that kept its signature changed its meaning", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the kernel-module set. A module calling class_create(THIS_MODULE, name), the form v6.3 still defined as a macro with an owner argument, failed to build against 6.8.0-155-generic with 'too many arguments to function class_create': that tree declares class_create(const char *name). Its timer.h keeps del_timer_sync only as an inline wrapper over timer_delete_sync."
 +++
 

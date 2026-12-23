@@ -6,7 +6,7 @@ home = { kind = "domain", name = "rattle" }
 created = "2026-12-21"
 origin = "codified"
 source = "anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), rattle/docs/THREAT_MODEL.md (Known holes, Misleading contracts) and rattle/docs/THREAT_MODEL_DETAILS.md (Contracts that mislead) -- read 2026-12-21"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-detector:rattle_gate.py patterns", uncovered = "whether a lower-case or misspelled name in a pattern was meant to match", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the Rattle set, four days after the language was released. It is the example the threat model itself chooses for a contract that misleads. Rust resolves a constant in a pattern to a comparison, so the habit is correct one file away and silently vacuous here."
 +++
 

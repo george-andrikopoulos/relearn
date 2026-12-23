@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A program's read-only configuration is set before load, because load freezes it [R:a-skeleton-is-configured-before-load]
 
+> Partly held by lint:skeleton_late_write.cocci where the controls pack is installed; whether a loader outside C, or one that loads in another function, writes too late is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from libbpf src/libbpf.c at master: bpf_object__populate_internal_map ('Freeze .rodata and .kconfig map as read-only from syscall side') and the re-mmap() with PROT_READ for a BPF_F_RDONLY_PROG map after load; aya-rs/aya at main, aya/src/bpf.rs (EbpfLoader::set_global: with must_exist true, load fails with ParseError::SymbolNotFound) -- read 2026-12-21. Not run: nothing may be loaded into the kernel on this machine.
 
 A `const volatile` global sits in `.rodata`. The loader can write it between open and load. At load
@@ -36,4 +38,4 @@ probe_bpf__load(skel);
 Failure-mode check: **is every write to this program's read-only data before the load call, and
 does a misspelled name fail the load?**
 
-<!-- relearn:generated v0.1.0 sha256=34cc59f9ff259d5abddd2c2053c1645e3b23bf7c4cdc0a227517fb923a11697c rules=R:a-skeleton-is-configured-before-load -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=72187dbf433b04e516826384b7b2589c6ecdc5da50e50689d90bd6f5a6261d04 rules=R:a-skeleton-is-configured-before-load -- DO NOT EDIT; regenerate with `relearn build` -->

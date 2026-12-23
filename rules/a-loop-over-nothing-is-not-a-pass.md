@@ -6,7 +6,7 @@ home = { kind = "domain", name = "shell" }
 created = "2026-12-21"
 origin = "codified"
 source = "relearn scripts/check.sh, which exits 2 for a missing jq; bash(1) 5.2, Shell Function Definitions and exit -- read, and the examples run on bash 5.2.21, 2026-12-21"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-test:test:empty-folder.sh", uncovered = "a script that nobody runs in an empty folder, and a tool that is missing", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the shell set. Every other rule in this set ends here: an unmatched pattern, a failed producer and a swallowed list all leave a loop that ran too few times and a status of 0."
 +++
 

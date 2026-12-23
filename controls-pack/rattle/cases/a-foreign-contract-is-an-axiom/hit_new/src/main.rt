@@ -1,0 +1,3 @@
+// The build is green, and the contract on getpid is false.
+unsafe extern "C" { safe fn getpid() -> i32 ensures { result ≡ pos 9 }; }
+fn main() -> u8 ensures { result ≡ 42 } { if getpid() == 9 { 42 } else { 1 } }

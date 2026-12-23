@@ -6,6 +6,8 @@ alwaysApply: false
 
 # `>` truncates before the command starts: write to a new file, then rename it [R:a-redirect-empties-its-target-first]
 
+> Partly held by lint:SC2094 + pack-test:test:leaves-nothing-behind.sh where the controls pack is installed; a real file written in place, and `cmd file | tee file` is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from bash(1) 5.2, REDIRECTION; ShellCheck SC2094 and SC2069 -- read, and the examples run on bash 5.2.21, 2026-12-21.
 
 The shell opens the redirections, left to right, and then runs the command.
@@ -29,4 +31,4 @@ sort "$file" > "$tmp" && mv -- "$tmp" "$file" || { rm -f -- "$tmp"; exit 1; }
 
 Failure-mode check: **if this is killed halfway, what is in the file?**
 
-<!-- relearn:generated v0.1.0 sha256=bf868d7b75978af9651e519a84706bd143668a3d6ae418fda9b91070622b4234 rules=R:a-redirect-empties-its-target-first -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=3191fb93ea81d0731700aa0dc18e400c96cfb693e2934d37a53ea95c8ed10d7e rules=R:a-redirect-empties-its-target-first -- DO NOT EDIT; regenerate with `relearn build` -->

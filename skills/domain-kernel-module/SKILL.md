@@ -1,6 +1,6 @@
 ---
 name: domain-kernel-module
-description: "Engineering discipline for working in kernel-module. Covers: a field from the wire declares its byte order; a gpl only symbol needs a gpl module; a large local does not fit the kernel stack; a message on a hot path is rate limited; a module is built by its target kernels tree; a module is signed for the kernel that enforces it; a module is tested on a debug kernel; a spinlock disables every context that takes it; a struct for user space is zeroed first; a user pointer is copied once and checked; an allocation from a count uses the checked helpers; an allocation under a reclaim lock does no reclaim; an error pointer is tested with is err; an in kernel api is checked per release; an ioctl struct is the same for 32 bit; every return gives back the lock; exit waits for everything init started; init unwinds in reverse what it did; jiffies are compared with time after; nothing sleeps in atomic context"
+description: "Engineering discipline for working in kernel-module. Covers: a field from the wire declares its byte order; a large local does not fit the kernel stack; an allocation under a reclaim lock does no reclaim; an ioctl struct is the same for 32 bit; every return gives back the lock; jiffies are compared with time after; a gpl only symbol needs a gpl module; a message on a hot path is rate limited; a module is built by its target kernels tree; a module is signed for the kernel that enforces it; a module is tested on a debug kernel; a spinlock disables every context that takes it; a struct for user space is zeroed first; a user pointer is copied once and checked; an allocation from a count uses the checked helpers; an error pointer is tested with is err; an in kernel api is checked per release; exit waits for everything init started; init unwinds in reverse what it did; nothing sleeps in atomic context"
 ---
 
 # domain: kernel-module rules
@@ -45,6 +45,8 @@ Failure-mode check: **which tool would complain if this field were used without 
 The layout of such a structure in Rust is `[R:a-foreign-type-states-its-layout]`.
 
 ## Declare the module's real licence, and check which of the symbols it calls are GPL-only, before choosing that licence [R:a-gpl-only-symbol-needs-a-gpl-module]
+
+> Partly held by compiler:modpost + pack-detector:module-gate.sh --source where the controls pack is installed; whether the licence that the source and MODULE_LICENSE both state is true is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Linux Documentation/admin-guide/tainted-kernels.rst at docs.kernel.org, and Module.symvers in Ubuntu linux-headers-6.8.0-155-generic -- read, and the builds below run with gcc 13.3.0 and GNU make 4.3 under WSL, nothing loaded, 2026-12-21.
 
@@ -110,6 +112,8 @@ Checking the size of the allocation that replaces it is
 
 ## Rate-limit every kernel message on a path that runs per packet, per interrupt or per request [R:a-message-on-a-hot-path-is-rate-limited]
 
+> Partly held by lint:hot_message.cocci where the controls pack is installed; whether a message in a called function, an ioctl or a work item runs at event rate is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Linux Documentation/core-api/printk-basics.rst at docs.kernel.org; include/linux/ratelimit_types.h in Ubuntu linux-headers-6.8.0-155-generic; /proc/sys/kernel/printk_ratelimit on WSL 6.6.114.1 -- read 2026-12-21; no flood was reproduced; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21.
 
 A message is cheap until the condition that prints it happens at event rate. Then it fills the log,
@@ -145,6 +149,8 @@ Failure-mode check, for each message: **if the condition that prints this held o
 The userspace form of a log write on a bounded path is `[R:no-syscall-on-a-bounded-path]`.
 
 ## Build a module with the Kbuild tree of the exact kernel it will load into [R:a-module-is-built-by-its-target-kernels-tree]
+
+> Partly held by pack-detector:module-gate.sh where the controls pack is installed; whether a target kernel without symbol versions has the same configuration is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Linux Documentation/kbuild/modules.rst (Building External Modules) at docs.kernel.org; Ubuntu linux-headers-6.8.0-155-generic .config -- read, and the builds below run on Ubuntu 24.04 under WSL with gcc 13.3.0 and GNU make 4.3, nothing loaded, 2026-12-21.
 
@@ -184,6 +190,8 @@ Testing the build on the kernel that runs it is `[R:verify-through-production-pa
 
 ## Sign a module with a key the target kernel trusts, and test the load where signatures are enforced [R:a-module-is-signed-for-the-kernel-that-enforces-it]
 
+> Partly held by pack-test:load-enforced.sh + pack-detector:module-gate.sh --signed where the controls pack is installed; whether the image tested is the kernel it ships to, with the keys enrolled there is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Linux Documentation/admin-guide/module-signing.rst and Documentation/admin-guide/tainted-kernels.rst at docs.kernel.org; kernel/module/signing.c at torvalds/linux tag v6.8; the .config of Ubuntu linux-headers-6.8.0-155-generic; /proc/config.gz of WSL 6.6.114.1 -- read, and modinfo run on a module built against the 6.8 headers, 2026-12-21; nothing was signed or loaded; stripping run 2026-12-23 on Ubuntu 7.0.0-56 in a virtual machine, with and without enforcement.
 
 Whether an unsigned module loads is decided by the target machine, not by the build. A test on a
@@ -218,6 +226,8 @@ Failure-mode check: **on the machine this module ships to, what refuses it, and 
 Testing through the target's own load path is `[R:verify-through-production-path]`.
 
 ## Test a module on a kernel built with lockdep, the atomic-sleep check and KASAN, because a distribution kernel has none of them [R:a-module-is-tested-on-a-debug-kernel]
+
+> Partly held by pack-detector:debug-kernel-gate.sh config + pack-detector:debug-kernel-gate.sh log where the controls pack is installed; whether the test reaches the paths that the checkers should watch is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Linux Documentation/dev-tools/kunit/start.rst at docs.kernel.org; lib/Kconfig.debug and the .config of Ubuntu linux-headers-6.8.0-155-generic; /proc/config.gz of WSL 6.6.114.1-microsoft-standard-WSL2 -- read 2026-12-21; run 2026-12-23 on a 7.0.14 kernel built with these options and on Ubuntu 7.0.0-56, in virtual machines: the first reported each mistake, the second none; KUnit run the same day on User Mode Linux and i386, 7.0.14.
 
@@ -256,6 +266,8 @@ Failure-mode check: **which checker in the kernel this test ran on could have re
 The same argument for unsafe Rust, where the checker is Miri, is `[R:unsafe-code-runs-under-miri]`.
 
 ## Take a lock shared with an interrupt or a softirq with the variant that disables that context [R:a-spinlock-disables-every-context-that-takes-it]
+
+> Partly held by type:irq_lock.h + lint:irq_shared_lock.cocci where the controls pack is installed; whether a lock's type names every context that takes it, across files is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Linux Documentation/kernel-hacking/locking.rst (Unreliable Guide To Locking), Locking Between User Context and Softirqs, Hard IRQ Context, and the minimum-requirements table, at docs.kernel.org -- read 2026-12-21; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21; each wrong form reported by lockdep, and the _bh and irqsave forms clean, on a 7.0.14 debug kernel in a virtual machine, 2026-12-23.
 
@@ -300,6 +312,8 @@ Failure-mode check, for each lock: **which contexts take it, and does every one 
 What may not be called under any spinlock is `[R:nothing-sleeps-in-atomic-context]`.
 
 ## Zero a whole struct with memset before filling the fields that are copied to user space [R:a-struct-for-user-space-is-zeroed-first]
+
+> Partly held by compiler:uapi_record.h + lint:smatch where the controls pack is installed; whether a struct filled in another function, or outside the markers, is zeroed is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from The .config of Ubuntu linux-headers-6.8.0-155-generic and /proc/config.gz of WSL 6.6.114.1-microsoft-standard-WSL2 -- read, and the program below run as userspace C built with gcc 13.3.0 under WSL, 2026-12-21; extended from commits rtw88 caa6a79, read 2026-12-23; the copies run in a module on a 7.0.14 debug kernel in a virtual machine, gcc 15.2.0, 2026-12-23.
 
@@ -347,6 +361,8 @@ The same hole on the Rust side is `[R:memory-is-written-before-it-is-read]`.
 
 ## Copy user memory in once with copy_from_user, and return -EFAULT when any byte was not copied [R:a-user-pointer-is-copied-once-and-checked]
 
+> Partly held by lint:sparse noderef + lint:user_copy.cocci twice + lint:user_copy.cocci return where the controls pack is installed; whether two functions read the same user memory is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from include/linux/uaccess.h and include/linux/compiler_types.h (where, for sparse, __user is noderef and address_space(__user)) in Ubuntu linux-headers-6.8.0-155-generic; Linux Documentation/kernel-hacking/locking.rst and Documentation/dev-tools/sparse.rst at docs.kernel.org -- read 2026-12-21; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21; run on a 7.0.14 debug kernel in a virtual machine, with sparse built from git and smatch, 2026-12-23.
 
 `copy_from_user` returns how many bytes it could not copy. A handler that returns that number
@@ -385,6 +401,8 @@ Failure-mode check, for each user pointer: **between the copy and the last use, 
 Checking the kernel copy and nothing else is `[R:parse-dont-validate]` at the user boundary.
 
 ## Size an allocation from a count with kmalloc_array, kvmalloc_array or struct_size, never with open multiplication [R:an-allocation-from-a-count-uses-the-checked-helpers]
+
+> Partly held by compiler:alloc_checked.h + lint:open_multiply.cocci earlier where the controls pack is installed; whether a size computed in another function can wrap is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Linux Documentation/process/deprecated.rst, open-coded arithmetic in allocator arguments, and Documentation/core-api/dma-api-howto.rst, at docs.kernel.org; include/linux/slab.h and include/linux/overflow.h in Ubuntu linux-headers-6.8.0-155-generic -- read, and the arithmetic below run as a userspace program built with gcc 13.3.0 under WSL, 2026-12-21; both allocations made in a module on a 7.0.14 debug kernel in a virtual machine, 2026-12-23.
 
@@ -472,6 +490,8 @@ this is `[R:a-module-is-tested-on-a-debug-kernel]`.
 
 ## Test a pointer from a function that returns ERR_PTR with IS_ERR, and read that function's failure convention first [R:an-error-pointer-is-tested-with-is-err]
 
+> Partly held by lint:err_ptr_null_test.cocci + lint:the kernel's eno.cocci where the controls pack is installed; whether a function outside the lists returns ERR_PTR or NULL is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from include/linux/err.h in Ubuntu linux-headers-6.8.0-155-generic -- read, and its macros copied into a userspace program built with gcc 13.3.0 under WSL and run, 2026-12-21; nothing was loaded; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21; a duplicate debugfs_create_dir returned 0xffffffffffffffef on a 7.0.14 kernel in a virtual machine, 2026-12-23.
 
 An error pointer is not `NULL`. It is the errno, negated, cast to an address in the last 4095
@@ -507,6 +527,8 @@ Failure-mode check, for each returned pointer: **what does this function return 
 An error pointer is a sentinel the kernel API imposes on C: the general case is `[R:no-sentinel-values]`.
 
 ## Check every in-kernel API against each kernel release the module ships to [R:an-in-kernel-api-is-checked-per-release]
+
+> Partly held by pack-test:build-matrix.sh where the controls pack is installed; whether a function that kept its signature changed its meaning is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Linux Documentation/process/stable-api-nonsense.rst at docs.kernel.org; include/linux/device/class.h at torvalds/linux tag v6.3, and class.h and include/linux/timer.h in Ubuntu linux-headers-6.8.0-155-generic -- read, and the build below run with gcc 13.3.0 under WSL, nothing loaded, 2026-12-21.
 
@@ -625,6 +647,8 @@ Undoing the steps of `init` is `[R:init-unwinds-in-reverse-what-it-did]`.
 
 ## Module exit stops and waits for every timer, work item, thread and RCU callback before freeing what they use [R:exit-waits-for-everything-init-started]
 
+> Partly held by pack-detector:module-gate.sh timer + pack-test:debug kernel in a VM where the controls pack is installed; whether the stop that exit calls waits for the same timer or work, in the right order is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Linux Documentation/RCU/rcubarrier.rst and Documentation/driver-api/basics.rst (the timer_delete_sync and timer_shutdown_sync kernel-doc) at docs.kernel.org; include/linux/timer.h and include/linux/fs.h in Ubuntu linux-headers-6.8.0-155-generic -- read 2026-12-21; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21; reproduced on a 7.0.14 debug kernel in a virtual machine, 2026-12-23: a timer deleted without waiting gave a KASAN use-after-free, a missing rcu_barrier an oops and a panic, and both waiting forms were clean.
 
 Unloading frees the module's code and data at once. Anything that can still call into it, later, on
@@ -664,6 +688,8 @@ Failure-mode check, for each callback the module registers: **after exit returns
 A Tokio service has the same shape of problem: `[R:shutdown-waits-for-what-was-started]`.
 
 ## Module init undoes, in reverse order, every step that succeeded before the one that failed [R:init-unwinds-in-reverse-what-it-did]
+
+> Partly held by pack-test:init_step.h, init-steps.sh where the controls pack is installed; whether every step of init is written as an INIT_STEP, and whether memory leaks is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Linux Documentation/process/coding-style.rst, section 7 Centralized exiting of functions, at docs.kernel.org -- read 2026-12-21; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21; extended from commits rtw88 4247a89, 88014fe, 7678cdd, read 2026-12-23; reproduced on a 7.0.14 kernel in a virtual machine, 2026-12-23: without the unwind the second insmod failed with File exists.
 
@@ -754,6 +780,8 @@ A value that stands for "absent" is `[R:no-sentinel-values]`.
 
 ## Call nothing that may sleep while holding a spinlock, in an interrupt, or inside an RCU read section [R:nothing-sleeps-in-atomic-context]
 
+> Partly held by lint:sleep_in_atomic.cocci + pack-test:debug kernel in a VM where the controls pack is installed; whether a call that sleeps in another function runs on a path no test reached is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Linux Documentation/kernel-hacking/locking.rst (Unreliable Guide To Locking), at docs.kernel.org; include/linux/kernel.h and lib/Kconfig.debug in Ubuntu linux-headers-6.8.0-155-generic -- read, and the build below run with gcc 13.3.0 under WSL, nothing loaded, 2026-12-21; reproduced on a 7.0.14 debug kernel in a virtual machine, 2026-12-23.
 
 The compiler and modpost do not know which context a function runs in. Only a kernel built with
@@ -794,4 +822,4 @@ The choice of lock for each context is `[R:a-spinlock-disables-every-context-tha
 
 The kernel that reports this class is `[R:a-module-is-tested-on-a-debug-kernel]`.
 
-<!-- relearn:generated v0.1.0 sha256=d3d6935ea44188029c8dc6fc4a50fe533a883f055a6bb92c73fd416714976502 rules=R:a-field-from-the-wire-declares-its-byte-order,R:a-gpl-only-symbol-needs-a-gpl-module,R:a-large-local-does-not-fit-the-kernel-stack,R:a-message-on-a-hot-path-is-rate-limited,R:a-module-is-built-by-its-target-kernels-tree,R:a-module-is-signed-for-the-kernel-that-enforces-it,R:a-module-is-tested-on-a-debug-kernel,R:a-spinlock-disables-every-context-that-takes-it,R:a-struct-for-user-space-is-zeroed-first,R:a-user-pointer-is-copied-once-and-checked,R:an-allocation-from-a-count-uses-the-checked-helpers,R:an-allocation-under-a-reclaim-lock-does-no-reclaim,R:an-error-pointer-is-tested-with-is-err,R:an-in-kernel-api-is-checked-per-release,R:an-ioctl-struct-is-the-same-for-32-bit,R:every-return-gives-back-the-lock,R:exit-waits-for-everything-init-started,R:init-unwinds-in-reverse-what-it-did,R:jiffies-are-compared-with-time-after,R:nothing-sleeps-in-atomic-context -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=4697371402cb2bd657807976bc7ba618d43e2411b25b8428adb26124fc52c0e3 rules=R:a-field-from-the-wire-declares-its-byte-order,R:a-gpl-only-symbol-needs-a-gpl-module,R:a-large-local-does-not-fit-the-kernel-stack,R:a-message-on-a-hot-path-is-rate-limited,R:a-module-is-built-by-its-target-kernels-tree,R:a-module-is-signed-for-the-kernel-that-enforces-it,R:a-module-is-tested-on-a-debug-kernel,R:a-spinlock-disables-every-context-that-takes-it,R:a-struct-for-user-space-is-zeroed-first,R:a-user-pointer-is-copied-once-and-checked,R:an-allocation-from-a-count-uses-the-checked-helpers,R:an-allocation-under-a-reclaim-lock-does-no-reclaim,R:an-error-pointer-is-tested-with-is-err,R:an-in-kernel-api-is-checked-per-release,R:an-ioctl-struct-is-the-same-for-32-bit,R:every-return-gives-back-the-lock,R:exit-waits-for-everything-init-started,R:init-unwinds-in-reverse-what-it-did,R:jiffies-are-compared-with-time-after,R:nothing-sleeps-in-atomic-context -- DO NOT EDIT; regenerate with `relearn build` -->

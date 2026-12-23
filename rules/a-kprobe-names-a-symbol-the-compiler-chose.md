@@ -6,7 +6,7 @@ home = { kind = "domain", name = "ebpf" }
 created = "2026-12-21"
 origin = "codified"
 source = "Linux kernel documentation, Trace > Kernel Probes (Kprobes) and BPF > BPF Type Format (BTF); /proc/kallsyms and /sys/kernel/btf/vmlinux of the running kernel -- read and counted 2026-12-21. On kernel 6.1 in a virtual machine a kprobe on a bare name with only an .isra.0 form failed with No such file or directory, and one on the suffixed name attached, 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-detector:object-gate.sh --maps", uncovered = "whether some calls to the function were inlined and are missed", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the eBPF set. A read-only count on WSL2 kernel 6.6.114 found 64,002 vmlinux text symbols, 1,565 of them carrying a compiler suffix (.isra, .constprop, .part, .cold). For 1,333 of the functions behind those suffixes, no symbol with the plain source name exists, so a kprobe by that name cannot attach."
 +++
 

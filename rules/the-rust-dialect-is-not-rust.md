@@ -6,7 +6,7 @@ home = { kind = "domain", name = "rattle" }
 created = "2026-12-21"
 origin = "codified"
 source = "anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), rattle/tests/dialect/README.md and rattle/docs/THREAT_MODEL_DETAILS.md (Known bugs in the front end) -- read 2026-12-21"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-test:same-output.sh + pack-detector:rattle_gate.py build", uncovered = "whether the inputs compared reach the behaviour that differs", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the Rattle set, four days after the language was released. The front end is trusted and not proved correct, and its authors list dozens of cases where it silently runs other code than you would expect. Such a program can still get a verdict, because the proof describes the MIR that was produced."
 +++
 

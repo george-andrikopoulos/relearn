@@ -7,7 +7,7 @@ applies_to = ["rust", "java"]
 created = "2026-09-18"
 origin = "codified"
 source = "Gil Tene, \"How NOT to Measure Latency\"; and HdrHistogram's recordValueWithExpectedInterval, which exists to correct it"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:OpenLoop + lint:RawHistogram + type:open_loop::Due + lint:clippy.toml, Instant::elapsed", uncovered = "a load generator outside this code, and samples kept without HdrHistogram", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-09-18 during a review that decomposed low-latency practice into error classes. It is the highest-value rule the review produced, on the ground that its failure yields a confidently wrong number rather than a visibly bad one -- nothing else in a normal process catches it, because every part of the process is reading the same corrupted measurement."
 +++
 

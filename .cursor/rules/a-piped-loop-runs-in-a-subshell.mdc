@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A loop at the end of a pipe runs in a subshell: its variables and its `exit` stay there [R:a-piped-loop-runs-in-a-subshell]
 
+> Partly held by lint:SC2030 + lint:SC2031 + lint:sg:exit-in-piped-loop where the controls pack is installed; a value that another function or file reads after the loop is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from bash(1) 5.2, Pipelines and shopt lastpipe; ShellCheck SC2030 and SC2031; Google Shell Style Guide, Pipes to While -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run on bash 5.2 and 3.2.57, dash 0.5.12, zsh 5.9.3 and busybox 1.36.1, 2026-12-23.
 
 In bash, dash and busybox each command in a pipeline runs in its own subshell. Nothing it sets comes back.
@@ -29,4 +31,4 @@ exit "$failed"                                   # right, but list's own status 
 
 Failure-mode check: **is anything set inside this loop read after `done`?**
 
-<!-- relearn:generated v0.1.0 sha256=567b4c4883e37ce1506c258dd83c79db7700ad377914eb00683af7fbe595c9b9 rules=R:a-piped-loop-runs-in-a-subshell -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=a49327258719a0d6dbf8f2911bd7f30153c5479e032b22bca0e458cfa1979671 rules=R:a-piped-loop-runs-in-a-subshell -- DO NOT EDIT; regenerate with `relearn build` -->

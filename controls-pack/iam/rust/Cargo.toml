@@ -1,0 +1,27 @@
+[package]
+name = "iam-controls"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+getrandom = { version = "0.3", features = ["std"] }
+jsonwebtoken = { version = "10", features = ["rust_crypto"] }
+serde = { version = "1", features = ["derive"] }
+sha2 = "0.10"
+subtle = "2"
+thiserror = "2"
+time = { version = "0.3", features = ["std"] }
+url = "2"
+
+[lints.rust]
+unsafe_code = "forbid"
+unused_must_use = "deny"
+[lints.clippy]
+disallowed_methods = "deny"
+disallowed_types = "deny"
+let_underscore_must_use = "deny"
+match_wildcard_for_single_variants = "deny"
+wildcard_enum_match_arm = "deny"
+
+[workspace]

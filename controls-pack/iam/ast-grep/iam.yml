@@ -1,0 +1,289 @@
+# ast-grep rules for identity in code and in infrastructure files. Run: ast-grep scan -c sgconfig.yml
+id: token-decoded-js
+language: Tsx
+severity: error
+message: "R:a-token-is-verified-not-decoded. decode checks no signature. Use verify, with algorithms, issuer and audience."
+rule:
+  any:
+    - all:
+        - pattern: jwt.decode($$$A)
+        - not: { has: { field: arguments, has: { nthChild: 1, kind: object } } } # next-auth: that one does verify
+    - pattern: jsonwebtoken.decode($$$A)
+    - pattern: jwtDecode($$$A)
+    - pattern: jwt_decode($$$A)
+    - pattern: jose.decodeJwt($$$A)
+    - pattern: decodeJwt($$$A)
+---
+id: token-verified-without-algorithms-js
+language: Tsx
+severity: error
+message: "R:a-token-is-verified-not-decoded. Name the algorithms, the issuer and the audience."
+rule:
+  any:
+    - pattern: jwt.verify($T, $K)
+    - all:
+        - pattern: jwt.verify($T, $K, $O)
+        - has: { field: arguments, has: { kind: object, not: { all: [ { regex: '\balgorithms\b' }, { regex: '\baudience\b' }, { regex: '\bissuer\b' } ] } } }
+---
+id: token-unverified-py
+language: Python
+severity: error
+message: "R:a-token-is-verified-not-decoded. This switches a check off."
+rule:
+  any:
+    - { kind: pair, regex: '^["'']verify_(signature|aud|exp|iss)["'']\s*:\s*False$' }
+    - pattern: jwt.get_unverified_claims($$$A)
+    - pattern: jwt.decode($$$A, verify=False, $$$B)
+---
+id: token-unverified-go
+language: Go
+severity: error
+message: "R:a-token-is-verified-not-decoded. ParseUnverified checks no signature."
+rule:
+  any:
+    - kind: call_expression
+      has: { field: function, regex: '\.(ParseUnverified|UnsafeClaimsWithoutVerification|WithoutClaimsValidation)$' }
+---
+id: token-unverified-rust
+language: Rust
+severity: error
+message: "R:a-token-is-verified-not-decoded. This switches a check off."
+rule:
+  any:
+    - pattern: $V.insecure_disable_signature_validation()
+    - pattern: insecure_decode($$$A)
+    - pattern: insecure_decode::<$T>($$$A)
+    - pattern: $V.validate_exp = false
+    - pattern: $V.validate_aud = false
+---
+id: secret-compared-js
+language: Tsx
+severity: error
+message: "R:a-secret-is-compared-in-constant-time. Use timingSafeEqual on the hashes of both."
+rule:
+  any:
+    - pattern: $A === $B
+    - pattern: $A !== $B
+    - pattern: $A == $B
+    - pattern: $A != $B
+  has: { any: [ { kind: identifier }, { kind: member_expression } ], regex: '(?i)(^|\.|_)(signature|hmac|(api|access|csrf|session|reset|webhook|expected)_?(token|key|secret|signature)|(client|webhook|shared)_?secret|otp|expected_?(hash|mac))$' }
+  not:
+    has: { any: [ { regex: '^(undefined|null|true|false)$' }, { kind: string }, { kind: unary_expression }, { kind: number }, { regex: '(?i)(type|status)$' } ] }
+---
+id: secret-compared-py
+language: Python
+severity: error
+message: "R:a-secret-is-compared-in-constant-time. Use hmac.compare_digest."
+rule:
+  kind: comparison_operator
+  regex: (==|!=)
+  has: { any: [ { kind: identifier }, { kind: attribute } ], regex: '(?i)(^|\.|_)(signature|hmac|(api|access|csrf|session|reset|webhook|expected)_?(token|key|secret|signature)|(client|webhook|shared)_?secret|otp|expected_?(hash|mac)|(settings|config)\..*(token|secret|key))$' }
+  not:
+    has: { any: [ { kind: string }, { kind: none }, { kind: "true" }, { kind: "false" }, { kind: integer } ] }
+---
+id: secret-compared-go
+language: Go
+severity: error
+message: "R:a-secret-is-compared-in-constant-time. Use hmac.Equal or subtle.ConstantTimeCompare."
+rule:
+  any:
+    - all:
+        - kind: binary_expression
+        - any: [ { pattern: $A == $B }, { pattern: $A != $B } ]
+        - has: { any: [ { kind: identifier }, { kind: selector_expression } ], regex: '(?i)(^|\.)(signature|hmac|mac|(api|access|csrf|session|reset|webhook|expected)(token|key|secret|signature|mac)|(client|webhook|shared)secret|otp)$' }
+        - not: { has: { any: [ { kind: interpreted_string_literal }, { kind: nil }, { kind: int_literal }, { regex: '(?i)(type|status|^tt)$' } ] } }
+    - pattern: bytes.Equal($A.Sum(nil), $B)
+    - pattern: bytes.Equal($A, $B.Sum(nil))
+---
+id: account-found-by-provider-email-js
+language: Tsx
+severity: error
+message: "R:an-email-address-is-not-an-identity. Find the account by issuer and subject."
+rule:
+  any:
+    - { kind: pair, regex: '^email:\s*(profile|claims|payload|userInfo|userinfo|idToken|id_token|tokenPayload|googleUser|githubUser)\.' }
+    - { kind: pair, regex: '^allowDangerousEmailAccountLinking:\s*true$' }
+  inside: { stopBy: end, any: [ { kind: call_expression, has: { field: function, regex: '(?i)(find|get|where|upsert|lookup)\w*$' } }, { kind: object, inside: { kind: arguments } } ] }
+---
+id: oauth-weak-flow
+ignores: ['**/swagger-ui*', '**/*.min.js']
+language: Tsx
+severity: error
+message: "R:an-oauth-client-uses-pkce-and-exact-redirects. Use the authorization code flow with PKCE."
+rule:
+  any:
+    - { kind: pair, regex: '^["'']?(response_type|responseType)["'']?:\s*["''](token|id_token|id_token token|token id_token)["'']$' }
+    - { kind: pair, regex: '^["'']?(grant_type|grantType)["'']?:\s*["'']password["'']$' }
+    - { kind: pair, regex: '^["'']?code_challenge_method["'']?:\s*["'']plain["'']$' }
+    - { kind: string, regex: '[?&]response_type=(token|id_token)\b' }
+    - { kind: template_string, regex: '[?&]response_type=(token|id_token)\b' }
+---
+id: user-verification-not-required
+language: Tsx
+severity: error
+message: "R:a-passkey-is-two-factors-only-with-uv. Require user verification, and check it on the server."
+rule:
+  any:
+    - { kind: pair, regex: '^userVerification:\s*["''](preferred|discouraged)["'']$' }
+    - { kind: pair, regex: '^requireUserVerification:\s*false$' }
+---
+id: webauthn-by-hand
+language: Tsx
+severity: error
+message: "R:a-webauthn-ceremony-is-verified-server-side. Give the answer to a maintained library, with the challenge, origin and RP ID that you stored."
+rule:
+  any:
+    - { kind: pair, regex: '^expectedChallenge:\s*((async\s*)?\(?\w*\)?\s*=>\s*true|(req|request)\.body\b.*|body\..*)$' }
+    - { kind: pair, regex: '^expectedOrigin:\s*(req|request)\.' }
+---
+id: verified-made-elsewhere
+language: Tsx
+severity: error
+message: "R:a-token-is-verified-not-decoded. Only RawToken.verified may call Verified.of."
+rule:
+  pattern: Verified.of($$$A)
+  not: { inside: { stopBy: end, kind: method_definition, has: { field: name, regex: '^verified$' } } }
+---
+id: aws-grant-of-everything-hcl
+language: hcl
+severity: error
+message: "R:a-grant-is-derived-from-use. Name the actions and the resources."
+rule:
+  any:
+    - { kind: attribute, regex: '^actions\s*=\s*\[[^\]]*"(\*|[a-z0-9-]+:\*)"' }
+    - { kind: attribute, regex: '^policy_arn\s*=\s*".*/(AdministratorAccess|PowerUserAccess|IAMFullAccess)"$' }
+    - { kind: attribute, regex: '^role\s*=\s*"roles/(owner|editor)"$' }
+    - { kind: attribute, regex: '^role_definition_name\s*=\s*"(Owner|Contributor|User Access Administrator)"$' }
+    - { kind: object_elem, regex: '^"?Action"?\s*[=:]\s*\[?\s*"(\*|[a-z0-9-]+:\*)"' }
+---
+id: aws-grant-of-everything-json
+language: json
+severity: error
+message: "R:a-grant-is-derived-from-use. Name the actions and the resources."
+rule:
+  kind: pair
+  regex: '^"(Action|NotAction)"\s*:\s*(\[[^\]]*)?"(\*|[a-z0-9-]+:\*)"'
+  inside: { kind: object, all: [ { has: { kind: pair, regex: '^"Effect"\s*:\s*"Allow"' } } ] }
+---
+id: aws-grant-of-everything-yaml
+language: yaml
+severity: error
+message: "R:a-grant-is-derived-from-use. Name the actions, the resources, the verbs."
+rule:
+  any:
+    - { kind: block_mapping_pair, regex: '^(Action|actions?):\s*(\[|-\s*)?\s*["'']?(\*|[a-z0-9-]+:\*)["'']?\s*\]?$' }
+    - { kind: block_mapping_pair, regex: '^(verbs|resources|apiGroups):\s*(\[\s*|-\s*)["'']\*["'']', inside: { stopBy: end, kind: block_mapping_pair, regex: '^rules:' } }
+    - { kind: block_mapping_pair, regex: '^\s*permissions:\s*write-all$' }
+    - { kind: block_mapping_pair, regex: '^\s*-?\s*(arn:aws:iam::aws:policy/)(AdministratorAccess|PowerUserAccess)$' }
+---
+id: federated-trust-without-subject-json
+language: json
+severity: error
+message: "R:a-federated-trust-pins-the-subject. This trust checks no exact subject, so other repositories or branches get the role."
+rule:
+  kind: object
+  all:
+    - has: { kind: pair, regex: '^"Action"\s*:.*sts:AssumeRoleWithWebIdentity' }
+    - any:
+        - not: { has: { stopBy: end, kind: pair, regex: '^"[^"]*:sub"\s*:' } }
+        - has: { stopBy: end, kind: pair, regex: '^"[^"]*:sub"\s*:.*"(repo:)?[^"]*\*' }
+---
+id: federated-trust-without-subject-hcl
+language: hcl
+severity: error
+message: "R:a-federated-trust-pins-the-subject. This trust checks no exact subject, so other repositories or branches get the role."
+rule:
+  any:
+    - all:
+        - kind: block
+        - regex: '^statement\b'
+        - has: { stopBy: end, kind: attribute, regex: '^actions\s*=.*sts:AssumeRoleWithWebIdentity' }
+        - any:
+            - not: { regex: ':sub"' }
+            - has: { stopBy: end, kind: block, regex: '(?s)^condition\b.*:sub".*"[^"]*\*[^"]*"' }
+    - all:
+        - kind: block
+        - regex: '^resource\s+"google_iam_workload_identity_pool_provider"'
+        - not: { has: { stopBy: end, kind: attribute, regex: '^attribute_condition\s*=' } }
+    - all:
+        - kind: attribute
+        - regex: '^member\s*=\s*"principalSet://.*/\*"$'
+---
+id: stored-cloud-key-in-workflow
+language: yaml
+severity: error
+message: "R:a-workload-holds-no-stored-key. Exchange the workflow's own OIDC token for short-lived credentials."
+rule:
+  kind: block_mapping_pair
+  regex: '^["'']?(aws[-_]secret[-_]access[-_]key|AWS_SECRET_ACCESS_KEY|credentials_json|service_account_key|AZURE_CREDENTIALS|AZURE_CLIENT_SECRET|GOOGLE_CREDENTIALS|GCP_SA_KEY|GCLOUD_SERVICE_KEY|creds)["'']?:\s*["'']?\$\{\{\s*secrets\.'
+---
+id: long-lived-key-made
+language: hcl
+severity: error
+message: "R:a-workload-holds-no-stored-key, R:a-credential-expires-and-has-an-owner. This makes a key that does not end. Use a role, or workload identity."
+rule:
+  kind: block
+  regex: '^resource\s+"(aws_iam_access_key|google_service_account_key|aws_iam_service_specific_credential)"'
+---
+id: secret-without-end
+language: hcl
+severity: error
+message: "R:a-credential-expires-and-has-an-owner. Give it an end."
+rule:
+  kind: block
+  regex: '^resource\s+"(azuread_application_password|azuread_service_principal_password|github_actions_registration_token|gitlab_(project|group|personal)_access_token|tls_self_signed_cert)"'
+  not: { has: { stopBy: end, kind: attribute, regex: '^(end_date|end_date_relative|expires_at|rotate_when_changed|rotation_configuration|validity_period_hours)\s*=' } }
+---
+id: standing-grant-to-a-person
+language: hcl
+severity: error
+message: "R:standing-privilege-is-elevation-that-expires, R:a-grant-ends-when-its-reason-ends. A person has this for ever. Give it to a group with elevation, or add a condition with an end."
+rule:
+  kind: block
+  any:
+    - { regex: '^resource\s+"google_(project|folder|organization)_iam_(member|binding)"', has: { stopBy: end, kind: attribute, regex: '"user:' } }
+    - { regex: '^resource\s+"aws_iam_user_(policy_attachment|policy)"' }
+  not: { has: { stopBy: end, kind: block, regex: '^condition\b' } }
+---
+id: grant-made-by-hand
+language: bash
+severity: error
+message: "R:an-iam-change-is-reviewed-as-code. Write the grant in the infrastructure code, so that it has a diff and a reviewer."
+rule:
+  any:
+    - { kind: command, regex: '^aws\s+iam\s+(attach|put|create|update|add|detach|delete)-\S*(policy|role|user|group|access-key)' }
+    - { kind: command, regex: '^gcloud\b.*\s(add|remove|set)-iam-policy(-binding)?\b' }
+    - { kind: command, regex: '^az\s+(role\s+assignment|ad\s+app\s+credential)\s+(create|delete|reset)' }
+    - { kind: command, regex: '^kubectl\s+create\s+(cluster)?rolebinding\b' }
+---
+id: fork-code-with-secrets
+language: yaml
+severity: error
+message: "R:a-forks-code-never-runs-with-your-secrets. This runs a stranger's files with your token. Use pull_request, or split the job."
+rule:
+  kind: block_mapping_pair
+  regex: '^["'']?(ref|repository)["'']?:\s*.*(github\.event\.pull_request\.(head\.(sha|ref|repo\.full_name)|number|merge_commit_sha)|github\.head_ref|github\.event\.workflow_run\.head_(sha|branch|repository\.full_name)|refs/pull/)'
+  inside:
+    stopBy: end
+    kind: stream
+    has: { stopBy: end, kind: block_mapping_pair, regex: '^["'']?on["'']?:(.|\n)*\b(pull_request_target|workflow_run)\b' }
+---
+id: ldap-filter-from-text-go
+language: Go
+severity: error
+message: "R:text-in-an-ldap-filter-is-escaped. Escape each value with ldap.EscapeFilter."
+rule:
+  kind: call_expression
+  has: { field: function, regex: '^fmt\.Sprintf$' }
+  regex: '^fmt\.Sprintf\([`"][^`"]*\([&|!(]*[A-Za-z]+=\*?%[sv]'
+  not: { regex: 'EscapeFilter' }
+---
+id: ldap-filter-from-text-py
+language: Python
+severity: error
+message: "R:text-in-an-ldap-filter-is-escaped. Escape each value with escape_filter_chars."
+rule:
+  any:
+    - { kind: string, regex: '^[rR]?[fF][rR]?["''].*\((uid|cn|mail|sAMAccountName|userPrincipalName|member|memberUid|memberOf|objectClass)=\*?\{' }
+    - { kind: binary_operator, regex: '^["''].*\((uid|cn|mail|sAMAccountName|userPrincipalName|member|memberUid|memberOf)=\*?%s' }
+  not: { regex: 'escape_filter_chars|filter_format' }

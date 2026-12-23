@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A panic kills the process without unwinding: nothing that must happen may live only in a destructor [R:a-rattle-panic-runs-no-destructor]
 
+> Partly held by compiler:the prover, #![never_panics] + pack-detector:rattle_gate.py roots where the controls pack is installed; whether outside state survives a death without destructors is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), rattle/docs/GUIDE.md (Panics abort, Threads) and rattle/docs/REFERENCE.md (A panic aborts) -- read 2026-12-21.
 
 There is no unwinding in Rattle. A panic, on any thread, ends the **process** by `SIGILL`, and no
@@ -29,4 +31,4 @@ destructor runs.
 Failure-mode check, for each destructor: **if the process vanished on the line before it, what stays
 wrong, and who repairs it?**
 
-<!-- relearn:generated v0.1.0 sha256=88714ae2b27ab78ad137c45c88ab6f494abb06ed3c7698346515d32e72e7d764 rules=R:a-rattle-panic-runs-no-destructor -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=a2726826ee945b7a4a961a7f91cd6ac26833f032d15f364f5568a70a69554faf rules=R:a-rattle-panic-runs-no-destructor -- DO NOT EDIT; regenerate with `relearn build` -->

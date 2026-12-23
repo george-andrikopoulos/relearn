@@ -6,7 +6,7 @@ home = { kind = "domain", name = "rattle" }
 created = "2026-12-21"
 origin = "codified"
 source = "anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), the root agent instructions, skills/rattle/SKILL.md and skills/antt/SKILL.md -- read 2026-12-21"
-status = { kind = "active" }
+status = { kind = "partial", by = "compiler:the prover", uncovered = "whether a name was looked up before it cost a build", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the Rattle set, four days after the language was released. The repository's own agent instructions open by saying that neither language is Rust, Lean or Agda, and that the matching skill is to be read first. This rule leads because every other rule in the set names syntax a reader would otherwise guess."
 +++
 

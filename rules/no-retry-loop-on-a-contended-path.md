@@ -7,7 +7,7 @@ applies_to = ["rust", "java"]
 created = "2026-09-18"
 origin = "codified"
 source = "Dmitry Vyukov, Intrusive MPSC node-based queue, 1024cores (sites.google.com/site/1024cores); corrected 2026-12-23 on JDK 25, from a run of both pushes at 1 to 16 threads on x86"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:HotPathRetries + lint:clippy.toml, compare_exchange", uncovered = "a contended path that nobody marked @HotPath", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-09-18 while introducing multi-producer queue work, when the low-latency domain was found to hold two rules -- both about how to reason about a mechanism -- and nothing at all about the mechanisms themselves. The reasoning rules say choose by measured cost and answer a requirement at its own layer; neither states what the measurement is supposed to find, so the domain could criticise a choice it had no vocabulary to make."
 +++
 

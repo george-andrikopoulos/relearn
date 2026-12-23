@@ -5,7 +5,7 @@ error_class = "Taking a request body as raw JSON, or as a struct of strings and 
 home = { kind = "domain", name = "http-api" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:clippy::disallowed_types + lint:body-without-schema-js + pack-test:blackbox:a-request-is-parsed-before-the-handler", uncovered = "a request type of plain strings and numbers whose range the handler checks", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the HTTP API set. With axum 0.8.9, a body holding the extra field `\"admin\": true` was answered with 200, and with 422 once the type said `deny_unknown_fields`."
 +++
 

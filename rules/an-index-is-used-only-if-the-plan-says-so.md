@@ -6,7 +6,7 @@ home = { kind = "domain", name = "sql" }
 created = "2026-12-21"
 origin = "codified"
 source = "SQLite EXPLAIN QUERY PLAN; SQLite Foreign Key Support, section 3; PostgreSQL 19 documentation, Constraints, Foreign Keys -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0, SQLite 3.55.0 and MySQL 9.7.4, and the PostgreSQL 18 release notes, 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:Relearn_RL10 + pack-test:law:no_scan + pack-test:schema:foreign_key_with_no_index_on_the_child", uncovered = "a query whose plan no test pins", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the SQL set. Reproduced on SQLite: `date(at) = ?` scanned where a range on `at` searched, an index on (a, b) was not used for b alone, and `LIKE 'ab%'` scanned under the default collation."
 +++
 

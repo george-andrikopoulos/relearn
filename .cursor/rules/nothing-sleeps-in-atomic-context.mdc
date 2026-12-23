@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Call nothing that may sleep while holding a spinlock, in an interrupt, or inside an RCU read section [R:nothing-sleeps-in-atomic-context]
 
+> Partly held by lint:sleep_in_atomic.cocci + pack-test:debug kernel in a VM where the controls pack is installed; whether a call that sleeps in another function runs on a path no test reached is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Linux Documentation/kernel-hacking/locking.rst (Unreliable Guide To Locking), at docs.kernel.org; include/linux/kernel.h and lib/Kconfig.debug in Ubuntu linux-headers-6.8.0-155-generic -- read, and the build below run with gcc 13.3.0 under WSL, nothing loaded, 2026-12-21; reproduced on a 7.0.14 debug kernel in a virtual machine, 2026-12-23.
 
 The compiler and modpost do not know which context a function runs in. Only a kernel built with
@@ -46,4 +48,4 @@ The choice of lock for each context is `[R:a-spinlock-disables-every-context-tha
 
 The kernel that reports this class is `[R:a-module-is-tested-on-a-debug-kernel]`.
 
-<!-- relearn:generated v0.1.0 sha256=327ed1300e4d538a11a3a0bcd6663cb232a1b46b6877e1a3103d721a7227797c rules=R:nothing-sleeps-in-atomic-context -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=e31c47d60894dc80ee7db4753b055ed2d2c8b946c44272ef59c1ddab71c297c9 rules=R:nothing-sleeps-in-atomic-context -- DO NOT EDIT; regenerate with `relearn build` -->

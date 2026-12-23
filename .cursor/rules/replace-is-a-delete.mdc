@@ -6,6 +6,8 @@ alwaysApply: false
 
 # `INSERT OR REPLACE` deletes the old row first: use `ON CONFLICT DO UPDATE` [R:replace-is-a-delete]
 
+> Partly held by lint:Relearn_RL04 + pack-property:law:upsert_keeps_the_rest where the controls pack is installed; an upsert that an ORM or a string in the program makes is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from SQLite ON CONFLICT clause; SQLite UPSERT -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on MySQL 9.7.4, 2026-12-23.
 
 ```sql
@@ -28,4 +30,4 @@ ON CONFLICT (key) DO UPDATE SET value = excluded.value;
 
 Failure-mode check: **what happens to the columns and the child rows that this statement does not mention?**
 
-<!-- relearn:generated v0.1.0 sha256=1fda6bf043329a3c4d0c2dedfa91ccdc115c86438790ed8b0267a8d03c0fba34 rules=R:replace-is-a-delete -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=48069043fef64cbc16d8e1c8d31d532df77638f1732db5da54b70144fb6debe7 rules=R:replace-is-a-delete -- DO NOT EDIT; regenerate with `relearn build` -->

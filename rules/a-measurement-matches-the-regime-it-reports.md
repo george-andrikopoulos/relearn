@@ -7,7 +7,7 @@ applies_to = ["rust", "java"]
 created = "2026-09-18"
 origin = "codified"
 source = "JMH and its samples (Aleksey Shipilev), whose existence is the standing claim that a hand-rolled microbenchmark on the JVM is wrong by default"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:BenchmarkRegime + type:measure::Measured<Warm> for a Budget<Cold> + pack-test:machine::Ready refuses", uncovered = "whether the regime a benchmark states is the one production has", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-09-18 from the same review. It is stated in both directions deliberately -- the forgotten warm-up is the well-known half and is caught in review; the unwanted warm-up is the half nobody calls a mistake, and it is how a path that is cold every time it matters comes to be reported by its warm number."
 +++
 

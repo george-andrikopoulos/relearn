@@ -6,6 +6,8 @@ alwaysApply: false
 
 # In SQLite a column's type is a hint: create every table `STRICT` [R:a-column-type-is-a-hint-unless-strict]
 
+> Partly held by lint:clippy::disallowed_methods + pack-test:schema:not_strict where the controls pack is installed; dates, booleans and decimals kept as `TEXT` or `INTEGER`, which each reader has to parse is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from SQLite STRICT Tables; SQLite Quirks, Double-quoted String Literals Are Accepted -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
 
 ```sql
@@ -29,4 +31,4 @@ CREATE TABLE shift (
 
 Failure-mode check: **what stops a string being stored in this number column?**
 
-<!-- relearn:generated v0.1.0 sha256=e5eec066975b576a475dbf86c47f5d3f956dcf773ded086b956acfff3c0ab50d rules=R:a-column-type-is-a-hint-unless-strict -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=66865c19a6cf0d3ed9d9e87d4b9581efd227f39c1fc828e82096f7674ec9e5b4 rules=R:a-column-type-is-a-hint-unless-strict -- DO NOT EDIT; regenerate with `relearn build` -->

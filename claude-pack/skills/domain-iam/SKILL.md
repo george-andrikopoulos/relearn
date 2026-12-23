@@ -1,11 +1,13 @@
 ---
 name: domain-iam
-description: "Engineering discipline for working in iam. Covers: a credential expires and has an owner; a disabled account loses its sessions and tokens; a federated trust pins the subject; a forks code never runs with your secrets; a grant ends when its reason ends; a grant is derived from use; a one time code is spent in one step; a passkey is two factors only with uv; a principal is one human or one workload; a secret is compared in constant time; a sign in starts a new session; a token is verified not decoded; a webauthn ceremony is verified server side; a workload holds no stored key; an answer does not say who has an account; an email address is not an identity; an iam change is reviewed as code; an ldap bind needs a password; an oauth client uses pkce and exact redirects; authorization is per object and fails closed; phishing resistant means origin bound; recovery is the weakest authenticator; standing privilege is elevation that expires; text in an ldap filter is escaped"
+description: "Engineering discipline for working in iam. Covers: an iam change is reviewed as code; a credential expires and has an owner; a disabled account loses its sessions and tokens; a federated trust pins the subject; a forks code never runs with your secrets; a grant ends when its reason ends; a grant is derived from use; a one time code is spent in one step; a passkey is two factors only with uv; a principal is one human or one workload; a secret is compared in constant time; a sign in starts a new session; a token is verified not decoded; a webauthn ceremony is verified server side; a workload holds no stored key; an answer does not say who has an account; an email address is not an identity; an ldap bind needs a password; an oauth client uses pkce and exact redirects; authorization is per object and fails closed; phishing resistant means origin bound; recovery is the weakest authenticator; standing privilege is elevation that expires; text in an ldap filter is escaped"
 ---
 
 # domain: iam rules
 
 ## Every credential that cannot be federated expires, has a named owner, and can be revoked without an outage [R:a-credential-expires-and-has-an-owner]
+
+> Partly held by type:E0061 + lint:secret-without-end + pack-detector:grants-check:a-credential-expires-and-has-an-owner where the controls pack is installed; a key that no export lists, and a rotation that nobody has tried is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from NIST SP 800-57 Part 1, Recommendation for Key Management (cryptoperiods); OWASP Secrets Management Cheat Sheet; extended from commits vaultwarden f1ff613; casdoor dc906f06; kratos e6af6db3; supabase auth cf74a14; cal.com 613e9f078, read 2026-12-23.
 
@@ -37,6 +39,8 @@ Failure-mode check: **if this credential leaked an hour ago, who would be paged,
 it stops working?**
 
 ## Disabling an account or changing its password ends every session and token it has [R:a-disabled-account-loses-its-sessions-and-tokens]
+
+> Partly held by pack-test:blackbox:a-disabled-account-loses-its-sessions-and-tokens where the controls pack is installed; a kind of credential that the test does not name, and a token checked without the database is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits argo-cd 20ed703e0; authentik 7329df298, 5ebcd8342; zitadel 1494f91f8; grafana a3a7916597; gitea 688d4a1f7, c43eb7c33; vaultwarden 448e6ac, f1ff613; mastodon 844870273, 5fb1c3e93; better-auth 67743ed6e; immich 382481735 -- read 2026-12-23.
 
@@ -73,6 +77,8 @@ When to disable is `[R:a-grant-ends-when-its-reason-ends]`. The new identifier i
 `[R:a-sign-in-starts-a-new-session]`.
 
 ## A federated trust names exactly which workload may assume it, by issuer, audience and subject [R:a-federated-trust-pins-the-subject]
+
+> Partly held by lint:federated-trust-without-subject-json + lint:federated-trust-without-subject-hcl where the controls pack is installed; a trust made in a console, and a name that was freed and taken by somebody else is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from GitHub Docs, Security hardening with OpenID Connect (the sub claim, its customisation, and the repository_id and repository_owner_id claims); AWS IAM User Guide, creating a role for OIDC federation; Google Cloud, Workload Identity Federation with deployment pipelines (attribute conditions).
 
@@ -116,6 +122,8 @@ token that satisfies this condition?**
 
 ## Code from a fork runs without your secrets and without a token that can write [R:a-forks-code-never-runs-with-your-secrets]
 
+> Partly held by lint:fork-code-with-secrets where the controls pack is installed; a fork's code fetched in a `run:` step, its artifact, and a machine of your own is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits dgraph 4543aab; boa c9aaad1; cue 61bcbc9; materialize deb8d58a; langchain 1a95252f0; grafana cd5c383c0a; prisma e58b9dacd; checkout f9e715a -- read 2026-12-23.
 
 On GitHub, `pull_request` from a fork gets no secrets and a token that only reads. `pull_request_target` and
@@ -150,6 +158,8 @@ The token's size is `[R:a-grant-is-derived-from-use]`. A title spliced into `run
 
 ## Every grant is tied to the reason it exists, and is removed automatically when that reason ends [R:a-grant-ends-when-its-reason-ends]
 
+> Partly held by pack-detector:grants-check:a-grant-ends-when-its-reason-ends where the controls pack is installed; an account in a system that the export does not cover is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from NIST SP 800-53 Rev. 5, AC-2 Account Management (including disabling inactive accounts); RFC 7643 and RFC 7644, System for Cross-domain Identity Management (SCIM).
 
 Access that has no recorded reason has no condition for removal, so it is never removed.
@@ -175,6 +185,8 @@ Failure-mode check: **if this person changed teams today, which of their grants 
 in a month, and why?**
 
 ## A permission set is derived from what the principal actually does, never granted by wildcard or by a broad built-in role [R:a-grant-is-derived-from-use]
+
+> Partly held by lint:aws-grant-of-everything-json + lint:aws-grant-of-everything-hcl + lint:aws-grant-of-everything-yaml where the controls pack is installed; a long list of named actions that nobody uses, and `"Resource": "*"` is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from AWS IAM User Guide, Security best practices in IAM, and IAM Access Analyzer policy generation; Google Cloud, IAM role recommendations and the guidance against basic roles; Microsoft Azure RBAC best practices.
 
@@ -204,6 +216,8 @@ Failure-mode check: **if this principal's credentials were stolen now, what coul
 its job never does?**
 
 ## Spend a one-time code in the same step that accepts it [R:a-one-time-code-is-spent-in-one-step]
+
+> Partly held by type:E0382 + type:TS2673 + pack-test:blackbox:a-one-time-code-is-spent-in-one-step where the controls pack is installed; a store behind the type that reads first and deletes afterwards is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits keycloak 11c147887a (CVE-2026-118030), 641c549949; dex da93fee; gitea f3bdcc58a, a5a323ccc; authelia 5d3e7a018 -- read 2026-12-23; extended from commits supabase auth bdbf01e; node-oidc-provider 9fec9d67, 5f95881a; better-auth 54c1b693c, read 2026-12-23.
 
@@ -242,6 +256,8 @@ The database half is `[R:a-write-checks-how-many-rows-it-changed]`. Codes in OAu
 
 ## A passkey counts as multi-factor only when the server requires and checks the user-verified flag [R:a-passkey-is-two-factors-only-with-uv]
 
+> Partly held by type:E0308 + lint:user-verification-not-required + pack-test:blackbox:a-passkey-is-two-factors-only-with-uv where the controls pack is installed; an option that is left out, and the registration of a key is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from W3C Web Authentication Level 3 (user presence and user verification, the authenticator data flags, UserVerificationRequirement); NIST SP 800-63B-4 (multi-factor cryptographic authenticators).
 
 WebAuthn reports two different facts. **User presence** (`UP`, flag bit 0) means someone touched
@@ -266,6 +282,8 @@ Failure-mode check: **if someone picked this authenticator up off a desk, what w
 need in order to sign in?**
 
 ## Every principal is exactly one human or one workload; nothing is shared, and neither borrows the other's credentials [R:a-principal-is-one-human-or-one-workload]
+
+> Partly held by type:E0308 + pack-detector:grants-check:a-principal-is-one-human-or-one-workload where the controls pack is installed; a password that several people share, which every record shows as one user is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from NIST SP 800-53 Rev. 5, AC-2 Account Management, IA-2 Identification and Authentication (Organizational Users) and IA-9 Service Identification and Authentication; CIS Controls v8, Control 5 Account Management.
 
@@ -292,6 +310,8 @@ Failure-mode check: **for the last privileged action in this log, can I name the
 one deployment that took it?**
 
 ## Compare a secret with a function that takes the same time for every wrong answer [R:a-secret-is-compared-in-constant-time]
+
+> Partly held by type:E0369 + type:TS2367 + lint:secret-compared-py where the controls pack is installed; a secret kept as plain text under another name, and a comparison made by a query is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits casdoor 5b3bc2b9; better-auth ed7b6c9ac; authelia c310049fa; authentik b32f33b6f, 28a07c7eb; oauth2-proxy ad57a93; mattermost 414fadb35; grafana 053868f593; jose 96b2d47; keycloak ecb3abbf3f; hono 91def7ca; node-oidc-provider 7d964caa -- read 2026-12-23.
 
@@ -324,6 +344,8 @@ Failure-mode check: **for each `==` with a secret on one side: who may call it, 
 Storing only the hash is also in `[R:a-one-time-code-is-spent-in-one-step]`.
 
 ## A sign-in starts a new session, with a new identifier [R:a-sign-in-starts-a-new-session]
+
+> Partly held by type:E0382 + pack-test:blackbox:a-sign-in-starts-a-new-session where the controls pack is installed; a new password or a higher right in the middle of a session is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits passport 7e9b9cf, a77271f; gitea bcc13f388; grafana 1e5778174c; authelia 3816aa4df, bf517e6bd -- read 2026-12-23.
 
@@ -361,6 +383,8 @@ What else ends a session is `[R:a-credential-expires-and-has-an-owner]`.
 
 ## A bearer token is verified -- signature under a pinned algorithm, issuer, audience and time -- before any claim in it is read [R:a-token-is-verified-not-decoded]
 
+> Partly held by type:E0599 + lint:token-decoded-js + pack-test:blackbox:a-token-is-verified-not-decoded where the controls pack is installed; claims read with base64 by hand, and a wrong issuer or key in the configuration is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from RFC 7519, JSON Web Token; RFC 8725, JSON Web Token Best Current Practices; RFC 7517, JSON Web Key; extended from commits keycloak 068526593d, read 2026-12-23.
 
 Base64 is not a signature. Every claim in a token is attacker-controlled text until the signature has
@@ -394,6 +418,8 @@ The key's source is a case of `[R:anchor-outside-the-checked-partys-reach]`; the
 `[R:parse-dont-validate]`; the lifetime, of `[R:a-credential-expires-and-has-an-owner]`.
 
 ## A WebAuthn ceremony is verified on the server against a challenge it issued, the expected origin and RP ID, the flags it requires, and the credential it stored [R:a-webauthn-ceremony-is-verified-server-side]
+
+> Partly held by lint:webauthn-by-hand + pack-test:blackbox:a-webauthn-ceremony-is-verified-server-side where the controls pack is installed; the registration of a key: its attestation, its CBOR and its counter is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from W3C Web Authentication Level 3, Registering a New Credential and Verifying an Authentication Assertion (the relying-party operations); FIDO Alliance, Client to Authenticator Protocol (CTAP) 2.
 
@@ -434,6 +460,8 @@ origin, which check refuses it?**
 
 ## A workload authenticates by the identity its platform attests, never by a key copied into it [R:a-workload-holds-no-stored-key]
 
+> Partly held by lint:stored-cloud-key-in-workflow + lint:long-lived-key-made where the controls pack is installed; a key under another name, on a server or in a container is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Google Cloud, Workload Identity Federation and Best practices for managing service account keys; AWS IAM User Guide, OIDC federation and EKS Pod Identity; Microsoft Entra Workload ID, workload identity federation; the SPIFFE specification.
 
 A workload's identity is something its platform can prove, not something you hand it. Every
@@ -467,6 +495,8 @@ would still authenticate?**
 
 ## Answer the same, in the same time, whether or not the account exists [R:an-answer-does-not-say-who-has-an-account]
 
+> Partly held by pack-test:blackbox:an-answer-does-not-say-who-has-an-account where the controls pack is installed; a page that the test does not name, and a difference too small for a stopwatch is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits keycloak 72baa368c1, a46b9453ec; authelia e95c6a294, 9a8c6602d; better-auth caf9ceeea; vaultwarden 88bea44; gitea 2cb5ec598; discourse 5b9da3ab3b -- read 2026-12-23.
 
 The words "wrong user name or password" are the same for both. The time is not: a password hash is slow on
@@ -499,6 +529,8 @@ The error text is `[R:an-error-answer-hides-the-cause]`. The comparison is
 `[R:a-secret-is-compared-in-constant-time]`.
 
 ## Know a user by issuer and subject, never by an email address [R:an-email-address-is-not-an-identity]
+
+> Partly held by type:E0599 + type:TS2345 + pack-test:blackbox:an-email-address-is-not-an-identity where the controls pack is installed; an invitation or a reset that finds the account by its address is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits casdoor 7c6e5206, 1a406376, d929e6a2; cal.com 9ae238175; zitadel 2ad5cf14, dbbab754; supabase auth deb6d9e; vaultwarden 8835ccb; kratos 8e29b68a; grafana b1fc0861f1; better-auth da7e50bee; OpenID Connect Core 5.7 and 8.1 -- read 2026-12-23.
 
@@ -565,6 +597,8 @@ the reviewer and the reason?**
 
 ## Refuse an empty password before an LDAP bind [R:an-ldap-bind-needs-a-password]
 
+> Partly held by type:E0308 + pack-test:blackbox:an-ldap-bind-needs-a-password where the controls pack is installed; another place in the program that binds is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits dex 6e3e174; vault 0699b2150; gitea f0a989c1d -- read 2026-12-23; RFC 4513 5.1.2.
 
 A bind with a name and no password is a legal request for an anonymous connection. Some servers grant it,
@@ -589,6 +623,8 @@ Failure-mode check: **which line refuses the empty password, and does it run bef
 The search before the bind is `[R:text-in-an-ldap-filter-is-escaped]`.
 
 ## An OAuth client uses the authorization code flow with PKCE, exact redirect-URI matching and state and nonce, never the implicit or password grants [R:an-oauth-client-uses-pkce-and-exact-redirects]
+
+> Partly held by type:E0451 + lint:oauth-weak-flow + pack-test:blackbox:an-oauth-client-uses-pkce-and-exact-redirects where the controls pack is installed; the addresses registered at the provider, and a `nonce` that nobody compares is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from RFC 9700, Best Current Practice for OAuth 2.0 Security; RFC 7636, Proof Key for Code Exchange; OpenID Connect Core 1.0; RFC 9449, OAuth 2.0 Demonstrating Proof of Possession (DPoP).
 
@@ -620,6 +656,8 @@ Failure-mode check: **if an attacker obtained the authorization code from a log 
 stops them redeeming it?**
 
 ## Authorization is decided per request, per object, in one place, and anything it cannot answer is a deny [R:authorization-is-per-object-and-fails-closed]
+
+> Partly held by type:E0616 + type:TS2339 + pack-test:blackbox:authorization-is-per-object-and-fails-closed where the controls pack is installed; a policy that is wrong, and a route or list that the test does not name is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from OWASP API Security Top 10 (2023), API1 Broken Object Level Authorization and API5 Broken Function Level Authorization; OWASP Authorization Cheat Sheet; extended from commits keycloak f2326fc9f4, 6619484c65, f115df863f; authentik 5a185bbb5; gitea a5a323ccc; authelia b8985b57b, b6d1d60ba, read 2026-12-23; extended from commits supabase auth b6878c2; next-auth d008b9b7, read 2026-12-23.
 
@@ -657,6 +695,8 @@ Failure-mode check: **if I change the ID in this request to one I do not own, wh
 
 ## Phishing-resistant MFA is FIDO2/WebAuthn or PKI bound to the origin; a code the user can type or a prompt they can approve is not [R:phishing-resistant-means-origin-bound]
 
+> Partly held by type:E0004 + type:E0423 where the controls pack is installed; what the provider or a report calls phishing-resistant is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from NIST SP 800-63B-4, Digital Identity Guidelines: Authentication and Authenticator Management (phishing resistance, AAL2 and AAL3, syncable authenticators); CISA, Implementing Phishing-Resistant MFA (fact sheet, 2022); OMB M-22-09; W3C Web Authentication Level 3.
 
 A factor resists phishing when the secret it proves cannot be presented to the wrong site, even by
@@ -691,6 +731,8 @@ what would the attacker still be missing?**
 
 ## Account recovery is an authenticator, and an account is only as strong as its weakest enrolled method or recovery path [R:recovery-is-the-weakest-authenticator]
 
+> Partly held by type:E0423 + pack-test:blackbox:recovery-is-the-weakest-authenticator where the controls pack is installed; the help desk is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from NIST SP 800-63B-4 (multiple authenticators and account recovery); CISA, Implementing Phishing-Resistant MFA (fact sheet, 2022).
 
 An account's strength is the minimum over every way in. A phishing-resistant sign-in with an SMS
@@ -716,6 +758,8 @@ next?**
 
 ## Administrative access is elevated just in time, for a stated reason, and expires; standing admin is reserved for monitored break-glass accounts [R:standing-privilege-is-elevation-that-expires]
 
+> Partly held by type:E0308 + lint:standing-grant-to-a-person + pack-detector:grants-check:standing-privilege-is-elevation-that-expires where the controls pack is installed; a grant to a group whose members are permanent, and rights on servers is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from NIST SP 800-207, Zero Trust Architecture; NIST SP 800-53 Rev. 5, AC-6 Least Privilege; Microsoft Entra, Privileged Identity Management and emergency access account guidance.
 
 Privilege that is always on is always available to whoever holds the session. Make it something
@@ -739,6 +783,8 @@ Failure-mode check: **if an administrator's laptop were compromised right now, w
 attacker do without triggering an approval or an alert?**
 
 ## Escape a value for the place in LDAP where it goes: a filter, a name, or neither [R:text-in-an-ldap-filter-is-escaped]
+
+> Partly held by type:E0423 + lint:ldap-filter-from-text-go + pack-test:blackbox:text-in-an-ldap-filter-is-escaped where the controls pack is installed; a filter put together with `+` or in a variable is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits gitea 6efbe4943; keycloak c8009b4627; authentik a1076d784; dex 3705207, for the password; metabase 51bb58265c and vault eadbe9650, for a name -- read 2026-12-23; RFC 4514 2.4; RFC 4515 3.
 
@@ -765,4 +811,4 @@ Failure-mode check: **what does this search find for a user named `*`?**
 
 The rule for SQL is `[R:a-value-is-bound-never-spliced]`.
 
-<!-- relearn:generated v0.1.0 sha256=7ad0d4139f6cc1e8c35768aba177b8194e53e89e1f915a103af0970925d8f955 rules=R:a-credential-expires-and-has-an-owner,R:a-disabled-account-loses-its-sessions-and-tokens,R:a-federated-trust-pins-the-subject,R:a-forks-code-never-runs-with-your-secrets,R:a-grant-ends-when-its-reason-ends,R:a-grant-is-derived-from-use,R:a-one-time-code-is-spent-in-one-step,R:a-passkey-is-two-factors-only-with-uv,R:a-principal-is-one-human-or-one-workload,R:a-secret-is-compared-in-constant-time,R:a-sign-in-starts-a-new-session,R:a-token-is-verified-not-decoded,R:a-webauthn-ceremony-is-verified-server-side,R:a-workload-holds-no-stored-key,R:an-answer-does-not-say-who-has-an-account,R:an-email-address-is-not-an-identity,R:an-iam-change-is-reviewed-as-code,R:an-ldap-bind-needs-a-password,R:an-oauth-client-uses-pkce-and-exact-redirects,R:authorization-is-per-object-and-fails-closed,R:phishing-resistant-means-origin-bound,R:recovery-is-the-weakest-authenticator,R:standing-privilege-is-elevation-that-expires,R:text-in-an-ldap-filter-is-escaped -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=776a25387bc426e70f8c265a9aba27ec54329f89c68f439c2e4734447605cff2 rules=R:a-credential-expires-and-has-an-owner,R:a-disabled-account-loses-its-sessions-and-tokens,R:a-federated-trust-pins-the-subject,R:a-forks-code-never-runs-with-your-secrets,R:a-grant-ends-when-its-reason-ends,R:a-grant-is-derived-from-use,R:a-one-time-code-is-spent-in-one-step,R:a-passkey-is-two-factors-only-with-uv,R:a-principal-is-one-human-or-one-workload,R:a-secret-is-compared-in-constant-time,R:a-sign-in-starts-a-new-session,R:a-token-is-verified-not-decoded,R:a-webauthn-ceremony-is-verified-server-side,R:a-workload-holds-no-stored-key,R:an-answer-does-not-say-who-has-an-account,R:an-email-address-is-not-an-identity,R:an-iam-change-is-reviewed-as-code,R:an-ldap-bind-needs-a-password,R:an-oauth-client-uses-pkce-and-exact-redirects,R:authorization-is-per-object-and-fails-closed,R:phishing-resistant-means-origin-bound,R:recovery-is-the-weakest-authenticator,R:standing-privilege-is-elevation-that-expires,R:text-in-an-ldap-filter-is-escaped -- DO NOT EDIT; regenerate with `relearn build` -->

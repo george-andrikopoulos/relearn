@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Take a lock shared with an interrupt or a softirq with the variant that disables that context [R:a-spinlock-disables-every-context-that-takes-it]
 
+> Partly held by type:irq_lock.h + lint:irq_shared_lock.cocci where the controls pack is installed; whether a lock's type names every context that takes it, across files is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Linux Documentation/kernel-hacking/locking.rst (Unreliable Guide To Locking), Locking Between User Context and Softirqs, Hard IRQ Context, and the minimum-requirements table, at docs.kernel.org -- read 2026-12-21; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21; each wrong form reported by lockdep, and the _bh and irqsave forms clean, on a 7.0.14 debug kernel in a virtual machine, 2026-12-23.
 
 A spinlock does not stop the CPU from being interrupted. If the interrupt handler takes the lock
@@ -48,4 +50,4 @@ Failure-mode check, for each lock: **which contexts take it, and does every one 
 
 What may not be called under any spinlock is `[R:nothing-sleeps-in-atomic-context]`.
 
-<!-- relearn:generated v0.1.0 sha256=e3157e0ced186c76bb1f988ae6c38c35c55d20ff8a0e289388c96c83301be6e8 rules=R:a-spinlock-disables-every-context-that-takes-it -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=67c95552ff2a75fa1e1c163b53fd6f2c37981b11c7b6ba39d02347cd49c72a0a rules=R:a-spinlock-disables-every-context-that-takes-it -- DO NOT EDIT; regenerate with `relearn build` -->

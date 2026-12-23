@@ -6,7 +6,7 @@ home = { kind = "domain", name = "iam" }
 created = "2026-12-12"
 origin = "codified"
 source = "NIST SP 800-53 Rev. 5, AC-2 Account Management (including disabling inactive accounts); RFC 7643 and RFC 7644, System for Cross-domain Identity Management (SCIM)"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-detector:grants-check:a-grant-ends-when-its-reason-ends", uncovered = "an account in a system that the export does not cover", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the IAM set. A grant with no recorded reason has no condition for its own removal, so it is removed only by a review -- and a reviewer shown a list of grants with no usage and no reason approves the list."
 +++
 

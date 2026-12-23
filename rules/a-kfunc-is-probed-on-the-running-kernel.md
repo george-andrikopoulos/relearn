@@ -6,7 +6,7 @@ home = { kind = "domain", name = "ebpf" }
 created = "2026-12-21"
 origin = "codified"
 source = "Linux kernel documentation, BPF > BPF Kernel Functions (kfuncs), 1. Introduction and 3. kfunc lifecycle expectations; libbpf src/bpf_helpers.h (bpf_ksym_exists, __ksym) at master -- read 2026-12-21. The helper and kfunc counts were observed on the running kernel's BTF; the C was not compiled"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-detector:object-gate.sh + pack-test:load-matrix.sh", uncovered = "whether a program that loads without the feature says so", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the eBPF set. On WSL2 kernel 6.6.114, the helper enum in the kernel's BTF and in the 6.8 UAPI header (linux-libc-dev 6.8.0-155) both end at id 211: new capability no longer arrives as helpers. It arrives as kfuncs such as bpf_rcu_read_lock and bpf_task_acquire, both present in this kernel's BTF, and the kernel documentation says a kfunc 'will never have any hard stability guarantees'."
 +++
 

@@ -1,0 +1,93 @@
+tag	kind	control-id	config-file	covers	uncovered
+a-return-address-is-parsed-before-it-is-followed	lint	clippy::disallowed_methods	rust/src/return_to.rs rust/clippy.toml	PART	a Location header written by hand, and a page of our own that redirects further
+a-return-address-is-parsed-before-it-is-followed	type	TS2345	ts/guards.ts	PART	res.redirect of a framework, and a Location header written by hand
+a-return-address-is-parsed-before-it-is-followed	property	whatever_is_given_the_browser_stays_on_our_site	rust/tests/laws.rs	PART	places that do not use SafeReturn
+a-return-address-is-parsed-before-it-is-followed	lint	redirect-to-request-value-js	ast-grep/http-api.yml	PART	a value that goes through a variable first
+a-return-address-is-parsed-before-it-is-followed	lint	redirect-to-request-value-py	ast-grep/http-api.yml	PART	a value that goes through a variable first
+a-return-address-is-parsed-before-it-is-followed	lint	redirect-to-request-value-go	ast-grep/http-api.yml	PART	a value that goes through a variable first
+a-return-address-is-parsed-before-it-is-followed	lint	return-address-by-prefix-js	ast-grep/http-api.yml	PART	a value that goes through a variable first
+a-return-address-is-parsed-before-it-is-followed	test	blackbox:a-return-address-is-parsed-before-it-is-followed	tests/blackbox.mjs	PART	addresses taken in a page that the target does not name
+a-cross-origin-grant-names-its-origins	lint	clippy::disallowed_methods	rust/src/who.rs rust/clippy.toml	PART	the header written by hand, and a grant made by a proxy
+a-cross-origin-grant-names-its-origins	test	an_origin_is_written_whole	rust/tests/laws.rs	PART	a named origin that has itself a hole
+a-cross-origin-grant-names-its-origins	lint	cors-any-origin-js	ast-grep/http-api.yml	PART	an origin tested with a loose pattern, and one kept in a variable
+a-cross-origin-grant-names-its-origins	lint	cors-any-origin-py	ast-grep/http-api.yml	PART	an origin tested with a loose pattern, and one kept in a variable
+a-cross-origin-grant-names-its-origins	lint	cors-any-origin-go	ast-grep/http-api.yml	PART	an origin tested with a loose pattern, and one kept in a variable
+a-cross-origin-grant-names-its-origins	lint	cors-any-origin-rust	ast-grep/http-api.yml	PART	an origin tested with a loose pattern, and one kept in a variable
+a-cross-origin-grant-names-its-origins	test	blackbox:a-cross-origin-grant-names-its-origins	tests/blackbox.mjs	PART	pages other than the one named personal
+a-forwarded-address-is-a-claim	type	E0423	rust/src/who.rs	PART	a handler that reads the header itself, and links built from Host
+a-forwarded-address-is-a-claim	type	TS2345	ts/guards.ts	PART	a function that still takes a string
+a-forwarded-address-is-a-claim	property	a_client_cannot_choose_its_address	rust/tests/laws.rs	PART	a wrong list of proxies
+a-forwarded-address-is-a-claim	lint	forwarded-header-read-js	ast-grep/http-api.yml	PART	the Host header, and a framework that reads the header for you; it also reports a proxy that reads it rightly
+a-forwarded-address-is-a-claim	lint	forwarded-header-read-py	ast-grep/http-api.yml	PART	the Host header, and a framework that reads the header for you; it also reports a proxy that reads it rightly
+a-forwarded-address-is-a-claim	lint	forwarded-header-read-go	ast-grep/http-api.yml	PART	the Host header, and a framework that reads the header for you; it also reports a proxy that reads it rightly
+a-forwarded-address-is-a-claim	test	blackbox:a-forwarded-address-is-a-claim	tests/blackbox.mjs	PART	audit logs, and pages the target does not name
+a-get-changes-nothing	type	E0061	rust/src/change.rs	PART	a function that changes something and does not ask for &Doing
+a-get-changes-nothing	type	TS2673	ts/guards.ts	PART	a function that changes something and does not ask for a Change
+a-get-changes-nothing	test	a_change_needs_a_user_a_key_a_method_and_our_own_page	rust/tests/laws.rs	PART	changes that do not go through Change
+a-get-changes-nothing	lint	get-route-that-acts-js	ast-grep/http-api.yml	PART	a GET whose path does not name its action
+a-get-changes-nothing	test	blackbox:a-get-changes-nothing	tests/blackbox.mjs	PART	changes that count() does not see
+a-handler-stops-when-its-client-leaves	type	E0423	rust/src/change.rs	PART	a step that does not ask for &Doing, and a process that dies between two steps
+a-handler-stops-when-its-client-leaves	test	work_goes_on_when_its_client_leaves	rust/tests/laws.rs	PART	work outside Change::run
+a-handler-stops-when-its-client-leaves	test	blackbox:a-handler-stops-when-its-client-leaves	tests/blackbox.mjs	PART	a gap that none of the 27 moments of leaving falls into
+a-list-comes-in-pages	type	E0277	rust/src/answer.rs	PART	a page read by OFFSET, and a query that reads every row before Page::new
+a-list-comes-in-pages	type	TS2345	ts/guards.ts	PART	a page read by OFFSET
+a-list-comes-in-pages	property	a_page_never_holds_more_than_was_asked	rust/tests/laws.rs	PART	lists that are no Page
+a-list-comes-in-pages	lint	page-by-offset-js	ast-grep/http-api.yml	PART	OFFSET in SQL text (the sql pack has RL06)
+a-list-comes-in-pages	test	blackbox:a-list-comes-in-pages	tests/blackbox.mjs	PART	lists that the target does not name
+a-local-server-checks-host-and-origin	test	a_local_server_knows_its_own_names	rust/tests/laws.rs	PART	a server that does not call LocalHosts::admits
+a-local-server-checks-host-and-origin	lint	dev-server-for-everybody	ast-grep/http-api.yml	PART	servers with no such option, and debug ports
+a-local-server-checks-host-and-origin	test	blackbox:a-local-server-checks-host-and-origin	tests/blackbox.mjs	PART	the WebSocket upgrade, and other ports of the tool
+a-path-has-one-form-before-it-is-judged	lint	raw-path-decides-js	ast-grep/http-api.yml	PART	a check in a proxy, and a path compared after another decoding; it also reports a prefix that only chooses a page
+a-path-has-one-form-before-it-is-judged	lint	raw-path-decides-go	ast-grep/http-api.yml	PART	a check in a proxy, and a path compared after another decoding; it also reports a prefix that only chooses a page
+a-path-has-one-form-before-it-is-judged	test	blackbox:a-path-has-one-form-before-it-is-judged	tests/blackbox.mjs	PART	paths that the target does not name, and spellings beyond the 22
+a-request-is-parsed-before-the-handler	type	E0277	rust/src/strict.rs	PART	a request type with String and integer fields that the handler then checks
+a-request-is-parsed-before-the-handler	lint	clippy::disallowed_types	rust/clippy.toml	PART	a body read as Bytes or String and parsed by hand
+a-request-is-parsed-before-the-handler	test	a_body_with_an_unknown_field_is_refused_at_any_depth	rust/tests/laws.rs	PART	query strings and forms
+a-request-is-parsed-before-the-handler	lint	body-without-schema-js	ast-grep/http-api.yml	PART	a body used with no type at all, and a schema that keeps unknown fields
+a-request-is-parsed-before-the-handler	lint	body-as-loose-json-rust	ast-grep/http-api.yml	PART	a body used with no type at all, and a schema that keeps unknown fields
+a-request-is-parsed-before-the-handler	test	blackbox:a-request-is-parsed-before-the-handler	tests/blackbox.mjs	PART	fields whose range is wrong
+a-retried-request-acts-once	type	E0061	rust/src/change.rs	PART	a key that is taken and not stored in the transaction of the effect
+a-retried-request-acts-once	test	blackbox:a-retried-request-acts-once	tests/blackbox.mjs	PART	the call to a partner behind the change, and a crash between effect and answer
+a-server-checks-the-address-it-connects-to	lint	clippy::disallowed_methods	rust/src/client.rs rust/clippy.toml	PART	other clients than reqwest, and a public address that is ours
+a-server-checks-the-address-it-connects-to	test	every_inside_address_is_known_in_both_families	rust/tests/laws.rs	PART	a DNS name that is outside at one moment and inside at the next is held by the code and tested by nothing
+a-server-checks-the-address-it-connects-to	test	an_address_inside_is_refused_as_a_literal_and_as_a_name	rust/tests/laws.rs	PART	a DNS name that is outside at one moment and inside at the next is held by the code and tested by nothing
+a-server-checks-the-address-it-connects-to	test	ts/laws.mjs	ts/laws.mjs ts/guards.ts	PART	code that calls fetch itself
+a-server-checks-the-address-it-connects-to	lint	fetch-of-request-value-js	ast-grep/http-api.yml	PART	an address that goes through a variable, and one read from the database
+a-server-checks-the-address-it-connects-to	test	blackbox:a-server-checks-the-address-it-connects-to	tests/blackbox.mjs	PART	names that answer with two addresses, unless the target gives namesOfInside
+a-credential-stays-with-its-origin	lint	clippy::disallowed_methods	rust/src/client.rs rust/clippy.toml	PART	other clients than reqwest
+a-credential-stays-with-its-origin	type	TS2353	ts/guards.ts	PART	code that calls fetch itself
+a-credential-stays-with-its-origin	test	a_secret_is_not_sent_to_the_target_of_a_redirect_or_to_another_origin	rust/tests/laws.rs	PART	code that follows the 3xx answer by hand
+a-server-finishes-what-it-accepted	lint	clippy::disallowed_methods	rust/src/server.rs rust/clippy.toml	PART	a stop token that no signal cancels, and streams that do not listen to it
+a-server-finishes-what-it-accepted	test	a_stop_finishes_the_open_request_and_has_an_end	rust/tests/laws.rs	PART	work started with tokio::spawn
+a-server-finishes-what-it-accepted	test	blackbox:a-server-finishes-what-it-accepted	tests/blackbox.mjs	PART	the readiness check, and the time that the platform gives before it kills
+a-shared-cache-keys-on-all-that-shaped-the-answer	type	E0061	rust/src/answer.rs	PART	a header that was read and is not named, and a cache rule set in the proxy
+a-shared-cache-keys-on-all-that-shaped-the-answer	test	an_answer_says_who_may_keep_it	rust/tests/laws.rs	PART	answers that are no Answer
+a-shared-cache-keys-on-all-that-shaped-the-answer	lint	cached-answer-of-a-user-js	ast-grep/http-api.yml	PART	a user found by a middleware, and an answer that says nothing to a cache
+a-shared-cache-keys-on-all-that-shaped-the-answer	test	blackbox:a-shared-cache-keys-on-all-that-shaped-the-answer	tests/blackbox.mjs	PART	headers beyond the six that are tried
+a-signed-in-user-is-a-type	type	E0451	rust/src/who.rs	PART	a handler that takes no SignedIn at all
+a-signed-in-user-is-a-type	type	TS2673	ts/guards.ts	PART	a handler that takes no SignedIn at all
+a-signed-in-user-is-a-type	test	blackbox:a-signed-in-user-is-a-type	tests/blackbox.mjs	PART	a route that is missing from the list of the target: make the list from the router
+a-status-says-who-must-act	type	E0004	rust/src/answer.rs	PART	a new error mapped to the wrong status
+a-status-says-who-must-act	type	TS2322	ts/guards.ts	PART	an answer built with no ApiError
+a-status-says-who-must-act	test	size_time_number_and_panic_are_answered	rust/tests/laws.rs	PART	errors beyond these four
+a-status-says-who-must-act	lint	ok-with-an-error-inside-js	ast-grep/http-api.yml	PART	other names for the error field, and 500 for a fault of the client
+a-status-says-who-must-act	test	blackbox:a-status-says-who-must-act	tests/blackbox.mjs	PART	cases that the target does not name
+an-answer-is-not-the-database-row	type	E0277	rust/src/answer.rs	PART	a row type that somebody marks as a View
+an-answer-is-not-the-database-row	test	blackbox:an-answer-is-not-the-database-row	tests/blackbox.mjs	PART	pages that the target does not name
+an-error-answer-hides-the-cause	type	E0308	rust/src/answer.rs	PART	the cause put into Shape, the one variant with text
+an-error-answer-hides-the-cause	type	TS2322	ts/guards.ts	PART	an answer built with no ApiError
+an-error-answer-hides-the-cause	lint	error-text-in-answer-js	ast-grep/http-api.yml	PART	a text that goes through a variable, and an error type whose text is meant for users is reported too
+an-error-answer-hides-the-cause	lint	error-text-in-answer-go	ast-grep/http-api.yml	PART	a text that goes through a variable, and an error type whose text is meant for users is reported too
+an-error-answer-hides-the-cause	lint	error-text-in-answer-py	ast-grep/http-api.yml	PART	a text that goes through a variable, and an error type whose text is meant for users is reported too
+an-error-answer-hides-the-cause	test	blackbox:an-error-answer-hides-the-cause	tests/blackbox.mjs	PART	failures that the target cannot cause
+every-request-has-a-limit	lint	clippy::disallowed_methods	rust/src/server.rs rust/clippy.toml	PART	a limit per client, a header that comes slowly (axum::serve has no time for it), and streams
+every-request-has-a-limit	test	size_time_number_and_panic_are_answered	rust/tests/laws.rs	PART	a limit per client, a header that comes slowly (axum::serve has no time for it), and streams
+every-request-has-a-limit	lint	server-without-limits-go	ast-grep/http-api.yml	PART	limits that are too high, a limit per client, and work that one small request makes large
+every-request-has-a-limit	lint	body-read-without-limit-go	ast-grep/http-api.yml	PART	limits that are too high, a limit per client, and work that one small request makes large
+every-request-has-a-limit	test	blackbox:every-request-has-a-limit	tests/blackbox.mjs	PART	the number of requests at once, and memory used by one answer
+a-proxy-removes-the-headers-it-sets	lint	reverse-proxy-director-go	ast-grep/http-api.yml	PART	any proxy but the one in the Go library, and a header that is set and not deleted first
+a-proxy-removes-the-headers-it-sets	test	blackbox:a-proxy-removes-the-headers-it-sets	tests/blackbox.mjs	PART	a way to the service that goes round the proxy
+a-size-limit-counts-the-unpacked-bytes	lint	unpacked-without-limit-go	ast-grep/http-api.yml	PART	a Go reader under another name, and streams that unpack in JavaScript
+a-size-limit-counts-the-unpacked-bytes	lint	unpacked-without-limit-js	ast-grep/http-api.yml	PART	a Go reader under another name, and streams that unpack in JavaScript
+a-size-limit-counts-the-unpacked-bytes	test	blackbox:a-size-limit-counts-the-unpacked-bytes	tests/blackbox.mjs	PART	archives, images, WebSocket and gRPC messages, and answers that a client unpacks
+an-uploaded-file-is-not-a-page-of-yours	test	blackbox:an-uploaded-file-is-not-a-page-of-yours	tests/blackbox.mjs	PART	files that a storage service or the proxy serves at another address

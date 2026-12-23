@@ -6,7 +6,7 @@ home = { kind = "domain", name = "ebpf" }
 created = "2026-12-21"
 origin = "codified"
 source = "Linux kernel kernel/bpf/hashtab.c at master, alloc_htab_elem (both paths return -E2BIG when full); Linux kernel documentation, BPF > BPF_MAP_TYPE_HASH, with PERCPU and LRU Variants, Usage -- read 2026-12-21. Not run: nothing may be loaded into the kernel on this machine"
-status = { kind = "active" }
+status = { kind = "partial", by = "compiler:bpf_checked.h", uncovered = "whether a tested failure is counted or only dropped", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the eBPF set. In hashtab.c, a preallocated map with an empty freelist and a full non-preallocated map both return ERR_PTR(-E2BIG) from alloc_htab_elem. The program goes on, and nothing outside it sees the key that was never stored."
 +++
 

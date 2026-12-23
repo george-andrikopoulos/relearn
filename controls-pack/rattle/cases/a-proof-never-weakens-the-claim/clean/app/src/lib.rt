@@ -1,0 +1,8 @@
+#[total]
+#[never_panics]
+pub fn next(n: u8) -> u8
+    requires { n < 10 }
+    ensures { result ≡ specs.after n }
+{ 1 + n }
+
+pub fn zero() -> u8 ensures { result ≡ 0 } { 0 }

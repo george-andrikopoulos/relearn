@@ -7,6 +7,8 @@ description: "Engineering discipline for working in http-api. Covers: a credenti
 
 ## When a redirect leaves the origin, leave the credentials behind [R:a-credential-stays-with-its-origin]
 
+> Partly held by lint:clippy::disallowed_methods + type:TS2353 where the controls pack is installed; code that makes its own HTTP client, or follows a redirect by hand is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits undici 874a2794; reqwest 03db63a; go 6783377295; aiohttp 8b10afd4, 420599a8; urllib3 adb358f, 01cd60b -- in JavaScript, Rust, Go and Python -- read 2026-12-23.
 
 A client that follows redirects sends your headers to an address that a server chose. Most clients
@@ -42,6 +44,8 @@ The proxy form of "who am I talking to" is `[R:a-forwarded-address-is-a-claim]`.
 
 ## Allow named origins to read your answers, and never mistake CORS for access control [R:a-cross-origin-grant-names-its-origins]
 
+> Partly held by lint:clippy::disallowed_methods + lint:cors-any-origin-js + pack-test:blackbox:a-cross-origin-grant-names-its-origins where the controls pack is installed; an origin compared with a loose pattern, and a grant made by the proxy is held by this instruction alone, and without the pack so is the whole rule.
+
 A browser already refuses to let one site read another's answers. CORS headers *remove* that
 protection for the sites they name.
 
@@ -63,6 +67,8 @@ Failure-mode check, for each allowed origin: **if that site were taken over tomo
 read as my users?**
 
 ## Headers such as X-Forwarded-For are claims, believed only when your own proxy wrote them [R:a-forwarded-address-is-a-claim]
+
+> Partly held by type:E0423 + lint:forwarded-header-read-js + pack-test:blackbox:a-forwarded-address-is-a-claim where the controls pack is installed; links and logs that use the `Host` header, and a wrong list of proxies is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits hono 41adbf5 -- read 2026-12-23, for what was added that day.
 
@@ -90,6 +96,8 @@ Failure-mode check, for each header read: **what happens if I send it myself wit
 
 ## GET and HEAD change nothing, because browsers, caches and crawlers send them unasked [R:a-get-changes-nothing]
 
+> Partly held by type:E0061 + type:TS2673 + pack-test:blackbox:a-get-changes-nothing where the controls pack is installed; a function that changes something and does not ask for the proof of a changing request is held by this instruction alone, and without the pack so is the whole rule.
+
 A GET is a question. Mail scanners open the links in a message, chat programs fetch a preview, browsers
 load what they expect to be clicked, and any page can put your address in an `<img>`. None of them
 means to act.
@@ -110,6 +118,8 @@ Failure-mode check, for each GET route: **if a robot opens it a thousand times t
 different tomorrow?**
 
 ## A handler is dropped at its next await when the client disconnects, so a change that must finish runs in its own task [R:a-handler-stops-when-its-client-leaves]
+
+> Partly held by type:E0423 + pack-test:work_goes_on_when_its_client_leaves + pack-test:blackbox:a-handler-stops-when-its-client-leaves where the controls pack is installed; a process that dies between two steps is held by this instruction alone, and without the pack so is the whole rule.
 
 ```rust
 async fn pay(State(app): State<App>, Json(order): Json<PayOrder>) -> Result<Json<Paid>, ApiError> {
@@ -138,6 +148,8 @@ who finishes?**
 
 ## Every list has a largest page from its first version, and continues from the last item seen [R:a-list-comes-in-pages]
 
+> Partly held by type:E0277 + lint:page-by-offset-js + pack-test:blackbox:a-list-comes-in-pages where the controls pack is installed; a query that reads every row before the page is cut is held by this instruction alone, and without the pack so is the whole rule.
+
 ```json
 { "items": [ ], "next": "b3JkZXJzOjE4MjM" }
 ```
@@ -163,6 +175,8 @@ Failure-mode check, for each list: **with a million rows, what does this request
 it send?**
 
 ## A server on localhost checks Host and Origin, because every web page can reach it [R:a-local-server-checks-host-and-origin]
+
+> Partly held by lint:dev-server-for-everybody + pack-test:blackbox:a-local-server-checks-host-and-origin where the controls pack is installed; debug ports and WebSockets of a tool that no test reaches is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits vite bd896fb5f; next.js 7985900ab7; playwright 40d39ac89; deno 85a2842c6 -- read 2026-12-23; the Fetch standard, on when Origin is sent.
 
@@ -196,6 +210,8 @@ Failure-mode check: **if a page on another site opens a socket to this port, wha
 What a grant to another site means is `[R:a-cross-origin-grant-names-its-origins]`.
 
 ## Judge the path that the router will use, not the text that arrived [R:a-path-has-one-form-before-it-is-judged]
+
+> Partly held by lint:raw-path-decides-js + pack-test:blackbox:a-path-has-one-form-before-it-is-judged where the controls pack is installed; a check made in the proxy, and paths that the test does not name is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits caddy 4ec5a5c3; astro bf9e6f9c1, 492e95f87, f38dec76a; vault e1c728322; consul d9206fc7e, 17874a546; keycloak 725d8aec32, 372cbab5c3; authelia 664d65d7f; vite 813ddd615; fasthttp 634ef44; authentik a751bc2b9; envoy 0aea250f89 -- read 2026-12-23.
 
@@ -233,6 +249,8 @@ The same for a user name is in `[R:authorization-is-per-object-and-fails-closed]
 
 ## Delete a client's copy of every header your proxy sets, in every spelling [R:a-proxy-removes-the-headers-it-sets]
 
+> Partly held by lint:reverse-proxy-director-go + pack-test:blackbox:a-proxy-removes-the-headers-it-sets where the controls pack is installed; a way to the service that goes round the proxy is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits traefik 61b5bc4a, 51f6b043, b386964a, 108a5264; caddy 09630fa5, 947087ca; authentik e9347e88e; oauth2-proxy 14fd934; haproxy 8e581c25e -- read 2026-12-23.
 
 The service behind the proxy trusts `X-Remote-User`. So it matters who else can write it.
@@ -261,6 +279,8 @@ and signed out?**
 The reading side is `[R:a-forwarded-address-is-a-claim]`.
 
 ## A request becomes a domain type before the handler runs, and unknown fields are refused [R:a-request-is-parsed-before-the-handler]
+
+> Partly held by lint:clippy::disallowed_types + lint:body-without-schema-js + pack-test:blackbox:a-request-is-parsed-before-the-handler where the controls pack is installed; a request type of plain strings and numbers whose range the handler checks is held by this instruction alone, and without the pack so is the whole rule.
 
 ```rust
 #[derive(serde::Deserialize)]
@@ -291,6 +311,8 @@ Failure-mode check, for each handler: **which `if` in its body is about the shap
 
 ## A request that changes something can be sent twice and still acts once [R:a-retried-request-acts-once]
 
+> Partly held by type:E0061 + pack-test:blackbox:a-retried-request-acts-once where the controls pack is installed; a key that is stored outside the transaction of the effect, and the call to a partner is held by this instruction alone, and without the pack so is the whole rule.
+
 A lost answer and a lost request look the same to the client. Whoever retries for safety then acts
 twice, and whoever does not retry may not have acted at all. Only the server can settle it.
 
@@ -312,6 +334,8 @@ Failure-mode check, for each request that changes something: **the answer was lo
 it again: how many are there now?**
 
 ## A return address is parsed, compared by origin and sent back whole [R:a-return-address-is-parsed-before-it-is-followed]
+
+> Partly held by type:TS2345 + pack-property:whatever_is_given_the_browser_stays_on_our_site + pack-test:blackbox:a-return-address-is-parsed-before-it-is-followed where the controls pack is installed; a `Location` header written by hand, on a page that the test does not name is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits gitea 9aaaf980f, 801843b01; oauth2-proxy ee5662e, 289a6cc; react-router c291048f; express 0867302d, 0b746953; authelia 42581dfe9; grafana be022d4239; casdoor 29897dda; mattermost 9d72bbfbd; metabase ebe2b8726f -- read 2026-12-23.
 
@@ -349,6 +373,8 @@ The exact match that OAuth needs is `[R:an-oauth-client-uses-pkce-and-exact-redi
 `Host` is `[R:a-forwarded-address-is-a-claim]`.
 
 ## Before a server fetches an address from a user, check the address it connects to [R:a-server-checks-the-address-it-connects-to]
+
+> Partly held by lint:clippy::disallowed_methods + lint:fetch-of-request-value-js + pack-test:blackbox:a-server-checks-the-address-it-connects-to where the controls pack is installed; an address read from the database and fetched with another client is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits gitea f69e15afe, 97078b96c, 9e84deb96; mattermost 5d787969c; cal.com ad791f8ea; better-auth e64ff720f, 9247cb852; casdoor 128e73b6, 5734a7ed; directus 3c7f0e799 -- read 2026-12-23.
 
@@ -388,6 +414,8 @@ Credentials on a redirect are `[R:a-credential-stays-with-its-origin]`. Limits a
 
 ## A server that is told to stop stops accepting, finishes what it has, and gives up after a limit [R:a-server-finishes-what-it-accepted]
 
+> Partly held by lint:clippy::disallowed_methods + pack-test:blackbox:a-server-finishes-what-it-accepted where the controls pack is installed; the readiness check, and the time that the platform gives before it kills is held by this instruction alone, and without the pack so is the whole rule.
+
 ```rust
 let serve = axum::serve(listener, app).with_graceful_shutdown(stop.child_token().cancelled_owned());
 tokio::select! {
@@ -414,6 +442,8 @@ Failure-mode check: **during a deployment under load, what does a request see th
 millisecond before the signal?**
 
 ## A shared cache keys on everything that shaped the answer, and never stores one that is personal [R:a-shared-cache-keys-on-all-that-shaped-the-answer]
+
+> Partly held by type:E0061 + pack-test:blackbox:a-shared-cache-keys-on-all-that-shaped-the-answer where the controls pack is installed; a header that was read and not named, and cache rules set in the proxy is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits undici cb75bbb3, 26c42c25, 270a8639; django 6e365f8d01, c0b7e5e4e4; netty f4081c5e9; deno 74ddcdd4e -- two of them with CVE numbers -- read 2026-12-23; extended from commits hono 568c2ec; directus 9b82d1284; next.js 7bb8889792, read 2026-12-23.
 
@@ -452,6 +482,8 @@ What a cross-origin grant must say is `[R:a-cross-origin-grant-names-its-origins
 
 ## A handler that needs a user takes one as an argument, and the check cannot be left out [R:a-signed-in-user-is-a-type]
 
+> Partly held by type:E0451 + type:TS2673 + pack-test:blackbox:a-signed-in-user-is-a-type where the controls pack is installed; a handler that asks for no user, on a route missing from the test's list is held by this instruction alone, and without the pack so is the whole rule.
+
 ```rust
 async fn cancel(
     user: SignedIn,
@@ -484,6 +516,8 @@ compile and answer?**
 
 ## Limit the bytes that come out of the decompressor, not only those that go in [R:a-size-limit-counts-the-unpacked-bytes]
 
+> Partly held by lint:unpacked-without-limit-go + lint:unpacked-without-limit-js + pack-test:blackbox:a-size-limit-counts-the-unpacked-bytes where the controls pack is installed; archives, images, WebSocket and gRPC messages, and answers that a client unpacks is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits undici 7aac7f12; grpc-go 761e655b; tonic c1e6206; vector 3162ed1a2; urllib3 24d7b67; gitea 4f1f6d777; okhttp 84a028d8 -- read 2026-12-23.
 
 Two hundred million zero bytes are 194,421 bytes of gzip. A limit on the request sees the second number.
@@ -513,6 +547,8 @@ The other limits are `[R:every-request-has-a-limit]`.
 
 ## The status code tells the client whether to fix the request, to try again, or to give up [R:a-status-says-who-must-act]
 
+> Partly held by type:E0004 + lint:ok-with-an-error-inside-js + pack-test:blackbox:a-status-says-who-must-act where the controls pack is installed; whether a new error is mapped to the right status is held by this instruction alone, and without the pack so is the whole rule.
+
 Software reads the number. A retry library repeats a 503 and not a 400, a cache may keep a 200, and an
 alert counts the 500s. The text in the body reaches none of them.
 
@@ -540,6 +576,8 @@ Failure-mode check, for each error a handler can return: **reading only the numb
 the right thing next?**
 
 ## What the API sends is a type of its own, and a published field never changes its meaning [R:an-answer-is-not-the-database-row]
+
+> Partly held by type:E0277 + pack-test:blackbox:an-answer-is-not-the-database-row where the controls pack is installed; a database type that somebody marks as fit to send is held by this instruction alone, and without the pack so is the whole rule.
 
 ```rust
 #[derive(serde::Serialize)]
@@ -573,6 +611,8 @@ client see it tomorrow?**
 
 ## An error answer carries a code and a reference, and the cause goes to the log [R:an-error-answer-hides-the-cause]
 
+> Partly held by type:E0308 + lint:error-text-in-answer-go + pack-test:blackbox:an-error-answer-hides-the-cause where the controls pack is installed; a cause that passes through a variable, in a failure that no test causes is held by this instruction alone, and without the pack so is the whole rule.
+
 ```json
 { "type": "https://api.example.com/errors/out-of-stock", "title": "Out of stock",
   "status": 409, "code": "out_of_stock", "reference": "01JF8Q3W" }
@@ -595,6 +635,8 @@ client see it tomorrow?**
 Failure-mode check, for each error response: **which words in it came from a library?**
 
 ## Serve an uploaded file so that a browser cannot run it on your origin [R:an-uploaded-file-is-not-a-page-of-yours]
+
+> Partly held by pack-test:blackbox:an-uploaded-file-is-not-a-page-of-yours where the controls pack is installed; files that a storage service or the proxy serves at another address is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits discourse 772f611f49; casdoor 4e2f98c0; cal.com 821bd37b3; authentik 418998199; gitea 682632157 -- read 2026-12-23.
 
@@ -626,6 +668,8 @@ Failure-mode check: **if I upload an SVG with a script and open its address, who
 
 ## Every request is limited in size, time and number before any work is done for it [R:every-request-has-a-limit]
 
+> Partly held by lint:clippy::disallowed_methods + lint:server-without-limits-go + pack-test:blackbox:every-request-has-a-limit where the controls pack is installed; a limit for each client, and work that one small request makes large is held by this instruction alone, and without the pack so is the whole rule.
+
 ```rust
 let app = routes
     .layer(RequestBodyLimitLayer::new(MAX_BODY_BYTES))
@@ -649,4 +693,4 @@ let app = routes
 Failure-mode check, for each route: **what is the most that one request may cost, and which line says
 so?**
 
-<!-- relearn:generated v0.1.0 sha256=7877b1b24ec972eb36d4e5463973e299a15851ddc033e487a3ea604ec0a8d4ea rules=R:a-credential-stays-with-its-origin,R:a-cross-origin-grant-names-its-origins,R:a-forwarded-address-is-a-claim,R:a-get-changes-nothing,R:a-handler-stops-when-its-client-leaves,R:a-list-comes-in-pages,R:a-local-server-checks-host-and-origin,R:a-path-has-one-form-before-it-is-judged,R:a-proxy-removes-the-headers-it-sets,R:a-request-is-parsed-before-the-handler,R:a-retried-request-acts-once,R:a-return-address-is-parsed-before-it-is-followed,R:a-server-checks-the-address-it-connects-to,R:a-server-finishes-what-it-accepted,R:a-shared-cache-keys-on-all-that-shaped-the-answer,R:a-signed-in-user-is-a-type,R:a-size-limit-counts-the-unpacked-bytes,R:a-status-says-who-must-act,R:an-answer-is-not-the-database-row,R:an-error-answer-hides-the-cause,R:an-uploaded-file-is-not-a-page-of-yours,R:every-request-has-a-limit -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=04bebc882479a2209f818eda79867331f6eac42baf87ac1dcc05b63186b94604 rules=R:a-credential-stays-with-its-origin,R:a-cross-origin-grant-names-its-origins,R:a-forwarded-address-is-a-claim,R:a-get-changes-nothing,R:a-handler-stops-when-its-client-leaves,R:a-list-comes-in-pages,R:a-local-server-checks-host-and-origin,R:a-path-has-one-form-before-it-is-judged,R:a-proxy-removes-the-headers-it-sets,R:a-request-is-parsed-before-the-handler,R:a-retried-request-acts-once,R:a-return-address-is-parsed-before-it-is-followed,R:a-server-checks-the-address-it-connects-to,R:a-server-finishes-what-it-accepted,R:a-shared-cache-keys-on-all-that-shaped-the-answer,R:a-signed-in-user-is-a-type,R:a-size-limit-counts-the-unpacked-bytes,R:a-status-says-who-must-act,R:an-answer-is-not-the-database-row,R:an-error-answer-hides-the-cause,R:an-uploaded-file-is-not-a-page-of-yours,R:every-request-has-a-limit -- DO NOT EDIT; regenerate with `relearn build` -->

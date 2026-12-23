@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A function's status is that of its last command: return the failure where it happens [R:a-function-returns-its-last-commands-status]
 
+> Partly held by lint:sg:function-ends-in-test-and + pack-test:test:fails-with-its-tool.sh where the controls pack is installed; a function whose last line is an `if`, a cleanup or a message, on paths that the test does not run is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits acme.sh 787b05ed, f5f2242d; nvm 0bcbb6f, a549731; pi-hole 1d61ab09, 2aa38f4f; bats-core 87380dc -- read 2026-12-23.
 
 | The function ends with | Status | What it hides |
@@ -37,4 +39,4 @@ status?**
 `[R:a-declaration-hides-its-commands-exit]` and `[R:a-pipeline-reports-its-last-command]` lose the status on
 one line. This loses it across lines.
 
-<!-- relearn:generated v0.1.0 sha256=4e494ccce88ba1c50b0b9085ed60554bbb6eb634049351efaeafec06a2272b9b rules=R:a-function-returns-its-last-commands-status -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=226f10d26671db531919210bd320901337ec96a5f70814c346343a40ec4ee7f7 rules=R:a-function-returns-its-last-commands-status -- DO NOT EDIT; regenerate with `relearn build` -->

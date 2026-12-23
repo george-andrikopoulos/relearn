@@ -6,6 +6,8 @@ alwaysApply: false
 
 # `curl` exits 0 on a 404: use `--fail`, and never run or install what arrived half-way [R:curl-calls-an-error-page-a-success]
 
+> Partly held by lint:sg:curl-without-fail + lint:sg:download-piped-to-shell where the controls pack is installed; a sign-in page sent with status 200, and options held in a variable is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits nvm 11370fe, cac4c8d; bash-it 7a83c56; dehydrated 2d6cb75 -- read 2026-12-23.
 
 | Command | On a 404 | When the line drops |
@@ -34,4 +36,4 @@ Failure-mode check: **if the server sends a login page with this name, what does
 
 The status lost in the pipe is `[R:a-pipeline-reports-its-last-command]`.
 
-<!-- relearn:generated v0.1.0 sha256=df5569039f67e61bdc913e761e63da9d9fed4edc25005d9734563812844cd9e3 rules=R:curl-calls-an-error-page-a-success -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=37bcc36d7ecd4d74681a267bf25b5594a1783c3bb1f88c68f0ea49bcb07b1b6f rules=R:curl-calls-an-error-page-a-success -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -6,7 +6,7 @@ home = { kind = "domain", name = "shell" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits nvm 11370fe, cac4c8d; bash-it 7a83c56; dehydrated 2d6cb75 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:sg:curl-without-fail + lint:sg:download-piped-to-shell", uncovered = "a sign-in page sent with status 200, and options held in a variable", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Three projects had fixed it. Reproduced with curl 8.5.0 against a local server: a 404 gave status 0 and an HTML file, and a reply cut off after its first line was run by sh, with status 0 for the pipeline."
 +++
 

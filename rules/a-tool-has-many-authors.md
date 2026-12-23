@@ -6,7 +6,7 @@ home = { kind = "domain", name = "shell" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits pyenv 68918e69, a944da76; dokku 3ca6245b0; helm 98a6fc5a; asdf 5398d89; bash-it f29a195; direnv 3bb35d3; ohmyzsh 27506acc -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:sg:gnu-only-option", uncovered = "an option that is not on the list, and one that is accepted and does something else", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Seven projects had fixed it. The BusyBox results ran on 1.37.0. No BSD or macOS tool was run: those are from the commits."
 +++
 

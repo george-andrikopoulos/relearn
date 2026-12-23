@@ -6,7 +6,7 @@ home = { kind = "domain", name = "sql" }
 created = "2026-12-21"
 origin = "codified"
 source = "PostgreSQL 19 documentation, UPDATE, Outputs -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:unused_must_use + lint:Relearn_RL09 + pack-test:law:nothing_matched_is_reported", uncovered = "a count that is read and not compared with the number that was meant", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the SQL set. Reproduced: an update of a missing id reported 0 rows and no error, and `v = v - 80 WHERE v >= 80` on 50 changed 0 rows and left it alone."
 +++
 

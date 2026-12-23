@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Zero a whole struct with memset before filling the fields that are copied to user space [R:a-struct-for-user-space-is-zeroed-first]
 
+> Partly held by compiler:uapi_record.h + lint:smatch where the controls pack is installed; whether a struct filled in another function, or outside the markers, is zeroed is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from The .config of Ubuntu linux-headers-6.8.0-155-generic and /proc/config.gz of WSL 6.6.114.1-microsoft-standard-WSL2 -- read, and the program below run as userspace C built with gcc 13.3.0 under WSL, 2026-12-21; extended from commits rtw88 caa6a79, read 2026-12-23; the copies run in a module on a 7.0.14 debug kernel in a virtual machine, gcc 15.2.0, 2026-12-23.
 
 The compiler need not write a struct's padding. Whether old bytes leak depends on the optimiser
@@ -50,4 +52,4 @@ Failure-mode check, for each struct that reaches user space: **which byte of it 
 
 The same hole on the Rust side is `[R:memory-is-written-before-it-is-read]`.
 
-<!-- relearn:generated v0.1.0 sha256=dfa4a35b8695f7e5a6d95f9c8e3c602d41986ae8272563287e76ae87916183d8 rules=R:a-struct-for-user-space-is-zeroed-first -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=34705321adfb07ce48fa5ab78ed2d9985b279e4ed670cf5d68c8128b378f8160 rules=R:a-struct-for-user-space-is-zeroed-first -- DO NOT EDIT; regenerate with `relearn build` -->

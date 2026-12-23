@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Serve an uploaded file so that a browser cannot run it on your origin [R:an-uploaded-file-is-not-a-page-of-yours]
 
+> Partly held by pack-test:blackbox:an-uploaded-file-is-not-a-page-of-yours where the controls pack is installed; files that a storage service or the proxy serves at another address is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits discourse 772f611f49; casdoor 4e2f98c0; cal.com 821bd37b3; authentik 418998199; gitea 682632157 -- read 2026-12-23.
 
 An SVG image is a document, and it may contain a script. Opened by its address, it runs with the origin that
@@ -34,4 +36,4 @@ no Content-Type, and HTML in the body                               the script r
 
 Failure-mode check: **if I upload an SVG with a script and open its address, whose cookie does it have?**
 
-<!-- relearn:generated v0.1.0 sha256=71dfbe9ba40d440b3070519c45f0143e62988c39ee0b6736d59b2e6ca5878da4 rules=R:an-uploaded-file-is-not-a-page-of-yours -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=08eef584c09bbe531dbea5391ce478df44adef686cc649059c9945504716912d rules=R:an-uploaded-file-is-not-a-page-of-yours -- DO NOT EDIT; regenerate with `relearn build` -->

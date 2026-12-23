@@ -6,7 +6,7 @@ home = { kind = "domain", name = "sql" }
 created = "2026-12-21"
 origin = "codified"
 source = "PostgreSQL 19 documentation, Table Expressions, Joined Tables -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0, 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:Relearn_RL05 + pack-property:law:unrelated_row_changes_nothing", uncovered = "one join that multiplies the sum of its own left table, in a query with no test", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the SQL set. Reproduced: an order with items of 10 and 20 and two notes summed to 60, not 30."
 +++
 

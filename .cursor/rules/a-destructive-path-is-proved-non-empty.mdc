@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Before `rm -rf` under a variable, prove the variable is not empty [R:a-destructive-path-is-proved-non-empty]
 
+> Partly held by lint:SC2115 + lint:sg:destructive-path-unproved where the controls pack is installed; a path put together earlier in a variable, and `git clean`, `mv` or `rsync --delete` is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from ShellCheck SC2115; bash(1) 5.2, Parameter Expansion -- read, and the examples run on bash 5.2.21, 2026-12-21.
 
 * **`"${dir:?}"` on the line that deletes.** It stops the script when the variable is unset **or**
@@ -25,4 +27,4 @@ rm -rf -- "${dir:?}/"*       # empty dir: the script stops
 
 Failure-mode check: **what is the largest thing this line deletes if one variable is empty?**
 
-<!-- relearn:generated v0.1.0 sha256=86e6f7f3f4d4796463f406ec1b9fe810ba9096b9a4f394d742af7fccbd89b9cb rules=R:a-destructive-path-is-proved-non-empty -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=6a4f5d5324244d07e4461c871d3093b0344472a222706f980c750894b57ff6e7 rules=R:a-destructive-path-is-proved-non-empty -- DO NOT EDIT; regenerate with `relearn build` -->

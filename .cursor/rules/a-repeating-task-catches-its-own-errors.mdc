@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A repeating task that throws once never runs again [R:a-repeating-task-catches-its-own-errors]
 
+> Held by lint:RawSchedule where the controls pack is installed; elsewhere by this instruction alone.
+
 > Written down from Commits kafka 6145974fef; micrometer 175cc7b58; jedis 6e5a3934; resilience4j bdae34ae; jetty.project c07bab8a05 -- read 2026-12-23.
 
 The executor keeps the exception in the `ScheduledFuture` and cancels the rest. Nobody reads that future.
@@ -38,4 +40,4 @@ Failure-mode check: **after this task fails once, what makes it run again?**
 For a worker that others wait for see `[R:a-worker-that-stops-tells-its-waiters]`; for the narrow catch
 everywhere else, `[R:exceptions-name-what-failed]`.
 
-<!-- relearn:generated v0.1.0 sha256=7995c5170310aa08f5b0f8311cdb85a3bb75e304b2ee8bf017f06e726c5ebe55 rules=R:a-repeating-task-catches-its-own-errors -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=42c4b30db73921852d17c6a80d26be36a41bcbb48fcb731a0bf9da62190b3099 rules=R:a-repeating-task-catches-its-own-errors -- DO NOT EDIT; regenerate with `relearn build` -->

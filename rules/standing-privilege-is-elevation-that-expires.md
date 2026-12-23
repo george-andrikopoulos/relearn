@@ -6,7 +6,7 @@ home = { kind = "domain", name = "iam" }
 created = "2026-12-12"
 origin = "codified"
 source = "NIST SP 800-207, Zero Trust Architecture; NIST SP 800-53 Rev. 5, AC-6 Least Privilege; Microsoft Entra, Privileged Identity Management and emergency access account guidance"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:E0308 + lint:standing-grant-to-a-person + pack-detector:grants-check:standing-privilege-is-elevation-that-expires", uncovered = "a grant to a group whose members are permanent, and rights on servers", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the IAM set. Privilege that is always on is always available to whoever holds the session, and an administrator's session is the target every intrusion works towards; just-in-time elevation shrinks that window from always to the hour it is being used."
 +++
 

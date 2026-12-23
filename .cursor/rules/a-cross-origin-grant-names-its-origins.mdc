@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Allow named origins to read your answers, and never mistake CORS for access control [R:a-cross-origin-grant-names-its-origins]
 
+> Partly held by lint:clippy::disallowed_methods + lint:cors-any-origin-js + pack-test:blackbox:a-cross-origin-grant-names-its-origins where the controls pack is installed; an origin compared with a loose pattern, and a grant made by the proxy is held by this instruction alone, and without the pack so is the whole rule.
+
 A browser already refuses to let one site read another's answers. CORS headers *remove* that
 protection for the sites they name.
 
@@ -26,4 +28,4 @@ protection for the sites they name.
 Failure-mode check, for each allowed origin: **if that site were taken over tomorrow, what could it
 read as my users?**
 
-<!-- relearn:generated v0.1.0 sha256=fe3f5699173fe9b155bb9bad5d724b1fa917d641bbaeb184947c49bd4094aa4d rules=R:a-cross-origin-grant-names-its-origins -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=da782033e28ec761a4eae0248ee7053b65a94314b5821ebbaf0261df05fcfe89 rules=R:a-cross-origin-grant-names-its-origins -- DO NOT EDIT; regenerate with `relearn build` -->

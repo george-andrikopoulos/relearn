@@ -6,6 +6,8 @@ alwaysApply: false
 
 # `set -e` is off inside anything whose status is tested, all the way down [R:errexit-is-off-inside-a-condition]
 
+> Partly held by lint:SC2310 + lint:SC2311 where the controls pack is installed; a function of a file that ShellCheck cannot follow, and `set -e` that the caller switched on is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from bash(1) 5.2, SHELL BUILTIN COMMANDS, set -e, and shopt inherit_errexit; ShellCheck SC2310 (optional check) -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run on bash 5.2 and 3.2.57, dash 0.5.12, zsh 5.9.3 and busybox 1.36.1, 2026-12-23.
 
 `set -e` is a backstop, not error handling. It is ignored in the test of an `if`, `while` or
@@ -32,4 +34,4 @@ ShellCheck reports this only with `enable=check-set-e-suppressed`.
 
 Failure-mode check: **is anything on the call path testing this function's status?**
 
-<!-- relearn:generated v0.1.0 sha256=baef6f44baae40e5715e60fd373fef70934d9dcaabc1b954216d2ec335e88922 rules=R:errexit-is-off-inside-a-condition -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=0399e63d9f61a1244d965eacceab57ffd5d7f25557d3e4a5b8369a4d7acd007d rules=R:errexit-is-off-inside-a-condition -- DO NOT EDIT; regenerate with `relearn build` -->

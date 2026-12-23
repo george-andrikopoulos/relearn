@@ -1,0 +1,3 @@
+shellcheck 0.11.0        SHELLCHECK
+ast-grep 0.51.4          AST_GREP (npm @ast-grep/cli)
+bash 4.4 or later, git, awk; dash for the sh cases if it is there

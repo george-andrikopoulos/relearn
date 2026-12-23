@@ -6,7 +6,7 @@ home = { kind = "domain", name = "shell" }
 created = "2026-12-21"
 origin = "codified"
 source = "bash(1) 5.2, REDIRECTION; ShellCheck SC2094 and SC2069 -- read, and the examples run on bash 5.2.21, 2026-12-21"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:SC2094 + pack-test:test:leaves-nothing-behind.sh", uncovered = "a real file written in place, and `cmd file | tee file`", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the shell set. Reproduced: `sort l > l` left 0 bytes, and `ls /nosuch 2>&1 >/dev/null` still wrote its error down the pipe."
 +++
 

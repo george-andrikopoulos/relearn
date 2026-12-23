@@ -1,0 +1,22 @@
+a-credential-stays-with-its-origin	lint:clippy::disallowed_methods + type:TS2353	code that makes its own HTTP client, or follows a redirect by hand
+a-cross-origin-grant-names-its-origins	lint:clippy::disallowed_methods + lint:cors-any-origin-js + pack-test:blackbox:a-cross-origin-grant-names-its-origins	an origin compared with a loose pattern, and a grant made by the proxy
+a-forwarded-address-is-a-claim	type:E0423 + lint:forwarded-header-read-js + pack-test:blackbox:a-forwarded-address-is-a-claim	links and logs that use the `Host` header, and a wrong list of proxies
+a-get-changes-nothing	type:E0061 + type:TS2673 + pack-test:blackbox:a-get-changes-nothing	a function that changes something and does not ask for the proof of a changing request
+a-handler-stops-when-its-client-leaves	type:E0423 + pack-test:work_goes_on_when_its_client_leaves + pack-test:blackbox:a-handler-stops-when-its-client-leaves	a process that dies between two steps
+a-list-comes-in-pages	type:E0277 + lint:page-by-offset-js + pack-test:blackbox:a-list-comes-in-pages	a query that reads every row before the page is cut
+a-local-server-checks-host-and-origin	lint:dev-server-for-everybody + pack-test:blackbox:a-local-server-checks-host-and-origin	debug ports and WebSockets of a tool that no test reaches
+a-path-has-one-form-before-it-is-judged	lint:raw-path-decides-js + pack-test:blackbox:a-path-has-one-form-before-it-is-judged	a check made in the proxy, and paths that the test does not name
+a-request-is-parsed-before-the-handler	lint:clippy::disallowed_types + lint:body-without-schema-js + pack-test:blackbox:a-request-is-parsed-before-the-handler	a request type of plain strings and numbers whose range the handler checks
+a-retried-request-acts-once	type:E0061 + pack-test:blackbox:a-retried-request-acts-once	a key that is stored outside the transaction of the effect, and the call to a partner
+a-return-address-is-parsed-before-it-is-followed	type:TS2345 + pack-property:whatever_is_given_the_browser_stays_on_our_site + pack-test:blackbox:a-return-address-is-parsed-before-it-is-followed	a `Location` header written by hand, on a page that the test does not name
+a-server-checks-the-address-it-connects-to	lint:clippy::disallowed_methods + lint:fetch-of-request-value-js + pack-test:blackbox:a-server-checks-the-address-it-connects-to	an address read from the database and fetched with another client
+a-server-finishes-what-it-accepted	lint:clippy::disallowed_methods + pack-test:blackbox:a-server-finishes-what-it-accepted	the readiness check, and the time that the platform gives before it kills
+a-shared-cache-keys-on-all-that-shaped-the-answer	type:E0061 + pack-test:blackbox:a-shared-cache-keys-on-all-that-shaped-the-answer	a header that was read and not named, and cache rules set in the proxy
+a-signed-in-user-is-a-type	type:E0451 + type:TS2673 + pack-test:blackbox:a-signed-in-user-is-a-type	a handler that asks for no user, on a route missing from the test's list
+a-size-limit-counts-the-unpacked-bytes	lint:unpacked-without-limit-go + lint:unpacked-without-limit-js + pack-test:blackbox:a-size-limit-counts-the-unpacked-bytes	archives, images, WebSocket and gRPC messages, and answers that a client unpacks
+a-status-says-who-must-act	type:E0004 + lint:ok-with-an-error-inside-js + pack-test:blackbox:a-status-says-who-must-act	whether a new error is mapped to the right status
+an-answer-is-not-the-database-row	type:E0277 + pack-test:blackbox:an-answer-is-not-the-database-row	a database type that somebody marks as fit to send
+an-error-answer-hides-the-cause	type:E0308 + lint:error-text-in-answer-go + pack-test:blackbox:an-error-answer-hides-the-cause	a cause that passes through a variable, in a failure that no test causes
+an-uploaded-file-is-not-a-page-of-yours	pack-test:blackbox:an-uploaded-file-is-not-a-page-of-yours	files that a storage service or the proxy serves at another address
+a-proxy-removes-the-headers-it-sets	lint:reverse-proxy-director-go + pack-test:blackbox:a-proxy-removes-the-headers-it-sets	a way to the service that goes round the proxy
+every-request-has-a-limit	lint:clippy::disallowed_methods + lint:server-without-limits-go + pack-test:blackbox:every-request-has-a-limit	a limit for each client, and work that one small request makes large

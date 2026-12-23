@@ -1,0 +1,6 @@
+bazel_dep(name = "rattle")
+git_override(
+    module_name = "rattle",
+    remote = "https://github.com/anthropics/rattle.git",
+    branch = "main",
+)

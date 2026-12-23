@@ -1,0 +1,18 @@
+# Copy into the project. These are the ways round the types in src/lib.rs; the file that holds the types says
+# #![allow(clippy::disallowed_methods)] with this reason.
+disallowed-methods = [
+  { path = "rusqlite::Connection::open", reason = "R:a-foreign-key-is-checked-only-if-switched-on: Db::open" },
+  { path = "rusqlite::Connection::open_in_memory", reason = "R:a-foreign-key-is-checked-only-if-switched-on: Db::open" },
+  { path = "rusqlite::Connection::open_with_flags", reason = "R:a-foreign-key-is-checked-only-if-switched-on: Db::open" },
+  { path = "rusqlite::Connection::transaction", reason = "R:a-write-transaction-says-so-at-the-start: Db::write" },
+  { path = "rusqlite::Connection::unchecked_transaction", reason = "R:a-write-transaction-says-so-at-the-start: Db::write" },
+  { path = "rusqlite::Connection::execute_batch", reason = "R:a-value-is-bound-never-spliced: Migration" },
+  { path = "rusqlite::Connection::open_with_flags_and_vfs", reason = "R:a-foreign-key-is-checked-only-if-switched-on: Db::open" },
+  { path = "rusqlite::Connection::open_in_memory_with_flags", reason = "R:a-foreign-key-is-checked-only-if-switched-on: Db::open" },
+  { path = "rusqlite::Connection::from_handle", reason = "R:a-foreign-key-is-checked-only-if-switched-on: Db::open" },
+  { path = "std::string::String::leak", reason = "R:a-value-is-bound-never-spliced: Sql is text from this program" },
+  { path = "std::boxed::Box::leak", reason = "R:a-value-is-bound-never-spliced: Sql is text from this program" },
+]
+disallowed-types = [
+  { path = "sqlx::AssertSqlSafe", reason = "R:a-value-is-bound-never-spliced: bind the value, or choose the text from the code", allow-invalid = true },
+]

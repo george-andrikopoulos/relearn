@@ -6,7 +6,7 @@ home = { kind = "domain", name = "shell" }
 created = "2026-12-21"
 origin = "codified"
 source = "bash(1) 5.2, Pipelines and SIGPIPE; ShellCheck SC2312 -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run on zsh 5.9.3, 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:SC2312 + lint:sg:early-reader-under-pipefail", uncovered = "a pipeline under `pipefail` whose status nobody reads", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the shell set. Both halves were reproduced: `false | tail -1` exits 0, and with pipefail on, `seq 1 1000000 | grep -q 1` took the not-found branch with statuses 141 and 0."
 +++
 

@@ -6,6 +6,8 @@ alwaysApply: false
 
 # An open goal is answered or reported, never closed by weakening the contract or switching the prover off [R:a-proof-never-weakens-the-claim]
 
+> Partly held by pack-detector:rattle_gate.py weaken where the controls pack is installed; whether a changed definition that contracts reach outside specs/ and lemmas/ says less is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), skills/rattle/SKILL.md (The loop) and rattle/docs/THREAT_MODEL_DETAILS.md (The adversary) -- read 2026-12-21.
 
 AnTT stops a proof from cheating. Nothing stops a **contract** from being edited until it is easy, and
@@ -35,4 +37,4 @@ promise?**
 How a missing fact reaches a caller is `[R:a-fact-crosses-a-call-only-if-stated]`. Reviewing against the
 contract is `[R:review-against-contract-not-plan]`.
 
-<!-- relearn:generated v0.1.0 sha256=784cc5f148a995daa68a45b9075f562f77b741d88e45538f4a42aa5a03ea4401 rules=R:a-proof-never-weakens-the-claim -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=e48338cff0216f10db7004790cebe4fde473137a19107f4dbb35fa4f4f780666 rules=R:a-proof-never-weakens-the-claim -- DO NOT EDIT; regenerate with `relearn build` -->

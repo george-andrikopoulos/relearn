@@ -1,0 +1,9 @@
+clang and LLVM tools	21.1.8
+cc (gcc)	15.2.0
+Coccinelle (spatch)	1.3, with Python
+bpftool	7.7.0
+libbpf	1.7 in bpftool; the headers and static library of libbpf-dev 1.6.3
+pahole	1.31
+qemu-system-x86_64	10.2.1
+kernels of the load matrix	5.10, 5.15, 6.1, 6.6, 6.12, 7.0.0-56 (Ubuntu builds)
+also	perl, cpio, a static busybox

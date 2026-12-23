@@ -6,7 +6,7 @@ home = { kind = "domain", name = "rattle" }
 created = "2026-12-21"
 origin = "codified"
 source = "anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), rattle/docs/GUIDE.md (Panics abort, Threads) and rattle/docs/REFERENCE.md (A panic aborts) -- read 2026-12-21"
-status = { kind = "active" }
+status = { kind = "partial", by = "compiler:the prover, #![never_panics] + pack-detector:rattle_gate.py roots", uncovered = "whether outside state survives a death without destructors", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the Rattle set, four days after the language was released. Cleanup written in a destructor behaves as expected until the first panic, which is when it was needed. The signal the process dies by, SIGILL, reads like a miscompilation to anyone who does not know."
 +++
 

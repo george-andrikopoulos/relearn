@@ -1,0 +1,23 @@
+a-credential-expires-and-has-an-owner	type:E0061 + lint:secret-without-end + pack-detector:grants-check:a-credential-expires-and-has-an-owner	a key that no export lists, and a rotation that nobody has tried
+a-disabled-account-loses-its-sessions-and-tokens	pack-test:blackbox:a-disabled-account-loses-its-sessions-and-tokens	a kind of credential that the test does not name, and a token checked without the database
+a-federated-trust-pins-the-subject	lint:federated-trust-without-subject-json + lint:federated-trust-without-subject-hcl	a trust made in a console, and a name that was freed and taken by somebody else
+a-forks-code-never-runs-with-your-secrets	lint:fork-code-with-secrets	a fork's code fetched in a `run:` step, its artifact, and a machine of your own
+a-grant-ends-when-its-reason-ends	pack-detector:grants-check:a-grant-ends-when-its-reason-ends	an account in a system that the export does not cover
+a-grant-is-derived-from-use	lint:aws-grant-of-everything-json + lint:aws-grant-of-everything-hcl + lint:aws-grant-of-everything-yaml	a long list of named actions that nobody uses, and `"Resource": "*"`
+a-one-time-code-is-spent-in-one-step	type:E0382 + type:TS2673 + pack-test:blackbox:a-one-time-code-is-spent-in-one-step	a store behind the type that reads first and deletes afterwards
+a-passkey-is-two-factors-only-with-uv	type:E0308 + lint:user-verification-not-required + pack-test:blackbox:a-passkey-is-two-factors-only-with-uv	an option that is left out, and the registration of a key
+a-principal-is-one-human-or-one-workload	type:E0308 + pack-detector:grants-check:a-principal-is-one-human-or-one-workload	a password that several people share, which every record shows as one user
+a-secret-is-compared-in-constant-time	type:E0369 + type:TS2367 + lint:secret-compared-py	a secret kept as plain text under another name, and a comparison made by a query
+a-sign-in-starts-a-new-session	type:E0382 + pack-test:blackbox:a-sign-in-starts-a-new-session	a new password or a higher right in the middle of a session
+a-token-is-verified-not-decoded	type:E0599 + lint:token-decoded-js + pack-test:blackbox:a-token-is-verified-not-decoded	claims read with base64 by hand, and a wrong issuer or key in the configuration
+a-webauthn-ceremony-is-verified-server-side	lint:webauthn-by-hand + pack-test:blackbox:a-webauthn-ceremony-is-verified-server-side	the registration of a key: its attestation, its CBOR and its counter
+a-workload-holds-no-stored-key	lint:stored-cloud-key-in-workflow + lint:long-lived-key-made	a key under another name, on a server or in a container
+an-answer-does-not-say-who-has-an-account	pack-test:blackbox:an-answer-does-not-say-who-has-an-account	a page that the test does not name, and a difference too small for a stopwatch
+an-email-address-is-not-an-identity	type:E0599 + type:TS2345 + pack-test:blackbox:an-email-address-is-not-an-identity	an invitation or a reset that finds the account by its address
+an-ldap-bind-needs-a-password	type:E0308 + pack-test:blackbox:an-ldap-bind-needs-a-password	another place in the program that binds
+an-oauth-client-uses-pkce-and-exact-redirects	type:E0451 + lint:oauth-weak-flow + pack-test:blackbox:an-oauth-client-uses-pkce-and-exact-redirects	the addresses registered at the provider, and a `nonce` that nobody compares
+authorization-is-per-object-and-fails-closed	type:E0616 + type:TS2339 + pack-test:blackbox:authorization-is-per-object-and-fails-closed	a policy that is wrong, and a route or list that the test does not name
+phishing-resistant-means-origin-bound	type:E0004 + type:E0423	what the provider or a report calls phishing-resistant
+recovery-is-the-weakest-authenticator	type:E0423 + pack-test:blackbox:recovery-is-the-weakest-authenticator	the help desk
+standing-privilege-is-elevation-that-expires	type:E0308 + lint:standing-grant-to-a-person + pack-detector:grants-check:standing-privilege-is-elevation-that-expires	a grant to a group whose members are permanent, and rights on servers
+text-in-an-ldap-filter-is-escaped	type:E0423 + lint:ldap-filter-from-text-go + pack-test:blackbox:text-in-an-ldap-filter-is-escaped	a filter put together with `+` or in a variable

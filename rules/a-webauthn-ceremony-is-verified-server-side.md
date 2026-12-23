@@ -6,7 +6,7 @@ home = { kind = "domain", name = "iam" }
 created = "2026-12-12"
 origin = "codified"
 source = "W3C Web Authentication Level 3, Registering a New Credential and Verifying an Authentication Assertion (the relying-party operations); FIDO Alliance, Client to Authenticator Protocol (CTAP) 2"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:webauthn-by-hand + pack-test:blackbox:a-webauthn-ceremony-is-verified-server-side", uncovered = "the registration of a key: its attestation, its CBOR and its counter", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the IAM set. The browser API is the visible half of WebAuthn and the easy half; a relying party can call it, receive a credential, and store it without ever performing the verification steps the specification lists for the server -- and every sign-in will appear to work."
 +++
 

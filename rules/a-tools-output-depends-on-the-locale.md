@@ -6,7 +6,7 @@ home = { kind = "domain", name = "shell" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits acme.sh 534a1714; testssl.sh da436e7; bats-core 3d638a9, befdb35; nvm 93da659; dkms 808ff52; pyenv d51999ad; ohmyzsh 146461f7 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:sg:locale-shaped-output + pack-test:test:under-locales.sh", uncovered = "`sort`, ranges such as `[a-z]`, and the text of an error message", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Five projects had fixed it, and two a nearby case. Every result in the example was printed on Ubuntu 24.04 with bash 5.2 or 3.2.57 and glibc locales built for the test."
 +++
 

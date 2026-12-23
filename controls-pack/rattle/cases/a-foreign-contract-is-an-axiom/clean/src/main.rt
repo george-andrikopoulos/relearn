@@ -1,0 +1,2 @@
+unsafe extern "C" { safe fn getpid() -> i32; }
+fn main() -> u8 { if getpid() == 9 { 42 } else { 1 } }

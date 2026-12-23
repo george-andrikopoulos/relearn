@@ -6,7 +6,7 @@ home = { kind = "domain", name = "iam" }
 created = "2026-12-12"
 origin = "codified"
 source = "RFC 9700, Best Current Practice for OAuth 2.0 Security; RFC 7636, Proof Key for Code Exchange; OpenID Connect Core 1.0; RFC 9449, OAuth 2.0 Demonstrating Proof of Possession (DPoP)"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:E0451 + lint:oauth-weak-flow + pack-test:blackbox:an-oauth-client-uses-pkce-and-exact-redirects", uncovered = "the addresses registered at the provider, and a `nonce` that nobody compares", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the IAM set. The OAuth security best current practice retired the implicit and password grants and made PKCE universal, but tutorials, older SDK samples and generated code still show the retired flows, and each of them works on the first try."
 +++
 

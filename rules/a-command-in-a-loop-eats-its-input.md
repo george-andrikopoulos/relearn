@@ -6,7 +6,7 @@ home = { kind = "domain", name = "shell" }
 created = "2026-12-21"
 origin = "codified"
 source = "ShellCheck SC2095; bash(1) 5.2, REDIRECTION -- read, and the examples run on bash 5.2.21, 2026-12-21"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:SC2095 + lint:sg:loop-body-reads-stdin", uncovered = "whether a program of your own inside the loop reads its standard input", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the shell set. Reproduced: a three-line list with a `cat` in the body was processed for one line, with exit 0."
 +++
 

@@ -5,7 +5,7 @@ error_class = "Silencing a browser's cross-origin error with `*`, or by echoing 
 home = { kind = "domain", name = "http-api" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:clippy::disallowed_methods + lint:cors-any-origin-js + pack-test:blackbox:a-cross-origin-grant-names-its-origins", uncovered = "an origin compared with a loose pattern, and a grant made by the proxy", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the HTTP API set. With tower-http 0.6, allowing any origin together with credentials panicked when the router was built."
 +++
 

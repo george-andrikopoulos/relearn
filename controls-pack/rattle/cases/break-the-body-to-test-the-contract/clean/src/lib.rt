@@ -1,0 +1,9 @@
+#[total]
+pub fn keep(n: u8) -> Option<u8>
+    ensures { result ≡ Some n }
+{ Some(n) }
+#[total]
+pub fn next(n: u8) -> u8
+    requires { n < 10 }
+    ensures { result ≡ n + 1 }
+{ n + 1 }

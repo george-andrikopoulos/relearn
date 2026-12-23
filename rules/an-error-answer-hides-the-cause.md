@@ -5,7 +5,7 @@ error_class = "Returning the text of an internal error to the client -- a SQL me
 home = { kind = "domain", name = "http-api" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:E0308 + lint:error-text-in-answer-go + pack-test:blackbox:an-error-answer-hides-the-cause", uncovered = "a cause that passes through a variable, in a failure that no test causes", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the HTTP API set. With axum 0.8.9, a handler that panicked sent no answer at all: the connection was closed."
 +++
 

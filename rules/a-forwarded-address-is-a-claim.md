@@ -6,7 +6,7 @@ home = { kind = "domain", name = "http-api" }
 created = "2026-12-21"
 origin = "codified"
 source = "Commits hono 41adbf5 -- read 2026-12-23, for what was added that day"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:E0423 + lint:forwarded-header-read-js + pack-test:blackbox:a-forwarded-address-is-a-claim", uncovered = "links and logs that use the `Host` header, and a wrong list of proxies", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the HTTP API set. Any client can send the header, so its value proves nothing by itself."
 +++
 

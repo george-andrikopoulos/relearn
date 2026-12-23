@@ -6,7 +6,7 @@ home = { kind = "domain", name = "shell" }
 created = "2026-12-21"
 origin = "codified"
 source = "ShellCheck SC2071 and SC2080; bash(1) 5.2, CONDITIONAL EXPRESSIONS and ARITHMETIC EVALUATION -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run on dash 0.5.12, 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:SC2071 + lint:sg:arithmetic-as-a-statement + lint:sg:date-part-in-arithmetic", uncovered = "`[[ $a > $b ]]` with two variables, and a value such as `08` held in a variable", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the shell set. All four reproduced: the file was created, `[[ 10 > 9 ]]` was false, `n=0; ((n++))` ended a `set -e` script with status 1, and `$((08+1))` was an error."
 +++
 

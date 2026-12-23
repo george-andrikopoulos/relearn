@@ -5,7 +5,7 @@ error_class = "Returning or storing a reference to a mutable field -- an array, 
 home = { kind = "domain", name = "java" }
 created = "2026-09-19"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:EI_EXPOSE_REP + lint:EI_EXPOSE_REP2 + lint:MutableKey", uncovered = "mutable elements inside an unmodifiable list", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-09-19 with the rest of the Java set. In Rust the borrow checker makes most of this unrepresentable, which is why `[R:private-fields-only]` there needs only to say `no pub fields`; in Java a private field and a public getter returning it directly are the same escape with more ceremony, and the language will not object."
 +++
 

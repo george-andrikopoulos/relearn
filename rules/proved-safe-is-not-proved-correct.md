@@ -6,7 +6,7 @@ home = { kind = "domain", name = "rattle" }
 created = "2026-12-21"
 origin = "codified"
 source = "anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), rattle/docs/GUIDE.md (Starting without proofs, Contracts) and rattle/docs/THREAT_MODEL.md (What a verified build guarantees) -- read 2026-12-21"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-detector:rattle_gate.py silent + compiler:the prover, #![total]", uncovered = "whether an ensures that is there says what the reader cares about", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the Rattle set, four days after the language was released. The easy path in the guide proves a function safe with no contract and no handwritten proof, and then says in the next sentence that it may still panic, run forever or print the wrong answer. The word verified covers both that and a full functional proof."
 +++
 

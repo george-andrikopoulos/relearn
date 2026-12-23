@@ -1,11 +1,13 @@
 ---
 name: domain-rattle
-description: "Engineering discipline for working in rattle. Covers: a clause is antt not rust; a fact crosses a call only if stated; a foreign contract is an axiom; a name in a clause pattern binds; a proof never weakens the claim; a rattle name is copied not guessed; a rattle panic runs no destructor; a value is linear until it is drop; a verdict bounds no stack or time; a verdict is of the sources it read; an operator is an obligation not a check; break the body to test the contract; only a program build gives a verdict; proved safe is not proved correct; rattle is a research preview; settle the design before proving; the rust dialect is not rust"
+description: "Engineering discipline for working in rattle. Covers: a fact crosses a call only if stated; rattle is a research preview; settle the design before proving; a clause is antt not rust; a foreign contract is an axiom; a name in a clause pattern binds; a proof never weakens the claim; a rattle name is copied not guessed; a rattle panic runs no destructor; a value is linear until it is drop; a verdict bounds no stack or time; a verdict is of the sources it read; an operator is an obligation not a check; break the body to test the contract; only a program build gives a verdict; proved safe is not proved correct; the rust dialect is not rust"
 ---
 
 # domain: rattle rules
 
 ## Inside a clause's braces the language is AnTT: naturals stop at 0, division by 0 is 0, and a Bool is not a claim [R:a-clause-is-antt-not-rust]
+
+> Partly held by compiler:the prover + pack-detector:rattle_gate.py clauses where the controls pack is installed; whether a well-typed clause means in AnTT what it seems to say in Rust is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), skills/rattle/SKILL.md (How clauses see values), rattle/docs/GUIDE.md (Contracts) and rattle/docs/THREAT_MODEL_DETAILS.md (Contracts that mislead) -- read 2026-12-21.
 
@@ -66,6 +68,8 @@ contract or invariant should have said so?**
 
 ## A foreign function's contract is assumed, not proved, and one false axiom voids the whole verdict [R:a-foreign-contract-is-an-axiom]
 
+> Partly held by compiler:the prover, axioms = + pack-detector:verdict.sh, axioms.lock where the controls pack is installed; whether each axiom in the committed list is true of the C code is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), rattle/docs/THREAT_MODEL.md (With foreign code, With axioms in proofs) and rattle/docs/THREAT_MODEL_DETAILS.md (With foreign code) -- read 2026-12-21.
 
 Every foreign function is a hole in the proof, exactly as wide as its declared contract is wrong.
@@ -94,6 +98,8 @@ Failure-mode check: **for each line of the axiom list, what would I show a scept
 
 ## In a clause's pattern a constant, variant or literal can bind a fresh variable: compare with `≡` instead [R:a-name-in-a-clause-pattern-binds]
 
+> Partly held by pack-detector:rattle_gate.py patterns where the controls pack is installed; whether a lower-case or misspelled name in a pattern was meant to match is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), rattle/docs/THREAT_MODEL.md (Known holes, Misleading contracts) and rattle/docs/THREAT_MODEL_DETAILS.md (Contracts that mislead) -- read 2026-12-21.
 
 In Rust, a constant in a pattern compares. In a Rattle clause, which is AnTT, a name that is not a
@@ -121,6 +127,8 @@ Failure-mode check, for every name in a clause's pattern: **did I mean to introd
 compare with it?**
 
 ## An open goal is answered or reported, never closed by weakening the contract or switching the prover off [R:a-proof-never-weakens-the-claim]
+
+> Partly held by pack-detector:rattle_gate.py weaken where the controls pack is installed; whether a changed definition that contracts reach outside specs/ and lemmas/ says less is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), skills/rattle/SKILL.md (The loop) and rattle/docs/THREAT_MODEL_DETAILS.md (The adversary) -- read 2026-12-21.
 
@@ -153,6 +161,8 @@ contract is `[R:review-against-contract-not-plan]`.
 
 ## Read the skill in the pinned checkout and copy names from the build's output: Rattle is not Rust, and AnTT is not Lean or Agda [R:a-rattle-name-is-copied-not-guessed]
 
+> Partly held by compiler:the prover where the controls pack is installed; whether a name was looked up before it cost a build is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), the root agent instructions, skills/rattle/SKILL.md and skills/antt/SKILL.md -- read 2026-12-21.
 
 Rattle looks like Rust, and its contracts look like Agda. Both resemblances mislead, and no
@@ -181,6 +191,8 @@ the last build's output, did it come from?**
 
 ## A panic kills the process without unwinding: nothing that must happen may live only in a destructor [R:a-rattle-panic-runs-no-destructor]
 
+> Partly held by compiler:the prover, #![never_panics] + pack-detector:rattle_gate.py roots where the controls pack is installed; whether outside state survives a death without destructors is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), rattle/docs/GUIDE.md (Panics abort, Threads) and rattle/docs/REFERENCE.md (A panic aborts) -- read 2026-12-21.
 
 There is no unwinding in Rattle. A panic, on any thread, ends the **process** by `SIGILL`, and no
@@ -205,6 +217,8 @@ Failure-mode check, for each destructor: **if the process vanished on the line b
 wrong, and who repairs it?**
 
 ## A Rattle type must be consumed unless it is `Drop` or `Copy`: derive it on plain data, withhold it on an obligation [R:a-value-is-linear-until-it-is-drop]
+
+> Partly held by compiler:the prover + pack-detector:rattle_gate.py obligations where the controls pack is installed; whether every obligation type is on the project's list is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), rattle/docs/GUIDE.md (Types are linear unless they implement Drop) and rattle/docs/REFERENCE.md (A type is linear unless it has Drop) -- read 2026-12-21; corrected from a run of the compiler at that commit, still the newest, 2026-12-23.
 
@@ -236,6 +250,8 @@ anything be wrong?**
 
 ## A verdict says nothing about stack, heap, time or side channels: run and measure the proved executable [R:a-verdict-bounds-no-stack-or-time]
 
+> Partly held by pack-test:run-largest.sh where the controls pack is installed; whether the input tried is the largest one, and what latency was promised is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), rattle/docs/THREAT_MODEL.md and rattle/docs/THREAT_MODEL_DETAILS.md (What a proved build guarantees, What isn't claimed) -- read 2026-12-21.
 
 Any run may still abort by running out of stack, heap or threads, and the theorem allows a stack
@@ -265,6 +281,8 @@ on?**
 
 ## Rebuild clean, from sources nobody edited during the build, before relying on a verdict [R:a-verdict-is-of-the-sources-it-read]
 
+> Partly held by pack-detector:verdict.sh, a dirty tree + pack-detector:verdict.sh, a file saved during the build where the controls pack is installed; whether the build cache is shared with someone you do not trust is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), README.md (Security considerations), rattle/docs/THREAT_MODEL.md (Known holes) and rattle/docs/THREAT_MODEL_DETAILS.md (The adversary) -- read 2026-12-21.
 
 A proof checker is only as good as the files it was shown. Several known holes are about **which**
@@ -292,6 +310,8 @@ Failure-mode check: **from which commit, which toolchain commit and which cache 
 come?**
 
 ## In plain Rattle `+`, `[i]` and `as` are proved and never checked: an unproved build has no bounds check at all [R:an-operator-is-an-obligation-not-a-check]
+
+> Partly held by compiler:the prover where the controls pack is installed; whether a build with proofs off, or an unproved caller, reaches the code is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), rattle/docs/GUIDE.md (Operators need proofs, Skipping proofs), rattle/docs/REFERENCE.md and rattle/tests/dialect/README.md -- read 2026-12-21.
 
@@ -322,6 +342,8 @@ happens on the bad value?**
 
 ## A contract that proves is tested by breaking the body and watching the build refuse it [R:break-the-body-to-test-the-contract]
 
+> Partly held by pack-property:break_body.py where the controls pack is installed; whether a wrong body that is not a constant would also be proved is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), skills/rattle/SKILL.md (Rust habits that fail), skills/rattle/references/large.md (step 12) and rattle/docs/THREAT_MODEL_DETAILS.md (Contracts that mislead) -- read 2026-12-21.
 
 A verdict says the body meets the contract. It cannot say the contract is the right one, and a
@@ -349,6 +371,8 @@ Failure-mode check: **which wrong body did I try, and which goal refused it?**
 
 ## Done means `bazel build` of the program exited 0: a dev run, an unproved build and a library that builds are not verdicts [R:only-a-program-build-gives-a-verdict]
 
+> Partly held by pack-detector:verdict.sh, hit + pack-detector:rattle_gate.py build where the controls pack is installed; whether a person who says "proved" ran the build that gives a verdict is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), skills/rattle/SKILL.md (The loop), rattle/docs/GUIDE.md and rattle/docs/THREAT_MODEL.md (Known holes) -- read 2026-12-21.
 
 Several commands succeed on a Rattle crate, and they claim different things:
@@ -374,6 +398,8 @@ Failure-mode check: **which command produced the exit 0 I am about to call prove
 modules did it leave out?**
 
 ## A function with no contract is proved free of undefined behaviour, and may still panic, hang or be wrong [R:proved-safe-is-not-proved-correct]
+
+> Partly held by pack-detector:rattle_gate.py silent + compiler:the prover, #![total] where the controls pack is installed; whether an ensures that is there says what the reader cares about is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), rattle/docs/GUIDE.md (Starting without proofs, Contracts) and rattle/docs/THREAT_MODEL.md (What a verified build guarantees) -- read 2026-12-21.
 
@@ -466,6 +492,8 @@ layout, and have I taken it?**
 
 ## A `.rs` file in Rattle compiles under other rules: run its own tests, name its edition, and call through the trait [R:the-rust-dialect-is-not-rust]
 
+> Partly held by pack-test:same-output.sh + pack-detector:rattle_gate.py build where the controls pack is installed; whether the inputs compared reach the behaviour that differs is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), rattle/tests/dialect/README.md and rattle/docs/THREAT_MODEL_DETAILS.md (Known bugs in the front end) -- read 2026-12-21.
 
 The dialect is sugar over Rattle, with Rattle's library and lookup. It is the easiest way in, and a
@@ -494,4 +522,4 @@ observed from this build, not from the original toolchain's test run.
 Failure-mode check: **which test ran the same input through `rustc` and through Rattle and compared
 the answers?**
 
-<!-- relearn:generated v0.1.0 sha256=7adba4dcb0250a3b499d975ab568e1480e2567ff82f2129c587f2b4212679cdb rules=R:a-clause-is-antt-not-rust,R:a-fact-crosses-a-call-only-if-stated,R:a-foreign-contract-is-an-axiom,R:a-name-in-a-clause-pattern-binds,R:a-proof-never-weakens-the-claim,R:a-rattle-name-is-copied-not-guessed,R:a-rattle-panic-runs-no-destructor,R:a-value-is-linear-until-it-is-drop,R:a-verdict-bounds-no-stack-or-time,R:a-verdict-is-of-the-sources-it-read,R:an-operator-is-an-obligation-not-a-check,R:break-the-body-to-test-the-contract,R:only-a-program-build-gives-a-verdict,R:proved-safe-is-not-proved-correct,R:rattle-is-a-research-preview,R:settle-the-design-before-proving,R:the-rust-dialect-is-not-rust -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=e7be1c9d75aab26bc977bd99dd8ab6fd9c9982ed6fb025cb3314afb30ad8bd79 rules=R:a-clause-is-antt-not-rust,R:a-fact-crosses-a-call-only-if-stated,R:a-foreign-contract-is-an-axiom,R:a-name-in-a-clause-pattern-binds,R:a-proof-never-weakens-the-claim,R:a-rattle-name-is-copied-not-guessed,R:a-rattle-panic-runs-no-destructor,R:a-value-is-linear-until-it-is-drop,R:a-verdict-bounds-no-stack-or-time,R:a-verdict-is-of-the-sources-it-read,R:an-operator-is-an-obligation-not-a-check,R:break-the-body-to-test-the-contract,R:only-a-program-build-gives-a-verdict,R:proved-safe-is-not-proved-correct,R:rattle-is-a-research-preview,R:settle-the-design-before-proving,R:the-rust-dialect-is-not-rust -- DO NOT EDIT; regenerate with `relearn build` -->

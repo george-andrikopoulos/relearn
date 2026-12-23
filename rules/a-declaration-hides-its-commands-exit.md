@@ -6,7 +6,7 @@ home = { kind = "domain", name = "shell" }
 created = "2026-12-21"
 origin = "codified"
 source = "ShellCheck SC2155 and SC2312 (optional check); bash(1) 5.2, SIMPLE COMMAND EXPANSION -- read, and the examples run on bash 5.2.21, 2026-12-21"
-status = { kind = "active" }
+status = { kind = "graduated", to = "lint:sg:declared-with-its-command", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the shell set. Reproduced: under `set -e`, `x=$(false)` stopped the script, while `local x=$(false)` and `export X=$(false)` did not."
 +++
 
@@ -28,6 +28,7 @@ dir=$(mktemp -d) || return   # the failure is seen
 * **An empty result is not an error either.** If the value must exist, say so on use with
   `"${dir:?}"` (`[R:a-destructive-path-is-proved-non-empty]`).
 
-ShellCheck holds the first by default. The second needs `enable=check-extra-masked-returns`.
+ShellCheck reports the first by default, but not for `declare -r x=$(cmd)` or `local -a x=($(cmd))`. The
+second needs `enable=check-extra-masked-returns`.
 
 Failure-mode check: **if this command printed nothing and failed, what would the variable hold?**

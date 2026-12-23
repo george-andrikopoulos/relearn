@@ -6,7 +6,7 @@ home = { kind = "domain", name = "low-latency" }
 applies_to = ["rust", "java"]
 created = "2026-09-18"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:HotPathAllocates + lint:HotPathLeaves + pack-test:Allocation + pack-test:alloc_count::Counting + compiler:a no_std crate without alloc", uncovered = "a hot path that nobody marked @HotPath", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-09-18 from the same review. It is the rule that turns the other three from properties of an algorithm into properties of a system: a wait-free producer wrapped in a per-message allocation is not a wait-free producer, and the enclosing code is where that is lost, which is why an intrusive queue takes a node the caller already owns instead of allocating one."
 +++
 

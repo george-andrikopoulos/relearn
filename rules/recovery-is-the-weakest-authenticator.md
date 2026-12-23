@@ -6,7 +6,7 @@ home = { kind = "domain", name = "iam" }
 created = "2026-12-12"
 origin = "codified"
 source = "NIST SP 800-63B-4 (multiple authenticators and account recovery); CISA, Implementing Phishing-Resistant MFA (fact sheet, 2022)"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:E0423 + pack-test:blackbox:recovery-is-the-weakest-authenticator", uncovered = "the help desk", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the IAM set. Social-engineered help-desk resets are a recurring initial-access path into organisations that had already enforced strong MFA: the attacker does not defeat the factor, they ask someone to replace it."
 +++
 

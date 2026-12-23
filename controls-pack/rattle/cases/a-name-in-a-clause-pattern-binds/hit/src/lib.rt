@@ -1,0 +1,6 @@
+pub const LIMIT: u8 = 10;
+// Proved, and wrong: LIMIT here is a new variable.
+#[total]
+pub fn pick() -> Option<u8>
+    ensures { elim result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ] }
+{ Some(99) }

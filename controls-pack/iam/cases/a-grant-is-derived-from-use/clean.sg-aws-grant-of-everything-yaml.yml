@@ -1,0 +1,5 @@
+kind: Role
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get"]

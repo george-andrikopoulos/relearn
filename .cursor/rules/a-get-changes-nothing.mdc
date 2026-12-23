@@ -6,6 +6,8 @@ alwaysApply: false
 
 # GET and HEAD change nothing, because browsers, caches and crawlers send them unasked [R:a-get-changes-nothing]
 
+> Partly held by type:E0061 + type:TS2673 + pack-test:blackbox:a-get-changes-nothing where the controls pack is installed; a function that changes something and does not ask for the proof of a changing request is held by this instruction alone, and without the pack so is the whole rule.
+
 A GET is a question. Mail scanners open the links in a message, chat programs fetch a preview, browsers
 load what they expect to be clicked, and any page can put your address in an `<img>`. None of them
 means to act.
@@ -25,4 +27,4 @@ means to act.
 Failure-mode check, for each GET route: **if a robot opens it a thousand times tonight, what is
 different tomorrow?**
 
-<!-- relearn:generated v0.1.0 sha256=48b6caf35057dfd83597f482becf16e0f1099030188ce5970bdd09c55278f326 rules=R:a-get-changes-nothing -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=46bcc1b669e21ede097cac7aed1e4258c774c677076193c5e4e99d0404597ab1 rules=R:a-get-changes-nothing -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Disabling an account or changing its password ends every session and token it has [R:a-disabled-account-loses-its-sessions-and-tokens]
 
+> Partly held by pack-test:blackbox:a-disabled-account-loses-its-sessions-and-tokens where the controls pack is installed; a kind of credential that the test does not name, and a token checked without the database is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits argo-cd 20ed703e0; authentik 7329df298, 5ebcd8342; zitadel 1494f91f8; grafana a3a7916597; gitea 688d4a1f7, c43eb7c33; vaultwarden 448e6ac, f1ff613; mastodon 844870273, 5fb1c3e93; better-auth 67743ed6e; immich 382481735 -- read 2026-12-23.
 
 Sign-in checks the account. Every later request checks the session, and the session was made before the
@@ -40,4 +42,4 @@ Failure-mode check: **an hour after I disable this account, which of its credent
 When to disable is `[R:a-grant-ends-when-its-reason-ends]`. The new identifier is
 `[R:a-sign-in-starts-a-new-session]`.
 
-<!-- relearn:generated v0.1.0 sha256=3650f6c023d542170b9791b8d25c4ca78839575da9c8c9dfea0dd4e378dae19a rules=R:a-disabled-account-loses-its-sessions-and-tokens -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=45f66cc242acfe602c68569af99793758f47ccc8f62efbc077f7ed373c22f2b3 rules=R:a-disabled-account-loses-its-sessions-and-tokens -- DO NOT EDIT; regenerate with `relearn build` -->

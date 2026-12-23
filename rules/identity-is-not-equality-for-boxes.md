@@ -6,7 +6,7 @@ home = { kind = "domain", name = "java" }
 created = "2026-09-19"
 origin = "codified"
 source = "Corrected 2026-12-23 on JDK 25, from the comparisons named here"
-status = { kind = "active" }
+status = { kind = "graduated", to = "lint:ReferenceEquality", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-09-19 with the rest of the Java set, and homed here because the error class cannot exist without Java's boxing and its integer cache -- the language is constitutive, which is the test that settles a home in this corpus. What it shares with the measurement rules in the latency domain is a property rather than a home: the defect is not rare in testing, it is *absent* from testing, because every fixture uses a small number and every small number is cached."
 
 [[detector]]

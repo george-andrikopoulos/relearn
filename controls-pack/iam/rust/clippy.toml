@@ -1,0 +1,6 @@
+# Copy into the project. The ways round the types in src/.
+disallowed-methods = [
+  { path = "jsonwebtoken::decode", reason = "R:a-token-is-verified-not-decoded: Verifier::verify" },
+  { path = "jsonwebtoken::dangerous::insecure_decode", reason = "R:a-token-is-verified-not-decoded: Verifier::verify" },
+  { path = "jsonwebtoken::Validation::insecure_disable_signature_validation", reason = "R:a-token-is-verified-not-decoded" },
+]

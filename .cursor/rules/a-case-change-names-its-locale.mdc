@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Text for a machine is made with Locale.ROOT [R:a-case-change-names-its-locale]
 
+> Held by lint:LocaleLeftOut where the controls pack is installed; elsewhere by this instruction alone.
+
 > Written down from Commits kafka c9e355086b, 9d71489ff0; netty b9eaceaf6, e6d7cf793; pgjdbc c4b21e4c; jetty.project 145e4bee71, cbe543c77e; quarkus 45840fb8c9; junit5 347e3119d; neo4j f96ac2f0144; tomcat 5d651e4949; jedis 81caef76; grpc-java 0e45e0404; micrometer 0e6575627 -- read 2026-12-23.
 
 The short forms use the locale of the computer they run on. Your test computer hides it.
@@ -26,11 +28,11 @@ String.format("i=%d", 4096);                       // ar-EG: i= and four Arabic 
   decimal sign: `1,5` in German. `%s` and `%x` do not.
 * **`DecimalFormat` takes `DecimalFormatSymbols.getInstance(Locale.ROOT)`** when a program reads the result.
 * **Let the build find it**: Error Prone `StringCaseLocaleUsage` for the case change and `DefaultLocale` for
-  the formats. Neither is on by default at error level.
+  the formats. Neither is on by default at error level, and neither sees `String::toUpperCase` or `printf`.
 * **Run the tests once with `-Duser.language=tr -Duser.country=TR`**, and once with `ar` and `EG`.
 
 Failure-mode check: **who reads this text next, a person or a program?**
 
 The same mistake with character sets is `[R:open-names-its-encoding]`.
 
-<!-- relearn:generated v0.1.0 sha256=6f58ecb8d38e206793ba0c5737c9f6ce8cef17d256a25bd2c303cf9d8caf7d56 rules=R:a-case-change-names-its-locale -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=e0b8092d8b6e4e390b6eea0bdfe114953f16ffb89fd025f05ca4e098936ddd5e rules=R:a-case-change-names-its-locale -- DO NOT EDIT; regenerate with `relearn build` -->

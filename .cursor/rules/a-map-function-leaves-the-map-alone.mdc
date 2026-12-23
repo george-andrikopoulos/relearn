@@ -6,6 +6,8 @@ alwaysApply: false
 
 # The function you give computeIfAbsent does not touch the map [R:a-map-function-leaves-the-map-alone]
 
+> Partly held by type:OnceMap + lint:MapFunctionTouchesMap where the controls pack is installed; whether the function reaches the map through another class, or waits for a key another thread holds is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits spring-framework f5d36aa47a; trino 8a6390c245; pulsar 344905f136; junit5 f29de38d1; elasticsearch b154c843065 -- read 2026-12-23.
 
 `ConcurrentHashMap` runs your function while it holds the lock on that part of the table.
@@ -44,4 +46,4 @@ Failure-mode check: **does this function, or anything it calls, reach the same m
 
 The general rule is `[R:only-your-own-code-runs-under-a-lock]`.
 
-<!-- relearn:generated v0.1.0 sha256=6928f4533abfdb8860c3a3db48aa1ccdfcaa0413d8a865b2c28e21d22939c5d2 rules=R:a-map-function-leaves-the-map-alone -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=d857e692f518fc7f9ba1bd5dc5df0e818ec6646d27d2813bf522b8088e69b25f rules=R:a-map-function-leaves-the-map-alone -- DO NOT EDIT; regenerate with `relearn build` -->

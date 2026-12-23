@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Read the query plan: a function, a wrong leading column or a `LIKE` leaves the index unused [R:an-index-is-used-only-if-the-plan-says-so]
 
+> Partly held by lint:Relearn_RL10 + pack-test:law:no_scan + pack-test:schema:foreign_key_with_no_index_on_the_child where the controls pack is installed; a query whose plan no test pins is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from SQLite EXPLAIN QUERY PLAN; SQLite Foreign Key Support, section 3; PostgreSQL 19 documentation, Constraints, Foreign Keys -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0, SQLite 3.55.0 and MySQL 9.7.4, and the PostgreSQL 18 release notes, 2026-12-23.
 
 ```sql
@@ -30,4 +32,4 @@ WHERE at >= '2026-01-01' AND at < '2026-01-02'        -- SEARCH ... USING INDEX
 
 Failure-mode check: **what does the plan say, on how many rows?**
 
-<!-- relearn:generated v0.1.0 sha256=fbc2ed92a300d4a7a215263d8044ee309306377cfea4e801a9292d97436594d4 rules=R:an-index-is-used-only-if-the-plan-says-so -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=c482acf4cdc8f3508e12b9b71cd2940b6f901fb1d8456e5ee4631d0ddf278566 rules=R:an-index-is-used-only-if-the-plan-says-so -- DO NOT EDIT; regenerate with `relearn build` -->

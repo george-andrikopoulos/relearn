@@ -6,7 +6,7 @@ home = { kind = "domain", name = "iam" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits dgraph 4543aab; boa c9aaad1; cue 61bcbc9; materialize deb8d58a; langchain 1a95252f0; grafana cd5c383c0a; prisma e58b9dacd; checkout f9e715a -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:fork-code-with-secrets", uncovered = "a fork's code fetched in a `run:` step, its artifact, and a machine of your own", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Three projects had run a request's code under the trigger and stopped: dgraph on a machine of its own, boa, and cue, which had approved each run by hand. The others ran no code of the fork: grafana and materialize moved because GitHub blocks the trigger, langchain because its tests did not test the request, prisma has a check that forbids it, and GitHub's own checkout action now refuses the combination. No example was run: it needs a repository on GitHub."
 +++
 

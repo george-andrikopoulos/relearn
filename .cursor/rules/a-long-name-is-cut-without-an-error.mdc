@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Keep generated names inside the database's limit, and keep them different [R:a-long-name-is-cut-without-an-error]
 
+> Partly held by lint:Relearn_RL12 where the controls pack is installed; a name that a program or an ORM puts together is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits gorm 26663ab; mikro-orm 1987833d, 5b866fab; rails 3682aa1016; dbt-core c3b5b88cd; prisma 71b946c49; django 6bdc3c58b6, a5c49174b9; alembic bd07706; typeorm b55a417e, for Oracle's limit; sequelize 5c3b4e3b, for a savepoint -- read 2026-12-23.
 
 PostgreSQL keeps 63 bytes of a name. It cuts the rest and says so in a notice, which a driver seldom shows.
@@ -32,4 +34,4 @@ Failure-mode check: **which generated name in this schema is longer than 63 byte
 
 Tool names have the same trouble: `[R:a-tool-name-is-short-and-unique]`.
 
-<!-- relearn:generated v0.1.0 sha256=aad8a4d209686f727c54dd46f58da6f99ce3f1c229e3584a94a1c880b3290bb0 rules=R:a-long-name-is-cut-without-an-error -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=a310619339d076714d77bb77beea072fe0c9502f443bff2ecb56ba43a11d86c1 rules=R:a-long-name-is-cut-without-an-error -- DO NOT EDIT; regenerate with `relearn build` -->

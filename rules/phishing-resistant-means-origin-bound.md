@@ -6,7 +6,7 @@ home = { kind = "domain", name = "iam" }
 created = "2026-12-12"
 origin = "codified"
 source = "NIST SP 800-63B-4, Digital Identity Guidelines: Authentication and Authenticator Management (phishing resistance, AAL2 and AAL3, syncable authenticators); CISA, Implementing Phishing-Resistant MFA (fact sheet, 2022); OMB M-22-09; W3C Web Authentication Level 3"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:E0004 + type:E0423", uncovered = "what the provider or a report calls phishing-resistant", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the IAM set. Adversary-in-the-middle phishing kits that proxy the real login page are commodity tooling; they defeat every factor whose output a person can be persuaded to hand over, and organisations that had enforced MFA have been compromised through exactly that gap."
 +++
 

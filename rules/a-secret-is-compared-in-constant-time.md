@@ -6,7 +6,7 @@ home = { kind = "domain", name = "iam" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits casdoor 5b3bc2b9; better-auth ed7b6c9ac; authelia c310049fa; authentik b32f33b6f, 28a07c7eb; oauth2-proxy ad57a93; mattermost 414fadb35; grafana 053868f593; jose 96b2d47; keycloak ecb3abbf3f; hono 91def7ca; node-oidc-provider 7d964caa -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:E0369 + type:TS2367 + lint:secret-compared-py", uncovered = "a secret kept as plain text under another name, and a comparison made by a query", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Ten projects had fixed it, and node-oidc-provider had repaired a padding that counted characters. The behaviour of timingSafeEqual was run on Node 24, and the Rust type in a compiler. No timing attack was run."
 +++
 

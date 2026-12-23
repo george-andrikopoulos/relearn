@@ -1,0 +1,14 @@
+R:a-clause-is-antt-not-rust	compiler:the prover + pack-detector:rattle_gate.py clauses	whether a well-typed clause means in AnTT what it seems to say in Rust
+R:a-foreign-contract-is-an-axiom	compiler:the prover, axioms = + pack-detector:verdict.sh, axioms.lock	whether each axiom in the committed list is true of the C code
+R:a-name-in-a-clause-pattern-binds	pack-detector:rattle_gate.py patterns	whether a lower-case or misspelled name in a pattern was meant to match
+R:a-proof-never-weakens-the-claim	pack-detector:rattle_gate.py weaken	whether a changed definition that contracts reach outside specs/ and lemmas/ says less
+R:a-rattle-name-is-copied-not-guessed	compiler:the prover	whether a name was looked up before it cost a build
+R:a-rattle-panic-runs-no-destructor	compiler:the prover, #![never_panics] + pack-detector:rattle_gate.py roots	whether outside state survives a death without destructors
+R:a-value-is-linear-until-it-is-drop	compiler:the prover + pack-detector:rattle_gate.py obligations	whether every obligation type is on the project's list
+R:a-verdict-bounds-no-stack-or-time	pack-test:run-largest.sh	whether the input tried is the largest one, and what latency was promised
+R:a-verdict-is-of-the-sources-it-read	pack-detector:verdict.sh, a dirty tree + pack-detector:verdict.sh, a file saved during the build	whether the build cache is shared with someone you do not trust
+R:an-operator-is-an-obligation-not-a-check	compiler:the prover	whether a build with proofs off, or an unproved caller, reaches the code
+R:break-the-body-to-test-the-contract	pack-property:break_body.py	whether a wrong body that is not a constant would also be proved
+R:only-a-program-build-gives-a-verdict	pack-detector:verdict.sh, hit + pack-detector:rattle_gate.py build	whether a person who says "proved" ran the build that gives a verdict
+R:proved-safe-is-not-proved-correct	pack-detector:rattle_gate.py silent + compiler:the prover, #![total]	whether an ensures that is there says what the reader cares about
+R:the-rust-dialect-is-not-rust	pack-test:same-output.sh + pack-detector:rattle_gate.py build	whether the inputs compared reach the behaviour that differs

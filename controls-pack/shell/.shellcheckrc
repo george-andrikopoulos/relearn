@@ -1,0 +1,8 @@
+# ShellCheck 0.11.0. Copy beside your scripts. The comment names the relearn rule that each check holds.
+# Never add shell=bash here: it is believed before the first line of a #!/bin/sh file, and every SC3xxx is lost.
+external-sources=true
+enable=check-set-e-suppressed        # errexit-is-off-inside-a-condition: SC2310, SC2311
+enable=check-extra-masked-returns    # a-declaration-hides, a-process-substitution, a-pipeline: SC2312
+enable=quote-safe-variables          # quote-every-expansion: SC2248
+enable=check-unassigned-uppercase    # SC2154 for UPPERCASE names
+enable=avoid-nullary-conditions      # SC2244

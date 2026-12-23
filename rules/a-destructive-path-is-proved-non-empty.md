@@ -6,7 +6,7 @@ home = { kind = "domain", name = "shell" }
 created = "2026-12-21"
 origin = "codified"
 source = "ShellCheck SC2115; bash(1) 5.2, Parameter Expansion -- read, and the examples run on bash 5.2.21, 2026-12-21"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:SC2115 + lint:sg:destructive-path-unproved", uncovered = "a path put together earlier in a variable, and `git clean`, `mv` or `rsync --delete`", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the shell set. Reproduced with echo in front: an empty d turned `$d/*` into /bin, /boot, /dev and the rest. Under `set -u` an empty value passed."
 +++
 

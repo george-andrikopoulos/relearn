@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A resource is closed by the construct that opened it, on every path [R:close-what-you-open]
 
+> Partly held by lint:ecj-resource-analysis where the controls pack is installed; a stream left open when the wrapper around it fails to construct is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits netty 9dde43000; kafka 412363e818 -- read 2026-12-23, for what was added that day; corrected 2026-12-23 on JDK 25, from commit elasticsearch edd388ef635.
 
 Open a resource in a `try`-with-resources header and nowhere else. The construct closes on
@@ -51,4 +53,4 @@ failed.
 Failure-mode check, for every resource: **which construct closes this if the next line
 throws?** If the answer is a `close()` call further down the method, nothing does.
 
-<!-- relearn:generated v0.1.0 sha256=d95b136ac9f4b81b539f978d046d5b1beab19cdd9195b8fc3322dd84ef01286b rules=R:close-what-you-open -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=305846dd2c31f1cb7e99ab7c1dc1b3a0a04f7bce33237457730c139038866b73 rules=R:close-what-you-open -- DO NOT EDIT; regenerate with `relearn build` -->

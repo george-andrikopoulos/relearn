@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A kprobe attaches to a symbol the compiler chose, so prefer a tracepoint or fentry, and check the target [R:a-kprobe-names-a-symbol-the-compiler-chose]
 
+> Partly held by pack-detector:object-gate.sh --maps where the controls pack is installed; whether some calls to the function were inlined and are missed is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Linux kernel documentation, Trace > Kernel Probes (Kprobes) and BPF > BPF Type Format (BTF); /proc/kallsyms and /sys/kernel/btf/vmlinux of the running kernel -- read and counted 2026-12-21. On kernel 6.1 in a virtual machine a kprobe on a bare name with only an .isra.0 form failed with No such file or directory, and one on the suffixed name attached, 2026-12-23.
 
 A kprobe names a symbol, and the compiler decides the symbols. It can rename a function with a
@@ -35,4 +37,4 @@ arriving, and what would tell you?**
 
 Its cost on a hot path is `[R:a-probe-runs-on-the-core-it-traces]`.
 
-<!-- relearn:generated v0.1.0 sha256=9784028cb53d717ba31ae0ea78e2fbc161d3c7822aa099c6024a655b28f1b287 rules=R:a-kprobe-names-a-symbol-the-compiler-chose -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=b8854822ac3a3e7eb3c6775aac2e125893431e28375ce643c6ac938db11ff14b rules=R:a-kprobe-names-a-symbol-the-compiler-chose -- DO NOT EDIT; regenerate with `relearn build` -->

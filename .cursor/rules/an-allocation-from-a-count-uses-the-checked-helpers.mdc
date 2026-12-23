@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Size an allocation from a count with kmalloc_array, kvmalloc_array or struct_size, never with open multiplication [R:an-allocation-from-a-count-uses-the-checked-helpers]
 
+> Partly held by compiler:alloc_checked.h + lint:open_multiply.cocci earlier where the controls pack is installed; whether a size computed in another function can wrap is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Linux Documentation/process/deprecated.rst, open-coded arithmetic in allocator arguments, and Documentation/core-api/dma-api-howto.rst, at docs.kernel.org; include/linux/slab.h and include/linux/overflow.h in Ubuntu linux-headers-6.8.0-155-generic -- read, and the arithmetic below run as a userspace program built with gcc 13.3.0 under WSL, 2026-12-21; both allocations made in a module on a 7.0.14 debug kernel in a virtual machine, 2026-12-23.
 
 A product of two 32-bit values wraps silently. The allocation then succeeds at a size the code
@@ -39,4 +41,4 @@ Failure-mode check, for each allocation: **if every number in this size came fro
 
 The Rust side of a size computed from foreign numbers is `[R:a-returned-length-is-checked-against-the-buffer]`.
 
-<!-- relearn:generated v0.1.0 sha256=ed3109dabf1316b6001f0e82caa15ca84fd96e31ee94e74a66552a5e4cdd87bb rules=R:an-allocation-from-a-count-uses-the-checked-helpers -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=5e0ab5033c99a57a77e6fb04e85fbb085f259ac496b0731a8d1e07b7e073e51a rules=R:an-allocation-from-a-count-uses-the-checked-helpers -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -6,6 +6,8 @@ alwaysApply: false
 
 # An OAuth client uses the authorization code flow with PKCE, exact redirect-URI matching and state and nonce, never the implicit or password grants [R:an-oauth-client-uses-pkce-and-exact-redirects]
 
+> Partly held by type:E0451 + lint:oauth-weak-flow + pack-test:blackbox:an-oauth-client-uses-pkce-and-exact-redirects where the controls pack is installed; the addresses registered at the provider, and a `nonce` that nobody compares is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from RFC 9700, Best Current Practice for OAuth 2.0 Security; RFC 7636, Proof Key for Code Exchange; OpenID Connect Core 1.0; RFC 9449, OAuth 2.0 Demonstrating Proof of Possession (DPoP).
 
 The OAuth 2.0 Security Best Current Practice (RFC 9700) retired the shortcuts most tutorials still
@@ -35,4 +37,4 @@ show.
 Failure-mode check: **if an attacker obtained the authorization code from a log or a redirect, what
 stops them redeeming it?**
 
-<!-- relearn:generated v0.1.0 sha256=fb58156609e6bc000281f856f10271aed4cfae6fe8da33de2e6bf0c3195d13ba rules=R:an-oauth-client-uses-pkce-and-exact-redirects -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=9c58a312d2e533753e400e3abdd9dc37db747436885cbf497ccd75908eb9fb96 rules=R:an-oauth-client-uses-pkce-and-exact-redirects -- DO NOT EDIT; regenerate with `relearn build` -->

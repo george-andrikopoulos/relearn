@@ -5,7 +5,7 @@ error_class = "Returning `null` from a method to signal absence, emptiness or fa
 home = { kind = "domain", name = "java" }
 created = "2026-09-19"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:NullAway + lint:AddNullMarkedToPackageInfo", uncovered = "null from a library without annotations, and @Nullable where an empty value would do", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-09-19 when the Java homing was examined and `domain-java` was found to be a home with one rule in it and no language discipline at all -- eighteen rules for Rust, none for the language the latency work is actually done in. This is the first of the set, because it is the error class the language's own designer called his billion-dollar mistake and the one every other Java rule here has to route around."
 +++
 

@@ -7,7 +7,7 @@ applies_to = ["rust", "java"]
 created = "2026-09-18"
 origin = "codified"
 source = "Ulrich Drepper, \"What Every Programmer Should Know About Memory\" (2007), §3.3 on cache coherency and §6.4 on multi-threaded optimisation; extended from commits disruptor bd5d7d8; tokio 5260a867, 38d1bcd9; aeron 5199e94d3, read 2026-12-23; extended from commits dpdk 1aa79b747b, a7ba9d0489, 0b765b4335; crossbeam 0f81a69, 4bb27db; ovs 15ba075d3, read 2026-12-23; measured with rustc 1.100.1 on a Ryzen 9 5950X, 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "compiler:lines::separate_lines!", uncovered = "whether the fields named are all the fields that different cores write", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-09-18 from the same review. It belongs beside the queue rules rather than in general performance advice because the canonical instance is a queue: a producer writing the head and a consumer writing the tail, declared as adjacent fields, so the structure designed to let two threads avoid each other puts their two hottest writes on one cache line."
 +++
 

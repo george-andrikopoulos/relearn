@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A handler is dropped at its next await when the client disconnects, so a change that must finish runs in its own task [R:a-handler-stops-when-its-client-leaves]
 
+> Partly held by type:E0423 + pack-test:work_goes_on_when_its_client_leaves + pack-test:blackbox:a-handler-stops-when-its-client-leaves where the controls pack is installed; a process that dies between two steps is held by this instruction alone, and without the pack so is the whole rule.
+
 ```rust
 async fn pay(State(app): State<App>, Json(order): Json<PayOrder>) -> Result<Json<Paid>, ApiError> {
     let paid = app.tasks.spawn(charge_and_record(app.orders, order)).await??;
@@ -31,4 +33,4 @@ It is the general rule `[R:a-dropped-future-stops-at-its-await]`, with a strange
 Failure-mode check, for each `.await` in a handler that changes something: **if the client leaves here,
 who finishes?**
 
-<!-- relearn:generated v0.1.0 sha256=855c2e03ad29492c0532858921d84a6fe803a7afd2797ad67e809d9fe78b6150 rules=R:a-handler-stops-when-its-client-leaves -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=0b112cf6cb262b2c47525bb54dfa54ff46f642eb12db828d43ac05646fa573dd rules=R:a-handler-stops-when-its-client-leaves -- DO NOT EDIT; regenerate with `relearn build` -->

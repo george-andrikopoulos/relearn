@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A handler that needs a user takes one as an argument, and the check cannot be left out [R:a-signed-in-user-is-a-type]
 
+> Partly held by type:E0451 + type:TS2673 + pack-test:blackbox:a-signed-in-user-is-a-type where the controls pack is installed; a handler that asks for no user, on a route missing from the test's list is held by this instruction alone, and without the pack so is the whole rule.
+
 ```rust
 async fn cancel(
     user: SignedIn,
@@ -36,4 +38,4 @@ or token (`[R:a-token-is-verified-not-decoded]`). A handler that leaves it out h
 Failure-mode check, for each route: **if I delete the authentication middleware, does this still
 compile and answer?**
 
-<!-- relearn:generated v0.1.0 sha256=febaad0657e0b8badea014763a590a570788d1fba002ee51d50b3ad9aeae2d3d rules=R:a-signed-in-user-is-a-type -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=49c87369e416cae46b23b3ce7d08faf3cb8a8bd893d42504efd3c17a955b9d6e rules=R:a-signed-in-user-is-a-type -- DO NOT EDIT; regenerate with `relearn build` -->

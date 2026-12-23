@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Every grant is tied to the reason it exists, and is removed automatically when that reason ends [R:a-grant-ends-when-its-reason-ends]
 
+> Partly held by pack-detector:grants-check:a-grant-ends-when-its-reason-ends where the controls pack is installed; an account in a system that the export does not cover is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from NIST SP 800-53 Rev. 5, AC-2 Account Management (including disabling inactive accounts); RFC 7643 and RFC 7644, System for Cross-domain Identity Management (SCIM).
 
 Access that has no recorded reason has no condition for removal, so it is never removed.
@@ -30,4 +32,4 @@ Access that has no recorded reason has no condition for removal, so it is never 
 Failure-mode check: **if this person changed teams today, which of their grants would still be there
 in a month, and why?**
 
-<!-- relearn:generated v0.1.0 sha256=ecccc1dcd08d4837c19cc8fc89bf40cc040b4633732a23cfd78f52868ea0aaa1 rules=R:a-grant-ends-when-its-reason-ends -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=008f9fc1ab92e9c06a9269dae5c087d112ba65e59fb75b0d534ca274f2ff6334 rules=R:a-grant-ends-when-its-reason-ends -- DO NOT EDIT; regenerate with `relearn build` -->

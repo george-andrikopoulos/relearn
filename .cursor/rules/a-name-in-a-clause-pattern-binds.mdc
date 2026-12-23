@@ -6,6 +6,8 @@ alwaysApply: false
 
 # In a clause's pattern a constant, variant or literal can bind a fresh variable: compare with `≡` instead [R:a-name-in-a-clause-pattern-binds]
 
+> Partly held by pack-detector:rattle_gate.py patterns where the controls pack is installed; whether a lower-case or misspelled name in a pattern was meant to match is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), rattle/docs/THREAT_MODEL.md (Known holes, Misleading contracts) and rattle/docs/THREAT_MODEL_DETAILS.md (Contracts that mislead) -- read 2026-12-21.
 
 In Rust, a constant in a pattern compares. In a Rattle clause, which is AnTT, a name that is not a
@@ -32,4 +34,4 @@ constructor in scope **binds**:
 Failure-mode check, for every name in a clause's pattern: **did I mean to introduce it, or to
 compare with it?**
 
-<!-- relearn:generated v0.1.0 sha256=5d234832deceb52097c1213ea47e809caa7624241e5d210b9d1ceca47f31cec6 rules=R:a-name-in-a-clause-pattern-binds -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=b2029299fde7e40796ded304b55760a313f30ec0dc3e1b895de97fbdf0458ca9 rules=R:a-name-in-a-clause-pattern-binds -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -6,7 +6,7 @@ home = { kind = "domain", name = "sql" }
 created = "2026-12-21"
 origin = "codified"
 source = "PostgreSQL 19 documentation, ALTER TABLE, CREATE INDEX and Explicit Locking -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0 and commits discourse 6820622467; strong_migrations 422c28d, 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:require-lock-timeout + lint:require-concurrent-index-creation + lint:constraint-missing-not-valid", uncovered = "a backfill in the transaction that holds the lock, and databases other than PostgreSQL", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the SQL set. On that day it was read and not run. It was run on PostgreSQL 19.0 on 2026-12-23: the locks were read from pg_locks for 34 forms of ALTER TABLE, and a plain SELECT waited behind an ALTER that was itself waiting for an open reader."
 +++
 

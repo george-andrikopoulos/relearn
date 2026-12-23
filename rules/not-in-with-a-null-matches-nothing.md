@@ -6,7 +6,7 @@ home = { kind = "domain", name = "sql" }
 created = "2026-12-21"
 origin = "codified"
 source = "PostgreSQL 19 documentation, Subquery Expressions, NOT IN -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:Relearn_RL01 + lint:CV05 + pack-property:law:unrelated_row_changes_nothing", uncovered = "`<>` over a column that can be null", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the SQL set. Reproduced on SQLite: `5 NOT IN (1, 2, NULL)` returned nothing where the NOT EXISTS form returned the row, and `v <> 1` over 1, 2 and null returned only 2."
 +++
 

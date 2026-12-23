@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Build a module with the Kbuild tree of the exact kernel it will load into [R:a-module-is-built-by-its-target-kernels-tree]
 
+> Partly held by pack-detector:module-gate.sh where the controls pack is installed; whether a target kernel without symbol versions has the same configuration is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Linux Documentation/kbuild/modules.rst (Building External Modules) at docs.kernel.org; Ubuntu linux-headers-6.8.0-155-generic .config -- read, and the builds below run on Ubuntu 24.04 under WSL with gcc 13.3.0 and GNU make 4.3, nothing loaded, 2026-12-21.
 
 A module carries the identity of the tree that built it. The build succeeds against any tree. The
@@ -42,4 +44,4 @@ Failure-mode check: **which kernel's tree produced this `.ko`, and is that the k
 
 Testing the build on the kernel that runs it is `[R:verify-through-production-path]`.
 
-<!-- relearn:generated v0.1.0 sha256=49ef024c5f70d323976291bc310bf7fb328918b958eb17f0d7797956e70476ca rules=R:a-module-is-built-by-its-target-kernels-tree -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=068aec683b4c4f0f861b9573727f1b91aeed2e901210fa7c5111de6a2701c288 rules=R:a-module-is-built-by-its-target-kernels-tree -- DO NOT EDIT; regenerate with `relearn build` -->

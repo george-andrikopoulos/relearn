@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Check every in-kernel API against each kernel release the module ships to [R:an-in-kernel-api-is-checked-per-release]
 
+> Partly held by pack-test:build-matrix.sh where the controls pack is installed; whether a function that kept its signature changed its meaning is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Linux Documentation/process/stable-api-nonsense.rst at docs.kernel.org; include/linux/device/class.h at torvalds/linux tag v6.3, and class.h and include/linux/timer.h in Ubuntu linux-headers-6.8.0-155-generic -- read, and the build below run with gcc 13.3.0 under WSL, nothing loaded, 2026-12-21.
 
 The kernel promises no stable interface inside itself, in source or in binary. A function can lose
@@ -38,4 +40,4 @@ Failure-mode check: **on which listed kernel was this call last compiled, and wh
 
 That a tutorial is an inherited claim about the world is `[R:check-the-claim-you-inherit]`.
 
-<!-- relearn:generated v0.1.0 sha256=e4360d0b57615db303ef55c66c8b90313aa28667ccc30808377b57bd67b73b14 rules=R:an-in-kernel-api-is-checked-per-release -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=fcd223e68c4efa591b4de2324e401f3269f90a64d2c82ce25da2d12dcc5fd23c rules=R:an-in-kernel-api-is-checked-per-release -- DO NOT EDIT; regenerate with `relearn build` -->

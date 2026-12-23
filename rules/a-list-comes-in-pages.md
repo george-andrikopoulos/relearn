@@ -5,7 +5,7 @@ error_class = "Returning a whole collection because it is small today, or paging
 home = { kind = "domain", name = "http-api" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:E0277 + lint:page-by-offset-js + pack-test:blackbox:a-list-comes-in-pages", uncovered = "a query that reads every row before the page is cut", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the HTTP API set. Adding a limit later changes what existing clients receive, so it is chosen first."
 +++
 

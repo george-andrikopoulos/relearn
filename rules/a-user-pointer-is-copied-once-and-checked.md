@@ -6,7 +6,7 @@ home = { kind = "domain", name = "kernel-module" }
 created = "2026-12-21"
 origin = "codified"
 source = "include/linux/uaccess.h and include/linux/compiler_types.h (where, for sparse, __user is noderef and address_space(__user)) in Ubuntu linux-headers-6.8.0-155-generic; Linux Documentation/kernel-hacking/locking.rst and Documentation/dev-tools/sparse.rst at docs.kernel.org -- read 2026-12-21; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21; run on a 7.0.14 debug kernel in a virtual machine, with sparse built from git and smatch, 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:sparse noderef + lint:user_copy.cocci twice + lint:user_copy.cocci return", uncovered = "whether two functions read the same user memory", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the kernel-module set. In 6.8.0-155-generic, copy_from_user and copy_to_user are declared unsigned long __must_check and return n, the number of bytes left uncopied: 0 is success, and any other value is a positive count, never a negative errno."
 +++
 

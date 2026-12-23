@@ -6,7 +6,7 @@ home = { kind = "domain", name = "iam" }
 created = "2026-12-12"
 origin = "codified"
 source = "NIST SP 800-57 Part 1, Recommendation for Key Management (cryptoperiods); OWASP Secrets Management Cheat Sheet; extended from commits vaultwarden f1ff613; casdoor dc906f06; kratos e6af6db3; supabase auth cf74a14; cal.com 613e9f078, read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:E0061 + lint:secret-without-end + pack-detector:grants-check:a-credential-expires-and-has-an-owner", uncovered = "a key that no export lists, and a rotation that nobody has tried", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the IAM set. A credential that has never been rotated is one whose rotation has never been tested, and the first attempt then happens during an incident, under pressure, against a dependency map nobody wrote down -- which is why leaked keys stay valid for days after they are found."
 +++
 

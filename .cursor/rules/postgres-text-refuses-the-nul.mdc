@@ -6,6 +6,8 @@ alwaysApply: false
 
 # PostgreSQL cannot store the character U+0000 in text: remove it or refuse it where the text arrives [R:postgres-text-refuses-the-nul]
 
+> Partly held by pack-test:law:text_with_a_nul_is_decided where the controls pack is installed; a field that no test sends a zero byte to is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits synapse 0bcae8ad5, f78b68a96, 4325be1a5; mattermost c47f72640; paperless-ngx d2f710222; keycloak df9c635b35; metabase 091c4a68d8; sequelize 7cb7394e; rails 89e6f85413 -- read 2026-12-23.
 
 The character is legal in JSON, in Rust, Java, Python and JavaScript strings, and in UTF-8.
@@ -30,4 +32,4 @@ The character is legal in JSON, in Rust, Java, Python and JavaScript strings, an
 
 Failure-mode check: **what happens to a request whose text holds `\u0000`, and to the next one?**
 
-<!-- relearn:generated v0.1.0 sha256=d97a52a406ab684c646d173946210302d391a24ba479bc4ec5289f4827ec849e rules=R:postgres-text-refuses-the-nul -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=180796e37ecf5796446dbc0f88fe3213ad259454f54a3645afdb4ffd0d014ba1 rules=R:postgres-text-refuses-the-nul -- DO NOT EDIT; regenerate with `relearn build` -->

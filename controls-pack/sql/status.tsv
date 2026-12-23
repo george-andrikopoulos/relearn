@@ -1,0 +1,23 @@
+a-column-type-is-a-hint-unless-strict	lint:clippy::disallowed_methods + pack-test:schema:not_strict	dates, booleans and decimals kept as `TEXT` or `INTEGER`, which each reader has to parse
+a-constraint-admits-null	pack-test:schema:null_passes_the_unique + pack-test:schema:null_passes_the_check	a unique index on an expression, and a composite foreign key with one null column
+a-foreign-key-is-checked-only-if-switched-on	lint:clippy::disallowed_methods + pack-test:schema:orphan	another program that opens the same file
+a-join-multiplies-before-it-sums	lint:Relearn_RL05 + pack-property:law:unrelated_row_changes_nothing	one join that multiplies the sum of its own left table, in a query with no test
+a-migration-is-tested-on-old-data	lint:adding-required-field + pack-test:law:upgraded_equals_new	awkward old rows that nobody put into the kept database
+a-migration-runs-whole-or-not-at-all	pack-property:law:every_fault_can_be_repeated + pack-test:rust:eight_programs_starting_together_migrate_once	a migration that is edited after a database has run it
+a-read-then-write-is-one-transaction	pack-property:law:two_at_once_add_up	decisions that no test makes two callers take at once
+a-schema-change-takes-a-lock	lint:require-lock-timeout + lint:require-concurrent-index-creation + lint:constraint-missing-not-valid	a backfill in the transaction that holds the lock, and databases other than PostgreSQL
+a-statement-has-a-limit-on-its-parameters	type:E0716 + pack-test:law:takes_a_long_list	whether the program should hold the list at all, and code in other languages with no long-list test
+a-table-rebuild-can-delete-the-children	pack-test:rust:a_rebuild_keeps_the_children_and_one_that_loses_them_is_undone + pack-test:law:upgraded_equals_new	a migration that another tool runs
+a-value-is-bound-never-spliced	type:E0716 + lint:clippy::disallowed_methods	a column name chosen by the user, and languages other than Rust
+a-write-checks-how-many-rows-it-changed	lint:unused_must_use + lint:Relearn_RL09 + pack-test:law:nothing_matched_is_reported	a count that is read and not compared with the number that was meant
+a-write-transaction-says-so-at-the-start	type:E0599 + lint:clippy::disallowed_methods	a mail or a slow call inside the transaction
+an-aggregate-over-nothing-is-null	lint:Relearn_RL03 + pack-test:law:answers_with_no_data	`max`, `min` and `avg` in a query with no test
+an-index-is-used-only-if-the-plan-says-so	lint:Relearn_RL10 + pack-test:law:no_scan + pack-test:schema:foreign_key_with_no_index_on_the_child	a query whose plan no test pins
+an-outer-join-is-undone-by-where	lint:Relearn_RL02 + lint:Relearn_RL07 + pack-property:law:lonely_parent_appears	a condition with `OR` or with no table name before the column, in a query with no test
+not-in-with-a-null-matches-nothing	lint:Relearn_RL01 + lint:CV05 + pack-property:law:unrelated_row_changes_nothing	`<>` over a column that can be null
+postgres-text-refuses-the-nul	pack-test:law:text_with_a_nul_is_decided	a field that no test sends a zero byte to
+replace-is-a-delete	lint:Relearn_RL04 + pack-property:law:upsert_keeps_the_rest	an upsert that an ORM or a string in the program makes
+rows-are-locked-in-one-order	lint:Relearn_RL08 + pack-test:law:either_order_commits	single updates in a loop, and two tables taken in two orders
+rows-have-no-order-unless-asked	lint:AM09 + lint:Relearn_RL06 + pack-property:law:pages_show_each_row_once	code that takes the first row of a query with no `LIMIT`
+a-long-name-is-cut-without-an-error	lint:Relearn_RL12	a name that a program or an ORM puts together
+search-text-is-escaped-for-like	lint:Relearn_RL11 + pack-property:law:search_text_is_no_pattern	a pattern put together in the program

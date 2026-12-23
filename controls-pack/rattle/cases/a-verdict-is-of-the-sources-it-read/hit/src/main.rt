@@ -1,0 +1,2 @@
+fn main() -> u8 ensures { result ≡ 2 } { 2 }
+// saved after the commit, or while it was being verified

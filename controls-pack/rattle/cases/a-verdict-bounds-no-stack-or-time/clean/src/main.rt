@@ -1,0 +1,7 @@
+fn depth(n: u32) -> u32 {
+    if n == 0 { 0 } else {
+        let below = std::hint::black_box(depth(n - 1));
+        std::hint::black_box(n) ^ below
+    }
+}
+fn main() -> u8 { if depth(100) == 5 { 5 } else { 0 } }

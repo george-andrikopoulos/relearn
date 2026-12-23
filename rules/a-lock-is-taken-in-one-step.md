@@ -6,7 +6,7 @@ home = { kind = "domain", name = "shell" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits bats-core e5b6e1b; nvm 67ac28d; pi-hole 165dde9c; dokku 9df45f6a6; pyenv cf6f3c32, for the stale lock -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:sg:lock-tested-then-made + pack-test:test:ten-at-once.sh", uncovered = "a shared work file with no lock, and the stale lock that a crash leaves", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Four projects had fixed it, and a fifth had repaired the lock that outlives its owner. Reproduced on bash 5.2: of five runs that tested and then created the file, all five went on. With mkdir, one did."
 +++
 

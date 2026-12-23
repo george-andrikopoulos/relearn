@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Answer the same, in the same time, whether or not the account exists [R:an-answer-does-not-say-who-has-an-account]
 
+> Partly held by pack-test:blackbox:an-answer-does-not-say-who-has-an-account where the controls pack is installed; a page that the test does not name, and a difference too small for a stopwatch is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits keycloak 72baa368c1, a46b9453ec; authelia e95c6a294, 9a8c6602d; better-auth caf9ceeea; vaultwarden 88bea44; gitea 2cb5ec598; discourse 5b9da3ab3b -- read 2026-12-23.
 
 The words "wrong user name or password" are the same for both. The time is not: a password hash is slow on
@@ -37,4 +39,4 @@ Failure-mode check: **can I tell the two cases apart with a stopwatch?**
 The error text is `[R:an-error-answer-hides-the-cause]`. The comparison is
 `[R:a-secret-is-compared-in-constant-time]`.
 
-<!-- relearn:generated v0.1.0 sha256=a4ef4b186a9705188ff9dda3544f3dba77236ba5f8bf569bb9e92bac65d56be2 rules=R:an-answer-does-not-say-who-has-an-account -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=2bdea8b2bce1bc443098be113c80518fab3a22b3ff02b1253bf870f385270044 rules=R:an-answer-does-not-say-who-has-an-account -- DO NOT EDIT; regenerate with `relearn build` -->

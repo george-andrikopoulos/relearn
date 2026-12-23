@@ -6,7 +6,7 @@ home = { kind = "domain", name = "kernel-module" }
 created = "2026-12-21"
 origin = "codified"
 source = "Linux Documentation/process/deprecated.rst, open-coded arithmetic in allocator arguments, and Documentation/core-api/dma-api-howto.rst, at docs.kernel.org; include/linux/slab.h and include/linux/overflow.h in Ubuntu linux-headers-6.8.0-155-generic -- read, and the arithmetic below run as a userspace program built with gcc 13.3.0 under WSL, 2026-12-21; both allocations made in a module on a 7.0.14 debug kernel in a virtual machine, 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "compiler:alloc_checked.h + lint:open_multiply.cocci earlier", uncovered = "whether a size computed in another function can wrap", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the kernel-module set. With a count of 1073741825 and an element size of 16, both u32 as a header from user space carries them, count * elem gave 16 bytes. __builtin_mul_overflow, which check_mul_overflow in overflow.h expands to, flagged the same product."
 +++
 

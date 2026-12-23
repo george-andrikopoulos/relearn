@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Quote every expansion, and keep a list in an array, never in a string [R:quote-every-expansion]
 
+> Partly held by lint:SC2086 + lint:SC2046 + lint:sg:for-over-a-string where the controls pack is installed; a list kept in one string and passed on is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from bash(1) 5.2, Word Splitting and Pathname Expansion; ShellCheck SC2086 and SC2068; Google Shell Style Guide, Arrays -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run on bash 3.2.57 and commits direnv f57cba6, 5dc605c, 2026-12-23.
 
 An unquoted expansion is a request to split and glob. It is almost never the request you meant.
@@ -26,7 +28,8 @@ opts=(--name "my file"); cmd "${opts[@]}"     # two arguments, as written
 * **Before bash 4.4 an empty array is an error under `set -u`**, on macOS for example. There write
   `${a[@]+"${a[@]}"}`. direnv had to (f57cba6, 5dc605c).
 * **Splitting on purpose is rare enough to mark**: a `# shellcheck disable=SC2086` with its reason.
+  ShellCheck does not report `for x in $list`.
 
 Failure-mode check: **what does this line do if the value holds a space, a `*`, or nothing?**
 
-<!-- relearn:generated v0.1.0 sha256=b25b2ef42d60cb9aea7c95b2dd873630c66b86350d99596909681635e7782e80 rules=R:quote-every-expansion -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=36ddfed3c04bf270bbc993ebe59fd87901e78fb73ae5029fef1a5d2f698328f1 rules=R:quote-every-expansion -- DO NOT EDIT; regenerate with `relearn build` -->

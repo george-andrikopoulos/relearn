@@ -1,0 +1,2 @@
+struct Ticket(u8);
+pub fn lose() { let _ticket = Ticket(1); }

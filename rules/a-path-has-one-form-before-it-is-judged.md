@@ -6,7 +6,7 @@ home = { kind = "domain", name = "http-api" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits caddy 4ec5a5c3; astro bf9e6f9c1, 492e95f87, f38dec76a; vault e1c728322; consul d9206fc7e, 17874a546; keycloak 725d8aec32, 372cbab5c3; authelia 664d65d7f; vite 813ddd615; fasthttp 634ef44; authentik a751bc2b9; envoy 0aea250f89 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:raw-path-decides-js + pack-test:blackbox:a-path-has-one-form-before-it-is-judged", uncovered = "a check made in the proxy, and paths that the test does not name", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Nine projects had fixed it. Both bypasses below were run, in Express 5.3.0 and Fastify 5.12.10."
 +++
 

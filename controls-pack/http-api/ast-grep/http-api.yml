@@ -1,0 +1,328 @@
+# ast-grep rules for the edge of an HTTP service. Run: ast-grep scan -c sgconfig.yml
+id: redirect-to-request-value-js
+language: Tsx
+severity: error
+message: "R:a-return-address-is-parsed-before-it-is-followed. This sends the user to an address from the request. Use safeReturn."
+rule:
+  any:
+    - pattern: $RES.redirect($$$A, $REQ.query.$X)
+    - pattern: $RES.redirect($REQ.query.$X)
+    - pattern: $RES.redirect($REQ.query.$X as string)
+    - pattern: $RES.redirect($REQ.query.$X || $D)
+    - pattern: $RES.redirect($REQ.query.$X ?? $D)
+    - pattern: $RES.redirect($REQ.body.$X)
+    - pattern: $RES.redirect($P.get($X))
+    - pattern: $RES.redirect($P.get($X) ?? $D)
+    - pattern: $RES.redirect($P.get($X) || $D)
+---
+id: redirect-to-request-value-py
+language: Python
+severity: error
+message: "R:a-return-address-is-parsed-before-it-is-followed. This sends the user to an address from the request."
+rule:
+  any:
+    - pattern: redirect(request.$A.get($$$B))
+    - pattern: redirect(request.$A.get($$$B) or $D)
+    - pattern: redirect(request.$A[$K])
+    - pattern: HttpResponseRedirect(request.$A.get($$$B))
+    - pattern: HttpResponseRedirect(request.$A[$K])
+    - pattern: RedirectResponse(request.query_params.get($$$B))
+---
+id: redirect-to-request-value-go
+language: Go
+severity: error
+message: "R:a-return-address-is-parsed-before-it-is-followed. This sends the user to an address from the request."
+rule:
+  any:
+    - pattern: http.Redirect($W, $R, $R.FormValue($K), $S)
+    - pattern: http.Redirect($W, $R, $R.URL.Query().Get($K), $S)
+---
+id: return-address-by-prefix-js
+language: Tsx
+severity: error
+message: "R:a-return-address-is-parsed-before-it-is-followed. A prefix does not say where a browser goes: /\\\\evil.example passes. Use safeReturn."
+rule:
+  all:
+    - any:
+        - pattern: $U.startsWith("/")
+        - pattern: $U.startsWith('/')
+    - has:
+        field: function
+        has:
+          field: object
+          regex: (?i)(redirect|return_?(to|url|path)|callback_?url|continue|\bnext\b|dest(ination)?$)
+---
+id: cors-any-origin-js
+language: Tsx
+severity: error
+message: "R:a-cross-origin-grant-names-its-origins. This lets any site read the answer with the user's cookies. Name the origins."
+rule:
+  any:
+    - kind: object
+      all:
+        - has: { kind: pair, regex: '^origin:\s*(true|\((\w+)\)\s*=>\s*\w+|["'']\*["''])$' }
+        - has: { kind: pair, regex: '^credentials:\s*true$' }
+    - pattern: $R.setHeader($H, $Q.headers.origin)
+    - pattern: $R.header($H, $Q.headers.origin)
+    - pattern: $R.set($H, $Q.headers.origin)
+---
+id: cors-any-origin-py
+language: Python
+severity: error
+message: "R:a-cross-origin-grant-names-its-origins. With credentials, * lets any site in. Name the origins."
+rule:
+  all:
+    - kind: argument_list
+    - has: { regex: '^allow_origins\s*=\s*\[\s*["'']\*["'']\s*\]$', kind: keyword_argument }
+    - has: { regex: '^allow_credentials\s*=\s*True$', kind: keyword_argument }
+---
+id: cors-any-origin-go
+language: Go
+severity: error
+message: "R:a-cross-origin-grant-names-its-origins. This echoes any origin. Compare it with a list, and set Vary: Origin."
+rule:
+  any:
+    - pattern: $W.Header().Set("Access-Control-Allow-Origin", $R.Header.Get("Origin"))
+    - pattern: $W.Header().Add("Access-Control-Allow-Origin", $R.Header.Get("Origin"))
+---
+id: cors-any-origin-rust
+language: Rust
+severity: error
+message: "R:a-cross-origin-grant-names-its-origins. This grants every origin. Use a list."
+rule:
+  any:
+    - pattern: CorsLayer::very_permissive()
+    - pattern: AllowOrigin::mirror_request()
+    - pattern: Cors::permissive()
+---
+id: forwarded-header-read-js
+language: Tsx
+severity: error
+message: "R:a-forwarded-address-is-a-claim. The client can write this header. Use clientAddr, or a trust proxy setting that names your proxies."
+rule:
+  any:
+    - regex: (?i)^["'`](x-forwarded-(for|host|proto)|x-real-ip|true-client-ip|x-client-ip)["'`]$
+      kind: string
+      inside: { any: [{ kind: subscript_expression }, { kind: arguments, inside: { kind: call_expression, has: { field: function, regex: '(\.get|\.header|getHeader|getRequestHeader)$' } } }] }
+    - pattern: $APP.set('trust proxy', true)
+    - pattern: $APP.set("trust proxy", true)
+---
+id: forwarded-header-read-py
+language: Python
+severity: error
+message: "R:a-forwarded-address-is-a-claim. The client can write this header."
+rule:
+  regex: (?i)^["'](x-forwarded-(for|host|proto)|x-real-ip|true-client-ip|x-client-ip|HTTP_X_FORWARDED_FOR|HTTP_X_REAL_IP)["']$
+  kind: string
+  inside: { any: [{ kind: subscript }, { kind: argument_list, inside: { kind: call, has: { field: function, regex: '\.get(list)?$' } } }] }
+---
+id: forwarded-header-read-go
+language: Go
+severity: error
+message: "R:a-forwarded-address-is-a-claim. The client can write this header."
+rule:
+  pattern: $R.Header.Get($K)
+constraints:
+  K: { regex: '(?i)^"(x-forwarded-(for|host|proto)|x-real-ip|true-client-ip|x-client-ip)"$' }
+---
+id: get-route-that-acts-js
+language: Tsx
+severity: error
+message: "R:a-get-changes-nothing. The path of this GET names an action. A link preview, or another site's image, performs it."
+rule:
+  all:
+    - pattern: $APP.get($PATH, $$$H)
+    - has:
+        field: arguments
+        has:
+          nthChild: 1
+          regex: (?i)^["'`]/.*\b(delete|remove|destroy|logout|sign-?out|unsubscribe|approve|revoke|disable|enable|cancel|reset|purge|restart)\b[^/]*["'`]$
+---
+id: raw-path-decides-js
+language: Tsx
+severity: error
+message: "R:a-path-has-one-form-before-it-is-judged. The router decodes the path and this does not. Put the check on the route."
+rule:
+  any:
+    - pattern: $R.url.startsWith($P)
+    - pattern: $R.originalUrl.startsWith($P)
+constraints:
+  R: { regex: '^(req|request|ctx|ctx\.req|this\.req)$' }
+---
+id: raw-path-decides-go
+language: Go
+severity: error
+message: "R:a-path-has-one-form-before-it-is-judged. RequestURI is the text as sent. Put the check on the route."
+rule:
+  any:
+    - pattern: strings.HasPrefix($R.RequestURI, $P)
+    - pattern: strings.HasPrefix($R.URL.RawPath, $P)
+    - pattern: strings.Contains($R.RequestURI, $P)
+---
+id: body-without-schema-js
+language: Tsx
+severity: error
+message: "R:a-request-is-parsed-before-the-handler. A type assertion checks nothing. Parse the body with a strict schema."
+rule:
+  any:
+    - pattern: $R.body as $T
+    - pattern: (await $R.json()) as $T
+    - pattern: await $R.json() as $T
+constraints:
+  R: { regex: '^(req|request|c\.req|ctx\.request|ctx\.req)$' }
+  T: { not: { regex: '^unknown$' } }
+---
+id: body-as-loose-json-rust
+language: Rust
+severity: error
+message: "R:a-request-is-parsed-before-the-handler. Take a type of your own with known fields, not a raw Value."
+rule:
+  kind: parameter
+  regex: Json<(serde_json::)?Value>|Json<HashMap<
+---
+id: error-text-in-answer-js
+language: Tsx
+severity: error
+message: "R:an-error-answer-hides-the-cause. Log the error and send a reference."
+rule:
+  all:
+    - any:
+        - pattern: $R.status($S).json($$$B)
+        - pattern: $R.status($S).send($$$B)
+        - pattern: $R.json($$$B)
+        - pattern: $R.send($$$B)
+    - has:
+        field: arguments
+        has: { stopBy: end, regex: '^(err|error|e|ex)\.(message|stack)$', kind: member_expression }
+---
+id: error-text-in-answer-go
+language: Go
+severity: error
+message: "R:an-error-answer-hides-the-cause. Log the error and send a reference."
+rule:
+  any:
+    - pattern: http.Error($W, $E.Error(), http.StatusInternalServerError)
+    - pattern: http.Error($W, $E.Error(), 500)
+    - pattern: http.Error($W, $E.Error(), http.StatusBadGateway)
+---
+id: error-text-in-answer-py
+language: Python
+severity: error
+message: "R:an-error-answer-hides-the-cause. Log the error and send a reference."
+rule:
+  any:
+    - pattern: HTTPException(status_code=500, detail=str($E))
+    - pattern: HTTPException(status_code=500, detail=f$S)
+    - pattern: HTTPException(500, str($E))
+    - pattern: HTTPException(500, detail=str($E))
+    - pattern: JSONResponse($$$A, status_code=500, content={$$$B, "error":str($E), $$$C})
+    - pattern: "jsonify({'error': str($E)})"
+    - pattern: "jsonify({\"error\": str($E)})"
+    - pattern: jsonify(error=str($E))
+---
+id: ok-with-an-error-inside-js
+language: Tsx
+severity: error
+message: "R:a-status-says-who-must-act. This answer is 200 and holds an error. Set the status."
+rule:
+  any:
+    - pattern: "$R.json({ error: $E })"
+    - pattern: "$R.json({ success: false, $$$B })"
+    - pattern: "$R.json({ ok: false, $$$B })"
+    - pattern: "Response.json({ error: $E })"
+    - pattern: "NextResponse.json({ error: $E })"
+constraints:
+  R: { regex: '^(res|response|c|ctx|reply|Response|NextResponse)$' }
+---
+id: server-without-limits-go
+language: Go
+severity: error
+message: "R:every-request-has-a-limit. This server has no time limit. Make an http.Server with ReadHeaderTimeout, ReadTimeout and IdleTimeout."
+rule:
+  any:
+    - { kind: call_expression, has: { field: function, regex: '^http\.(ListenAndServe|ListenAndServeTLS|Serve|ServeTLS)$' } }
+    - all:
+        - kind: composite_literal
+        - has: { field: type, regex: '^http\.Server$' }
+        - not: { has: { stopBy: end, regex: '^(ReadHeaderTimeout|ReadTimeout)$' } }
+---
+id: body-read-without-limit-go
+language: Go
+severity: error
+message: "R:every-request-has-a-limit. Wrap the body in http.MaxBytesReader."
+rule:
+  kind: call_expression
+  has: { field: function, regex: '^(io|ioutil)\.ReadAll$' }
+  regex: '\((r|req|request|c\.Request|ctx\.Request)\.Body\)$'
+---
+id: fetch-of-request-value-js
+language: Tsx
+severity: error
+message: "R:a-server-checks-the-address-it-connects-to. The caller chooses this address. Use fetchOutside."
+rule:
+  any:
+    - pattern: fetch($R.body.$X, $$$A)
+    - pattern: fetch($R.query.$X, $$$A)
+    - pattern: axios.get($R.body.$X, $$$A)
+    - pattern: axios.get($R.query.$X, $$$A)
+---
+id: dev-server-for-everybody
+language: Tsx
+severity: error
+message: "R:a-local-server-checks-host-and-origin. This switches the check of Host off. Name the hosts."
+rule:
+  any:
+    - { kind: pair, regex: '^allowedHosts:\s*(true|["'']all["''])$' }
+    - { kind: pair, regex: '^disableHostCheck:\s*true$' }
+---
+id: page-by-offset-js
+language: Tsx
+severity: error
+message: "R:a-list-comes-in-pages. Rows added meanwhile are shown twice. Continue after the last key."
+rule:
+  any:
+    - { kind: pair, regex: '^(skip|offset):.*\bpage\b', inside: { stopBy: end, kind: arguments } }
+    - { pattern: $Q.offset(($P - 1) * $S) }
+---
+id: cached-answer-of-a-user-js
+language: Tsx
+severity: error
+message: "R:a-shared-cache-keys-on-all-that-shaped-the-answer. This handler reads a cookie or a token, and lets a shared cache keep the answer."
+rule:
+  all:
+    - any:
+        - pattern: $R.setHeader($H, $V)
+        - pattern: $R.set($H, $V)
+        - pattern: $R.header($H, $V)
+    - has: { field: arguments, all: [ { regex: '(?i)cache-control' }, { regex: '(?i)\b(public|s-maxage)\b' } ] }
+    - inside:
+        stopBy: end
+        any: [{ kind: arrow_function }, { kind: function_declaration }, { kind: function_expression }, { kind: method_definition }]
+        has: { stopBy: end, kind: member_expression, regex: '^(req|request|ctx\.req)\.(cookies|session|user|headers\.(authorization|cookie))$' }
+---
+id: reverse-proxy-director-go
+language: Go
+severity: error
+message: "R:a-proxy-removes-the-headers-it-sets. Director runs before the headers named in Connection are removed, so a client can delete yours. Use Rewrite."
+rule:
+  any:
+    - { kind: keyed_element, regex: '^Director:', inside: { stopBy: end, kind: composite_literal, has: { field: type, regex: 'ReverseProxy$' } } }
+    - { kind: assignment_statement, has: { field: left, regex: '\.Director$' } }
+---
+id: unpacked-without-limit-go
+language: Go
+severity: error
+message: "R:a-size-limit-counts-the-unpacked-bytes. Wrap the reader that unpacks in io.LimitReader, with one byte more than the limit."
+rule:
+  kind: call_expression
+  has: { field: function, regex: '^(io\.ReadAll|io\.Copy|ioutil\.ReadAll)$' }
+  regex: '(\(|,\s*)(gz|gzr|gzReader|gzipReader|zr|zlibReader|gunzip|unzipped|decompressor)\)$'
+---
+id: unpacked-without-limit-js
+language: Tsx
+severity: error
+message: "R:a-size-limit-counts-the-unpacked-bytes. Give maxOutputLength."
+rule:
+  kind: call_expression
+  has: { field: function, regex: '(^|\.)(gunzip|inflate|inflateRaw|unzip|brotliDecompress|zstdDecompress)(Sync)?$' }
+  not: { regex: 'maxOutputLength' }

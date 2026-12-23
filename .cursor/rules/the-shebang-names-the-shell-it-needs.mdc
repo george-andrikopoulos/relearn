@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A script that uses bash says so, is run as bash, and has Unix line endings [R:the-shebang-names-the-shell-it-needs]
 
+> Partly held by lint:SC3010 + lint:SC1017 + lint:sg:sh-runs-a-script where the controls pack is installed; a caller that is no shell script, such as `package.json` or cron is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from ShellCheck SC3010, SC3040 and SC3043; Google Shell Style Guide, Which Shell to Use -- read, and the examples run on bash 5.2.21, 2026-12-21.
 
 * **`#!/usr/bin/env bash`** when the script uses anything bash adds. `#!/bin/sh` is a promise to use
@@ -22,4 +24,4 @@ alwaysApply: false
 
 Failure-mode check: **which program will run this file on each machine it is meant for?**
 
-<!-- relearn:generated v0.1.0 sha256=66bd9db49922d14a585891be4322651aeca849f037a71f01580086465ea9e876 rules=R:the-shebang-names-the-shell-it-needs -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=0ccbb1b72770b4aa4254a942466aec95d70133d44bbf7a54de4d4f1f5a110413 rules=R:the-shebang-names-the-shell-it-needs -- DO NOT EDIT; regenerate with `relearn build` -->

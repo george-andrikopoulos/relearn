@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A class is final, or its inheritance is designed and documented [R:design-for-inheritance-or-forbid-it]
 
+> Partly held by lint:ClassLeftOpen + compiler:this-escape where the controls pack is installed; whether an open class describes its own self-use correctly is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Corrected 2026-12-23 on JDK 25, from JEP 513, and an override called from a constructor.
 
 Make the class `final` unless you have designed for a subclass, and if you have, say
@@ -48,4 +50,4 @@ Failure-mode check, for every non-final class: **which of my methods call each o
 would a subclass overriding one of them still be correct after I reorder them?** If that
 cannot be answered, the class was extensible by accident.
 
-<!-- relearn:generated v0.1.0 sha256=bd9b4ea05bcf773d0f922cff684075d7ba37d347ccd5f4c760172385264996c8 rules=R:design-for-inheritance-or-forbid-it -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=1789ec186f70f81478f579782cdabb15262fafd0a1032e92be3521c3bd4b0be2 rules=R:design-for-inheritance-or-forbid-it -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Pass values as arguments, never pasted into a string that a shell will run [R:never-build-a-command-from-text]
 
+> Partly held by lint:SC2029 + lint:sg:eval-of-a-value + lint:sg:shell-c-with-a-value where the controls pack is installed; arithmetic on a value, a sourced settings file, and text run by `trap`, cron or `watch` is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Google Shell Style Guide, Eval; bash(1) 5.2, OPTIONS, -c, and Parameter transformation -- read, and the examples run on bash 5.2.21, 2026-12-21; extended from commits acme.sh 99b153c2, b90c487c; dokku e9dc76a02; pi-hole e001c874, read 2026-12-23.
 
 ```bash
@@ -31,4 +33,4 @@ find . -exec sh -c 'process "$1"' _ {} ';'
 
 Failure-mode check: **who can choose this value, and how many shells will read it?**
 
-<!-- relearn:generated v0.1.0 sha256=1ae57d16524489b4748c4ce07d39005ea3a0e5a1369f1f2830d41c20b4371cd6 rules=R:never-build-a-command-from-text -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=8e2d8e1eb8d46d8fb7e0e6c007b417636529c292d761ca2cdeafc3239c65f083 rules=R:never-build-a-command-from-text -- DO NOT EDIT; regenerate with `relearn build` -->

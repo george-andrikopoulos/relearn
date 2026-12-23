@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Account recovery is an authenticator, and an account is only as strong as its weakest enrolled method or recovery path [R:recovery-is-the-weakest-authenticator]
 
+> Partly held by type:E0423 + pack-test:blackbox:recovery-is-the-weakest-authenticator where the controls pack is installed; the help desk is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from NIST SP 800-63B-4 (multiple authenticators and account recovery); CISA, Implementing Phishing-Resistant MFA (fact sheet, 2022).
 
 An account's strength is the minimum over every way in. A phishing-resistant sign-in with an SMS
@@ -29,4 +31,4 @@ reset is an SMS-protected account with extra steps.
 Failure-mode check: **if I wanted this account and could not phish its key, which path would I try
 next?**
 
-<!-- relearn:generated v0.1.0 sha256=9db77115fea68e84b3265169a18ce4570137f513f10413e765239eeb8c9b8850 rules=R:recovery-is-the-weakest-authenticator -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=3dd9c7b6dab858250bac320d76ce2e23b68cbb7f32ed2a0703456eee589cef7b rules=R:recovery-is-the-weakest-authenticator -- DO NOT EDIT; regenerate with `relearn build` -->

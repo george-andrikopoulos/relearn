@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A counter that every CPU writes is per-CPU, or updated atomically [R:a-shared-bpf-counter-is-per-cpu-or-atomic]
 
+> Partly held by lint:shared_plain_add.cocci where the controls pack is installed; whether a counter reached through a helper or a pointer is atomic is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Linux kernel documentation, BPF > BPF_MAP_TYPE_ARRAY and BPF_MAP_TYPE_PERCPU_ARRAY, Usage > Concurrency and Examples > Userspace -- read 2026-12-21. The CPU masks were read on this machine; nothing was loaded; run in virtual machines on kernels 6.1 and 7.0, 2026-12-23: four threads made 4,000,000 plain increments and the count read 3,024,610 on 7.0; the atomic and the per-CPU form were exact.
 
 The same program runs on every CPU at once. A shared map value is one memory location, and `*n +=
@@ -39,4 +41,4 @@ increment when two of them do?**
 
 The cost of the atomic choice is `[R:no-false-sharing-on-a-hot-line]`.
 
-<!-- relearn:generated v0.1.0 sha256=a33c85b29ea5a16db44261f0dad6661f16216375d0d97bc1eeaaf3d3e0fd1c7e rules=R:a-shared-bpf-counter-is-per-cpu-or-atomic -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=17df91943f1613161791d11030e51d45dd4a1de8cd1c122f82124a3e903f808a rules=R:a-shared-bpf-counter-is-per-cpu-or-atomic -- DO NOT EDIT; regenerate with `relearn build` -->

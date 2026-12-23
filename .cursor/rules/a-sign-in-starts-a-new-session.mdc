@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A sign-in starts a new session, with a new identifier [R:a-sign-in-starts-a-new-session]
 
+> Partly held by type:E0382 + pack-test:blackbox:a-sign-in-starts-a-new-session where the controls pack is installed; a new password or a higher right in the middle of a session is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits passport 7e9b9cf, a77271f; gitea bcc13f388; grafana 1e5778174c; authelia 3816aa4df, bf517e6bd -- read 2026-12-23.
 
 The identifier in the cookie is the key to the session. If it was there before the sign-in, someone else
@@ -40,4 +42,4 @@ Failure-mode check: **if I knew this browser's cookie an hour before the sign-in
 
 What else ends a session is `[R:a-credential-expires-and-has-an-owner]`.
 
-<!-- relearn:generated v0.1.0 sha256=1071ec1dfc133bd7a9373bffea51a060627e49bf3a63c7fff19dafb51eb4a6bf rules=R:a-sign-in-starts-a-new-session -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=9d77b853563fa177a5cf86a6a84a4447139f9271f4425d531ebbe76687566b31 rules=R:a-sign-in-starts-a-new-session -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -6,7 +6,7 @@ home = { kind = "domain", name = "ebpf" }
 created = "2026-12-21"
 origin = "codified"
 source = "Linux kernel documentation, BPF > BPF_MAP_TYPE_ARRAY and BPF_MAP_TYPE_PERCPU_ARRAY, Usage > Concurrency and Examples > Userspace -- read 2026-12-21. The CPU masks were read on this machine; nothing was loaded; run in virtual machines on kernels 6.1 and 7.0, 2026-12-23: four threads made 4,000,000 plain increments and the count read 3,024,610 on 7.0; the atomic and the per-CPU form were exact"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:shared_plain_add.cocci", uncovered = "whether a counter reached through a helper or a pointer is atomic", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the eBPF set. The kernel documentation says a value updated in place in an array map must use primitives like __sync_fetch_and_add, and sizes the per-CPU read with libbpf_num_possible_cpus(). On this WSL2 VM, /sys/devices/system/cpu/possible and online are both 0-11, so a test here cannot tell the two counts apart."
 +++
 

@@ -6,7 +6,7 @@ home = { kind = "domain", name = "iam" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits argo-cd 20ed703e0; authentik 7329df298, 5ebcd8342; zitadel 1494f91f8; grafana a3a7916597; gitea 688d4a1f7, c43eb7c33; vaultwarden 448e6ac, f1ff613; mastodon 844870273, 5fb1c3e93; better-auth 67743ed6e; immich 382481735 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-test:blackbox:a-disabled-account-loses-its-sessions-and-tokens", uncovered = "a kind of credential that the test does not name, and a token checked without the database", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Eight projects had fixed it, three of them twice: authentik, vaultwarden and mastodon. Gitea's second commit is the sign-in that enabled the account again, and better-auth made the end of the sessions and the new password one step. The query ran on SQLite 3.50.4."
 +++
 

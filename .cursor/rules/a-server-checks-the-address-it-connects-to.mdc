@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Before a server fetches an address from a user, check the address it connects to [R:a-server-checks-the-address-it-connects-to]
 
+> Partly held by lint:clippy::disallowed_methods + lint:fetch-of-request-value-js + pack-test:blackbox:a-server-checks-the-address-it-connects-to where the controls pack is installed; an address read from the database and fetched with another client is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits gitea f69e15afe, 97078b96c, 9e84deb96; mattermost 5d787969c; cal.com ad791f8ea; better-auth e64ff720f, 9247cb852; casdoor 128e73b6, 5734a7ed; directus 3c7f0e799 -- read 2026-12-23.
 
 A webhook, a picture by address, a feed or an import makes your server a client. From where it stands it
@@ -42,4 +44,4 @@ Failure-mode check: **if this name resolves to 127.0.0.1, or redirects there, wh
 Credentials on a redirect are `[R:a-credential-stays-with-its-origin]`. Limits are
 `[R:every-request-has-a-limit]`.
 
-<!-- relearn:generated v0.1.0 sha256=83e3ceccc22128e665051e017385f370bcaa4e7c26fb229c0f5dfff88a5e4264 rules=R:a-server-checks-the-address-it-connects-to -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=ef6765cec1348ec798169bacbeae16bae0379d8326ac7507f63cdf1b63a3fbdc rules=R:a-server-checks-the-address-it-connects-to -- DO NOT EDIT; regenerate with `relearn build` -->

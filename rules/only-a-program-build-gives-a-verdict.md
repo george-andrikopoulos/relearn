@@ -6,7 +6,7 @@ home = { kind = "domain", name = "rattle" }
 created = "2026-12-21"
 origin = "codified"
 source = "anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), skills/rattle/SKILL.md (The loop), rattle/docs/GUIDE.md and rattle/docs/THREAT_MODEL.md (Known holes) -- read 2026-12-21"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-detector:verdict.sh, hit + pack-detector:rattle_gate.py build", uncovered = "whether a person who says \"proved\" ran the build that gives a verdict", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the Rattle set, four days after the language was released. Several commands print success for the same crate and only one of them is the claim. The quick one is what an author runs all day, so it is the one whose silence gets reported."
 +++
 

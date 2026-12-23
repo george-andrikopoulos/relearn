@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A passkey counts as multi-factor only when the server requires and checks the user-verified flag [R:a-passkey-is-two-factors-only-with-uv]
 
+> Partly held by type:E0308 + lint:user-verification-not-required + pack-test:blackbox:a-passkey-is-two-factors-only-with-uv where the controls pack is installed; an option that is left out, and the registration of a key is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from W3C Web Authentication Level 3 (user presence and user verification, the authenticator data flags, UserVerificationRequirement); NIST SP 800-63B-4 (multi-factor cryptographic authenticators).
 
 WebAuthn reports two different facts. **User presence** (`UP`, flag bit 0) means someone touched
@@ -29,4 +31,4 @@ it, it is only something you have.
 Failure-mode check: **if someone picked this authenticator up off a desk, what would they still
 need in order to sign in?**
 
-<!-- relearn:generated v0.1.0 sha256=d0be6c21ff0f208a71e890d7afa8bf80651e28854d258de44c6c3b665a333253 rules=R:a-passkey-is-two-factors-only-with-uv -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=01ed6cf031f63f19a3fff8cfecfb09cd108772354930074db33ecd582f5798e2 rules=R:a-passkey-is-two-factors-only-with-uv -- DO NOT EDIT; regenerate with `relearn build` -->

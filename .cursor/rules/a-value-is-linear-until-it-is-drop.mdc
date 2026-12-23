@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A Rattle type must be consumed unless it is `Drop` or `Copy`: derive it on plain data, withhold it on an obligation [R:a-value-is-linear-until-it-is-drop]
 
+> Partly held by compiler:the prover + pack-detector:rattle_gate.py obligations where the controls pack is installed; whether every obligation type is on the project's list is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), rattle/docs/GUIDE.md (Types are linear unless they implement Drop) and rattle/docs/REFERENCE.md (A type is linear unless it has Drop) -- read 2026-12-21; corrected from a run of the compiler at that commit, still the newest, 2026-12-23.
 
 Rust lets any value go out of scope. Plain Rattle does not: a type is **linear** by default and must
@@ -34,4 +36,4 @@ Rattle module.
 Failure-mode check, before adding `Drop` to a type: **if a caller simply forgot this value, would
 anything be wrong?**
 
-<!-- relearn:generated v0.1.0 sha256=2613cced691ee4a51f7b5cb41c10620c42bfdf42b7328ef0734fdf60a537cb15 rules=R:a-value-is-linear-until-it-is-drop -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=4b89071f6bb05a40b2c0c7d559fa904bca33cdb6e3f9bdc7b01b45802bbdf9ab rules=R:a-value-is-linear-until-it-is-drop -- DO NOT EDIT; regenerate with `relearn build` -->

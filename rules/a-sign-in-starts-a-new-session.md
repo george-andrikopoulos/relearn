@@ -6,7 +6,7 @@ home = { kind = "domain", name = "iam" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits passport 7e9b9cf, a77271f; gitea bcc13f388; grafana 1e5778174c; authelia 3816aa4df, bf517e6bd -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:E0382 + pack-test:blackbox:a-sign-in-starts-a-new-session", uncovered = "a new password or a higher right in the middle of a session", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Four projects had fixed it. The planted cookie was run against express-session on Node 24, with and without the call."
 +++
 

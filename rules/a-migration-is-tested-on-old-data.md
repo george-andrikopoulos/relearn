@@ -6,7 +6,7 @@ home = { kind = "domain", name = "sql" }
 created = "2026-12-21"
 origin = "codified"
 source = "SQLite ALTER TABLE, ADD COLUMN; relearn rule R:seeded-data-needs-a-migration -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on MySQL 9.7.4, 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:adding-required-field + pack-test:law:upgraded_equals_new", uncovered = "awkward old rows that nobody put into the kept database", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the SQL set. Reproduced on SQLite: adding a `TEXT NOT NULL` column with no default was accepted on an empty table and refused on a table with one row, so a suite that migrates an empty database passes. This is the general form of a rule already learned once, in `[R:seeded-data-needs-a-migration]`, where fifteen new rows reached every new database and no existing one."
 +++
 

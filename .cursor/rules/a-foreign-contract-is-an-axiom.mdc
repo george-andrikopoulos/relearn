@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A foreign function's contract is assumed, not proved, and one false axiom voids the whole verdict [R:a-foreign-contract-is-an-axiom]
 
+> Partly held by compiler:the prover, axioms = + pack-detector:verdict.sh, axioms.lock where the controls pack is installed; whether each axiom in the committed list is true of the C code is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), rattle/docs/THREAT_MODEL.md (With foreign code, With axioms in proofs) and rattle/docs/THREAT_MODEL_DETAILS.md (With foreign code) -- read 2026-12-21.
 
 Every foreign function is a hole in the proof, exactly as wide as its declared contract is wrong.
@@ -32,4 +34,4 @@ Keep foreign calls in one small crate, so there is one place to read.
 
 Failure-mode check: **for each line of the axiom list, what would I show a sceptic to justify it?**
 
-<!-- relearn:generated v0.1.0 sha256=b4ecf364911dcefad2a641f298d8e19c79e6390bb1abcfc46a5888b9abd65481 rules=R:a-foreign-contract-is-an-axiom -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=96b08b1dbcbc1068d62443fcc31fe2f07eb2dd6fe5993be7ef0308d702cbe07b rules=R:a-foreign-contract-is-an-axiom -- DO NOT EDIT; regenerate with `relearn build` -->

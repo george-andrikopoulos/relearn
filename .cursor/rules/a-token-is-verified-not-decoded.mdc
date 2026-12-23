@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A bearer token is verified -- signature under a pinned algorithm, issuer, audience and time -- before any claim in it is read [R:a-token-is-verified-not-decoded]
 
+> Partly held by type:E0599 + lint:token-decoded-js + pack-test:blackbox:a-token-is-verified-not-decoded where the controls pack is installed; claims read with base64 by hand, and a wrong issuer or key in the configuration is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from RFC 7519, JSON Web Token; RFC 8725, JSON Web Token Best Current Practices; RFC 7517, JSON Web Key; extended from commits keycloak 068526593d, read 2026-12-23.
 
 Base64 is not a signature. Every claim in a token is attacker-controlled text until the signature has
@@ -38,4 +40,4 @@ which line refuses it?**
 The key's source is a case of `[R:anchor-outside-the-checked-partys-reach]`; the domain type, of
 `[R:parse-dont-validate]`; the lifetime, of `[R:a-credential-expires-and-has-an-owner]`.
 
-<!-- relearn:generated v0.1.0 sha256=9d9e6d9be3c82776b84abe5a495f99ad1a04f68cf9902d09f8129bf71123739b rules=R:a-token-is-verified-not-decoded -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=322450217f6e4e43f0c2477138f982d8dcd8a6932d1789325ebe51b4ec6589ee rules=R:a-token-is-verified-not-decoded -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Rebuild clean, from sources nobody edited during the build, before relying on a verdict [R:a-verdict-is-of-the-sources-it-read]
 
+> Partly held by pack-detector:verdict.sh, a dirty tree + pack-detector:verdict.sh, a file saved during the build where the controls pack is installed; whether the build cache is shared with someone you do not trust is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), README.md (Security considerations), rattle/docs/THREAT_MODEL.md (Known holes) and rattle/docs/THREAT_MODEL_DETAILS.md (The adversary) -- read 2026-12-21.
 
 A proof checker is only as good as the files it was shown. Several known holes are about **which**
@@ -32,4 +34,4 @@ write the answer.
 Failure-mode check: **from which commit, which toolchain commit and which cache did this verdict
 come?**
 
-<!-- relearn:generated v0.1.0 sha256=554eec852481fd85a45d896459b8940a55eb04d7a84640446ba3ee897daf5855 rules=R:a-verdict-is-of-the-sources-it-read -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=0ffbccda87c099d989e850e5b25b0bbe713d5b552ceb70a23d1dcafc549aae66 rules=R:a-verdict-is-of-the-sources-it-read -- DO NOT EDIT; regenerate with `relearn build` -->

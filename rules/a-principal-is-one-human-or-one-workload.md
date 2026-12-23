@@ -6,7 +6,7 @@ home = { kind = "domain", name = "iam" }
 created = "2026-12-12"
 origin = "codified"
 source = "NIST SP 800-53 Rev. 5, AC-2 Account Management, IA-2 Identification and Authentication (Organizational Users) and IA-9 Service Identification and Authentication; CIS Controls v8, Control 5 Account Management"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:E0308 + pack-detector:grants-check:a-principal-is-one-human-or-one-workload", uncovered = "a password that several people share, which every record shows as one user", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the IAM set. The audit log, deprovisioning and blast radius all assume a principal is one thing; a shared identity breaks all three at once, and the breakage surfaces only when someone leaves or something is compromised."
 +++
 

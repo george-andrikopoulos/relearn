@@ -1,0 +1,5 @@
+pub const LIMIT: u8 = 10;
+#[total]
+pub fn pick() -> Option<u8>
+    ensures { result ≡ Some types.LIMIT }
+{ Some(LIMIT) }

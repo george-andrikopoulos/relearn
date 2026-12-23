@@ -7,7 +7,7 @@ applies_to = ["rust", "java"]
 created = "2026-09-18"
 origin = "codified"
 source = "Commits crossbeam b66094e; mimalloc 5c2ca7d2, 98d2fcea, 1d7e5875; tokio d4fb4bb9 -- read 2026-12-23, for what was added that day; extended from commits dpdk cd02f9c247; tokio-uring 13f7409, read 2026-12-23; loom 0.7.3 failed the relaxed form of the example and passed the release form, 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-property:loom", uncovered = "whether each pair of orderings has a model, and a run on the weakest target", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-09-18 from the same review, and it is the rule that generalises furthest beyond the queue that prompted it. x86 gives release-acquire semantics to ordinary loads and stores at no cost, so on a developer workstation an incorrect ordering produces the correct answer every time it is run -- the defect is not rare there, it is absent there, and appears in full on the first weakly-ordered deployment target."
 +++
 

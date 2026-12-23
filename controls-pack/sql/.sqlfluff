@@ -1,0 +1,11 @@
+# sqlfluff 4.6.1 with the plugin in sqlfluff-relearn/ (pip install ./sqlfluff-relearn).
+# If the plugin does not load, sqlfluff prints a warning and exits 0. Check for it in the gate:
+#   sqlfluff rules | grep -qF relearn.not_in_select || exit 2
+[sqlfluff]
+dialect = postgres
+# AM09: rows-have-no-order-unless-asked (LIMIT with no ORDER BY). CV05: not-in-with-a-null (= NULL).
+rules = relearn, AM09, CV05
+
+[sqlfluff:rules:relearn.page_order]
+# columns that no two rows share; names that end in _id count as well
+unique_columns = id,uuid,key

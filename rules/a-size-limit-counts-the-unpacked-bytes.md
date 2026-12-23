@@ -6,7 +6,7 @@ home = { kind = "domain", name = "http-api" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits undici 7aac7f12; grpc-go 761e655b; tonic c1e6206; vector 3162ed1a2; urllib3 24d7b67; gitea 4f1f6d777; okhttp 84a028d8 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:unpacked-without-limit-go + lint:unpacked-without-limit-js + pack-test:blackbox:a-size-limit-counts-the-unpacked-bytes", uncovered = "archives, images, WebSocket and gRPC messages, and answers that a client unpacks", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Seven projects had fixed it, in clients as well as servers. The examples ran on Python 3.14 and Go."
 +++
 

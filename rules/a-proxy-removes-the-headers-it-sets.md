@@ -6,7 +6,7 @@ home = { kind = "domain", name = "http-api" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits traefik 61b5bc4a, 51f6b043, b386964a, 108a5264; caddy 09630fa5, 947087ca; authentik e9347e88e; oauth2-proxy 14fd934; haproxy 8e581c25e -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:reverse-proxy-director-go + pack-test:blackbox:a-proxy-removes-the-headers-it-sets", uncovered = "a way to the service that goes round the proxy", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Five projects had fixed it, traefik four times and caddy twice: each time for one more way in. The examples ran on Go's `httputil.ReverseProxy`, with a service that names headers as CGI does."
 +++
 

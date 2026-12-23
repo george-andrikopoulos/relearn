@@ -1,0 +1,1 @@
+const abs = file.startsWith('/');

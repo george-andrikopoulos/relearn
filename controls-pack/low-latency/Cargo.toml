@@ -1,0 +1,19 @@
+[package]
+name = "hot-path"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Types and assertions that hold a latency-bounded path to what its design claims. Linux only."
+
+[dependencies]
+libc = "0.2.191"
+
+[target.'cfg(loom)'.dependencies]
+loom = "0.7.3"
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(loom)"] }
+
+[lints.clippy]
+undocumented_unsafe_blocks = "deny"

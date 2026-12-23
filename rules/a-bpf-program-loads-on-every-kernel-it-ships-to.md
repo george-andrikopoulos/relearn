@@ -6,7 +6,7 @@ home = { kind = "domain", name = "ebpf" }
 created = "2026-12-21"
 origin = "codified"
 source = "Linux kernel include/linux/bpf.h at master (BPF_COMPLEXITY_LIMIT_INSNS 1000000); Linux kernel documentation, BPF > eBPF verifier; virtme-ng README at main (vng -r <version> -- <command>) -- read 2026-12-21. Not run: nothing may be loaded into the kernel on this machine; veristat ca3717b and the two 5.10 traps run in virtual machines on kernels 5.10 to 7.0, 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-test:load-matrix.sh", uncovered = "whether the list of kernels holds every kernel it ships to", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the eBPF set. The verifier runs at load, on the target kernel, with that kernel's rules and its limit of one million processed instructions. The same object can load on one kernel and be rejected on the next. A build on the developer's machine proves only that clang accepted it."
 +++
 

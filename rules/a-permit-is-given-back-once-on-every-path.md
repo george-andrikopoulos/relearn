@@ -6,7 +6,7 @@ home = { kind = "domain", name = "java" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits spring-framework 14579b7848; resilience4j 2f3d998c; redisson c1b02f29e; netty 430fdff6b, 21dd89eb6, da4c183d9; pulsar 5be997af1b; pgjdbc b5080e76; tomcat babbe9deb1, eb0a043e66; trino 414730194e; kafka 446b071a2e, 2cf3c3ad9b; elasticsearch e4bc1f8e93e; vert.x 802eb446c; jetty.project 5b0427f9cc; logging-log4j2 6c9418ff4; caffeine 21e94dd1 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:Permit + lint:RawSemaphore + lint:ReleaseMayNotRun", uncovered = "a slot that a counter or a library pool keeps", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Fourteen Java projects had fixed it. In Spring, a thread that could not be started kept its permit, and once the limit was used up every later submit waited for ever. The example and the claims were run on JDK 25."
 +++
 

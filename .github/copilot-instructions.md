@@ -1873,6 +1873,8 @@ Failure-mode check, at creation: **did I choose this visibility, or accept it?**
 
 ## A bounds check counts only on the register the access uses [R:a-bounds-check-is-on-the-register-it-guards]
 
+> Partly held by pack-test:load-matrix.sh where the controls pack is installed; whether every kernel and compiler it ships with is in the load matrix is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from libbpf src/bpf_helpers.h, the comment on barrier_var, at master; Linux kernel documentation, BPF > eBPF verifier (register value tracking) -- read 2026-12-21; compiled with clang 18 to 22 at -mcpu v2, v3 and v4 and loaded in virtual machines on kernels 5.10, 5.15, 6.1, 6.6, 6.12 and 7.0, 2026-12-23, which corrected the place of the barrier; extended from commits tetragon 7faff8272; falcosecurity/libs 00916225, read 2026-12-23.
 
 The verifier tracks bounds per register, not per C variable. The compiler is free to check one copy
@@ -1909,6 +1911,8 @@ How to find which register lost its bound is `[R:a-verifier-rejection-is-read-at
 
 ## A BPF loader holds CAP_BPF and the one capability its program type needs, never root [R:a-bpf-loader-holds-cap-bpf-not-root]
 
+> Partly held by pack-test:bpf_loader_guard.h where the controls pack is installed; whether the loader includes the guard, and which other capabilities it holds is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Linux kernel kernel/bpf/syscall.c at master (bpf_token_capable checks for CAP_BPF, CAP_NET_ADMIN on networking program types, CAP_PERFMON on tracing types); include/uapi/linux/capability.h; LWN 965141, BPF token merged in the 6.9 merge window after the 6.8 attempt was reverted -- read 2026-12-21. The sysctl, the config and the capability numbers were read on this machine; no capability was granted; run as uid 1000 in virtual machines on kernels 6.1 and 7.0, 2026-12-23; extended from commits beyla 1d150a30, read 2026-12-23.
 
 Since 5.8, loading a BPF program needs `CAP_BPF`, plus `CAP_PERFMON` for tracing or `CAP_NET_ADMIN`
@@ -1943,6 +1947,8 @@ derives.
 
 ## A BPF program stays attached as long as its last reference, so its lifetime is chosen [R:a-bpf-program-lives-as-long-as-its-last-reference]
 
+> Partly held by pack-test:bpf_leftovers.c + lint:attach_without_link.cocci where the controls pack is installed; whether a pinned link is removed with its service, on a path no test stops is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from libbpf src/libbpf.h at master (bpf_link__pin, bpf_link__unpin: 'decrements link's in-kernel reference count'; bpf_program__attach_xdp beside the netlink bpf_xdp_attach) -- read 2026-12-21. The bpffs mount was checked on this machine; nothing was attached or pinned.
 
 The kernel keeps a program attached while something refers to it. With a `bpf_link`, that is the
@@ -1970,6 +1976,8 @@ attached, and what removes them?**
 The owner type for the file descriptor itself is `[R:a-handle-closes-itself]`.
 
 ## A BPF program is loaded in CI on every kernel it ships to, because each kernel verifies it again [R:a-bpf-program-loads-on-every-kernel-it-ships-to]
+
+> Partly held by pack-test:load-matrix.sh where the controls pack is installed; whether the list of kernels holds every kernel it ships to is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Linux kernel include/linux/bpf.h at master (BPF_COMPLEXITY_LIMIT_INSNS 1000000); Linux kernel documentation, BPF > eBPF verifier; virtme-ng README at main (vng -r <version> -- <command>) -- read 2026-12-21. Not run: nothing may be loaded into the kernel on this machine; veristat ca3717b and the two 5.10 traps run in virtual machines on kernels 5.10 to 7.0, 2026-12-23.
 
@@ -2005,6 +2013,8 @@ The general form is `[R:verify-through-production-path]`, and the same argument 
 `[R:verify-ordering-on-the-weakest-target]`.
 
 ## A record that crosses between a BPF program and user space is defined once, for both sides [R:a-bpf-record-is-defined-once]
+
+> Partly held by pack-detector:record-layout.sh + compiler:bpf_record.h where the controls pack is installed; whether a loader in Rust or Go, or a struct under another name, has the same layout is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from aya-rs/aya-template at main: the {{project-name}}-common crate (#![no_std], #[repr(C)], unsafe impl aya::Pod behind the user feature) shared by the -ebpf and user crates -- read 2026-12-21. Not built: the BPF target needs bpf-linker, absent on this machine; extended from commits bcc d3b8def9, c2d8f9b4; tetragon d86c94244, read 2026-12-23; the padding claims run in virtual machines on kernels 5.10, 5.15, 6.1, 6.6, 6.12 and 7.0, 2026-12-23.
 
@@ -2081,6 +2091,8 @@ A map or record shared by two programs is `[R:a-bpf-record-is-defined-once]`.
 
 ## An event the ring buffer could not take is counted, never lost in silence [R:a-dropped-event-is-counted]
 
+> Partly held by compiler:bpf_checked.h + lint:drop_uncounted.cocci where the controls pack is installed; whether a drop that is counted reaches the person who reads the data is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Linux kernel documentation, BPF > BPF ring buffer, Motivation and Semantics and APIs; kernel/bpf/ringbuf.c at master (__bpf_ringbuf_reserve returns NULL when there is no space) -- read 2026-12-21. The map type was observed in the running kernel's BTF; nothing was loaded.
 
 A BPF program cannot block. When the buffer is full, the event is gone. The only question is whether
@@ -2118,6 +2130,8 @@ visible. The same refusal on a map update is `[R:a-full-map-refuses-the-update]`
 
 ## A full BPF map refuses the update, so every update's result is counted [R:a-full-map-refuses-the-update]
 
+> Partly held by compiler:bpf_checked.h where the controls pack is installed; whether a tested failure is counted or only dropped is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Linux kernel kernel/bpf/hashtab.c at master, alloc_htab_elem (both paths return -E2BIG when full); Linux kernel documentation, BPF > BPF_MAP_TYPE_HASH, with PERCPU and LRU Variants, Usage -- read 2026-12-21. Not run: nothing may be loaded into the kernel on this machine.
 
 A hash map holds at most `max_entries` keys. After that, an update with a new key returns `-E2BIG`.
@@ -2146,6 +2160,8 @@ A counter nobody reads is `[R:signal-needs-a-consequence]`. The same refusal on 
 `[R:a-dropped-event-is-counted]`.
 
 ## A kernel struct field is read through a CO-RE relocation, never at a compiled-in offset [R:a-kernel-field-is-read-through-core]
+
+> Partly held by pack-detector:object-gate.sh + lint:raw_kernel_offset.cocci where the controls pack is installed; whether an offset computed before the read came from the build host's headers is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Linux kernel documentation, BPF > libbpf > libbpf Overview, BPF CO-RE (Compile Once - Run Everywhere); libbpf src/bpf_core_read.h (bpf_core_field_exists) at master -- read 2026-12-21. The task_struct facts were observed on the running kernel's BTF; the C was not compiled (no clang on the machine).
 
@@ -2187,6 +2203,8 @@ is `[R:a-bpf-program-loads-on-every-kernel-it-ships-to]`.
 
 ## A kfunc or BPF feature is probed on the kernel it runs on, not assumed from the build host [R:a-kfunc-is-probed-on-the-running-kernel]
 
+> Partly held by pack-detector:object-gate.sh + pack-test:load-matrix.sh where the controls pack is installed; whether a program that loads without the feature says so is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Linux kernel documentation, BPF > BPF Kernel Functions (kfuncs), 1. Introduction and 3. kfunc lifecycle expectations; libbpf src/bpf_helpers.h (bpf_ksym_exists, __ksym) at master -- read 2026-12-21. The helper and kfunc counts were observed on the running kernel's BTF; the C was not compiled.
 
 A header on the build host says what that host's kernel offered, and says nothing about the target.
@@ -2225,6 +2243,8 @@ and does the loader name it?**
 That the load is tried on those kernels is `[R:a-bpf-program-loads-on-every-kernel-it-ships-to]`.
 
 ## A kprobe attaches to a symbol the compiler chose, so prefer a tracepoint or fentry, and check the target [R:a-kprobe-names-a-symbol-the-compiler-chose]
+
+> Partly held by pack-detector:object-gate.sh --maps where the controls pack is installed; whether some calls to the function were inlined and are missed is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Linux kernel documentation, Trace > Kernel Probes (Kprobes) and BPF > BPF Type Format (BTF); /proc/kallsyms and /sys/kernel/btf/vmlinux of the running kernel -- read and counted 2026-12-21. On kernel 6.1 in a virtual machine a kprobe on a bare name with only an .isra.0 form failed with No such file or directory, and one on the suffixed name attached, 2026-12-23.
 
@@ -2340,6 +2360,8 @@ What the verifier wants from the test itself is `[R:a-bounds-check-is-on-the-reg
 
 ## A per-CPU map keeps other CPUs out, and does not keep out another program on the same CPU [R:a-per-cpu-buffer-has-one-user-at-a-time]
 
+> Partly held by pack-detector:load-matrix.sh where the controls pack is installed; whether two programs that share a per-CPU map can interrupt each other is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits falcosecurity/libs 4bbd7852, a3b62311, c8036ab2; tetragon 75469da95, 3653256d4; tracee 35bd8c1b; opentelemetry-ebpf-profiler 83655bb; kernel/trace/bpf_trace.c in the 7.0 source -- read 2026-12-23. Reproduced the same day in virtual machines on kernels 6.1, 6.6, 6.12 and 7.0.0-56 with clang 21.1.8.
 
 A program too big for its 512-byte stack builds its event in a per-CPU map. That is safe from the other
@@ -2414,6 +2436,8 @@ path is already `[R:no-syscall-on-a-bounded-path]`. A probe makes it cost more.
 
 ## A counter that every CPU writes is per-CPU, or updated atomically [R:a-shared-bpf-counter-is-per-cpu-or-atomic]
 
+> Partly held by lint:shared_plain_add.cocci where the controls pack is installed; whether a counter reached through a helper or a pointer is atomic is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Linux kernel documentation, BPF > BPF_MAP_TYPE_ARRAY and BPF_MAP_TYPE_PERCPU_ARRAY, Usage > Concurrency and Examples > Userspace -- read 2026-12-21. The CPU masks were read on this machine; nothing was loaded; run in virtual machines on kernels 6.1 and 7.0, 2026-12-23: four threads made 4,000,000 plain increments and the count read 3,024,610 on 7.0; the atomic and the per-CPU form were exact.
 
 The same program runs on every CPU at once. A shared map value is one memory location, and `*n +=
@@ -2448,6 +2472,8 @@ increment when two of them do?**
 The cost of the atomic choice is `[R:no-false-sharing-on-a-hot-line]`.
 
 ## A program's read-only configuration is set before load, because load freezes it [R:a-skeleton-is-configured-before-load]
+
+> Partly held by lint:skeleton_late_write.cocci where the controls pack is installed; whether a loader outside C, or one that loads in another function, writes too late is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from libbpf src/libbpf.c at master: bpf_object__populate_internal_map ('Freeze .rodata and .kconfig map as read-only from syscall side') and the re-mmap() with PROT_READ for a BPF_F_RDONLY_PROG map after load; aya-rs/aya at main, aya/src/bpf.rs (EbpfLoader::set_global: with must_exist true, load fails with ParseError::SymbolNotFound) -- read 2026-12-21. Not run: nothing may be loaded into the kernel on this machine.
 
@@ -4146,6 +4172,8 @@ Failure-mode check, for each new rule: **what must the next person write to over
 
 ## When a redirect leaves the origin, leave the credentials behind [R:a-credential-stays-with-its-origin]
 
+> Partly held by lint:clippy::disallowed_methods + type:TS2353 where the controls pack is installed; code that makes its own HTTP client, or follows a redirect by hand is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits undici 874a2794; reqwest 03db63a; go 6783377295; aiohttp 8b10afd4, 420599a8; urllib3 adb358f, 01cd60b -- in JavaScript, Rust, Go and Python -- read 2026-12-23.
 
 A client that follows redirects sends your headers to an address that a server chose. Most clients
@@ -4181,6 +4209,8 @@ The proxy form of "who am I talking to" is `[R:a-forwarded-address-is-a-claim]`.
 
 ## Allow named origins to read your answers, and never mistake CORS for access control [R:a-cross-origin-grant-names-its-origins]
 
+> Partly held by lint:clippy::disallowed_methods + lint:cors-any-origin-js + pack-test:blackbox:a-cross-origin-grant-names-its-origins where the controls pack is installed; an origin compared with a loose pattern, and a grant made by the proxy is held by this instruction alone, and without the pack so is the whole rule.
+
 A browser already refuses to let one site read another's answers. CORS headers *remove* that
 protection for the sites they name.
 
@@ -4202,6 +4232,8 @@ Failure-mode check, for each allowed origin: **if that site were taken over tomo
 read as my users?**
 
 ## Headers such as X-Forwarded-For are claims, believed only when your own proxy wrote them [R:a-forwarded-address-is-a-claim]
+
+> Partly held by type:E0423 + lint:forwarded-header-read-js + pack-test:blackbox:a-forwarded-address-is-a-claim where the controls pack is installed; links and logs that use the `Host` header, and a wrong list of proxies is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits hono 41adbf5 -- read 2026-12-23, for what was added that day.
 
@@ -4229,6 +4261,8 @@ Failure-mode check, for each header read: **what happens if I send it myself wit
 
 ## GET and HEAD change nothing, because browsers, caches and crawlers send them unasked [R:a-get-changes-nothing]
 
+> Partly held by type:E0061 + type:TS2673 + pack-test:blackbox:a-get-changes-nothing where the controls pack is installed; a function that changes something and does not ask for the proof of a changing request is held by this instruction alone, and without the pack so is the whole rule.
+
 A GET is a question. Mail scanners open the links in a message, chat programs fetch a preview, browsers
 load what they expect to be clicked, and any page can put your address in an `<img>`. None of them
 means to act.
@@ -4249,6 +4283,8 @@ Failure-mode check, for each GET route: **if a robot opens it a thousand times t
 different tomorrow?**
 
 ## A handler is dropped at its next await when the client disconnects, so a change that must finish runs in its own task [R:a-handler-stops-when-its-client-leaves]
+
+> Partly held by type:E0423 + pack-test:work_goes_on_when_its_client_leaves + pack-test:blackbox:a-handler-stops-when-its-client-leaves where the controls pack is installed; a process that dies between two steps is held by this instruction alone, and without the pack so is the whole rule.
 
 ```rust
 async fn pay(State(app): State<App>, Json(order): Json<PayOrder>) -> Result<Json<Paid>, ApiError> {
@@ -4277,6 +4313,8 @@ who finishes?**
 
 ## Every list has a largest page from its first version, and continues from the last item seen [R:a-list-comes-in-pages]
 
+> Partly held by type:E0277 + lint:page-by-offset-js + pack-test:blackbox:a-list-comes-in-pages where the controls pack is installed; a query that reads every row before the page is cut is held by this instruction alone, and without the pack so is the whole rule.
+
 ```json
 { "items": [ ], "next": "b3JkZXJzOjE4MjM" }
 ```
@@ -4302,6 +4340,8 @@ Failure-mode check, for each list: **with a million rows, what does this request
 it send?**
 
 ## A server on localhost checks Host and Origin, because every web page can reach it [R:a-local-server-checks-host-and-origin]
+
+> Partly held by lint:dev-server-for-everybody + pack-test:blackbox:a-local-server-checks-host-and-origin where the controls pack is installed; debug ports and WebSockets of a tool that no test reaches is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits vite bd896fb5f; next.js 7985900ab7; playwright 40d39ac89; deno 85a2842c6 -- read 2026-12-23; the Fetch standard, on when Origin is sent.
 
@@ -4335,6 +4375,8 @@ Failure-mode check: **if a page on another site opens a socket to this port, wha
 What a grant to another site means is `[R:a-cross-origin-grant-names-its-origins]`.
 
 ## Judge the path that the router will use, not the text that arrived [R:a-path-has-one-form-before-it-is-judged]
+
+> Partly held by lint:raw-path-decides-js + pack-test:blackbox:a-path-has-one-form-before-it-is-judged where the controls pack is installed; a check made in the proxy, and paths that the test does not name is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits caddy 4ec5a5c3; astro bf9e6f9c1, 492e95f87, f38dec76a; vault e1c728322; consul d9206fc7e, 17874a546; keycloak 725d8aec32, 372cbab5c3; authelia 664d65d7f; vite 813ddd615; fasthttp 634ef44; authentik a751bc2b9; envoy 0aea250f89 -- read 2026-12-23.
 
@@ -4372,6 +4414,8 @@ The same for a user name is in `[R:authorization-is-per-object-and-fails-closed]
 
 ## Delete a client's copy of every header your proxy sets, in every spelling [R:a-proxy-removes-the-headers-it-sets]
 
+> Partly held by lint:reverse-proxy-director-go + pack-test:blackbox:a-proxy-removes-the-headers-it-sets where the controls pack is installed; a way to the service that goes round the proxy is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits traefik 61b5bc4a, 51f6b043, b386964a, 108a5264; caddy 09630fa5, 947087ca; authentik e9347e88e; oauth2-proxy 14fd934; haproxy 8e581c25e -- read 2026-12-23.
 
 The service behind the proxy trusts `X-Remote-User`. So it matters who else can write it.
@@ -4400,6 +4444,8 @@ and signed out?**
 The reading side is `[R:a-forwarded-address-is-a-claim]`.
 
 ## A request becomes a domain type before the handler runs, and unknown fields are refused [R:a-request-is-parsed-before-the-handler]
+
+> Partly held by lint:clippy::disallowed_types + lint:body-without-schema-js + pack-test:blackbox:a-request-is-parsed-before-the-handler where the controls pack is installed; a request type of plain strings and numbers whose range the handler checks is held by this instruction alone, and without the pack so is the whole rule.
 
 ```rust
 #[derive(serde::Deserialize)]
@@ -4430,6 +4476,8 @@ Failure-mode check, for each handler: **which `if` in its body is about the shap
 
 ## A request that changes something can be sent twice and still acts once [R:a-retried-request-acts-once]
 
+> Partly held by type:E0061 + pack-test:blackbox:a-retried-request-acts-once where the controls pack is installed; a key that is stored outside the transaction of the effect, and the call to a partner is held by this instruction alone, and without the pack so is the whole rule.
+
 A lost answer and a lost request look the same to the client. Whoever retries for safety then acts
 twice, and whoever does not retry may not have acted at all. Only the server can settle it.
 
@@ -4451,6 +4499,8 @@ Failure-mode check, for each request that changes something: **the answer was lo
 it again: how many are there now?**
 
 ## A return address is parsed, compared by origin and sent back whole [R:a-return-address-is-parsed-before-it-is-followed]
+
+> Partly held by type:TS2345 + pack-property:whatever_is_given_the_browser_stays_on_our_site + pack-test:blackbox:a-return-address-is-parsed-before-it-is-followed where the controls pack is installed; a `Location` header written by hand, on a page that the test does not name is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits gitea 9aaaf980f, 801843b01; oauth2-proxy ee5662e, 289a6cc; react-router c291048f; express 0867302d, 0b746953; authelia 42581dfe9; grafana be022d4239; casdoor 29897dda; mattermost 9d72bbfbd; metabase ebe2b8726f -- read 2026-12-23.
 
@@ -4488,6 +4538,8 @@ The exact match that OAuth needs is `[R:an-oauth-client-uses-pkce-and-exact-redi
 `Host` is `[R:a-forwarded-address-is-a-claim]`.
 
 ## Before a server fetches an address from a user, check the address it connects to [R:a-server-checks-the-address-it-connects-to]
+
+> Partly held by lint:clippy::disallowed_methods + lint:fetch-of-request-value-js + pack-test:blackbox:a-server-checks-the-address-it-connects-to where the controls pack is installed; an address read from the database and fetched with another client is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits gitea f69e15afe, 97078b96c, 9e84deb96; mattermost 5d787969c; cal.com ad791f8ea; better-auth e64ff720f, 9247cb852; casdoor 128e73b6, 5734a7ed; directus 3c7f0e799 -- read 2026-12-23.
 
@@ -4527,6 +4579,8 @@ Credentials on a redirect are `[R:a-credential-stays-with-its-origin]`. Limits a
 
 ## A server that is told to stop stops accepting, finishes what it has, and gives up after a limit [R:a-server-finishes-what-it-accepted]
 
+> Partly held by lint:clippy::disallowed_methods + pack-test:blackbox:a-server-finishes-what-it-accepted where the controls pack is installed; the readiness check, and the time that the platform gives before it kills is held by this instruction alone, and without the pack so is the whole rule.
+
 ```rust
 let serve = axum::serve(listener, app).with_graceful_shutdown(stop.child_token().cancelled_owned());
 tokio::select! {
@@ -4553,6 +4607,8 @@ Failure-mode check: **during a deployment under load, what does a request see th
 millisecond before the signal?**
 
 ## A shared cache keys on everything that shaped the answer, and never stores one that is personal [R:a-shared-cache-keys-on-all-that-shaped-the-answer]
+
+> Partly held by type:E0061 + pack-test:blackbox:a-shared-cache-keys-on-all-that-shaped-the-answer where the controls pack is installed; a header that was read and not named, and cache rules set in the proxy is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits undici cb75bbb3, 26c42c25, 270a8639; django 6e365f8d01, c0b7e5e4e4; netty f4081c5e9; deno 74ddcdd4e -- two of them with CVE numbers -- read 2026-12-23; extended from commits hono 568c2ec; directus 9b82d1284; next.js 7bb8889792, read 2026-12-23.
 
@@ -4591,6 +4647,8 @@ What a cross-origin grant must say is `[R:a-cross-origin-grant-names-its-origins
 
 ## A handler that needs a user takes one as an argument, and the check cannot be left out [R:a-signed-in-user-is-a-type]
 
+> Partly held by type:E0451 + type:TS2673 + pack-test:blackbox:a-signed-in-user-is-a-type where the controls pack is installed; a handler that asks for no user, on a route missing from the test's list is held by this instruction alone, and without the pack so is the whole rule.
+
 ```rust
 async fn cancel(
     user: SignedIn,
@@ -4623,6 +4681,8 @@ compile and answer?**
 
 ## Limit the bytes that come out of the decompressor, not only those that go in [R:a-size-limit-counts-the-unpacked-bytes]
 
+> Partly held by lint:unpacked-without-limit-go + lint:unpacked-without-limit-js + pack-test:blackbox:a-size-limit-counts-the-unpacked-bytes where the controls pack is installed; archives, images, WebSocket and gRPC messages, and answers that a client unpacks is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits undici 7aac7f12; grpc-go 761e655b; tonic c1e6206; vector 3162ed1a2; urllib3 24d7b67; gitea 4f1f6d777; okhttp 84a028d8 -- read 2026-12-23.
 
 Two hundred million zero bytes are 194,421 bytes of gzip. A limit on the request sees the second number.
@@ -4652,6 +4712,8 @@ The other limits are `[R:every-request-has-a-limit]`.
 
 ## The status code tells the client whether to fix the request, to try again, or to give up [R:a-status-says-who-must-act]
 
+> Partly held by type:E0004 + lint:ok-with-an-error-inside-js + pack-test:blackbox:a-status-says-who-must-act where the controls pack is installed; whether a new error is mapped to the right status is held by this instruction alone, and without the pack so is the whole rule.
+
 Software reads the number. A retry library repeats a 503 and not a 400, a cache may keep a 200, and an
 alert counts the 500s. The text in the body reaches none of them.
 
@@ -4679,6 +4741,8 @@ Failure-mode check, for each error a handler can return: **reading only the numb
 the right thing next?**
 
 ## What the API sends is a type of its own, and a published field never changes its meaning [R:an-answer-is-not-the-database-row]
+
+> Partly held by type:E0277 + pack-test:blackbox:an-answer-is-not-the-database-row where the controls pack is installed; a database type that somebody marks as fit to send is held by this instruction alone, and without the pack so is the whole rule.
 
 ```rust
 #[derive(serde::Serialize)]
@@ -4712,6 +4776,8 @@ client see it tomorrow?**
 
 ## An error answer carries a code and a reference, and the cause goes to the log [R:an-error-answer-hides-the-cause]
 
+> Partly held by type:E0308 + lint:error-text-in-answer-go + pack-test:blackbox:an-error-answer-hides-the-cause where the controls pack is installed; a cause that passes through a variable, in a failure that no test causes is held by this instruction alone, and without the pack so is the whole rule.
+
 ```json
 { "type": "https://api.example.com/errors/out-of-stock", "title": "Out of stock",
   "status": 409, "code": "out_of_stock", "reference": "01JF8Q3W" }
@@ -4734,6 +4800,8 @@ client see it tomorrow?**
 Failure-mode check, for each error response: **which words in it came from a library?**
 
 ## Serve an uploaded file so that a browser cannot run it on your origin [R:an-uploaded-file-is-not-a-page-of-yours]
+
+> Partly held by pack-test:blackbox:an-uploaded-file-is-not-a-page-of-yours where the controls pack is installed; files that a storage service or the proxy serves at another address is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits discourse 772f611f49; casdoor 4e2f98c0; cal.com 821bd37b3; authentik 418998199; gitea 682632157 -- read 2026-12-23.
 
@@ -4765,6 +4833,8 @@ Failure-mode check: **if I upload an SVG with a script and open its address, who
 
 ## Every request is limited in size, time and number before any work is done for it [R:every-request-has-a-limit]
 
+> Partly held by lint:clippy::disallowed_methods + lint:server-without-limits-go + pack-test:blackbox:every-request-has-a-limit where the controls pack is installed; a limit for each client, and work that one small request makes large is held by this instruction alone, and without the pack so is the whole rule.
+
 ```rust
 let app = routes
     .layer(RequestBodyLimitLayer::new(MAX_BODY_BYTES))
@@ -4789,6 +4859,8 @@ Failure-mode check, for each route: **what is the most that one request may cost
 so?**
 
 ## Every credential that cannot be federated expires, has a named owner, and can be revoked without an outage [R:a-credential-expires-and-has-an-owner]
+
+> Partly held by type:E0061 + lint:secret-without-end + pack-detector:grants-check:a-credential-expires-and-has-an-owner where the controls pack is installed; a key that no export lists, and a rotation that nobody has tried is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from NIST SP 800-57 Part 1, Recommendation for Key Management (cryptoperiods); OWASP Secrets Management Cheat Sheet; extended from commits vaultwarden f1ff613; casdoor dc906f06; kratos e6af6db3; supabase auth cf74a14; cal.com 613e9f078, read 2026-12-23.
 
@@ -4820,6 +4892,8 @@ Failure-mode check: **if this credential leaked an hour ago, who would be paged,
 it stops working?**
 
 ## Disabling an account or changing its password ends every session and token it has [R:a-disabled-account-loses-its-sessions-and-tokens]
+
+> Partly held by pack-test:blackbox:a-disabled-account-loses-its-sessions-and-tokens where the controls pack is installed; a kind of credential that the test does not name, and a token checked without the database is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits argo-cd 20ed703e0; authentik 7329df298, 5ebcd8342; zitadel 1494f91f8; grafana a3a7916597; gitea 688d4a1f7, c43eb7c33; vaultwarden 448e6ac, f1ff613; mastodon 844870273, 5fb1c3e93; better-auth 67743ed6e; immich 382481735 -- read 2026-12-23.
 
@@ -4856,6 +4930,8 @@ When to disable is `[R:a-grant-ends-when-its-reason-ends]`. The new identifier i
 `[R:a-sign-in-starts-a-new-session]`.
 
 ## A federated trust names exactly which workload may assume it, by issuer, audience and subject [R:a-federated-trust-pins-the-subject]
+
+> Partly held by lint:federated-trust-without-subject-json + lint:federated-trust-without-subject-hcl where the controls pack is installed; a trust made in a console, and a name that was freed and taken by somebody else is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from GitHub Docs, Security hardening with OpenID Connect (the sub claim, its customisation, and the repository_id and repository_owner_id claims); AWS IAM User Guide, creating a role for OIDC federation; Google Cloud, Workload Identity Federation with deployment pipelines (attribute conditions).
 
@@ -4899,6 +4975,8 @@ token that satisfies this condition?**
 
 ## Code from a fork runs without your secrets and without a token that can write [R:a-forks-code-never-runs-with-your-secrets]
 
+> Partly held by lint:fork-code-with-secrets where the controls pack is installed; a fork's code fetched in a `run:` step, its artifact, and a machine of your own is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits dgraph 4543aab; boa c9aaad1; cue 61bcbc9; materialize deb8d58a; langchain 1a95252f0; grafana cd5c383c0a; prisma e58b9dacd; checkout f9e715a -- read 2026-12-23.
 
 On GitHub, `pull_request` from a fork gets no secrets and a token that only reads. `pull_request_target` and
@@ -4933,6 +5011,8 @@ The token's size is `[R:a-grant-is-derived-from-use]`. A title spliced into `run
 
 ## Every grant is tied to the reason it exists, and is removed automatically when that reason ends [R:a-grant-ends-when-its-reason-ends]
 
+> Partly held by pack-detector:grants-check:a-grant-ends-when-its-reason-ends where the controls pack is installed; an account in a system that the export does not cover is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from NIST SP 800-53 Rev. 5, AC-2 Account Management (including disabling inactive accounts); RFC 7643 and RFC 7644, System for Cross-domain Identity Management (SCIM).
 
 Access that has no recorded reason has no condition for removal, so it is never removed.
@@ -4958,6 +5038,8 @@ Failure-mode check: **if this person changed teams today, which of their grants 
 in a month, and why?**
 
 ## A permission set is derived from what the principal actually does, never granted by wildcard or by a broad built-in role [R:a-grant-is-derived-from-use]
+
+> Partly held by lint:aws-grant-of-everything-json + lint:aws-grant-of-everything-hcl + lint:aws-grant-of-everything-yaml where the controls pack is installed; a long list of named actions that nobody uses, and `"Resource": "*"` is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from AWS IAM User Guide, Security best practices in IAM, and IAM Access Analyzer policy generation; Google Cloud, IAM role recommendations and the guidance against basic roles; Microsoft Azure RBAC best practices.
 
@@ -4987,6 +5069,8 @@ Failure-mode check: **if this principal's credentials were stolen now, what coul
 its job never does?**
 
 ## Spend a one-time code in the same step that accepts it [R:a-one-time-code-is-spent-in-one-step]
+
+> Partly held by type:E0382 + type:TS2673 + pack-test:blackbox:a-one-time-code-is-spent-in-one-step where the controls pack is installed; a store behind the type that reads first and deletes afterwards is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits keycloak 11c147887a (CVE-2026-118030), 641c549949; dex da93fee; gitea f3bdcc58a, a5a323ccc; authelia 5d3e7a018 -- read 2026-12-23; extended from commits supabase auth bdbf01e; node-oidc-provider 9fec9d67, 5f95881a; better-auth 54c1b693c, read 2026-12-23.
 
@@ -5025,6 +5109,8 @@ The database half is `[R:a-write-checks-how-many-rows-it-changed]`. Codes in OAu
 
 ## A passkey counts as multi-factor only when the server requires and checks the user-verified flag [R:a-passkey-is-two-factors-only-with-uv]
 
+> Partly held by type:E0308 + lint:user-verification-not-required + pack-test:blackbox:a-passkey-is-two-factors-only-with-uv where the controls pack is installed; an option that is left out, and the registration of a key is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from W3C Web Authentication Level 3 (user presence and user verification, the authenticator data flags, UserVerificationRequirement); NIST SP 800-63B-4 (multi-factor cryptographic authenticators).
 
 WebAuthn reports two different facts. **User presence** (`UP`, flag bit 0) means someone touched
@@ -5049,6 +5135,8 @@ Failure-mode check: **if someone picked this authenticator up off a desk, what w
 need in order to sign in?**
 
 ## Every principal is exactly one human or one workload; nothing is shared, and neither borrows the other's credentials [R:a-principal-is-one-human-or-one-workload]
+
+> Partly held by type:E0308 + pack-detector:grants-check:a-principal-is-one-human-or-one-workload where the controls pack is installed; a password that several people share, which every record shows as one user is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from NIST SP 800-53 Rev. 5, AC-2 Account Management, IA-2 Identification and Authentication (Organizational Users) and IA-9 Service Identification and Authentication; CIS Controls v8, Control 5 Account Management.
 
@@ -5075,6 +5163,8 @@ Failure-mode check: **for the last privileged action in this log, can I name the
 one deployment that took it?**
 
 ## Compare a secret with a function that takes the same time for every wrong answer [R:a-secret-is-compared-in-constant-time]
+
+> Partly held by type:E0369 + type:TS2367 + lint:secret-compared-py where the controls pack is installed; a secret kept as plain text under another name, and a comparison made by a query is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits casdoor 5b3bc2b9; better-auth ed7b6c9ac; authelia c310049fa; authentik b32f33b6f, 28a07c7eb; oauth2-proxy ad57a93; mattermost 414fadb35; grafana 053868f593; jose 96b2d47; keycloak ecb3abbf3f; hono 91def7ca; node-oidc-provider 7d964caa -- read 2026-12-23.
 
@@ -5107,6 +5197,8 @@ Failure-mode check: **for each `==` with a secret on one side: who may call it, 
 Storing only the hash is also in `[R:a-one-time-code-is-spent-in-one-step]`.
 
 ## A sign-in starts a new session, with a new identifier [R:a-sign-in-starts-a-new-session]
+
+> Partly held by type:E0382 + pack-test:blackbox:a-sign-in-starts-a-new-session where the controls pack is installed; a new password or a higher right in the middle of a session is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits passport 7e9b9cf, a77271f; gitea bcc13f388; grafana 1e5778174c; authelia 3816aa4df, bf517e6bd -- read 2026-12-23.
 
@@ -5144,6 +5236,8 @@ What else ends a session is `[R:a-credential-expires-and-has-an-owner]`.
 
 ## A bearer token is verified -- signature under a pinned algorithm, issuer, audience and time -- before any claim in it is read [R:a-token-is-verified-not-decoded]
 
+> Partly held by type:E0599 + lint:token-decoded-js + pack-test:blackbox:a-token-is-verified-not-decoded where the controls pack is installed; claims read with base64 by hand, and a wrong issuer or key in the configuration is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from RFC 7519, JSON Web Token; RFC 8725, JSON Web Token Best Current Practices; RFC 7517, JSON Web Key; extended from commits keycloak 068526593d, read 2026-12-23.
 
 Base64 is not a signature. Every claim in a token is attacker-controlled text until the signature has
@@ -5177,6 +5271,8 @@ The key's source is a case of `[R:anchor-outside-the-checked-partys-reach]`; the
 `[R:parse-dont-validate]`; the lifetime, of `[R:a-credential-expires-and-has-an-owner]`.
 
 ## A WebAuthn ceremony is verified on the server against a challenge it issued, the expected origin and RP ID, the flags it requires, and the credential it stored [R:a-webauthn-ceremony-is-verified-server-side]
+
+> Partly held by lint:webauthn-by-hand + pack-test:blackbox:a-webauthn-ceremony-is-verified-server-side where the controls pack is installed; the registration of a key: its attestation, its CBOR and its counter is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from W3C Web Authentication Level 3, Registering a New Credential and Verifying an Authentication Assertion (the relying-party operations); FIDO Alliance, Client to Authenticator Protocol (CTAP) 2.
 
@@ -5217,6 +5313,8 @@ origin, which check refuses it?**
 
 ## A workload authenticates by the identity its platform attests, never by a key copied into it [R:a-workload-holds-no-stored-key]
 
+> Partly held by lint:stored-cloud-key-in-workflow + lint:long-lived-key-made where the controls pack is installed; a key under another name, on a server or in a container is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Google Cloud, Workload Identity Federation and Best practices for managing service account keys; AWS IAM User Guide, OIDC federation and EKS Pod Identity; Microsoft Entra Workload ID, workload identity federation; the SPIFFE specification.
 
 A workload's identity is something its platform can prove, not something you hand it. Every
@@ -5250,6 +5348,8 @@ would still authenticate?**
 
 ## Answer the same, in the same time, whether or not the account exists [R:an-answer-does-not-say-who-has-an-account]
 
+> Partly held by pack-test:blackbox:an-answer-does-not-say-who-has-an-account where the controls pack is installed; a page that the test does not name, and a difference too small for a stopwatch is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits keycloak 72baa368c1, a46b9453ec; authelia e95c6a294, 9a8c6602d; better-auth caf9ceeea; vaultwarden 88bea44; gitea 2cb5ec598; discourse 5b9da3ab3b -- read 2026-12-23.
 
 The words "wrong user name or password" are the same for both. The time is not: a password hash is slow on
@@ -5282,6 +5382,8 @@ The error text is `[R:an-error-answer-hides-the-cause]`. The comparison is
 `[R:a-secret-is-compared-in-constant-time]`.
 
 ## Know a user by issuer and subject, never by an email address [R:an-email-address-is-not-an-identity]
+
+> Partly held by type:E0599 + type:TS2345 + pack-test:blackbox:an-email-address-is-not-an-identity where the controls pack is installed; an invitation or a reset that finds the account by its address is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits casdoor 7c6e5206, 1a406376, d929e6a2; cal.com 9ae238175; zitadel 2ad5cf14, dbbab754; supabase auth deb6d9e; vaultwarden 8835ccb; kratos 8e29b68a; grafana b1fc0861f1; better-auth da7e50bee; OpenID Connect Core 5.7 and 8.1 -- read 2026-12-23.
 
@@ -5348,6 +5450,8 @@ the reviewer and the reason?**
 
 ## Refuse an empty password before an LDAP bind [R:an-ldap-bind-needs-a-password]
 
+> Partly held by type:E0308 + pack-test:blackbox:an-ldap-bind-needs-a-password where the controls pack is installed; another place in the program that binds is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits dex 6e3e174; vault 0699b2150; gitea f0a989c1d -- read 2026-12-23; RFC 4513 5.1.2.
 
 A bind with a name and no password is a legal request for an anonymous connection. Some servers grant it,
@@ -5372,6 +5476,8 @@ Failure-mode check: **which line refuses the empty password, and does it run bef
 The search before the bind is `[R:text-in-an-ldap-filter-is-escaped]`.
 
 ## An OAuth client uses the authorization code flow with PKCE, exact redirect-URI matching and state and nonce, never the implicit or password grants [R:an-oauth-client-uses-pkce-and-exact-redirects]
+
+> Partly held by type:E0451 + lint:oauth-weak-flow + pack-test:blackbox:an-oauth-client-uses-pkce-and-exact-redirects where the controls pack is installed; the addresses registered at the provider, and a `nonce` that nobody compares is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from RFC 9700, Best Current Practice for OAuth 2.0 Security; RFC 7636, Proof Key for Code Exchange; OpenID Connect Core 1.0; RFC 9449, OAuth 2.0 Demonstrating Proof of Possession (DPoP).
 
@@ -5403,6 +5509,8 @@ Failure-mode check: **if an attacker obtained the authorization code from a log 
 stops them redeeming it?**
 
 ## Authorization is decided per request, per object, in one place, and anything it cannot answer is a deny [R:authorization-is-per-object-and-fails-closed]
+
+> Partly held by type:E0616 + type:TS2339 + pack-test:blackbox:authorization-is-per-object-and-fails-closed where the controls pack is installed; a policy that is wrong, and a route or list that the test does not name is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from OWASP API Security Top 10 (2023), API1 Broken Object Level Authorization and API5 Broken Function Level Authorization; OWASP Authorization Cheat Sheet; extended from commits keycloak f2326fc9f4, 6619484c65, f115df863f; authentik 5a185bbb5; gitea a5a323ccc; authelia b8985b57b, b6d1d60ba, read 2026-12-23; extended from commits supabase auth b6878c2; next-auth d008b9b7, read 2026-12-23.
 
@@ -5440,6 +5548,8 @@ Failure-mode check: **if I change the ID in this request to one I do not own, wh
 
 ## Phishing-resistant MFA is FIDO2/WebAuthn or PKI bound to the origin; a code the user can type or a prompt they can approve is not [R:phishing-resistant-means-origin-bound]
 
+> Partly held by type:E0004 + type:E0423 where the controls pack is installed; what the provider or a report calls phishing-resistant is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from NIST SP 800-63B-4, Digital Identity Guidelines: Authentication and Authenticator Management (phishing resistance, AAL2 and AAL3, syncable authenticators); CISA, Implementing Phishing-Resistant MFA (fact sheet, 2022); OMB M-22-09; W3C Web Authentication Level 3.
 
 A factor resists phishing when the secret it proves cannot be presented to the wrong site, even by
@@ -5474,6 +5584,8 @@ what would the attacker still be missing?**
 
 ## Account recovery is an authenticator, and an account is only as strong as its weakest enrolled method or recovery path [R:recovery-is-the-weakest-authenticator]
 
+> Partly held by type:E0423 + pack-test:blackbox:recovery-is-the-weakest-authenticator where the controls pack is installed; the help desk is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from NIST SP 800-63B-4 (multiple authenticators and account recovery); CISA, Implementing Phishing-Resistant MFA (fact sheet, 2022).
 
 An account's strength is the minimum over every way in. A phishing-resistant sign-in with an SMS
@@ -5499,6 +5611,8 @@ next?**
 
 ## Administrative access is elevated just in time, for a stated reason, and expires; standing admin is reserved for monitored break-glass accounts [R:standing-privilege-is-elevation-that-expires]
 
+> Partly held by type:E0308 + lint:standing-grant-to-a-person + pack-detector:grants-check:standing-privilege-is-elevation-that-expires where the controls pack is installed; a grant to a group whose members are permanent, and rights on servers is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from NIST SP 800-207, Zero Trust Architecture; NIST SP 800-53 Rev. 5, AC-6 Least Privilege; Microsoft Entra, Privileged Identity Management and emergency access account guidance.
 
 Privilege that is always on is always available to whoever holds the session. Make it something
@@ -5522,6 +5636,8 @@ Failure-mode check: **if an administrator's laptop were compromised right now, w
 attacker do without triggering an approval or an alert?**
 
 ## Escape a value for the place in LDAP where it goes: a filter, a name, or neither [R:text-in-an-ldap-filter-is-escaped]
+
+> Partly held by type:E0423 + lint:ldap-filter-from-text-go + pack-test:blackbox:text-in-an-ldap-filter-is-escaped where the controls pack is installed; a filter put together with `+` or in a variable is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits gitea 6efbe4943; keycloak c8009b4627; authentik a1076d784; dex 3705207, for the password; metabase 51bb58265c and vault eadbe9650, for a name -- read 2026-12-23; RFC 4514 2.4; RFC 4515 3.
 
@@ -5780,6 +5896,8 @@ Pages from a service that names the next page are `[R:a-list-comes-in-pages]`.
 
 ## Text for a machine is made with Locale.ROOT [R:a-case-change-names-its-locale]
 
+> Held by lint:LocaleLeftOut where the controls pack is installed; elsewhere by this instruction alone.
+
 > Written down from Commits kafka c9e355086b, 9d71489ff0; netty b9eaceaf6, e6d7cf793; pgjdbc c4b21e4c; jetty.project 145e4bee71, cbe543c77e; quarkus 45840fb8c9; junit5 347e3119d; neo4j f96ac2f0144; tomcat 5d651e4949; jedis 81caef76; grpc-java 0e45e0404; micrometer 0e6575627 -- read 2026-12-23.
 
 The short forms use the locale of the computer they run on. Your test computer hides it.
@@ -5800,7 +5918,7 @@ String.format("i=%d", 4096);                       // ar-EG: i= and four Arabic 
   decimal sign: `1,5` in German. `%s` and `%x` do not.
 * **`DecimalFormat` takes `DecimalFormatSymbols.getInstance(Locale.ROOT)`** when a program reads the result.
 * **Let the build find it**: Error Prone `StringCaseLocaleUsage` for the case change and `DefaultLocale` for
-  the formats. Neither is on by default at error level.
+  the formats. Neither is on by default at error level, and neither sees `String::toUpperCase` or `printf`.
 * **Run the tests once with `-Duser.language=tr -Duser.country=TR`**, and once with `ar` and `EG`.
 
 Failure-mode check: **who reads this text next, a person or a program?**
@@ -5808,6 +5926,8 @@ Failure-mode check: **who reads this text next, a person or a program?**
 The same mistake with character sets is `[R:open-names-its-encoding]`.
 
 ## The function you give computeIfAbsent does not touch the map [R:a-map-function-leaves-the-map-alone]
+
+> Partly held by type:OnceMap + lint:MapFunctionTouchesMap where the controls pack is installed; whether the function reaches the map through another class, or waits for a key another thread holds is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits spring-framework f5d36aa47a; trino 8a6390c245; pulsar 344905f136; junit5 f29de38d1; elasticsearch b154c843065 -- read 2026-12-23.
 
@@ -5848,6 +5968,8 @@ Failure-mode check: **does this function, or anything it calls, reach the same m
 The general rule is `[R:only-your-own-code-runs-under-a-lock]`.
 
 ## A permit, a lock or a pool slot is given back once, on every path out [R:a-permit-is-given-back-once-on-every-path]
+
+> Partly held by type:Permit + lint:RawSemaphore + lint:ReleaseMayNotRun where the controls pack is installed; a slot that a counter or a library pool keeps is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits spring-framework 14579b7848; resilience4j 2f3d998c; redisson c1b02f29e; netty 430fdff6b, 21dd89eb6, da4c183d9; pulsar 5be997af1b; pgjdbc b5080e76; tomcat babbe9deb1, eb0a043e66; trino 414730194e; kafka 446b071a2e, 2cf3c3ad9b; elasticsearch e4bc1f8e93e; vert.x 802eb446c; jetty.project 5b0427f9cc; logging-log4j2 6c9418ff4; caffeine 21e94dd1 -- read 2026-12-23.
 
@@ -5903,6 +6025,8 @@ For streams and connections see `[R:close-what-you-open]`; for the interrupted w
 `[R:an-interrupt-is-passed-on]`. The Go cousin is `[R:a-failed-step-releases-what-came-before]`.
 
 ## A repeating task that throws once never runs again [R:a-repeating-task-catches-its-own-errors]
+
+> Held by lint:RawSchedule where the controls pack is installed; elsewhere by this instruction alone.
 
 > Written down from Commits kafka 6145974fef; micrometer 175cc7b58; jedis 6e5a3934; resilience4j bdae34ae; jetty.project c07bab8a05 -- read 2026-12-23.
 
@@ -5981,6 +6105,8 @@ Matching the warm-up to the traffic is `[R:a-measurement-matches-the-regime-it-r
 
 ## A collection view is a window onto someone else's data [R:a-view-is-not-a-copy]
 
+> Partly held by lint:FixedCollectionChanged + lint:ViewKept where the controls pack is installed; a view that is returned, or kept in a local variable while its parent changes is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Corrected 2026-12-23 on JDK 25, from each factory method named here.
 
 Know whether you are holding data or a window onto data. The static type is `List<T>`
@@ -6021,6 +6147,8 @@ what else changes?** If you cannot answer without opening the factory method's J
 copy it.
 
 ## A wrapper type costs an object until escape analysis removes it [R:a-wrapper-type-is-not-free-here]
+
+> Partly held by pack-test:Allocation + lint:HotPathAllocates where the controls pack is installed; a hot path that nobody marked or measured is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Corrected 2026-12-23 on JDK 25, from an allocation count of five shapes.
 
@@ -6065,6 +6193,8 @@ is the Rust answer, and it is the one that does not transfer.
 
 ## Widen before you multiply or add, and test a limit by subtraction [R:an-int-sum-wraps-without-a-word]
 
+> Partly held by lint:NarrowCalculation + lint:MathAbsoluteNegative + lint:BadComparable where the controls pack is installed; a sum that wraps inside one type, such as end + count > limit is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits tomcat 05de4e7a6f; lettuce 3acddf50, d87474ff; lucene 8506598d7a; flink ea273d29db; pulsar aed1fec3b9 -- read 2026-12-23.
 
 Java integers wrap without an error. The type you assign to does not matter, only that of the operands.
@@ -6096,6 +6226,8 @@ Failure-mode check: **with the largest values that can arrive here, is every ste
 This ran on JDK 25. Go says the same in `[R:an-integer-conversion-wraps-silently]`.
 
 ## When you catch an interrupt, throw it on or set the flag again [R:an-interrupt-is-passed-on]
+
+> Partly held by lint:InterruptForgotten + lint:InterruptedExceptionSwallowed where the controls pack is installed; whether the interrupted path gives back the permits and locks it holds is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits netty 7ba7da0f0; caffeine 9aee1dfb, c6bbcd0d; guava 8f0350a21; spring-framework 7565c51dc5, 66125a569e; kafka f51696cdbe, 1fd9dd5805; redisson 2644b2b57, c1b02f29e, f96b1e409; agrona 853c1dbd; elasticsearch b93625360f7, 4e553c2eae7; tomcat 208f0e537a, d9cb0b0635 -- read 2026-12-23.
 
@@ -6139,6 +6271,8 @@ and Python cousins are `[R:a-dropped-future-stops-at-its-await]` and
 `[R:a-cancelled-await-leaves-shared-state-whole]`.
 
 ## A resource is closed by the construct that opened it, on every path [R:close-what-you-open]
+
+> Partly held by lint:ecj-resource-analysis where the controls pack is installed; a stream left open when the wrapper around it fails to construct is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits netty 9dde43000; kafka 412363e818 -- read 2026-12-23, for what was added that day; corrected 2026-12-23 on JDK 25, from commit elasticsearch edd388ef635.
 
@@ -6187,6 +6321,8 @@ throws?** If the answer is a `close()` call further down the method, nothing doe
 
 ## A class is final, or its inheritance is designed and documented [R:design-for-inheritance-or-forbid-it]
 
+> Partly held by lint:ClassLeftOpen + compiler:this-escape where the controls pack is installed; whether an open class describes its own self-use correctly is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Corrected 2026-12-23 on JDK 25, from JEP 513, and an override called from a constructor.
 
 Make the class `final` unless you have designed for a subclass, and if you have, say
@@ -6231,6 +6367,8 @@ cannot be answered, the class was extensible by accident.
 
 ## Measure elapsed time with System.nanoTime(), and compare by subtracting [R:elapsed-time-is-a-nanotime-difference]
 
+> Partly held by type:Deadline + lint:RawClock where the controls pack is installed; a time that arrives as a number from a file, a library or another host is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits kafka dedacd06e4; netty 985656314; tomcat 4e27e0086f, 363edc980c; jetty.project c34483e52b; flink 3c789bf937; elasticsearch ea7df12e5ea; grpc-java bd87b3f73 -- read 2026-12-23.
 
 The wall clock is set, corrected and stopped with the virtual machine. `nanoTime` only counts.
@@ -6260,6 +6398,8 @@ Python and JavaScript say the same in `[R:a-datetime-carries-its-zone]` and
 `[R:a-date-string-says-its-zone]`. No sentinel value: `[R:no-sentinel-values]`.
 
 ## equals and hashCode are one decision, and a mutable key breaks both [R:equality-is-one-contract]
+
+> Partly held by lint:EqualsHashCode + lint:MutableKey + pack-property:EqualityLaws where the controls pack is installed; a key whose mutable part is a type from a library is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Corrected 2026-12-23 on JDK 25, from commits lucene fadd63e0eb, pulsar f56ae72565.
 
@@ -6307,6 +6447,8 @@ cannot stop you writing an inconsistent contract, so the remedy is to generate i
 (`record`) rather than to write it carefully.
 
 ## Catch what you can answer; never catch Exception [R:exceptions-name-what-failed]
+
+> Partly held by lint:CatchesEverything + lint:ThrowsEverything where the controls pack is installed; whether a custom exception type tells its caller which failure happened is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits netty 7ba7da0f0; caffeine 9aee1dfb, 0aab7718; kafka 1fd9dd5805 -- read 2026-12-23, for what was added that day.
 
@@ -6358,6 +6500,8 @@ thought of?** If the answer is "the same thing", the caught type is too wide.
 
 ## Comparing boxed numbers with == works until the value exceeds 127 [R:identity-is-not-equality-for-boxes]
 
+> Held by lint:ReferenceEquality where the controls pack is installed; elsewhere by this instruction alone.
+
 > Written down from Corrected 2026-12-23 on JDK 25, from the comparisons named here.
 
 `==` on a reference asks whether these are the same object. On a boxed number or a string
@@ -6404,6 +6548,8 @@ operator and it will pass the tests.
 
 ## A class that hands out its own mutable state has no invariant [R:no-reference-to-internals-escapes]
 
+> Partly held by lint:EI_EXPOSE_REP + lint:EI_EXPOSE_REP2 + lint:MutableKey where the controls pack is installed; mutable elements inside an unmodifiable list is held by this instruction alone, and without the pack so is the whole rule.
+
 `private` is about who may *name* the field, not about who may change what it points at.
 A getter returning the field hands out the field.
 
@@ -6445,6 +6591,8 @@ one: **can the caller change what this points at, and would the class survive it
 separate: satisfying that one is nearly automatic there and is only the first half here.
 
 ## Never return null to mean absent [R:null-is-not-a-value]
+
+> Partly held by lint:NullAway + lint:AddNullMarkedToPackageInfo where the controls pack is installed; null from a library without annotations, and @Nullable where an empty value would do is held by this instruction alone, and without the pack so is the whole rule.
 
 A method that can return nothing says so in its type. `null` does not say it; it only
 does it.
@@ -6488,6 +6636,8 @@ reference type, which is why it needs its own rule rather than an instance of th
 you cannot stop `null` existing, only stop it meaning something.
 
 ## An object handed to another thread is published safely, or it arrives half-built [R:publish-safely-or-not-at-all]
+
+> Partly held by lint:GuardedBy + lint:DoubleCheckedLocking + pack-test:jcstress where the controls pack is installed; a shared field that nobody annotated or tested is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Corrected 2026-12-23 on JDK 25, from JLS 25 section 17.4.5; commits tomcat f8e17ffa5a, elasticsearch fe3228a99ab.
 
@@ -6534,6 +6684,8 @@ assigned earlier than the reader looks, that is an argument about time, and the 
 promises about time.
 
 ## A closed set of alternatives is a sealed hierarchy, matched exhaustively [R:seal-the-alternatives]
+
+> Partly held by compiler:compiler.err.not.exhaustive + lint:DefaultOverClosedSet where the controls pack is installed; a closed set of cases that nobody sealed is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Corrected 2026-12-23 on JDK 25, from the same switches compiled before and after a case was added.
 
@@ -6588,6 +6740,8 @@ it; `[R:seal-closed-trait-sets]` is the same decision in Rust, where the mechani
 private supertrait rather than a `permits` clause.
 
 ## Implementing Serializable adds a constructor that checks nothing [R:serializable-is-a-second-constructor]
+
+> Partly held by lint:SerializableClass + lint:BanSerializableRead where the controls pack is installed; an exception class with fields of its own is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Corrected 2026-12-23 on JDK 25, from the Java Object Serialization Specification on records.
 
@@ -7549,6 +7703,8 @@ The layout of such a structure in Rust is `[R:a-foreign-type-states-its-layout]`
 
 ## Declare the module's real licence, and check which of the symbols it calls are GPL-only, before choosing that licence [R:a-gpl-only-symbol-needs-a-gpl-module]
 
+> Partly held by compiler:modpost + pack-detector:module-gate.sh --source where the controls pack is installed; whether the licence that the source and MODULE_LICENSE both state is true is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Linux Documentation/admin-guide/tainted-kernels.rst at docs.kernel.org, and Module.symvers in Ubuntu linux-headers-6.8.0-155-generic -- read, and the builds below run with gcc 13.3.0 and GNU make 4.3 under WSL, nothing loaded, 2026-12-21.
 
 The licence is part of the build, not a comment. modpost compares it with the export type of every
@@ -7613,6 +7769,8 @@ Checking the size of the allocation that replaces it is
 
 ## Rate-limit every kernel message on a path that runs per packet, per interrupt or per request [R:a-message-on-a-hot-path-is-rate-limited]
 
+> Partly held by lint:hot_message.cocci where the controls pack is installed; whether a message in a called function, an ioctl or a work item runs at event rate is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Linux Documentation/core-api/printk-basics.rst at docs.kernel.org; include/linux/ratelimit_types.h in Ubuntu linux-headers-6.8.0-155-generic; /proc/sys/kernel/printk_ratelimit on WSL 6.6.114.1 -- read 2026-12-21; no flood was reproduced; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21.
 
 A message is cheap until the condition that prints it happens at event rate. Then it fills the log,
@@ -7648,6 +7806,8 @@ Failure-mode check, for each message: **if the condition that prints this held o
 The userspace form of a log write on a bounded path is `[R:no-syscall-on-a-bounded-path]`.
 
 ## Build a module with the Kbuild tree of the exact kernel it will load into [R:a-module-is-built-by-its-target-kernels-tree]
+
+> Partly held by pack-detector:module-gate.sh where the controls pack is installed; whether a target kernel without symbol versions has the same configuration is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Linux Documentation/kbuild/modules.rst (Building External Modules) at docs.kernel.org; Ubuntu linux-headers-6.8.0-155-generic .config -- read, and the builds below run on Ubuntu 24.04 under WSL with gcc 13.3.0 and GNU make 4.3, nothing loaded, 2026-12-21.
 
@@ -7687,6 +7847,8 @@ Testing the build on the kernel that runs it is `[R:verify-through-production-pa
 
 ## Sign a module with a key the target kernel trusts, and test the load where signatures are enforced [R:a-module-is-signed-for-the-kernel-that-enforces-it]
 
+> Partly held by pack-test:load-enforced.sh + pack-detector:module-gate.sh --signed where the controls pack is installed; whether the image tested is the kernel it ships to, with the keys enrolled there is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Linux Documentation/admin-guide/module-signing.rst and Documentation/admin-guide/tainted-kernels.rst at docs.kernel.org; kernel/module/signing.c at torvalds/linux tag v6.8; the .config of Ubuntu linux-headers-6.8.0-155-generic; /proc/config.gz of WSL 6.6.114.1 -- read, and modinfo run on a module built against the 6.8 headers, 2026-12-21; nothing was signed or loaded; stripping run 2026-12-23 on Ubuntu 7.0.0-56 in a virtual machine, with and without enforcement.
 
 Whether an unsigned module loads is decided by the target machine, not by the build. A test on a
@@ -7721,6 +7883,8 @@ Failure-mode check: **on the machine this module ships to, what refuses it, and 
 Testing through the target's own load path is `[R:verify-through-production-path]`.
 
 ## Test a module on a kernel built with lockdep, the atomic-sleep check and KASAN, because a distribution kernel has none of them [R:a-module-is-tested-on-a-debug-kernel]
+
+> Partly held by pack-detector:debug-kernel-gate.sh config + pack-detector:debug-kernel-gate.sh log where the controls pack is installed; whether the test reaches the paths that the checkers should watch is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Linux Documentation/dev-tools/kunit/start.rst at docs.kernel.org; lib/Kconfig.debug and the .config of Ubuntu linux-headers-6.8.0-155-generic; /proc/config.gz of WSL 6.6.114.1-microsoft-standard-WSL2 -- read 2026-12-21; run 2026-12-23 on a 7.0.14 kernel built with these options and on Ubuntu 7.0.0-56, in virtual machines: the first reported each mistake, the second none; KUnit run the same day on User Mode Linux and i386, 7.0.14.
 
@@ -7759,6 +7923,8 @@ Failure-mode check: **which checker in the kernel this test ran on could have re
 The same argument for unsafe Rust, where the checker is Miri, is `[R:unsafe-code-runs-under-miri]`.
 
 ## Take a lock shared with an interrupt or a softirq with the variant that disables that context [R:a-spinlock-disables-every-context-that-takes-it]
+
+> Partly held by type:irq_lock.h + lint:irq_shared_lock.cocci where the controls pack is installed; whether a lock's type names every context that takes it, across files is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Linux Documentation/kernel-hacking/locking.rst (Unreliable Guide To Locking), Locking Between User Context and Softirqs, Hard IRQ Context, and the minimum-requirements table, at docs.kernel.org -- read 2026-12-21; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21; each wrong form reported by lockdep, and the _bh and irqsave forms clean, on a 7.0.14 debug kernel in a virtual machine, 2026-12-23.
 
@@ -7803,6 +7969,8 @@ Failure-mode check, for each lock: **which contexts take it, and does every one 
 What may not be called under any spinlock is `[R:nothing-sleeps-in-atomic-context]`.
 
 ## Zero a whole struct with memset before filling the fields that are copied to user space [R:a-struct-for-user-space-is-zeroed-first]
+
+> Partly held by compiler:uapi_record.h + lint:smatch where the controls pack is installed; whether a struct filled in another function, or outside the markers, is zeroed is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from The .config of Ubuntu linux-headers-6.8.0-155-generic and /proc/config.gz of WSL 6.6.114.1-microsoft-standard-WSL2 -- read, and the program below run as userspace C built with gcc 13.3.0 under WSL, 2026-12-21; extended from commits rtw88 caa6a79, read 2026-12-23; the copies run in a module on a 7.0.14 debug kernel in a virtual machine, gcc 15.2.0, 2026-12-23.
 
@@ -7850,6 +8018,8 @@ The same hole on the Rust side is `[R:memory-is-written-before-it-is-read]`.
 
 ## Copy user memory in once with copy_from_user, and return -EFAULT when any byte was not copied [R:a-user-pointer-is-copied-once-and-checked]
 
+> Partly held by lint:sparse noderef + lint:user_copy.cocci twice + lint:user_copy.cocci return where the controls pack is installed; whether two functions read the same user memory is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from include/linux/uaccess.h and include/linux/compiler_types.h (where, for sparse, __user is noderef and address_space(__user)) in Ubuntu linux-headers-6.8.0-155-generic; Linux Documentation/kernel-hacking/locking.rst and Documentation/dev-tools/sparse.rst at docs.kernel.org -- read 2026-12-21; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21; run on a 7.0.14 debug kernel in a virtual machine, with sparse built from git and smatch, 2026-12-23.
 
 `copy_from_user` returns how many bytes it could not copy. A handler that returns that number
@@ -7888,6 +8058,8 @@ Failure-mode check, for each user pointer: **between the copy and the last use, 
 Checking the kernel copy and nothing else is `[R:parse-dont-validate]` at the user boundary.
 
 ## Size an allocation from a count with kmalloc_array, kvmalloc_array or struct_size, never with open multiplication [R:an-allocation-from-a-count-uses-the-checked-helpers]
+
+> Partly held by compiler:alloc_checked.h + lint:open_multiply.cocci earlier where the controls pack is installed; whether a size computed in another function can wrap is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Linux Documentation/process/deprecated.rst, open-coded arithmetic in allocator arguments, and Documentation/core-api/dma-api-howto.rst, at docs.kernel.org; include/linux/slab.h and include/linux/overflow.h in Ubuntu linux-headers-6.8.0-155-generic -- read, and the arithmetic below run as a userspace program built with gcc 13.3.0 under WSL, 2026-12-21; both allocations made in a module on a 7.0.14 debug kernel in a virtual machine, 2026-12-23.
 
@@ -7975,6 +8147,8 @@ this is `[R:a-module-is-tested-on-a-debug-kernel]`.
 
 ## Test a pointer from a function that returns ERR_PTR with IS_ERR, and read that function's failure convention first [R:an-error-pointer-is-tested-with-is-err]
 
+> Partly held by lint:err_ptr_null_test.cocci + lint:the kernel's eno.cocci where the controls pack is installed; whether a function outside the lists returns ERR_PTR or NULL is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from include/linux/err.h in Ubuntu linux-headers-6.8.0-155-generic -- read, and its macros copied into a userspace program built with gcc 13.3.0 under WSL and run, 2026-12-21; nothing was loaded; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21; a duplicate debugfs_create_dir returned 0xffffffffffffffef on a 7.0.14 kernel in a virtual machine, 2026-12-23.
 
 An error pointer is not `NULL`. It is the errno, negated, cast to an address in the last 4095
@@ -8010,6 +8184,8 @@ Failure-mode check, for each returned pointer: **what does this function return 
 An error pointer is a sentinel the kernel API imposes on C: the general case is `[R:no-sentinel-values]`.
 
 ## Check every in-kernel API against each kernel release the module ships to [R:an-in-kernel-api-is-checked-per-release]
+
+> Partly held by pack-test:build-matrix.sh where the controls pack is installed; whether a function that kept its signature changed its meaning is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Linux Documentation/process/stable-api-nonsense.rst at docs.kernel.org; include/linux/device/class.h at torvalds/linux tag v6.3, and class.h and include/linux/timer.h in Ubuntu linux-headers-6.8.0-155-generic -- read, and the build below run with gcc 13.3.0 under WSL, nothing loaded, 2026-12-21.
 
@@ -8128,6 +8304,8 @@ Undoing the steps of `init` is `[R:init-unwinds-in-reverse-what-it-did]`.
 
 ## Module exit stops and waits for every timer, work item, thread and RCU callback before freeing what they use [R:exit-waits-for-everything-init-started]
 
+> Partly held by pack-detector:module-gate.sh timer + pack-test:debug kernel in a VM where the controls pack is installed; whether the stop that exit calls waits for the same timer or work, in the right order is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Linux Documentation/RCU/rcubarrier.rst and Documentation/driver-api/basics.rst (the timer_delete_sync and timer_shutdown_sync kernel-doc) at docs.kernel.org; include/linux/timer.h and include/linux/fs.h in Ubuntu linux-headers-6.8.0-155-generic -- read 2026-12-21; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21; reproduced on a 7.0.14 debug kernel in a virtual machine, 2026-12-23: a timer deleted without waiting gave a KASAN use-after-free, a missing rcu_barrier an oops and a panic, and both waiting forms were clean.
 
 Unloading frees the module's code and data at once. Anything that can still call into it, later, on
@@ -8167,6 +8345,8 @@ Failure-mode check, for each callback the module registers: **after exit returns
 A Tokio service has the same shape of problem: `[R:shutdown-waits-for-what-was-started]`.
 
 ## Module init undoes, in reverse order, every step that succeeded before the one that failed [R:init-unwinds-in-reverse-what-it-did]
+
+> Partly held by pack-test:init_step.h, init-steps.sh where the controls pack is installed; whether every step of init is written as an INIT_STEP, and whether memory leaks is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Linux Documentation/process/coding-style.rst, section 7 Centralized exiting of functions, at docs.kernel.org -- read 2026-12-21; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21; extended from commits rtw88 4247a89, 88014fe, 7678cdd, read 2026-12-23; reproduced on a 7.0.14 kernel in a virtual machine, 2026-12-23: without the unwind the second insmod failed with File exists.
 
@@ -8257,6 +8437,8 @@ A value that stands for "absent" is `[R:no-sentinel-values]`.
 
 ## Call nothing that may sleep while holding a spinlock, in an interrupt, or inside an RCU read section [R:nothing-sleeps-in-atomic-context]
 
+> Partly held by lint:sleep_in_atomic.cocci + pack-test:debug kernel in a VM where the controls pack is installed; whether a call that sleeps in another function runs on a path no test reached is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Linux Documentation/kernel-hacking/locking.rst (Unreliable Guide To Locking), at docs.kernel.org; include/linux/kernel.h and lib/Kconfig.debug in Ubuntu linux-headers-6.8.0-155-generic -- read, and the build below run with gcc 13.3.0 under WSL, nothing loaded, 2026-12-21; reproduced on a 7.0.14 debug kernel in a virtual machine, 2026-12-23.
 
 The compiler and modpost do not know which context a function runs in. Only a kernel built with
@@ -8333,6 +8515,8 @@ Keeping two CPUs off one line is `[R:no-false-sharing-on-a-hot-line]`.
 
 > Written for the rust and java audiences.
 
+> Partly held by lint:BenchmarkRegime + type:measure::Measured<Warm> for a Budget<Cold> + pack-test:machine::Ready refuses where the controls pack is installed; whether the regime a benchmark states is the one production has is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from JMH and its samples (Aleksey Shipilev), whose existence is the standing claim that a hand-rolled microbenchmark on the JVM is wrong by default.
 
 A measurement ran either warm or cold, and so does production. Two errors live here, and only one
@@ -8384,6 +8568,8 @@ Two neighbours, deliberately separate:
 ## An unbounded queue converts overload into latency instead of refusal [R:a-queue-without-a-bound-has-no-overload-behaviour]
 
 > Written for the rust and java audiences.
+
+> Partly held by lint:UnboundedQueue + lint:clippy.toml, unbounded constructors + type:queue::bounded where the controls pack is installed; a list used as a queue under a lock, and whether the bound is small enough is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Little's Law (J. D. C. Little, 1961): L = lambda W, so for a queue that never refuses, wait grows without bound once arrival rate exceeds service rate.
 
@@ -8480,6 +8666,8 @@ Why a green test does not settle this is `[R:verify-ordering-on-the-weakest-targ
 
 > Written for the rust and java audiences.
 
+> Partly held by type:SingleOwner + lint:RawSingleSidedQueue + type:mpsc::Consumer, not Clone + type:mpsc::Consumer, not Sync where the controls pack is installed; any structure that is not wrapped, such as a HashMap that two threads use is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Dmitry Vyukov, Intrusive MPSC node-based queue, 1024cores -- where the regime is stated in the algorithm's name and nowhere in its code.
 
 MPSC means multi-producer, **single**-consumer, and the single is a precondition rather than a
@@ -8537,6 +8725,8 @@ careful", the structure is unguarded. The next person to reach for it will not k
 ## Memory that has never been touched is not yet memory [R:allocated-is-not-resident]
 
 > Written for the rust and java audiences.
+
+> Partly held by pack-test:HotJvm.require + pack-test:usage::Resident, assert_resident where the controls pack is installed; memory outside the Java heap is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Ulrich Drepper, "What Every Programmer Should Know About Memory" (2007), on demand paging and the cost of a first touch.
 
@@ -8682,6 +8872,8 @@ true?**
 
 > Written for the rust and java audiences.
 
+> Partly held by lint:HotPathAllocates + lint:HotPathLeaves + pack-test:Allocation + pack-test:alloc_count::Counting + compiler:a no_std crate without alloc where the controls pack is installed; a hot path that nobody marked @HotPath is held by this instruction alone, and without the pack so is the whole rule.
+
 A path with a latency bound owns its memory before the path starts. A bound you can state about
 an algorithm is a bound on the algorithm. Allocation is how it stops being a bound on the
 program.
@@ -8735,6 +8927,8 @@ takes its slow path, and what proved this cannot reach the allocator at all?**
 ## A load generator that waits for the system deletes the system's worst latencies [R:no-coordinated-omission]
 
 > Written for the rust and java audiences.
+
+> Partly held by type:OpenLoop + lint:RawHistogram + type:open_loop::Due + lint:clippy.toml, Instant::elapsed where the controls pack is installed; a load generator outside this code, and samples kept without HdrHistogram is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Gil Tene, "How NOT to Measure Latency"; and HdrHistogram's recordValueWithExpectedInterval, which exists to correct it.
 
@@ -8795,6 +8989,8 @@ different fix.
 
 > Written for the rust and java audiences.
 
+> Partly held by compiler:lines::separate_lines! where the controls pack is installed; whether the fields named are all the fields that different cores write is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Ulrich Drepper, "What Every Programmer Should Know About Memory" (2007), §3.3 on cache coherency and §6.4 on multi-threaded optimisation; extended from commits disruptor bd5d7d8; tokio 5260a867, 38d1bcd9; aeron 5199e94d3, read 2026-12-23; extended from commits dpdk 1aa79b747b, a7ba9d0489, 0b765b4335; crossbeam 0f81a69, 4bb27db; ovs 15ba075d3, read 2026-12-23; measured with rustc 1.100.1 on a Ryzen 9 5950X, 2026-12-23.
 
 Coherence is maintained per line, not per variable: 64 bytes on x86-64 and most ARM, 128 on
@@ -8848,6 +9044,8 @@ that line?** If the answer needs a diagram of the struct, draw it. That diagram 
 ## A contended path completes in a fixed number of steps, or its worst case is unbounded [R:no-retry-loop-on-a-contended-path]
 
 > Written for the rust and java audiences.
+
+> Partly held by lint:HotPathRetries + lint:clippy.toml, compare_exchange where the controls pack is installed; a contended path that nobody marked @HotPath is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Dmitry Vyukov, Intrusive MPSC node-based queue, 1024cores (sites.google.com/site/1024cores); corrected 2026-12-23 on JDK 25, from a run of both pushes at 1 to 16 threads on x86.
 
@@ -8986,6 +9184,8 @@ Satisfying it is necessary, and does nothing whatever about a writer that has st
 
 > Written for the rust and java audiences.
 
+> Partly held by lint:HotPathLeaves + pack-test:syscalls::assert_no_syscalls where the controls pack is installed; a path that nobody marked @HotPath, and a page fault is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Linux seccomp(2) and vdso(7); a filter run on kernel 6.6.114 with the TSC clocksource -- run 2026-12-23, for what was added that day.
 
 Which calls on a path enter the kernel cannot be read from the source. Nothing about the
@@ -9106,6 +9306,8 @@ samples during the events that matter; here it fails to take them in the code th
 
 > Written for the rust and java audiences.
 
+> Partly held by type:PollState + type:mpsc::Pop, an exhaustive match + lint:clippy::wildcard_enum_match_arm where the controls pack is installed; a queue of your own that still answers null for both states is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Dmitry Vyukov, Intrusive MPSC node-based queue, 1024cores; and grivet/mpsc-queue, a C11 implementation whose poll() splits the window out as MPSC_QUEUE_RETRY.
 
 When a writer publishes in two steps, the reader can see the middle. The Vyukov MPSC enqueue
@@ -9185,6 +9387,8 @@ states, and collapsing them into one null is exactly the sentinel that rule forb
 ## Memory ordering is verified on the weakest architecture it ships to [R:verify-ordering-on-the-weakest-target]
 
 > Written for the rust and java audiences.
+
+> Partly held by pack-property:loom where the controls pack is installed; whether each pair of orderings has a model, and a run on the weakest target is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits crossbeam b66094e; mimalloc 5c2ca7d2, 98d2fcea, 1d7e5875; tokio d4fb4bb9 -- read 2026-12-23, for what was added that day; extended from commits dpdk cd02f9c247; tokio-uring 13f7409, read 2026-12-23; loom 0.7.3 failed the relaxed form of the example and passed the release form, 2026-12-23.
 
@@ -11147,6 +11351,8 @@ Failure-mode check, for every condition on a value that may be absent: **can thi
 
 ## Inside a clause's braces the language is AnTT: naturals stop at 0, division by 0 is 0, and a Bool is not a claim [R:a-clause-is-antt-not-rust]
 
+> Partly held by compiler:the prover + pack-detector:rattle_gate.py clauses where the controls pack is installed; whether a well-typed clause means in AnTT what it seems to say in Rust is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), skills/rattle/SKILL.md (How clauses see values), rattle/docs/GUIDE.md (Contracts) and rattle/docs/THREAT_MODEL_DETAILS.md (Contracts that mislead) -- read 2026-12-21.
 
 A clause never runs. It is a proposition about mathematical values, in AnTT's syntax:
@@ -11206,6 +11412,8 @@ contract or invariant should have said so?**
 
 ## A foreign function's contract is assumed, not proved, and one false axiom voids the whole verdict [R:a-foreign-contract-is-an-axiom]
 
+> Partly held by compiler:the prover, axioms = + pack-detector:verdict.sh, axioms.lock where the controls pack is installed; whether each axiom in the committed list is true of the C code is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), rattle/docs/THREAT_MODEL.md (With foreign code, With axioms in proofs) and rattle/docs/THREAT_MODEL_DETAILS.md (With foreign code) -- read 2026-12-21.
 
 Every foreign function is a hole in the proof, exactly as wide as its declared contract is wrong.
@@ -11234,6 +11442,8 @@ Failure-mode check: **for each line of the axiom list, what would I show a scept
 
 ## In a clause's pattern a constant, variant or literal can bind a fresh variable: compare with `≡` instead [R:a-name-in-a-clause-pattern-binds]
 
+> Partly held by pack-detector:rattle_gate.py patterns where the controls pack is installed; whether a lower-case or misspelled name in a pattern was meant to match is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), rattle/docs/THREAT_MODEL.md (Known holes, Misleading contracts) and rattle/docs/THREAT_MODEL_DETAILS.md (Contracts that mislead) -- read 2026-12-21.
 
 In Rust, a constant in a pattern compares. In a Rattle clause, which is AnTT, a name that is not a
@@ -11261,6 +11471,8 @@ Failure-mode check, for every name in a clause's pattern: **did I mean to introd
 compare with it?**
 
 ## An open goal is answered or reported, never closed by weakening the contract or switching the prover off [R:a-proof-never-weakens-the-claim]
+
+> Partly held by pack-detector:rattle_gate.py weaken where the controls pack is installed; whether a changed definition that contracts reach outside specs/ and lemmas/ says less is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), skills/rattle/SKILL.md (The loop) and rattle/docs/THREAT_MODEL_DETAILS.md (The adversary) -- read 2026-12-21.
 
@@ -11293,6 +11505,8 @@ contract is `[R:review-against-contract-not-plan]`.
 
 ## Read the skill in the pinned checkout and copy names from the build's output: Rattle is not Rust, and AnTT is not Lean or Agda [R:a-rattle-name-is-copied-not-guessed]
 
+> Partly held by compiler:the prover where the controls pack is installed; whether a name was looked up before it cost a build is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), the root agent instructions, skills/rattle/SKILL.md and skills/antt/SKILL.md -- read 2026-12-21.
 
 Rattle looks like Rust, and its contracts look like Agda. Both resemblances mislead, and no
@@ -11321,6 +11535,8 @@ the last build's output, did it come from?**
 
 ## A panic kills the process without unwinding: nothing that must happen may live only in a destructor [R:a-rattle-panic-runs-no-destructor]
 
+> Partly held by compiler:the prover, #![never_panics] + pack-detector:rattle_gate.py roots where the controls pack is installed; whether outside state survives a death without destructors is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), rattle/docs/GUIDE.md (Panics abort, Threads) and rattle/docs/REFERENCE.md (A panic aborts) -- read 2026-12-21.
 
 There is no unwinding in Rattle. A panic, on any thread, ends the **process** by `SIGILL`, and no
@@ -11345,6 +11561,8 @@ Failure-mode check, for each destructor: **if the process vanished on the line b
 wrong, and who repairs it?**
 
 ## A Rattle type must be consumed unless it is `Drop` or `Copy`: derive it on plain data, withhold it on an obligation [R:a-value-is-linear-until-it-is-drop]
+
+> Partly held by compiler:the prover + pack-detector:rattle_gate.py obligations where the controls pack is installed; whether every obligation type is on the project's list is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), rattle/docs/GUIDE.md (Types are linear unless they implement Drop) and rattle/docs/REFERENCE.md (A type is linear unless it has Drop) -- read 2026-12-21; corrected from a run of the compiler at that commit, still the newest, 2026-12-23.
 
@@ -11376,6 +11594,8 @@ anything be wrong?**
 
 ## A verdict says nothing about stack, heap, time or side channels: run and measure the proved executable [R:a-verdict-bounds-no-stack-or-time]
 
+> Partly held by pack-test:run-largest.sh where the controls pack is installed; whether the input tried is the largest one, and what latency was promised is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), rattle/docs/THREAT_MODEL.md and rattle/docs/THREAT_MODEL_DETAILS.md (What a proved build guarantees, What isn't claimed) -- read 2026-12-21.
 
 Any run may still abort by running out of stack, heap or threads, and the theorem allows a stack
@@ -11405,6 +11625,8 @@ on?**
 
 ## Rebuild clean, from sources nobody edited during the build, before relying on a verdict [R:a-verdict-is-of-the-sources-it-read]
 
+> Partly held by pack-detector:verdict.sh, a dirty tree + pack-detector:verdict.sh, a file saved during the build where the controls pack is installed; whether the build cache is shared with someone you do not trust is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), README.md (Security considerations), rattle/docs/THREAT_MODEL.md (Known holes) and rattle/docs/THREAT_MODEL_DETAILS.md (The adversary) -- read 2026-12-21.
 
 A proof checker is only as good as the files it was shown. Several known holes are about **which**
@@ -11432,6 +11654,8 @@ Failure-mode check: **from which commit, which toolchain commit and which cache 
 come?**
 
 ## In plain Rattle `+`, `[i]` and `as` are proved and never checked: an unproved build has no bounds check at all [R:an-operator-is-an-obligation-not-a-check]
+
+> Partly held by compiler:the prover where the controls pack is installed; whether a build with proofs off, or an unproved caller, reaches the code is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), rattle/docs/GUIDE.md (Operators need proofs, Skipping proofs), rattle/docs/REFERENCE.md and rattle/tests/dialect/README.md -- read 2026-12-21.
 
@@ -11462,6 +11686,8 @@ happens on the bad value?**
 
 ## A contract that proves is tested by breaking the body and watching the build refuse it [R:break-the-body-to-test-the-contract]
 
+> Partly held by pack-property:break_body.py where the controls pack is installed; whether a wrong body that is not a constant would also be proved is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), skills/rattle/SKILL.md (Rust habits that fail), skills/rattle/references/large.md (step 12) and rattle/docs/THREAT_MODEL_DETAILS.md (Contracts that mislead) -- read 2026-12-21.
 
 A verdict says the body meets the contract. It cannot say the contract is the right one, and a
@@ -11489,6 +11715,8 @@ Failure-mode check: **which wrong body did I try, and which goal refused it?**
 
 ## Done means `bazel build` of the program exited 0: a dev run, an unproved build and a library that builds are not verdicts [R:only-a-program-build-gives-a-verdict]
 
+> Partly held by pack-detector:verdict.sh, hit + pack-detector:rattle_gate.py build where the controls pack is installed; whether a person who says "proved" ran the build that gives a verdict is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), skills/rattle/SKILL.md (The loop), rattle/docs/GUIDE.md and rattle/docs/THREAT_MODEL.md (Known holes) -- read 2026-12-21.
 
 Several commands succeed on a Rattle crate, and they claim different things:
@@ -11514,6 +11742,8 @@ Failure-mode check: **which command produced the exit 0 I am about to call prove
 modules did it leave out?**
 
 ## A function with no contract is proved free of undefined behaviour, and may still panic, hang or be wrong [R:proved-safe-is-not-proved-correct]
+
+> Partly held by pack-detector:rattle_gate.py silent + compiler:the prover, #![total] where the controls pack is installed; whether an ensures that is there says what the reader cares about is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), rattle/docs/GUIDE.md (Starting without proofs, Contracts) and rattle/docs/THREAT_MODEL.md (What a verified build guarantees) -- read 2026-12-21.
 
@@ -11605,6 +11835,8 @@ Failure-mode check, before the first proof: **what measurement would make me cha
 layout, and have I taken it?**
 
 ## A `.rs` file in Rattle compiles under other rules: run its own tests, name its edition, and call through the trait [R:the-rust-dialect-is-not-rust]
+
+> Partly held by pack-test:same-output.sh + pack-detector:rattle_gate.py build where the controls pack is installed; whether the inputs compared reach the behaviour that differs is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), rattle/tests/dialect/README.md and rattle/docs/THREAT_MODEL_DETAILS.md (Known bugs in the front end) -- read 2026-12-21.
 
@@ -13050,6 +13282,8 @@ Local forms: `[R:shared-state-is-locked-or-owned]` (Go), `[R:a-lock-is-hidden-be
 
 ## A command inside `while read` shares its standard input and can swallow the rest of the list [R:a-command-in-a-loop-eats-its-input]
 
+> Partly held by lint:SC2095 + lint:sg:loop-body-reads-stdin where the controls pack is installed; whether a program of your own inside the loop reads its standard input is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from ShellCheck SC2095; bash(1) 5.2, REDIRECTION -- read, and the examples run on bash 5.2.21, 2026-12-21.
 
 The loop and every command in its body read the same descriptor. The first one that reads it wins.
@@ -13076,6 +13310,8 @@ Failure-mode check: **does anything in this body, or anything it calls, read sta
 
 ## `local x=$(cmd)` succeeds whatever `cmd` did: declare first, then assign [R:a-declaration-hides-its-commands-exit]
 
+> Held by lint:sg:declared-with-its-command where the controls pack is installed; elsewhere by this instruction alone.
+
 > Written down from ShellCheck SC2155 and SC2312 (optional check); bash(1) 5.2, SIMPLE COMMAND EXPANSION -- read, and the examples run on bash 5.2.21, 2026-12-21.
 
 A plain assignment carries the status of its command substitution. Add `local` in front and the
@@ -13096,11 +13332,14 @@ dir=$(mktemp -d) || return   # the failure is seen
 * **An empty result is not an error either.** If the value must exist, say so on use with
   `"${dir:?}"` (`[R:a-destructive-path-is-proved-non-empty]`).
 
-ShellCheck holds the first by default. The second needs `enable=check-extra-masked-returns`.
+ShellCheck reports the first by default, but not for `declare -r x=$(cmd)` or `local -a x=($(cmd))`. The
+second needs `enable=check-extra-masked-returns`.
 
 Failure-mode check: **if this command printed nothing and failed, what would the variable hold?**
 
 ## Before `rm -rf` under a variable, prove the variable is not empty [R:a-destructive-path-is-proved-non-empty]
+
+> Partly held by lint:SC2115 + lint:sg:destructive-path-unproved where the controls pack is installed; a path put together earlier in a variable, and `git clean`, `mv` or `rsync --delete` is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from ShellCheck SC2115; bash(1) 5.2, Parameter Expansion -- read, and the examples run on bash 5.2.21, 2026-12-21.
 
@@ -13122,6 +13361,8 @@ rm -rf -- "${dir:?}/"*       # empty dir: the script stops
 Failure-mode check: **what is the largest thing this line deletes if one variable is empty?**
 
 ## A `cd` that fails leaves the script in the old folder: check it on the same line [R:a-failed-cd-stops-the-script]
+
+> Partly held by lint:SC2164 + lint:sg:cd-unchecked where the controls pack is installed; a `cd` in a sourced file, and a `CDPATH` that leads elsewhere is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from ShellCheck SC2164 -- read, and the examples run on bash 5.2.21, 2026-12-21.
 
@@ -13145,6 +13386,8 @@ Failure-mode check: **if this folder did not exist, what would the next line tou
 
 ## A file name can hold spaces, newlines and a leading dash: never parse `ls`, and end the options [R:a-filename-can-be-anything]
 
+> Partly held by lint:SC2045 + lint:SC2044 + lint:sg:names-by-the-line where the controls pack is installed; a missing `--` before a name that begins with `-` is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from ShellCheck SC2045 and SC2035; bash(1) 5.2, Pathname Expansion -- read, and the examples run on bash 5.2.21, 2026-12-21.
 
 Only `/` and the NUL byte are ruled out in a name. Every text list of names is ambiguous.
@@ -13167,6 +13410,8 @@ while IFS= read -r -d '' f; do ...; done < <(find . -print0)
 Failure-mode check: **what happens here to a file named `-rf`, and to one named `a b`?**
 
 ## A function's status is that of its last command: return the failure where it happens [R:a-function-returns-its-last-commands-status]
+
+> Partly held by lint:sg:function-ends-in-test-and + pack-test:test:fails-with-its-tool.sh where the controls pack is installed; a function whose last line is an `if`, a cleanup or a message, on paths that the test does not run is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits acme.sh 787b05ed, f5f2242d; nvm 0bcbb6f, a549731; pi-hole 1d61ab09, 2aa38f4f; bats-core 87380dc -- read 2026-12-23.
 
@@ -13201,6 +13446,8 @@ one line. This loses it across lines.
 
 ## Runs of one script overlap: take the lock with a single command that fails for the later run [R:a-lock-is-taken-in-one-step]
 
+> Partly held by lint:sg:lock-tested-then-made + pack-test:test:ten-at-once.sh where the controls pack is installed; a shared work file with no lock, and the stale lock that a crash leaves is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits bats-core e5b6e1b; nvm 67ac28d; pi-hole 165dde9c; dokku 9df45f6a6; pyenv cf6f3c32, for the stale lock -- read 2026-12-23.
 
 Cron starts a second run while the first is slow. Two terminals open together.
@@ -13233,6 +13480,8 @@ Failure-mode check: **if cron starts this twice in one second, what do the two r
 
 ## A script that checks things fails when it found nothing to check, or a tool it needs is missing [R:a-loop-over-nothing-is-not-a-pass]
 
+> Partly held by pack-test:test:empty-folder.sh where the controls pack is installed; a script that nobody runs in an empty folder, and a tool that is missing is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from relearn scripts/check.sh, which exits 2 for a missing jq; bash(1) 5.2, Shell Function Definitions and exit -- read, and the examples run on bash 5.2.21, 2026-12-21.
 
 * **Count, print the count, and refuse zero:**
@@ -13261,6 +13510,8 @@ Failure-mode check: **if every path in this script were wrong, what would it exi
 
 ## A loop at the end of a pipe runs in a subshell: its variables and its `exit` stay there [R:a-piped-loop-runs-in-a-subshell]
 
+> Partly held by lint:SC2030 + lint:SC2031 + lint:sg:exit-in-piped-loop where the controls pack is installed; a value that another function or file reads after the loop is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from bash(1) 5.2, Pipelines and shopt lastpipe; ShellCheck SC2030 and SC2031; Google Shell Style Guide, Pipes to While -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run on bash 5.2 and 3.2.57, dash 0.5.12, zsh 5.9.3 and busybox 1.36.1, 2026-12-23.
 
 In bash, dash and busybox each command in a pipeline runs in its own subshell. Nothing it sets comes back.
@@ -13285,6 +13536,8 @@ exit "$failed"                                   # right, but list's own status 
 Failure-mode check: **is anything set inside this loop read after `done`?**
 
 ## A pipeline's status is its last command's, and `pipefail` has a trap of its own [R:a-pipeline-reports-its-last-command]
+
+> Partly held by lint:SC2312 + lint:sg:early-reader-under-pipefail where the controls pack is installed; a pipeline under `pipefail` whose status nobody reads is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from bash(1) 5.2, Pipelines and SIGPIPE; ShellCheck SC2312 -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run on zsh 5.9.3, 2026-12-23.
 
@@ -13313,6 +13566,8 @@ Failure-mode check: **if the first command of this pipeline failed, which line w
 
 ## The command inside `<(...)` can fail and nothing sees it: capture it, or `wait` for it [R:a-process-substitution-loses-its-exit]
 
+> Held by lint:sg:process-substitution-unread where the controls pack is installed; elsewhere by this instruction alone.
+
 > Written down from bash(1) 5.2, Process Substitution; ShellCheck SC2312 (optional check) -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run on bash 3.2.57, zsh 5.9.3 and ShellCheck 0.11.0, 2026-12-23.
 
 This is the other side of `[R:a-piped-loop-runs-in-a-subshell]`: the usual fix for the lost variable
@@ -13333,7 +13588,8 @@ wait $! || exit                  # find_targets' own status
 ```
 
   Before 4.4, and in zsh, that `wait` gives 127 even when all went well. ShellCheck reports the line with
-  SC2312 all the same, so disable it there with the reason.
+  SC2312 all the same, so disable it there with the reason. It says nothing when `||` follows, as in
+  `cat <(cmd) || true`.
   It must be the next command, since `$!` is only the most recent one. With two substitutions on a line,
   as in `diff <(a) <(b)`, write the first to a temporary file.
 * **`diff <(a) <(b)` of two failures is `diff` of two empty inputs**, which is "no difference". A
@@ -13343,6 +13599,8 @@ wait $! || exit                  # find_targets' own status
 Failure-mode check: **if this command printed nothing because it failed, how would the script know?**
 
 ## `>` truncates before the command starts: write to a new file, then rename it [R:a-redirect-empties-its-target-first]
+
+> Partly held by lint:SC2094 + pack-test:test:leaves-nothing-behind.sh where the controls pack is installed; a real file written in place, and `cmd file | tee file` is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from bash(1) 5.2, REDIRECTION; ShellCheck SC2094 and SC2069 -- read, and the examples run on bash 5.2.21, 2026-12-21.
 
@@ -13368,6 +13626,8 @@ sort "$file" > "$tmp" && mv -- "$tmp" "$file" || { rm -f -- "$tmp"; exit 1; }
 Failure-mode check: **if this is killed halfway, what is in the file?**
 
 ## A file that others `source` runs under their options, aliases and `IFS`, and must leave them as it found them [R:a-sourced-file-runs-in-the-callers-shell]
+
+> Partly held by lint:sg:sourced-file-changes-the-caller + pack-test:test:sourced-leaves-no-trace.sh where the controls pack is installed; functions that the test does not call, and zsh is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits rbenv a5a1c4d; asdf b7dd291; fzf 4603d54, 1ecfa38, 56100f0; bash-it a336f99; oh-my-bash 098e3ff; nvm b1b3a00, c5ed25a; ohmyzsh 9a67e3b3, 303ae797; direnv fc7d7d1 -- read 2026-12-23.
 
@@ -13402,6 +13662,8 @@ An `EXIT` trap that a function sets is the caller's as well: `[R:cleanup-lives-i
 
 ## A path another user can guess is not a temporary file: use `mktemp`, and rename into place [R:a-temporary-path-is-private]
 
+> Partly held by lint:sg:guessable-tmp-path where the controls pack is installed; a name built from parts, and root writing into a folder of another user is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits fzf dd60c50, cbc11e4, f7392a8; nvm cb7b66c, f39a6cb; pi-hole c1062f43; dkms 6bd8875 -- read 2026-12-23.
 
 ```bash
@@ -13431,6 +13693,8 @@ Removing it again is `[R:cleanup-lives-in-an-exit-trap]`.
 
 ## `[ a > b ]` writes a file, `((n++))` can fail, and `08` is not a number [R:a-test-operator-is-not-arithmetic]
 
+> Partly held by lint:SC2071 + lint:sg:arithmetic-as-a-statement + lint:sg:date-part-in-arithmetic where the controls pack is installed; `[[ $a > $b ]]` with two variables, and a value such as `08` held in a variable is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from ShellCheck SC2071 and SC2080; bash(1) 5.2, CONDITIONAL EXPRESSIONS and ARITHMETIC EVALUATION -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run on dash 0.5.12, 2026-12-23.
 
 | You wrote | What it does | Write |
@@ -13453,6 +13717,8 @@ Removing it again is `[R:cleanup-lives-in-an-exit-trap]`.
 Failure-mode check: **is this comparing numbers or text, and what is its status when the answer is zero?**
 
 ## Use only the options that every version of a tool has, or check which one is there [R:a-tool-has-many-authors]
+
+> Partly held by lint:sg:gnu-only-option where the controls pack is installed; an option that is not on the list, and one that is accepted and does something else is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits pyenv 68918e69, a944da76; dokku 3ca6245b0; helm 98a6fc5a; asdf 5398d89; bash-it f29a195; direnv 3bb35d3; ohmyzsh 27506acc -- read 2026-12-23.
 
@@ -13485,6 +13751,8 @@ The shell itself is `[R:the-shebang-names-the-shell-it-needs]`.
 
 ## Set `LC_ALL=C` on a command whose output, order or character classes the script depends on [R:a-tools-output-depends-on-the-locale]
 
+> Partly held by lint:sg:locale-shaped-output + pack-test:test:under-locales.sh where the controls pack is installed; `sort`, ranges such as `[a-z]`, and the text of an error message is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits acme.sh 534a1714; testssl.sh da436e7; bats-core 3d638a9, befdb35; nvm 93da659; dkms 808ff52; pyenv d51999ad; ohmyzsh 146461f7 -- read 2026-12-23.
 
 ```bash
@@ -13514,6 +13782,8 @@ A `git` or `stat` that differs between systems is `[R:the-shebang-names-the-shel
 
 ## A variable inside a `sed`, `grep` or `[[ =~ ]]` pattern is read as a pattern: match it literally [R:a-value-in-a-pattern-is-a-pattern]
 
+> Partly held by lint:SC2295 + lint:sg:value-as-a-grep-pattern + lint:sg:value-in-a-sed-script where the controls pack is installed; a pattern held in a variable, and `awk -v` is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits nvm 03f74a8, ed2de88; acme.sh 4756183e; pi-hole a3e32d9a, 70f2b26c; git c5fdd6e33 -- read 2026-12-23.
 
 ```bash
@@ -13542,6 +13812,8 @@ The same mistake with a whole command is `[R:never-build-a-command-from-text]`, 
 
 ## Print a value with `printf '%s\n'`: `echo` reads some of them as options or escapes [R:a-value-is-printed-with-printf]
 
+> Partly held by lint:SC2059 + lint:SC3037 + lint:sg:echo-of-a-value where the controls pack is installed; a backslash in a value in the middle of an `echo` is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits acme.sh 3288c35c, 4756183e; dehydrated 4aa48d3; dkms adc1c43; ohmyzsh a7f4e499; nvm f7280d1; testssl.sh 37dbe14 -- read 2026-12-23.
 
 | `v` holds | `echo "$v"` in bash | in dash, zsh | `printf '%s\n' "$v"` |
@@ -13565,6 +13837,8 @@ Failure-mode check: **what is printed when this value is `-n`, and when it holds
 ShellCheck does not report `echo "$v"` under a bash first line. Splitting is `[R:quote-every-expansion]`.
 
 ## A pattern that matches nothing is passed on as itself: decide what no files means [R:an-unmatched-glob-is-its-own-text]
+
+> Partly held by lint:sg:glob-loop-untested + pack-test:test:empty-folder.sh where the controls pack is installed; a pattern passed straight to a command is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from bash(1) 5.2, Pathname Expansion, shopt nullglob and failglob -- read, and the examples run on bash 5.2.21, 2026-12-21.
 
@@ -13591,6 +13865,8 @@ Failure-mode check: **what does this line do in an empty folder?**
 
 ## Clean up in one `trap ... EXIT`, set as soon as there is something to clean [R:cleanup-lives-in-an-exit-trap]
 
+> Partly held by lint:SC2064 + lint:sg:mktemp-without-trap + pack-test:test:leaves-nothing-behind.sh where the controls pack is installed; a background process that nobody stops, and a trap that forgets one of two files is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from bash(1) 5.2, trap -- read, and the examples run on bash 5.2.21, 2026-12-21; extended from commits dokku 8d6a2d3a9; bats-core 87380dc, read 2026-12-23.
 
 ```bash
@@ -13616,6 +13892,8 @@ trap 'rm -rf -- "${work:?}"' EXIT
 Failure-mode check: **if line three fails, what is left behind?**
 
 ## `curl` exits 0 on a 404: use `--fail`, and never run or install what arrived half-way [R:curl-calls-an-error-page-a-success]
+
+> Partly held by lint:sg:curl-without-fail + lint:sg:download-piped-to-shell where the controls pack is installed; a sign-in page sent with status 200, and options held in a variable is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits nvm 11370fe, cac4c8d; bash-it 7a83c56; dehydrated 2d6cb75 -- read 2026-12-23.
 
@@ -13647,6 +13925,8 @@ The status lost in the pipe is `[R:a-pipeline-reports-its-last-command]`.
 
 ## `set -e` is off inside anything whose status is tested, all the way down [R:errexit-is-off-inside-a-condition]
 
+> Partly held by lint:SC2310 + lint:SC2311 where the controls pack is installed; a function of a file that ShellCheck cannot follow, and `set -e` that the caller switched on is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from bash(1) 5.2, SHELL BUILTIN COMMANDS, set -e, and shopt inherit_errexit; ShellCheck SC2310 (optional check) -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run on bash 5.2 and 3.2.57, dash 0.5.12, zsh 5.9.3 and busybox 1.36.1, 2026-12-23.
 
 `set -e` is a backstop, not error handling. It is ignored in the test of an `if`, `while` or
@@ -13675,6 +13955,8 @@ Failure-mode check: **is anything on the call path testing this function's statu
 
 ## Pass values as arguments, never pasted into a string that a shell will run [R:never-build-a-command-from-text]
 
+> Partly held by lint:SC2029 + lint:sg:eval-of-a-value + lint:sg:shell-c-with-a-value where the controls pack is installed; arithmetic on a value, a sourced settings file, and text run by `trap`, cron or `watch` is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Google Shell Style Guide, Eval; bash(1) 5.2, OPTIONS, -c, and Parameter transformation -- read, and the examples run on bash 5.2.21, 2026-12-21; extended from commits acme.sh 99b153c2, b90c487c; dokku e9dc76a02; pi-hole e001c874, read 2026-12-23.
 
 ```bash
@@ -13702,6 +13984,8 @@ Failure-mode check: **who can choose this value, and how many shells will read i
 
 ## Quote every expansion, and keep a list in an array, never in a string [R:quote-every-expansion]
 
+> Partly held by lint:SC2086 + lint:SC2046 + lint:sg:for-over-a-string where the controls pack is installed; a list kept in one string and passed on is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from bash(1) 5.2, Word Splitting and Pathname Expansion; ShellCheck SC2086 and SC2068; Google Shell Style Guide, Arrays -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run on bash 3.2.57 and commits direnv f57cba6, 5dc605c, 2026-12-23.
 
 An unquoted expansion is a request to split and glob. It is almost never the request you meant.
@@ -13722,10 +14006,13 @@ opts=(--name "my file"); cmd "${opts[@]}"     # two arguments, as written
 * **Before bash 4.4 an empty array is an error under `set -u`**, on macOS for example. There write
   `${a[@]+"${a[@]}"}`. direnv had to (f57cba6, 5dc605c).
 * **Splitting on purpose is rare enough to mark**: a `# shellcheck disable=SC2086` with its reason.
+  ShellCheck does not report `for x in $list`.
 
 Failure-mode check: **what does this line do if the value holds a space, a `*`, or nothing?**
 
 ## Shell is for short glue: ShellCheck every script, and rewrite one that has grown logic [R:shell-stays-small-and-checked]
+
+> Partly held by lint:sg:disable-without-a-reason + pack-test:test:check-shell-in-a-repo.sh where the controls pack is installed; whether a script holds logic that belongs in a program is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Google Shell Style Guide, When to use Shell; ShellCheck 0.9.0, run over one bad example of each rule in this set -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run of ShellCheck 0.11.0, 2026-12-23.
 
@@ -13754,6 +14041,8 @@ Failure-mode check: **could a colleague say what this script does if its fifth c
 
 ## A script that uses bash says so, is run as bash, and has Unix line endings [R:the-shebang-names-the-shell-it-needs]
 
+> Partly held by lint:SC3010 + lint:SC1017 + lint:sg:sh-runs-a-script where the controls pack is installed; a caller that is no shell script, such as `package.json` or cron is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from ShellCheck SC3010, SC3040 and SC3043; Google Shell Style Guide, Which Shell to Use -- read, and the examples run on bash 5.2.21, 2026-12-21.
 
 * **`#!/usr/bin/env bash`** when the script uses anything bash adds. `#!/bin/sh` is a promise to use
@@ -13771,6 +14060,8 @@ Failure-mode check: **could a colleague say what this script does if its fifth c
 Failure-mode check: **which program will run this file on each machine it is meant for?**
 
 ## Choose a download by what the system's programs are, not by `uname -m` [R:uname-names-the-kernel]
+
+> Partly held by lint:sg:architecture-from-uname-alone where the controls pack is installed; a script that looks at more than `uname` and still decides wrongly is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits nvm 779a34e; rustup bd08d35a; Homebrew install 3811bc4; containerd 89de113de, for the same mistake with `/proc/cpuinfo` -- read 2026-12-23.
 
@@ -13797,6 +14088,8 @@ Tools with one name and several authors are `[R:a-tool-has-many-authors]`.
 
 ## In SQLite a column's type is a hint: create every table `STRICT` [R:a-column-type-is-a-hint-unless-strict]
 
+> Partly held by lint:clippy::disallowed_methods + pack-test:schema:not_strict where the controls pack is installed; dates, booleans and decimals kept as `TEXT` or `INTEGER`, which each reader has to parse is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from SQLite STRICT Tables; SQLite Quirks, Double-quoted String Literals Are Accepted -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
 
 ```sql
@@ -13821,6 +14114,8 @@ CREATE TABLE shift (
 Failure-mode check: **what stops a string being stored in this number column?**
 
 ## `CHECK` and `UNIQUE` let null through: say `NOT NULL` as well [R:a-constraint-admits-null]
+
+> Partly held by pack-test:schema:null_passes_the_unique + pack-test:schema:null_passes_the_check where the controls pack is installed; a unique index on an expression, and a composite foreign key with one null column is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from PostgreSQL 19 documentation, Constraints; SQLite documentation, table constraints -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on SQLite 3.55.0, PostgreSQL 19.0 and MySQL 9.7.4, 2026-12-23.
 
@@ -13847,6 +14142,8 @@ Failure-mode check: **which insert proves that this constraint refuses anything?
 
 ## SQLite ignores foreign keys unless each connection switches them on [R:a-foreign-key-is-checked-only-if-switched-on]
 
+> Partly held by lint:clippy::disallowed_methods + pack-test:schema:orphan where the controls pack is installed; another program that opens the same file is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from SQLite Foreign Key Support, sections 2 and 3 -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0 and MySQL 9.7.4, 2026-12-23.
 
 * **One function opens every connection**, runs `PRAGMA foreign_keys = ON`, **reads it back**, and refuses
@@ -13866,6 +14163,8 @@ Failure-mode check: **which insert proves that this constraint refuses anything?
 Failure-mode check: **which connections to this file did not go through that function?**
 
 ## Joining one row to two lists multiplies them: aggregate each side before joining [R:a-join-multiplies-before-it-sums]
+
+> Partly held by lint:Relearn_RL05 + pack-property:law:unrelated_row_changes_nothing where the controls pack is installed; one join that multiplies the sum of its own left table, in a query with no test is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from PostgreSQL 19 documentation, Table Expressions, Joined Tables -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0, 2026-12-23.
 
@@ -13892,6 +14191,8 @@ LEFT JOIN (SELECT order_id, count(*)    AS notes FROM note GROUP BY order_id) n 
 Failure-mode check: **for one parent row, how many rows leave this join?**
 
 ## Keep generated names inside the database's limit, and keep them different [R:a-long-name-is-cut-without-an-error]
+
+> Partly held by lint:Relearn_RL12 where the controls pack is installed; a name that a program or an ORM puts together is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits gorm 26663ab; mikro-orm 1987833d, 5b866fab; rails 3682aa1016; dbt-core c3b5b88cd; prisma 71b946c49; django 6bdc3c58b6, a5c49174b9; alembic bd07706; typeorm b55a417e, for Oracle's limit; sequelize 5c3b4e3b, for a savepoint -- read 2026-12-23.
 
@@ -13921,6 +14222,8 @@ Tool names have the same trouble: `[R:a-tool-name-is-short-and-unique]`.
 
 ## Test a migration on a database that already has rows, from the version before [R:a-migration-is-tested-on-old-data]
 
+> Partly held by lint:adding-required-field + pack-test:law:upgraded_equals_new where the controls pack is installed; awkward old rows that nobody put into the kept database is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from SQLite ALTER TABLE, ADD COLUMN; relearn rule R:seeded-data-needs-a-migration -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on MySQL 9.7.4, 2026-12-23.
 
 * **Keep a database file, or a dump, of each released version**, with awkward rows in it: nulls, duplicates,
@@ -13942,6 +14245,8 @@ Tool names have the same trouble: `[R:a-tool-name-is-short-and-unique]`.
 Failure-mode check: **which databases has this migration been run on, and what was in them?**
 
 ## A migration and its version number commit together, and a shipped one never changes [R:a-migration-runs-whole-or-not-at-all]
+
+> Partly held by pack-property:law:every_fault_can_be_repeated + pack-test:rust:eight_programs_starting_together_migrate_once where the controls pack is installed; a migration that is edited after a database has run it is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from SQLite Transaction; PostgreSQL 19 documentation, CREATE INDEX; SQLite PRAGMA user_version -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0 and commit discourse 6820622467, 2026-12-23; for the lock, commits dbmate e1ae745, sea-orm c453c64e, knex e6d5873c, golang-migrate 7208a16, sqlx 0e56a91b and flyway 4a185ebcd, and a run on PostgreSQL 18.7, 2026-12-23.
 
@@ -13968,6 +14273,8 @@ Failure-mode check: **if the power fails at the third statement, what does the n
 
 ## A decision and the write it leads to belong in one transaction, or in one statement [R:a-read-then-write-is-one-transaction]
 
+> Partly held by pack-property:law:two_at_once_add_up where the controls pack is installed; decisions that no test makes two callers take at once is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from PostgreSQL 19 documentation, Transaction Isolation -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0 and MySQL 9.7.4, 2026-12-23.
 
 In order of preference:
@@ -13991,6 +14298,8 @@ In order of preference:
 Failure-mode check: **if two requests run this line by line in step, what is the final value?**
 
 ## On a live PostgreSQL table, know which lock a change takes, and set a `lock_timeout` [R:a-schema-change-takes-a-lock]
+
+> Partly held by lint:require-lock-timeout + lint:require-concurrent-index-creation + lint:constraint-missing-not-valid where the controls pack is installed; a backfill in the transaction that holds the lock, and databases other than PostgreSQL is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from PostgreSQL 19 documentation, ALTER TABLE, CREATE INDEX and Explicit Locking -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0 and commits discourse 6820622467; strong_migrations 422c28d, 2026-12-23.
 
@@ -14018,6 +14327,8 @@ Failure-mode check: **if two requests run this line by line in step, what is the
 Failure-mode check: **what can other sessions not do while this runs, and for how long?**
 
 ## A list bound one parameter per item has a limit: send an array, or send it in parts [R:a-statement-has-a-limit-on-its-parameters]
+
+> Partly held by type:E0716 + pack-test:law:takes_a_long_list where the controls pack is installed; whether the program should hold the list at all, and code in other languages with no long-list test is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits gitea c6e1a45dd; immich e26229809; keycloak a27346ad57; paperless-ngx e35452bee; django 1b823b8f18, 211b631427; rails 795c0f8205, 029d05fb43; SQLite Limits -- read 2026-12-23.
 
@@ -14048,6 +14359,8 @@ Failure-mode check: **how long is this list for the largest customer, and what i
 Binding itself is `[R:a-value-is-bound-never-spliced]`.
 
 ## Rebuilding a SQLite table with foreign keys on can delete its child rows: switch them off first [R:a-table-rebuild-can-delete-the-children]
+
+> Partly held by pack-test:rust:a_rebuild_keeps_the_children_and_one_that_loses_them_is_undone + pack-test:law:upgraded_equals_new where the controls pack is installed; a migration that another tool runs is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from SQLite ALTER TABLE, section 7, Making Other Kinds Of Table Schema Changes; SQLite Foreign Key Support, section 5 -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from SQLite ALTER TABLE and a run on SQLite 3.55.0, 2026-12-23.
 
@@ -14083,6 +14396,8 @@ Failure-mode check: **how many child rows were there before, and how many now?**
 
 ## A value reaches SQL as a bound parameter, and a name comes from a list in the code [R:a-value-is-bound-never-spliced]
 
+> Partly held by type:E0716 + lint:clippy::disallowed_methods where the controls pack is installed; a column name chosen by the user, and languages other than Rust is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from OWASP SQL Injection Prevention and Query Parameterization Cheat Sheets -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
 
 ```rust
@@ -14106,6 +14421,8 @@ Failure-mode check: **is any part of this statement's text chosen outside this s
 
 ## An `UPDATE` that matched nothing succeeds: check the count, and put the condition in it [R:a-write-checks-how-many-rows-it-changed]
 
+> Partly held by lint:unused_must_use + lint:Relearn_RL09 + pack-test:law:nothing_matched_is_reported where the controls pack is installed; a count that is read and not compared with the number that was meant is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from PostgreSQL 19 documentation, UPDATE, Outputs -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
 
 * **Name the count you expect.** For one row, anything but 1 is an error with the id in it. In code, make
@@ -14126,6 +14443,8 @@ UPDATE shift SET booked_by = ?1 WHERE id = ?2 AND booked_by IS NULL;   -- 1: you
 Failure-mode check: **what does the caller see if this matched no row, and if it matched them all?**
 
 ## In SQLite begin a writing transaction with `BEGIN IMMEDIATE`, and expect to retry [R:a-write-transaction-says-so-at-the-start]
+
+> Partly held by type:E0599 + lint:clippy::disallowed_methods where the controls pack is installed; a mail or a slow call inside the transaction is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from SQLite Transaction, DEFERRED and IMMEDIATE; SQLite Result Codes, SQLITE_BUSY_SNAPSHOT; PostgreSQL 19 documentation, Transaction Isolation -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; extended from commits gitea a7d313ab9; immich dc3d6eeec, read 2026-12-23; corrected from a run on PostgreSQL 19.0, 2026-12-23.
 
@@ -14150,6 +14469,8 @@ Failure-mode check: **if this fails with busy or 40001, what runs again, and fro
 
 ## `sum` over no rows is null, and a grouped query over no rows is no row at all [R:an-aggregate-over-nothing-is-null]
 
+> Partly held by lint:Relearn_RL03 + pack-test:law:answers_with_no_data where the controls pack is installed; `max`, `min` and `avg` in a query with no test is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from PostgreSQL 19 documentation, Aggregate Functions; SQLite Built-in Aggregate Functions -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
 
 * **`COALESCE(sum(x), 0)`** where zero is the true answer. For `max`, `min` and `avg` there usually is no
@@ -14166,6 +14487,8 @@ Failure-mode check: **if this fails with busy or 40001, what runs again, and fro
 Failure-mode check: **what does this return on the first day, before there is any data?**
 
 ## Read the query plan: a function, a wrong leading column or a `LIKE` leaves the index unused [R:an-index-is-used-only-if-the-plan-says-so]
+
+> Partly held by lint:Relearn_RL10 + pack-test:law:no_scan + pack-test:schema:foreign_key_with_no_index_on_the_child where the controls pack is installed; a query whose plan no test pins is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from SQLite EXPLAIN QUERY PLAN; SQLite Foreign Key Support, section 3; PostgreSQL 19 documentation, Constraints, Foreign Keys -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0, SQLite 3.55.0 and MySQL 9.7.4, and the PostgreSQL 18 release notes, 2026-12-23.
 
@@ -14193,6 +14516,8 @@ Failure-mode check: **what does the plan say, on how many rows?**
 
 ## A condition on the right table belongs in `ON`, or the `LEFT JOIN` becomes an inner one [R:an-outer-join-is-undone-by-where]
 
+> Partly held by lint:Relearn_RL02 + lint:Relearn_RL07 + pack-property:law:lonely_parent_appears where the controls pack is installed; a condition with `OR` or with no table name before the column, in a query with no test is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from PostgreSQL 19 documentation, Table Expressions, Joined Tables; Aggregate Functions, count -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
 
 An unmatched left row has null in every right column, and `null = x` is not true, so `WHERE` drops it.
@@ -14217,6 +14542,8 @@ Failure-mode check: **does a left row with no match appear in the result, and wi
 
 ## `NOT IN` over a set holding one null returns no rows: use `NOT EXISTS` [R:not-in-with-a-null-matches-nothing]
 
+> Partly held by lint:Relearn_RL01 + lint:CV05 + pack-property:law:unrelated_row_changes_nothing where the controls pack is installed; `<>` over a column that can be null is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from PostgreSQL 19 documentation, Subquery Expressions, NOT IN -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
 
 A comparison with null is neither true nor false, and `WHERE` keeps only true.
@@ -14239,6 +14566,8 @@ WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id);
 Failure-mode check: **what does this filter do with a row where the column is null?**
 
 ## PostgreSQL cannot store the character U+0000 in text: remove it or refuse it where the text arrives [R:postgres-text-refuses-the-nul]
+
+> Partly held by pack-test:law:text_with_a_nul_is_decided where the controls pack is installed; a field that no test sends a zero byte to is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits synapse 0bcae8ad5, f78b68a96, 4325be1a5; mattermost c47f72640; paperless-ngx d2f710222; keycloak df9c635b35; metabase 091c4a68d8; sequelize 7cb7394e; rails 89e6f85413 -- read 2026-12-23.
 
@@ -14266,6 +14595,8 @@ Failure-mode check: **what happens to a request whose text holds `\u0000`, and t
 
 ## `INSERT OR REPLACE` deletes the old row first: use `ON CONFLICT DO UPDATE` [R:replace-is-a-delete]
 
+> Partly held by lint:Relearn_RL04 + pack-property:law:upsert_keeps_the_rest where the controls pack is installed; an upsert that an ORM or a string in the program makes is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from SQLite ON CONFLICT clause; SQLite UPSERT -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on MySQL 9.7.4, 2026-12-23.
 
 ```sql
@@ -14289,6 +14620,8 @@ ON CONFLICT (key) DO UPDATE SET value = excluded.value;
 Failure-mode check: **what happens to the columns and the child rows that this statement does not mention?**
 
 ## Transactions that change the same rows take them in the same order, or one is killed [R:rows-are-locked-in-one-order]
+
+> Partly held by lint:Relearn_RL08 + pack-test:law:either_order_commits where the controls pack is installed; single updates in a loop, and two tables taken in two orders is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits mattermost b70f1d859; keycloak 2a95d0abfa; metabase 420f9f0092; discourse dd4650d609; mastodon 1a22eff1e; coolify d9ab3d1e8 -- read 2026-12-23.
 
@@ -14319,6 +14652,8 @@ A lock outside the database counts as well: paperless-ngx held a file lock and a
 
 ## Without `ORDER BY` on a unique key, any order and any page can come back [R:rows-have-no-order-unless-asked]
 
+> Partly held by lint:AM09 + lint:Relearn_RL06 + pack-property:law:pages_show_each_row_once where the controls pack is installed; code that takes the first row of a query with no `LIMIT` is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from PostgreSQL 19 documentation, Sorting Rows, and LIMIT and OFFSET -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0, 2026-12-23.
 
 * **End every `ORDER BY` with a unique column**: `ORDER BY created_at DESC, id DESC`. Any `LIMIT`,
@@ -14342,6 +14677,8 @@ ORDER BY created_at DESC, id DESC LIMIT 50;
 Failure-mode check: **if two rows tie here, which one comes first, and who decided that?**
 
 ## Escape `%`, `_` and the escape character in text that a user searches for [R:search-text-is-escaped-for-like]
+
+> Partly held by lint:Relearn_RL11 + pack-property:law:search_text_is_no_pattern where the controls pack is installed; a pattern put together in the program is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits discourse 20c48bef71, 2a7085d05a; zitadel 8bc56f6fe; strapi 5515b29fed; mastodon 8152584cf; metabase 90b3db6dec; hibernate-orm e17cdef9c4 -- read 2026-12-23.
 
@@ -15855,4 +16192,4 @@ Failure-mode check: **what did this correct change quietly stop tracking?**
 (Clause recovered 2026-09-27. It survived only in the rules ledger's 2026-07-22 entry, in neither rule
 home, until the 2026-08-16 audit found it and the port to this corpus did not carry it.)
 
-<!-- relearn:generated v0.1.0 sha256=fa6e13b61b96055825b6dbb0587ba5d3176b079403ee4efd7807551a1b71b44f rules=R:a-wait-is-capped-before-it-grows,R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact,R:a-cloned-folder-is-not-trusted,R:a-file-tool-checks-the-path-after-its-links,R:a-model-turn-is-for-judgment,R:a-stdio-server-owns-its-stdout,R:a-stopped-command-takes-its-children,R:a-tool-answer-has-a-size-limit,R:a-tool-call-keeps-its-result,R:a-tool-call-with-broken-arguments-does-not-run,R:a-tool-name-is-short-and-unique,R:a-tools-failure-goes-back-to-the-model,R:an-approval-covers-every-command-in-the-text,R:a-mask-knows-one-spelling,R:a-secret-is-a-type-that-will-not-print,R:a-secret-is-not-an-argument,R:a-stored-secret-is-never-read-back,R:a-url-can-hold-a-password,R:employer-identity-not-in-public-artefacts,R:names-travel-with-the-quote,R:no-tool-attribution-in-public-artefacts,R:report-the-hit-not-the-match,R:repository-private-by-default,R:a-bounds-check-is-on-the-register-it-guards,R:a-bpf-loader-holds-cap-bpf-not-root,R:a-bpf-program-lives-as-long-as-its-last-reference,R:a-bpf-program-loads-on-every-kernel-it-ships-to,R:a-bpf-record-is-defined-once,R:a-bpf-timestamp-names-its-clock,R:a-dropped-event-is-counted,R:a-full-map-refuses-the-update,R:a-kernel-field-is-read-through-core,R:a-kfunc-is-probed-on-the-running-kernel,R:a-kprobe-names-a-symbol-the-compiler-chose,R:a-map-walk-is-not-a-snapshot,R:a-packet-header-may-not-be-in-the-linear-part,R:a-per-cpu-buffer-has-one-user-at-a-time,R:a-probe-runs-on-the-core-it-traces,R:a-shared-bpf-counter-is-per-cpu-or-atomic,R:a-skeleton-is-configured-before-load,R:a-syscall-number-needs-its-abi,R:a-verifier-rejection-is-read-at-its-instruction,R:a-context-is-passed-and-honoured,R:a-duration-keeps-its-unit,R:a-failed-step-releases-what-came-before,R:a-loop-exit-names-what-it-leaves,R:a-loop-that-ends-is-asked-why,R:a-nil-pointer-in-an-interface-is-not-nil,R:a-panic-stays-inside-its-package,R:a-pooled-buffer-is-not-yours-after-put,R:a-slice-shares-its-backing-array,R:a-time-is-compared-with-equal,R:a-trim-takes-a-set-of-characters,R:a-zero-value-is-a-state,R:an-empty-string-splits-into-one-element,R:an-integer-conversion-wraps-silently,R:an-iota-constant-is-not-a-closed-set,R:defer-runs-when-the-function-returns,R:every-error-is-checked-and-wrapped,R:every-goroutine-has-a-way-to-stop,R:filepath-is-for-this-machine-only,R:only-the-sender-closes-a-channel,R:shared-state-is-locked-or-owned,R:the-go-compiler-is-not-the-whole-checker,R:the-go-directive-decides-loop-semantics,R:a-fatal-log-runs-no-defer,R:a-retry-limit-counts-retries,R:a-second-try-needs-a-new-body,R:a-started-process-is-waited-for,R:a-wrapped-writer-keeps-its-abilities,R:an-address-is-joined-by-the-library,R:an-announced-length-is-a-claim,R:an-error-answer-ends-the-handler,R:an-http-call-has-a-timeout-and-closes-its-body,R:decoded-json-is-not-validated,R:a-control-is-a-native-element,R:a-layout-follows-the-text-direction,R:a-layout-holds-at-320-pixels,R:a-page-follows-the-readers-settings,R:a-page-starts-with-five-lines,R:a-page-states-what-it-may-load,R:a-table-holds-data-and-names-its-headers,R:an-id-names-one-element-that-exists,R:an-image-says-what-it-is-for,R:colour-is-never-the-only-signal,R:every-field-has-a-label,R:focus-is-seen-and-comes-back,R:focus-moves-out-before-a-part-is-hidden,R:headings-and-landmarks-are-the-outline,R:specificity-stays-flat-with-layers,R:a-credential-stays-with-its-origin,R:a-cross-origin-grant-names-its-origins,R:a-forwarded-address-is-a-claim,R:a-get-changes-nothing,R:a-handler-stops-when-its-client-leaves,R:a-list-comes-in-pages,R:a-local-server-checks-host-and-origin,R:a-path-has-one-form-before-it-is-judged,R:a-proxy-removes-the-headers-it-sets,R:a-request-is-parsed-before-the-handler,R:a-retried-request-acts-once,R:a-return-address-is-parsed-before-it-is-followed,R:a-server-checks-the-address-it-connects-to,R:a-server-finishes-what-it-accepted,R:a-shared-cache-keys-on-all-that-shaped-the-answer,R:a-signed-in-user-is-a-type,R:a-size-limit-counts-the-unpacked-bytes,R:a-status-says-who-must-act,R:an-answer-is-not-the-database-row,R:an-error-answer-hides-the-cause,R:an-uploaded-file-is-not-a-page-of-yours,R:every-request-has-a-limit,R:a-credential-expires-and-has-an-owner,R:a-disabled-account-loses-its-sessions-and-tokens,R:a-federated-trust-pins-the-subject,R:a-forks-code-never-runs-with-your-secrets,R:a-grant-ends-when-its-reason-ends,R:a-grant-is-derived-from-use,R:a-one-time-code-is-spent-in-one-step,R:a-passkey-is-two-factors-only-with-uv,R:a-principal-is-one-human-or-one-workload,R:a-secret-is-compared-in-constant-time,R:a-sign-in-starts-a-new-session,R:a-token-is-verified-not-decoded,R:a-webauthn-ceremony-is-verified-server-side,R:a-workload-holds-no-stored-key,R:an-answer-does-not-say-who-has-an-account,R:an-email-address-is-not-an-identity,R:an-iam-change-is-reviewed-as-code,R:an-ldap-bind-needs-a-password,R:an-oauth-client-uses-pkce-and-exact-redirects,R:authorization-is-per-object-and-fails-closed,R:phishing-resistant-means-origin-bound,R:recovery-is-the-weakest-authenticator,R:standing-privilege-is-elevation-that-expires,R:text-in-an-ldap-filter-is-escaped,R:a-count-of-zero-ends-the-loop,R:a-hash-map-has-no-order,R:a-key-marks-where-each-part-ends,R:a-mapped-file-can-shrink,R:a-path-prefix-ends-at-a-separator,R:nested-input-has-a-depth-limit,R:the-last-block-can-be-full,R:a-case-change-names-its-locale,R:a-map-function-leaves-the-map-alone,R:a-permit-is-given-back-once-on-every-path,R:a-repeating-task-catches-its-own-errors,R:a-speculated-path-deoptimises-when-the-input-changes,R:a-view-is-not-a-copy,R:a-wrapper-type-is-not-free-here,R:an-int-sum-wraps-without-a-word,R:an-interrupt-is-passed-on,R:close-what-you-open,R:design-for-inheritance-or-forbid-it,R:elapsed-time-is-a-nanotime-difference,R:equality-is-one-contract,R:exceptions-name-what-failed,R:identity-is-not-equality-for-boxes,R:no-reference-to-internals-escapes,R:null-is-not-a-value,R:publish-safely-or-not-at-all,R:seal-the-alternatives,R:serializable-is-a-second-constructor,R:a-binding-is-const-and-never-var,R:a-callback-receives-more-than-you-named,R:a-callback-you-were-given-can-throw,R:a-caught-value-is-unknown,R:a-date-string-says-its-zone,R:a-delay-is-a-minimum-and-has-a-ceiling,R:a-dictionary-is-a-map,R:a-fetch-resolves-on-an-error-status,R:a-global-regex-keeps-its-place,R:a-key-press-may-belong-to-the-input-method,R:a-listener-is-removed-by-its-owner,R:a-long-task-blocks-every-other,R:a-method-passed-is-unbound,R:a-number-is-not-an-integer,R:a-regex-can-take-exponential-time,R:a-string-is-counted-in-code-units,R:an-array-is-walked-with-for-of,R:an-error-event-needs-a-listener,R:an-import-cycle-reads-a-name-too-early,R:an-install-runs-other-peoples-code,R:every-promise-is-awaited-or-handled,R:json-drops-what-it-cannot-say,R:nullish-is-not-falsy,R:plain-javascript-can-be-type-checked,R:readonly-is-a-compile-time-promise,R:sort-takes-a-comparator,R:state-read-before-an-await-is-stale-after-it,R:text-never-becomes-html,R:a-field-from-the-wire-declares-its-byte-order,R:a-gpl-only-symbol-needs-a-gpl-module,R:a-large-local-does-not-fit-the-kernel-stack,R:a-message-on-a-hot-path-is-rate-limited,R:a-module-is-built-by-its-target-kernels-tree,R:a-module-is-signed-for-the-kernel-that-enforces-it,R:a-module-is-tested-on-a-debug-kernel,R:a-spinlock-disables-every-context-that-takes-it,R:a-struct-for-user-space-is-zeroed-first,R:a-user-pointer-is-copied-once-and-checked,R:an-allocation-from-a-count-uses-the-checked-helpers,R:an-allocation-under-a-reclaim-lock-does-no-reclaim,R:an-error-pointer-is-tested-with-is-err,R:an-in-kernel-api-is-checked-per-release,R:an-ioctl-struct-is-the-same-for-32-bit,R:every-return-gives-back-the-lock,R:exit-waits-for-everything-init-started,R:init-unwinds-in-reverse-what-it-did,R:jiffies-are-compared-with-time-after,R:nothing-sleeps-in-atomic-context,R:a-cpu-number-is-not-below-the-cpu-count,R:a-measurement-matches-the-regime-it-reports,R:a-queue-without-a-bound-has-no-overload-behaviour,R:a-sleeper-looks-again-after-it-says-it-sleeps,R:a-structure-keeps-the-regime-it-was-proved-under,R:allocated-is-not-resident,R:answer-the-requirement-at-its-layer,R:attack-the-design-in-a-second-pass,R:no-allocation-on-the-hot-path,R:no-coordinated-omission,R:no-false-sharing-on-a-hot-line,R:no-retry-loop-on-a-contended-path,R:no-stall-inside-a-publication-window,R:no-syscall-on-a-bounded-path,R:profiler-samples-where-it-can-stop,R:transient-state-is-not-a-terminal-state,R:verify-ordering-on-the-weakest-target,R:claude-md-recreates-the-project,R:decisions-log-records-rejected-alternatives,R:definition-of-done-every-change,R:features-ledger-names-its-artefact,R:five-files-no-more,R:a-condition-comes-before-its-instruction,R:a-requirement-says-must,R:an-example-carries-the-claim,R:one-idea-per-sentence,R:say-what-to-do,R:the-action-comes-before-the-reason,R:the-verb-names-the-action,R:a-boundary-crossing-is-not-free,R:a-long-rust-call-answers-ctrl-c,R:a-panic-never-crosses-into-python,R:a-pyclass-borrow-is-checked-at-runtime,R:a-pyclass-holding-python-objects-traverses-them,R:a-pyclass-says-how-it-pickles,R:a-rust-error-maps-to-a-python-exception-type,R:a-rust-thread-pool-does-not-survive-a-fork,R:detach-from-the-interpreter-for-long-rust-work,R:never-block-on-a-rust-lock-while-attached,R:parse-python-input-at-the-pyo3-boundary,R:ship-type-stubs-with-the-extension,R:test-the-extension-through-python,R:a-bool-passes-as-an-int,R:a-cached-method-keeps-its-instance,R:a-cancelled-await-leaves-shared-state-whole,R:a-closure-binds-the-name-not-the-value,R:a-copy-is-one-level-deep,R:a-coroutine-never-blocks-the-loop,R:a-datetime-carries-its-zone,R:a-default-argument-is-evaluated-once,R:a-forked-child-has-locks-and-no-threads,R:a-kept-exception-keeps-its-frames,R:a-match-ends-in-assert-never,R:a-string-is-a-list-of-letters,R:a-type-hint-is-checked-or-it-is-a-comment,R:a-value-type-is-frozen-and-validated,R:a-with-block-owns-the-resource,R:an-exception-survives-pickling,R:an-iterator-is-consumed-once,R:an-operator-returns-notimplemented,R:catch-only-what-you-can-handle,R:close-an-async-generator-with-aclosing,R:every-task-has-an-owner,R:open-names-its-encoding,R:subprocess-run-checks-its-exit,R:the-gil-is-not-a-lock,R:truthiness-is-not-presence,R:a-clause-is-antt-not-rust,R:a-fact-crosses-a-call-only-if-stated,R:a-foreign-contract-is-an-axiom,R:a-name-in-a-clause-pattern-binds,R:a-proof-never-weakens-the-claim,R:a-rattle-name-is-copied-not-guessed,R:a-rattle-panic-runs-no-destructor,R:a-value-is-linear-until-it-is-drop,R:a-verdict-bounds-no-stack-or-time,R:a-verdict-is-of-the-sources-it-read,R:an-operator-is-an-obligation-not-a-check,R:break-the-body-to-test-the-contract,R:only-a-program-build-gives-a-verdict,R:proved-safe-is-not-proved-correct,R:rattle-is-a-research-preview,R:settle-the-design-before-proving,R:the-rust-dialect-is-not-rust,R:a-macro-names-its-paths-in-full,R:a-rust-file-holds-more-than-rust,R:async-all-the-way,R:borrow-in-signatures,R:bytes-from-outside-never-reach-a-panic,R:design-types-first,R:each-feature-builds-alone,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures,R:a-canonical-path-is-for-comparing,R:a-closed-pipe-is-a-normal-end,R:a-comparator-is-a-total-order,R:a-path-is-not-a-string,R:a-refcell-borrow-ends-before-other-code-runs,R:a-string-is-cut-at-a-char-boundary,R:an-exit-runs-no-destructor,R:an-iterator-drops-the-errors-it-is-told-to-skip,R:an-unsigned-subtraction-checks-first,R:the-lowest-integer-has-no-positive,R:with-extension-cuts-at-the-last-dot,R:a-check-before-the-lock-is-made-again-inside,R:a-file-is-on-disk-before-its-name-points-to-it,R:a-rename-stays-on-one-file-system,R:a-state-is-recorded-before-it-is-announced,R:a-wakeup-finds-only-those-who-sleep,R:a-worker-that-stops-tells-its-waiters,R:an-argument-is-read-not-edited,R:only-your-own-code-runs-under-a-lock,R:a-command-in-a-loop-eats-its-input,R:a-declaration-hides-its-commands-exit,R:a-destructive-path-is-proved-non-empty,R:a-failed-cd-stops-the-script,R:a-filename-can-be-anything,R:a-function-returns-its-last-commands-status,R:a-lock-is-taken-in-one-step,R:a-loop-over-nothing-is-not-a-pass,R:a-piped-loop-runs-in-a-subshell,R:a-pipeline-reports-its-last-command,R:a-process-substitution-loses-its-exit,R:a-redirect-empties-its-target-first,R:a-sourced-file-runs-in-the-callers-shell,R:a-temporary-path-is-private,R:a-test-operator-is-not-arithmetic,R:a-tool-has-many-authors,R:a-tools-output-depends-on-the-locale,R:a-value-in-a-pattern-is-a-pattern,R:a-value-is-printed-with-printf,R:an-unmatched-glob-is-its-own-text,R:cleanup-lives-in-an-exit-trap,R:curl-calls-an-error-page-a-success,R:errexit-is-off-inside-a-condition,R:never-build-a-command-from-text,R:quote-every-expansion,R:shell-stays-small-and-checked,R:the-shebang-names-the-shell-it-needs,R:uname-names-the-kernel,R:a-column-type-is-a-hint-unless-strict,R:a-constraint-admits-null,R:a-foreign-key-is-checked-only-if-switched-on,R:a-join-multiplies-before-it-sums,R:a-long-name-is-cut-without-an-error,R:a-migration-is-tested-on-old-data,R:a-migration-runs-whole-or-not-at-all,R:a-read-then-write-is-one-transaction,R:a-schema-change-takes-a-lock,R:a-statement-has-a-limit-on-its-parameters,R:a-table-rebuild-can-delete-the-children,R:a-value-is-bound-never-spliced,R:a-write-checks-how-many-rows-it-changed,R:a-write-transaction-says-so-at-the-start,R:an-aggregate-over-nothing-is-null,R:an-index-is-used-only-if-the-plan-says-so,R:an-outer-join-is-undone-by-where,R:not-in-with-a-null-matches-nothing,R:postgres-text-refuses-the-nul,R:replace-is-a-delete,R:rows-are-locked-in-one-order,R:rows-have-no-order-unless-asked,R:search-text-is-escaped-for-like,R:a-dropped-future-stops-at-its-await,R:a-fan-out-has-a-limit,R:a-lagging-receiver-is-not-a-closed-one,R:a-lock-is-hidden-behind-sync-methods,R:a-poll-keeps-the-latest-waker,R:a-spawned-task-has-an-owner,R:a-spawned-task-loses-its-context,R:a-timer-in-a-select-loop-starts-again,R:a-tokio-file-is-flushed-before-it-is-dropped,R:an-interval-catches-up-in-a-burst,R:async-tests-run-on-paused-time,R:blocking-work-cannot-be-cancelled,R:every-outside-wait-has-a-deadline,R:shutdown-waits-for-what-was-started,R:a-bundler-strips-types-it-never-checks,R:a-declaration-depends-on-what-it-names,R:a-discriminated-union-ends-in-never,R:a-response-is-unknown-until-parsed,R:a-type-over-a-union-says-if-it-distributes,R:an-optional-property-says-if-undefined-fits,R:any-as-and-bang-switch-the-checker-off,R:brand-a-domain-identifier,R:each-export-names-its-types,R:test-the-javascript-you-ship,R:a-buffer-belongs-to-the-kernel-until-it-completes,R:a-byte-buffer-has-the-alignment-of-a-byte,R:a-c-string-outlives-its-pointer,R:a-callers-code-can-panic-half-way,R:a-foreign-type-states-its-layout,R:a-handle-closes-itself,R:a-last-error-is-read-at-once,R:a-panic-stops-at-a-foreign-caller,R:a-reference-promises-more-than-a-pointer,R:a-returned-length-is-checked-against-the-buffer,R:an-unsafe-block-states-its-proof,R:memory-is-written-before-it-is-read,R:send-and-sync-are-claims,R:unsafe-code-runs-under-miri,R:unsafe-stays-behind-a-safe-type,R:role-is-an-edge-property,R:seeded-data-needs-a-migration,R:verify-the-glyph-exists,R:a-rule-is-example-actions-and-check,R:generate-guards-unversioned,R:order-by-explicit-rank,R:no-secrets-in-config-repo,R:verify-tracked-after-move -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=7dcfe24013602fdb9e0b2f3a42777b478a4dbf18a1cb581bf45f239e9aca4deb rules=R:a-wait-is-capped-before-it-grows,R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact,R:a-cloned-folder-is-not-trusted,R:a-file-tool-checks-the-path-after-its-links,R:a-model-turn-is-for-judgment,R:a-stdio-server-owns-its-stdout,R:a-stopped-command-takes-its-children,R:a-tool-answer-has-a-size-limit,R:a-tool-call-keeps-its-result,R:a-tool-call-with-broken-arguments-does-not-run,R:a-tool-name-is-short-and-unique,R:a-tools-failure-goes-back-to-the-model,R:an-approval-covers-every-command-in-the-text,R:a-mask-knows-one-spelling,R:a-secret-is-a-type-that-will-not-print,R:a-secret-is-not-an-argument,R:a-stored-secret-is-never-read-back,R:a-url-can-hold-a-password,R:employer-identity-not-in-public-artefacts,R:names-travel-with-the-quote,R:no-tool-attribution-in-public-artefacts,R:report-the-hit-not-the-match,R:repository-private-by-default,R:a-bounds-check-is-on-the-register-it-guards,R:a-bpf-loader-holds-cap-bpf-not-root,R:a-bpf-program-lives-as-long-as-its-last-reference,R:a-bpf-program-loads-on-every-kernel-it-ships-to,R:a-bpf-record-is-defined-once,R:a-bpf-timestamp-names-its-clock,R:a-dropped-event-is-counted,R:a-full-map-refuses-the-update,R:a-kernel-field-is-read-through-core,R:a-kfunc-is-probed-on-the-running-kernel,R:a-kprobe-names-a-symbol-the-compiler-chose,R:a-map-walk-is-not-a-snapshot,R:a-packet-header-may-not-be-in-the-linear-part,R:a-per-cpu-buffer-has-one-user-at-a-time,R:a-probe-runs-on-the-core-it-traces,R:a-shared-bpf-counter-is-per-cpu-or-atomic,R:a-skeleton-is-configured-before-load,R:a-syscall-number-needs-its-abi,R:a-verifier-rejection-is-read-at-its-instruction,R:a-context-is-passed-and-honoured,R:a-duration-keeps-its-unit,R:a-failed-step-releases-what-came-before,R:a-loop-exit-names-what-it-leaves,R:a-loop-that-ends-is-asked-why,R:a-nil-pointer-in-an-interface-is-not-nil,R:a-panic-stays-inside-its-package,R:a-pooled-buffer-is-not-yours-after-put,R:a-slice-shares-its-backing-array,R:a-time-is-compared-with-equal,R:a-trim-takes-a-set-of-characters,R:a-zero-value-is-a-state,R:an-empty-string-splits-into-one-element,R:an-integer-conversion-wraps-silently,R:an-iota-constant-is-not-a-closed-set,R:defer-runs-when-the-function-returns,R:every-error-is-checked-and-wrapped,R:every-goroutine-has-a-way-to-stop,R:filepath-is-for-this-machine-only,R:only-the-sender-closes-a-channel,R:shared-state-is-locked-or-owned,R:the-go-compiler-is-not-the-whole-checker,R:the-go-directive-decides-loop-semantics,R:a-fatal-log-runs-no-defer,R:a-retry-limit-counts-retries,R:a-second-try-needs-a-new-body,R:a-started-process-is-waited-for,R:a-wrapped-writer-keeps-its-abilities,R:an-address-is-joined-by-the-library,R:an-announced-length-is-a-claim,R:an-error-answer-ends-the-handler,R:an-http-call-has-a-timeout-and-closes-its-body,R:decoded-json-is-not-validated,R:a-control-is-a-native-element,R:a-layout-follows-the-text-direction,R:a-layout-holds-at-320-pixels,R:a-page-follows-the-readers-settings,R:a-page-starts-with-five-lines,R:a-page-states-what-it-may-load,R:a-table-holds-data-and-names-its-headers,R:an-id-names-one-element-that-exists,R:an-image-says-what-it-is-for,R:colour-is-never-the-only-signal,R:every-field-has-a-label,R:focus-is-seen-and-comes-back,R:focus-moves-out-before-a-part-is-hidden,R:headings-and-landmarks-are-the-outline,R:specificity-stays-flat-with-layers,R:a-credential-stays-with-its-origin,R:a-cross-origin-grant-names-its-origins,R:a-forwarded-address-is-a-claim,R:a-get-changes-nothing,R:a-handler-stops-when-its-client-leaves,R:a-list-comes-in-pages,R:a-local-server-checks-host-and-origin,R:a-path-has-one-form-before-it-is-judged,R:a-proxy-removes-the-headers-it-sets,R:a-request-is-parsed-before-the-handler,R:a-retried-request-acts-once,R:a-return-address-is-parsed-before-it-is-followed,R:a-server-checks-the-address-it-connects-to,R:a-server-finishes-what-it-accepted,R:a-shared-cache-keys-on-all-that-shaped-the-answer,R:a-signed-in-user-is-a-type,R:a-size-limit-counts-the-unpacked-bytes,R:a-status-says-who-must-act,R:an-answer-is-not-the-database-row,R:an-error-answer-hides-the-cause,R:an-uploaded-file-is-not-a-page-of-yours,R:every-request-has-a-limit,R:a-credential-expires-and-has-an-owner,R:a-disabled-account-loses-its-sessions-and-tokens,R:a-federated-trust-pins-the-subject,R:a-forks-code-never-runs-with-your-secrets,R:a-grant-ends-when-its-reason-ends,R:a-grant-is-derived-from-use,R:a-one-time-code-is-spent-in-one-step,R:a-passkey-is-two-factors-only-with-uv,R:a-principal-is-one-human-or-one-workload,R:a-secret-is-compared-in-constant-time,R:a-sign-in-starts-a-new-session,R:a-token-is-verified-not-decoded,R:a-webauthn-ceremony-is-verified-server-side,R:a-workload-holds-no-stored-key,R:an-answer-does-not-say-who-has-an-account,R:an-email-address-is-not-an-identity,R:an-iam-change-is-reviewed-as-code,R:an-ldap-bind-needs-a-password,R:an-oauth-client-uses-pkce-and-exact-redirects,R:authorization-is-per-object-and-fails-closed,R:phishing-resistant-means-origin-bound,R:recovery-is-the-weakest-authenticator,R:standing-privilege-is-elevation-that-expires,R:text-in-an-ldap-filter-is-escaped,R:a-count-of-zero-ends-the-loop,R:a-hash-map-has-no-order,R:a-key-marks-where-each-part-ends,R:a-mapped-file-can-shrink,R:a-path-prefix-ends-at-a-separator,R:nested-input-has-a-depth-limit,R:the-last-block-can-be-full,R:a-case-change-names-its-locale,R:a-map-function-leaves-the-map-alone,R:a-permit-is-given-back-once-on-every-path,R:a-repeating-task-catches-its-own-errors,R:a-speculated-path-deoptimises-when-the-input-changes,R:a-view-is-not-a-copy,R:a-wrapper-type-is-not-free-here,R:an-int-sum-wraps-without-a-word,R:an-interrupt-is-passed-on,R:close-what-you-open,R:design-for-inheritance-or-forbid-it,R:elapsed-time-is-a-nanotime-difference,R:equality-is-one-contract,R:exceptions-name-what-failed,R:identity-is-not-equality-for-boxes,R:no-reference-to-internals-escapes,R:null-is-not-a-value,R:publish-safely-or-not-at-all,R:seal-the-alternatives,R:serializable-is-a-second-constructor,R:a-binding-is-const-and-never-var,R:a-callback-receives-more-than-you-named,R:a-callback-you-were-given-can-throw,R:a-caught-value-is-unknown,R:a-date-string-says-its-zone,R:a-delay-is-a-minimum-and-has-a-ceiling,R:a-dictionary-is-a-map,R:a-fetch-resolves-on-an-error-status,R:a-global-regex-keeps-its-place,R:a-key-press-may-belong-to-the-input-method,R:a-listener-is-removed-by-its-owner,R:a-long-task-blocks-every-other,R:a-method-passed-is-unbound,R:a-number-is-not-an-integer,R:a-regex-can-take-exponential-time,R:a-string-is-counted-in-code-units,R:an-array-is-walked-with-for-of,R:an-error-event-needs-a-listener,R:an-import-cycle-reads-a-name-too-early,R:an-install-runs-other-peoples-code,R:every-promise-is-awaited-or-handled,R:json-drops-what-it-cannot-say,R:nullish-is-not-falsy,R:plain-javascript-can-be-type-checked,R:readonly-is-a-compile-time-promise,R:sort-takes-a-comparator,R:state-read-before-an-await-is-stale-after-it,R:text-never-becomes-html,R:a-field-from-the-wire-declares-its-byte-order,R:a-gpl-only-symbol-needs-a-gpl-module,R:a-large-local-does-not-fit-the-kernel-stack,R:a-message-on-a-hot-path-is-rate-limited,R:a-module-is-built-by-its-target-kernels-tree,R:a-module-is-signed-for-the-kernel-that-enforces-it,R:a-module-is-tested-on-a-debug-kernel,R:a-spinlock-disables-every-context-that-takes-it,R:a-struct-for-user-space-is-zeroed-first,R:a-user-pointer-is-copied-once-and-checked,R:an-allocation-from-a-count-uses-the-checked-helpers,R:an-allocation-under-a-reclaim-lock-does-no-reclaim,R:an-error-pointer-is-tested-with-is-err,R:an-in-kernel-api-is-checked-per-release,R:an-ioctl-struct-is-the-same-for-32-bit,R:every-return-gives-back-the-lock,R:exit-waits-for-everything-init-started,R:init-unwinds-in-reverse-what-it-did,R:jiffies-are-compared-with-time-after,R:nothing-sleeps-in-atomic-context,R:a-cpu-number-is-not-below-the-cpu-count,R:a-measurement-matches-the-regime-it-reports,R:a-queue-without-a-bound-has-no-overload-behaviour,R:a-sleeper-looks-again-after-it-says-it-sleeps,R:a-structure-keeps-the-regime-it-was-proved-under,R:allocated-is-not-resident,R:answer-the-requirement-at-its-layer,R:attack-the-design-in-a-second-pass,R:no-allocation-on-the-hot-path,R:no-coordinated-omission,R:no-false-sharing-on-a-hot-line,R:no-retry-loop-on-a-contended-path,R:no-stall-inside-a-publication-window,R:no-syscall-on-a-bounded-path,R:profiler-samples-where-it-can-stop,R:transient-state-is-not-a-terminal-state,R:verify-ordering-on-the-weakest-target,R:claude-md-recreates-the-project,R:decisions-log-records-rejected-alternatives,R:definition-of-done-every-change,R:features-ledger-names-its-artefact,R:five-files-no-more,R:a-condition-comes-before-its-instruction,R:a-requirement-says-must,R:an-example-carries-the-claim,R:one-idea-per-sentence,R:say-what-to-do,R:the-action-comes-before-the-reason,R:the-verb-names-the-action,R:a-boundary-crossing-is-not-free,R:a-long-rust-call-answers-ctrl-c,R:a-panic-never-crosses-into-python,R:a-pyclass-borrow-is-checked-at-runtime,R:a-pyclass-holding-python-objects-traverses-them,R:a-pyclass-says-how-it-pickles,R:a-rust-error-maps-to-a-python-exception-type,R:a-rust-thread-pool-does-not-survive-a-fork,R:detach-from-the-interpreter-for-long-rust-work,R:never-block-on-a-rust-lock-while-attached,R:parse-python-input-at-the-pyo3-boundary,R:ship-type-stubs-with-the-extension,R:test-the-extension-through-python,R:a-bool-passes-as-an-int,R:a-cached-method-keeps-its-instance,R:a-cancelled-await-leaves-shared-state-whole,R:a-closure-binds-the-name-not-the-value,R:a-copy-is-one-level-deep,R:a-coroutine-never-blocks-the-loop,R:a-datetime-carries-its-zone,R:a-default-argument-is-evaluated-once,R:a-forked-child-has-locks-and-no-threads,R:a-kept-exception-keeps-its-frames,R:a-match-ends-in-assert-never,R:a-string-is-a-list-of-letters,R:a-type-hint-is-checked-or-it-is-a-comment,R:a-value-type-is-frozen-and-validated,R:a-with-block-owns-the-resource,R:an-exception-survives-pickling,R:an-iterator-is-consumed-once,R:an-operator-returns-notimplemented,R:catch-only-what-you-can-handle,R:close-an-async-generator-with-aclosing,R:every-task-has-an-owner,R:open-names-its-encoding,R:subprocess-run-checks-its-exit,R:the-gil-is-not-a-lock,R:truthiness-is-not-presence,R:a-clause-is-antt-not-rust,R:a-fact-crosses-a-call-only-if-stated,R:a-foreign-contract-is-an-axiom,R:a-name-in-a-clause-pattern-binds,R:a-proof-never-weakens-the-claim,R:a-rattle-name-is-copied-not-guessed,R:a-rattle-panic-runs-no-destructor,R:a-value-is-linear-until-it-is-drop,R:a-verdict-bounds-no-stack-or-time,R:a-verdict-is-of-the-sources-it-read,R:an-operator-is-an-obligation-not-a-check,R:break-the-body-to-test-the-contract,R:only-a-program-build-gives-a-verdict,R:proved-safe-is-not-proved-correct,R:rattle-is-a-research-preview,R:settle-the-design-before-proving,R:the-rust-dialect-is-not-rust,R:a-macro-names-its-paths-in-full,R:a-rust-file-holds-more-than-rust,R:async-all-the-way,R:borrow-in-signatures,R:bytes-from-outside-never-reach-a-panic,R:design-types-first,R:each-feature-builds-alone,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures,R:a-canonical-path-is-for-comparing,R:a-closed-pipe-is-a-normal-end,R:a-comparator-is-a-total-order,R:a-path-is-not-a-string,R:a-refcell-borrow-ends-before-other-code-runs,R:a-string-is-cut-at-a-char-boundary,R:an-exit-runs-no-destructor,R:an-iterator-drops-the-errors-it-is-told-to-skip,R:an-unsigned-subtraction-checks-first,R:the-lowest-integer-has-no-positive,R:with-extension-cuts-at-the-last-dot,R:a-check-before-the-lock-is-made-again-inside,R:a-file-is-on-disk-before-its-name-points-to-it,R:a-rename-stays-on-one-file-system,R:a-state-is-recorded-before-it-is-announced,R:a-wakeup-finds-only-those-who-sleep,R:a-worker-that-stops-tells-its-waiters,R:an-argument-is-read-not-edited,R:only-your-own-code-runs-under-a-lock,R:a-command-in-a-loop-eats-its-input,R:a-declaration-hides-its-commands-exit,R:a-destructive-path-is-proved-non-empty,R:a-failed-cd-stops-the-script,R:a-filename-can-be-anything,R:a-function-returns-its-last-commands-status,R:a-lock-is-taken-in-one-step,R:a-loop-over-nothing-is-not-a-pass,R:a-piped-loop-runs-in-a-subshell,R:a-pipeline-reports-its-last-command,R:a-process-substitution-loses-its-exit,R:a-redirect-empties-its-target-first,R:a-sourced-file-runs-in-the-callers-shell,R:a-temporary-path-is-private,R:a-test-operator-is-not-arithmetic,R:a-tool-has-many-authors,R:a-tools-output-depends-on-the-locale,R:a-value-in-a-pattern-is-a-pattern,R:a-value-is-printed-with-printf,R:an-unmatched-glob-is-its-own-text,R:cleanup-lives-in-an-exit-trap,R:curl-calls-an-error-page-a-success,R:errexit-is-off-inside-a-condition,R:never-build-a-command-from-text,R:quote-every-expansion,R:shell-stays-small-and-checked,R:the-shebang-names-the-shell-it-needs,R:uname-names-the-kernel,R:a-column-type-is-a-hint-unless-strict,R:a-constraint-admits-null,R:a-foreign-key-is-checked-only-if-switched-on,R:a-join-multiplies-before-it-sums,R:a-long-name-is-cut-without-an-error,R:a-migration-is-tested-on-old-data,R:a-migration-runs-whole-or-not-at-all,R:a-read-then-write-is-one-transaction,R:a-schema-change-takes-a-lock,R:a-statement-has-a-limit-on-its-parameters,R:a-table-rebuild-can-delete-the-children,R:a-value-is-bound-never-spliced,R:a-write-checks-how-many-rows-it-changed,R:a-write-transaction-says-so-at-the-start,R:an-aggregate-over-nothing-is-null,R:an-index-is-used-only-if-the-plan-says-so,R:an-outer-join-is-undone-by-where,R:not-in-with-a-null-matches-nothing,R:postgres-text-refuses-the-nul,R:replace-is-a-delete,R:rows-are-locked-in-one-order,R:rows-have-no-order-unless-asked,R:search-text-is-escaped-for-like,R:a-dropped-future-stops-at-its-await,R:a-fan-out-has-a-limit,R:a-lagging-receiver-is-not-a-closed-one,R:a-lock-is-hidden-behind-sync-methods,R:a-poll-keeps-the-latest-waker,R:a-spawned-task-has-an-owner,R:a-spawned-task-loses-its-context,R:a-timer-in-a-select-loop-starts-again,R:a-tokio-file-is-flushed-before-it-is-dropped,R:an-interval-catches-up-in-a-burst,R:async-tests-run-on-paused-time,R:blocking-work-cannot-be-cancelled,R:every-outside-wait-has-a-deadline,R:shutdown-waits-for-what-was-started,R:a-bundler-strips-types-it-never-checks,R:a-declaration-depends-on-what-it-names,R:a-discriminated-union-ends-in-never,R:a-response-is-unknown-until-parsed,R:a-type-over-a-union-says-if-it-distributes,R:an-optional-property-says-if-undefined-fits,R:any-as-and-bang-switch-the-checker-off,R:brand-a-domain-identifier,R:each-export-names-its-types,R:test-the-javascript-you-ship,R:a-buffer-belongs-to-the-kernel-until-it-completes,R:a-byte-buffer-has-the-alignment-of-a-byte,R:a-c-string-outlives-its-pointer,R:a-callers-code-can-panic-half-way,R:a-foreign-type-states-its-layout,R:a-handle-closes-itself,R:a-last-error-is-read-at-once,R:a-panic-stops-at-a-foreign-caller,R:a-reference-promises-more-than-a-pointer,R:a-returned-length-is-checked-against-the-buffer,R:an-unsafe-block-states-its-proof,R:memory-is-written-before-it-is-read,R:send-and-sync-are-claims,R:unsafe-code-runs-under-miri,R:unsafe-stays-behind-a-safe-type,R:role-is-an-edge-property,R:seeded-data-needs-a-migration,R:verify-the-glyph-exists,R:a-rule-is-example-actions-and-check,R:generate-guards-unversioned,R:order-by-explicit-rank,R:no-secrets-in-config-repo,R:verify-tracked-after-move -- DO NOT EDIT; regenerate with `relearn build` -->

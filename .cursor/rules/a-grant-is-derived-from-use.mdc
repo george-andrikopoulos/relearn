@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A permission set is derived from what the principal actually does, never granted by wildcard or by a broad built-in role [R:a-grant-is-derived-from-use]
 
+> Partly held by lint:aws-grant-of-everything-json + lint:aws-grant-of-everything-hcl + lint:aws-grant-of-everything-yaml where the controls pack is installed; a long list of named actions that nobody uses, and `"Resource": "*"` is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from AWS IAM User Guide, Security best practices in IAM, and IAM Access Analyzer policy generation; Google Cloud, IAM role recommendations and the guidance against basic roles; Microsoft Azure RBAC best practices.
 
 Least privilege is a measured set, not an aspiration. A grant is the list of actions, on the list
@@ -33,4 +35,4 @@ of resources, that this principal has a reason to touch -- written down, scoped,
 Failure-mode check: **if this principal's credentials were stolen now, what could the thief do that
 its job never does?**
 
-<!-- relearn:generated v0.1.0 sha256=09b37fd93e934009d45410cac25865da7fa8533be8a941f40c2398a9e697bf5f rules=R:a-grant-is-derived-from-use -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=5122a3901ea01dc1095af4f9afbf9c8279ea1f0926ddf427dd69e04ae58c1031 rules=R:a-grant-is-derived-from-use -- DO NOT EDIT; regenerate with `relearn build` -->

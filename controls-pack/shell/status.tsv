@@ -1,0 +1,28 @@
+a-command-in-a-loop-eats-its-input	lint:SC2095 + lint:sg:loop-body-reads-stdin	whether a program of your own inside the loop reads its standard input
+a-declaration-hides-its-commands-exit	lint:sg:declared-with-its-command	-
+a-destructive-path-is-proved-non-empty	lint:SC2115 + lint:sg:destructive-path-unproved	a path put together earlier in a variable, and `git clean`, `mv` or `rsync --delete`
+a-failed-cd-stops-the-script	lint:SC2164 + lint:sg:cd-unchecked	a `cd` in a sourced file, and a `CDPATH` that leads elsewhere
+a-filename-can-be-anything	lint:SC2045 + lint:SC2044 + lint:sg:names-by-the-line	a missing `--` before a name that begins with `-`
+a-function-returns-its-last-commands-status	lint:sg:function-ends-in-test-and + pack-test:test:fails-with-its-tool.sh	a function whose last line is an `if`, a cleanup or a message, on paths that the test does not run
+a-lock-is-taken-in-one-step	lint:sg:lock-tested-then-made + pack-test:test:ten-at-once.sh	a shared work file with no lock, and the stale lock that a crash leaves
+a-loop-over-nothing-is-not-a-pass	pack-test:test:empty-folder.sh	a script that nobody runs in an empty folder, and a tool that is missing
+a-pipeline-reports-its-last-command	lint:SC2312 + lint:sg:early-reader-under-pipefail	a pipeline under `pipefail` whose status nobody reads
+a-piped-loop-runs-in-a-subshell	lint:SC2030 + lint:SC2031 + lint:sg:exit-in-piped-loop	a value that another function or file reads after the loop
+a-process-substitution-loses-its-exit	lint:sg:process-substitution-unread	-
+a-redirect-empties-its-target-first	lint:SC2094 + pack-test:test:leaves-nothing-behind.sh	a real file written in place, and `cmd file | tee file`
+a-sourced-file-runs-in-the-callers-shell	lint:sg:sourced-file-changes-the-caller + pack-test:test:sourced-leaves-no-trace.sh	functions that the test does not call, and zsh
+a-temporary-path-is-private	lint:sg:guessable-tmp-path	a name built from parts, and root writing into a folder of another user
+a-test-operator-is-not-arithmetic	lint:SC2071 + lint:sg:arithmetic-as-a-statement + lint:sg:date-part-in-arithmetic	`[[ $a > $b ]]` with two variables, and a value such as `08` held in a variable
+a-tools-output-depends-on-the-locale	lint:sg:locale-shaped-output + pack-test:test:under-locales.sh	`sort`, ranges such as `[a-z]`, and the text of an error message
+a-value-in-a-pattern-is-a-pattern	lint:SC2295 + lint:sg:value-as-a-grep-pattern + lint:sg:value-in-a-sed-script	a pattern held in a variable, and `awk -v`
+a-value-is-printed-with-printf	lint:SC2059 + lint:SC3037 + lint:sg:echo-of-a-value	a backslash in a value in the middle of an `echo`
+an-unmatched-glob-is-its-own-text	lint:sg:glob-loop-untested + pack-test:test:empty-folder.sh	a pattern passed straight to a command
+cleanup-lives-in-an-exit-trap	lint:SC2064 + lint:sg:mktemp-without-trap + pack-test:test:leaves-nothing-behind.sh	a background process that nobody stops, and a trap that forgets one of two files
+curl-calls-an-error-page-a-success	lint:sg:curl-without-fail + lint:sg:download-piped-to-shell	a sign-in page sent with status 200, and options held in a variable
+errexit-is-off-inside-a-condition	lint:SC2310 + lint:SC2311	a function of a file that ShellCheck cannot follow, and `set -e` that the caller switched on
+never-build-a-command-from-text	lint:SC2029 + lint:sg:eval-of-a-value + lint:sg:shell-c-with-a-value	arithmetic on a value, a sourced settings file, and text run by `trap`, cron or `watch`
+quote-every-expansion	lint:SC2086 + lint:SC2046 + lint:sg:for-over-a-string	a list kept in one string and passed on
+shell-stays-small-and-checked	lint:sg:disable-without-a-reason + pack-test:test:check-shell-in-a-repo.sh	whether a script holds logic that belongs in a program
+the-shebang-names-the-shell-it-needs	lint:SC3010 + lint:SC1017 + lint:sg:sh-runs-a-script	a caller that is no shell script, such as `package.json` or cron
+a-tool-has-many-authors	lint:sg:gnu-only-option	an option that is not on the list, and one that is accepted and does something else
+uname-names-the-kernel	lint:sg:architecture-from-uname-alone	a script that looks at more than `uname` and still decides wrongly

@@ -6,7 +6,7 @@ home = { kind = "domain", name = "kernel-module" }
 created = "2026-12-21"
 origin = "codified"
 source = "include/linux/err.h in Ubuntu linux-headers-6.8.0-155-generic -- read, and its macros copied into a userspace program built with gcc 13.3.0 under WSL and run, 2026-12-21; nothing was loaded; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21; a duplicate debugfs_create_dir returned 0xffffffffffffffef on a 7.0.14 kernel in a virtual machine, 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:err_ptr_null_test.cocci + lint:the kernel's eno.cocci", uncovered = "whether a function outside the lists returns ERR_PTR or NULL", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the kernel-module set. With err.h's definitions, ERR_PTR(-ENOMEM) was 0xfffffffffffffff4: !p was 0, so a NULL test let it through, while IS_ERR was 1 and PTR_ERR gave -12."
 +++
 

@@ -6,6 +6,8 @@ alwaysApply: false
 
 # An event the ring buffer could not take is counted, never lost in silence [R:a-dropped-event-is-counted]
 
+> Partly held by compiler:bpf_checked.h + lint:drop_uncounted.cocci where the controls pack is installed; whether a drop that is counted reaches the person who reads the data is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Linux kernel documentation, BPF > BPF ring buffer, Motivation and Semantics and APIs; kernel/bpf/ringbuf.c at master (__bpf_ringbuf_reserve returns NULL when there is no space) -- read 2026-12-21. The map type was observed in the running kernel's BTF; nothing was loaded.
 
 A BPF program cannot block. When the buffer is full, the event is gone. The only question is whether
@@ -41,4 +43,4 @@ number says so?**
 This is the bounded half of `[R:a-queue-without-a-bound-has-no-overload-behaviour]`: refusal, made
 visible. The same refusal on a map update is `[R:a-full-map-refuses-the-update]`.
 
-<!-- relearn:generated v0.1.0 sha256=2010c15a1ca3ddb46b001e4b6892862f2e19a2c0e3e13f13a79ff7265014fe90 rules=R:a-dropped-event-is-counted -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=1dbd2520ed8d502227c2a36a2412123621e45146b6efb85a5ee61309dde80f7b rules=R:a-dropped-event-is-counted -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A server that is told to stop stops accepting, finishes what it has, and gives up after a limit [R:a-server-finishes-what-it-accepted]
 
+> Partly held by lint:clippy::disallowed_methods + pack-test:blackbox:a-server-finishes-what-it-accepted where the controls pack is installed; the readiness check, and the time that the platform gives before it kills is held by this instruction alone, and without the pack so is the whole rule.
+
 ```rust
 let serve = axum::serve(listener, app).with_graceful_shutdown(stop.child_token().cancelled_owned());
 tokio::select! {
@@ -31,4 +33,4 @@ tokio::select! {
 Failure-mode check: **during a deployment under load, what does a request see that arrived one
 millisecond before the signal?**
 
-<!-- relearn:generated v0.1.0 sha256=deff0886eccf368dd067497e57b950f49fb9ba47de7f4a73cd359f2edafa838a rules=R:a-server-finishes-what-it-accepted -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=56d9c9bfdc83315dbb679d10fcea387192f4a4219b58cd459a91140c2685fb86 rules=R:a-server-finishes-what-it-accepted -- DO NOT EDIT; regenerate with `relearn build` -->

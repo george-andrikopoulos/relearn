@@ -6,7 +6,7 @@ home = { kind = "domain", name = "kernel-module" }
 created = "2026-12-21"
 origin = "codified"
 source = "Linux Documentation/dev-tools/kunit/start.rst at docs.kernel.org; lib/Kconfig.debug and the .config of Ubuntu linux-headers-6.8.0-155-generic; /proc/config.gz of WSL 6.6.114.1-microsoft-standard-WSL2 -- read 2026-12-21; run 2026-12-23 on a 7.0.14 kernel built with these options and on Ubuntu 7.0.0-56, in virtual machines: the first reported each mistake, the second none; KUnit run the same day on User Mode Linux and i386, 7.0.14"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-detector:debug-kernel-gate.sh config + pack-detector:debug-kernel-gate.sh log", uncovered = "whether the test reaches the paths that the checkers should watch", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the kernel-module set. Ubuntu's 6.8.0-155-generic config has CONFIG_PROVE_LOCKING, CONFIG_DEBUG_ATOMIC_SLEEP, CONFIG_KASAN and CONFIG_KUNIT all unset. The WSL 6.6.114.1 kernel has those four, CONFIG_KCSAN and CONFIG_DEBUG_KMEMLEAK unset too. Neither kernel can report a sleep in atomic context, a lock-order inversion or an out-of-bounds write."
 +++
 

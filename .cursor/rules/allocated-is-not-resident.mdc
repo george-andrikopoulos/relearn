@@ -8,6 +8,8 @@ alwaysApply: false
 
 > Written for the rust and java audiences.
 
+> Partly held by pack-test:HotJvm.require + pack-test:usage::Resident, assert_resident where the controls pack is installed; memory outside the Java heap is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Ulrich Drepper, "What Every Programmer Should Know About Memory" (2007), on demand paging and the cost of a first touch.
 
 Pre-allocating is not preparing. A successful allocation buys address space. The page arrives on
@@ -64,4 +66,4 @@ a boot parameter: no choice of container or crate reaches this.
 `[R:no-stall-inside-a-publication-window]` is where it bites hardest. A page fault taken between
 a writer's two stores holds the window open for its whole duration.
 
-<!-- relearn:generated v0.1.0 sha256=3f45bf5e7ffeb54a8ef1b3a4942f5c01cb1b001ac947d4d6f410ea462cb7ac05 rules=R:allocated-is-not-resident -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=2385aa41e5f3a5f29bf08b9b7ae65fb518ae89e1b9a955d459999256a927e392 rules=R:allocated-is-not-resident -- DO NOT EDIT; regenerate with `relearn build` -->

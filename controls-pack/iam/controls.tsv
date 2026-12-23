@@ -1,0 +1,78 @@
+tag	kind	control-id	config-file	covers	uncovered
+a-credential-expires-and-has-an-owner	type	E0061	rust/src/credential.rs	PART	keys made by others: a cloud, a database, a partner; and an owner who leaves
+a-credential-expires-and-has-an-owner	test	an_elevation_and_a_key_end	rust/tests/laws.rs	PART	keys made by others: a cloud, a database, a partner; and an owner who leaves
+a-credential-expires-and-has-an-owner	lint	secret-without-end	ast-grep/iam.yml	PART	keys made outside Terraform
+a-credential-expires-and-has-an-owner	detector	grants-check:a-credential-expires-and-has-an-owner	tests/grants-check.mjs	PART	keys that the export does not hold, and a rotation that was recorded and never tried
+a-federated-trust-pins-the-subject	lint	federated-trust-without-subject-json	ast-grep/iam.yml	PART	a trust made in a console, a subject held in a variable, and an exact name that was freed and taken by somebody else
+a-federated-trust-pins-the-subject	lint	federated-trust-without-subject-hcl	ast-grep/iam.yml	PART	a trust made in a console, a subject held in a variable, and an exact name that was freed and taken by somebody else
+a-grant-ends-when-its-reason-ends	detector	grants-check:a-grant-ends-when-its-reason-ends	tests/grants-check.mjs	PART	accounts in systems that the export does not hold, and a reason that is out of date
+a-grant-is-derived-from-use	lint	aws-grant-of-everything-hcl	ast-grep/iam.yml	PART	a long list of named actions that nobody uses, a policy made in a console, and "Resource": "*"
+a-grant-is-derived-from-use	lint	aws-grant-of-everything-json	ast-grep/iam.yml	PART	a long list of named actions that nobody uses, a policy made in a console, and "Resource": "*"
+a-grant-is-derived-from-use	lint	aws-grant-of-everything-yaml	ast-grep/iam.yml	PART	a long list of named actions that nobody uses, a policy made in a console, and "Resource": "*"
+a-one-time-code-is-spent-in-one-step	type	E0382	rust/src/code.rs	PART	a store behind it that reads and then deletes
+a-one-time-code-is-spent-in-one-step	type	E0423	rust/src/code.rs	PART	a store behind it that reads and then deletes
+a-one-time-code-is-spent-in-one-step	type	TS2673	ts/identity.ts	PART	a remove() that reads and then deletes
+a-one-time-code-is-spent-in-one-step	test	one_of_ten_uses_of_a_code_wins	rust/tests/laws.rs	PART	the SQL of the real store
+a-one-time-code-is-spent-in-one-step	test	blackbox:a-one-time-code-is-spent-in-one-step	tests/blackbox.mjs	PART	kinds of codes that the target does not name
+a-passkey-is-two-factors-only-with-uv	type	E0308	rust/src/passkey.rs	PART	flags taken from data whose signature nobody verified
+a-passkey-is-two-factors-only-with-uv	lint	user-verification-not-required	ast-grep/iam.yml	PART	an option left out, which means preferred
+a-passkey-is-two-factors-only-with-uv	test	blackbox:a-passkey-is-two-factors-only-with-uv	tests/blackbox.mjs	PART	the registration of a key
+a-principal-is-one-human-or-one-workload	type	E0308	rust/src/access.rs	PART	two people who share one HumanId
+a-principal-is-one-human-or-one-workload	detector	grants-check:a-principal-is-one-human-or-one-workload	tests/grants-check.mjs	PART	a shared password that the export shows as one user
+a-secret-is-compared-in-constant-time	type	E0369	rust/src/secret.rs	PART	a secret that was never put into a Secret
+a-secret-is-compared-in-constant-time	type	TS2367	ts/identity.ts	PART	a secret that was never put into a Secret
+a-secret-is-compared-in-constant-time	lint	secret-compared-js	ast-grep/iam.yml	PART	a secret under another name, and a comparison inside a query or a map; it also reports a form that asks whether a key was edited
+a-secret-is-compared-in-constant-time	lint	secret-compared-py	ast-grep/iam.yml	PART	a secret under another name, and a comparison inside a query or a map; it also reports a form that asks whether a key was edited
+a-secret-is-compared-in-constant-time	lint	secret-compared-go	ast-grep/iam.yml	PART	a secret under another name, and a comparison inside a query or a map; it also reports a form that asks whether a key was edited
+a-sign-in-starts-a-new-session	type	E0382	rust/src/session.rs	PART	another session library beside it
+a-sign-in-starts-a-new-session	test	a_planted_session_is_worth_nothing	rust/tests/laws.rs	PART	another session library beside it
+a-sign-in-starts-a-new-session	test	ts/laws.mjs	ts/laws.mjs ts/identity.ts	PART	code that writes the session itself
+a-sign-in-starts-a-new-session	test	blackbox:a-sign-in-starts-a-new-session	tests/blackbox.mjs	PART	a new password or a higher right in the middle of a session
+a-token-is-verified-not-decoded	type	E0599	rust/src/token.rs rust/clippy.toml	PART	another JWT library, and a key or issuer that is wrong in the configuration
+a-token-is-verified-not-decoded	lint	clippy::disallowed_methods	rust/src/token.rs rust/clippy.toml	PART	another JWT library, and a key or issuer that is wrong in the configuration
+a-token-is-verified-not-decoded	type	TS2339	ts/identity.ts	PART	a verify() that checks too little
+a-token-is-verified-not-decoded	test	a_token_needs_every_check	rust/tests/laws.rs	PART	a revoked token
+a-token-is-verified-not-decoded	lint	token-decoded-js	ast-grep/iam.yml	PART	claims read with base64 and JSON by hand
+a-token-is-verified-not-decoded	lint	token-verified-without-algorithms-js	ast-grep/iam.yml	PART	claims read with base64 and JSON by hand
+a-token-is-verified-not-decoded	lint	token-unverified-py	ast-grep/iam.yml	PART	claims read with base64 and JSON by hand
+a-token-is-verified-not-decoded	lint	token-unverified-go	ast-grep/iam.yml	PART	claims read with base64 and JSON by hand
+a-token-is-verified-not-decoded	lint	token-unverified-rust	ast-grep/iam.yml	PART	claims read with base64 and JSON by hand
+a-token-is-verified-not-decoded	lint	verified-made-elsewhere	ast-grep/iam.yml	PART	claims read with base64 and JSON by hand
+a-token-is-verified-not-decoded	test	blackbox:a-token-is-verified-not-decoded	tests/blackbox.mjs	PART	expiry, issuer and audience when the target gives no mint; then it says so
+a-webauthn-ceremony-is-verified-server-side	lint	webauthn-by-hand	ast-grep/iam.yml	PART	a ceremony with no library at all
+a-webauthn-ceremony-is-verified-server-side	test	blackbox:a-webauthn-ceremony-is-verified-server-side	tests/blackbox.mjs	PART	registration, attestation, CBOR, and the counter
+a-workload-holds-no-stored-key	lint	stored-cloud-key-in-workflow	ast-grep/iam.yml	PART	keys under other names, on a server or in a container, and tokens of services that have no exchange
+a-workload-holds-no-stored-key	lint	long-lived-key-made	ast-grep/iam.yml	PART	keys under other names, on a server or in a container, and tokens of services that have no exchange
+an-email-address-is-not-an-identity	type	E0599	rust/src/token.rs	PART	the address taken out as text and looked up
+an-email-address-is-not-an-identity	type	TS2345	ts/identity.ts	PART	the address taken out as text and looked up
+an-email-address-is-not-an-identity	lint	account-found-by-provider-email-js	ast-grep/iam.yml	PART	an address that goes through a variable
+an-email-address-is-not-an-identity	test	blackbox:an-email-address-is-not-an-identity	tests/blackbox.mjs	PART	an invitation or a reset that goes by the address
+an-iam-change-is-reviewed-as-code	lint	grant-made-by-hand	ast-grep/iam.yml	PART	a change in a console or typed into a terminal: only the audit log of the cloud shows that
+an-oauth-client-uses-pkce-and-exact-redirects	type	E0451	rust/src/oauth.rs	PART	a nonce that is not compared, and what the provider has registered
+an-oauth-client-uses-pkce-and-exact-redirects	test	a_sign_in_asks_for_a_code_with_pkce_and_takes_its_own_answer_only	rust/tests/laws.rs	PART	a nonce that is not compared, and what the provider has registered
+an-oauth-client-uses-pkce-and-exact-redirects	lint	oauth-weak-flow	ast-grep/iam.yml	PART	PKCE that is left out
+an-oauth-client-uses-pkce-and-exact-redirects	test	blackbox:an-oauth-client-uses-pkce-and-exact-redirects	tests/blackbox.mjs	PART	whether the provider refuses another redirect address, and the nonce
+authorization-is-per-object-and-fails-closed	type	E0616	rust/src/access.rs	PART	a store that returns the row itself, and a policy that is wrong
+authorization-is-per-object-and-fails-closed	type	E0308	rust/src/access.rs	PART	a store that returns the row itself, and a policy that is wrong
+authorization-is-per-object-and-fails-closed	type	TS2339	ts/identity.ts	PART	a store that returns the row itself, and a policy that is wrong
+authorization-is-per-object-and-fails-closed	test	another_owner_and_a_broken_policy_both_find_nothing	rust/tests/laws.rs	PART	the real policy
+authorization-is-per-object-and-fails-closed	test	blackbox:authorization-is-per-object-and-fails-closed	tests/blackbox.mjs	PART	routes that the target does not name, and lists that show rows of others
+phishing-resistant-means-origin-bound	type	E0004	rust/src/passkey.rs	PART	what the provider or a report calls phishing-resistant, and a function that does not ask for UserVerified
+phishing-resistant-means-origin-bound	type	E0423	rust/src/passkey.rs	PART	what the provider or a report calls phishing-resistant, and a function that does not ask for UserVerified
+recovery-is-the-weakest-authenticator	type	E0423	rust/src/passkey.rs	PART	a session started without MayEnter, and the help desk
+recovery-is-the-weakest-authenticator	test	a_weaker_way_does_not_lead_into_an_account_with_a_passkey	rust/tests/laws.rs	PART	a session started without MayEnter, and the help desk
+recovery-is-the-weakest-authenticator	test	blackbox:recovery-is-the-weakest-authenticator	tests/blackbox.mjs	PART	the help desk, and ways that the target does not name
+standing-privilege-is-elevation-that-expires	type	E0308	rust/src/access.rs	PART	rights in the cloud and on servers
+standing-privilege-is-elevation-that-expires	lint	standing-grant-to-a-person	ast-grep/iam.yml	PART	a grant to a group whose members are permanent, and Azure and Kubernetes
+standing-privilege-is-elevation-that-expires	detector	grants-check:standing-privilege-is-elevation-that-expires	tests/grants-check.mjs	PART	whether the alarm works
+a-forks-code-never-runs-with-your-secrets	lint	fork-code-with-secrets	ast-grep/iam.yml	PART	code fetched with git or gh in a run step, an artifact of the fork that is run, and a self-hosted machine
+a-disabled-account-loses-its-sessions-and-tokens	test	blackbox:a-disabled-account-loses-its-sessions-and-tokens	tests/blackbox.mjs	PART	kinds of credentials that the target does not name, and a token that is checked without the database
+an-answer-does-not-say-who-has-an-account	test	blackbox:an-answer-does-not-say-who-has-an-account	tests/blackbox.mjs	PART	pages that the target does not name, and a difference under 5 ms
+an-ldap-bind-needs-a-password	type	E0308	rust/src/ldap.rs	PART	another place that binds
+an-ldap-bind-needs-a-password	test	a_filter_value_stays_a_value_and_an_empty_password_is_none	rust/tests/laws.rs	PART	another place that binds
+an-ldap-bind-needs-a-password	test	blackbox:an-ldap-bind-needs-a-password	tests/blackbox.mjs	PART	a directory that the test does not connect to
+text-in-an-ldap-filter-is-escaped	type	E0423	rust/src/ldap.rs	PART	a filter sent as text, and the other escaping for a distinguished name
+text-in-an-ldap-filter-is-escaped	test	a_filter_value_stays_a_value_and_an_empty_password_is_none	rust/tests/laws.rs	PART	a filter sent as text, and the other escaping for a distinguished name
+text-in-an-ldap-filter-is-escaped	lint	ldap-filter-from-text-go	ast-grep/iam.yml	PART	a filter put together with + or in a variable, and other attribute names in Python
+text-in-an-ldap-filter-is-escaped	lint	ldap-filter-from-text-py	ast-grep/iam.yml	PART	a filter put together with + or in a variable, and other attribute names in Python
+text-in-an-ldap-filter-is-escaped	test	blackbox:text-in-an-ldap-filter-is-escaped	tests/blackbox.mjs	PART	searches for groups

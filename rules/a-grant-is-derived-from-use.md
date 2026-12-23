@@ -6,7 +6,7 @@ home = { kind = "domain", name = "iam" }
 created = "2026-12-12"
 origin = "codified"
 source = "AWS IAM User Guide, Security best practices in IAM, and IAM Access Analyzer policy generation; Google Cloud, IAM role recommendations and the guidance against basic roles; Microsoft Azure RBAC best practices"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:aws-grant-of-everything-json + lint:aws-grant-of-everything-hcl + lint:aws-grant-of-everything-yaml", uncovered = "a long list of named actions that nobody uses, and `\"Resource\": \"*\"`", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the IAM set. A wildcard grant is what gets written when the real permission list is not known, and once it works nothing ever forces the list to be found -- so the cost lands on the day the principal is compromised, as everything it could reach."
 +++
 

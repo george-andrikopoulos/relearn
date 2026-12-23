@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A server on localhost checks Host and Origin, because every web page can reach it [R:a-local-server-checks-host-and-origin]
 
+> Partly held by lint:dev-server-for-everybody + pack-test:blackbox:a-local-server-checks-host-and-origin where the controls pack is installed; debug ports and WebSockets of a tool that no test reaches is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits vite bd896fb5f; next.js 7985900ab7; playwright 40d39ac89; deno 85a2842c6 -- read 2026-12-23; the Fetch standard, on when Origin is sent.
 
 "It only listens on 127.0.0.1" keeps other machines out. The browser is on this machine, and it runs the
@@ -37,4 +39,4 @@ Failure-mode check: **if a page on another site opens a socket to this port, wha
 
 What a grant to another site means is `[R:a-cross-origin-grant-names-its-origins]`.
 
-<!-- relearn:generated v0.1.0 sha256=b177b95d980745873c9ad185e8619a16a4d73e41079a02a41415b7c7d039a234 rules=R:a-local-server-checks-host-and-origin -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=c7eaee3070bc750dccc179857fd327171caf3020d9342016e62ddf003ea8e387 rules=R:a-local-server-checks-host-and-origin -- DO NOT EDIT; regenerate with `relearn build` -->

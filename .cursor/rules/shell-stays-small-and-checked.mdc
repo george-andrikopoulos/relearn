@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Shell is for short glue: ShellCheck every script, and rewrite one that has grown logic [R:shell-stays-small-and-checked]
 
+> Partly held by lint:sg:disable-without-a-reason + pack-test:test:check-shell-in-a-repo.sh where the controls pack is installed; whether a script holds logic that belongs in a program is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Google Shell Style Guide, When to use Shell; ShellCheck 0.9.0, run over one bad example of each rule in this set -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run of ShellCheck 0.11.0, 2026-12-23.
 
 * **Run `shellcheck` on every script, in the same gate as the other linters.** Turn on the two optional
@@ -31,4 +33,4 @@ enable=check-extra-masked-returns
 
 Failure-mode check: **could a colleague say what this script does if its fifth command fails?**
 
-<!-- relearn:generated v0.1.0 sha256=a3149b0a052cd7422b14aa0724835617336bdda96febde9cd192d8534a0eb734 rules=R:shell-stays-small-and-checked -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=14369e77ed703ab89b022a5b7a26d665f7b13e1361e1261d9aea078613be9c0a rules=R:shell-stays-small-and-checked -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -5,7 +5,7 @@ error_class = "Performing an action behind a GET link -- delete, confirm, unsubs
 home = { kind = "domain", name = "http-api" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:E0061 + type:TS2673 + pack-test:blackbox:a-get-changes-nothing", uncovered = "a function that changes something and does not ask for the proof of a changing request", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the HTTP API set. Codified from RFC 9110, section 9.2.1, on safe methods."
 +++
 

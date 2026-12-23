@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A verdict says nothing about stack, heap, time or side channels: run and measure the proved executable [R:a-verdict-bounds-no-stack-or-time]
 
+> Partly held by pack-test:run-largest.sh where the controls pack is installed; whether the input tried is the largest one, and what latency was promised is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), rattle/docs/THREAT_MODEL.md and rattle/docs/THREAT_MODEL_DETAILS.md (What a proved build guarantees, What isn't claimed) -- read 2026-12-21.
 
 Any run may still abort by running out of stack, heap or threads, and the theorem allows a stack
@@ -33,4 +35,4 @@ all.push(0);
 Failure-mode check: **what is the largest input the proved executable itself has actually been run
 on?**
 
-<!-- relearn:generated v0.1.0 sha256=427b197d30d290b1a74ff4dfdf33d6ed4d01afc3f2d3bc8695d4f1f6dce0c436 rules=R:a-verdict-bounds-no-stack-or-time -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=018c5d10e387396dbf0ccabec08c30c0f3f632da16628ca9adb9dc77dc6c6204 rules=R:a-verdict-bounds-no-stack-or-time -- DO NOT EDIT; regenerate with `relearn build` -->

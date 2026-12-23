@@ -8,6 +8,8 @@ alwaysApply: false
 
 > Written for the rust and java audiences.
 
+> Partly held by lint:HotPathRetries + lint:clippy.toml, compare_exchange where the controls pack is installed; a contended path that nobody marked @HotPath is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Dmitry Vyukov, Intrusive MPSC node-based queue, 1024cores (sites.google.com/site/1024cores); corrected 2026-12-23 on JDK 25, from a run of both pushes at 1 to 16 threads on x86.
 
 On a path many writers contend for, prefer a structure whose writer side is a single
@@ -73,4 +75,4 @@ practice, not many", the path is unbounded and nothing holds it.
   producer path is a property of the algorithm. It does not survive being wrapped in something
   that allocates or takes a lock.
 
-<!-- relearn:generated v0.1.0 sha256=8a900c752986d1a8f4c9b54ea16e3a277662c6bfb17cbacf239fd8768a6e1adc rules=R:no-retry-loop-on-a-contended-path -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=e43bf05010552a64d2afa872abca3b90c0697f59c59b3017c1534f8a237b20e7 rules=R:no-retry-loop-on-a-contended-path -- DO NOT EDIT; regenerate with `relearn build` -->

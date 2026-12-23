@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A kfunc or BPF feature is probed on the kernel it runs on, not assumed from the build host [R:a-kfunc-is-probed-on-the-running-kernel]
 
+> Partly held by pack-detector:object-gate.sh + pack-test:load-matrix.sh where the controls pack is installed; whether a program that loads without the feature says so is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Linux kernel documentation, BPF > BPF Kernel Functions (kfuncs), 1. Introduction and 3. kfunc lifecycle expectations; libbpf src/bpf_helpers.h (bpf_ksym_exists, __ksym) at master -- read 2026-12-21. The helper and kfunc counts were observed on the running kernel's BTF; the C was not compiled.
 
 A header on the build host says what that host's kernel offered, and says nothing about the target.
@@ -43,4 +45,4 @@ and does the loader name it?**
 
 That the load is tried on those kernels is `[R:a-bpf-program-loads-on-every-kernel-it-ships-to]`.
 
-<!-- relearn:generated v0.1.0 sha256=164695217310fe4b048e192bac7c344c904f68af1150f8afc58b47c7fec0ff9a rules=R:a-kfunc-is-probed-on-the-running-kernel -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=706a831d703906a530305e86ffd9bb34329aff39d7d356b434aeee5960e214ec rules=R:a-kfunc-is-probed-on-the-running-kernel -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -6,7 +6,7 @@ home = { kind = "domain", name = "http-api" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits gitea 9aaaf980f, 801843b01; oauth2-proxy ee5662e, 289a6cc; react-router c291048f; express 0867302d, 0b746953; authelia 42581dfe9; grafana be022d4239; casdoor 29897dda; mattermost 9d72bbfbd; metabase ebe2b8726f -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:TS2345 + pack-property:whatever_is_given_the_browser_stays_on_our_site + pack-test:blackbox:a-return-address-is-parsed-before-it-is-followed", uncovered = "a `Location` header written by hand, on a page that the test does not name", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Five projects had repaired a check that let another site through: gitea, oauth2-proxy, react-router, mattermost and metabase. Four others had fixed a nearby case. The addresses below were run through the URL class of Node 24, and the function through 50,000 generated ones."
 +++
 

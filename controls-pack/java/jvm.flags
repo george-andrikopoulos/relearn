@@ -1,0 +1,8 @@
+# java @jvm.flags for a latency-bounded service. HotJvm.require reads them back at startup and refuses to run without them.
+# allocated-is-not-resident: set -Xms and -Xmx to one value as well.
+-XX:+AlwaysPreTouch
+# no-false-sharing-on-a-hot-line: without this, @Contended does nothing.
+-XX:-RestrictContended
+# profiler-samples-where-it-can-stop: finer line tables for JFR. One run in 14 without them blamed the caller; none in 13 with them.
+-XX:+UnlockDiagnosticVMOptions
+-XX:+DebugNonSafepoints

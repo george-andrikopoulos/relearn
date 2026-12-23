@@ -1,0 +1,6 @@
+# javac @javac.flags. The compiler half of the rules. -Werror makes each one a stop.
+# design-for-inheritance-or-forbid-it: this-escape. equality-is-one-contract: overrides.
+# exceptions-name-what-failed: finally. close-what-you-open: try.
+# seal-the-alternatives needs no flag: a switch without default over a sealed type is checked always.
+-Xlint:this-escape,overrides,finally,try
+-Werror

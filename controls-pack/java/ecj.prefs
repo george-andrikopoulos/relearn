@@ -1,0 +1,9 @@
+# close-what-you-open. The Eclipse compiler as a second, analysis-only pass:
+#   java -jar ecj.jar --release 25 -d none -proc:none -properties ecj.prefs -cp <classpath> <sources>
+# It follows a resource through locals, calls and fields. Mark who closes it with org.eclipse.jdt.annotation.Owning.
+org.eclipse.jdt.core.compiler.problem.unclosedCloseable=error
+org.eclipse.jdt.core.compiler.problem.potentiallyUnclosedCloseable=error
+org.eclipse.jdt.core.compiler.problem.explicitlyClosedAutoCloseable=error
+org.eclipse.jdt.core.compiler.annotation.resourceanalysis=enabled
+org.eclipse.jdt.core.compiler.problem.insufficientResourceAnalysis=error
+org.eclipse.jdt.core.compiler.problem.incompatibleOwningContract=error

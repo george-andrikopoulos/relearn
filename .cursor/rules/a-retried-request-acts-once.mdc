@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A request that changes something can be sent twice and still acts once [R:a-retried-request-acts-once]
 
+> Partly held by type:E0061 + pack-test:blackbox:a-retried-request-acts-once where the controls pack is installed; a key that is stored outside the transaction of the effect, and the call to a partner is held by this instruction alone, and without the pack so is the whole rule.
+
 A lost answer and a lost request look the same to the client. Whoever retries for safety then acts
 twice, and whoever does not retry may not have acted at all. Only the server can settle it.
 
@@ -26,4 +28,4 @@ twice, and whoever does not retry may not have acted at all. Only the server can
 Failure-mode check, for each request that changes something: **the answer was lost and the client sent
 it again: how many are there now?**
 
-<!-- relearn:generated v0.1.0 sha256=5a7b4950c9c250762d205a81c6c38eb166cfeddaf5bc74112034701ef622d432 rules=R:a-retried-request-acts-once -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=cac235f4b80851cd8866bed6a1fddb3488050178e8529f07e0dec8175d292d3d rules=R:a-retried-request-acts-once -- DO NOT EDIT; regenerate with `relearn build` -->

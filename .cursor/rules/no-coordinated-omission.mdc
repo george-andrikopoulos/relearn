@@ -8,6 +8,8 @@ alwaysApply: false
 
 > Written for the rust and java audiences.
 
+> Partly held by type:OpenLoop + lint:RawHistogram + type:open_loop::Due + lint:clippy.toml, Instant::elapsed where the controls pack is installed; a load generator outside this code, and samples kept without HdrHistogram is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Gil Tene, "How NOT to Measure Latency"; and HdrHistogram's recordValueWithExpectedInterval, which exists to correct it.
 
 A closed-loop generator sends a request, waits for the response, then sends the next. It is the
@@ -63,4 +65,4 @@ does everything right. The scope looks identical, and the remedy is in the harne
 reasoning. Both are one family, a subset wearing the whole, with a different mechanism and a
 different fix.
 
-<!-- relearn:generated v0.1.0 sha256=6075e06939211736b01e5f415b64a4f94c862eb051d1b0574406abc22586055b rules=R:no-coordinated-omission -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=c9fe078f4ddc30bdc88468276ff1ae522ce6015c04ab919977796916526cb0e1 rules=R:no-coordinated-omission -- DO NOT EDIT; regenerate with `relearn build` -->

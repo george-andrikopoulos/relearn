@@ -6,7 +6,7 @@ home = { kind = "domain", name = "shell" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits fzf dd60c50, cbc11e4, f7392a8; nvm cb7b66c, f39a6cb; pi-hole c1062f43; dkms 6bd8875 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:sg:guessable-tmp-path", uncovered = "a name built from parts, and root writing into a folder of another user", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Four projects had fixed it. In fzf the installer built Go sources from a fixed folder in /tmp, which another user could fill first. Reproduced: writing to my.1, a link somebody else had made, emptied the file it pointed to."
 +++
 

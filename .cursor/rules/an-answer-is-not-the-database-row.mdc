@@ -6,6 +6,8 @@ alwaysApply: false
 
 # What the API sends is a type of its own, and a published field never changes its meaning [R:an-answer-is-not-the-database-row]
 
+> Partly held by type:E0277 + pack-test:blackbox:an-answer-is-not-the-database-row where the controls pack is installed; a database type that somebody marks as fit to send is held by this instruction alone, and without the pack so is the whole rule.
+
 ```rust
 #[derive(serde::Serialize)]
 struct OrderView { id: OrderIdView, state: OrderStateView, total: MoneyView }
@@ -36,4 +38,4 @@ published it, and no line of the API changed.
 Failure-mode check, for each response type: **if someone adds a field to the table today, does a
 client see it tomorrow?**
 
-<!-- relearn:generated v0.1.0 sha256=f0ee09647c3bcf46d370db6601b9e6bdb2ad12f90be87e63c6e0842755adec3c rules=R:an-answer-is-not-the-database-row -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=15d41190615509fad62aec2722d3a9aef3bcd43784d27890d11a55891b266d68 rules=R:an-answer-is-not-the-database-row -- DO NOT EDIT; regenerate with `relearn build` -->

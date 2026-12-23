@@ -6,7 +6,7 @@ home = { kind = "domain", name = "iam" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits casdoor 7c6e5206, 1a406376, d929e6a2; cal.com 9ae238175; zitadel 2ad5cf14, dbbab754; supabase auth deb6d9e; vaultwarden 8835ccb; kratos 8e29b68a; grafana b1fc0861f1; better-auth da7e50bee; OpenID Connect Core 5.7 and 8.1 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:E0599 + type:TS2345 + pack-test:blackbox:an-email-address-is-not-an-identity", uncovered = "an invitation or a reset that finds the account by its address", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Four projects had fixed it: casdoor, cal.com, zitadel and better-auth. Four others had fixed a nearby case. Read only; no takeover was run."
 +++
 

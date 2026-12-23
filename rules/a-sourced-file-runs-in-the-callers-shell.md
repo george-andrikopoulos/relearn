@@ -6,7 +6,7 @@ home = { kind = "domain", name = "shell" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits rbenv a5a1c4d; asdf b7dd291; fzf 4603d54, 1ecfa38, 56100f0; bash-it a336f99; oh-my-bash 098e3ff; nvm b1b3a00, c5ed25a; ohmyzsh 9a67e3b3, 303ae797; direnv fc7d7d1 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:sg:sourced-file-changes-the-caller + pack-test:test:sourced-leaves-no-trace.sh", uncovered = "functions that the test does not call, and zsh", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Seven projects had fixed it, several of them more than once. Reproduced on bash 5.2: a library line `set -e` ended the shell that had sourced it at its next failing command."
 +++
 

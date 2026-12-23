@@ -5,7 +5,7 @@ error_class = "Answering 200 with an error inside, or 500 for everything that go
 home = { kind = "domain", name = "http-api" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:E0004 + lint:ok-with-an-error-inside-js + pack-test:blackbox:a-status-says-who-must-act", uncovered = "whether a new error is mapped to the right status", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the HTTP API set. Codified from RFC 9110, HTTP Semantics, section 15."
 +++
 

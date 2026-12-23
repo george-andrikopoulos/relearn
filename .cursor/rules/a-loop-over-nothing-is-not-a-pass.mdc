@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A script that checks things fails when it found nothing to check, or a tool it needs is missing [R:a-loop-over-nothing-is-not-a-pass]
 
+> Partly held by pack-test:test:empty-folder.sh where the controls pack is installed; a script that nobody runs in an empty folder, and a tool that is missing is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from relearn scripts/check.sh, which exits 2 for a missing jq; bash(1) 5.2, Shell Function Definitions and exit -- read, and the examples run on bash 5.2.21, 2026-12-21.
 
 * **Count, print the count, and refuse zero:**
@@ -32,4 +34,4 @@ echo "checked $checked, failed $failed"
 
 Failure-mode check: **if every path in this script were wrong, what would it exit with?**
 
-<!-- relearn:generated v0.1.0 sha256=95d8874e51e883d4f8d1949058c75dc9804a230f2c37f02c70198983d5d5065f rules=R:a-loop-over-nothing-is-not-a-pass -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=09a07c76902a93976bb98f49b46956c0ce341d8576faa55cd5e30ddc0975d25c rules=R:a-loop-over-nothing-is-not-a-pass -- DO NOT EDIT; regenerate with `relearn build` -->

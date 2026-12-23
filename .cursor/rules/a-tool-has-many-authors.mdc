@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Use only the options that every version of a tool has, or check which one is there [R:a-tool-has-many-authors]
 
+> Partly held by lint:sg:gnu-only-option where the controls pack is installed; an option that is not on the list, and one that is accepted and does something else is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits pyenv 68918e69, a944da76; dokku 3ca6245b0; helm 98a6fc5a; asdf 5398d89; bash-it f29a195; direnv 3bb35d3; ohmyzsh 27506acc -- read 2026-12-23.
 
 macOS has the BSD tools and Alpine has BusyBox. The names are the same and the options are not.
@@ -35,4 +37,4 @@ Failure-mode check: **has this line ever run on each system that the README name
 
 The shell itself is `[R:the-shebang-names-the-shell-it-needs]`.
 
-<!-- relearn:generated v0.1.0 sha256=e653785af618e111359006ab4063fc20dfcf277285dd66e57cb81031d080cf6c rules=R:a-tool-has-many-authors -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=8c0552b1f5a7c9666b2779fb916746d4823852b473b8fc051915993aa6f04bc1 rules=R:a-tool-has-many-authors -- DO NOT EDIT; regenerate with `relearn build` -->

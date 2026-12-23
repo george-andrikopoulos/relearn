@@ -1,0 +1,4 @@
+rattle	3237c1496bb7566637d2bacf51c67d8c984d4e56
+bazel	9.3.1
+rust toolchain of rules_rust 0.74.0	nightly/2026-08-15
+python	3.12 or later

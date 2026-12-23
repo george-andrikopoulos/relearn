@@ -6,7 +6,7 @@ home = { kind = "domain", name = "java" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits kafka 6145974fef; micrometer 175cc7b58; jedis 6e5a3934; resilience4j bdae34ae; jetty.project c07bab8a05 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "graduated", to = "lint:RawSchedule", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Five Java projects had fixed it. In Jedis one failed failover stopped the health check, and the client stayed unavailable after the database had come back. The example and the claims were run on JDK 25."
 +++
 

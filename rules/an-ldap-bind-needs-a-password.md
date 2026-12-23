@@ -6,7 +6,7 @@ home = { kind = "domain", name = "iam" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits dex 6e3e174; vault 0699b2150; gitea f0a989c1d -- read 2026-12-23; RFC 4513 5.1.2"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:E0308 + pack-test:blackbox:an-ldap-bind-needs-a-password", uncovered = "another place in the program that binds", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Three projects had fixed it. The example ran on OpenLDAP 2.6.13, with the option that permits it on and off."
 +++
 

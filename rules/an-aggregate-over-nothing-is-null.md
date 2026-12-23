@@ -6,7 +6,7 @@ home = { kind = "domain", name = "sql" }
 created = "2026-12-21"
 origin = "codified"
 source = "PostgreSQL 19 documentation, Aggregate Functions; SQLite Built-in Aggregate Functions -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:Relearn_RL03 + pack-test:law:answers_with_no_data", uncovered = "`max`, `min` and `avg` in a query with no test", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the SQL set. Reproduced: `sum` over an empty set returned null, the same query with GROUP BY returned no rows, and `avg` over 1 and null returned 1.0."
 +++
 

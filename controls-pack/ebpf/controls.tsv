@@ -1,0 +1,23 @@
+tag	kind	control-id	config-file	covers	uncovered
+R:a-bounds-check-is-on-the-register-it-guards	test	load-matrix.sh	load-matrix.sh	PART	the kernels in the list and the objects as built; another kernel or another compiler can still refuse
+R:a-bpf-loader-holds-cap-bpf-not-root	test	bpf_loader_guard.h	bpf_loader_guard.h	PART	refuses root and CAP_SYS_ADMIN at the start of a loader that includes it; other powerful capabilities, and a loader without the header
+R:a-bpf-program-lives-as-long-as-its-last-reference	lint	attach_without_link.cocci	cocci/attach_without_link.cocci	PART	sees XDP, tc and cgroup calls of libbpf in C; not a pinned link that nobody removes
+R:a-bpf-program-lives-as-long-as-its-last-reference	test	bpf_leftovers.c	bpf_leftovers.c	PART	says what is loaded when it runs, so it must run after the service has gone; names are cut at 15 characters
+R:a-bpf-program-loads-on-every-kernel-it-ships-to	test	load-matrix.sh	load-matrix.sh	PART	the kernels in the list; nothing checks that the list holds every kernel it ships to, and a list of one passes
+R:a-bpf-record-is-defined-once	compiler	bpf_record.h	bpf_record.h	PART	padding and size on one side; not a second definition of the same size
+R:a-bpf-record-is-defined-once	detector	record-layout.sh	record-layout.sh	PART	compares structs that have the same name in both files; a loader in Rust or Go, or a renamed struct, is not compared
+R:a-bpf-record-is-defined-once	lint	value_after_delete.cocci	cocci/value_after_delete.cocci	PART	one function at a time; not a value read after another program deleted it
+R:a-dropped-event-is-counted	compiler	bpf_checked.h	bpf_checked.h	PART	a result cast to void or assigned and not used; a failure that is tested and not counted
+R:a-dropped-event-is-counted	lint	drop_uncounted.cocci	cocci/drop_uncounted.cocci	PART	only the plain `if (!e) return` after a reserve; user space can still ignore the count
+R:a-dropped-event-is-counted	lint	drop_uncounted.cocci lost_cb	cocci/drop_uncounted.cocci	PART	a loader in C with a NULL callback only
+R:a-full-map-refuses-the-update	compiler	bpf_checked.h	bpf_checked.h	PART	a result cast to void, or read and dropped; LRU maps evict without an error
+R:a-kernel-field-is-read-through-core	detector	object-gate.sh	object-gate.sh	PART	the kernel types in its list, defined in the program's own files
+R:a-kernel-field-is-read-through-core	lint	raw_kernel_offset.cocci	cocci/raw_kernel_offset.cocci	PART	a literal offset inside the read; not one computed on a line before
+R:a-kfunc-is-probed-on-the-running-kernel	detector	object-gate.sh	object-gate.sh	PART	kfuncs and ksyms; not a helper or a map type
+R:a-kfunc-is-probed-on-the-running-kernel	test	load-matrix.sh	load-matrix.sh	PART	a failure to load; not a program that loads without the feature and says nothing
+R:a-kprobe-names-a-symbol-the-compiler-chose	detector	object-gate.sh --maps	object-gate.sh	PART	a renamed or missing function on the listed kernels; not calls that were inlined, nor a target chosen at run time
+R:a-per-cpu-buffer-has-one-user-at-a-time	detector	load-matrix.sh	load-matrix.sh	PART	names each per-CPU map that two programs of one object use; not a program that interrupts itself, nor whether the two can meet
+R:a-probe-runs-on-the-core-it-traces	compiler	bpf_checked.h -DBPF_ISOLATED_CORES	bpf_checked.h	PART	the wakeup flag of a ring buffer; not the time of the probe itself on the core
+R:a-shared-bpf-counter-is-per-cpu-or-atomic	lint	shared_plain_add.cocci	cocci/shared_plain_add.cocci	PART	a value from a map defined in the same file; not one reached through a helper; also reports a map keyed by pid, which one thread writes
+R:a-shared-bpf-counter-is-per-cpu-or-atomic	lint	shared_plain_add.cocci global	cocci/shared_plain_add.cocci	PART	`+=` and `++` on a global of the same file; not `x = x + 1` through a pointer
+R:a-skeleton-is-configured-before-load	lint	skeleton_late_write.cocci	cocci/skeleton_late_write.cocci	PART	a C loader with a function named *_load in the same function; not aya

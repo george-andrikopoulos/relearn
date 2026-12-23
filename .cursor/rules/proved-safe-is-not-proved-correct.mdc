@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A function with no contract is proved free of undefined behaviour, and may still panic, hang or be wrong [R:proved-safe-is-not-proved-correct]
 
+> Partly held by pack-detector:rattle_gate.py silent + compiler:the prover, #![total] where the controls pack is installed; whether an ensures that is there says what the reader cares about is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), rattle/docs/GUIDE.md (Starting without proofs, Contracts) and rattle/docs/THREAT_MODEL.md (What a verified build guarantees) -- read 2026-12-21.
 
 What a verdict claims is what the contract says, and an empty contract says little:
@@ -35,4 +37,4 @@ what was checked.
 Failure-mode check: **if this function returned a constant, or never returned, which clause would
 refuse it?**
 
-<!-- relearn:generated v0.1.0 sha256=ce44c0cbd8310e6b4268d7f858c6b91af60c5a813d064118ec99e2c700bb8231 rules=R:proved-safe-is-not-proved-correct -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=dfb6f7c53bde8d826ac3c475fcdfeb34e9ab4bd1f4f5394116b4656eb93d6130 rules=R:proved-safe-is-not-proved-correct -- DO NOT EDIT; regenerate with `relearn build` -->

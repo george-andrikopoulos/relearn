@@ -6,7 +6,7 @@ home = { kind = "domain", name = "sql" }
 created = "2026-12-21"
 origin = "codified"
 source = "SQLite ON CONFLICT clause; SQLite UPSERT -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on MySQL 9.7.4, 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:Relearn_RL04 + pack-property:law:upsert_keeps_the_rest", uncovered = "an upsert that an ORM or a string in the program makes", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the SQL set. Reproduced on SQLite: replacing a parent row that had a note and one child left the note null and no child. `ON CONFLICT DO UPDATE` kept both."
 +++
 

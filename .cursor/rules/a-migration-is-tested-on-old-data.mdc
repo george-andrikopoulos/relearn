@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Test a migration on a database that already has rows, from the version before [R:a-migration-is-tested-on-old-data]
 
+> Partly held by lint:adding-required-field + pack-test:law:upgraded_equals_new where the controls pack is installed; awkward old rows that nobody put into the kept database is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from SQLite ALTER TABLE, ADD COLUMN; relearn rule R:seeded-data-needs-a-migration -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on MySQL 9.7.4, 2026-12-23.
 
 * **Keep a database file, or a dump, of each released version**, with awkward rows in it: nulls, duplicates,
@@ -26,4 +28,4 @@ alwaysApply: false
 
 Failure-mode check: **which databases has this migration been run on, and what was in them?**
 
-<!-- relearn:generated v0.1.0 sha256=c029efbcc5475fdcd523dbb2474753b3c034f6bcc9d7e04d921f24a3212322f9 rules=R:a-migration-is-tested-on-old-data -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=c45b5d7573cc9d1dc2523dd92cef00469e86e332aa1ec5e23b0df554c10c1ff0 rules=R:a-migration-is-tested-on-old-data -- DO NOT EDIT; regenerate with `relearn build` -->

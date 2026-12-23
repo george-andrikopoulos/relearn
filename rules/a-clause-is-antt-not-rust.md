@@ -6,7 +6,7 @@ home = { kind = "domain", name = "rattle" }
 created = "2026-12-21"
 origin = "codified"
 source = "anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), skills/rattle/SKILL.md (How clauses see values), rattle/docs/GUIDE.md (Contracts) and rattle/docs/THREAT_MODEL_DETAILS.md (Contracts that mislead) -- read 2026-12-21"
-status = { kind = "active" }
+status = { kind = "partial", by = "compiler:the prover + pack-detector:rattle_gate.py clauses", uncovered = "whether a well-typed clause means in AnTT what it seems to say in Rust", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the Rattle set, four days after the language was released. The braces sit in the middle of a Rust-looking signature and hold a different language. Most mistakes are refused; truncated subtraction and total division are not, because they are well-typed statements about numbers nobody meant."
 +++
 

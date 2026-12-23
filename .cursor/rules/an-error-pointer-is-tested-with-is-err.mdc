@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Test a pointer from a function that returns ERR_PTR with IS_ERR, and read that function's failure convention first [R:an-error-pointer-is-tested-with-is-err]
 
+> Partly held by lint:err_ptr_null_test.cocci + lint:the kernel's eno.cocci where the controls pack is installed; whether a function outside the lists returns ERR_PTR or NULL is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from include/linux/err.h in Ubuntu linux-headers-6.8.0-155-generic -- read, and its macros copied into a userspace program built with gcc 13.3.0 under WSL and run, 2026-12-21; nothing was loaded; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21; a duplicate debugfs_create_dir returned 0xffffffffffffffef on a 7.0.14 kernel in a virtual machine, 2026-12-23.
 
 An error pointer is not `NULL`. It is the errno, negated, cast to an address in the last 4095
@@ -40,4 +42,4 @@ Failure-mode check, for each returned pointer: **what does this function return 
 
 An error pointer is a sentinel the kernel API imposes on C: the general case is `[R:no-sentinel-values]`.
 
-<!-- relearn:generated v0.1.0 sha256=417eeb53d2bb791b6f29be30a56a96f1a4ab6a408d5df0d896720e6bb20eaa7d rules=R:an-error-pointer-is-tested-with-is-err -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=2c453fd8dfa41991afe4c2ee589040c21eb492392a759a5d498ae791ecbcc090 rules=R:an-error-pointer-is-tested-with-is-err -- DO NOT EDIT; regenerate with `relearn build` -->

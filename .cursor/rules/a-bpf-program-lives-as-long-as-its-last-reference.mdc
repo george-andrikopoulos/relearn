@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A BPF program stays attached as long as its last reference, so its lifetime is chosen [R:a-bpf-program-lives-as-long-as-its-last-reference]
 
+> Partly held by pack-test:bpf_leftovers.c + lint:attach_without_link.cocci where the controls pack is installed; whether a pinned link is removed with its service, on a path no test stops is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from libbpf src/libbpf.h at master (bpf_link__pin, bpf_link__unpin: 'decrements link's in-kernel reference count'; bpf_program__attach_xdp beside the netlink bpf_xdp_attach) -- read 2026-12-21. The bpffs mount was checked on this machine; nothing was attached or pinned.
 
 The kernel keeps a program attached while something refers to it. With a `bpf_link`, that is the
@@ -32,4 +34,4 @@ attached, and what removes them?**
 
 The owner type for the file descriptor itself is `[R:a-handle-closes-itself]`.
 
-<!-- relearn:generated v0.1.0 sha256=cf0036e87be8f15f054a2a5188f7a5fcd0d01f0b242e7598b984943452a6ab44 rules=R:a-bpf-program-lives-as-long-as-its-last-reference -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=d07f32a8878500bfd9dfc431e7b6a164cf261a5cad9a1a8010d49c3c928a911f rules=R:a-bpf-program-lives-as-long-as-its-last-reference -- DO NOT EDIT; regenerate with `relearn build` -->

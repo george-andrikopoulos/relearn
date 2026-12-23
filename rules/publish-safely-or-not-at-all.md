@@ -6,7 +6,7 @@ home = { kind = "domain", name = "java" }
 created = "2026-09-19"
 origin = "codified"
 source = "Corrected 2026-12-23 on JDK 25, from JLS 25 section 17.4.5; commits tomcat f8e17ffa5a, elasticsearch fe3228a99ab"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:GuardedBy + lint:DoubleCheckedLocking + pack-test:jcstress", uncovered = "a shared field that nobody annotated or tested", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-09-19 with the rest of the Java set. It is the Java Memory Model's own subject and belongs here rather than in the latency domain by the homing test that decided this home: safe publication is a correctness requirement in any concurrent Java program, and the JMM is what makes it exist at all."
 +++
 

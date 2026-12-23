@@ -6,7 +6,7 @@ home = { kind = "domain", name = "kernel-module" }
 created = "2026-12-21"
 origin = "codified"
 source = "Linux Documentation/kbuild/modules.rst (Building External Modules) at docs.kernel.org; Ubuntu linux-headers-6.8.0-155-generic .config -- read, and the builds below run on Ubuntu 24.04 under WSL with gcc 13.3.0 and GNU make 4.3, nothing loaded, 2026-12-21"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-detector:module-gate.sh", uncovered = "whether a target kernel without symbol versions has the same configuration", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the kernel-module set. On a WSL host running 6.6.114.1-microsoft-standard-WSL2, `make -C /lib/modules/$(uname -r)/build` stopped with No such file or directory, because that kernel ships no build tree. The same module built cleanly against Ubuntu's 6.8.0-155-generic headers, and modinfo gave it the vermagic 6.8.0-155-generic: a module for a kernel other than the one running."
 +++
 

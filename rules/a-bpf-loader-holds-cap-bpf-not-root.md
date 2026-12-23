@@ -6,7 +6,7 @@ home = { kind = "domain", name = "ebpf" }
 created = "2026-12-21"
 origin = "codified"
 source = "Linux kernel kernel/bpf/syscall.c at master (bpf_token_capable checks for CAP_BPF, CAP_NET_ADMIN on networking program types, CAP_PERFMON on tracing types); include/uapi/linux/capability.h; LWN 965141, BPF token merged in the 6.9 merge window after the 6.8 attempt was reverted -- read 2026-12-21. The sysctl, the config and the capability numbers were read on this machine; no capability was granted; run as uid 1000 in virtual machines on kernels 6.1 and 7.0, 2026-12-23; extended from commits beyla 1d150a30, read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-test:bpf_loader_guard.h", uncovered = "whether the loader includes the guard, and which other capabilities it holds", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the eBPF set. On WSL2 kernel 6.6.114, kernel.unprivileged_bpf_disabled reads 2 and the config has CONFIG_BPF_UNPRIV_DEFAULT_OFF=y. The 6.8 UAPI header defines CAP_PERFMON as 38 and CAP_BPF as 39. syscall.c asks for CAP_BPF to load, then CAP_NET_ADMIN or CAP_PERFMON by program type: loading needs no CAP_SYS_ADMIN, which syscall.c asks for only on commands such as opening another object by id."
 +++
 

@@ -6,7 +6,7 @@ home = { kind = "domain", name = "iam" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits keycloak 11c147887a (CVE-2026-118030), 641c549949; dex da93fee; gitea f3bdcc58a, a5a323ccc; authelia 5d3e7a018 -- read 2026-12-23; extended from commits supabase auth bdbf01e; node-oidc-provider 9fec9d67, 5f95881a; better-auth 54c1b693c, read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:E0382 + type:TS2673 + pack-test:blackbox:a-one-time-code-is-spent-in-one-step", uncovered = "a store behind the type that reads first and deletes afterwards", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Four identity servers had fixed it, for login codes, device codes, authorization codes and SAML assertions. Keycloak's repair was one line: return whether the update changed the row."
 +++
 

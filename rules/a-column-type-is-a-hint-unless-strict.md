@@ -6,7 +6,7 @@ home = { kind = "domain", name = "sql" }
 created = "2026-12-21"
 origin = "codified"
 source = "SQLite STRICT Tables; SQLite Quirks, Double-quoted String Literals Are Accepted -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:clippy::disallowed_methods + pack-test:schema:not_strict", uncovered = "dates, booleans and decimals kept as `TEXT` or `INTEGER`, which each reader has to parse", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the SQL set. Reproduced on SQLite 3.45.1: `abc` went into an INTEGER column and came back as text, a STRICT table refused it, and selecting nosuch in double quotes returned the word nosuch."
 +++
 

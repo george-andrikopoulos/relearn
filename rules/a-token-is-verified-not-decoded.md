@@ -6,7 +6,7 @@ home = { kind = "domain", name = "iam" }
 created = "2026-12-12"
 origin = "codified"
 source = "RFC 7519, JSON Web Token; RFC 8725, JSON Web Token Best Current Practices; RFC 7517, JSON Web Key; extended from commits keycloak 068526593d, read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:E0599 + lint:token-decoded-js + pack-test:blackbox:a-token-is-verified-not-decoded", uncovered = "claims read with base64 by hand, and a wrong issuer or key in the configuration", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the IAM set. Every JWT library offers a decode that does not verify, because debugging needs one, and it returns the same claims object the verifying call does. Code that reads a claim cannot tell which of the two produced it."
 +++
 

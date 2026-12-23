@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Every principal is exactly one human or one workload; nothing is shared, and neither borrows the other's credentials [R:a-principal-is-one-human-or-one-workload]
 
+> Partly held by type:E0308 + pack-detector:grants-check:a-principal-is-one-human-or-one-workload where the controls pack is installed; a password that several people share, which every record shows as one user is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from NIST SP 800-53 Rev. 5, AC-2 Account Management, IA-2 Identification and Authentication (Organizational Users) and IA-9 Service Identification and Authentication; CIS Controls v8, Control 5 Account Management.
 
 The audit log, the deprovisioning process and the blast radius all assume that a principal is one
@@ -30,4 +32,4 @@ thing. A shared identity breaks all three together.
 Failure-mode check: **for the last privileged action in this log, can I name the one person or the
 one deployment that took it?**
 
-<!-- relearn:generated v0.1.0 sha256=3670a7cec628a9c24a26d1d996044f54276902eec40191736b3f7b8c62581580 rules=R:a-principal-is-one-human-or-one-workload -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=d65b7cb1358976ae2af87a1cf564711ed4020f1b456d411d8f377c3f8b7e2a5c rules=R:a-principal-is-one-human-or-one-workload -- DO NOT EDIT; regenerate with `relearn build` -->

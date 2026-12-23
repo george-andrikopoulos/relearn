@@ -7,7 +7,7 @@ applies_to = ["rust", "java"]
 created = "2026-09-18"
 origin = "codified"
 source = "Dmitry Vyukov, Intrusive MPSC node-based queue, 1024cores -- where the regime is stated in the algorithm's name and nowhere in its code"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:SingleOwner + lint:RawSingleSidedQueue + type:mpsc::Consumer, not Clone + type:mpsc::Consumer, not Sync", uncovered = "any structure that is not wrapped, such as a HashMap that two threads use", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-09-18 from the same review. The prompt was noticing that the regime of the queue under discussion is carried entirely by four letters in its name: MPSC states the precondition, the implementation contains nothing that enforces it, and a second consumer compiles, links, runs and is wrong."
 +++
 

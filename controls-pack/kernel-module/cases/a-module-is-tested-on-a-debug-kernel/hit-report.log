@@ -1,0 +1,4 @@
+case: loading out-of-tree module taints kernel.
+WARNING: inconsistent lock state
+TAINTED 4608
+LOCKDEP 0

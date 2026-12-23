@@ -6,7 +6,7 @@ home = { kind = "domain", name = "kernel-module" }
 created = "2026-12-21"
 origin = "codified"
 source = "Linux Documentation/kernel-hacking/locking.rst (Unreliable Guide To Locking), Locking Between User Context and Softirqs, Hard IRQ Context, and the minimum-requirements table, at docs.kernel.org -- read 2026-12-21; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21; each wrong form reported by lockdep, and the _bh and irqsave forms clean, on a 7.0.14 debug kernel in a virtual machine, 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:irq_lock.h + lint:irq_shared_lock.cocci", uncovered = "whether a lock's type names every context that takes it, across files", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the kernel-module set. Taken from the kernel's locking guide: a lock shared with a hard interrupt needs spin_lock_irqsave or spin_lock_irq, one shared with a softirq, tasklet or timer needs spin_lock_bh, and process context alone takes a mutex."
 +++
 

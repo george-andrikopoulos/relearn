@@ -6,7 +6,7 @@ home = { kind = "domain", name = "iam" }
 created = "2026-12-12"
 origin = "codified"
 source = "W3C Web Authentication Level 3 (user presence and user verification, the authenticator data flags, UserVerificationRequirement); NIST SP 800-63B-4 (multi-factor cryptographic authenticators)"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:E0308 + lint:user-verification-not-required + pack-test:blackbox:a-passkey-is-two-factors-only-with-uv", uncovered = "an option that is left out, and the registration of a key", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the IAM set. The WebAuthn option defaults to preferred, which lets an authenticator with no PIN or biometric sign anyway, and a relying party that reads only the request it sent, rather than the flags it got back, cannot tell a two-factor sign-in from a one-factor one."
 +++
 

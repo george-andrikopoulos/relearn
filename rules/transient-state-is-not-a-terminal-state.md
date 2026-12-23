@@ -7,7 +7,7 @@ applies_to = ["rust", "java"]
 created = "2026-09-18"
 origin = "codified"
 source = "Dmitry Vyukov, Intrusive MPSC node-based queue, 1024cores; and grivet/mpsc-queue, a C11 implementation whose poll() splits the window out as MPSC_QUEUE_RETRY"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:PollState + type:mpsc::Pop, an exhaustive match + lint:clippy::wildcard_enum_match_arm", uncovered = "a queue of your own that still answers null for both states", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-09-18 alongside the producer-side rule, from the same review that found the low-latency domain holding two reasoning rules and no mechanism vocabulary. This is the half of the Vyukov MPSC queue that its own reputation hides: the algorithm is cited for a wait-free producer, and the consumer-side obligation that pays for it is left in the reader's hands without being named."
 +++
 

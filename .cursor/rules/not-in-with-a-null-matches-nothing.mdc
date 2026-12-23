@@ -6,6 +6,8 @@ alwaysApply: false
 
 # `NOT IN` over a set holding one null returns no rows: use `NOT EXISTS` [R:not-in-with-a-null-matches-nothing]
 
+> Partly held by lint:Relearn_RL01 + lint:CV05 + pack-property:law:unrelated_row_changes_nothing where the controls pack is installed; `<>` over a column that can be null is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from PostgreSQL 19 documentation, Subquery Expressions, NOT IN -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
 
 A comparison with null is neither true nor false, and `WHERE` keeps only true.
@@ -27,4 +29,4 @@ WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id);
 
 Failure-mode check: **what does this filter do with a row where the column is null?**
 
-<!-- relearn:generated v0.1.0 sha256=ac904345227b171f3bf7655164aae0d731ed9e28164bddc4e972a58807db58f8 rules=R:not-in-with-a-null-matches-nothing -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=32dab29c5a5d7d34e0b266dc4062d1b7f6e600e0624ca6aa165df414d2ad189d rules=R:not-in-with-a-null-matches-nothing -- DO NOT EDIT; regenerate with `relearn build` -->

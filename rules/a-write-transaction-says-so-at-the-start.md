@@ -6,7 +6,7 @@ home = { kind = "domain", name = "sql" }
 created = "2026-12-21"
 origin = "codified"
 source = "SQLite Transaction, DEFERRED and IMMEDIATE; SQLite Result Codes, SQLITE_BUSY_SNAPSHOT; PostgreSQL 19 documentation, Transaction Isolation -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; extended from commits gitea a7d313ab9; immich dc3d6eeec, read 2026-12-23; corrected from a run on PostgreSQL 19.0, 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:E0599 + lint:clippy::disallowed_methods", uncovered = "a mail or a slow call inside the transaction", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the SQL set. Reproduced on SQLite 3.45.1 in WAL mode: with a 2 s busy timeout the late write failed in 0.00 s, while a second `BEGIN IMMEDIATE` waited 0.5 s for the first to commit and then succeeded."
 +++
 

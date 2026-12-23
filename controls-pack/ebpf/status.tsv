@@ -1,0 +1,13 @@
+R:a-bounds-check-is-on-the-register-it-guards	pack-test:load-matrix.sh	whether every kernel and compiler it ships with is in the load matrix
+R:a-bpf-loader-holds-cap-bpf-not-root	pack-test:bpf_loader_guard.h	whether the loader includes the guard, and which other capabilities it holds
+R:a-bpf-program-lives-as-long-as-its-last-reference	pack-test:bpf_leftovers.c + lint:attach_without_link.cocci	whether a pinned link is removed with its service, on a path no test stops
+R:a-bpf-program-loads-on-every-kernel-it-ships-to	pack-test:load-matrix.sh	whether the list of kernels holds every kernel it ships to
+R:a-bpf-record-is-defined-once	pack-detector:record-layout.sh + compiler:bpf_record.h	whether a loader in Rust or Go, or a struct under another name, has the same layout
+R:a-dropped-event-is-counted	compiler:bpf_checked.h + lint:drop_uncounted.cocci	whether a drop that is counted reaches the person who reads the data
+R:a-full-map-refuses-the-update	compiler:bpf_checked.h	whether a tested failure is counted or only dropped
+R:a-kernel-field-is-read-through-core	pack-detector:object-gate.sh + lint:raw_kernel_offset.cocci	whether an offset computed before the read came from the build host's headers
+R:a-kfunc-is-probed-on-the-running-kernel	pack-detector:object-gate.sh + pack-test:load-matrix.sh	whether a program that loads without the feature says so
+R:a-kprobe-names-a-symbol-the-compiler-chose	pack-detector:object-gate.sh --maps	whether some calls to the function were inlined and are missed
+R:a-per-cpu-buffer-has-one-user-at-a-time	pack-detector:load-matrix.sh	whether two programs that share a per-CPU map can interrupt each other
+R:a-shared-bpf-counter-is-per-cpu-or-atomic	lint:shared_plain_add.cocci	whether a counter reached through a helper or a pointer is atomic
+R:a-skeleton-is-configured-before-load	lint:skeleton_late_write.cocci	whether a loader outside C, or one that loads in another function, writes too late

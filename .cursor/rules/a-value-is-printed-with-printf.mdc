@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Print a value with `printf '%s\n'`: `echo` reads some of them as options or escapes [R:a-value-is-printed-with-printf]
 
+> Partly held by lint:SC2059 + lint:SC3037 + lint:sg:echo-of-a-value where the controls pack is installed; a backslash in a value in the middle of an `echo` is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits acme.sh 3288c35c, 4756183e; dehydrated 4aa48d3; dkms adc1c43; ohmyzsh a7f4e499; nvm f7280d1; testssl.sh 37dbe14 -- read 2026-12-23.
 
 | `v` holds | `echo "$v"` in bash | in dash, zsh | `printf '%s\n' "$v"` |
@@ -28,4 +30,4 @@ Failure-mode check: **what is printed when this value is `-n`, and when it holds
 
 ShellCheck does not report `echo "$v"` under a bash first line. Splitting is `[R:quote-every-expansion]`.
 
-<!-- relearn:generated v0.1.0 sha256=bae441b573e8422acdaf6f91e184a3e59fbe89a88f12079a6180443dd48927c5 rules=R:a-value-is-printed-with-printf -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=993dc97e101c3f3f09a6d6cd2ef3b99586de7cac77f41fbc009362f60d5a6b8e rules=R:a-value-is-printed-with-printf -- DO NOT EDIT; regenerate with `relearn build` -->

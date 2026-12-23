@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Sign a module with a key the target kernel trusts, and test the load where signatures are enforced [R:a-module-is-signed-for-the-kernel-that-enforces-it]
 
+> Partly held by pack-test:load-enforced.sh + pack-detector:module-gate.sh --signed where the controls pack is installed; whether the image tested is the kernel it ships to, with the keys enrolled there is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Linux Documentation/admin-guide/module-signing.rst and Documentation/admin-guide/tainted-kernels.rst at docs.kernel.org; kernel/module/signing.c at torvalds/linux tag v6.8; the .config of Ubuntu linux-headers-6.8.0-155-generic; /proc/config.gz of WSL 6.6.114.1 -- read, and modinfo run on a module built against the 6.8 headers, 2026-12-21; nothing was signed or loaded; stripping run 2026-12-23 on Ubuntu 7.0.0-56 in a virtual machine, with and without enforcement.
 
 Whether an unsigned module loads is decided by the target machine, not by the build. A test on a
@@ -39,4 +41,4 @@ Failure-mode check: **on the machine this module ships to, what refuses it, and 
 
 Testing through the target's own load path is `[R:verify-through-production-path]`.
 
-<!-- relearn:generated v0.1.0 sha256=8a342320652c37f41bc0d0b5db9a8e715ba1b771b50d4b9eab6ae2a9bcc3d911 rules=R:a-module-is-signed-for-the-kernel-that-enforces-it -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=d4e0e889166e265c59a7bf8531d0ea4c61f9354290e58319f4f97c0b4655b078 rules=R:a-module-is-signed-for-the-kernel-that-enforces-it -- DO NOT EDIT; regenerate with `relearn build` -->

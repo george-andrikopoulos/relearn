@@ -6,7 +6,7 @@ home = { kind = "domain", name = "java" }
 created = "2026-09-19"
 origin = "codified"
 source = "Corrected 2026-12-23 on JDK 25, from the Java Object Serialization Specification on records"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:SerializableClass + lint:BanSerializableRead", uncovered = "an exception class with fields of its own", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-09-19 with the rest of the Java set. It is the sharpest Java instance of a shape this corpus already names in two places -- a second construction path that skips the checks the first one enforces -- and it is the one that is also a remote code execution class, which is why it is stated as a refusal rather than a caution."
 
 [[detector]]

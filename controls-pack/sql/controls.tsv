@@ -1,0 +1,64 @@
+tag	kind	control-id	config-file	covers	uncovered
+a-column-type-is-a-hint-unless-strict	test	schema:not_strict	tests/schema-checks.sqlite.sql	PART	a misspelt column in double quotes, which is read as a string
+a-column-type-is-a-hint-unless-strict	lint	clippy::disallowed_methods	rust/clippy.toml	PART	dates, booleans and decimals kept inside TEXT or INTEGER, and other programs on the same file
+a-column-type-is-a-hint-unless-strict	test	rust:a_table_that_is_not_strict_stops_the_start	rust/tests/laws.rs	PART	dates, booleans and decimals kept inside TEXT or INTEGER, and other programs on the same file
+a-column-type-is-a-hint-unless-strict	test	rust:a_misspelt_column_in_double_quotes_is_refused	rust/tests/laws.rs	PART	dates, booleans and decimals kept inside TEXT or INTEGER, and other programs on the same file
+a-constraint-admits-null	test	schema:null_passes_the_unique	tests/schema-checks.postgres.sql tests/schema-checks.sqlite.sql	PART	a unique index on an expression, a check that says IS NULL about another column, and a foreign key that is null
+a-constraint-admits-null	test	schema:null_passes_the_check	tests/schema-checks.postgres.sql tests/schema-checks.sqlite.sql	PART	a unique index on an expression, a check that says IS NULL about another column, and a foreign key that is null
+a-constraint-admits-null	test	schema:null_may_pass_a_check	tests/schema-checks.postgres.sql tests/schema-checks.sqlite.sql	PART	a unique index on an expression, a check that says IS NULL about another column, and a foreign key that is null
+a-foreign-key-is-checked-only-if-switched-on	lint	clippy::disallowed_methods	rust/clippy.toml	PART	other programs and the sqlite3 shell on the same file
+a-foreign-key-is-checked-only-if-switched-on	test	rust:an_orphan_is_refused	rust/tests/laws.rs	PART	other programs and the sqlite3 shell on the same file
+a-foreign-key-is-checked-only-if-switched-on	test	schema:orphan	tests/schema-checks.sqlite.sql tests/schema-checks.postgres.sql	PART	a session that runs with session_replication_role = replica
+a-foreign-key-is-checked-only-if-switched-on	test	schema:constraint_not_validated_or_not_enforced	tests/schema-checks.sqlite.sql tests/schema-checks.postgres.sql	PART	a session that runs with session_replication_role = replica
+a-join-multiplies-before-it-sums	lint	Relearn_RL05	.sqlfluff sqlfluff-relearn	PART	one join that multiplies the sum of its own left table; it also reports two joins that only look something up
+a-join-multiplies-before-it-sums	property	law:unrelated_row_changes_nothing	tests/db_laws.py	PART	queries that no test hands to the law
+a-migration-is-tested-on-old-data	lint	adding-required-field	.squawk.toml	PART	duplicates, values that break a new check, and seed rows
+a-migration-is-tested-on-old-data	test	law:upgraded_equals_new	tests/db_laws.py	PART	awkward rows that nobody put into the kept database
+a-migration-runs-whole-or-not-at-all	property	law:every_fault_can_be_repeated	tests/db_laws.py	PART	a migration that nobody hands to the law, and one that was edited after a database ran it
+a-migration-runs-whole-or-not-at-all	test	rust:a_step_that_fails_halfway_leaves_nothing_and_a_newer_file_is_refused	rust/src/lib.rs	PART	a migration that was edited after a database ran it
+a-migration-runs-whole-or-not-at-all	test	rust:eight_programs_starting_together_migrate_once	rust/src/lib.rs	PART	a migration that was edited after a database ran it
+a-read-then-write-is-one-transaction	property	law:two_at_once_add_up	tests/db_laws.py	PART	each decision needs its own call of the law
+a-read-then-write-is-one-transaction	test	rust:concurrent_withdrawals_add_up	rust/src/lib.rs	PART	a value read with Db::read and written later with Db::write
+a-schema-change-takes-a-lock	lint	require-lock-timeout	.squawk.toml	PART	a lock and a backfill in one transaction, a lock timeout on a concurrent index, and databases other than PostgreSQL
+a-schema-change-takes-a-lock	lint	require-concurrent-index-creation	.squawk.toml	PART	a lock and a backfill in one transaction, a lock timeout on a concurrent index, and databases other than PostgreSQL
+a-schema-change-takes-a-lock	lint	constraint-missing-not-valid	.squawk.toml	PART	a lock and a backfill in one transaction, a lock timeout on a concurrent index, and databases other than PostgreSQL
+a-schema-change-takes-a-lock	lint	changing-column-type	.squawk.toml	PART	a lock and a backfill in one transaction, a lock timeout on a concurrent index, and databases other than PostgreSQL
+a-schema-change-takes-a-lock	lint	adding-field-with-default	.squawk.toml	PART	a lock and a backfill in one transaction, a lock timeout on a concurrent index, and databases other than PostgreSQL
+a-schema-change-takes-a-lock	lint	adding-foreign-key-constraint	.squawk.toml	PART	a lock and a backfill in one transaction, a lock timeout on a concurrent index, and databases other than PostgreSQL
+a-schema-change-takes-a-lock	lint	adding-not-nullable-field	.squawk.toml	PART	a lock and a backfill in one transaction, a lock timeout on a concurrent index, and databases other than PostgreSQL
+a-statement-has-a-limit-on-its-parameters	type	E0716	rust/src/lib.rs	PART	ids that belong in a join
+a-statement-has-a-limit-on-its-parameters	test	rust:a_list_of_seventy_thousand_is_one_parameter	rust/src/lib.rs	PART	ids that belong in a join
+a-statement-has-a-limit-on-its-parameters	test	law:takes_a_long_list	tests/db_laws.py	PART	list queries that no test hands to the law
+a-table-rebuild-can-delete-the-children	test	rust:a_rebuild_keeps_the_children_and_one_that_loses_them_is_undone	rust/src/lib.rs	PART	a migration run by another program
+a-table-rebuild-can-delete-the-children	test	law:upgraded_equals_new	tests/db_laws.py	PART	child tables that are not named, or are empty in the kept database
+a-value-is-bound-never-spliced	type	E0716	rust/src/lib.rs	PART	a column name bound as a value (ORDER BY ?), and % in a LIKE value
+a-value-is-bound-never-spliced	lint	clippy::disallowed_methods	rust/clippy.toml	PART	a column name bound as a value (ORDER BY ?), and % in a LIKE value
+a-write-checks-how-many-rows-it-changed	lint	unused_must_use	rust/src/lib.rs	PART	count() whose number is then not compared
+a-write-checks-how-many-rows-it-changed	lint	clippy::let_underscore_must_use	rust/clippy.toml	PART	count() whose number is then not compared
+a-write-checks-how-many-rows-it-changed	lint	Relearn_RL09	.sqlfluff sqlfluff-relearn	PART	a WHERE that is wrong
+a-write-checks-how-many-rows-it-changed	test	law:nothing_matched_is_reported	tests/db_laws.py	PART	writes that no test hands to the law
+a-write-transaction-says-so-at-the-start	type	E0599	rust/src/lib.rs	PART	slow work or a mail inside the closure, which a retry repeats
+a-write-transaction-says-so-at-the-start	lint	clippy::disallowed_methods	rust/clippy.toml	PART	slow work or a mail inside the closure, which a retry repeats
+an-aggregate-over-nothing-is-null	lint	Relearn_RL03	.sqlfluff sqlfluff-relearn	PART	max, min and avg, and groups that do not appear
+an-aggregate-over-nothing-is-null	test	law:answers_with_no_data	tests/db_laws.py	PART	queries that no test hands to the law
+an-index-is-used-only-if-the-plan-says-so	test	schema:foreign_key_with_no_index_on_the_child	tests/schema-checks.postgres.sql tests/schema-checks.sqlite.sql	PART	a query whose plan nobody pinned, and a plan that changes with the data
+an-index-is-used-only-if-the-plan-says-so	test	law:no_scan	tests/db_laws.py	PART	a query whose plan nobody pinned, and a plan that changes with the data
+an-index-is-used-only-if-the-plan-says-so	lint	Relearn_RL10	.sqlfluff sqlfluff-relearn	PART	a type mismatch, and an index whose first column is not tested; it also reports a column with an expression index
+an-outer-join-is-undone-by-where	lint	Relearn_RL02	.sqlfluff sqlfluff-relearn	PART	a column with no table name before it, a condition with OR, and a later inner join
+an-outer-join-is-undone-by-where	lint	Relearn_RL07	.sqlfluff sqlfluff-relearn	PART	a column with no table name before it, a condition with OR, and a later inner join
+an-outer-join-is-undone-by-where	property	law:lonely_parent_appears	tests/db_laws.py	PART	queries that no test hands to the law
+not-in-with-a-null-matches-nothing	lint	Relearn_RL01	.sqlfluff sqlfluff-relearn	PART	<> over a nullable column, and a null inside a bound list
+not-in-with-a-null-matches-nothing	lint	CV05	.sqlfluff	PART	<> over a nullable column, and a null inside a bound list
+not-in-with-a-null-matches-nothing	property	law:unrelated_row_changes_nothing	tests/db_laws.py	PART	queries that no test hands to the law
+postgres-text-refuses-the-nul	type	E0308	rust/src/lib.rs	PART	a String bound with no DbText in between
+postgres-text-refuses-the-nul	test	law:text_with_a_nul_is_decided	tests/db_laws.py	PART	fields that no test hands to the law
+replace-is-a-delete	lint	Relearn_RL04	.sqlfluff sqlfluff-relearn	PART	SQL inside the program's strings or built by an ORM, and ON DUPLICATE KEY UPDATE
+replace-is-a-delete	property	law:upsert_keeps_the_rest	tests/db_laws.py	PART	upserts that no test hands to the law
+rows-are-locked-in-one-order	lint	Relearn_RL08	.sqlfluff sqlfluff-relearn	PART	single updates in a loop, and tables taken in two orders
+rows-are-locked-in-one-order	test	law:either_order_commits	tests/db_laws.py	PART	pairs of statements that no test pairs
+rows-have-no-order-unless-asked	lint	AM09	.sqlfluff	PART	code that takes the first row of a query with no LIMIT
+rows-have-no-order-unless-asked	lint	Relearn_RL06	.sqlfluff sqlfluff-relearn	PART	code that takes the first row of a query with no LIMIT
+rows-have-no-order-unless-asked	property	law:pages_show_each_row_once	tests/db_laws.py	PART	lists that no test hands to the law
+search-text-is-escaped-for-like	lint	Relearn_RL11	.sqlfluff sqlfluff-relearn	PART	a pattern put together in the program, and an escape that forgets the escape character
+search-text-is-escaped-for-like	property	law:search_text_is_no_pattern	tests/db_laws.py	PART	searches that no test hands to the law
+a-long-name-is-cut-without-an-error	lint	Relearn_RL12	.sqlfluff sqlfluff-relearn	PART	a name that a program or an ORM makes, and the shorter limit of an older Oracle

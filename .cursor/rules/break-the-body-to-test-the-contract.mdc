@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A contract that proves is tested by breaking the body and watching the build refuse it [R:break-the-body-to-test-the-contract]
 
+> Partly held by pack-property:break_body.py where the controls pack is installed; whether a wrong body that is not a constant would also be proved is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), skills/rattle/SKILL.md (Rust habits that fail), skills/rattle/references/large.md (step 12) and rattle/docs/THREAT_MODEL_DETAILS.md (Contracts that mislead) -- read 2026-12-21.
 
 A verdict says the body meets the contract. It cannot say the contract is the right one, and a
@@ -31,4 +33,4 @@ program is not evidence about the right one.
 
 Failure-mode check: **which wrong body did I try, and which goal refused it?**
 
-<!-- relearn:generated v0.1.0 sha256=ac218f4f5be0f28e7aec4a5ac04977a8deccc2fa92ec29dda008098cdc5d819f rules=R:break-the-body-to-test-the-contract -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=92440475967c8ed04940d5f17a0a44ca03f2cdded66fbd3b2ace92850408da4b rules=R:break-the-body-to-test-the-contract -- DO NOT EDIT; regenerate with `relearn build` -->

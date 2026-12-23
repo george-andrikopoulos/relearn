@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Authorization is decided per request, per object, in one place, and anything it cannot answer is a deny [R:authorization-is-per-object-and-fails-closed]
 
+> Partly held by type:E0616 + type:TS2339 + pack-test:blackbox:authorization-is-per-object-and-fails-closed where the controls pack is installed; a policy that is wrong, and a route or list that the test does not name is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from OWASP API Security Top 10 (2023), API1 Broken Object Level Authorization and API5 Broken Function Level Authorization; OWASP Authorization Cheat Sheet; extended from commits keycloak f2326fc9f4, 6619484c65, f115df863f; authentik 5a185bbb5; gitea a5a323ccc; authelia b8985b57b, b6d1d60ba, read 2026-12-23; extended from commits supabase auth b6878c2; next-auth d008b9b7, read 2026-12-23.
 
 Knowing who the caller is answers nothing about what they may do. Every request that reaches a
@@ -40,4 +42,4 @@ and the default answer is no.
 
 Failure-mode check: **if I change the ID in this request to one I do not own, which line says no?**
 
-<!-- relearn:generated v0.1.0 sha256=e1c0d3968a1e716f68d28c8f0bd920199e0df667e59a8ac71881dbda7fe434e3 rules=R:authorization-is-per-object-and-fails-closed -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=2663fdfb58c34e1563b7350ed232b07f4a35f898dd577d5140cd263d413c4078 rules=R:authorization-is-per-object-and-fails-closed -- DO NOT EDIT; regenerate with `relearn build` -->

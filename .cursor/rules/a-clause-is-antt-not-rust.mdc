@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Inside a clause's braces the language is AnTT: naturals stop at 0, division by 0 is 0, and a Bool is not a claim [R:a-clause-is-antt-not-rust]
 
+> Partly held by compiler:the prover + pack-detector:rattle_gate.py clauses where the controls pack is installed; whether a well-typed clause means in AnTT what it seems to say in Rust is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), skills/rattle/SKILL.md (How clauses see values), rattle/docs/GUIDE.md (Contracts) and rattle/docs/THREAT_MODEL_DETAILS.md (Contracts that mislead) -- read 2026-12-21.
 
 A clause never runs. It is a proposition about mathematical values, in AnTT's syntax:
@@ -36,4 +38,4 @@ The truncating minus is `[R:no-sentinel-values]` in arithmetic: 0 stands both fo
 Failure-mode check, for each `-` and `/` in a clause: **what does it say when the right side is
 larger, or zero?**
 
-<!-- relearn:generated v0.1.0 sha256=3c688b6a8b35b111974a8dd2e841b0cfcc70c6397708e5de6ac4391928794769 rules=R:a-clause-is-antt-not-rust -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=768d8b8875c380c8d6944df6254316b9708044b0d6f1015227b2fb1a59f369d5 rules=R:a-clause-is-antt-not-rust -- DO NOT EDIT; regenerate with `relearn build` -->

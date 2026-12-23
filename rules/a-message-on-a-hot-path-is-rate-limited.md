@@ -6,7 +6,7 @@ home = { kind = "domain", name = "kernel-module" }
 created = "2026-12-21"
 origin = "codified"
 source = "Linux Documentation/core-api/printk-basics.rst at docs.kernel.org; include/linux/ratelimit_types.h in Ubuntu linux-headers-6.8.0-155-generic; /proc/sys/kernel/printk_ratelimit on WSL 6.6.114.1 -- read 2026-12-21; no flood was reproduced; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:hot_message.cocci", uncovered = "whether a message in a called function, an ioctl or a work item runs at event rate", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the kernel-module set. printk-basics.rst warns that printk on a hot path with a legacy console may cause lockups, because the console flush takes console_sem and can block with interrupts off long enough to trip the hard or soft lockup detector. In 6.8, each _ratelimited call site allows DEFAULT_RATELIMIT_BURST, 10, messages in each DEFAULT_RATELIMIT_INTERVAL, 5 * HZ."
 +++
 

@@ -1,0 +1,1 @@
+if (signature !== expected) refuse();

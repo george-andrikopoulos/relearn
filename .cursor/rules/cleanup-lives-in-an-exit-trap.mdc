@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Clean up in one `trap ... EXIT`, set as soon as there is something to clean [R:cleanup-lives-in-an-exit-trap]
 
+> Partly held by lint:SC2064 + lint:sg:mktemp-without-trap + pack-test:test:leaves-nothing-behind.sh where the controls pack is installed; a background process that nobody stops, and a trap that forgets one of two files is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from bash(1) 5.2, trap -- read, and the examples run on bash 5.2.21, 2026-12-21; extended from commits dokku 8d6a2d3a9; bats-core 87380dc, read 2026-12-23.
 
 ```bash
@@ -30,4 +32,4 @@ trap 'rm -rf -- "${work:?}"' EXIT
 
 Failure-mode check: **if line three fails, what is left behind?**
 
-<!-- relearn:generated v0.1.0 sha256=8b1c7b70401bcf98b3037d9335403664bcfb8ea533ed6cae4d66c2dae56b6346 rules=R:cleanup-lives-in-an-exit-trap -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=c23b8f61a07affa3a055fca744dc7de807091d916d17614e9626c4414474fb18 rules=R:cleanup-lives-in-an-exit-trap -- DO NOT EDIT; regenerate with `relearn build` -->

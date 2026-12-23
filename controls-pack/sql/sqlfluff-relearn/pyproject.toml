@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "sqlfluff-relearn"
+version = "0.1.0"
+description = "SQL rules that sqlfluff 4.6.1 does not have"
+requires-python = ">=3.10"
+dependencies = ["sqlfluff>=4,<5"]
+[project.entry-points.sqlfluff]
+relearn = "sqlfluff_relearn"
+[tool.setuptools]
+py-modules = ["sqlfluff_relearn", "sqlfluff_relearn_rules"]

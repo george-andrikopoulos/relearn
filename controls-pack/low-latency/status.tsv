@@ -1,0 +1,11 @@
+R:a-measurement-matches-the-regime-it-reports	type:measure::Measured<Warm> for a Budget<Cold> + pack-test:machine::Ready refuses	whether the load, the data and the sharing are production's
+R:a-queue-without-a-bound-has-no-overload-behaviour	lint:clippy.toml, unbounded constructors + type:queue::bounded	whether the overload policy is right, and queues that are not a channel
+R:a-structure-keeps-the-regime-it-was-proved-under	type:mpsc::Consumer, not Clone + type:mpsc::Consumer, not Sync	whether any structure other than the pack's queue carries its regime in its type
+R:allocated-is-not-resident	pack-test:usage::Resident, assert_resident	whether a page that no test touched is resident
+R:no-allocation-on-the-hot-path	pack-test:alloc_count::Counting + compiler:a no_std crate without alloc	whether a path that no test ran, or a dependency, allocates
+R:no-coordinated-omission	type:open_loop::Due + lint:clippy.toml, Instant::elapsed	whether a load generator outside this crate sends on a schedule
+R:no-false-sharing-on-a-hot-line	compiler:lines::separate_lines!	whether the fields named are all the fields that different cores write
+R:no-retry-loop-on-a-contended-path	lint:clippy.toml, compare_exchange	whether a dependency retries, and whether an allowed loop is contended
+R:no-syscall-on-a-bounded-path	pack-test:syscalls::assert_no_syscalls	whether a path that no test ran enters the kernel
+R:transient-state-is-not-a-terminal-state	type:mpsc::Pop, an exhaustive match + lint:clippy::wildcard_enum_match_arm	whether a reader that names Retry also treats it as unsettled
+R:verify-ordering-on-the-weakest-target	pack-property:loom	whether each pair of orderings has a model, and a run on the weakest target

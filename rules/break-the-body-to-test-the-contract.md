@@ -6,7 +6,7 @@ home = { kind = "domain", name = "rattle" }
 created = "2026-12-21"
 origin = "codified"
 source = "anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), skills/rattle/SKILL.md (Rust habits that fail), skills/rattle/references/large.md (step 12) and rattle/docs/THREAT_MODEL_DETAILS.md (Contracts that mislead) -- read 2026-12-21"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-property:break_body.py", uncovered = "whether a wrong body that is not a constant would also be proved", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the Rattle set, four days after the language was released. A proof removes doubt about the body and moves all of it onto the statement. The threat model lists dozens of forms of contract that say less than they read and that the compiler accepts with no warning, so the statement needs a check of its own."
 +++
 

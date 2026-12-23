@@ -6,7 +6,7 @@ home = { kind = "domain", name = "kernel-module" }
 created = "2026-12-21"
 origin = "codified"
 source = "Linux Documentation/admin-guide/module-signing.rst and Documentation/admin-guide/tainted-kernels.rst at docs.kernel.org; kernel/module/signing.c at torvalds/linux tag v6.8; the .config of Ubuntu linux-headers-6.8.0-155-generic; /proc/config.gz of WSL 6.6.114.1 -- read, and modinfo run on a module built against the 6.8 headers, 2026-12-21; nothing was signed or loaded; stripping run 2026-12-23 on Ubuntu 7.0.0-56 in a virtual machine, with and without enforcement"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-test:load-enforced.sh + pack-detector:module-gate.sh --signed", uncovered = "whether the image tested is the kernel it ships to, with the keys enrolled there", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the kernel-module set. The WSL 6.6.114.1 kernel has CONFIG_MODULE_SIG unset, so it never checks a signature. Ubuntu's 6.8.0-155-generic sets CONFIG_MODULE_SIG and CONFIG_SECURITY_LOCKDOWN_LSM and leaves CONFIG_MODULE_SIG_FORCE unset, so, as module_sig_check in v6.8 shows, an unsigned module is refused there only when the kernel is locked down, which depends on how the machine boots. A module built out of tree against those headers had no signature fields in modinfo."
 +++
 

@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Done means `bazel build` of the program exited 0: a dev run, an unproved build and a library that builds are not verdicts [R:only-a-program-build-gives-a-verdict]
 
+> Partly held by pack-detector:verdict.sh, hit + pack-detector:rattle_gate.py build where the controls pack is installed; whether a person who says "proved" ran the build that gives a verdict is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), skills/rattle/SKILL.md (The loop), rattle/docs/GUIDE.md and rattle/docs/THREAT_MODEL.md (Known holes) -- read 2026-12-21.
 
 Several commands succeed on a Rattle crate, and they claim different things:
@@ -30,4 +32,4 @@ This is `[R:verdict-survives-the-channel]` for a toolchain with several success 
 Failure-mode check: **which command produced the exit 0 I am about to call proved, and which
 modules did it leave out?**
 
-<!-- relearn:generated v0.1.0 sha256=c0cc36675cd1f21be0352ea4295bb2aaa41ee1029cc3071bb57391d06c697064 rules=R:only-a-program-build-gives-a-verdict -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=33db7c3db49535a0ab6fc58c0fa25aae29d785f63899bf6c0d70f8950d5546a3 rules=R:only-a-program-build-gives-a-verdict -- DO NOT EDIT; regenerate with `relearn build` -->

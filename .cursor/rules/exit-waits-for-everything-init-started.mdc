@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Module exit stops and waits for every timer, work item, thread and RCU callback before freeing what they use [R:exit-waits-for-everything-init-started]
 
+> Partly held by pack-detector:module-gate.sh timer + pack-test:debug kernel in a VM where the controls pack is installed; whether the stop that exit calls waits for the same timer or work, in the right order is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Linux Documentation/RCU/rcubarrier.rst and Documentation/driver-api/basics.rst (the timer_delete_sync and timer_shutdown_sync kernel-doc) at docs.kernel.org; include/linux/timer.h and include/linux/fs.h in Ubuntu linux-headers-6.8.0-155-generic -- read 2026-12-21; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21; reproduced on a 7.0.14 debug kernel in a virtual machine, 2026-12-23: a timer deleted without waiting gave a KASAN use-after-free, a missing rcu_barrier an oops and a panic, and both waiting forms were clean.
 
 Unloading frees the module's code and data at once. Anything that can still call into it, later, on
@@ -44,4 +46,4 @@ Failure-mode check, for each callback the module registers: **after exit returns
 
 A Tokio service has the same shape of problem: `[R:shutdown-waits-for-what-was-started]`.
 
-<!-- relearn:generated v0.1.0 sha256=a15ec626c37bb2ebd9e29b9e9114ed33e5e3709ea1de83de8affcbac3f7bccca rules=R:exit-waits-for-everything-init-started -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=85f0c734cbd37898ba401348390905ea14a10913ad0baf11725e6f0cdc842a3a rules=R:exit-waits-for-everything-init-started -- DO NOT EDIT; regenerate with `relearn build` -->

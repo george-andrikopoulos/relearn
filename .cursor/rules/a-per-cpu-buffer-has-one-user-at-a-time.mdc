@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A per-CPU map keeps other CPUs out, and does not keep out another program on the same CPU [R:a-per-cpu-buffer-has-one-user-at-a-time]
 
+> Partly held by pack-detector:load-matrix.sh where the controls pack is installed; whether two programs that share a per-CPU map can interrupt each other is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits falcosecurity/libs 4bbd7852, a3b62311, c8036ab2; tetragon 75469da95, 3653256d4; tracee 35bd8c1b; opentelemetry-ebpf-profiler 83655bb; kernel/trace/bpf_trace.c in the 7.0 source -- read 2026-12-23. Reproduced the same day in virtual machines on kernels 6.1, 6.6, 6.12 and 7.0.0-56 with clang 21.1.8.
 
 A program too big for its 512-byte stack builds its event in a per-CPU map. That is safe from the other
@@ -45,4 +47,4 @@ record are still its own?**
 
 A counter shared between CPUs is `[R:a-shared-bpf-counter-is-per-cpu-or-atomic]`.
 
-<!-- relearn:generated v0.1.0 sha256=918fe85d7f9cd9f0a11c9f1c145de2b1eb468c98b048a94126d11a5c7ecef686 rules=R:a-per-cpu-buffer-has-one-user-at-a-time -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=cf07a9d841ee572d4177c0242b7e7bd969087c543f563899c7c0163b81d5bc53 rules=R:a-per-cpu-buffer-has-one-user-at-a-time -- DO NOT EDIT; regenerate with `relearn build` -->

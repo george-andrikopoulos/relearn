@@ -1,0 +1,25 @@
+tag	kind	control-id	config-file	covers	uncovered
+R:a-clause-is-antt-not-rust	compiler	the prover	workspace.bazelrc	PART	a clause of the wrong type; not one that is well typed and says something else
+R:a-clause-is-antt-not-rust	detector	rattle_gate.py clauses	rattle_gate.py	PART	`≡ a - b`, `≡ a / b` and `≡ a % b` with no bound in the function's clauses; not a difference deeper in a term, nor `^`
+R:a-fact-crosses-a-call-only-if-stated	compiler	the prover	workspace.bazelrc	PART	refuses the caller and names the open goal; the hours spent on tactics before that are not covered
+R:a-foreign-contract-is-an-axiom	compiler	the prover, axioms =	workspace.bazelrc	PART	foreign code that no axiom entry allows; the contract itself is believed
+R:a-foreign-contract-is-an-axiom	detector	verdict.sh, axioms.lock	verdict.sh	PART	a new or changed axiom; a person must have read the list that is committed
+R:a-name-in-a-clause-pattern-binds	detector	rattle_gate.py patterns	rattle_gate.py	PART	capitals, literals with a suffix or a sign, quotes and unspaced operators; not a misspelled constructor, which looks like a variable
+R:a-proof-never-weakens-the-claim	detector	rattle_gate.py weaken	rattle_gate.py	PART	clauses, marks, specs and build entries that were there at the base; not a claim moved to another crate, nor one made weaker through a definition outside specs/ and lemmas/
+R:a-rattle-name-is-copied-not-guessed	compiler	the prover	workspace.bazelrc	PART	refuses an unknown name; the runs that a guess costs are not covered
+R:a-rattle-panic-runs-no-destructor	compiler	the prover, #![never_panics]	workspace.bazelrc	PART	crates with the mark; not an overflowed stack or a kill
+R:a-rattle-panic-runs-no-destructor	detector	rattle_gate.py roots	rattle_gate.py	PART	a root without the mark, and the names that catch an unwind; not state that relies on Drop
+R:a-value-is-linear-until-it-is-drop	compiler	the prover	workspace.bazelrc	PART	a linear value that is lost; not one that was made droppable
+R:a-value-is-linear-until-it-is-drop	detector	rattle_gate.py obligations	rattle_gate.py	PART	the types that the project lists
+R:a-verdict-bounds-no-stack-or-time	test	run-largest.sh	run-largest.sh	PART	the inputs it is given, on the machine it runs on
+R:a-verdict-is-of-the-sources-it-read	detector	verdict.sh, a dirty tree	verdict.sh	PART	uncommitted text in the checkout; not a forged entry in a shared cache
+R:a-verdict-is-of-the-sources-it-read	detector	verdict.sh, a file saved during the build	verdict.sh	PART	a tracked file written during the build, by its time; not one whose time was set back
+R:an-operator-is-an-obligation-not-a-check	compiler	the prover	workspace.bazelrc	PART	crates that are proved; a build with proofs off, and an unproved caller, are not covered
+R:break-the-body-to-test-the-contract	property	break_body.py	break_body.py	PART	lazy bodies of functions that return an integer, a bool or an Option; not a subtle wrong body
+R:only-a-program-build-gives-a-verdict	detector	rattle_gate.py build	rattle_gate.py	PART	build files; not `--unproved` on a command line
+R:only-a-program-build-gives-a-verdict	detector	verdict.sh, hit	verdict.sh	PART	the program that CI names; not what a person reports after a .dev run
+R:proved-safe-is-not-proved-correct	compiler	the prover, #![total]	workspace.bazelrc	PART	a function that may not end; not one that claims nothing
+R:proved-safe-is-not-proved-correct	detector	rattle_gate.py silent	rattle_gate.py	PART	a public function with no ensures; not an ensures that says little
+R:rattle-is-a-research-preview	detector	rattle_gate.py pin	rattle_gate.py	PART	the commit and the origin; not the choice to deploy it
+R:the-rust-dialect-is-not-rust	detector	rattle_gate.py build	rattle_gate.py	PART	a .rs root with no edition named; not a wrong one
+R:the-rust-dialect-is-not-rust	test	same-output.sh	same-output.sh	PART	the inputs it is given

@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Implementing Serializable adds a constructor that checks nothing [R:serializable-is-a-second-constructor]
 
+> Partly held by lint:SerializableClass + lint:BanSerializableRead where the controls pack is installed; an exception class with fields of its own is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Corrected 2026-12-23 on JDK 25, from the Java Object Serialization Specification on records.
 
 `implements Serializable` is not a marker. It is a second, invisible, public constructor
@@ -50,4 +52,4 @@ serializable.
 Failure-mode check, before adding the interface: **what does this class's constructor check,
 and am I content for a byte stream to skip it?**
 
-<!-- relearn:generated v0.1.0 sha256=390de3eaf6b36a8f8c4a291c03497b12c52f1d8450d2c0fc0a208a9782b75e7c rules=R:serializable-is-a-second-constructor -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=ee1269af2e21fd371eb81e37d1457e08c96b3618131dba13d316e135dcb5fa9a rules=R:serializable-is-a-second-constructor -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Measure elapsed time with System.nanoTime(), and compare by subtracting [R:elapsed-time-is-a-nanotime-difference]
 
+> Partly held by type:Deadline + lint:RawClock where the controls pack is installed; a time that arrives as a number from a file, a library or another host is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits kafka dedacd06e4; netty 985656314; tomcat 4e27e0086f, 363edc980c; jetty.project c34483e52b; flink 3c789bf937; elasticsearch ea7df12e5ea; grpc-java bd87b3f73 -- read 2026-12-23.
 
 The wall clock is set, corrected and stopped with the virtual machine. `nanoTime` only counts.
@@ -34,4 +36,4 @@ Failure-mode check: **if the clock were set back one hour now, what would this c
 Python and JavaScript say the same in `[R:a-datetime-carries-its-zone]` and
 `[R:a-date-string-says-its-zone]`. No sentinel value: `[R:no-sentinel-values]`.
 
-<!-- relearn:generated v0.1.0 sha256=242c667a119c9b3df1f50a868bb03625a46355706727bb2f87e10bef587ad2ac rules=R:elapsed-time-is-a-nanotime-difference -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=f5a9de160691a8c7e3e5a7e71960eb2b2bc25a4a4aca94aa2079a971abcf75b6 rules=R:elapsed-time-is-a-nanotime-difference -- DO NOT EDIT; regenerate with `relearn build` -->

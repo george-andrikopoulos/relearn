@@ -6,7 +6,7 @@ home = { kind = "domain", name = "rattle" }
 created = "2026-12-21"
 origin = "codified"
 source = "anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), rattle/docs/GUIDE.md (Operators need proofs, Skipping proofs), rattle/docs/REFERENCE.md and rattle/tests/dialect/README.md -- read 2026-12-21"
-status = { kind = "active" }
+status = { kind = "partial", by = "compiler:the prover", uncovered = "whether a build with proofs off, or an unproved caller, reaches the code", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the Rattle set, four days after the language was released. The same expression, xs[i], aborts on a bad index in one module and reads memory in the next, depending on the module's dialect and the build's flags. Rust's rule that safe code cannot corrupt memory holds here only once the proofs have been checked."
 +++
 

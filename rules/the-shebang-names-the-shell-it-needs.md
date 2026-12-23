@@ -6,7 +6,7 @@ home = { kind = "domain", name = "shell" }
 created = "2026-12-21"
 origin = "codified"
 source = "ShellCheck SC3010, SC3040 and SC3043; Google Shell Style Guide, Which Shell to Use -- read, and the examples run on bash 5.2.21, 2026-12-21"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:SC3010 + lint:SC1017 + lint:sg:sh-runs-a-script", uncovered = "a caller that is no shell script, such as `package.json` or cron", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the shell set. Reproduced on Ubuntu 24.04: under dash, `if [[ a == a ]]` printed `not found` and took the else branch, `set -o pipefail` was refused, and a script with CRLF endings failed with a message about a missing file."
 +++
 

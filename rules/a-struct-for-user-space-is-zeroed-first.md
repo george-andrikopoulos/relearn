@@ -6,7 +6,7 @@ home = { kind = "domain", name = "kernel-module" }
 created = "2026-12-21"
 origin = "codified"
 source = "The .config of Ubuntu linux-headers-6.8.0-155-generic and /proc/config.gz of WSL 6.6.114.1-microsoft-standard-WSL2 -- read, and the program below run as userspace C built with gcc 13.3.0 under WSL, 2026-12-21; extended from commits rtw88 caa6a79, read 2026-12-23; the copies run in a module on a 7.0.14 debug kernel in a virtual machine, gcc 15.2.0, 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "compiler:uapi_record.h + lint:smatch", uncovered = "whether a struct filled in another function, or outside the markers, is zeroed", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the kernel-module set. A struct of a u8 and a u64, filled after the stack had been dirtied with 0xAA, carried seven 0xAA padding bytes at -O0, both field by field and with a designated initialiser; memset first gave zeros. At -O2 all three happened to give zeros. Ubuntu's 6.8 kernel sets CONFIG_INIT_STACK_ALL_ZERO, which zeroes such padding; the WSL 6.6 kernel sets CONFIG_INIT_STACK_NONE, which does not."
 +++
 

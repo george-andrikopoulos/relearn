@@ -1,0 +1,2 @@
+struct Ticket(u8);
+pub fn spend() -> u8 { let ticket = Ticket(1); let Ticket(n) = ticket; n }
