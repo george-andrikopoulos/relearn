@@ -168,11 +168,14 @@ fn raw_string_open(chars: &[char], at: usize) -> Option<usize> {
 /// (`'a`, `'static`, `'outer:`), which is code.
 fn char_literal_end(chars: &[char], at: usize) -> Option<usize> {
     match chars.get(at + 1)? {
-        '\\' => chars[at + 2..]
+        // The character after the backslash is escaped, so it never closes the
+        // literal: in `'\''` the closing quote is the next one.
+        '\\' => chars
+            .get(at + 3..)?
             .iter()
-            .take(12)
+            .take(11)
             .position(|&c| c == '\'')
-            .map(|p| at + 2 + p),
+            .map(|p| at + 3 + p),
         _ => (chars.get(at + 2) == Some(&'\'')).then_some(at + 2),
     }
 }
@@ -342,6 +345,14 @@ pub(super) fn shell_invokes(lines: &[&str], token: &str) -> bool {
 mod tests {
     use super::*;
     use proptest::prelude::*;
+
+    #[test]
+    fn an_escaped_quote_does_not_close_its_char_literal() {
+        // Without the space rustfmt adds, the scan took `','` for a literal and the
+        // next quote for a string, so the comment after it was read as code.
+        let src = "const Q: [char; 2] = ['\\'','\"'];\n/*\nmod gone;\n*/\n";
+        assert!(!declares_mod(&RustCode::strip(src).lines(), "gone"));
+    }
 
     fn mark(src: &str, name: &str) -> Option<TestMark> {
         rust_fn(&RustCode::strip(src).lines(), name)

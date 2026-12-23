@@ -105,7 +105,7 @@ pub(super) fn dispatch(command: ProbeCommand) -> Result<ExitCode, CliError> {
             let probe = rule
                 .probe()
                 .ok_or_else(|| ProbeCliError::NoProbe(tag.clone()))?; // allow:clone: the error owns the tag it names
-            println!("{}", probe.task().as_str());
+            outln!("{}", probe.task().as_str());
             Ok(ExitCode::SUCCESS)
         }
         ProbeCommand::Judge {
@@ -128,7 +128,7 @@ pub(super) fn dispatch(command: ProbeCommand) -> Result<ExitCode, CliError> {
             let text = fsio::read_probe_text(&results).map_err(ProbeCliError::from)?;
             let rows = parse_results(&text).map_err(ProbeCliError::from)?;
             let (tallies, cost) = tally(&rows, |tag| delivery(library.rules(), tag));
-            print!("{}", render(&tallies, cost));
+            out!("{}", render(&tallies, cost));
             Ok(ExitCode::SUCCESS)
         }
     }
@@ -186,10 +186,10 @@ fn delivery(rules: &[Rule], tag: &RuleTag) -> Delivery {
 
 fn list(rules: &Path) -> Result<ExitCode, CliError> {
     let library = fsio::load_rules(rules)?.validate()?;
-    println!("#tag\thome\tlayer\tworkspace\tchecker");
+    outln!("#tag\thome\tlayer\tworkspace\tchecker");
     for rule in library.rules() {
         if let Some(probe) = rule.probe() {
-            println!(
+            outln!(
                 "{}\t{}\t{}\t{}\t{}",
                 rule.tag().as_str(),
                 HomeSlug::of(rule.home()).as_str(),
@@ -264,6 +264,6 @@ fn judge(args: &Judge<'_>) -> Result<ExitCode, CliError> {
         ),
         None => Default::default(),
     };
-    println!("{verdict}\t{cost}\t{tokens}\t{loaded}\t{invoked}");
+    outln!("{verdict}\t{cost}\t{tokens}\t{loaded}\t{invoked}");
     Ok(ExitCode::SUCCESS)
 }

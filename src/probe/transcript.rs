@@ -61,7 +61,15 @@ impl MicroUsd {
         if point <= 0 {
             return Some(MicroUsd(0));
         }
+        if all.bytes().all(|b| b == b'0') {
+            return Some(MicroUsd(0));
+        }
         let point = usize::try_from(point).ok()?;
+        // The zeros written below are bounded by the text, not by the exponent it
+        // announces: more than 20 of them after a non-zero digit cannot fit in a `u64`.
+        if point > all.len() + 20 {
+            return None;
+        }
         let mut integral: String = all.chars().take(point).collect();
         while integral.len() < point {
             integral.push('0');
@@ -280,4 +288,24 @@ fn read_result(value: &Value, line: usize, session: &mut Session) -> Result<(), 
         session.tokens = Some(total);
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_exponent_is_not_a_size_to_allocate() {
+        // An exponent a tenth of this one took four seconds in a debug build.
+        assert_eq!(MicroUsd::parse_decimal("1e2000000000"), None);
+        assert_eq!(MicroUsd::parse_decimal("0e2000000000"), Some(MicroUsd(0)));
+        assert_eq!(
+            MicroUsd::parse_decimal("0.001e3"),
+            Some(MicroUsd(1_000_000))
+        );
+        assert_eq!(
+            MicroUsd::parse_decimal("1e12"),
+            Some(MicroUsd(1_000_000_000_000_000_000))
+        );
+    }
 }

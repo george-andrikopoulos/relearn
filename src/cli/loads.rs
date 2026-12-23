@@ -117,34 +117,34 @@ pub(super) fn run(args: &LoadsArgs) -> Result<ExitCode, CliError> {
 
     let report = read(log.events(), window, &expected(&library), &homes);
 
-    println!(
+    outln!(
         "window {since} to {until}: {} home load(s), {} other load(s) skipped",
         report.in_window(),
         log.ignored()
     );
-    println!("\nLOADED  HOME                                LOCATION        COUNT");
+    outln!("\nLOADED  HOME                                LOCATION        COUNT");
     for (home, location, count) in report.loaded_rows() {
-        println!(
+        outln!(
             "        {:<35} {:<15} {count}",
             home.as_str(),
             location.as_str()
         );
     }
-    println!();
+    outln!();
     for finding in report.findings() {
-        println!("{finding}");
+        outln!("{finding}");
     }
     Ok(match report.outcome() {
         Outcome::Clean => {
-            println!("ok: no findings");
+            outln!("ok: no findings");
             ExitCode::SUCCESS
         }
         Outcome::Findings => {
-            println!("{} finding(s)", report.findings().len());
+            outln!("{} finding(s)", report.findings().len());
             ExitCode::from(1)
         }
         Outcome::Unchecked => {
-            println!(
+            outln!(
                 "UNCHECKED: no relearn home loaded in the window. Either nothing loaded, or the \
                  load-log hook is not registered; a report cannot tell those apart, so it is not a pass."
             );

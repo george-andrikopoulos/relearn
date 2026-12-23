@@ -53,6 +53,9 @@ use crate::rule::{
 };
 use crate::scrub::{ScrubError, TermList};
 
+#[macro_use]
+mod out;
+
 mod budget;
 mod loads;
 mod probe;
@@ -84,7 +87,7 @@ struct Cli {
 /// allocation and a layer of indirection to buy nothing measurable, which is the
 /// shape `[R:measure-cost-per-task]` exists to refuse — and an unexamined lint
 /// obeyed is as much an unverified claim as an unexamined lint suppressed.
-#[allow(clippy::large_enum_variant)]
+#[allow(clippy::large_enum_variant, reason = "built once per process")]
 #[derive(Debug, Subcommand)]
 enum Command {
     /// Validate the rule library and write nothing; non-zero exit on any failure.
@@ -1310,7 +1313,7 @@ fn controls(
             .location()
             .map(|loc| format!("{}:{}", loc.root(), loc.artefact().primary()))
             .unwrap_or_default();
-        println!(
+        outln!(
             "{:<18}  {}  {}:{}  [{}] {}",
             row.verdict().label(),
             row.tag(),
@@ -1321,7 +1324,7 @@ fn controls(
         );
     }
     for stale in resolution.unclaimed() {
-        println!("STALE_MAP_ENTRY     {stale}  — controls map places it and no rule names it");
+        outln!("STALE_MAP_ENTRY     {stale}  — controls map places it and no rule names it");
     }
     // Reported, never graded: the rule does not name the control yet, and
     // naming it is a status change that is the operator's to make.
@@ -1332,7 +1335,7 @@ fn controls(
             p.location().artefact().primary()
         );
         if p.is_open() {
-            println!(
+            outln!(
                 "PROPOSED            {}  {}  [{}] {}: {}",
                 p.tag(),
                 p.control(),
@@ -1341,7 +1344,7 @@ fn controls(
                 p.verdict()
             );
         } else {
-            println!(
+            outln!(
                 "STALE_PROPOSAL      {}  {}  [{}] {}",
                 p.tag(),
                 p.control(),
@@ -1375,15 +1378,15 @@ fn controls(
     );
     Ok(match resolution.outcome() {
         Outcome::Pass => {
-            println!("PASS: {summary}");
+            outln!("PASS: {summary}");
             ExitCode::SUCCESS
         }
         Outcome::Fail => {
-            println!("FAIL: {summary}");
+            outln!("FAIL: {summary}");
             ExitCode::FAILURE
         }
         Outcome::Disarmed => {
-            println!("DISARMED (exit 2, not a pass): {summary}");
+            outln!("DISARMED (exit 2, not a pass): {summary}");
             ExitCode::from(2)
         }
     })
@@ -1421,7 +1424,7 @@ fn check(rules: &Path) -> Result<(), CliError> {
     files.extend(repo.iter().map(|(f, r)| emit::hooks::Swept::hook(f, r)));
     let matches = emit::hooks::self_matches(&validated, &files);
     for m in &matches {
-        println!(
+        outln!(
             "self-match: detector `{}` fires on {}",
             m.detector(),
             m.file()
@@ -1432,7 +1435,7 @@ fn check(rules: &Path) -> Result<(), CliError> {
             count: matches.len(),
         });
     }
-    println!(
+    outln!(
         "ok: {} rule(s) validated; every detector's fixtures pass, and none fires on a rule file or an emitted file",
         validated.len()
     );
@@ -1631,7 +1634,7 @@ fn build(
     let files = emit_selected(&validated, targets, layer, form);
     refuse_an_empty_rules_layer(targets, home, layer, &files)?;
     let written = fsio::write_all(out, &files)?;
-    println!("wrote {written} file(s) under {}", out.display());
+    outln!("wrote {written} file(s) under {}", out.display());
     Ok(())
 }
 
@@ -1656,13 +1659,13 @@ fn verify(
 
     let drifted: Vec<_> = reports.iter().filter(|r| !r.status().is_clean()).collect();
     if drifted.is_empty() {
-        println!("ok: {} generated file(s) up to date", reports.len());
+        outln!("ok: {} generated file(s) up to date", reports.len());
         return Ok(ExitCode::SUCCESS);
     }
     for report in &drifted {
-        println!("{}: {}", report.path().as_str(), report.status());
+        outln!("{}: {}", report.path().as_str(), report.status());
     }
-    println!(
+    outln!(
         "{} of {} generated file(s) drifted",
         drifted.len(),
         reports.len()
@@ -1830,7 +1833,7 @@ fn new_rule(args: NewRule<'_>) -> Result<(), CliError> {
 
     let document = to_document(&rule);
     if args.dry_run {
-        print!("{document}");
+        out!("{document}");
         return Ok(());
     }
 
@@ -1856,7 +1859,7 @@ fn new_rule(args: NewRule<'_>) -> Result<(), CliError> {
 
     let editable = EditableRule::of(&rule).map_err(CliError::NotEditable)?;
     let path = fsio::write_rule(args.rules, &editable)?;
-    println!(
+    outln!(
         "wrote {} — run `relearn check` before you trust it",
         path.display()
     );
@@ -1883,7 +1886,7 @@ fn adopt(rules: &Path, tag: &str, on: &str) -> Result<(), CliError> {
 
     let editable = EditableRule::of(&adopted).map_err(CliError::NotEditable)?;
     let path = fsio::write_rule(rules, &editable)?;
-    println!(
+    outln!(
         "adopted {} — a local fork now, recorded in {}",
         tag.as_str(),
         path.display()
@@ -1936,8 +1939,8 @@ fn pull(
     let pulled =
         PulledRule::of(upstream_rule, existing, from, on).map_err(CliError::NotPullable)?;
 
-    println!("{}", to_document(pulled.rule()));
-    println!(
+    outln!("{}", to_document(pulled.rule()));
+    outln!(
         "This is exactly what would land in {}, as a cache: it will compile into your \
          instruction layer like your own rules, and the write path will refuse to let you \
          edit it. `adopt` is how you take a deliberate fork instead.",
@@ -1945,7 +1948,7 @@ fn pull(
     );
 
     if !confirm {
-        println!("Nothing written. Re-run with --confirm to write it.");
+        outln!("Nothing written. Re-run with --confirm to write it.");
         return Ok(ExitCode::SUCCESS);
     }
 
@@ -1963,7 +1966,7 @@ fn pull(
         }
         other => unreachable!("a pull mints a cache, not {other:?}"),
     };
-    println!(
+    outln!(
         "pulled {} from {held} — written to {}",
         tag.as_str(),
         path.display()
@@ -2006,7 +2009,7 @@ fn pull_all(
     let plan = Plan::of(&held, &corpus, from, on, &audience, prune);
 
     for pulled in plan.take() {
-        println!("take     {}", pulled.rule().tag().as_str());
+        outln!("take     {}", pulled.rule().tag().as_str());
     }
     for pulled in plan.refresh() {
         let to = pulled
@@ -2014,17 +2017,17 @@ fn pull_all(
             .authority()
             .version()
             .map_or_else(String::new, |v| format!(" → revision {v}"));
-        println!("refresh  {}{to}", pulled.rule().tag().as_str());
+        outln!("refresh  {}{to}", pulled.rule().tag().as_str());
     }
     for cache in plan.drop() {
-        println!("drop     {} ({})", cache.tag().as_str(), cache.why());
+        outln!("drop     {} ({})", cache.tag().as_str(), cache.why());
     }
     // Printed last and always: what a bulk command did **not** do is the half a
     // reader cannot reconstruct, and the half that is silent by default.
     for (tag, why) in plan.skipped() {
-        println!("keep     {} ({})", tag.as_str(), why.as_str());
+        outln!("keep     {} ({})", tag.as_str(), why.as_str());
     }
-    println!(
+    outln!(
         "\n{} to take, {} to refresh, {} to drop, {} left alone.",
         plan.take().len(),
         plan.refresh().len(),
@@ -2032,7 +2035,7 @@ fn pull_all(
         plan.skipped().len()
     );
     if prune == Prune::Keep && plan.drop().is_empty() {
-        println!("Nothing is removed without --prune.");
+        outln!("Nothing is removed without --prune.");
     }
     // **The one action here with no inverse, said before it is taken.** A cache
     // dropped because upstream *retired* the rule cannot be pulled again —
@@ -2044,7 +2047,7 @@ fn pull_all(
         .filter(|cache| cache.unwanted() == Unwanted::RetiredUpstream)
         .count();
     if irreversible > 0 {
-        println!(
+        outln!(
             "{irreversible} of these were retired upstream: dropping one cannot be undone by \
              pulling again, because a retired rule is refused. `adopt` first if you hold \
              evidence upstream does not."
@@ -2052,11 +2055,11 @@ fn pull_all(
     }
 
     if plan.is_empty() {
-        println!("Nothing to do.");
+        outln!("Nothing to do.");
         return Ok(ExitCode::SUCCESS);
     }
     if !confirm {
-        println!("Nothing written. Re-run with --confirm to apply this.");
+        outln!("Nothing written. Re-run with --confirm to apply this.");
         return Ok(ExitCode::SUCCESS);
     }
 
@@ -2066,11 +2069,11 @@ fn pull_all(
     })?;
     for pulled in plan.take().iter().chain(plan.refresh()) {
         let path = fsio::write_cache(rules, pulled)?;
-        println!("wrote   {}", path.display());
+        outln!("wrote   {}", path.display());
     }
     for cache in plan.drop() {
         let path = fsio::remove_cache(rules, cache)?;
-        println!("removed {}", path.display());
+        outln!("removed {}", path.display());
     }
     Ok(ExitCode::SUCCESS)
 }
@@ -2197,23 +2200,23 @@ fn contribute(
     // machine, and refusing would make it permanently unpublishable.
     let dangling = contribute::dangling_citations(rule, &published_tags(out)?, &library);
     if !dangling.is_empty() {
-        println!(
+        outln!(
             "Note: this rule cites {} tag(s) the destination does not carry.",
             dangling.len()
         );
         for (tag, why) in &dangling {
-            println!("  {:<34} {}", tag.as_str(), why.as_str());
+            outln!("  {:<34} {}", tag.as_str(), why.as_str());
         }
-        println!(
+        outln!(
             "A subscriber taking this rule will see them as dangling references, and `lint` \
              makes those fatal at its default threshold.\n"
         );
     }
 
-    println!("{}", contribution.what_would_leave(version));
+    outln!("{}", contribution.what_would_leave(version));
 
     if !confirm {
-        println!(
+        outln!(
             "Nothing written. {} term(s) checked and none found; the matcher cannot judge \
              whether this text identifies someone without naming them.\n\
              Re-run with --confirm to write it.",
@@ -2230,7 +2233,7 @@ fn contribute(
     // 2026-09-13 this was a bare `fs::write` with no check at all — publishing
     // over an existing rule destroyed it silently.
     let path = fsio::write_contribution(out, &tag, &contribution.to_document(version))?;
-    println!(
+    outln!(
         "written to {} — nothing has been transmitted; publishing it is a pull request you open yourself",
         path.display()
     );
@@ -2278,8 +2281,8 @@ fn report(
     let report = Report::of(&library, install, generated);
     let document = report.to_toml();
 
-    println!("{document}");
-    println!(
+    outln!("{document}");
+    outln!(
         "{} observation(s). Nothing else leaves: no title, no incident, no body, no path, \
          no name, no day-level date.\n\
          The aggregate publishes no count until {} distinct installs have reported it.",
@@ -2288,7 +2291,7 @@ fn report(
     );
 
     if !confirm {
-        println!("Nothing written. Re-run with --confirm to write it into the clone.");
+        outln!("Nothing written. Re-run with --confirm to write it into the clone.");
         return Ok(ExitCode::SUCCESS);
     }
 
@@ -2301,7 +2304,7 @@ fn report(
         path: path.clone(), // allow:clone: as above — the success line prints the path the error would have owned
         source,
     })?;
-    println!(
+    outln!(
         "written to {} — nothing has been transmitted. Publishing it is a pull request you open, \
          and note that the commit itself records a day-level date even though this file does not.",
         path.display()
@@ -2408,8 +2411,8 @@ fn aggregate(clone: &Path, generated: &str, confirm: bool) -> Result<ExitCode, C
     let aggregate =
         Aggregate::of(documents.iter().map(String::as_str)).map_err(CliError::Aggregate)?;
     let document = aggregate.to_toml(generated);
-    println!("{document}");
-    println!(
+    outln!("{document}");
+    outln!(
         "{} rule(s) published from {} install(s); {} withheld below the floor of {}.",
         aggregate.rows().len(),
         aggregate.installs(),
@@ -2418,7 +2421,7 @@ fn aggregate(clone: &Path, generated: &str, confirm: bool) -> Result<ExitCode, C
     );
 
     if !confirm {
-        println!("Nothing written. Re-run with --confirm to write aggregate.toml into the clone.");
+        outln!("Nothing written. Re-run with --confirm to write aggregate.toml into the clone.");
         return Ok(ExitCode::SUCCESS);
     }
 
@@ -2427,7 +2430,7 @@ fn aggregate(clone: &Path, generated: &str, confirm: bool) -> Result<ExitCode, C
         path: path.clone(), // allow:clone: as above — the success line prints the path the error would have owned
         source,
     })?;
-    println!("written to {}", path.display());
+    outln!("written to {}", path.display());
     Ok(ExitCode::SUCCESS)
 }
 
@@ -2509,7 +2512,7 @@ fn list(
     // matched" rather than "the command produced nothing", which are different
     // facts and only one of them is a bug.
     if format == ListFormat::Tsv {
-        println!("{LIST_TSV_COLUMNS}");
+        outln!("{LIST_TSV_COLUMNS}");
     }
 
     for rule in validated.rules() {
@@ -2521,13 +2524,13 @@ fn list(
             continue;
         }
         match format {
-            ListFormat::Lines => println!(
+            ListFormat::Lines => outln!(
                 "{}  [{}]  {}",
                 rule.tag().as_str(),
                 slug.as_str(),
                 rule.title().as_str()
             ),
-            ListFormat::Tsv => println!("{}", tsv_row(rule, &slug)?),
+            ListFormat::Tsv => outln!("{}", tsv_row(rule, &slug)?),
         }
     }
     Ok(())
@@ -2602,10 +2605,10 @@ fn lint_rules(
     // would be a check whose verdict never reaches the reader, which is the
     // failure `[R:verdict-survives-the-channel]` names.
     if findings.is_empty() {
-        println!("ok: no lint findings");
+        outln!("ok: no lint findings");
     }
     for finding in &findings {
-        println!("{}: {finding}", finding.severity().label());
+        outln!("{}: {finding}", finding.severity().label());
     }
     // Findings below the threshold inform but do not fail the run. The default
     // threshold is `Warning`, so the out-of-the-box behaviour is unchanged.
@@ -2615,12 +2618,12 @@ fn lint_rules(
         .count();
     // The two-number summary: the recurrence count alone is gameable through
     // under-reporting, so it is never shown without its counter (P5).
-    println!("{summary}");
+    outln!("{summary}");
     if !findings.is_empty() {
         // The threshold is named in the summary so a reader of a green log can
         // see *why* a printed warning did not fail the run, rather than having
         // to know the flag's default to interpret the outcome.
-        println!(
+        outln!(
             "{} finding(s), {actionable} fatal at --deny {}",
             findings.len(),
             deny.threshold().label()
@@ -2670,19 +2673,19 @@ fn print_pokes(
             Reach::Reactive => "reactive",
             Reach::Broadcast => "broadcast",
         };
-        println!("poke [{reach}]: {p}");
+        outln!("poke [{reach}]: {p}");
     }
     if pokes.withheld() > 0 {
         // The cap publishes what it held back, for the same reason the
         // aggregate publishes its suppressed count: a throttled run must not
         // read as a quiet one.
-        println!(
+        outln!(
             "{} more broadcast poke(s) withheld by --poke-cap {}",
             pokes.withheld(),
             pokes.cap().get()
         );
     }
-    println!("Pokes are news, not findings: none of them changed the exit code above.");
+    outln!("Pokes are news, not findings: none of them changed the exit code above.");
     Ok(())
 }
 

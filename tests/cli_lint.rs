@@ -116,3 +116,22 @@ fn an_unknown_deny_level_is_rejected_before_anything_is_read() {
     let (ok, _) = lint(&rules, Some("catastrophe"));
     assert!(!ok, "an unknown --deny value must be a parse error");
 }
+
+/// `[R:a-closed-pipe-is-a-normal-end]`: the reader is gone before the first line
+/// is written, and the command still exits with its own verdict.
+#[test]
+fn a_reader_that_has_gone_is_not_a_crash() {
+    let (reader, writer) = std::io::pipe().expect("a pipe");
+    drop(reader);
+    let out = Command::new(env!("CARGO_BIN_EXE_relearn"))
+        .args(["list", "--rules", "rules"])
+        .stdout(writer)
+        .output()
+        .expect("relearn runs");
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+}

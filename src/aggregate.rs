@@ -91,7 +91,7 @@ pub enum AggregateError {
 struct RawReport {
     schema: u32,
     install: String,
-    #[allow(dead_code)]
+    #[allow(dead_code, reason = "read by serde, to refuse a report without it")]
     generated: String,
     #[serde(default)]
     observation: Vec<RawObservation>,
@@ -103,7 +103,7 @@ struct RawObservation {
     rule: String,
     recurrences: String,
     latest: String,
-    #[allow(dead_code)]
+    #[allow(dead_code, reason = "read by serde, to refuse a report without it")]
     status: String,
     #[serde(default)]
     control: Option<String>,
