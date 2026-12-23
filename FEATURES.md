@@ -1190,7 +1190,9 @@ A third pass ran the claims of the rules in every home. `rules/` grew 346 → 39
 edited, of which over 40 claims were wrong, out of date or incomplete. A stronger control for each rule is
 proposed in `docs/control-proposals-2026-12-23.md`; no status has changed.
 
-**Enforced by:** `relearn check` (392 validated) + `tests/house_form.rs` + `tests/corpus.rs` +
+A fourth pass read more projects: `rules/` grew 392 → 467, and two reviewers corrected the new rules before publication.
+
+**Enforced by:** `relearn check` (467 validated) + `tests/house_form.rs` + `tests/corpus.rs` +
 `tests/pack_counts.rs` + `relearn verify` on every output root.
 
 **Not enforced:** that a cited commit says what the rule reports, and that a rule prevents the bug it

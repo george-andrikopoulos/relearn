@@ -134,6 +134,10 @@ their provenance is, rather than being copied here.
   corpus 330 → 346, and the home `shared-state`.
 - [x] **Run the examples that were only read**, in every home: 46 new, 100 edited, corpus 346 → 392, and the home
   `input-output`. What still did not run is under the third pass in the same document.
+- [x] **A fourth pass over more projects**: 75 new rules, corpus 392 → 467, reviewed before publication.
+- [ ] **Measure the short form against the full one.** Opening one Go file loads about 66,000 characters of rules, and
+  `--rules-form digest` about 30,000. Whether it works as well is not known. It spends: George's call.
+- [ ] **The `shell`, `javascript`, `global` and `iam` descriptions are nearly full.** The next rule there means a new home.
 - [ ] **Answer `docs/control-proposals-2026-12-23.md`**: which stronger controls to adopt, and where. George's call.
 - [ ] **The `serializable-is-a-second-constructor` detector treats a record like a class**, and a record's
   constructor does run. Narrow it, with a record as a clean fixture.

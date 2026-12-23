@@ -4,6 +4,7 @@ A dated snapshot. Most rules here were written from documentation. This is what 
 compared with bugs that real projects had to fix. The first pass covered Go, tokio, Rust and unsafe Rust. The
 second, later the same day, covered the other languages and went back to Go and Rust with more projects. The
 third ran the claims of the rules themselves, in every home. A review then opened the diffs behind the new rules.
+A fourth pass read more projects, and its rules were reviewed before they were published.
 
 # First pass
 
@@ -305,3 +306,233 @@ project count that was too high, and those are corrected.
 
 The lesson is about method. The third pass had read titles and messages for most commits, and 17 of 611
 citations did not hold when the diff was opened.
+
+# Fourth pass
+
+## What was read
+
+Four agents read the commit history of further projects, about 122 Go and Rust projects newly cloned, about 50 for
+services, SQL, shell and agent tools, and others for the managed languages and for systems code. A search of commit
+messages found the candidates, and a rule needs diffs from at least three projects. 75 rules are new. Rattle was
+left out: it has one upstream project.
+
+## New rules
+
+**agent-tooling**
+
+| Rule | Claim |
+|---|---|
+| `a-cloned-folder-is-not-trusted` | Load no settings, hooks or environment from a folder until the user has trusted it |
+| `a-file-tool-checks-the-path-after-its-links` | Resolve a path and its links before asking whether it is inside the workspace |
+| `a-stdio-server-owns-its-stdout` | On a stdio transport, only protocol messages go to standard output |
+| `a-stopped-command-takes-its-children` | Stop a command by stopping its whole process group |
+| `a-tool-answer-has-a-size-limit` | Limit what a tool returns, and say in the answer that it was cut |
+| `a-tool-call-keeps-its-result` | Cut, compact and resume a history in whole pairs of tool call and result |
+| `a-tool-call-with-broken-arguments-does-not-run` | Refuse a tool call whose arguments did not arrive whole |
+| `a-tool-name-is-short-and-unique` | Make a tool's name fit the API's limit without losing what tells it apart |
+| `a-tools-failure-goes-back-to-the-model` | Return a tool's failure as a result marked as an error, and read that mark |
+| `an-approval-covers-every-command-in-the-text` | Approve a command line by all of the commands in it, or ask |
+
+**disclosure**
+
+| Rule | Claim |
+|---|---|
+| `a-mask-knows-one-spelling` | Mask a secret in each form it can be printed in, the longest first |
+| `a-secret-is-a-type-that-will-not-print` | Hold a secret in a type whose printed form hides it |
+| `a-secret-is-not-an-argument` | Pass a secret by file, standard input or environment, never as an argument |
+| `a-stored-secret-is-never-read-back` | A settings API accepts a secret and never returns it |
+| `a-url-can-hold-a-password` | Remove the password from a URL before it is logged or put in an error |
+
+**ebpf**
+
+| Rule | Claim |
+|---|---|
+| `a-bpf-timestamp-names-its-clock` | A BPF timestamp is converted with the clock that made it |
+| `a-map-walk-is-not-a-snapshot` | Fetch the next key before you delete this one, and expect a walk to repeat |
+| `a-packet-header-may-not-be-in-the-linear-part` | Pull the headers into the linear part before you read a packet directly |
+| `a-syscall-number-needs-its-abi` | A system-call number means nothing until you know the ABI of the call |
+
+**go**
+
+| Rule | Claim |
+|---|---|
+| `a-duration-keeps-its-unit` | Keep a length of time in time.Duration, and put the unit in the name of every bare number |
+| `a-loop-exit-names-what-it-leaves` | Leave a loop with return or a label: break inside select or switch leaves only the select or switch |
+| `a-time-is-compared-with-equal` | Compare two times with Equal, never with ==, and never as a map key |
+| `a-trim-takes-a-set-of-characters` | Cut a prefix or a suffix with CutPrefix or CutSuffix: Trim, TrimLeft and TrimRight take a set of characters |
+| `an-empty-string-splits-into-one-element` | Test for an empty string before you split it, because Split returns one empty element |
+| `filepath-is-for-this-machine-only` | Use filepath for files on this machine, and path for every name that another system reads |
+
+**go-service**
+
+| Rule | Claim |
+|---|---|
+| `a-fatal-log-runs-no-defer` | Return the error to main: log.Fatal and os.Exit run no deferred call |
+| `a-retry-limit-counts-retries` | Make one first attempt and then loop over the retries, so that the limit means what its name says |
+| `a-started-process-is-waited-for` | Wait for every process that you start, once, and only after you have read its output |
+| `an-address-is-joined-by-the-library` | Join a host and a port with net.JoinHostPort, because an IPv6 address contains colons |
+
+**html**
+
+| Rule | Claim |
+|---|---|
+| `a-layout-follows-the-text-direction` | Use start and end, not left and right |
+| `focus-moves-out-before-a-part-is-hidden` | Move the focus out before you hide a part, and undo the hiding once |
+
+**http-api**
+
+| Rule | Claim |
+|---|---|
+| `a-proxy-removes-the-headers-it-sets` | Delete a client's copy of every header your proxy sets, in every spelling |
+| `a-size-limit-counts-the-unpacked-bytes` | Limit the bytes that come out of the decompressor, not only those that go in |
+| `an-uploaded-file-is-not-a-page-of-yours` | Serve an uploaded file so that a browser cannot run it on your origin |
+
+**iam**
+
+| Rule | Claim |
+|---|---|
+| `a-disabled-account-loses-its-sessions-and-tokens` | Disabling an account or changing its password ends every session and token it has |
+| `a-forks-code-never-runs-with-your-secrets` | Code from a fork runs without your secrets and without a token that can write |
+| `an-answer-does-not-say-who-has-an-account` | Answer the same, in the same time, whether or not the account exists |
+| `an-ldap-bind-needs-a-password` | Refuse an empty password before an LDAP bind |
+| `text-in-an-ldap-filter-is-escaped` | Escape a value for the place in LDAP where it goes: a filter, a name, or neither |
+
+**input-output**
+
+| Rule | Claim |
+|---|---|
+| `a-count-of-zero-ends-the-loop` | Treat a read or a write of zero bytes as an end, because the next call gives zero again |
+| `a-key-marks-where-each-part-ends` | Build a key from several parts so that each part's end can be seen |
+| `a-mapped-file-can-shrink` | Expect a mapped file to shrink, and a write to it to find the disk full |
+| `a-path-prefix-ends-at-a-separator` | Test whether one path lies under another part by part, because /tenant1 is also the start of /tenant1234 |
+| `the-last-block-can-be-full` | Test with an input that fills the last block exactly |
+
+**java**
+
+| Rule | Claim |
+|---|---|
+| `an-int-sum-wraps-without-a-word` | Widen before you multiply or add, and test a limit by subtraction |
+
+**kernel-module**
+
+| Rule | Claim |
+|---|---|
+| `a-field-from-the-wire-declares-its-byte-order` | Declare the byte order of each field from the wire or the disk |
+| `a-large-local-does-not-fit-the-kernel-stack` | Keep a large structure off the kernel stack |
+| `an-allocation-under-a-reclaim-lock-does-no-reclaim` | Allocate without file-system reclaim under a lock that reclaim can take |
+| `an-ioctl-struct-is-the-same-for-32-bit` | Give an ioctl structure one layout, and set compat_ioctl |
+| `every-return-gives-back-the-lock` | Release the lock on every way out of the function |
+| `jiffies-are-compared-with-time-after` | Compare jiffies with time_after, and keep zero out of it |
+
+**low-latency**
+
+| Rule | Claim |
+|---|---|
+| `a-cpu-number-is-not-below-the-cpu-count` | Size a per-CPU table by the highest possible CPU number, not by the count |
+| `a-sleeper-looks-again-after-it-says-it-sleeps` | Say that you sleep, use a full fence, then look at the queue again |
+
+**pyo3**
+
+| Rule | Claim |
+|---|---|
+| `a-long-rust-call-answers-ctrl-c` | Check for signals in a long Rust call |
+| `a-pyclass-says-how-it-pickles` | Give a pyclass its module name and a way to be pickled |
+| `a-rust-thread-pool-does-not-survive-a-fork` | Check the process id before using a Rust thread pool or runtime from Python |
+
+**python**
+
+| Rule | Claim |
+|---|---|
+| `a-bool-passes-as-an-int` | Refuse True where a number is meant |
+| `an-operator-returns-notimplemented` | Return NotImplemented for a type the operator does not know |
+
+**rust-std**
+
+| Rule | Claim |
+|---|---|
+| `an-exit-runs-no-destructor` | Return an ExitCode from main: process::exit runs no destructor |
+| `an-iterator-drops-the-errors-it-is-told-to-skip` | Collect into a Result: flat_map, flatten, filter_map with ok and while let Ok all throw the errors away |
+| `the-lowest-integer-has-no-positive` | Take the size of a signed number with unsigned_abs or checked_abs, because the lowest one has no positive form |
+| `with-extension-cuts-at-the-last-dot` | Add an extension with with_added_extension or format!, because with_extension replaces what follows the last dot |
+
+**shared-state**
+
+| Rule | Claim |
+|---|---|
+| `a-rename-stays-on-one-file-system` | Make the temporary file in the folder where it will end, because a rename cannot cross file systems |
+| `a-wakeup-finds-only-those-who-sleep` | Change the condition under the lock before you wake, because a wakeup that finds nobody asleep is lost |
+
+**shell**
+
+| Rule | Claim |
+|---|---|
+| `a-tool-has-many-authors` | Use only the options that every version of a tool has, or check which one is there |
+| `uname-names-the-kernel` | Choose a download by what the system's programs are, not by `uname -m` |
+
+**sql**
+
+| Rule | Claim |
+|---|---|
+| `a-long-name-is-cut-without-an-error` | Keep generated names inside the database's limit, and keep them different |
+| `search-text-is-escaped-for-like` | Escape `%`, `_` and the escape character in text that a user searches for |
+
+**tokio**
+
+| Rule | Claim |
+|---|---|
+| `a-tokio-file-is-flushed-before-it-is-dropped` | Flush a tokio file or an async writer before you drop it, and read the result |
+
+**typescript**
+
+| Rule | Claim |
+|---|---|
+| `a-declaration-depends-on-what-it-names` | Ship every type that your declaration files name |
+| `a-type-over-a-union-says-if-it-distributes` | Decide whether a type goes over a union member by member |
+| `an-optional-property-says-if-undefined-fits` | Write `?: T \| undefined` in a public type when undefined is allowed |
+| `each-export-names-its-types` | Name the types in every entry of `exports` |
+
+**unsafe-rust**
+
+| Rule | Claim |
+|---|---|
+| `a-buffer-belongs-to-the-kernel-until-it-completes` | Keep an I/O buffer alive until its completion arrives, not until you lose interest |
+| `a-byte-buffer-has-the-alignment-of-a-byte` | Read a structure out of bytes with read_unaligned or a checked cast |
+
+## Review before publication
+
+Two reviewers who had not written the rules opened the diff of every cited commit, the long ones in part, ran
+examples and tried hostile inputs. This time the review came before publication.
+
+| Verdict on a citation | Rows |
+|---|---|
+| supports the rule | 391 |
+| weak: near the mistake, or behind one bullet only | 54 |
+| does not show the mistake | 6 |
+
+Six rules had too few projects as cited, or barely enough, and got more. Fourteen had advice, a statement or an example that was
+wrong or led into a bug. The ones that would have done most harm:
+
+| Rule | What was wrong |
+|---|---|
+| `a-packet-header-may-not-be-in-the-linear-part` | the example dropped every packet under 54 bytes, ARP among them |
+| `an-allocation-under-a-reclaim-lock-does-no-reclaim` | `memalloc_nofs_save` does not stop a shrinker; it must test the mask |
+| `a-sleeper-looks-again-after-it-says-it-sleeps` | `Relaxed` on the work flag is a data race on the item behind it |
+| `a-buffer-belongs-to-the-kernel-until-it-completes` | `SEND_ZC` completes twice, and the buffer is free after the second |
+| `a-started-process-is-waited-for` | `WaitDelay` does not bound a read from `StdoutPipe` |
+| `a-syscall-number-needs-its-abi` | a filter that tests `arch` still lets x32 numbers through |
+| `a-file-tool-checks-the-path-after-its-links` | checking the parent folder only lets a dangling link through |
+| `a-tool-name-is-short-and-unique` | two pairs of server and tool got one name |
+
+## Eight rules tried with a model
+
+Eight rules of the earlier passes were tried on `claude-opus-5-5`, three sessions with the rule and three without.
+None of the 48 sessions made the mistake, so the trial does not separate the two. The sessions with a rule cost
+4.54 dollars against 2.18. In 21 of them the rule was in a file that loads by file type: it loaded before the code was
+written in 12, with the writing in 5, and there was no sign of it in 4.
+
+## Limits of this pass
+
+- Nothing ran on MySQL, Oracle, macOS, BSD or ARM. No GitHub workflow and no agent tool was run.
+- The corrected BPF example was compiled and not loaded.
+- Several rules stand on exactly three projects.
+- No duplicate or contradiction was found, by title and keyword search and not by reading all rules.
