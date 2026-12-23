@@ -13,6 +13,10 @@ controls-pack/<language>/
 └── tools.txt        the versions the cases were run with
 ```
 
+`rust` also holds tokio and unsafe Rust, `web` holds JavaScript, TypeScript and HTML, and `repository`
+holds the rules about a whole checkout, in any language. `ebpf`, `kernel-module`, `low-latency` and
+`rattle` run on Linux only.
+
 ## Install a control
 
 1. Find the rule in `<language>/controls.tsv`. `config-file` names the file to copy.
