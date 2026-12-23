@@ -32,7 +32,7 @@ claude-pack/
     ├── domain-sql/SKILL.md                      23 rules — the SQL and migrations discipline
     ├── domain-html/SKILL.md                     15 rules — HTML and CSS
     ├── domain-iam/SKILL.md                      24 rules — identity and access management
-    ├── domain-agent-tooling/SKILL.md             1 rule  — building tools and tool loops for agents
+    ├── domain-agent-tooling/SKILL.md            11 rules — building tools and tool loops for agents
     ├── domain-prose/SKILL.md                     7 rules — writing instructions and rules
     ├── project-relearn/SKILL.md                  3 rules — the relearn repository
     ├── project-stochos-lab/SKILL.md              2 rules — the stochos-lab repository
