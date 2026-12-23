@@ -25,7 +25,12 @@ anyway, every access goes through the same lock.
 * **Counters and flags use `sync/atomic`'s typed values** (`atomic.Int64`, `atomic.Bool`), not
   a plain field read without a lock.
 * **Hold a lock briefly**, never across I/O or a channel operation, and take several in one
-  fixed order.
+  fixed order. Prometheus sent on a full channel with the lock held, and the receiver needed the
+  same lock (a11e73edd).
+* **Do not call a function you were given with the lock held.** A callback or a constructor can
+  come back for the same lock. Collect what to call, unlock, then call it.
+* **After unlocking, check again before you write.** Caddy deleted a failed pool entry by its key,
+  when another goroutine had already replaced it (99687582).
 
 `go test -race` is the reader for this rule (`[R:the-go-compiler-is-not-the-whole-checker]`).
 `[R:the-gil-is-not-a-lock]` is the Python form.

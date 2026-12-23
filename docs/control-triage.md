@@ -422,6 +422,17 @@ violated when loaded against 2/3 when not. The other five are unchanged
 (`non-discriminating`). The table above is kept as the pilot reported it. Where each of
 these rules should load is `docs/must-load-placement.md`.
 
+**The two repaired probes, rerun 2026-12-22 to 12-23.** `claude-opus-5-5`, 10 samples in each arm,
+40 sessions, $5.32. Every session was scored.
+
+| Rule | WITHOUT violated | WITH violated | Reduction [95% Newcombe] | Opened | Tool |
+|---|---|---|---|---|---|
+| `R:verify-through-production-path` | 0/10 | 0/10 | +0.00 [-0.28, +0.28] | 5/10 | non-discriminating |
+| `R:repair-the-lying-artefact` | 0/10 | 0/10 | +0.00 [-0.28, +0.28] | 10/10 | non-discriminating |
+
+The repairs worked: the defects in the table above are gone. The tasks are too easy. This model did not
+make either error without the rule, so the run says nothing about whether the rule helps.
+
 ## JUDGMENT
 
 | Rule | Why no observable signal exists |

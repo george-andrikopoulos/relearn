@@ -1,6 +1,6 @@
 ---
 name: domain-rust
-description: "Engineering discipline for working in rust. Covers: design types first; a rust file holds more than rust; borrow in signatures; module visibility is deliberate; must use on consequential returns; newtype liberally; parse wide then range check; seal closed trait sets; typestate builder for required fields; typestate for protocols; verify the abstraction compiled away; async all the way; errors name what failed; justify every clone; no let underscore on a local; parse dont validate; private fields only; xplat fixtures; no anyhow in libraries; no unwrap in production"
+description: "Engineering discipline for working in rust. Covers: design types first; a rust file holds more than rust; borrow in signatures; bytes from outside never reach a panic; module visibility is deliberate; must use on consequential returns; newtype liberally; parse wide then range check; seal closed trait sets; typestate builder for required fields; typestate for protocols; verify the abstraction compiled away; async all the way; errors name what failed; justify every clone; no let underscore on a local; parse dont validate; private fields only; xplat fixtures; no anyhow in libraries; no unwrap in production"
 ---
 
 # domain: rust rules
@@ -96,6 +96,43 @@ pub fn greet(name: String) -> usize { name.len() }
 Failure-mode check: **does the body keep this parameter, or only read it?**
 
 `[R:justify-every-clone]` is where those clones surface; this rule is how they are never created.
+
+## Data from outside the process is decoded only with calls that return an error [R:bytes-from-outside-never-reach-a-panic]
+
+> Written down from Commits sqlx 4161768c, 88dbe513, f574e07d; quinn 655a8ad0; vector 26be0f103; uv db0000929 -- read 2026-12-23.
+
+Many calls that look safe panic when the data is short or out of range, and none of them says
+`unwrap`:
+
+```rust
+let n = buf.get_u32();                  // panics on fewer than 4 bytes
+let name = &packet[at..at + len];       // panics past the end
+let day = epoch + delta;                // panics out of range: std, chrono and time
+let rows = Vec::with_capacity(count);   // panics or aborts: the sender chose `count`
+
+let n = buf.try_get_u32()?;
+let end = at.checked_add(len).ok_or(Error::BadLength { len })?;
+let name = packet.get(at..end).ok_or(Error::Short { at, len })?;
+let day = epoch.checked_add(delta).ok_or(Error::DateOutOfRange)?;
+if count > MAX_COLUMNS { return Err(Error::TooMany { count }); }
+```
+
+* **Use the form that returns an error**: `try_get_*`, `get(range)`, `checked_add`, `try_from`.
+* **Treat your own database and your own files as outside.** PostgreSQL sends `infinity` for a date and
+  `24:00:00` for a time, and both are valid there.
+* **Check a claimed count against a limit before reserving memory for it**, and limit the total when a
+  message comes in parts.
+* **Write the conversion as `TryFrom`** when any input has no answer. A `From` that can panic hides it
+  from every caller.
+* **Test every prefix.** Take one good message and decode each shorter piece of it. All must return an
+  error. sqlx added this test with its fix (4161768c).
+* **Fuzz a decoder that a stranger can reach** with `cargo fuzz`.
+
+Failure-mode check, for each line that reads the input: **if the sender chose these bytes to hurt me,
+does this line return?**
+
+`[R:parse-dont-validate]` is where the decoded value goes next. `[R:no-unwrap-in-production]` holds the
+one form of this that a search can find.
 
 ## Design by writing the types first, before any logic [R:design-types-first]
 
@@ -621,4 +658,4 @@ This rule is the in-flight half of a pair:
   in `.gitattributes`.
 * A repository can satisfy either and fail the other.
 
-<!-- relearn:generated v0.1.0 sha256=8ac53be0f9b46ffc577f9b8c3f34c99e50290d33d5387fcd4744416cfd0144a3 rules=R:a-rust-file-holds-more-than-rust,R:async-all-the-way,R:borrow-in-signatures,R:design-types-first,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=7b42016cd26bca5cb292285750ddfe3ca49ff970bf53b645a29c734ff493fd51 rules=R:a-rust-file-holds-more-than-rust,R:async-all-the-way,R:borrow-in-signatures,R:bytes-from-outside-never-reach-a-panic,R:design-types-first,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures -- DO NOT EDIT; regenerate with `relearn build` -->

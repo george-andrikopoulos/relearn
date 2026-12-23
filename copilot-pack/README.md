@@ -9,7 +9,7 @@ as custom instructions. Download this folder, copy one file into your repository
 copilot-pack/
 ├── README.md                          this file
 └── .github/
-    └── copilot-instructions.md        326 rules, 10267 lines — the instruction file
+    └── copilot-instructions.md        330 rules, 10470 lines — the instruction file
 ```
 
 The instruction file is **generated** by `relearn build --targets copilot` from the
@@ -90,12 +90,13 @@ is exactly as wrong as quietly spending less to be quick.
 
 ### The Rust set
 
-All 20 Rust rules are included. Types and boundaries: `design-types-first`,
+All 21 Rust rules are included. Types and boundaries: `design-types-first`,
 `newtype-liberally`, `parse-dont-validate`, `parse-wide-then-range-check`,
 `private-fields-only`, `typestate-for-protocols`, `typestate-builder-for-required-fields`,
 `seal-closed-trait-sets`, `module-visibility-is-deliberate`. Errors and outcomes:
 `errors-name-what-failed`, `no-anyhow-in-libraries`, `no-unwrap-in-production`,
-`must-use-on-consequential-returns`, `no-let-underscore-on-a-local`. Ownership and cost: `justify-every-clone`,
+`must-use-on-consequential-returns`, `no-let-underscore-on-a-local`,
+`bytes-from-outside-never-reach-a-panic`. Ownership and cost: `justify-every-clone`,
 `borrow-in-signatures`, `async-all-the-way`, `verify-the-abstraction-compiled-away`.
 Testing: `xplat-fixtures`. And `a-rust-file-holds-more-than-rust` says which other set to open for SQL, an
 HTTP handler or `unsafe` code inside a `.rs` file.
@@ -106,13 +107,13 @@ behavioural laws types cannot encode, and unit tests are regression pins.
 
 ### The tokio, HTTP and unsafe Rust sets
 
-All 37 are included. The behaviours they quote were run first, on tokio 1.55, axum 0.8.9 and Rust 1.96, on
+All 38 are included. The behaviours they quote were run first, on tokio 1.55, axum 0.8.9 and Rust 1.96, on
 Windows 11, and their Rust samples compile. Tokio: `a-spawned-task-has-an-owner`, `a-dropped-future-stops-at-its-await`,
 `every-outside-wait-has-a-deadline`, `blocking-work-cannot-be-cancelled`,
 `a-lock-is-hidden-behind-sync-methods`, `a-lagging-receiver-is-not-a-closed-one`,
 `an-interval-catches-up-in-a-burst`, `a-fan-out-has-a-limit`,
 `a-timer-in-a-select-loop-starts-again`, `shutdown-waits-for-what-was-started`,
-`a-spawned-task-loses-its-context`, `async-tests-run-on-paused-time`.
+`a-spawned-task-loses-its-context`, `a-poll-keeps-the-latest-waker`, `async-tests-run-on-paused-time`.
 
 HTTP: `a-request-is-parsed-before-the-handler`, `a-status-says-who-must-act`,
 `an-error-answer-hides-the-cause`, `a-retried-request-acts-once`, `a-get-changes-nothing`,
@@ -203,7 +204,7 @@ the JavaScript set. Delivery: `test-the-javascript-you-ship`. Most bodies name t
 
 ### The Go set
 
-All 16 are included. The first is the one the rest depend on:
+All 17 are included. The first is the one the rest depend on:
 `the-go-compiler-is-not-the-whole-checker` (a clean `go build` accepts ignored errors, copied
 locks and data races, so `go vet`, `staticcheck`, `errcheck` and `go test -race` are gate
 stages). Errors and types: `every-error-is-checked-and-wrapped`,
@@ -211,7 +212,8 @@ stages). Errors and types: `every-error-is-checked-and-wrapped`,
 `an-iota-constant-is-not-a-closed-set` (Go has no closed enum, so exhaustiveness is a linter's
 job), `decoded-json-is-not-validated`, `an-integer-conversion-wraps-silently`. Concurrency:
 `every-goroutine-has-a-way-to-stop`, `a-context-is-passed-and-honoured`,
-`shared-state-is-locked-or-owned`, `only-the-sender-closes-a-channel`. Language semantics:
+`shared-state-is-locked-or-owned`, `only-the-sender-closes-a-channel`. Failure:
+`a-failed-step-releases-what-came-before`. Language semantics:
 `a-slice-shares-its-backing-array`, `the-go-directive-decides-loop-semantics` (per-iteration
 loop variables apply only from `go 1.22` in go.mod), `defer-runs-when-the-function-returns`,
 `a-panic-stays-inside-its-package`. Services: `an-http-call-has-a-timeout-and-closes-its-body`.
@@ -391,13 +393,13 @@ the body, and any edit makes the next regeneration a conflict and is silently re
 Add front-matter (applyTo:) only if the agreed path is a path-scoped *.instructions.md
 file, and only that one key.
 
-STEP 4 — Report the final path, the line count (expected: 10267), and confirm that no
+STEP 4 — Report the final path, the line count (expected: 10470), and confirm that no
 other file was created or modified.
 ```
 
 The expected line count belongs in the prompt because it is the one check the person
-pasting it can make without reading the file: 10267 for this pack. A single-home build is
-shorter — 1162 for `global` alone, 619 for `domain-rust` alone — so correct the number if
+pasting it can make without reading the file: 10470 for this pack. A single-home build is
+shorter — 1195 for `global` alone, 656 for `domain-rust` alone — so correct the number if
 you narrowed the set (see *Eight rules are about other repositories*, below). Every figure
 in this paragraph and in the prompt is read back by `tests/pack_counts.rs`, the single-home
 ones by building that home alone.

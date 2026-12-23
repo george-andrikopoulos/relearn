@@ -26,6 +26,11 @@ if err := g.Wait(); err != nil { ... }            // waits for all; first error 
 * **A signal stops it.** Every loop and every blocking send or receive also selects on
   `ctx.Done()` (`[R:a-context-is-passed-and-honoured]`). A goroutine blocked on a channel nobody
   will ever read is leaked for the life of the process.
+* **A goroutine never waits for itself.** A worker that calls the `Stop` which waits for that worker
+  never returns. NATS did this on one error path (0ec3ef3a). The worker reports the failure and
+  returns, and its owner does the stopping.
+* **Start it after the last step that can fail**, or stop it on that failure path
+  (`[R:a-failed-step-releases-what-came-before]`).
 * **Bound how many run.** One goroutine per item of unbounded input is unbounded concurrency:
   `g.SetLimit(n)` or a worker pool
   (`[R:a-queue-without-a-bound-has-no-overload-behaviour]`).

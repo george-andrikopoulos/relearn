@@ -1,0 +1,40 @@
+---
+description: Finish the record before the step that lets anyone else act on it (Sending, waking, cancelling or returning something to a pool first and updating the counter or state after it, so that the other side acts at once on a state that is not there yet)
+globs: 
+alwaysApply: true
+---
+
+# Finish the record before the step that lets anyone else act on it [R:a-state-is-recorded-before-it-is-announced]
+
+> Written for the rust and go audiences.
+
+> Written down from Commits sqlx 5d3787ef; vector 655e4a936; grpc-go e4711283 -- read 2026-12-23.
+
+The other side can run between any two of your lines. Once it can see the item, it may use it, finish
+with it and update the same state, all before your next line.
+
+```text
+wrong:  push the connection to the pool    another task takes it: count 0 - 1 wraps around
+        count += 1
+
+right:  count += 1                         for a moment the count is one too high: harmless
+        push the connection to the pool
+```
+
+* **Put the announcing step last**: the send, the wake, the cancel, the push, the close, the rename.
+* **Pick the order whose half-way state is harmless.** One too many makes a reader look and find
+  nothing. One too few makes it wrap, or skip real work.
+* **Set the final state before you cancel.** In grpc-go, whoever woke from the cancellation could
+  still see a running stream.
+* **On the way out, reverse it**: take the item back first, then lower the count.
+* **Or do both steps under one lock**, so that nobody can see the middle.
+* **Test it by putting a pause between the two lines.** If the pause breaks the program, the order is
+  wrong.
+
+Failure-mode check, for each send, wake or cancel: **if the other side ran to its end before my next
+line, what would it find wrong?**
+
+`[R:transient-state-is-not-a-terminal-state]` is the reader's half, for a queue without locks.
+`[R:a-dropped-future-stops-at-its-await]` needs the same order for a different reason.
+
+<!-- relearn:generated v0.1.0 sha256=36f9ab3aa415f3b7186cd25fcbb9be81e23877a233ada7355ff29a838bf4cff3 rules=R:a-state-is-recorded-before-it-is-announced -- DO NOT EDIT; regenerate with `relearn build` -->

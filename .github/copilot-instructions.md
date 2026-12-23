@@ -1,5 +1,38 @@
 # Copilot instructions
 
+## Finish the record before the step that lets anyone else act on it [R:a-state-is-recorded-before-it-is-announced]
+
+> Written for the rust and go audiences.
+
+> Written down from Commits sqlx 5d3787ef; vector 655e4a936; grpc-go e4711283 -- read 2026-12-23.
+
+The other side can run between any two of your lines. Once it can see the item, it may use it, finish
+with it and update the same state, all before your next line.
+
+```text
+wrong:  push the connection to the pool    another task takes it: count 0 - 1 wraps around
+        count += 1
+
+right:  count += 1                         for a moment the count is one too high: harmless
+        push the connection to the pool
+```
+
+* **Put the announcing step last**: the send, the wake, the cancel, the push, the close, the rename.
+* **Pick the order whose half-way state is harmless.** One too many makes a reader look and find
+  nothing. One too few makes it wrap, or skip real work.
+* **Set the final state before you cancel.** In grpc-go, whoever woke from the cancellation could
+  still see a running stream.
+* **On the way out, reverse it**: take the item back first, then lower the count.
+* **Or do both steps under one lock**, so that nobody can see the middle.
+* **Test it by putting a pause between the two lines.** If the pause breaks the program, the order is
+  wrong.
+
+Failure-mode check, for each send, wake or cancel: **if the other side ran to its end before my next
+line, what would it find wrong?**
+
+`[R:transient-state-is-not-a-terminal-state]` is the reader's half, for a queue without locks.
+`[R:a-dropped-future-stops-at-its-await]` needs the same order for a different reason.
+
 ## Add only what the request or a loaded rule requires [R:add-only-what-was-asked]
 
 > Written down from Don't Over-Engineer It: AI Coding Agents Write Too Much Code, and a Short Prompt Reduces It, arXiv:2612.04613 (v1 2026-12-02), https://arxiv.org/abs/2612.04613 -- abstract read 2026-12-07.
@@ -1856,8 +1889,13 @@ func (s *Store) Load(ctx context.Context, id UserID) (User, error) {
   `exec.CommandContext`.
 * **Never mint a root below `main`.** `context.Background()` belongs in `main`, tests and
   top-level jobs; `context.TODO()` marks a gap to close. Work that must outlive its request uses
-  `context.WithoutCancel(ctx)` (1.21+), which keeps the values and drops the cancellation,
-  deliberately.
+  `context.WithoutCancel(ctx)` (1.21+), which keeps the values and drops the cancellation.
+* **Clean up with a context of its own, and give it a deadline.** After a cancellation, a cleanup
+  call that takes the same `ctx` fails at once and releases nothing. `WithoutCancel` drops the
+  deadline too, so use both:
+  `context.WithTimeout(context.WithoutCancel(ctx), cleanupLimit)`. containerd's garbage collector
+  had the first half only. One call that never returned held its lock for four and a half hours
+  (a9d5caf7f).
 * **Never store a context in a struct** — the `context` package documentation says so — because
   a stored context outlives the call it described.
 * **Always call the cancel function**, usually by `defer cancel()`; `go vet`'s `lostcancel`
@@ -1872,6 +1910,48 @@ request built without one.
 
 Failure-mode check: **if the caller cancels now, which line in this call chain notices, and how
 soon?**
+
+## A function that fails half-way releases what it acquired, until the moment it hands it on [R:a-failed-step-releases-what-came-before]
+
+> Written down from Commits caddy 0bbda5c7; containerd a88ce40fd, 2b2b80f55, 9dfbcbbc4, f012617ed; etcd 702fd61ff; nats-server 0a497967; prometheus f31ada2a0 -- read 2026-12-23.
+
+A constructor often acquires one thing and then does something else that can fail. A plain
+`defer c.Close()` is wrong there, because on success the caller needs the thing open. So the early
+return is written without it, and leaks.
+
+```go
+func open(addr string) (_ *Conn, err error) {
+    c, err := dial(addr)
+    if err != nil { return nil, err }
+    defer func() {
+        if err != nil { c.Close() }        // only on failure
+    }()
+    if err := handshake(c); err != nil {
+        return nil, err                    // sets the named result, so c is closed
+    }
+    return c, nil                          // handed on: the caller closes it now
+}
+```
+
+* **Write the failure release on the line after the acquire**, as a `defer` that reads a named error
+  result. It then covers every later `return`, with the ones added next year.
+* **Name the error result.** Without a name the `defer` reads a local variable that the `return` never
+  set.
+* **Say where ownership moves.** Where success is not the end of the function, use a flag such as
+  `keep := false`, and set it on the line that hands the thing on.
+* **Count a started goroutine as acquired.** So is a lock, a temporary file, a map entry or a
+  reference count. In containerd a failed exec left its sender goroutine blocked for good, one for
+  each attempt.
+* **Give the release a live context** if it needs one
+  (`[R:a-context-is-passed-and-honoured]`).
+* **If the release fails too, record that.** Do not mark the thing as gone when it may still be there.
+* **Test the failure.** Make each step fail in turn and count what is still open.
+
+Failure-mode check, for each `return` between an acquire and the hand-over: **what is open here, and
+who can still close it?**
+
+`[R:defer-runs-when-the-function-returns]` is the case where the function keeps the thing to itself.
+`[R:init-unwinds-in-reverse-what-it-did]` is the kernel-module form.
 
 ## An interface holding a nil pointer is not nil: return a literal nil, never a typed one [R:a-nil-pointer-in-an-interface-is-not-nil]
 
@@ -1948,14 +2028,21 @@ b = append(b, 99)   // capacity remains: writes a[2]; a changes too
 * **Clone when a slice changes hands.** A function storing a slice it was given, or returning
   one of its internal buffers, copies it: `slices.Clone(s)` (1.21+). Otherwise caller and
   callee share every later write.
+* **Clone the inner slices and maps as well.** `slices.Clone` and `maps.Clone` copy one level.
+  After `b := slices.Clone(a)`, the write `b[0].Options[0] = "rw"` still changes `a`. containerd
+  used the clone and kept the bug (b73b82f2a). A test that takes its "before" copy the same way
+  cannot see it.
+* **Never `append` to a slice that others hold**, even to build a temporary value. Two calls of
+  `append(stored, x...)` can write the same spare capacity, and the first result then changes. Use
+  `slices.Concat(stored, x)`. Caddy built a password cache key this way, across concurrent requests
+  (f89626aa).
 * **Cap a subslice you will append to**: the full slice expression `s[lo:hi:hi]` sets capacity
   equal to length, so the next `append` must allocate.
 * **A small subslice keeps the whole array alive.** Copy the bytes you keep out of a large
   read buffer, or the buffer cannot be collected.
 * **`range` hands out copies.** `for _, v := range items { v.Count++ }` changes the copy; write
   `items[i].Count++`, or hold pointers deliberately.
-* **Maps are shared the same way.** Assigning a map copies the reference; `maps.Clone` (1.21+)
-  copies one level — `[R:a-copy-is-one-level-deep]`, as in Python, and
+* **Maps are shared the same way.** Assigning a map copies the reference — `[R:a-copy-is-one-level-deep]`, as in Python, and
   `[R:a-view-is-not-a-copy]`, as in Java.
 
 Failure-mode check, for every slice that crosses a function boundary or is appended to: **who
@@ -2040,6 +2127,12 @@ uint32(-1)      // compile error for a constant; for a variable, 4294967295
   (`[R:parse-wide-then-range-check]`): parse into the widest type, compare against the target's
   bounds (`math.MaxInt32`), then convert. `gosec`'s `G115` reports a narrowing conversion with
   no check.
+* **Add up in a wider type than the items.** Two `uint32` weights can sum to 0. In grpc-go that made
+  each share `+Inf` and a loop that never ended (609c383f).
+* **Compare a length before converting or adding to it.** With `n` read from the input,
+  `len(buf) < 8+n` wraps and `len(buf) < int(n)` can turn negative, so a huge length passes.
+  Check `len(buf) >= 8` first, then refuse `n > uint64(len(buf)-8)`. NATS (f04c3b43) and Prometheus
+  (f2c3da8ba) each shipped the wrong form.
 * **`int` is 32 bits on 32-bit platforms.** Sizes and counts that can exceed 2^31 — file
   offsets, byte totals, nanosecond durations — are `int64` or `uint64` explicitly.
 * **Signed for arithmetic, unsigned for bit patterns.** `uint` subtraction below zero wraps to a
@@ -2153,7 +2246,11 @@ func process(p string) error {
 * **Arguments are evaluated at the `defer`**: `defer log.Println(time.Since(start))` logs
   almost zero. Defer a closure to read values at return time.
 * **Pair every acquire with its release on the next line**: `mu.Lock(); defer mu.Unlock()`,
-  `ctx, cancel := ...; defer cancel()`.
+  `ctx, cancel := ...; defer cancel()`. An `Unlock` written by hand before each `return` is
+  missing from the next `return` that someone adds. NATS fixed that in several functions at once
+  (6172909b).
+* **What the function hands on is released only on failure**:
+  `[R:a-failed-step-releases-what-came-before]`.
 
 `[R:close-what-you-open]` and `[R:a-with-block-owns-the-resource]` are the Java and Python forms.
 
@@ -2209,6 +2306,11 @@ if err := g.Wait(); err != nil { ... }            // waits for all; first error 
 * **A signal stops it.** Every loop and every blocking send or receive also selects on
   `ctx.Done()` (`[R:a-context-is-passed-and-honoured]`). A goroutine blocked on a channel nobody
   will ever read is leaked for the life of the process.
+* **A goroutine never waits for itself.** A worker that calls the `Stop` which waits for that worker
+  never returns. NATS did this on one error path (0ec3ef3a). The worker reports the failure and
+  returns, and its owner does the stopping.
+* **Start it after the last step that can fail**, or stop it on that failure path
+  (`[R:a-failed-step-releases-what-came-before]`).
 * **Bound how many run.** One goroutine per item of unbounded input is unbounded concurrency:
   `g.SetLimit(n)` or a worker pool
   (`[R:a-queue-without-a-bound-has-no-overload-behaviour]`).
@@ -2233,6 +2335,10 @@ return if the caller has gone?**
 * **The sender closes, exactly once**, and only to tell receivers no more values will come. A
   receiver never closes. With several senders, a coordinator closes after all have finished:
   `wg.Wait(); close(ch)`.
+* **If you cannot wait for every sender, never close the data channel.** Close a separate `done`
+  channel, and send with `select { case ch <- v: case <-done: }`. An open channel that nobody holds
+  is collected like any other value. containerd (1dcd765fa) and NATS (698c76e9) both closed at
+  shutdown, panicked on a late send, and fixed it by removing the close.
 * **A channel ranged over must be closed**, or the `range` never ends.
 * **Receive with `v, ok := <-ch`** where a closed channel is possible; a closed channel delivers
   zero values forever, which look like data.
@@ -2265,7 +2371,12 @@ anyway, every access goes through the same lock.
 * **Counters and flags use `sync/atomic`'s typed values** (`atomic.Int64`, `atomic.Bool`), not
   a plain field read without a lock.
 * **Hold a lock briefly**, never across I/O or a channel operation, and take several in one
-  fixed order.
+  fixed order. Prometheus sent on a full channel with the lock held, and the receiver needed the
+  same lock (a11e73edd).
+* **Do not call a function you were given with the lock held.** A callback or a constructor can
+  come back for the same lock. Collect what to call, unlock, then call it.
+* **After unlocking, check again before you write.** Caddy deleted a failed pool entry by its key,
+  when another goroutine had already replaced it (99687582).
 
 `go test -race` is the reader for this rule (`[R:the-go-compiler-is-not-the-whole-checker]`).
 `[R:the-gil-is-not-a-lock]` is the Python form.
@@ -7863,6 +7974,43 @@ Failure-mode check: **does the body keep this parameter, or only read it?**
 
 `[R:justify-every-clone]` is where those clones surface; this rule is how they are never created.
 
+## Data from outside the process is decoded only with calls that return an error [R:bytes-from-outside-never-reach-a-panic]
+
+> Written down from Commits sqlx 4161768c, 88dbe513, f574e07d; quinn 655a8ad0; vector 26be0f103; uv db0000929 -- read 2026-12-23.
+
+Many calls that look safe panic when the data is short or out of range, and none of them says
+`unwrap`:
+
+```rust
+let n = buf.get_u32();                  // panics on fewer than 4 bytes
+let name = &packet[at..at + len];       // panics past the end
+let day = epoch + delta;                // panics out of range: std, chrono and time
+let rows = Vec::with_capacity(count);   // panics or aborts: the sender chose `count`
+
+let n = buf.try_get_u32()?;
+let end = at.checked_add(len).ok_or(Error::BadLength { len })?;
+let name = packet.get(at..end).ok_or(Error::Short { at, len })?;
+let day = epoch.checked_add(delta).ok_or(Error::DateOutOfRange)?;
+if count > MAX_COLUMNS { return Err(Error::TooMany { count }); }
+```
+
+* **Use the form that returns an error**: `try_get_*`, `get(range)`, `checked_add`, `try_from`.
+* **Treat your own database and your own files as outside.** PostgreSQL sends `infinity` for a date and
+  `24:00:00` for a time, and both are valid there.
+* **Check a claimed count against a limit before reserving memory for it**, and limit the total when a
+  message comes in parts.
+* **Write the conversion as `TryFrom`** when any input has no answer. A `From` that can panic hides it
+  from every caller.
+* **Test every prefix.** Take one good message and decode each shorter piece of it. All must return an
+  error. sqlx added this test with its fix (4161768c).
+* **Fuzz a decoder that a stranger can reach** with `cargo fuzz`.
+
+Failure-mode check, for each line that reads the input: **if the sender chose these bytes to hurt me,
+does this line return?**
+
+`[R:parse-dont-validate]` is where the decoded value goes next. `[R:no-unwrap-in-production]` holds the
+one form of this that a search can find.
+
 ## Design by writing the types first, before any logic [R:design-types-first]
 
 > Has recurred 2 time(s) since it was written; most recently 2026-11-01.
@@ -9242,7 +9390,13 @@ tokio::select! {
 * **Give a change that must finish its own task**, and wait on its handle. Dropping the handle does
   not stop the task, so the waiter may be cancelled and the work is not.
 * **Clean up in `Drop`, not on the last line.** `Drop` cannot wait, so it hands over anything slow.
-* **Database transactions roll back when dropped.** Calls to other systems do not.
+* **Record what must be undone before the `.await` that does it.** If `Drop` undoes only what a
+  counter or a flag says was done, and the code sets that flag after the reply, a future dropped in
+  between undoes nothing.
+* **A database transaction rolls back when dropped, if the driver recorded that it began.** sqlx for
+  PostgreSQL raised its depth after the reply to `BEGIN`. A future dropped while it waited put a
+  connection with an open transaction back in the pool (f1e94ec3, fixed in 0.9.1). Calls to other
+  systems do not roll back at all.
 
 Failure-mode check, for each `.await` inside a future that can be dropped: **if this is the last line
 that ever runs, what is left half done?**
@@ -9335,9 +9489,53 @@ No method is `async` and none returns a guard, so a caller has nothing to hold a
 * **Read, release, wait, then lock again and check**: after the wait the data may have changed.
 * **Do not call back into your own type, or run a caller's closure that can, with the lock held.**
   Neither mutex can be locked twice by one owner.
+* **Wake a waker, and drop a value you were given, after the guard is gone.** Both run someone else's
+  code, which may want the same lock. Move them out under the lock, release it, then wake or drop.
+  tokio fixed this deadlock in five of its own types in 2026 (11d1ca09, 3536cd69, 55fbab70, 6303e188,
+  babd90de).
+* **In a `Drop`, never `unwrap` a lock.** After a panic elsewhere it is poisoned, and a second panic
+  while unwinding ends the process. Use `PoisonError::into_inner`, or return.
 * **Turn on `clippy::await_holding_lock`** for the code that still locks directly.
 
 Failure-mode check, for each lock: **can a caller of this type hold the guard while it waits?**
+
+## A hand-written poll stores the waker of its latest call, and takes it back when the future is dropped [R:a-poll-keeps-the-latest-waker]
+
+> Written down from Commits quinn 933efede, cdd79406, 8fe66c31; hyper 743a3ba0; sqlx c0ec9c0b, ea37ec4a; tokio 471d65de -- read 2026-12-23.
+
+A future that returns `Pending` must have arranged for someone to wake it. The waker belongs to the
+task that polled last, and a future can move between tasks, so an earlier waker wakes the wrong one.
+
+```rust
+fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<()> {
+    let mut state = self.shared.lock();
+    if state.ready { return Poll::Ready(()); }
+    match &mut state.waker {
+        Some(waker) => waker.clone_from(cx.waker()),       // not: if waker.is_none()
+        None => state.waker = Some(cx.waker().clone()),
+    }
+    Poll::Pending
+}
+```
+
+* **Do not write a `poll` if an `async` block with `Notify`, a channel or `poll_fn` will do.** They
+  keep the waker for you.
+* **Replace the waker on every `Pending`.** `clone_from` skips the work when it is the same one.
+* **Check the condition and store the waker under one lock.** Between a check and a later store, the
+  event can happen and wake nobody.
+* **For each `Pending`, name what will wake it.** Return it only if an inner `poll` in this call
+  returned `Pending`, or if you stored the waker. If you stop early with work left, call
+  `cx.waker().wake_by_ref()` first.
+* **Wait only for what this call needs.** A flush that also waited to read hung for good in sqlx when
+  the peer had nothing more to say.
+* **Remove the registration in `Drop`**, and when the work ends. Otherwise a map of waiting tasks
+  grows with every cancelled one.
+* **Test it by moving it**: poll once, move the future into `tokio::spawn`, then cause the event.
+
+Failure-mode check, for each `Poll::Pending` you return: **which line makes sure that this task, and
+not the one before, is woken?**
+
+Waking happens after the lock is released: `[R:a-lock-is-hidden-behind-sync-methods]`.
 
 ## Every spawned task has an owner that waits for it, and its result is read [R:a-spawned-task-has-an-owner]
 
@@ -9901,6 +10099,11 @@ relies on all of this, whether or not you read anything.
 
 * **Use `&raw const` and `&raw mut`** for the address of a field, so that no reference exists on the
   way: `&raw mut (*header).length`.
+* **A pointer made from a reference reaches only what the reference covers.** From `&header` you may
+  not step to the data behind the header, though the address is right. Keep the pointer to the whole
+  buffer and derive both from it. The program prints the right value either way, and Miri reports the
+  undefined behaviour. quinn fixed three of these in its control-message code (9e1c1e57,
+  b4653802, b83e917b).
 * **Read a packed or received structure with `read_unaligned`**, by value. A reference to a packed
   field does not compile (E0793).
 * **Never have two `&mut` to one place**, not even briefly or on one thread. Get several from a slice
@@ -10264,4 +10467,4 @@ Failure-mode check: **what did this correct change quietly stop tracking?**
 (Clause recovered 2026-09-27. It survived only in the rules ledger's 2026-07-22 entry, in neither rule
 home, until the 2026-08-16 audit found it and the port to this corpus did not carry it.)
 
-<!-- relearn:generated v0.1.0 sha256=b17d555456829d163d008925a3a4644aa336ffca9904899e74555f33d3196d2a rules=R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact,R:a-model-turn-is-for-judgment,R:employer-identity-not-in-public-artefacts,R:names-travel-with-the-quote,R:no-tool-attribution-in-public-artefacts,R:report-the-hit-not-the-match,R:repository-private-by-default,R:a-bounds-check-is-on-the-register-it-guards,R:a-bpf-loader-holds-cap-bpf-not-root,R:a-bpf-program-lives-as-long-as-its-last-reference,R:a-bpf-program-loads-on-every-kernel-it-ships-to,R:a-bpf-record-is-defined-once,R:a-dropped-event-is-counted,R:a-full-map-refuses-the-update,R:a-kernel-field-is-read-through-core,R:a-kfunc-is-probed-on-the-running-kernel,R:a-kprobe-names-a-symbol-the-compiler-chose,R:a-probe-runs-on-the-core-it-traces,R:a-shared-bpf-counter-is-per-cpu-or-atomic,R:a-skeleton-is-configured-before-load,R:a-verifier-rejection-is-read-at-its-instruction,R:a-context-is-passed-and-honoured,R:a-nil-pointer-in-an-interface-is-not-nil,R:a-panic-stays-inside-its-package,R:a-slice-shares-its-backing-array,R:a-zero-value-is-a-state,R:an-http-call-has-a-timeout-and-closes-its-body,R:an-integer-conversion-wraps-silently,R:an-iota-constant-is-not-a-closed-set,R:decoded-json-is-not-validated,R:defer-runs-when-the-function-returns,R:every-error-is-checked-and-wrapped,R:every-goroutine-has-a-way-to-stop,R:only-the-sender-closes-a-channel,R:shared-state-is-locked-or-owned,R:the-go-compiler-is-not-the-whole-checker,R:the-go-directive-decides-loop-semantics,R:a-control-is-a-native-element,R:a-layout-holds-at-320-pixels,R:a-page-follows-the-readers-settings,R:a-page-starts-with-five-lines,R:a-page-states-what-it-may-load,R:a-table-holds-data-and-names-its-headers,R:an-image-says-what-it-is-for,R:colour-is-never-the-only-signal,R:every-field-has-a-label,R:focus-is-seen-and-comes-back,R:headings-and-landmarks-are-the-outline,R:specificity-stays-flat-with-layers,R:a-cross-origin-grant-names-its-origins,R:a-forwarded-address-is-a-claim,R:a-get-changes-nothing,R:a-handler-stops-when-its-client-leaves,R:a-list-comes-in-pages,R:a-request-is-parsed-before-the-handler,R:a-retried-request-acts-once,R:a-server-finishes-what-it-accepted,R:a-signed-in-user-is-a-type,R:a-status-says-who-must-act,R:an-answer-is-not-the-database-row,R:an-error-answer-hides-the-cause,R:every-request-has-a-limit,R:a-credential-expires-and-has-an-owner,R:a-federated-trust-pins-the-subject,R:a-grant-ends-when-its-reason-ends,R:a-grant-is-derived-from-use,R:a-passkey-is-two-factors-only-with-uv,R:a-principal-is-one-human-or-one-workload,R:a-token-is-verified-not-decoded,R:a-webauthn-ceremony-is-verified-server-side,R:a-workload-holds-no-stored-key,R:an-iam-change-is-reviewed-as-code,R:an-oauth-client-uses-pkce-and-exact-redirects,R:authorization-is-per-object-and-fails-closed,R:phishing-resistant-means-origin-bound,R:recovery-is-the-weakest-authenticator,R:standing-privilege-is-elevation-that-expires,R:a-speculated-path-deoptimises-when-the-input-changes,R:a-view-is-not-a-copy,R:a-wrapper-type-is-not-free-here,R:close-what-you-open,R:design-for-inheritance-or-forbid-it,R:equality-is-one-contract,R:exceptions-name-what-failed,R:identity-is-not-equality-for-boxes,R:no-reference-to-internals-escapes,R:null-is-not-a-value,R:publish-safely-or-not-at-all,R:seal-the-alternatives,R:serializable-is-a-second-constructor,R:a-binding-is-const-and-never-var,R:a-callback-receives-more-than-you-named,R:a-caught-value-is-unknown,R:a-date-string-says-its-zone,R:a-delay-is-a-minimum-and-has-a-ceiling,R:a-dictionary-is-a-map,R:a-fetch-resolves-on-an-error-status,R:a-global-regex-keeps-its-place,R:a-listener-is-removed-by-its-owner,R:a-long-task-blocks-every-other,R:a-method-passed-is-unbound,R:a-number-is-not-an-integer,R:a-regex-can-take-exponential-time,R:a-string-is-counted-in-code-units,R:an-array-is-walked-with-for-of,R:an-error-event-needs-a-listener,R:an-import-cycle-reads-a-name-too-early,R:an-install-runs-other-peoples-code,R:every-promise-is-awaited-or-handled,R:json-drops-what-it-cannot-say,R:nullish-is-not-falsy,R:plain-javascript-can-be-type-checked,R:readonly-is-a-compile-time-promise,R:sort-takes-a-comparator,R:state-read-before-an-await-is-stale-after-it,R:text-never-becomes-html,R:a-gpl-only-symbol-needs-a-gpl-module,R:a-message-on-a-hot-path-is-rate-limited,R:a-module-is-built-by-its-target-kernels-tree,R:a-module-is-signed-for-the-kernel-that-enforces-it,R:a-module-is-tested-on-a-debug-kernel,R:a-spinlock-disables-every-context-that-takes-it,R:a-struct-for-user-space-is-zeroed-first,R:a-user-pointer-is-copied-once-and-checked,R:an-allocation-from-a-count-uses-the-checked-helpers,R:an-error-pointer-is-tested-with-is-err,R:an-in-kernel-api-is-checked-per-release,R:exit-waits-for-everything-init-started,R:init-unwinds-in-reverse-what-it-did,R:nothing-sleeps-in-atomic-context,R:a-measurement-matches-the-regime-it-reports,R:a-queue-without-a-bound-has-no-overload-behaviour,R:a-structure-keeps-the-regime-it-was-proved-under,R:allocated-is-not-resident,R:answer-the-requirement-at-its-layer,R:attack-the-design-in-a-second-pass,R:no-allocation-on-the-hot-path,R:no-coordinated-omission,R:no-false-sharing-on-a-hot-line,R:no-retry-loop-on-a-contended-path,R:no-stall-inside-a-publication-window,R:no-syscall-on-a-bounded-path,R:profiler-samples-where-it-can-stop,R:transient-state-is-not-a-terminal-state,R:verify-ordering-on-the-weakest-target,R:claude-md-recreates-the-project,R:decisions-log-records-rejected-alternatives,R:definition-of-done-every-change,R:features-ledger-names-its-artefact,R:five-files-no-more,R:a-condition-comes-before-its-instruction,R:a-requirement-says-must,R:an-example-carries-the-claim,R:one-idea-per-sentence,R:say-what-to-do,R:the-action-comes-before-the-reason,R:the-verb-names-the-action,R:a-boundary-crossing-is-not-free,R:a-panic-never-crosses-into-python,R:a-pyclass-borrow-is-checked-at-runtime,R:a-pyclass-holding-python-objects-traverses-them,R:a-rust-error-maps-to-a-python-exception-type,R:detach-from-the-interpreter-for-long-rust-work,R:never-block-on-a-rust-lock-while-attached,R:parse-python-input-at-the-pyo3-boundary,R:ship-type-stubs-with-the-extension,R:test-the-extension-through-python,R:a-closure-binds-the-name-not-the-value,R:a-copy-is-one-level-deep,R:a-coroutine-never-blocks-the-loop,R:a-datetime-carries-its-zone,R:a-default-argument-is-evaluated-once,R:a-match-ends-in-assert-never,R:a-type-hint-is-checked-or-it-is-a-comment,R:a-value-type-is-frozen-and-validated,R:a-with-block-owns-the-resource,R:an-iterator-is-consumed-once,R:catch-only-what-you-can-handle,R:every-task-has-an-owner,R:open-names-its-encoding,R:subprocess-run-checks-its-exit,R:the-gil-is-not-a-lock,R:truthiness-is-not-presence,R:a-clause-is-antt-not-rust,R:a-fact-crosses-a-call-only-if-stated,R:a-foreign-contract-is-an-axiom,R:a-name-in-a-clause-pattern-binds,R:a-proof-never-weakens-the-claim,R:a-rattle-name-is-copied-not-guessed,R:a-rattle-panic-runs-no-destructor,R:a-value-is-linear-until-it-is-drop,R:a-verdict-bounds-no-stack-or-time,R:a-verdict-is-of-the-sources-it-read,R:an-operator-is-an-obligation-not-a-check,R:break-the-body-to-test-the-contract,R:only-a-program-build-gives-a-verdict,R:proved-safe-is-not-proved-correct,R:rattle-is-a-research-preview,R:settle-the-design-before-proving,R:the-rust-dialect-is-not-rust,R:a-rust-file-holds-more-than-rust,R:async-all-the-way,R:borrow-in-signatures,R:design-types-first,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures,R:a-command-in-a-loop-eats-its-input,R:a-declaration-hides-its-commands-exit,R:a-destructive-path-is-proved-non-empty,R:a-failed-cd-stops-the-script,R:a-filename-can-be-anything,R:a-loop-over-nothing-is-not-a-pass,R:a-piped-loop-runs-in-a-subshell,R:a-pipeline-reports-its-last-command,R:a-process-substitution-loses-its-exit,R:a-redirect-empties-its-target-first,R:a-test-operator-is-not-arithmetic,R:an-unmatched-glob-is-its-own-text,R:cleanup-lives-in-an-exit-trap,R:errexit-is-off-inside-a-condition,R:never-build-a-command-from-text,R:quote-every-expansion,R:shell-stays-small-and-checked,R:the-shebang-names-the-shell-it-needs,R:a-column-type-is-a-hint-unless-strict,R:a-constraint-admits-null,R:a-foreign-key-is-checked-only-if-switched-on,R:a-join-multiplies-before-it-sums,R:a-migration-is-tested-on-old-data,R:a-migration-runs-whole-or-not-at-all,R:a-read-then-write-is-one-transaction,R:a-schema-change-takes-a-lock,R:a-table-rebuild-can-delete-the-children,R:a-value-is-bound-never-spliced,R:a-write-checks-how-many-rows-it-changed,R:a-write-transaction-says-so-at-the-start,R:an-aggregate-over-nothing-is-null,R:an-index-is-used-only-if-the-plan-says-so,R:an-outer-join-is-undone-by-where,R:not-in-with-a-null-matches-nothing,R:replace-is-a-delete,R:rows-have-no-order-unless-asked,R:a-dropped-future-stops-at-its-await,R:a-fan-out-has-a-limit,R:a-lagging-receiver-is-not-a-closed-one,R:a-lock-is-hidden-behind-sync-methods,R:a-spawned-task-has-an-owner,R:a-spawned-task-loses-its-context,R:a-timer-in-a-select-loop-starts-again,R:an-interval-catches-up-in-a-burst,R:async-tests-run-on-paused-time,R:blocking-work-cannot-be-cancelled,R:every-outside-wait-has-a-deadline,R:shutdown-waits-for-what-was-started,R:a-bundler-strips-types-it-never-checks,R:a-discriminated-union-ends-in-never,R:a-response-is-unknown-until-parsed,R:any-as-and-bang-switch-the-checker-off,R:brand-a-domain-identifier,R:test-the-javascript-you-ship,R:a-c-string-outlives-its-pointer,R:a-foreign-type-states-its-layout,R:a-handle-closes-itself,R:a-last-error-is-read-at-once,R:a-panic-stops-at-a-foreign-caller,R:a-reference-promises-more-than-a-pointer,R:a-returned-length-is-checked-against-the-buffer,R:an-unsafe-block-states-its-proof,R:memory-is-written-before-it-is-read,R:send-and-sync-are-claims,R:unsafe-code-runs-under-miri,R:unsafe-stays-behind-a-safe-type,R:role-is-an-edge-property,R:seeded-data-needs-a-migration,R:verify-the-glyph-exists,R:a-rule-is-example-actions-and-check,R:generate-guards-unversioned,R:order-by-explicit-rank,R:no-secrets-in-config-repo,R:verify-tracked-after-move -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=e93f0385df9078fbd1ea4052a722585d8b3446aede3931bdf98dd1586a224cf1 rules=R:a-state-is-recorded-before-it-is-announced,R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact,R:a-model-turn-is-for-judgment,R:employer-identity-not-in-public-artefacts,R:names-travel-with-the-quote,R:no-tool-attribution-in-public-artefacts,R:report-the-hit-not-the-match,R:repository-private-by-default,R:a-bounds-check-is-on-the-register-it-guards,R:a-bpf-loader-holds-cap-bpf-not-root,R:a-bpf-program-lives-as-long-as-its-last-reference,R:a-bpf-program-loads-on-every-kernel-it-ships-to,R:a-bpf-record-is-defined-once,R:a-dropped-event-is-counted,R:a-full-map-refuses-the-update,R:a-kernel-field-is-read-through-core,R:a-kfunc-is-probed-on-the-running-kernel,R:a-kprobe-names-a-symbol-the-compiler-chose,R:a-probe-runs-on-the-core-it-traces,R:a-shared-bpf-counter-is-per-cpu-or-atomic,R:a-skeleton-is-configured-before-load,R:a-verifier-rejection-is-read-at-its-instruction,R:a-context-is-passed-and-honoured,R:a-failed-step-releases-what-came-before,R:a-nil-pointer-in-an-interface-is-not-nil,R:a-panic-stays-inside-its-package,R:a-slice-shares-its-backing-array,R:a-zero-value-is-a-state,R:an-http-call-has-a-timeout-and-closes-its-body,R:an-integer-conversion-wraps-silently,R:an-iota-constant-is-not-a-closed-set,R:decoded-json-is-not-validated,R:defer-runs-when-the-function-returns,R:every-error-is-checked-and-wrapped,R:every-goroutine-has-a-way-to-stop,R:only-the-sender-closes-a-channel,R:shared-state-is-locked-or-owned,R:the-go-compiler-is-not-the-whole-checker,R:the-go-directive-decides-loop-semantics,R:a-control-is-a-native-element,R:a-layout-holds-at-320-pixels,R:a-page-follows-the-readers-settings,R:a-page-starts-with-five-lines,R:a-page-states-what-it-may-load,R:a-table-holds-data-and-names-its-headers,R:an-image-says-what-it-is-for,R:colour-is-never-the-only-signal,R:every-field-has-a-label,R:focus-is-seen-and-comes-back,R:headings-and-landmarks-are-the-outline,R:specificity-stays-flat-with-layers,R:a-cross-origin-grant-names-its-origins,R:a-forwarded-address-is-a-claim,R:a-get-changes-nothing,R:a-handler-stops-when-its-client-leaves,R:a-list-comes-in-pages,R:a-request-is-parsed-before-the-handler,R:a-retried-request-acts-once,R:a-server-finishes-what-it-accepted,R:a-signed-in-user-is-a-type,R:a-status-says-who-must-act,R:an-answer-is-not-the-database-row,R:an-error-answer-hides-the-cause,R:every-request-has-a-limit,R:a-credential-expires-and-has-an-owner,R:a-federated-trust-pins-the-subject,R:a-grant-ends-when-its-reason-ends,R:a-grant-is-derived-from-use,R:a-passkey-is-two-factors-only-with-uv,R:a-principal-is-one-human-or-one-workload,R:a-token-is-verified-not-decoded,R:a-webauthn-ceremony-is-verified-server-side,R:a-workload-holds-no-stored-key,R:an-iam-change-is-reviewed-as-code,R:an-oauth-client-uses-pkce-and-exact-redirects,R:authorization-is-per-object-and-fails-closed,R:phishing-resistant-means-origin-bound,R:recovery-is-the-weakest-authenticator,R:standing-privilege-is-elevation-that-expires,R:a-speculated-path-deoptimises-when-the-input-changes,R:a-view-is-not-a-copy,R:a-wrapper-type-is-not-free-here,R:close-what-you-open,R:design-for-inheritance-or-forbid-it,R:equality-is-one-contract,R:exceptions-name-what-failed,R:identity-is-not-equality-for-boxes,R:no-reference-to-internals-escapes,R:null-is-not-a-value,R:publish-safely-or-not-at-all,R:seal-the-alternatives,R:serializable-is-a-second-constructor,R:a-binding-is-const-and-never-var,R:a-callback-receives-more-than-you-named,R:a-caught-value-is-unknown,R:a-date-string-says-its-zone,R:a-delay-is-a-minimum-and-has-a-ceiling,R:a-dictionary-is-a-map,R:a-fetch-resolves-on-an-error-status,R:a-global-regex-keeps-its-place,R:a-listener-is-removed-by-its-owner,R:a-long-task-blocks-every-other,R:a-method-passed-is-unbound,R:a-number-is-not-an-integer,R:a-regex-can-take-exponential-time,R:a-string-is-counted-in-code-units,R:an-array-is-walked-with-for-of,R:an-error-event-needs-a-listener,R:an-import-cycle-reads-a-name-too-early,R:an-install-runs-other-peoples-code,R:every-promise-is-awaited-or-handled,R:json-drops-what-it-cannot-say,R:nullish-is-not-falsy,R:plain-javascript-can-be-type-checked,R:readonly-is-a-compile-time-promise,R:sort-takes-a-comparator,R:state-read-before-an-await-is-stale-after-it,R:text-never-becomes-html,R:a-gpl-only-symbol-needs-a-gpl-module,R:a-message-on-a-hot-path-is-rate-limited,R:a-module-is-built-by-its-target-kernels-tree,R:a-module-is-signed-for-the-kernel-that-enforces-it,R:a-module-is-tested-on-a-debug-kernel,R:a-spinlock-disables-every-context-that-takes-it,R:a-struct-for-user-space-is-zeroed-first,R:a-user-pointer-is-copied-once-and-checked,R:an-allocation-from-a-count-uses-the-checked-helpers,R:an-error-pointer-is-tested-with-is-err,R:an-in-kernel-api-is-checked-per-release,R:exit-waits-for-everything-init-started,R:init-unwinds-in-reverse-what-it-did,R:nothing-sleeps-in-atomic-context,R:a-measurement-matches-the-regime-it-reports,R:a-queue-without-a-bound-has-no-overload-behaviour,R:a-structure-keeps-the-regime-it-was-proved-under,R:allocated-is-not-resident,R:answer-the-requirement-at-its-layer,R:attack-the-design-in-a-second-pass,R:no-allocation-on-the-hot-path,R:no-coordinated-omission,R:no-false-sharing-on-a-hot-line,R:no-retry-loop-on-a-contended-path,R:no-stall-inside-a-publication-window,R:no-syscall-on-a-bounded-path,R:profiler-samples-where-it-can-stop,R:transient-state-is-not-a-terminal-state,R:verify-ordering-on-the-weakest-target,R:claude-md-recreates-the-project,R:decisions-log-records-rejected-alternatives,R:definition-of-done-every-change,R:features-ledger-names-its-artefact,R:five-files-no-more,R:a-condition-comes-before-its-instruction,R:a-requirement-says-must,R:an-example-carries-the-claim,R:one-idea-per-sentence,R:say-what-to-do,R:the-action-comes-before-the-reason,R:the-verb-names-the-action,R:a-boundary-crossing-is-not-free,R:a-panic-never-crosses-into-python,R:a-pyclass-borrow-is-checked-at-runtime,R:a-pyclass-holding-python-objects-traverses-them,R:a-rust-error-maps-to-a-python-exception-type,R:detach-from-the-interpreter-for-long-rust-work,R:never-block-on-a-rust-lock-while-attached,R:parse-python-input-at-the-pyo3-boundary,R:ship-type-stubs-with-the-extension,R:test-the-extension-through-python,R:a-closure-binds-the-name-not-the-value,R:a-copy-is-one-level-deep,R:a-coroutine-never-blocks-the-loop,R:a-datetime-carries-its-zone,R:a-default-argument-is-evaluated-once,R:a-match-ends-in-assert-never,R:a-type-hint-is-checked-or-it-is-a-comment,R:a-value-type-is-frozen-and-validated,R:a-with-block-owns-the-resource,R:an-iterator-is-consumed-once,R:catch-only-what-you-can-handle,R:every-task-has-an-owner,R:open-names-its-encoding,R:subprocess-run-checks-its-exit,R:the-gil-is-not-a-lock,R:truthiness-is-not-presence,R:a-clause-is-antt-not-rust,R:a-fact-crosses-a-call-only-if-stated,R:a-foreign-contract-is-an-axiom,R:a-name-in-a-clause-pattern-binds,R:a-proof-never-weakens-the-claim,R:a-rattle-name-is-copied-not-guessed,R:a-rattle-panic-runs-no-destructor,R:a-value-is-linear-until-it-is-drop,R:a-verdict-bounds-no-stack-or-time,R:a-verdict-is-of-the-sources-it-read,R:an-operator-is-an-obligation-not-a-check,R:break-the-body-to-test-the-contract,R:only-a-program-build-gives-a-verdict,R:proved-safe-is-not-proved-correct,R:rattle-is-a-research-preview,R:settle-the-design-before-proving,R:the-rust-dialect-is-not-rust,R:a-rust-file-holds-more-than-rust,R:async-all-the-way,R:borrow-in-signatures,R:bytes-from-outside-never-reach-a-panic,R:design-types-first,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures,R:a-command-in-a-loop-eats-its-input,R:a-declaration-hides-its-commands-exit,R:a-destructive-path-is-proved-non-empty,R:a-failed-cd-stops-the-script,R:a-filename-can-be-anything,R:a-loop-over-nothing-is-not-a-pass,R:a-piped-loop-runs-in-a-subshell,R:a-pipeline-reports-its-last-command,R:a-process-substitution-loses-its-exit,R:a-redirect-empties-its-target-first,R:a-test-operator-is-not-arithmetic,R:an-unmatched-glob-is-its-own-text,R:cleanup-lives-in-an-exit-trap,R:errexit-is-off-inside-a-condition,R:never-build-a-command-from-text,R:quote-every-expansion,R:shell-stays-small-and-checked,R:the-shebang-names-the-shell-it-needs,R:a-column-type-is-a-hint-unless-strict,R:a-constraint-admits-null,R:a-foreign-key-is-checked-only-if-switched-on,R:a-join-multiplies-before-it-sums,R:a-migration-is-tested-on-old-data,R:a-migration-runs-whole-or-not-at-all,R:a-read-then-write-is-one-transaction,R:a-schema-change-takes-a-lock,R:a-table-rebuild-can-delete-the-children,R:a-value-is-bound-never-spliced,R:a-write-checks-how-many-rows-it-changed,R:a-write-transaction-says-so-at-the-start,R:an-aggregate-over-nothing-is-null,R:an-index-is-used-only-if-the-plan-says-so,R:an-outer-join-is-undone-by-where,R:not-in-with-a-null-matches-nothing,R:replace-is-a-delete,R:rows-have-no-order-unless-asked,R:a-dropped-future-stops-at-its-await,R:a-fan-out-has-a-limit,R:a-lagging-receiver-is-not-a-closed-one,R:a-lock-is-hidden-behind-sync-methods,R:a-poll-keeps-the-latest-waker,R:a-spawned-task-has-an-owner,R:a-spawned-task-loses-its-context,R:a-timer-in-a-select-loop-starts-again,R:an-interval-catches-up-in-a-burst,R:async-tests-run-on-paused-time,R:blocking-work-cannot-be-cancelled,R:every-outside-wait-has-a-deadline,R:shutdown-waits-for-what-was-started,R:a-bundler-strips-types-it-never-checks,R:a-discriminated-union-ends-in-never,R:a-response-is-unknown-until-parsed,R:any-as-and-bang-switch-the-checker-off,R:brand-a-domain-identifier,R:test-the-javascript-you-ship,R:a-c-string-outlives-its-pointer,R:a-foreign-type-states-its-layout,R:a-handle-closes-itself,R:a-last-error-is-read-at-once,R:a-panic-stops-at-a-foreign-caller,R:a-reference-promises-more-than-a-pointer,R:a-returned-length-is-checked-against-the-buffer,R:an-unsafe-block-states-its-proof,R:memory-is-written-before-it-is-read,R:send-and-sync-are-claims,R:unsafe-code-runs-under-miri,R:unsafe-stays-behind-a-safe-type,R:role-is-an-edge-property,R:seeded-data-needs-a-migration,R:verify-the-glyph-exists,R:a-rule-is-example-actions-and-check,R:generate-guards-unversioned,R:order-by-explicit-rank,R:no-secrets-in-config-repo,R:verify-tracked-after-move -- DO NOT EDIT; regenerate with `relearn build` -->

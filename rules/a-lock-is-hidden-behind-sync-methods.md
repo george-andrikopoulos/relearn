@@ -35,6 +35,12 @@ No method is `async` and none returns a guard, so a caller has nothing to hold a
 * **Read, release, wait, then lock again and check**: after the wait the data may have changed.
 * **Do not call back into your own type, or run a caller's closure that can, with the lock held.**
   Neither mutex can be locked twice by one owner.
+* **Wake a waker, and drop a value you were given, after the guard is gone.** Both run someone else's
+  code, which may want the same lock. Move them out under the lock, release it, then wake or drop.
+  tokio fixed this deadlock in five of its own types in 2026 (11d1ca09, 3536cd69, 55fbab70, 6303e188,
+  babd90de).
+* **In a `Drop`, never `unwrap` a lock.** After a panic elsewhere it is poisoned, and a second panic
+  while unwinding ends the process. Use `PoisonError::into_inner`, or return.
 * **Turn on `clippy::await_holding_lock`** for the code that still locks directly.
 
 Failure-mode check, for each lock: **can a caller of this type hold the guard while it waits?**

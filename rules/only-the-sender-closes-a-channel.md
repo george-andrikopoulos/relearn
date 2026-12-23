@@ -18,6 +18,10 @@ incident = "Codification-dated, not single-incident: written 2026-12-12 with the
 * **The sender closes, exactly once**, and only to tell receivers no more values will come. A
   receiver never closes. With several senders, a coordinator closes after all have finished:
   `wg.Wait(); close(ch)`.
+* **If you cannot wait for every sender, never close the data channel.** Close a separate `done`
+  channel, and send with `select { case ch <- v: case <-done: }`. An open channel that nobody holds
+  is collected like any other value. containerd (1dcd765fa) and NATS (698c76e9) both closed at
+  shutdown, panicked on a late send, and fixed it by removing the close.
 * **A channel ranged over must be closed**, or the `range` never ends.
 * **Receive with `v, ok := <-ch`** where a closed channel is possible; a closed channel delivers
   zero values forever, which look like data.

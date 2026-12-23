@@ -41,7 +41,11 @@ func process(p string) error {
 * **Arguments are evaluated at the `defer`**: `defer log.Println(time.Since(start))` logs
   almost zero. Defer a closure to read values at return time.
 * **Pair every acquire with its release on the next line**: `mu.Lock(); defer mu.Unlock()`,
-  `ctx, cancel := ...; defer cancel()`.
+  `ctx, cancel := ...; defer cancel()`. An `Unlock` written by hand before each `return` is
+  missing from the next `return` that someone adds. NATS fixed that in several functions at once
+  (6172909b).
+* **What the function hands on is released only on failure**:
+  `[R:a-failed-step-releases-what-came-before]`.
 
 `[R:close-what-you-open]` and `[R:a-with-block-owns-the-resource]` are the Java and Python forms.
 

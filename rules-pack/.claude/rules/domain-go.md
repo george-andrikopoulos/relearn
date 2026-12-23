@@ -24,8 +24,13 @@ func (s *Store) Load(ctx context.Context, id UserID) (User, error) {
   `exec.CommandContext`.
 * **Never mint a root below `main`.** `context.Background()` belongs in `main`, tests and
   top-level jobs; `context.TODO()` marks a gap to close. Work that must outlive its request uses
-  `context.WithoutCancel(ctx)` (1.21+), which keeps the values and drops the cancellation,
-  deliberately.
+  `context.WithoutCancel(ctx)` (1.21+), which keeps the values and drops the cancellation.
+* **Clean up with a context of its own, and give it a deadline.** After a cancellation, a cleanup
+  call that takes the same `ctx` fails at once and releases nothing. `WithoutCancel` drops the
+  deadline too, so use both:
+  `context.WithTimeout(context.WithoutCancel(ctx), cleanupLimit)`. containerd's garbage collector
+  had the first half only. One call that never returned held its lock for four and a half hours
+  (a9d5caf7f).
 * **Never store a context in a struct** — the `context` package documentation says so — because
   a stored context outlives the call it described.
 * **Always call the cancel function**, usually by `defer cancel()`; `go vet`'s `lostcancel`
@@ -40,6 +45,48 @@ request built without one.
 
 Failure-mode check: **if the caller cancels now, which line in this call chain notices, and how
 soon?**
+
+## A function that fails half-way releases what it acquired, until the moment it hands it on [R:a-failed-step-releases-what-came-before]
+
+> Written down from Commits caddy 0bbda5c7; containerd a88ce40fd, 2b2b80f55, 9dfbcbbc4, f012617ed; etcd 702fd61ff; nats-server 0a497967; prometheus f31ada2a0 -- read 2026-12-23.
+
+A constructor often acquires one thing and then does something else that can fail. A plain
+`defer c.Close()` is wrong there, because on success the caller needs the thing open. So the early
+return is written without it, and leaks.
+
+```go
+func open(addr string) (_ *Conn, err error) {
+    c, err := dial(addr)
+    if err != nil { return nil, err }
+    defer func() {
+        if err != nil { c.Close() }        // only on failure
+    }()
+    if err := handshake(c); err != nil {
+        return nil, err                    // sets the named result, so c is closed
+    }
+    return c, nil                          // handed on: the caller closes it now
+}
+```
+
+* **Write the failure release on the line after the acquire**, as a `defer` that reads a named error
+  result. It then covers every later `return`, with the ones added next year.
+* **Name the error result.** Without a name the `defer` reads a local variable that the `return` never
+  set.
+* **Say where ownership moves.** Where success is not the end of the function, use a flag such as
+  `keep := false`, and set it on the line that hands the thing on.
+* **Count a started goroutine as acquired.** So is a lock, a temporary file, a map entry or a
+  reference count. In containerd a failed exec left its sender goroutine blocked for good, one for
+  each attempt.
+* **Give the release a live context** if it needs one
+  (`[R:a-context-is-passed-and-honoured]`).
+* **If the release fails too, record that.** Do not mark the thing as gone when it may still be there.
+* **Test the failure.** Make each step fail in turn and count what is still open.
+
+Failure-mode check, for each `return` between an acquire and the hand-over: **what is open here, and
+who can still close it?**
+
+`[R:defer-runs-when-the-function-returns]` is the case where the function keeps the thing to itself.
+`[R:init-unwinds-in-reverse-what-it-did]` is the kernel-module form.
 
 ## An interface holding a nil pointer is not nil: return a literal nil, never a typed one [R:a-nil-pointer-in-an-interface-is-not-nil]
 
@@ -116,14 +163,21 @@ b = append(b, 99)   // capacity remains: writes a[2]; a changes too
 * **Clone when a slice changes hands.** A function storing a slice it was given, or returning
   one of its internal buffers, copies it: `slices.Clone(s)` (1.21+). Otherwise caller and
   callee share every later write.
+* **Clone the inner slices and maps as well.** `slices.Clone` and `maps.Clone` copy one level.
+  After `b := slices.Clone(a)`, the write `b[0].Options[0] = "rw"` still changes `a`. containerd
+  used the clone and kept the bug (b73b82f2a). A test that takes its "before" copy the same way
+  cannot see it.
+* **Never `append` to a slice that others hold**, even to build a temporary value. Two calls of
+  `append(stored, x...)` can write the same spare capacity, and the first result then changes. Use
+  `slices.Concat(stored, x)`. Caddy built a password cache key this way, across concurrent requests
+  (f89626aa).
 * **Cap a subslice you will append to**: the full slice expression `s[lo:hi:hi]` sets capacity
   equal to length, so the next `append` must allocate.
 * **A small subslice keeps the whole array alive.** Copy the bytes you keep out of a large
   read buffer, or the buffer cannot be collected.
 * **`range` hands out copies.** `for _, v := range items { v.Count++ }` changes the copy; write
   `items[i].Count++`, or hold pointers deliberately.
-* **Maps are shared the same way.** Assigning a map copies the reference; `maps.Clone` (1.21+)
-  copies one level — `[R:a-copy-is-one-level-deep]`, as in Python, and
+* **Maps are shared the same way.** Assigning a map copies the reference — `[R:a-copy-is-one-level-deep]`, as in Python, and
   `[R:a-view-is-not-a-copy]`, as in Java.
 
 Failure-mode check, for every slice that crosses a function boundary or is appended to: **who
@@ -208,6 +262,12 @@ uint32(-1)      // compile error for a constant; for a variable, 4294967295
   (`[R:parse-wide-then-range-check]`): parse into the widest type, compare against the target's
   bounds (`math.MaxInt32`), then convert. `gosec`'s `G115` reports a narrowing conversion with
   no check.
+* **Add up in a wider type than the items.** Two `uint32` weights can sum to 0. In grpc-go that made
+  each share `+Inf` and a loop that never ended (609c383f).
+* **Compare a length before converting or adding to it.** With `n` read from the input,
+  `len(buf) < 8+n` wraps and `len(buf) < int(n)` can turn negative, so a huge length passes.
+  Check `len(buf) >= 8` first, then refuse `n > uint64(len(buf)-8)`. NATS (f04c3b43) and Prometheus
+  (f2c3da8ba) each shipped the wrong form.
 * **`int` is 32 bits on 32-bit platforms.** Sizes and counts that can exceed 2^31 — file
   offsets, byte totals, nanosecond durations — are `int64` or `uint64` explicitly.
 * **Signed for arithmetic, unsigned for bit patterns.** `uint` subtraction below zero wraps to a
@@ -321,7 +381,11 @@ func process(p string) error {
 * **Arguments are evaluated at the `defer`**: `defer log.Println(time.Since(start))` logs
   almost zero. Defer a closure to read values at return time.
 * **Pair every acquire with its release on the next line**: `mu.Lock(); defer mu.Unlock()`,
-  `ctx, cancel := ...; defer cancel()`.
+  `ctx, cancel := ...; defer cancel()`. An `Unlock` written by hand before each `return` is
+  missing from the next `return` that someone adds. NATS fixed that in several functions at once
+  (6172909b).
+* **What the function hands on is released only on failure**:
+  `[R:a-failed-step-releases-what-came-before]`.
 
 `[R:close-what-you-open]` and `[R:a-with-block-owns-the-resource]` are the Java and Python forms.
 
@@ -377,6 +441,11 @@ if err := g.Wait(); err != nil { ... }            // waits for all; first error 
 * **A signal stops it.** Every loop and every blocking send or receive also selects on
   `ctx.Done()` (`[R:a-context-is-passed-and-honoured]`). A goroutine blocked on a channel nobody
   will ever read is leaked for the life of the process.
+* **A goroutine never waits for itself.** A worker that calls the `Stop` which waits for that worker
+  never returns. NATS did this on one error path (0ec3ef3a). The worker reports the failure and
+  returns, and its owner does the stopping.
+* **Start it after the last step that can fail**, or stop it on that failure path
+  (`[R:a-failed-step-releases-what-came-before]`).
 * **Bound how many run.** One goroutine per item of unbounded input is unbounded concurrency:
   `g.SetLimit(n)` or a worker pool
   (`[R:a-queue-without-a-bound-has-no-overload-behaviour]`).
@@ -401,6 +470,10 @@ return if the caller has gone?**
 * **The sender closes, exactly once**, and only to tell receivers no more values will come. A
   receiver never closes. With several senders, a coordinator closes after all have finished:
   `wg.Wait(); close(ch)`.
+* **If you cannot wait for every sender, never close the data channel.** Close a separate `done`
+  channel, and send with `select { case ch <- v: case <-done: }`. An open channel that nobody holds
+  is collected like any other value. containerd (1dcd765fa) and NATS (698c76e9) both closed at
+  shutdown, panicked on a late send, and fixed it by removing the close.
 * **A channel ranged over must be closed**, or the `range` never ends.
 * **Receive with `v, ok := <-ch`** where a closed channel is possible; a closed channel delivers
   zero values forever, which look like data.
@@ -433,7 +506,12 @@ anyway, every access goes through the same lock.
 * **Counters and flags use `sync/atomic`'s typed values** (`atomic.Int64`, `atomic.Bool`), not
   a plain field read without a lock.
 * **Hold a lock briefly**, never across I/O or a channel operation, and take several in one
-  fixed order.
+  fixed order. Prometheus sent on a full channel with the lock held, and the receiver needed the
+  same lock (a11e73edd).
+* **Do not call a function you were given with the lock held.** A callback or a constructor can
+  come back for the same lock. Collect what to call, unlock, then call it.
+* **After unlocking, check again before you write.** Caddy deleted a failed pool entry by its key,
+  when another goroutine had already replaced it (99687582).
 
 `go test -race` is the reader for this rule (`[R:the-go-compiler-is-not-the-whole-checker]`).
 `[R:the-gil-is-not-a-lock]` is the Python form.
@@ -499,4 +577,4 @@ directive to fix it.
 Failure-mode check, for every closure created in a loop: **which `go` version does this
 module's go.mod declare?**
 
-<!-- relearn:generated v0.1.0 sha256=c0322363d784ae8b9301564c274ac6907e5933e09ec8a97ffb81faa6de9f49fc rules=R:a-context-is-passed-and-honoured,R:a-nil-pointer-in-an-interface-is-not-nil,R:a-panic-stays-inside-its-package,R:a-slice-shares-its-backing-array,R:a-zero-value-is-a-state,R:an-http-call-has-a-timeout-and-closes-its-body,R:an-integer-conversion-wraps-silently,R:an-iota-constant-is-not-a-closed-set,R:decoded-json-is-not-validated,R:defer-runs-when-the-function-returns,R:every-error-is-checked-and-wrapped,R:every-goroutine-has-a-way-to-stop,R:only-the-sender-closes-a-channel,R:shared-state-is-locked-or-owned,R:the-go-compiler-is-not-the-whole-checker,R:the-go-directive-decides-loop-semantics -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=52d22c335777cddbdd4140728e51859824c3bcfc4554a718308b4a6e70665ef7 rules=R:a-context-is-passed-and-honoured,R:a-failed-step-releases-what-came-before,R:a-nil-pointer-in-an-interface-is-not-nil,R:a-panic-stays-inside-its-package,R:a-slice-shares-its-backing-array,R:a-zero-value-is-a-state,R:an-http-call-has-a-timeout-and-closes-its-body,R:an-integer-conversion-wraps-silently,R:an-iota-constant-is-not-a-closed-set,R:decoded-json-is-not-validated,R:defer-runs-when-the-function-returns,R:every-error-is-checked-and-wrapped,R:every-goroutine-has-a-way-to-stop,R:only-the-sender-closes-a-channel,R:shared-state-is-locked-or-owned,R:the-go-compiler-is-not-the-whole-checker,R:the-go-directive-decides-loop-semantics -- DO NOT EDIT; regenerate with `relearn build` -->

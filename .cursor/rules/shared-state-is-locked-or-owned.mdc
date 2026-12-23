@@ -22,7 +22,12 @@ anyway, every access goes through the same lock.
 * **Counters and flags use `sync/atomic`'s typed values** (`atomic.Int64`, `atomic.Bool`), not
   a plain field read without a lock.
 * **Hold a lock briefly**, never across I/O or a channel operation, and take several in one
-  fixed order.
+  fixed order. Prometheus sent on a full channel with the lock held, and the receiver needed the
+  same lock (a11e73edd).
+* **Do not call a function you were given with the lock held.** A callback or a constructor can
+  come back for the same lock. Collect what to call, unlock, then call it.
+* **After unlocking, check again before you write.** Caddy deleted a failed pool entry by its key,
+  when another goroutine had already replaced it (99687582).
 
 `go test -race` is the reader for this rule (`[R:the-go-compiler-is-not-the-whole-checker]`).
 `[R:the-gil-is-not-a-lock]` is the Python form.
@@ -30,4 +35,4 @@ anyway, every access goes through the same lock.
 Failure-mode check, for every variable a goroutine closure captures: **who else writes this, and
 what orders their accesses?**
 
-<!-- relearn:generated v0.1.0 sha256=a5fc82c6f9298a50976c9b02f80623ff66671fbca7d8259df177e7338484a5cb rules=R:shared-state-is-locked-or-owned -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=76483f1cface6be17f6417f95ada901b60f3d539530fbcbea6c5256eb8fb5886 rules=R:shared-state-is-locked-or-owned -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -22,6 +22,12 @@ uint32(-1)      // compile error for a constant; for a variable, 4294967295
   (`[R:parse-wide-then-range-check]`): parse into the widest type, compare against the target's
   bounds (`math.MaxInt32`), then convert. `gosec`'s `G115` reports a narrowing conversion with
   no check.
+* **Add up in a wider type than the items.** Two `uint32` weights can sum to 0. In grpc-go that made
+  each share `+Inf` and a loop that never ended (609c383f).
+* **Compare a length before converting or adding to it.** With `n` read from the input,
+  `len(buf) < 8+n` wraps and `len(buf) < int(n)` can turn negative, so a huge length passes.
+  Check `len(buf) >= 8` first, then refuse `n > uint64(len(buf)-8)`. NATS (f04c3b43) and Prometheus
+  (f2c3da8ba) each shipped the wrong form.
 * **`int` is 32 bits on 32-bit platforms.** Sizes and counts that can exceed 2^31 — file
   offsets, byte totals, nanosecond durations — are `int64` or `uint64` explicitly.
 * **Signed for arithmetic, unsigned for bit patterns.** `uint` subtraction below zero wraps to a

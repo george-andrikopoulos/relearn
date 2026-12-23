@@ -26,8 +26,13 @@ func (s *Store) Load(ctx context.Context, id UserID) (User, error) {
   `exec.CommandContext`.
 * **Never mint a root below `main`.** `context.Background()` belongs in `main`, tests and
   top-level jobs; `context.TODO()` marks a gap to close. Work that must outlive its request uses
-  `context.WithoutCancel(ctx)` (1.21+), which keeps the values and drops the cancellation,
-  deliberately.
+  `context.WithoutCancel(ctx)` (1.21+), which keeps the values and drops the cancellation.
+* **Clean up with a context of its own, and give it a deadline.** After a cancellation, a cleanup
+  call that takes the same `ctx` fails at once and releases nothing. `WithoutCancel` drops the
+  deadline too, so use both:
+  `context.WithTimeout(context.WithoutCancel(ctx), cleanupLimit)`. containerd's garbage collector
+  had the first half only. One call that never returned held its lock for four and a half hours
+  (a9d5caf7f).
 * **Never store a context in a struct** — the `context` package documentation says so — because
   a stored context outlives the call it described.
 * **Always call the cancel function**, usually by `defer cancel()`; `go vet`'s `lostcancel`

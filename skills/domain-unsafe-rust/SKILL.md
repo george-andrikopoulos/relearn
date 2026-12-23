@@ -149,6 +149,11 @@ relies on all of this, whether or not you read anything.
 
 * **Use `&raw const` and `&raw mut`** for the address of a field, so that no reference exists on the
   way: `&raw mut (*header).length`.
+* **A pointer made from a reference reaches only what the reference covers.** From `&header` you may
+  not step to the data behind the header, though the address is right. Keep the pointer to the whole
+  buffer and derive both from it. The program prints the right value either way, and Miri reports the
+  undefined behaviour. quinn fixed three of these in its control-message code (9e1c1e57,
+  b4653802, b83e917b).
 * **Read a packed or received structure with `read_unaligned`**, by value. A reference to a packed
   field does not compile (E0793).
 * **Never have two `&mut` to one place**, not even briefly or on one thread. Get several from a slice
@@ -317,4 +322,4 @@ Whoever can change those facts can cause undefined behaviour from safe code.
 Failure-mode check, for each type that uses `unsafe`: **can I cause undefined behaviour from outside
 this module without writing `unsafe`?**
 
-<!-- relearn:generated v0.1.0 sha256=ca49e2c580032fdf65e33a5fbcc7f9d603a7f50654f07be70f42280cf19f8ee6 rules=R:a-c-string-outlives-its-pointer,R:a-foreign-type-states-its-layout,R:a-handle-closes-itself,R:a-last-error-is-read-at-once,R:a-panic-stops-at-a-foreign-caller,R:a-reference-promises-more-than-a-pointer,R:a-returned-length-is-checked-against-the-buffer,R:an-unsafe-block-states-its-proof,R:memory-is-written-before-it-is-read,R:send-and-sync-are-claims,R:unsafe-code-runs-under-miri,R:unsafe-stays-behind-a-safe-type -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=7bc3b5ce2a04988d18894caaff51ee0f3d4b931301936ed5098a85fb460f2230 rules=R:a-c-string-outlives-its-pointer,R:a-foreign-type-states-its-layout,R:a-handle-closes-itself,R:a-last-error-is-read-at-once,R:a-panic-stops-at-a-foreign-caller,R:a-reference-promises-more-than-a-pointer,R:a-returned-length-is-checked-against-the-buffer,R:an-unsafe-block-states-its-proof,R:memory-is-written-before-it-is-read,R:send-and-sync-are-claims,R:unsafe-code-runs-under-miri,R:unsafe-stays-behind-a-safe-type -- DO NOT EDIT; regenerate with `relearn build` -->

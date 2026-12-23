@@ -1171,6 +1171,23 @@ descriptions, and `a-rust-file-holds-more-than-rust` names both homes for Rust c
 `relearn verify` on every output root. **Not held, `NOTHING YET — exposed`:** no rule in either set was run
 against a loaded program or module; that needs a kernel the session may load into.
 
+### Rules are checked against real bug fixes
+
+What: on 2026-12-23 the Go, tokio, Rust and unsafe-Rust rules were compared with bug-fix commits in twelve
+public projects. `rules/` grew 326 → 330. Four rules gave wrong or incomplete advice and are corrected
+(`a-context-is-passed-and-honoured`, `a-slice-shares-its-backing-array`,
+`a-dropped-future-stops-at-its-await`, `defer-runs-when-the-function-returns`), six are extended, and four
+are new: `a-failed-step-releases-what-came-before` (go), `a-poll-keeps-the-latest-waker` (tokio),
+`bytes-from-outside-never-reach-a-panic` (rust) and `a-state-is-recorded-before-it-is-announced` (global).
+Each new rule's `source` names its commits. The method, the evidence and what stayed unconfirmed are in
+`docs/field-evidence-2026-12-23.md`.
+
+**Enforced by:** `relearn check` (330 validated) + `tests/house_form.rs` + `tests/corpus.rs` +
+`tests/pack_counts.rs` + `relearn verify` on every output root.
+
+**Not enforced:** that a cited commit says what the rule reports, and that a rule prevents the bug it
+cites. Nothing reads the commits again — `NOTHING YET — exposed`, carried in `TODO.md`.
+
 ### The corpus carries shell and SQL disciplines
 
 What: `rules/` grew 187 → 223 on 2026-12-21. `domain-shell` and `domain-sql` are **new homes** with

@@ -1,9 +1,42 @@
 ---
 name: global
-description: "Engineering discipline that applies to every project and language. Covers: guarantee needs a reader; verdict survives the channel; check the claim you inherit; verify through production path; doc currency; measure the claim not a subset; no silent spend; prefer by construction; repair the lying artefact; signal needs a consequence; detector excludes own definitions; add only what was asked; an ambiguous write target is a question; anchor outside the checked partys reach; delegate a fan out; diff against the known good state; evidence must discriminate; make illegal states unrepresentable; measure cost per task; no sentinel values; no stale push over fresh; one home per rule; review against contract not plan; search before you build; source practice from its artefact; wired artifact; money is not a float; no weak model for judgment; pin eol for executable text; price every dependency; reconcile wiring at start; revision integrity; case collision"
+description: "Engineering discipline that applies to every project and language. Covers: guarantee needs a reader; verdict survives the channel; check the claim you inherit; verify through production path; doc currency; measure the claim not a subset; no silent spend; prefer by construction; repair the lying artefact; signal needs a consequence; detector excludes own definitions; a state is recorded before it is announced; add only what was asked; an ambiguous write target is a question; anchor outside the checked partys reach; delegate a fan out; diff against the known good state; evidence must discriminate; make illegal states unrepresentable; measure cost per task; no sentinel values; no stale push over fresh; one home per rule; review against contract not plan; search before you build; source practice from its artefact; wired artifact; money is not a float; no weak model for judgment; pin eol for executable text; price every dependency; reconcile wiring at start; revision integrity; case collision"
 ---
 
 # global rules
+
+## Finish the record before the step that lets anyone else act on it [R:a-state-is-recorded-before-it-is-announced]
+
+> Written for the rust and go audiences.
+
+> Written down from Commits sqlx 5d3787ef; vector 655e4a936; grpc-go e4711283 -- read 2026-12-23.
+
+The other side can run between any two of your lines. Once it can see the item, it may use it, finish
+with it and update the same state, all before your next line.
+
+```text
+wrong:  push the connection to the pool    another task takes it: count 0 - 1 wraps around
+        count += 1
+
+right:  count += 1                         for a moment the count is one too high: harmless
+        push the connection to the pool
+```
+
+* **Put the announcing step last**: the send, the wake, the cancel, the push, the close, the rename.
+* **Pick the order whose half-way state is harmless.** One too many makes a reader look and find
+  nothing. One too few makes it wrap, or skip real work.
+* **Set the final state before you cancel.** In grpc-go, whoever woke from the cancellation could
+  still see a running stream.
+* **On the way out, reverse it**: take the item back first, then lower the count.
+* **Or do both steps under one lock**, so that nobody can see the middle.
+* **Test it by putting a pause between the two lines.** If the pause breaks the program, the order is
+  wrong.
+
+Failure-mode check, for each send, wake or cancel: **if the other side ran to its end before my next
+line, what would it find wrong?**
+
+`[R:transient-state-is-not-a-terminal-state]` is the reader's half, for a queue without locks.
+`[R:a-dropped-future-stops-at-its-await]` needs the same order for a different reason.
 
 ## Add only what the request or a loaded rule requires [R:add-only-what-was-asked]
 
@@ -1164,4 +1197,4 @@ Failure-mode check: **what else in this system can produce the string my check a
 * `[R:guarantee-needs-a-reader]`: same family. That rule fires when nothing enforces the claim; this
   one fires when something does and accepts the wrong evidence.
 
-<!-- relearn:generated v0.1.0 sha256=a51380a3e5ca084f7ef31bd0fb610544298cc3925ea3361ea15da05dc1a1c87e rules=R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=bb96dfd24ccc04e37eb3e2d9374b91e054eab1833eb6105ebd31561bb487b43c rules=R:a-state-is-recorded-before-it-is-announced,R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact -- DO NOT EDIT; regenerate with `relearn build` -->

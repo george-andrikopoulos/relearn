@@ -15,6 +15,11 @@ relies on all of this, whether or not you read anything.
 
 * **Use `&raw const` and `&raw mut`** for the address of a field, so that no reference exists on the
   way: `&raw mut (*header).length`.
+* **A pointer made from a reference reaches only what the reference covers.** From `&header` you may
+  not step to the data behind the header, though the address is right. Keep the pointer to the whole
+  buffer and derive both from it. The program prints the right value either way, and Miri reports the
+  undefined behaviour. quinn fixed three of these in its control-message code (9e1c1e57,
+  b4653802, b83e917b).
 * **Read a packed or received structure with `read_unaligned`**, by value. A reference to a packed
   field does not compile (E0793).
 * **Never have two `&mut` to one place**, not even briefly or on one thread. Get several from a slice

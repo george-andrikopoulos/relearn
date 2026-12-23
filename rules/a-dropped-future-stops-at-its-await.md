@@ -31,7 +31,13 @@ tokio::select! {
 * **Give a change that must finish its own task**, and wait on its handle. Dropping the handle does
   not stop the task, so the waiter may be cancelled and the work is not.
 * **Clean up in `Drop`, not on the last line.** `Drop` cannot wait, so it hands over anything slow.
-* **Database transactions roll back when dropped.** Calls to other systems do not.
+* **Record what must be undone before the `.await` that does it.** If `Drop` undoes only what a
+  counter or a flag says was done, and the code sets that flag after the reply, a future dropped in
+  between undoes nothing.
+* **A database transaction rolls back when dropped, if the driver recorded that it began.** sqlx for
+  PostgreSQL raised its depth after the reply to `BEGIN`. A future dropped while it waited put a
+  connection with an open transaction back in the pool (f1e94ec3, fixed in 0.9.1). Calls to other
+  systems do not roll back at all.
 
 Failure-mode check, for each `.await` inside a future that can be dropped: **if this is the last line
 that ever runs, what is left half done?**

@@ -29,7 +29,13 @@ tokio::select! {
 * **Give a change that must finish its own task**, and wait on its handle. Dropping the handle does
   not stop the task, so the waiter may be cancelled and the work is not.
 * **Clean up in `Drop`, not on the last line.** `Drop` cannot wait, so it hands over anything slow.
-* **Database transactions roll back when dropped.** Calls to other systems do not.
+* **Record what must be undone before the `.await` that does it.** If `Drop` undoes only what a
+  counter or a flag says was done, and the code sets that flag after the reply, a future dropped in
+  between undoes nothing.
+* **A database transaction rolls back when dropped, if the driver recorded that it began.** sqlx for
+  PostgreSQL raised its depth after the reply to `BEGIN`. A future dropped while it waited put a
+  connection with an open transaction back in the pool (f1e94ec3, fixed in 0.9.1). Calls to other
+  systems do not roll back at all.
 
 Failure-mode check, for each `.await` inside a future that can be dropped: **if this is the last line
 that ever runs, what is left half done?**
@@ -122,9 +128,53 @@ No method is `async` and none returns a guard, so a caller has nothing to hold a
 * **Read, release, wait, then lock again and check**: after the wait the data may have changed.
 * **Do not call back into your own type, or run a caller's closure that can, with the lock held.**
   Neither mutex can be locked twice by one owner.
+* **Wake a waker, and drop a value you were given, after the guard is gone.** Both run someone else's
+  code, which may want the same lock. Move them out under the lock, release it, then wake or drop.
+  tokio fixed this deadlock in five of its own types in 2026 (11d1ca09, 3536cd69, 55fbab70, 6303e188,
+  babd90de).
+* **In a `Drop`, never `unwrap` a lock.** After a panic elsewhere it is poisoned, and a second panic
+  while unwinding ends the process. Use `PoisonError::into_inner`, or return.
 * **Turn on `clippy::await_holding_lock`** for the code that still locks directly.
 
 Failure-mode check, for each lock: **can a caller of this type hold the guard while it waits?**
+
+## A hand-written poll stores the waker of its latest call, and takes it back when the future is dropped [R:a-poll-keeps-the-latest-waker]
+
+> Written down from Commits quinn 933efede, cdd79406, 8fe66c31; hyper 743a3ba0; sqlx c0ec9c0b, ea37ec4a; tokio 471d65de -- read 2026-12-23.
+
+A future that returns `Pending` must have arranged for someone to wake it. The waker belongs to the
+task that polled last, and a future can move between tasks, so an earlier waker wakes the wrong one.
+
+```rust
+fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<()> {
+    let mut state = self.shared.lock();
+    if state.ready { return Poll::Ready(()); }
+    match &mut state.waker {
+        Some(waker) => waker.clone_from(cx.waker()),       // not: if waker.is_none()
+        None => state.waker = Some(cx.waker().clone()),
+    }
+    Poll::Pending
+}
+```
+
+* **Do not write a `poll` if an `async` block with `Notify`, a channel or `poll_fn` will do.** They
+  keep the waker for you.
+* **Replace the waker on every `Pending`.** `clone_from` skips the work when it is the same one.
+* **Check the condition and store the waker under one lock.** Between a check and a later store, the
+  event can happen and wake nobody.
+* **For each `Pending`, name what will wake it.** Return it only if an inner `poll` in this call
+  returned `Pending`, or if you stored the waker. If you stop early with work left, call
+  `cx.waker().wake_by_ref()` first.
+* **Wait only for what this call needs.** A flush that also waited to read hung for good in sqlx when
+  the peer had nothing more to say.
+* **Remove the registration in `Drop`**, and when the work ends. Otherwise a map of waiting tasks
+  grows with every cancelled one.
+* **Test it by moving it**: poll once, move the future into `tokio::spawn`, then cause the event.
+
+Failure-mode check, for each `Poll::Pending` you return: **which line makes sure that this task, and
+not the one before, is woken?**
+
+Waking happens after the lock is released: `[R:a-lock-is-hidden-behind-sync-methods]`.
 
 ## Every spawned task has an owner that waits for it, and its result is read [R:a-spawned-task-has-an-owner]
 
@@ -345,4 +395,4 @@ An HTTP server's half of this is `[R:a-server-finishes-what-it-accepted]`.
 
 Failure-mode check: **if SIGTERM arrives while this line runs, what is lost?**
 
-<!-- relearn:generated v0.1.0 sha256=9d43068326537beaf2a0c2f647fc59a7a4ff6abe6e3ec83d5c177d33a1ea4981 rules=R:a-dropped-future-stops-at-its-await,R:a-fan-out-has-a-limit,R:a-lagging-receiver-is-not-a-closed-one,R:a-lock-is-hidden-behind-sync-methods,R:a-spawned-task-has-an-owner,R:a-spawned-task-loses-its-context,R:a-timer-in-a-select-loop-starts-again,R:an-interval-catches-up-in-a-burst,R:async-tests-run-on-paused-time,R:blocking-work-cannot-be-cancelled,R:every-outside-wait-has-a-deadline,R:shutdown-waits-for-what-was-started -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=3139349bca30f611314f9833de916feb9be0eadf37910bbecc45ab74321640eb rules=R:a-dropped-future-stops-at-its-await,R:a-fan-out-has-a-limit,R:a-lagging-receiver-is-not-a-closed-one,R:a-lock-is-hidden-behind-sync-methods,R:a-poll-keeps-the-latest-waker,R:a-spawned-task-has-an-owner,R:a-spawned-task-loses-its-context,R:a-timer-in-a-select-loop-starts-again,R:an-interval-catches-up-in-a-burst,R:async-tests-run-on-paused-time,R:blocking-work-cannot-be-cancelled,R:every-outside-wait-has-a-deadline,R:shutdown-waits-for-what-was-started -- DO NOT EDIT; regenerate with `relearn build` -->
