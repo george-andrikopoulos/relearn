@@ -5,6 +5,7 @@ error_class = "Catching a supertype -- `Exception`, `Throwable`, `RuntimeExcepti
 home = { kind = "domain", name = "java" }
 created = "2026-09-19"
 origin = "codified"
+source = "Commits netty 7ba7da0f0; caffeine 9aee1dfb, 0aab7718; kafka 1fd9dd5805 -- read 2026-12-23, for what was added that day"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-09-19 with the rest of the Java set, as the Java half of a discipline the corpus already states for Rust. `[R:errors-name-what-failed]` and `[R:no-anyhow-in-libraries]` are homed `domain-rust` and reach no Java reader; the vocabulary differs enough -- checked exceptions, a catch hierarchy, suppressed causes -- that a port rather than a shared rule is the honest form."
 +++
@@ -32,6 +33,10 @@ Three refusals that carry most of the value:
 * **Never catch `InterruptedException` without restoring the flag.** Either propagate it or
   `Thread.currentThread().interrupt()`; absorbing it silently is how a shutdown request
   disappears and a thread pool refuses to stop.
+
+The interrupt flag is the one that experts still lose. In 2026 netty (7ba7da0f0), caffeine (9aee1dfb,
+0aab7718) and kafka (1fd9dd5805) each repaired it: in a wait loop, around a user's callback, and in a
+shutdown that stopped half-way. Restore the flag, and finish the cleanup first.
 
 On checked exceptions, the choice is about the caller, not about taste: a condition the
 caller can plausibly recover from is checked, and a programming error — a broken

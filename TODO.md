@@ -130,7 +130,12 @@ their provenance is, rather than being copied here.
 ## Rules checked against real bug fixes (2026-12-23)
 
 - [x] **Go, tokio, Rust and unsafe Rust**: four corrected, six extended, four new (`docs/field-evidence-2026-12-23.md`).
-- [ ] **The other language and domain homes**, by the same method.
+- [x] **The other homes, and Go and Rust again**, by the same method over 128 more projects: 16 new, 17 extended,
+  corpus 330 → 346, and the home `shared-state`.
+- [ ] **Run the examples that were only read**: the Python rule first (needs a Python), then the eBPF and
+  kernel-module additions on a Linux machine.
+- [ ] **`NOTHING YET — exposed`: the per-layer table and the "All N are included" lines in
+  `copilot-pack/README.md`** are written by hand, and no test reads them. They were stale after the first pass.
 - [ ] **`NOTHING YET — exposed`: nothing re-reads a cited commit**, or measures whether a corrected rule changes what a model writes. A `[probe]` on `a-context-is-passed-and-honoured` is the first candidate, because its old text gave the wrong advice.
 
 ## A Go discipline — `domain-go` (2026-12-12)

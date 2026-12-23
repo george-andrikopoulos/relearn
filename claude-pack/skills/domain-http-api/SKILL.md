@@ -1,9 +1,38 @@
 ---
 name: domain-http-api
-description: "Engineering discipline for working in http-api. Covers: a cross origin grant names its origins; a forwarded address is a claim; a get changes nothing; a handler stops when its client leaves; a list comes in pages; a request is parsed before the handler; a retried request acts once; a server finishes what it accepted; a signed in user is a type; a status says who must act; an answer is not the database row; an error answer hides the cause; every request has a limit"
+description: "Engineering discipline for working in http-api. Covers: a credential stays with its origin; a cross origin grant names its origins; a forwarded address is a claim; a get changes nothing; a handler stops when its client leaves; a list comes in pages; a request is parsed before the handler; a retried request acts once; a server finishes what it accepted; a shared cache keys on all that shaped the answer; a signed in user is a type; a status says who must act; an answer is not the database row; an error answer hides the cause; every request has a limit"
 ---
 
 # domain: http-api rules
+
+## When a redirect leaves the origin, leave the credentials behind [R:a-credential-stays-with-its-origin]
+
+> Written down from Commits undici 874a2794, 56c83883; reqwest 03db63a; go 6783377295; aiohttp 8b10afd4, 420599a8; urllib3 adb358f, 01cd60b -- in JavaScript, Rust, Go and Python -- read 2026-12-23.
+
+A client that follows redirects sends your headers to an address that a server chose. Good clients
+remove the credentials they know. They do not know yours.
+
+| Header, on a redirect to another origin | Node 24 `fetch` |
+|---|---|
+| `Authorization`, `Cookie` | removed |
+| `X-Api-Key`, or any name of your own | **sent** |
+
+* **Turn redirects off for calls that carry a secret.** An API seldom needs them: `redirect: 'manual'`,
+  `CheckRedirect` with `http.ErrUseLastResponse`, `Policy::none()`, `allow_redirects=False`. Treat a
+  3xx as an answer to look at.
+* **If you must follow, compare the origin: scheme, host and port.** The same host on another port, or
+  `http` after `https`, is another origin. aiohttp and reqwest had each missed one of them.
+* **Once removed, keep it removed.** Go brought the header back at the second redirect in a chain.
+* **Prefer `Authorization` to a header of your own**, since clients know to remove it.
+* **Compare names without regard to case**, and in every form in which headers can be given.
+* **Remember what is not a header**: a key in the URL, a client certificate, the proxy's password, the
+  body of a 307 or 308.
+* **Test with two local servers on two ports**, and print what the second one received.
+
+Failure-mode check: **if this server answered with a redirect to a host of its choice, which secret
+would arrive there?**
+
+The proxy form of "who am I talking to" is `[R:a-forwarded-address-is-a-claim]`.
 
 ## Allow named origins to read your answers, and never mistake CORS for access control [R:a-cross-origin-grant-names-its-origins]
 
@@ -201,6 +230,35 @@ tokio::select! {
 Failure-mode check: **during a deployment under load, what does a request see that arrived one
 millisecond before the signal?**
 
+## A shared cache keys on everything that shaped the answer, and never stores one that is personal [R:a-shared-cache-keys-on-all-that-shaped-the-answer]
+
+> Written down from Commits undici cb75bbb3, 26c42c25, 270a8639; django 6e365f8d01, c0b7e5e4e4; netty f4081c5e9; deno 74ddcdd4e -- two of them with CVE numbers -- read 2026-12-23.
+
+A cache answers the question "is this the same request?" with a key. Whatever changed the answer and is
+not in the key makes two different requests look the same.
+
+```http
+Cache-Control: private, no-store      personal: a page for one signed-in user
+Vary: Origin, Accept-Encoding         shared: these headers changed the answer
+```
+
+* **Mark a personal answer `private` or `no-store`** at the place that knows who is signed in. Make it the
+  default for every route behind a login.
+* **Never store an answer that sets a cookie**, in a shared cache, whatever its other headers say.
+* **Name in `Vary` each request header that you read** to build the answer: `Origin`, `Accept-Language`,
+  `Accept-Encoding`. Do it on every branch. Netty had left it out on one of three.
+* **In a cache of your own, list the inputs and put each in the key**: method, host, path, query, user or
+  tenant, language, version. A missing header and an empty one are two values.
+* **Join the parts so that they cannot run together.** `"a" + "bc"` and `"ab" + "c"` are one key. Use a
+  tuple or a separator that cannot occur.
+* **Do not cache a failure as if it were the answer.** An outage of a second then lasts as long as the
+  entry.
+* **Test with two users**: ask as the first, ask as the second, and compare.
+
+Failure-mode check: **which input could I change that changes the answer and not the key?**
+
+What a cross-origin grant must say is `[R:a-cross-origin-grant-names-its-origins]`.
+
 ## A handler that needs a user takes one as an argument, and the check cannot be left out [R:a-signed-in-user-is-a-type]
 
 ```rust
@@ -339,4 +397,4 @@ let app = routes
 Failure-mode check, for each route: **what is the most that one request may cost, and which line says
 so?**
 
-<!-- relearn:generated v0.1.0 sha256=d30c918fee4ebaefd6c0e0969baaca2b7b25122d903a859db90d6a59de592e7d rules=R:a-cross-origin-grant-names-its-origins,R:a-forwarded-address-is-a-claim,R:a-get-changes-nothing,R:a-handler-stops-when-its-client-leaves,R:a-list-comes-in-pages,R:a-request-is-parsed-before-the-handler,R:a-retried-request-acts-once,R:a-server-finishes-what-it-accepted,R:a-signed-in-user-is-a-type,R:a-status-says-who-must-act,R:an-answer-is-not-the-database-row,R:an-error-answer-hides-the-cause,R:every-request-has-a-limit -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=b5feb46d1e4421bb590c5abad1bd76f91591818875b313d162c4f95329cd5366 rules=R:a-credential-stays-with-its-origin,R:a-cross-origin-grant-names-its-origins,R:a-forwarded-address-is-a-claim,R:a-get-changes-nothing,R:a-handler-stops-when-its-client-leaves,R:a-list-comes-in-pages,R:a-request-is-parsed-before-the-handler,R:a-retried-request-acts-once,R:a-server-finishes-what-it-accepted,R:a-shared-cache-keys-on-all-that-shaped-the-answer,R:a-signed-in-user-is-a-type,R:a-status-says-who-must-act,R:an-answer-is-not-the-database-row,R:an-error-answer-hides-the-cause,R:every-request-has-a-limit -- DO NOT EDIT; regenerate with `relearn build` -->

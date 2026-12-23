@@ -57,6 +57,41 @@ A method passed the same way loses its object as well (`[R:a-method-passed-is-un
 Failure-mode check, for each function passed by name: **what does the caller send as the second and
 third argument, and what would mine do with them?**
 
+## Finish your own bookkeeping before you call a function you were given, and catch what it throws [R:a-callback-you-were-given-can-throw]
+
+> Written down from Commits trpc 33ee2ba5, 296b6e47, 8ff8793e; socket.io 2403b880; undici ff68e0b7; hono 5e5b83d; and in Java resilience4j 2f3d998c -- read 2026-12-23.
+
+A handler belongs to someone else. If it throws, the exception comes up through your code, and your
+remaining lines do not run.
+
+```js
+// wrong: a throw in onMessage leaves the request pending for ever
+onMessage(msg); pending.get(id)?.resolve(msg); pending.delete(id);
+
+// right
+pending.get(id)?.resolve(msg); pending.delete(id);
+try { onMessage(msg); } catch (err) { reportError(err); }
+```
+
+* **Do your own steps first, call out last.**
+* **Do not swallow the error, and do not mistake it for your own.** socket.io caught it together with its
+  decoder's errors, and dropped the connection. Report it: `reportError(err)` in a browser, or
+  `queueMicrotask(() => { throw err; })`, which reaches the process handler in Node.
+* **An `async` handler fails later**, as a promise nobody holds. When it may be either, use
+  `Promise.resolve().then(() => handler(msg)).catch(report)`.
+* **Guard the handlers of errors too**: `onError`, an error formatter, a logger. In trpc a formatter that
+  could not encode its result ended the server.
+* **Call each handler once.** Clear the reference before the call, or keep a `done` flag.
+* **One listener must not stop the next.** Catch inside the loop, not around it. In hono a throwing abort
+  listener also skipped the built-in one that closes the stream.
+* **Test with a handler that throws and one that rejects**, then send a normal message.
+
+Failure-mode check, for each function you were given: **if it threw here, which of my lines would never
+run?**
+
+`[R:every-promise-is-awaited-or-handled]` covers your own promises. `[R:only-your-own-code-runs-under-a-lock]` is
+the same distrust, for locks.
+
 ## A caught value is unknown: narrow it, chain the cause, and throw Errors that name what failed [R:a-caught-value-is-unknown]
 
 `throw` accepts any value, so a `catch` binding has no type the checker can promise. With
@@ -742,4 +777,4 @@ It is `[R:a-value-is-bound-never-spliced]` for a page instead of a query.
 Failure-mode check, for each place that text reaches the page: **what happens if it is
 `<img src=x onerror=alert(1)>`?**
 
-<!-- relearn:generated v0.1.0 sha256=9f349b7238350d8021b3870374be91b0898ef04ebabfd1f2c4f90da4ae2dff97 rules=R:a-binding-is-const-and-never-var,R:a-callback-receives-more-than-you-named,R:a-caught-value-is-unknown,R:a-date-string-says-its-zone,R:a-delay-is-a-minimum-and-has-a-ceiling,R:a-dictionary-is-a-map,R:a-fetch-resolves-on-an-error-status,R:a-global-regex-keeps-its-place,R:a-listener-is-removed-by-its-owner,R:a-long-task-blocks-every-other,R:a-method-passed-is-unbound,R:a-number-is-not-an-integer,R:a-regex-can-take-exponential-time,R:a-string-is-counted-in-code-units,R:an-array-is-walked-with-for-of,R:an-error-event-needs-a-listener,R:an-import-cycle-reads-a-name-too-early,R:an-install-runs-other-peoples-code,R:every-promise-is-awaited-or-handled,R:json-drops-what-it-cannot-say,R:nullish-is-not-falsy,R:plain-javascript-can-be-type-checked,R:readonly-is-a-compile-time-promise,R:sort-takes-a-comparator,R:state-read-before-an-await-is-stale-after-it,R:text-never-becomes-html -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=853b38ae17ad2dfd4198aab58be4e5e88b343c9f88d1e5848ca003325cb222a3 rules=R:a-binding-is-const-and-never-var,R:a-callback-receives-more-than-you-named,R:a-callback-you-were-given-can-throw,R:a-caught-value-is-unknown,R:a-date-string-says-its-zone,R:a-delay-is-a-minimum-and-has-a-ceiling,R:a-dictionary-is-a-map,R:a-fetch-resolves-on-an-error-status,R:a-global-regex-keeps-its-place,R:a-listener-is-removed-by-its-owner,R:a-long-task-blocks-every-other,R:a-method-passed-is-unbound,R:a-number-is-not-an-integer,R:a-regex-can-take-exponential-time,R:a-string-is-counted-in-code-units,R:an-array-is-walked-with-for-of,R:an-error-event-needs-a-listener,R:an-import-cycle-reads-a-name-too-early,R:an-install-runs-other-peoples-code,R:every-promise-is-awaited-or-handled,R:json-drops-what-it-cannot-say,R:nullish-is-not-falsy,R:plain-javascript-can-be-type-checked,R:readonly-is-a-compile-time-promise,R:sort-takes-a-comparator,R:state-read-before-an-await-is-stale-after-it,R:text-never-becomes-html -- DO NOT EDIT; regenerate with `relearn build` -->

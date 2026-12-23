@@ -1,9 +1,40 @@
 ---
 name: domain-rust
-description: "Engineering discipline for working in rust. Covers: design types first; a rust file holds more than rust; borrow in signatures; bytes from outside never reach a panic; module visibility is deliberate; must use on consequential returns; newtype liberally; parse wide then range check; seal closed trait sets; typestate builder for required fields; typestate for protocols; verify the abstraction compiled away; async all the way; errors name what failed; justify every clone; no let underscore on a local; parse dont validate; private fields only; xplat fixtures; no anyhow in libraries; no unwrap in production"
+description: "Engineering discipline for working in rust. Covers: design types first; a comparator is a total order; a rust file holds more than rust; a string is cut at a char boundary; borrow in signatures; bytes from outside never reach a panic; module visibility is deliberate; must use on consequential returns; newtype liberally; parse wide then range check; seal closed trait sets; typestate builder for required fields; typestate for protocols; verify the abstraction compiled away; async all the way; errors name what failed; justify every clone; no let underscore on a local; parse dont validate; private fields only; xplat fixtures; no anyhow in libraries; no unwrap in production"
 ---
 
 # domain: rust rules
+
+## A comparator gives one consistent order, or the sort may panic [R:a-comparator-is-a-total-order]
+
+> Written down from Commits hickory-dns dbbd8be3; vector 582fd3cfd; nushell 12f7273ab -- read 2026-12-23.
+
+Since Rust 1.81 the standard sort may panic when the comparison contradicts itself. More often it says
+nothing and returns a list that is not sorted.
+
+```rust
+v.sort_by(|a, b| a.partial_cmp(b).unwrap_or(Ordering::Equal)); // NaN "equals" everything: no order
+v.sort_by(f64::total_cmp);                                     // one order, NaN included
+v.sort_by_cached_key(|s| s.score_now().to_bits());             // each key computed once
+```
+
+* **Sort floats with `total_cmp`**, or refuse NaN when the value comes in and wrap it in a type that
+  implements `Ord`.
+* **Never read a clock, a counter or a lock inside a comparison.** hickory computed a decaying score there,
+  and one server had two scores in one sort. Compute the keys first.
+* **Derive `Ord`.** If you write it, compare the same fields in the same sequence on every path, with
+  `a.x.cmp(&b.x).then_with(|| ...)`.
+* **Let `PartialOrd` call `Ord`, and keep `Eq` in agreement.** A `BTreeMap` or a `BinaryHeap` with a
+  contradictory order loses items without a panic.
+* **Different kinds of value need a rank first.** nushell compared two records by their common columns, and
+  three records could go round in a circle.
+* **Test it with `proptest`**: for any three values, `a <= b` and `b <= c` must give `a <= c`.
+
+Failure-mode check: **are there three values for which this says a < b, b < c and c < a, or "equal" twice
+and "less" once?**
+
+Rust and not only Rust: Java's sort throws "Comparison method violates its general contract!" for the same
+reason. The type that keeps NaN out is `[R:parse-dont-validate]`.
 
 ## Before editing SQL, an HTTP handler or unsafe code in a Rust file, open the rule set for it [R:a-rust-file-holds-more-than-rust]
 
@@ -30,6 +61,39 @@ to another subject, and nothing announces that its rules were not loaded.
 
 Failure-mode check, for each Rust file about to change: **which language or protocol other than Rust is
 written in it?**
+
+## Cut a string where a character ends, never at a byte you counted [R:a-string-is-cut-at-a-char-boundary]
+
+> Written down from Commits nushell 4c8bc5868, d52c66f0a; influxdb 92133efbc; cargo 016f414a5; qdrant e941be438, ce468c04f; vector ef57b2316; uv 4861b285b; polars 8b8dc1e82 -- and in Go alertmanager f0f37b91 -- read 2026-12-23.
+
+A `&str` is indexed in bytes, and `&s[..n]` panics when `n` is inside a character. English test data
+never finds it.
+
+```rust
+let short = &line[..80];                      // panics on some input
+
+fn truncate(s: &str, max: usize) -> &str {    // at most max bytes, always whole characters
+    let mut end = max.min(s.len());
+    while !s.is_char_boundary(end) { end -= 1; }
+    &s[..end]
+}
+```
+
+* **For a prefix, a suffix or a separator, use the methods that return strings**: `strip_prefix`,
+  `split_once`, `split_at_checked`. They leave no position to get wrong.
+* **Use `s.get(a..b)` where the position comes from elsewhere.** It gives `None` instead of a panic.
+* **Say in the name which unit you hold**: `byte_pos`, `char_pos`, `column`. nushell kept a cursor in
+  characters and passed it to `String::insert`, which takes bytes. A newtype makes that an error.
+* **Move a cursor by `c.len_utf8()`**, never by one.
+* **Do not compare `len()` with a limit and then cut by `chars()`.** One counts bytes, the other does not.
+* **What a reader sees as one character can be several.** To cut for display, use grapheme clusters.
+* **Work on `&[u8]`** when the data is bytes that look like text, such as a log line of unknown encoding.
+* **Test each cut with `"é"`, a flag emoji and the empty string.**
+
+Failure-mode check, for each index into a string: **who computed this number, and in which unit?**
+
+In JavaScript the same mistake gives a broken character and no error:
+`[R:a-string-is-counted-in-code-units]`.
 
 ## Async is async all the way down [R:async-all-the-way]
 
@@ -658,4 +722,4 @@ This rule is the in-flight half of a pair:
   in `.gitattributes`.
 * A repository can satisfy either and fail the other.
 
-<!-- relearn:generated v0.1.0 sha256=7b42016cd26bca5cb292285750ddfe3ca49ff970bf53b645a29c734ff493fd51 rules=R:a-rust-file-holds-more-than-rust,R:async-all-the-way,R:borrow-in-signatures,R:bytes-from-outside-never-reach-a-panic,R:design-types-first,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=4373410ff913d6a3c37f5456eb670e3abcb08a32c649ddfe9c17bad9053d57dd rules=R:a-comparator-is-a-total-order,R:a-rust-file-holds-more-than-rust,R:a-string-is-cut-at-a-char-boundary,R:async-all-the-way,R:borrow-in-signatures,R:bytes-from-outside-never-reach-a-panic,R:design-types-first,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures -- DO NOT EDIT; regenerate with `relearn build` -->

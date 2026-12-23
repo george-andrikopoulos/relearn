@@ -5,7 +5,7 @@ error_class = "Opening a transaction with a plain `BEGIN`, reading, then writing
 home = { kind = "domain", name = "sql" }
 created = "2026-12-21"
 origin = "codified"
-source = "SQLite Transaction, DEFERRED and IMMEDIATE; SQLite Result Codes, SQLITE_BUSY_SNAPSHOT; PostgreSQL 19 documentation, Transaction Isolation -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21"
+source = "SQLite Transaction, DEFERRED and IMMEDIATE; SQLite Result Codes, SQLITE_BUSY_SNAPSHOT; PostgreSQL 19 documentation, Transaction Isolation -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; extended from commits gitea a7d313ab9; immich dc3d6eeec, read 2026-12-23"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the SQL set. Reproduced on SQLite 3.45.1 in WAL mode: with a 2 s busy timeout the late write failed in 0.00 s, while a second `BEGIN IMMEDIATE` waited 0.5 s for the first to commit and then succeeded."
 +++
@@ -16,6 +16,10 @@ incident = "Codification-dated, not single-incident: written 2026-12-21 with the
 * **Set a busy timeout on every connection** (`[R:a-foreign-key-is-checked-only-if-switched-on]` lists
   the others). Without one the first clash is an error.
 * **Keep it short.** SQLite has one writer at a time, so a slow transaction is everyone's wait.
+* **Do slow work before `BEGIN`**: receive the upload, hash it, store the file. Gitea stored attachments
+  inside the transaction, and one slow client held the write lock for everyone.
+* **End the transaction when its owner dies.** A backup that failed in immich left `pg_dump` idle in a
+  transaction, and its table locks stayed.
 * **A retry repeats the whole transaction**, reads included, from the beginning, a bounded number of times.
   Repeating only the failed statement keeps the old decision.
 * **PostgreSQL has the same duty** at Repeatable Read and SERIALIZABLE: SQLSTATE 40001 means run it again.

@@ -5,7 +5,7 @@ error_class = "Reading claims from a bearer token that was decoded but not fully
 home = { kind = "domain", name = "iam" }
 created = "2026-12-12"
 origin = "codified"
-source = "RFC 7519, JSON Web Token; RFC 8725, JSON Web Token Best Current Practices; RFC 7517, JSON Web Key"
+source = "RFC 7519, JSON Web Token; RFC 8725, JSON Web Token Best Current Practices; RFC 7517, JSON Web Key; extended from commits keycloak 068526593d, read 2026-12-23"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the IAM set. Every JWT library offers a decode that does not verify, because debugging needs one, and it returns the same claims object the verifying call does. Code that reads a claim cannot tell which of the two produced it."
 +++
@@ -24,6 +24,9 @@ been checked against a key you chose, and the token's context against what you e
 * **Require `iss` to equal the expected issuer exactly, and `aud` to contain this service.** A token
   minted for another API of the same issuer is genuine, and must still be refused here.
 * **Check `exp` and `nbf`**, with a small explicit clock-skew allowance: seconds, not hours.
+* **Use the bytes you verified.** If the signature is checked over the raw text and the message is then
+  read by another parser, a repeated or encoded name can give the second one a message nobody signed
+  (keycloak 068526593d). Read the claims from the verifier's own result, and refuse duplicates.
 * **Check the token type** where the issuer sets `typ` (RFC 8725's explicit typing), so an ID token is
   never accepted as an access token.
 * **Parse the verified claims into a domain type once.** A handler receives a `VerifiedPrincipal`,

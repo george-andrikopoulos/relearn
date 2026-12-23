@@ -211,7 +211,7 @@ without reading the message?**
 
 > Written for the rust and python audiences.
 
-> Written down from pyo3 0.30.1 API documentation, Python::detach and Ungil, https://docs.rs/pyo3/latest/pyo3/marker/struct.Python.html; PyO3 user guide, Parallelism and Migration, https://pyo3.rs/main/parallelism.html -- read 2026-12-12.
+> Written down from pyo3 0.30.1 API documentation, Python::detach and Ungil, https://docs.rs/pyo3/latest/pyo3/marker/struct.Python.html; PyO3 user guide, Parallelism and Migration, https://pyo3.rs/main/parallelism.html -- read 2026-12-12; extended from commits pyo3 e93393c8; polars d426c89bf, read 2026-12-23.
 
 A function called from Python runs attached to the interpreter. On a GIL-enabled build it
 holds the GIL, and no other Python thread runs until it returns. Pure-Python threads already
@@ -235,6 +235,9 @@ fn checksum(py: Python<'_>, data: Vec<u8>) -> u64 {
   objects. The closure and its result must be `Ungil`, which on stable Rust is the `Send` auto
   trait — imprecise by PyO3's own documentation, and tightened by its `nightly` feature. Design
   for the intent rather than the check: owned Rust data in, owned Rust data out.
+* **A thread that outlives the call must not attach while Python is shutting down.** Use
+  `Python::try_attach` in background threads and destructors, and drop the work when it returns `None`.
+  PyO3 panics on `attach` then (e93393c8), and polars had to stop doing it (d426c89bf).
 * **Do not defeat the bound.** Wrapping a Python reference to smuggle it into the closure —
   the documentation notes that a `SendWrapper` slips past the stable check — touches
   interpreter state while detached, which is undefined behaviour waiting for a second thread.
@@ -375,4 +378,4 @@ Python loads.
 Failure-mode check: **which line of PyO3-generated code did my tests execute — and did they
 import the module the way a user will?**
 
-<!-- relearn:generated v0.1.0 sha256=a990181e58445e9313f068458073ee3ac6eb0f3979bcb754cbcb986f6358aeaf rules=R:a-boundary-crossing-is-not-free,R:a-panic-never-crosses-into-python,R:a-pyclass-borrow-is-checked-at-runtime,R:a-pyclass-holding-python-objects-traverses-them,R:a-rust-error-maps-to-a-python-exception-type,R:detach-from-the-interpreter-for-long-rust-work,R:never-block-on-a-rust-lock-while-attached,R:parse-python-input-at-the-pyo3-boundary,R:ship-type-stubs-with-the-extension,R:test-the-extension-through-python -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=07f28e6f53759ed600d63dd1df76171894e8240e0d83aaa70bc06e14a659d3b6 rules=R:a-boundary-crossing-is-not-free,R:a-panic-never-crosses-into-python,R:a-pyclass-borrow-is-checked-at-runtime,R:a-pyclass-holding-python-objects-traverses-them,R:a-rust-error-maps-to-a-python-exception-type,R:detach-from-the-interpreter-for-long-rust-work,R:never-block-on-a-rust-lock-while-attached,R:parse-python-input-at-the-pyo3-boundary,R:ship-type-stubs-with-the-extension,R:test-the-extension-through-python -- DO NOT EDIT; regenerate with `relearn build` -->

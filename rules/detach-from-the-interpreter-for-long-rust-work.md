@@ -6,7 +6,7 @@ home = { kind = "domain", name = "pyo3" }
 applies_to = ["rust", "python"]
 created = "2026-12-12"
 origin = "codified"
-source = "pyo3 0.30.1 API documentation, Python::detach and Ungil, https://docs.rs/pyo3/latest/pyo3/marker/struct.Python.html; PyO3 user guide, Parallelism and Migration, https://pyo3.rs/main/parallelism.html -- read 2026-12-12"
+source = "pyo3 0.30.1 API documentation, Python::detach and Ungil, https://docs.rs/pyo3/latest/pyo3/marker/struct.Python.html; PyO3 user guide, Parallelism and Migration, https://pyo3.rs/main/parallelism.html -- read 2026-12-12; extended from commits pyo3 e93393c8; polars d426c89bf, read 2026-12-23"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the PyO3 set. Escaping the GIL is one of the main reasons to move work into Rust, and the escape is not automatic: a Rust function runs attached unless it says otherwise, so the extension inherits the very serialisation it was written to avoid."
 +++
@@ -33,6 +33,9 @@ fn checksum(py: Python<'_>, data: Vec<u8>) -> u64 {
   objects. The closure and its result must be `Ungil`, which on stable Rust is the `Send` auto
   trait — imprecise by PyO3's own documentation, and tightened by its `nightly` feature. Design
   for the intent rather than the check: owned Rust data in, owned Rust data out.
+* **A thread that outlives the call must not attach while Python is shutting down.** Use
+  `Python::try_attach` in background threads and destructors, and drop the work when it returns `None`.
+  PyO3 panics on `attach` then (e93393c8), and polars had to stop doing it (d426c89bf).
 * **Do not defeat the bound.** Wrapping a Python reference to smuggle it into the closure —
   the documentation notes that a `SendWrapper` slips past the stable check — touches
   interpreter state while detached, which is undefined behaviour waiting for a second thread.

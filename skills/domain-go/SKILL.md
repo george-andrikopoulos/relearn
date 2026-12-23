@@ -1,6 +1,6 @@
 ---
 name: domain-go
-description: "Engineering discipline for working in go. Covers: a context is passed and honoured; a failed step releases what came before; a nil pointer in an interface is not nil; a panic stays inside its package; a slice shares its backing array; a zero value is a state; an http call has a timeout and closes its body; an integer conversion wraps silently; an iota constant is not a closed set; decoded json is not validated; defer runs when the function returns; every error is checked and wrapped; every goroutine has a way to stop; only the sender closes a channel; shared state is locked or owned; the go compiler is not the whole checker; the go directive decides loop semantics"
+description: "Engineering discipline for working in go. Covers: a context is passed and honoured; a failed step releases what came before; a nil pointer in an interface is not nil; a panic stays inside its package; a pooled buffer is not yours after put; a slice shares its backing array; a zero value is a state; an announced length is a claim; an http call has a timeout and closes its body; an integer conversion wraps silently; an iota constant is not a closed set; decoded json is not validated; defer runs when the function returns; every error is checked and wrapped; every goroutine has a way to stop; only the sender closes a channel; shared state is locked or owned; the go compiler is not the whole checker; the go directive decides loop semantics"
 ---
 
 # domain: go rules
@@ -148,6 +148,40 @@ its own goroutine; if nothing in that goroutine recovers, **the process exits**.
 Failure-mode check, for every `panic` and every `go` statement: **if this panics in production,
 which goroutine recovers it — or does the process exit?**
 
+## After Put, a pooled buffer belongs to someone else: copy out what you keep [R:a-pooled-buffer-is-not-yours-after-put]
+
+> Written down from Commits fasthttp 74a001d, 0098cd6, 7ce1896; nats-server d1b647e3, 960c45df; pebble 5ab34209; tracee 617f7026 -- read 2026-12-23.
+
+`Put` ends your right to the memory, and nothing checks that you stopped using it. The result is not a
+crash: it is another customer's data.
+
+```go
+buf := pool.Get().(*bytes.Buffer)
+buf.Reset()
+defer pool.Put(buf)
+encode(buf, v)
+return bytes.Clone(buf.Bytes())   // not buf.Bytes(): that memory goes back to the pool
+```
+
+* **Copy before you `Put`** whatever leaves the function: a return value, a map entry, a log field, a
+  string made with `unsafe`.
+* **Know who still holds it.** `Write` may keep the slice in a writer of your own, and an encoder may go on
+  in a goroutine after `Write` returned. Wait for that to end, then `Put`.
+* **When a new reader appears, ask the question again.** Pebble's buffer was safe until a new feature
+  began to read it later.
+* **`Reset` on `Get`, not only before `Put`.** An error path that skips the reset gives the next user your
+  bytes.
+* **`Put` once, on one path.** Two `Put` calls give one buffer to two users.
+* **If you are not sure, do not put it back.** The garbage collector is always correct. A lost buffer
+  costs an allocation.
+* **Pool only after a profile shows the need**, and drop buffers that grew very large.
+* **Test under `go test -race` with many goroutines**, each checking that it reads only its own data.
+
+Failure-mode check: **after this `Put`, which slice, goroutine or caller can still reach the memory?**
+
+Why a slice still reaches it is `[R:a-slice-shares-its-backing-array]`. In Rust the borrow checker refuses
+this.
+
 ## A slice is a view onto a shared array: `append` may or may not copy, so clone when ownership changes [R:a-slice-shares-its-backing-array]
 
 A slice is a pointer, a length and a capacity over an underlying array. Slicing shares the
@@ -215,6 +249,39 @@ func (u UserID) String() string { return u.v }
 
 Failure-mode check, for every exported type: **what does `T{}` mean, and can a caller pass one
 where a valid value is required?**
+
+## Read what arrives, up to a limit: a length in the input is only a claim [R:an-announced-length-is-a-claim]
+
+> Written down from Commits go-redis ea914d1; etcd 1b01776cc; pebble 0ce8e60f; moby d8e4dfe7ed -- read 2026-12-23.
+
+```go
+buf := make([]byte, announced)          // wrong: two bytes reserve 60 MB, and a huge value panics
+_, err := io.ReadFull(r, buf)
+
+if announced > maxBody {                // right: refuse first
+	return nil, errTooLong
+}
+var buf bytes.Buffer                    // then grow with what really arrives
+if _, err := io.CopyN(&buf, r, int64(announced)); err != nil {
+	return nil, fmt.Errorf("read body: %w", err)
+}
+```
+
+* **Compare with a limit of your own before anything else**, in the unsigned type it came in.
+* **Grow with the data.** A single `make` is fine for a small length, up to a megabyte for example.
+* **A count is worse than a length.** One element in the input can be a hundred bytes in memory. Limit
+  the count by the bytes that are left.
+* **Never call `io.ReadAll` on something from outside without a limit.** For a request use
+  `http.MaxBytesReader`, which reports the excess.
+* **`io.LimitReader` cuts without an error.** Read one byte more than the limit, and refuse if you get it.
+* **Limit what is unpacked, not what is packed**, and limit depth and the number of entries.
+* **The other side is anyone**: a server you call, a file on the disk, a peer in the cluster.
+* **Fuzz it.** `go test -fuzz` finds a panic in a decoder quickly.
+
+Failure-mode check: **what is the most memory that ten bytes from outside can make this function use?**
+
+The arithmetic is `[R:an-integer-conversion-wraps-silently]`. The Rust form is
+`[R:bytes-from-outside-never-reach-a-panic]`.
 
 ## An HTTP client has a timeout, a response body is always closed, and the status code is checked [R:an-http-call-has-a-timeout-and-closes-its-body]
 
@@ -461,6 +528,8 @@ return if the caller has gone?**
 
 ## Only the sender closes a channel, once; know which channel operations block forever and which panic [R:only-the-sender-closes-a-channel]
 
+> Written down from Commits moby fb0f15c89a, f138a5bba9; minio 7fd76dbb; traefik 09d5f597; prometheus 240ced237 -- read 2026-12-23, for what was added that day.
+
 | Operation | nil channel | open | closed |
 |---|---|---|---|
 | send | blocks forever | blocks until received or buffered | **panics** |
@@ -480,6 +549,10 @@ return if the caller has gone?**
 * **A buffer is a capacity decision, not a fix.** Size 1 for a single result that must not
   block its sender; otherwise unbuffered, or a bound you can justify. Growing a buffer to stop a
   deadlock moves it to the day the buffer fills.
+* **Make `Close` safe to call twice** with `sync.Once`. Teardown is retried after a partial failure, and
+  the second `close(ch)` panics. moby, minio and traefik each had this.
+* **When a channel is closed, `return` or use a label.** A `break` inside `select` leaves only the
+  `select`, and the loop then spins on zero values (prometheus 240ced237, moby f138a5bba9).
 * **A nil channel disables a `select` case** — useful deliberately, a hang accidentally.
 * **Every blocking send or receive has an exit**: a `select` that also watches `ctx.Done()`
   (`[R:a-context-is-passed-and-honoured]`).
@@ -489,6 +562,8 @@ Failure-mode check, for every channel: **who closes it, and what happens to each
 blocked on it if the other side has already gone?**
 
 ## Data reached by two goroutines is owned by one, or guarded by a lock that is never copied [R:shared-state-is-locked-or-owned]
+
+> Written down from Commits badger 0c13869; syncthing d324b2ac; pebble b47118f1 -- read 2026-12-23, for what was added that day.
 
 "Do not communicate by sharing memory; share memory by communicating." Where memory is shared
 anyway, every access goes through the same lock.
@@ -508,6 +583,9 @@ anyway, every access goes through the same lock.
 * **Hold a lock briefly**, never across I/O or a channel operation, and take several in one
   fixed order. Prometheus sent on a full channel with the lock held, and the receiver needed the
   same lock (a11e73edd).
+* **Never take a read lock twice in one call chain.** Once a writer waits, a new `RLock` waits behind it,
+  also in the goroutine that already has one, and nobody moves. Badger (0c13869), Syncthing (d324b2ac)
+  and Pebble (b47118f1) each had it. Split off an inner function that expects the lock to be held.
 * **Do not call a function you were given with the lock held.** A callback or a constructor can
   come back for the same lock. Collect what to call, unlock, then call it.
 * **After unlocking, check again before you write.** Caddy deleted a failed pool entry by its key,
@@ -577,4 +655,4 @@ directive to fix it.
 Failure-mode check, for every closure created in a loop: **which `go` version does this
 module's go.mod declare?**
 
-<!-- relearn:generated v0.1.0 sha256=faf9bc230701792e8acb137e78992804994267d4c606d76f379655536721ebaf rules=R:a-context-is-passed-and-honoured,R:a-failed-step-releases-what-came-before,R:a-nil-pointer-in-an-interface-is-not-nil,R:a-panic-stays-inside-its-package,R:a-slice-shares-its-backing-array,R:a-zero-value-is-a-state,R:an-http-call-has-a-timeout-and-closes-its-body,R:an-integer-conversion-wraps-silently,R:an-iota-constant-is-not-a-closed-set,R:decoded-json-is-not-validated,R:defer-runs-when-the-function-returns,R:every-error-is-checked-and-wrapped,R:every-goroutine-has-a-way-to-stop,R:only-the-sender-closes-a-channel,R:shared-state-is-locked-or-owned,R:the-go-compiler-is-not-the-whole-checker,R:the-go-directive-decides-loop-semantics -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=86659d3aa68ef79c182872388f37fa6b0f421c0bd0a15c23bfe395bcc28d6216 rules=R:a-context-is-passed-and-honoured,R:a-failed-step-releases-what-came-before,R:a-nil-pointer-in-an-interface-is-not-nil,R:a-panic-stays-inside-its-package,R:a-pooled-buffer-is-not-yours-after-put,R:a-slice-shares-its-backing-array,R:a-zero-value-is-a-state,R:an-announced-length-is-a-claim,R:an-http-call-has-a-timeout-and-closes-its-body,R:an-integer-conversion-wraps-silently,R:an-iota-constant-is-not-a-closed-set,R:decoded-json-is-not-validated,R:defer-runs-when-the-function-returns,R:every-error-is-checked-and-wrapped,R:every-goroutine-has-a-way-to-stop,R:only-the-sender-closes-a-channel,R:shared-state-is-locked-or-owned,R:the-go-compiler-is-not-the-whole-checker,R:the-go-directive-decides-loop-semantics -- DO NOT EDIT; regenerate with `relearn build` -->

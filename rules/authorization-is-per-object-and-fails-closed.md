@@ -5,7 +5,7 @@ error_class = "Treating authentication as authorization -- checking that a calle
 home = { kind = "domain", name = "iam" }
 created = "2026-12-12"
 origin = "codified"
-source = "OWASP API Security Top 10 (2023), API1 Broken Object Level Authorization and API5 Broken Function Level Authorization; OWASP Authorization Cheat Sheet"
+source = "OWASP API Security Top 10 (2023), API1 Broken Object Level Authorization and API5 Broken Function Level Authorization; OWASP Authorization Cheat Sheet; extended from commits keycloak f2326fc9f4, 6619484c65, f115df863f; authentik 5a185bbb5; gitea a5a323ccc; authelia b8985b57b, b6d1d60ba, read 2026-12-23"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the IAM set. Broken object-level authorization heads the OWASP API list because it is invisible to the happy path: every test signs in as the owner of the object it fetches, so the missing check never fails a test."
 +++
@@ -21,6 +21,11 @@ and the default answer is no.
 * **One decision point.** Route every check through one authorization function or policy engine
   (OPA, Cedar, a library such as Casbin), invoked by the framework's middleware, so "this route
   forgot" is a missing annotation a test can find rather than a missing `if` nobody can.
+* **Every door runs the same check.** A second way in (a device flow, an API token, basic auth, a
+  package registry) must refuse a disabled account, an expired token and a missing PKCE as the first one
+  does. Keycloak, authentik and gitea had each left one open.
+* **Bring a name to one form before you compare it**, in the login, the ban list and the access rule.
+  Authelia missed a ban when the user name was written in other letters.
 * **Fail closed.** No matching rule, an engine error, a timeout, an unknown role, an unparseable
   claim: each one is a deny. Model the outcome as `Allow | Deny(reason)`, matched exhaustively --
   never a boolean that an exception path leaves `true`

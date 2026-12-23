@@ -6,7 +6,7 @@ home = { kind = "domain", name = "low-latency" }
 applies_to = ["rust", "java"]
 created = "2026-09-18"
 origin = "codified"
-source = "Ulrich Drepper, \"What Every Programmer Should Know About Memory\" (2007), §3.3 on cache coherency and §6.4 on multi-threaded optimisation"
+source = "Ulrich Drepper, \"What Every Programmer Should Know About Memory\" (2007), §3.3 on cache coherency and §6.4 on multi-threaded optimisation; extended from commits disruptor bd5d7d8; tokio 5260a867, 38d1bcd9; aeron 5199e94d3, read 2026-12-23"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-09-18 from the same review. It belongs beside the queue rules rather than in general performance advice because the canonical instance is a queue: a producer writing the head and a consumer writing the tail, declared as adjacent fields, so the structure designed to let two threads avoid each other puts their two hottest writes on one cache line."
 +++
@@ -40,6 +40,8 @@ struct RingPadded { head: Line, tail: Line }               // separated
 * **Separate what different cores write.** In Rust, put `#[repr(align(64))]` on the field's
   wrapper type. In C, pad either side. On the JVM, use `@Contended`. It does nothing unless
   `-XX:-RestrictContended` is set; miss that detail and the fix is a comment.
+* **Do not trust hand-written padding fields on the JVM.** Since JDK 15 it may place other fields between
+  them. The Disruptor had to change its own (bd5d7d8). Measure with JOL.
 * **Then verify the separation survived.** An allocator that returns a less-aligned block can
   drop the alignment. So can a `Vec` of padded elements whose base is not aligned, or a field
   the compiler reordered. `[R:verify-the-abstraction-compiled-away]` applies exactly: the padding

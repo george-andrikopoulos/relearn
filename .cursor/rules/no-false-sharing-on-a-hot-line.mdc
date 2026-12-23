@@ -8,7 +8,7 @@ alwaysApply: false
 
 > Written for the rust and java audiences.
 
-> Written down from Ulrich Drepper, "What Every Programmer Should Know About Memory" (2007), §3.3 on cache coherency and §6.4 on multi-threaded optimisation.
+> Written down from Ulrich Drepper, "What Every Programmer Should Know About Memory" (2007), §3.3 on cache coherency and §6.4 on multi-threaded optimisation; extended from commits disruptor bd5d7d8; tokio 5260a867, 38d1bcd9; aeron 5199e94d3, read 2026-12-23.
 
 Coherence is maintained per line, not per variable: 64 bytes on x86-64 and most ARM, 128 on
 some Apple parts. Two independent counters declared next to each other occupy one line. A write
@@ -39,6 +39,8 @@ struct RingPadded { head: Line, tail: Line }               // separated
 * **Separate what different cores write.** In Rust, put `#[repr(align(64))]` on the field's
   wrapper type. In C, pad either side. On the JVM, use `@Contended`. It does nothing unless
   `-XX:-RestrictContended` is set; miss that detail and the fix is a comment.
+* **Do not trust hand-written padding fields on the JVM.** Since JDK 15 it may place other fields between
+  them. The Disruptor had to change its own (bd5d7d8). Measure with JOL.
 * **Then verify the separation survived.** An allocator that returns a less-aligned block can
   drop the alignment. So can a `Vec` of padded elements whose base is not aligned, or a field
   the compiler reordered. `[R:verify-the-abstraction-compiled-away]` applies exactly: the padding
@@ -50,4 +52,4 @@ struct RingPadded { head: Line, tail: Line }               // separated
 Failure-mode check: **which line does each of these hot fields land on, and which cores write
 that line?** If the answer needs a diagram of the struct, draw it. That diagram is the design.
 
-<!-- relearn:generated v0.1.0 sha256=239f6cdd6f94772a7e1d299f8e579146f5f7ddcf2905d9796684a5b13ea56967 rules=R:no-false-sharing-on-a-hot-line -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=f5d2a66a921159bcc06deec5b9b489f800fa53446cc6c742e5d0a245d5a88bb8 rules=R:no-false-sharing-on-a-hot-line -- DO NOT EDIT; regenerate with `relearn build` -->

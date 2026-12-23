@@ -6,7 +6,7 @@ alwaysApply: false
 
 # A record that crosses between a BPF program and user space is defined once, for both sides [R:a-bpf-record-is-defined-once]
 
-> Written down from aya-rs/aya-template at main: the {{project-name}}-common crate (#![no_std], #[repr(C)], unsafe impl aya::Pod behind the user feature) shared by the -ebpf and user crates -- read 2026-12-21. Not built: the BPF target needs bpf-linker, absent on this machine.
+> Written down from aya-rs/aya-template at main: the {{project-name}}-common crate (#![no_std], #[repr(C)], unsafe impl aya::Pod behind the user feature) shared by the -ebpf and user crates -- read 2026-12-21. Not built: the BPF target needs bpf-linker, absent on this machine; extended from commits bcc d3b8def9, c2d8f9b4; tetragon d86c94244, read 2026-12-23.
 
 The kernel hands user space a byte array, and nothing checks it against the struct the reader uses.
 Two copies of one struct can drift with no build error, and the reader then decodes garbage.
@@ -32,6 +32,11 @@ unsafe impl aya::Pod for ExecEvent {}
 * **Use fixed-width fields only.** A `long` is 64 bits in BPF and can be 32 bits in user space.
 * **Write padding as named fields, and zero them in the program.** A padding byte left unwritten
   sends kernel stack contents to user space.
+* **Start with `struct ... val = {};` and read text with `bpf_probe_read_kernel_str`.** The plain helper
+  copies the full length, past the end of a short string. Two bcc tools sent kernel pointers to user
+  space this way, one for each reason.
+* **Copy a map value before you delete its entry.** The slot is reused at once, and Tetragon then read
+  another thread's data.
 * **Assert the size on both sides**, with `_Static_assert` in C or `const _: () = assert!(..)` in
   Rust, so a drift fails the build.
 
@@ -40,4 +45,4 @@ the reading?**
 
 The layout itself is `[R:a-foreign-type-states-its-layout]`. This rule adds that it has one source.
 
-<!-- relearn:generated v0.1.0 sha256=87a83606207a1ee5bba950170db43378bb68dc0c32d76c009a7c371f146d2aff rules=R:a-bpf-record-is-defined-once -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=52a2e6fbd1908d91f4084d1830e91a9b997f8ce8d64c1bab34e0a04efa7c8541 rules=R:a-bpf-record-is-defined-once -- DO NOT EDIT; regenerate with `relearn build` -->

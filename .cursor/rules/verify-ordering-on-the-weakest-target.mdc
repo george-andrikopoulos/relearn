@@ -8,6 +8,8 @@ alwaysApply: false
 
 > Written for the rust and java audiences.
 
+> Written down from Commits crossbeam b66094e; mimalloc 5c2ca7d2, 98d2fcea, 1d7e5875; tokio d4fb4bb9 -- read 2026-12-23, for what was added that day.
+
 State the weakest memory model the binary will run under, and verify the ordering there, not on
 the machine the code was written on.
 
@@ -48,6 +50,9 @@ ready.store(true, Release);   // pairs with the Acquire load of `ready` in pop()
 * **Name the pairing at the point of use.** Every release has a named acquire that reads it, and
   the comment says which. An ordering with no partner is either a mistake or a relaxed access that
   has not admitted it.
+* **Suspect every plain read of a flag that means "the pointer is ready"**, in debug and statistics code
+  too. ThreadSanitizer found a missing release in crossbeam, and mimalloc repaired three such reads in
+  one week, none of them on the fast path.
 * **Run the model checker or the race detector rather than the program.** Use `loom` in Rust,
   `jcstress` on the JVM, TSAN under the C++ model. These explore the orderings the hardware is
   permitted to produce, rather than the one it happened to produce.
@@ -64,4 +69,4 @@ passes locally, the ordering is unverified.
 * `[R:guarantee-needs-a-reader]` applies: an ordering that passes only locally is unverified,
   with the unread state being the hardware's.
 
-<!-- relearn:generated v0.1.0 sha256=8cc77e45f8424097a76056d13e924e1a44ef954ea843c4e4b4ec3113dca10502 rules=R:verify-ordering-on-the-weakest-target -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=549ec0e537bc758493c2878e50cf9e310d3ab314687ddcc7a69c907d22fee5a9 rules=R:verify-ordering-on-the-weakest-target -- DO NOT EDIT; regenerate with `relearn build` -->

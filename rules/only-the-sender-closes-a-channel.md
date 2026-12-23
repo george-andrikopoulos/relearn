@@ -5,6 +5,7 @@ error_class = "Closing a channel from the receiving side or from more than one s
 home = { kind = "domain", name = "go" }
 created = "2026-12-12"
 origin = "codified"
+source = "Commits moby fb0f15c89a, f138a5bba9; minio 7fd76dbb; traefik 09d5f597; prometheus 240ced237 -- read 2026-12-23, for what was added that day"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Go set. Channel operations have five outcomes -- proceed, block, block forever, return a zero value, panic -- chosen by state that is not visible at the call site, and the wrong one only appears under the interleaving that tests rarely produce."
 +++
@@ -28,6 +29,10 @@ incident = "Codification-dated, not single-incident: written 2026-12-12 with the
 * **A buffer is a capacity decision, not a fix.** Size 1 for a single result that must not
   block its sender; otherwise unbuffered, or a bound you can justify. Growing a buffer to stop a
   deadlock moves it to the day the buffer fills.
+* **Make `Close` safe to call twice** with `sync.Once`. Teardown is retried after a partial failure, and
+  the second `close(ch)` panics. moby, minio and traefik each had this.
+* **When a channel is closed, `return` or use a label.** A `break` inside `select` leaves only the
+  `select`, and the loop then spins on zero values (prometheus 240ced237, moby f138a5bba9).
 * **A nil channel disables a `select` case** — useful deliberately, a hang accidentally.
 * **Every blocking send or receive has an exit**: a `select` that also watches `ctx.Done()`
   (`[R:a-context-is-passed-and-honoured]`).

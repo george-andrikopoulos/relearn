@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Clean up in one `trap ... EXIT`, set as soon as there is something to clean [R:cleanup-lives-in-an-exit-trap]
 
-> Written down from bash(1) 5.2, trap -- read, and the examples run on bash 5.2.21, 2026-12-21.
+> Written down from bash(1) 5.2, trap -- read, and the examples run on bash 5.2.21, 2026-12-21; extended from commits dokku 8d6a2d3a9; bats-core 87380dc, read 2026-12-23.
 
 ```bash
 work=$(mktemp -d) || exit
@@ -17,6 +17,9 @@ trap 'rm -rf -- "${work:?}"' EXIT
   trap runs.
 * **One trap per signal.** A second `trap ... EXIT` replaces the first, so a script with several things
   to clean calls one `cleanup` function and adds to that.
+* **A function that sets a trap replaces its caller's.** Give it a subshell for a body,
+  `helper() ( trap ... EXIT; ... )`, and both run. A Dokku helper had left a key file in `/tmp` on every
+  call (8d6a2d3a9).
 * **It runs on `exit`, on a `set -e` stop and, in bash, on Ctrl-C and SIGTERM.** Under dash a signal
   skips it, so an `sh` script also needs `trap 'exit 143' TERM` and `trap 'exit 130' INT`. Nothing
   runs on SIGKILL or a power cut, so the next start must cope with leftovers.
@@ -27,4 +30,4 @@ trap 'rm -rf -- "${work:?}"' EXIT
 
 Failure-mode check: **if line three fails, what is left behind?**
 
-<!-- relearn:generated v0.1.0 sha256=77ab97159aab143c90f7ad1b144b28a9cea9b1b18874cad5b99426c0f6b6dd33 rules=R:cleanup-lives-in-an-exit-trap -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=8b1c7b70401bcf98b3037d9335403664bcfb8ea533ed6cae4d66c2dae56b6346 rules=R:cleanup-lives-in-an-exit-trap -- DO NOT EDIT; regenerate with `relearn build` -->

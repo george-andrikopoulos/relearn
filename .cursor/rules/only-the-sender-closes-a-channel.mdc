@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Only the sender closes a channel, once; know which channel operations block forever and which panic [R:only-the-sender-closes-a-channel]
 
+> Written down from Commits moby fb0f15c89a, f138a5bba9; minio 7fd76dbb; traefik 09d5f597; prometheus 240ced237 -- read 2026-12-23, for what was added that day.
+
 | Operation | nil channel | open | closed |
 |---|---|---|---|
 | send | blocks forever | blocks until received or buffered | **panics** |
@@ -25,6 +27,10 @@ alwaysApply: false
 * **A buffer is a capacity decision, not a fix.** Size 1 for a single result that must not
   block its sender; otherwise unbuffered, or a bound you can justify. Growing a buffer to stop a
   deadlock moves it to the day the buffer fills.
+* **Make `Close` safe to call twice** with `sync.Once`. Teardown is retried after a partial failure, and
+  the second `close(ch)` panics. moby, minio and traefik each had this.
+* **When a channel is closed, `return` or use a label.** A `break` inside `select` leaves only the
+  `select`, and the loop then spins on zero values (prometheus 240ced237, moby f138a5bba9).
 * **A nil channel disables a `select` case** — useful deliberately, a hang accidentally.
 * **Every blocking send or receive has an exit**: a `select` that also watches `ctx.Done()`
   (`[R:a-context-is-passed-and-honoured]`).
@@ -33,4 +39,4 @@ alwaysApply: false
 Failure-mode check, for every channel: **who closes it, and what happens to each goroutine
 blocked on it if the other side has already gone?**
 
-<!-- relearn:generated v0.1.0 sha256=04751b02da1d2ec2b3aed2f561618808d6e42ab8e8e9ede01736468be5769221 rules=R:only-the-sender-closes-a-channel -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=04e25d46aed7a25a457171b1e7299bed9f7c7c64f6d5eb10028fdbbd7fbbb470 rules=R:only-the-sender-closes-a-channel -- DO NOT EDIT; regenerate with `relearn build` -->

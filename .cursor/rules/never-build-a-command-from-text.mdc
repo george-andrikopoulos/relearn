@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Pass values as arguments, never pasted into a string that a shell will run [R:never-build-a-command-from-text]
 
-> Written down from Google Shell Style Guide, Eval; bash(1) 5.2, OPTIONS, -c, and Parameter transformation -- read, and the examples run on bash 5.2.21, 2026-12-21.
+> Written down from Google Shell Style Guide, Eval; bash(1) 5.2, OPTIONS, -c, and Parameter transformation -- read, and the examples run on bash 5.2.21, 2026-12-21; extended from commits acme.sh 99b153c2, b90c487c; dokku e9dc76a02; pi-hole e001c874, read 2026-12-23.
 
 ```bash
 bash -c "process $f"                     # f is now code
@@ -19,6 +19,9 @@ find . -exec sh -c 'process "$1"' _ {} ';'
 * **`ssh host cmd "$x"` is text too.** ssh joins its arguments with spaces and the remote shell parses the
   result again. Quote for it with `${x@Q}` or `printf %q` when the far shell is bash, or send the
   value on standard input.
+* **Reading a file with `.` or `source` runs it.** Do that only with files you wrote. Read settings from
+  others line by line, and take only the names you know: a key called `PATH` or `BASH_ENV` is also code.
+  acme.sh (99b153c2), Dokku (e9dc76a02) and Pi-hole (e001c874) each ran values that came from outside.
 * **`trap`, `xargs sh -c`, `watch`, `su -c`, cron and CI templating** all run strings. A CI expression
   pasted into a script body is the same hole: put it in the environment and read `"$VAR"`.
 * **Arithmetic evaluates its text.** `$((x))` and `[[ $x -eq 1 ]]` can run code from an array subscript in
@@ -28,4 +31,4 @@ find . -exec sh -c 'process "$1"' _ {} ';'
 
 Failure-mode check: **who can choose this value, and how many shells will read it?**
 
-<!-- relearn:generated v0.1.0 sha256=12221ec5769c514cfa83423f3875e1b439f9b3fd442759e325960de87748c231 rules=R:never-build-a-command-from-text -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=1ae57d16524489b4748c4ce07d39005ea3a0e5a1369f1f2830d41c20b4371cd6 rules=R:never-build-a-command-from-text -- DO NOT EDIT; regenerate with `relearn build` -->

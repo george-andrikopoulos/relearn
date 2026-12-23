@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Data reached by two goroutines is owned by one, or guarded by a lock that is never copied [R:shared-state-is-locked-or-owned]
 
+> Written down from Commits badger 0c13869; syncthing d324b2ac; pebble b47118f1 -- read 2026-12-23, for what was added that day.
+
 "Do not communicate by sharing memory; share memory by communicating." Where memory is shared
 anyway, every access goes through the same lock.
 
@@ -24,6 +26,9 @@ anyway, every access goes through the same lock.
 * **Hold a lock briefly**, never across I/O or a channel operation, and take several in one
   fixed order. Prometheus sent on a full channel with the lock held, and the receiver needed the
   same lock (a11e73edd).
+* **Never take a read lock twice in one call chain.** Once a writer waits, a new `RLock` waits behind it,
+  also in the goroutine that already has one, and nobody moves. Badger (0c13869), Syncthing (d324b2ac)
+  and Pebble (b47118f1) each had it. Split off an inner function that expects the lock to be held.
 * **Do not call a function you were given with the lock held.** A callback or a constructor can
   come back for the same lock. Collect what to call, unlock, then call it.
 * **After unlocking, check again before you write.** Caddy deleted a failed pool entry by its key,
@@ -35,4 +40,4 @@ anyway, every access goes through the same lock.
 Failure-mode check, for every variable a goroutine closure captures: **who else writes this, and
 what orders their accesses?**
 
-<!-- relearn:generated v0.1.0 sha256=76483f1cface6be17f6417f95ada901b60f3d539530fbcbea6c5256eb8fb5886 rules=R:shared-state-is-locked-or-owned -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=8015a699d96f57f58517d1d294d9168cb31fc9eb481abb904573749aa2219489 rules=R:shared-state-is-locked-or-owned -- DO NOT EDIT; regenerate with `relearn build` -->

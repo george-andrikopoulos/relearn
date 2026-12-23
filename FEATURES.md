@@ -1182,7 +1182,11 @@ are new: `a-failed-step-releases-what-came-before` (go), `a-poll-keeps-the-lates
 Each new rule's `source` names its commits. The method, the evidence and what stayed unconfirmed are in
 `docs/field-evidence-2026-12-23.md`.
 
-**Enforced by:** `relearn check` (330 validated) + `tests/house_form.rs` + `tests/corpus.rs` +
+A second pass the same day read 128 more projects across the other homes. `rules/` grew 330 → 346: sixteen new
+rules, each fixed in at least three projects, and seventeen extended, each naming its commit. What was run
+and what was only read is listed in the same document.
+
+**Enforced by:** `relearn check` (346 validated) + `tests/house_form.rs` + `tests/corpus.rs` +
 `tests/pack_counts.rs` + `relearn verify` on every output root.
 
 **Not enforced:** that a cited commit says what the rule reports, and that a rule prevents the bug it

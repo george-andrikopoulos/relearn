@@ -5,6 +5,7 @@ error_class = "Releasing a resource on the happy path only -- a close after the 
 home = { kind = "domain", name = "java" }
 created = "2026-09-19"
 origin = "codified"
+source = "Commits netty 9dde43000; kafka 412363e818 -- read 2026-12-23, for what was added that day"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-09-19 with the rest of the Java set. The reason it is a rule and not a style note is the second half of the error class: a hand-written finally block does not merely risk a leak, it can *replace the diagnosis*, so the incident that leaked is also the incident nobody can read."
 +++
@@ -31,6 +32,9 @@ Three cases where the construct does not apply and the discipline still does:
 * **A resource whose lifetime is a field**, not a block — a pool, a client, an executor.
   The owning object becomes `AutoCloseable` and the discipline moves up a level; the thing
   to refuse is a field that is opened and never closed by anyone in particular.
+* **A resource you hand on.** Until the new owner has it, it is yours: if the constructor that should
+  take it throws, close it. Netty lost an accepted socket that way (9dde43000), and Kafka a remote
+  stream whose `finally` tested the wrong condition (412363e818).
 * **An `ExecutorService`** is not closed by `shutdown()` alone. `shutdown()` then
   `awaitTermination()` then `shutdownNow()` is the sequence, and skipping it leaves
   non-daemon threads holding the JVM up.

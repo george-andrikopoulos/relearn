@@ -1,9 +1,46 @@
 ---
 name: domain-python
-description: "Engineering discipline for working in python. Covers: a closure binds the name not the value; a copy is one level deep; a coroutine never blocks the loop; a datetime carries its zone; a default argument is evaluated once; a match ends in assert never; a type hint is checked or it is a comment; a value type is frozen and validated; a with block owns the resource; an iterator is consumed once; catch only what you can handle; every task has an owner; open names its encoding; subprocess run checks its exit; the gil is not a lock; truthiness is not presence"
+description: "Engineering discipline for working in python. Covers: a cancelled await leaves shared state whole; a closure binds the name not the value; a copy is one level deep; a coroutine never blocks the loop; a datetime carries its zone; a default argument is evaluated once; a match ends in assert never; a type hint is checked or it is a comment; a value type is frozen and validated; a with block owns the resource; an iterator is consumed once; catch only what you can handle; every task has an owner; open names its encoding; subprocess run checks its exit; the gil is not a lock; truthiness is not presence"
 ---
 
 # domain: python rules
+
+## Cancellation can arrive at any await: leave shared state whole at each one [R:a-cancelled-await-leaves-shared-state-whole]
+
+> Written down from Commits aiohttp 5c75e63b, 9df7b2bc, 2f710a99, dea24897; cpython a3ea5d29f5, 49c43f7de0; celery 93b5ba0f; redis-py 30bd3cf, be1af1d -- read 2026-12-23.
+
+`task.cancel()`, a timeout and a failed sibling in a `TaskGroup` all raise `CancelledError` at the `await`
+where the task is waiting. The code after it does not run.
+
+```python
+async def send(self, data):
+    async with self._lock:
+        chunk = await run(self._zip.compress, data)   # cancelled here: the compressor
+        self._transport.write(chunk)                  # holds data that was never sent
+```
+
+* **Between two changes that belong together, do not `await`.** Compute first, then change everything
+  at once.
+* **If the steps cannot be split, run them in a task of their own** and wait with `asyncio.shield`.
+  Keep a reference to that task (`[R:every-task-has-an-owner]`), and wait for it again after a
+  cancel before the next caller starts.
+* **If you cannot finish, mark the object as broken** and close it. A connection whose state is unknown
+  must not go back to the pool.
+* **Cleanup awaits too, so it can be cancelled as well.** Take the reference off the object first, then
+  release under `asyncio.shield`. In redis-py a cancelled `aclose()` left the connection counted as in use
+  for ever.
+* **Give each waiter its own future.** When several tasks await one bare future, cancelling one task
+  cancels it for all.
+* **Undo in `finally` or `except BaseException`, then `raise`.** `except Exception` does not see
+  `CancelledError`. Swallowing it breaks `timeout` and `TaskGroup`.
+* **Report a cancelled job as cancelled.** Celery returned the success shape for a killed task, and the
+  message was lost.
+* **Test it**: cancel at each `await` in turn, then use the object again.
+
+Failure-mode check, for each `await` in a method that changes `self`: **if it raised here, could the next
+caller still use this object?**
+
+The Rust form is `[R:a-dropped-future-stops-at-its-await]`.
 
 ## A closure captures a variable, not its value at the time it was made [R:a-closure-binds-the-name-not-the-value]
 
@@ -581,4 +618,4 @@ meaning is *absent*, and `is None` is the one test that means only that.
 Failure-mode check, for every condition on a value that may be absent: **can this value be
 0, empty or False legitimately — and if it is, which branch runs?**
 
-<!-- relearn:generated v0.1.0 sha256=90bbab0d35b93d2db9e50aaa648b7760951857948e7bf4990f48076bf7d1ef36 rules=R:a-closure-binds-the-name-not-the-value,R:a-copy-is-one-level-deep,R:a-coroutine-never-blocks-the-loop,R:a-datetime-carries-its-zone,R:a-default-argument-is-evaluated-once,R:a-match-ends-in-assert-never,R:a-type-hint-is-checked-or-it-is-a-comment,R:a-value-type-is-frozen-and-validated,R:a-with-block-owns-the-resource,R:an-iterator-is-consumed-once,R:catch-only-what-you-can-handle,R:every-task-has-an-owner,R:open-names-its-encoding,R:subprocess-run-checks-its-exit,R:the-gil-is-not-a-lock,R:truthiness-is-not-presence -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=4e8d358d892db209adface787c64914c7c60b52f34b581b5a55d5091f4488493 rules=R:a-cancelled-await-leaves-shared-state-whole,R:a-closure-binds-the-name-not-the-value,R:a-copy-is-one-level-deep,R:a-coroutine-never-blocks-the-loop,R:a-datetime-carries-its-zone,R:a-default-argument-is-evaluated-once,R:a-match-ends-in-assert-never,R:a-type-hint-is-checked-or-it-is-a-comment,R:a-value-type-is-frozen-and-validated,R:a-with-block-owns-the-resource,R:an-iterator-is-consumed-once,R:catch-only-what-you-can-handle,R:every-task-has-an-owner,R:open-names-its-encoding,R:subprocess-run-checks-its-exit,R:the-gil-is-not-a-lock,R:truthiness-is-not-presence -- DO NOT EDIT; regenerate with `relearn build` -->

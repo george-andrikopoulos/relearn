@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Module init undoes, in reverse order, every step that succeeded before the one that failed [R:init-unwinds-in-reverse-what-it-did]
 
-> Written down from Linux Documentation/process/coding-style.rst, section 7 Centralized exiting of functions, at docs.kernel.org -- read 2026-12-21; nothing loaded, the failure was not reproduced; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21.
+> Written down from Linux Documentation/process/coding-style.rst, section 7 Centralized exiting of functions, at docs.kernel.org -- read 2026-12-21; nothing loaded, the failure was not reproduced; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21; extended from commits rtw88 4247a89, 88014fe, 7678cdd, read 2026-12-23.
 
 When init fails, the kernel frees the module without calling its exit function. Every step that
 succeeded before the failure must be undone by init itself.
@@ -49,6 +49,8 @@ err_unregister_region:
   can be reached the moment it exists. Set up everything it uses before creating it.
 * **Return the callee's error**, `PTR_ERR` or `ret`, not a fixed `-ENOMEM`. Whoever loads the
   module sees only this number.
+* **When a submit call fails, its completion callback never runs.** Whatever the callback would have
+  freed is yours again. rtw88 leaked a buffer for each failed USB write (7678cdd).
 * **Use the `devm_` helpers inside a driver's probe** where they exist. The driver core then
   undoes each step in reverse when probe fails or the device goes away.
 
@@ -56,4 +58,4 @@ Failure-mode check, for each `goto`: **if this step fails, which earlier steps s
 
 The Rust form of this, where `Drop` undoes each step, is `[R:a-handle-closes-itself]`.
 
-<!-- relearn:generated v0.1.0 sha256=1875b70d24b598bb329f39766759f431b7ee8b5fa564bfa26f6afb4e546c5b58 rules=R:init-unwinds-in-reverse-what-it-did -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=d8137ac81fc3bb1ca22659a82f367b55f235e77b7ffb617fffd764ec42be6702 rules=R:init-unwinds-in-reverse-what-it-did -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -427,7 +427,7 @@ different fix.
 
 > Written for the rust and java audiences.
 
-> Written down from Ulrich Drepper, "What Every Programmer Should Know About Memory" (2007), §3.3 on cache coherency and §6.4 on multi-threaded optimisation.
+> Written down from Ulrich Drepper, "What Every Programmer Should Know About Memory" (2007), §3.3 on cache coherency and §6.4 on multi-threaded optimisation; extended from commits disruptor bd5d7d8; tokio 5260a867, 38d1bcd9; aeron 5199e94d3, read 2026-12-23.
 
 Coherence is maintained per line, not per variable: 64 bytes on x86-64 and most ARM, 128 on
 some Apple parts. Two independent counters declared next to each other occupy one line. A write
@@ -458,6 +458,8 @@ struct RingPadded { head: Line, tail: Line }               // separated
 * **Separate what different cores write.** In Rust, put `#[repr(align(64))]` on the field's
   wrapper type. In C, pad either side. On the JVM, use `@Contended`. It does nothing unless
   `-XX:-RestrictContended` is set; miss that detail and the fix is a comment.
+* **Do not trust hand-written padding fields on the JVM.** Since JDK 15 it may place other fields between
+  them. The Disruptor had to change its own (bd5d7d8). Measure with JOL.
 * **Then verify the separation survived.** An allocator that returns a less-aligned block can
   drop the alignment. So can a `Vec` of padded elements whose base is not aligned, or a field
   the compiler reordered. `[R:verify-the-abstraction-compiled-away]` applies exactly: the padding
@@ -789,6 +791,8 @@ states, and collapsing them into one null is exactly the sentinel that rule forb
 
 > Written for the rust and java audiences.
 
+> Written down from Commits crossbeam b66094e; mimalloc 5c2ca7d2, 98d2fcea, 1d7e5875; tokio d4fb4bb9 -- read 2026-12-23, for what was added that day.
+
 State the weakest memory model the binary will run under, and verify the ordering there, not on
 the machine the code was written on.
 
@@ -829,6 +833,9 @@ ready.store(true, Release);   // pairs with the Acquire load of `ready` in pop()
 * **Name the pairing at the point of use.** Every release has a named acquire that reads it, and
   the comment says which. An ordering with no partner is either a mistake or a relaxed access that
   has not admitted it.
+* **Suspect every plain read of a flag that means "the pointer is ready"**, in debug and statistics code
+  too. ThreadSanitizer found a missing release in crossbeam, and mimalloc repaired three such reads in
+  one week, none of them on the fast path.
 * **Run the model checker or the race detector rather than the program.** Use `loom` in Rust,
   `jcstress` on the JVM, TSAN under the C++ model. These explore the orderings the hardware is
   permitted to produce, rather than the one it happened to produce.
@@ -845,4 +852,4 @@ passes locally, the ordering is unverified.
 * `[R:guarantee-needs-a-reader]` applies: an ordering that passes only locally is unverified,
   with the unread state being the hardware's.
 
-<!-- relearn:generated v0.1.0 sha256=f214d58c721a344f01f21882c6c4e921340703e5b0f8773db1fad05c419ae33f rules=R:a-measurement-matches-the-regime-it-reports,R:a-queue-without-a-bound-has-no-overload-behaviour,R:a-structure-keeps-the-regime-it-was-proved-under,R:allocated-is-not-resident,R:answer-the-requirement-at-its-layer,R:attack-the-design-in-a-second-pass,R:no-allocation-on-the-hot-path,R:no-coordinated-omission,R:no-false-sharing-on-a-hot-line,R:no-retry-loop-on-a-contended-path,R:no-stall-inside-a-publication-window,R:no-syscall-on-a-bounded-path,R:profiler-samples-where-it-can-stop,R:transient-state-is-not-a-terminal-state,R:verify-ordering-on-the-weakest-target -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=ce51aa80757184c614a37b2d14965a1aeac0fc017e72ade02f8014ed1e656a63 rules=R:a-measurement-matches-the-regime-it-reports,R:a-queue-without-a-bound-has-no-overload-behaviour,R:a-structure-keeps-the-regime-it-was-proved-under,R:allocated-is-not-resident,R:answer-the-requirement-at-its-layer,R:attack-the-design-in-a-second-pass,R:no-allocation-on-the-hot-path,R:no-coordinated-omission,R:no-false-sharing-on-a-hot-line,R:no-retry-loop-on-a-contended-path,R:no-stall-inside-a-publication-window,R:no-syscall-on-a-bounded-path,R:profiler-samples-where-it-can-stop,R:transient-state-is-not-a-terminal-state,R:verify-ordering-on-the-weakest-target -- DO NOT EDIT; regenerate with `relearn build` -->

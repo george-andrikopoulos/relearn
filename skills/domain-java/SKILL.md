@@ -123,6 +123,8 @@ is the Rust answer, and it is the one that does not transfer.
 
 ## A resource is closed by the construct that opened it, on every path [R:close-what-you-open]
 
+> Written down from Commits netty 9dde43000; kafka 412363e818 -- read 2026-12-23, for what was added that day.
+
 Open a resource in a `try`-with-resources header and nowhere else. The construct closes on
 every exit, in reverse order, and — the part a hand-written `finally` cannot do — it keeps
 the original exception when the close also fails.
@@ -145,6 +147,9 @@ Three cases where the construct does not apply and the discipline still does:
 * **A resource whose lifetime is a field**, not a block — a pool, a client, an executor.
   The owning object becomes `AutoCloseable` and the discipline moves up a level; the thing
   to refuse is a field that is opened and never closed by anyone in particular.
+* **A resource you hand on.** Until the new owner has it, it is yours: if the constructor that should
+  take it throws, close it. Netty lost an accepted socket that way (9dde43000), and Kafka a remote
+  stream whose `finally` tested the wrong condition (412363e818).
 * **An `ExecutorService`** is not closed by `shutdown()` alone. `shutdown()` then
   `awaitTermination()` then `shutdownNow()` is the sequence, and skipping it leaves
   non-daemon threads holding the JVM up.
@@ -238,6 +243,8 @@ cannot stop you writing an inconsistent contract, so the remedy is to generate i
 
 ## Catch what you can answer; never catch Exception [R:exceptions-name-what-failed]
 
+> Written down from Commits netty 7ba7da0f0; caffeine 9aee1dfb, 0aab7718; kafka 1fd9dd5805 -- read 2026-12-23, for what was added that day.
+
 A `catch` clause is a claim that you can do something about what you caught. Catch the
 type you can answer and let the rest go up.
 
@@ -261,6 +268,10 @@ Three refusals that carry most of the value:
 * **Never catch `InterruptedException` without restoring the flag.** Either propagate it or
   `Thread.currentThread().interrupt()`; absorbing it silently is how a shutdown request
   disappears and a thread pool refuses to stop.
+
+The interrupt flag is the one that experts still lose. In 2026 netty (7ba7da0f0), caffeine (9aee1dfb,
+0aab7718) and kafka (1fd9dd5805) each repaired it: in a wait loop, around a user's callback, and in a
+shutdown that stopped half-way. Restore the flag, and finish the cleanup first.
 
 On checked exceptions, the choice is about the caller, not about taste: a condition the
 caller can plausibly recover from is checked, and a programming error — a broken
@@ -535,4 +546,4 @@ serializable.
 Failure-mode check, before adding the interface: **what does this class's constructor check,
 and am I content for a byte stream to skip it?**
 
-<!-- relearn:generated v0.1.0 sha256=df234bacdf942bf464c9c25d9200e3148783f1c1bf47175b2b76ea6ace838f79 rules=R:a-speculated-path-deoptimises-when-the-input-changes,R:a-view-is-not-a-copy,R:a-wrapper-type-is-not-free-here,R:close-what-you-open,R:design-for-inheritance-or-forbid-it,R:equality-is-one-contract,R:exceptions-name-what-failed,R:identity-is-not-equality-for-boxes,R:no-reference-to-internals-escapes,R:null-is-not-a-value,R:publish-safely-or-not-at-all,R:seal-the-alternatives,R:serializable-is-a-second-constructor -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=ada12172c45a85ae7b04503aa3989e04c07e41c9271f6b5ed1646f13da43f4f1 rules=R:a-speculated-path-deoptimises-when-the-input-changes,R:a-view-is-not-a-copy,R:a-wrapper-type-is-not-free-here,R:close-what-you-open,R:design-for-inheritance-or-forbid-it,R:equality-is-one-contract,R:exceptions-name-what-failed,R:identity-is-not-equality-for-boxes,R:no-reference-to-internals-escapes,R:null-is-not-a-value,R:publish-safely-or-not-at-all,R:seal-the-alternatives,R:serializable-is-a-second-constructor -- DO NOT EDIT; regenerate with `relearn build` -->

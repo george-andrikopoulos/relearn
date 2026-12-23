@@ -1,0 +1,42 @@
+---
+description: Finish your own bookkeeping before you call a function you were given, and catch what it throws (Calling a user's handler in the middle of your own steps, so that an exception in it leaves a request pending, stops a socket from reading, or ends the whole process)
+globs: **/*.js,**/*.jsx,**/*.mjs,**/*.cjs,**/*.ts,**/*.tsx
+alwaysApply: false
+---
+
+# Finish your own bookkeeping before you call a function you were given, and catch what it throws [R:a-callback-you-were-given-can-throw]
+
+> Written down from Commits trpc 33ee2ba5, 296b6e47, 8ff8793e; socket.io 2403b880; undici ff68e0b7; hono 5e5b83d; and in Java resilience4j 2f3d998c -- read 2026-12-23.
+
+A handler belongs to someone else. If it throws, the exception comes up through your code, and your
+remaining lines do not run.
+
+```js
+// wrong: a throw in onMessage leaves the request pending for ever
+onMessage(msg); pending.get(id)?.resolve(msg); pending.delete(id);
+
+// right
+pending.get(id)?.resolve(msg); pending.delete(id);
+try { onMessage(msg); } catch (err) { reportError(err); }
+```
+
+* **Do your own steps first, call out last.**
+* **Do not swallow the error, and do not mistake it for your own.** socket.io caught it together with its
+  decoder's errors, and dropped the connection. Report it: `reportError(err)` in a browser, or
+  `queueMicrotask(() => { throw err; })`, which reaches the process handler in Node.
+* **An `async` handler fails later**, as a promise nobody holds. When it may be either, use
+  `Promise.resolve().then(() => handler(msg)).catch(report)`.
+* **Guard the handlers of errors too**: `onError`, an error formatter, a logger. In trpc a formatter that
+  could not encode its result ended the server.
+* **Call each handler once.** Clear the reference before the call, or keep a `done` flag.
+* **One listener must not stop the next.** Catch inside the loop, not around it. In hono a throwing abort
+  listener also skipped the built-in one that closes the stream.
+* **Test with a handler that throws and one that rejects**, then send a normal message.
+
+Failure-mode check, for each function you were given: **if it threw here, which of my lines would never
+run?**
+
+`[R:every-promise-is-awaited-or-handled]` covers your own promises. `[R:only-your-own-code-runs-under-a-lock]` is
+the same distrust, for locks.
+
+<!-- relearn:generated v0.1.0 sha256=de806651c014c1bbf6f278e21583e975bd4c9049ddca9b16aea846b60674e452 rules=R:a-callback-you-were-given-can-throw -- DO NOT EDIT; regenerate with `relearn build` -->

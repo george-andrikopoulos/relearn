@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Authorization is decided per request, per object, in one place, and anything it cannot answer is a deny [R:authorization-is-per-object-and-fails-closed]
 
-> Written down from OWASP API Security Top 10 (2023), API1 Broken Object Level Authorization and API5 Broken Function Level Authorization; OWASP Authorization Cheat Sheet.
+> Written down from OWASP API Security Top 10 (2023), API1 Broken Object Level Authorization and API5 Broken Function Level Authorization; OWASP Authorization Cheat Sheet; extended from commits keycloak f2326fc9f4, 6619484c65, f115df863f; authentik 5a185bbb5; gitea a5a323ccc; authelia b8985b57b, b6d1d60ba, read 2026-12-23.
 
 Knowing who the caller is answers nothing about what they may do. Every request that reaches a
 resource asks a second question -- may *this* principal perform *this* action on *this* object --
@@ -19,6 +19,11 @@ and the default answer is no.
 * **One decision point.** Route every check through one authorization function or policy engine
   (OPA, Cedar, a library such as Casbin), invoked by the framework's middleware, so "this route
   forgot" is a missing annotation a test can find rather than a missing `if` nobody can.
+* **Every door runs the same check.** A second way in (a device flow, an API token, basic auth, a
+  package registry) must refuse a disabled account, an expired token and a missing PKCE as the first one
+  does. Keycloak, authentik and gitea had each left one open.
+* **Bring a name to one form before you compare it**, in the login, the ban list and the access rule.
+  Authelia missed a ban when the user name was written in other letters.
 * **Fail closed.** No matching rule, an engine error, a timeout, an unknown role, an unparseable
   claim: each one is a deny. Model the outcome as `Allow | Deny(reason)`, matched exhaustively --
   never a boolean that an exception path leaves `true`
@@ -31,4 +36,4 @@ and the default answer is no.
 
 Failure-mode check: **if I change the ID in this request to one I do not own, which line says no?**
 
-<!-- relearn:generated v0.1.0 sha256=837efc054bb97375f46399891232bfdfefd5a5a5370f8b5a3d5780112d3dec1d rules=R:authorization-is-per-object-and-fails-closed -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=93827f4294e945d5b275d03167d22648517149ed2bc3497327691ac4f20f1436 rules=R:authorization-is-per-object-and-fails-closed -- DO NOT EDIT; regenerate with `relearn build` -->

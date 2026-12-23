@@ -221,7 +221,7 @@ What may not be called under any spinlock is `[R:nothing-sleeps-in-atomic-contex
 
 ## Zero a whole struct with memset before filling the fields that are copied to user space [R:a-struct-for-user-space-is-zeroed-first]
 
-> Written down from The .config of Ubuntu linux-headers-6.8.0-155-generic and /proc/config.gz of WSL 6.6.114.1-microsoft-standard-WSL2 -- read, and the program below run as userspace C built with gcc 13.3.0 under WSL, 2026-12-21.
+> Written down from The .config of Ubuntu linux-headers-6.8.0-155-generic and /proc/config.gz of WSL 6.6.114.1-microsoft-standard-WSL2 -- read, and the program below run as userspace C built with gcc 13.3.0 under WSL, 2026-12-21; extended from commits rtw88 caa6a79, read 2026-12-23.
 
 The compiler need not write a struct's padding. Whether old bytes leak depends on the optimiser
 and on the kernel's configuration, so a test that sees zeros proves nothing.
@@ -248,6 +248,8 @@ memset first:     01000000000000000200000000000000
 * **Zero a buffer allocated for user space**: `kzalloc`, never `kmalloc` and a partial fill.
 * **Copy back only the bytes you wrote.** A fixed-size copy of a buffer filled to `n` bytes sends
   what lay beyond `n`.
+* **The same holds for a device or the air.** A driver that rounds a transfer up to a block sends what
+  lies after the frame. Pad and zero it first, as rtw88 now does (caa6a79).
 * **Order a user-facing struct so it has no padding**, largest members first, with explicit
   `__u8 reserved[n]` fields that you zero. Padding the compiler never adds cannot leak.
 * **Zero it yourself on every kernel, whatever `CONFIG_INIT_STACK_*` says.** Ubuntu 6.8.0-155
@@ -436,7 +438,7 @@ A Tokio service has the same shape of problem: `[R:shutdown-waits-for-what-was-s
 
 ## Module init undoes, in reverse order, every step that succeeded before the one that failed [R:init-unwinds-in-reverse-what-it-did]
 
-> Written down from Linux Documentation/process/coding-style.rst, section 7 Centralized exiting of functions, at docs.kernel.org -- read 2026-12-21; nothing loaded, the failure was not reproduced; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21.
+> Written down from Linux Documentation/process/coding-style.rst, section 7 Centralized exiting of functions, at docs.kernel.org -- read 2026-12-21; nothing loaded, the failure was not reproduced; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21; extended from commits rtw88 4247a89, 88014fe, 7678cdd, read 2026-12-23.
 
 When init fails, the kernel frees the module without calling its exit function. Every step that
 succeeded before the failure must be undone by init itself.
@@ -479,6 +481,8 @@ err_unregister_region:
   can be reached the moment it exists. Set up everything it uses before creating it.
 * **Return the callee's error**, `PTR_ERR` or `ret`, not a fixed `-ENOMEM`. Whoever loads the
   module sees only this number.
+* **When a submit call fails, its completion callback never runs.** Whatever the callback would have
+  freed is yours again. rtw88 leaked a buffer for each failed USB write (7678cdd).
 * **Use the `devm_` helpers inside a driver's probe** where they exist. The driver core then
   undoes each step in reverse when probe fails or the device goes away.
 
@@ -526,4 +530,4 @@ The choice of lock for each context is `[R:a-spinlock-disables-every-context-tha
 
 The kernel that reports this class is `[R:a-module-is-tested-on-a-debug-kernel]`.
 
-<!-- relearn:generated v0.1.0 sha256=7cc175099e6291c1d063984363c9f4ead950dd34d56d0a316c3bfe0f22a5158b rules=R:a-gpl-only-symbol-needs-a-gpl-module,R:a-message-on-a-hot-path-is-rate-limited,R:a-module-is-built-by-its-target-kernels-tree,R:a-module-is-signed-for-the-kernel-that-enforces-it,R:a-module-is-tested-on-a-debug-kernel,R:a-spinlock-disables-every-context-that-takes-it,R:a-struct-for-user-space-is-zeroed-first,R:a-user-pointer-is-copied-once-and-checked,R:an-allocation-from-a-count-uses-the-checked-helpers,R:an-error-pointer-is-tested-with-is-err,R:an-in-kernel-api-is-checked-per-release,R:exit-waits-for-everything-init-started,R:init-unwinds-in-reverse-what-it-did,R:nothing-sleeps-in-atomic-context -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=c7b80dbafbe148e3ce55a5a38bc1471395878e8b2363f7cf0d648a9d64980f40 rules=R:a-gpl-only-symbol-needs-a-gpl-module,R:a-message-on-a-hot-path-is-rate-limited,R:a-module-is-built-by-its-target-kernels-tree,R:a-module-is-signed-for-the-kernel-that-enforces-it,R:a-module-is-tested-on-a-debug-kernel,R:a-spinlock-disables-every-context-that-takes-it,R:a-struct-for-user-space-is-zeroed-first,R:a-user-pointer-is-copied-once-and-checked,R:an-allocation-from-a-count-uses-the-checked-helpers,R:an-error-pointer-is-tested-with-is-err,R:an-in-kernel-api-is-checked-per-release,R:exit-waits-for-everything-init-started,R:init-unwinds-in-reverse-what-it-did,R:nothing-sleeps-in-atomic-context -- DO NOT EDIT; regenerate with `relearn build` -->

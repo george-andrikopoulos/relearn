@@ -9,7 +9,7 @@ as custom instructions. Download this folder, copy one file into your repository
 copilot-pack/
 ├── README.md                          this file
 └── .github/
-    └── copilot-instructions.md        330 rules, 10470 lines — the instruction file
+    └── copilot-instructions.md        346 rules, 11057 lines — the instruction file
 ```
 
 The instruction file is **generated** by `relearn build --targets copilot` from the
@@ -17,27 +17,28 @@ neutral rule library in [`rules/`](../rules). It carries every rule in the libra
 
 | Layer | Rules | What they cover |
 |---|---:|---|
-| `global` | 33 | The controls that keep the repository discipline honest, plus language-agnostic verification, provenance and cost reasoning — see below |
+| `global` | 34 | The controls that keep the repository discipline honest, plus language-agnostic verification, provenance and cost reasoning — see below |
 | `domain-project-files` | 5 | The repository discipline's standing documents: the five-file set, the charter, the decisions log, the regression ledger and the definition of done — see below |
 | `domain-disclosure` | 5 | What may leave for a public audience: employer identity, tool attribution, repository visibility, quoting an incident, and reporting a hit without reprinting it |
-| `domain-rust` | 20 | The complete Rust type-driven design discipline — see below |
-| `domain-tokio` | 12 | Async Rust on tokio — who owns a task, what a dropped future leaves behind, deadlines, blocking work, locks, channels, intervals, fan-out, select loops, shutdown, tracing across tasks and paused time in tests |
-| `domain-http-api` | 13 | HTTP services, with axum for the examples — parsing, status codes, error answers, retries, safe methods, limits, disconnecting clients, shutdown, paging, response types, authentication as a type, CORS and forwarded headers |
+| `domain-shared-state` | 6 | State that more than one thread, task, process or caller sees, in any language — recording before announcing, answering the waiters, callbacks under a lock, checking again inside it, replacing a file, and the caller's own object |
+| `domain-rust` | 23 | The complete Rust type-driven design discipline, with bytes from outside, cutting strings and total orders — see below |
+| `domain-tokio` | 13 | Async Rust on tokio — who owns a task, what a dropped future leaves behind, deadlines, blocking work, locks, channels, intervals, fan-out, select loops, shutdown, tracing across tasks and paused time in tests, and wakers in a hand-written poll |
+| `domain-http-api` | 15 | HTTP services, with axum for the examples — parsing, status codes, error answers, retries, safe methods, limits, disconnecting clients, shutdown, paging, response types, authentication as a type, CORS and forwarded headers; credentials on redirects and shared caches |
 | `domain-unsafe-rust` | 12 | Unsafe Rust, FFI and Windows calls — safety comments, safe wrappers, handles, last errors, panics in callbacks, references, layout, strings, uninitialised memory, Miri, `Send` and `Sync`, and returned lengths |
 | `domain-ebpf` | 14 | eBPF programs and their loaders, with libbpf and aya — CO-RE field reads, probing kfuncs, attach points the compiler chose, verifier rejections, bounds checks, full maps, per-CPU counters, dropped events, program lifetime, isolated cores, capabilities, configuration before load, shared records and the kernel matrix |
 | `domain-kernel-module` | 14 | Loadable Linux kernel modules — the target kernel's tree, in-kernel API changes, unwinding `init`, waiting in `exit`, atomic context, spinlock variants, checked size arithmetic, user pointers, zeroed structs for user space, error pointers, GPL-only symbols, rate-limited messages, debug kernels and signing |
 | `domain-low-latency` | 15 | Mechanism and measurement discipline for latency-sensitive work: contended paths, publication windows, memory ordering, and the instruments that report confidently wrong numbers |
 | `domain-java` | 13 | The Java language discipline — nullability, equality, sealed alternatives, safe publication, resource and inheritance rules |
-| `domain-python` | 16 | The Python language discipline — defaults and closures, aliasing and iterators, None and truthiness, a type checker in the gate, frozen value types, exceptions, resources, asyncio, threads, encodings, datetimes and subprocesses |
+| `domain-python` | 17 | The Python language discipline — defaults and closures, aliasing and iterators, None and truthiness, a type checker in the gate, frozen value types, exceptions, resources, asyncio, threads, encodings, datetimes and subprocesses, and cancellation at an await |
 | `domain-pyo3` | 10 | The boundary between the two — Rust extensions for Python with PyO3: panics and error mapping, parsing at the signature, crossing cost, detaching and lock ordering, pyclass borrows and GC, stubs and testing through Python |
-| `domain-javascript` | 26 | The JavaScript runtime discipline (browser and Node), which TypeScript needs too — promises, nullish values, numbers, sorting, dates, `this`, dictionaries, caught values, shallow copies, the event loop, slow and stateful patterns, listeners, HTML injection, `fetch`, races across `await`, `const` and strict mode, import cycles, text length, JSON, streams, extra arguments, arrays, timers, type-checking plain JavaScript, and installs |
+| `domain-javascript` | 27 | The JavaScript runtime discipline (browser and Node), which TypeScript needs too — promises, nullish values, numbers, sorting, dates, `this`, dictionaries, caught values, shallow copies, the event loop, slow and stateful patterns, listeners, HTML injection, `fetch`, races across `await`, `const` and strict mode, import cycles, text length, JSON, streams, extra arguments, arrays, timers, type-checking plain JavaScript, and installs, and callbacks that throw |
 | `domain-typescript` | 6 | The TypeScript type discipline — tsc in the gate, `any`/`as`/`!`, parsing at the boundary, discriminated unions, brands and module resolution |
-| `domain-go` | 16 | The Go language discipline — vet, staticcheck and `-race` in the gate, errors, nil interfaces, goroutines, contexts, shared state, slices, the `go` directive, `defer`, channels, HTTP, zero values, `iota`, JSON decoding, panics and integer conversion |
+| `domain-go` | 19 | The Go language discipline — vet, staticcheck and `-race` in the gate, errors, nil interfaces, goroutines, contexts, shared state, slices, the `go` directive, `defer`, channels, HTTP, zero values, `iota`, JSON decoding, panics and integer conversion, releasing after a failed step, announced lengths and pooled buffers |
 | `domain-rattle` | 17 | The Rattle language discipline (Anthropic's Rust-like verified language) — what counts as a verdict, contracts that say less than they read, AnTT inside clauses, operators as obligations, invariants, foreign axioms, resource limits, linear types, panics, the Rust dialect, proof order and research-preview status |
-| `domain-shell` | 18 | The shell scripting discipline (bash and POSIX sh) — pipelines and `pipefail`, where `set -e` does not apply, quoting, `cd` and destructive paths, subshells, globs, shared input, redirects, traps, file names, shebangs, injection, arithmetic, checks that found nothing, and ShellCheck |
+| `domain-shell` | 19 | The shell scripting discipline (bash and POSIX sh) — pipelines and `pipefail`, where `set -e` does not apply, quoting, `cd` and destructive paths, subshells, globs, shared input, redirects, traps, file names, shebangs, injection, arithmetic, checks that found nothing, and ShellCheck, and what a function returns |
 | `domain-sql` | 18 | SQL and schema migrations, with SQLite and PostgreSQL named where they differ — bound values, nulls in filters, constraints and aggregates, joins, ordering, upserts, lost updates, write transactions, query plans, migrations and locks |
 | `domain-html` | 12 | HTML and CSS — native controls, labels, images, the page's first lines, headings, contrast, focus, narrow layouts, layers, the reader's settings, content policy and tables |
-| `domain-iam` | 15 | Identity and access management — workload identity federation and its trust conditions, token verification, credential lifetime, FIDO2/WebAuthn and passkeys, recovery, least privilege, object-level authorization, principals, just-in-time elevation, deprovisioning, OAuth and IAM as reviewed code |
+| `domain-iam` | 16 | Identity and access management — workload identity federation and its trust conditions, token verification, credential lifetime, FIDO2/WebAuthn and passkeys, recovery, least privilege, object-level authorization, principals, just-in-time elevation, deprovisioning, OAuth and IAM as reviewed code, and one-time codes |
 | `domain-agent-tooling` | 1 | Building tools and tool loops for agents: where a model turn earns its round trip and where a script should carry the chain instead |
 | `domain-prose` | 7 | Writing instructions and rules for people and models — the action first, conditions before instructions, one idea per sentence, positive instructions, actors as subjects, must for requirements, examples that ran |
 | `project-*` | 8 | Rules belonging to the `relearn`, `stochos-lab` and `design-architecture-tool` repositories specifically |
@@ -88,15 +89,24 @@ against their money against thoroughness is theirs to make, put as a one-line co
 fork at the moment it arises. It is symmetrical: quietly spending more to be thorough
 is exactly as wrong as quietly spending less to be quick.
 
+### The rules that came from other projects' bug fixes
+
+Each names the commits it was written from, and holds in every language. Six are the `shared-state` home:
+`a-state-is-recorded-before-it-is-announced`, `a-worker-that-stops-tells-its-waiters`,
+`only-your-own-code-runs-under-a-lock`, `a-check-before-the-lock-is-made-again-inside`,
+`a-file-is-on-disk-before-its-name-points-to-it`, `an-argument-is-read-not-edited`. One is global:
+`a-wait-is-capped-before-it-grows`.
+
 ### The Rust set
 
-All 21 Rust rules are included. Types and boundaries: `design-types-first`,
+All 23 Rust rules are included. Types and boundaries: `design-types-first`,
 `newtype-liberally`, `parse-dont-validate`, `parse-wide-then-range-check`,
 `private-fields-only`, `typestate-for-protocols`, `typestate-builder-for-required-fields`,
 `seal-closed-trait-sets`, `module-visibility-is-deliberate`. Errors and outcomes:
 `errors-name-what-failed`, `no-anyhow-in-libraries`, `no-unwrap-in-production`,
 `must-use-on-consequential-returns`, `no-let-underscore-on-a-local`,
-`bytes-from-outside-never-reach-a-panic`. Ownership and cost: `justify-every-clone`,
+`bytes-from-outside-never-reach-a-panic`,
+`a-string-is-cut-at-a-char-boundary`, `a-comparator-is-a-total-order`. Ownership and cost: `justify-every-clone`,
 `borrow-in-signatures`, `async-all-the-way`, `verify-the-abstraction-compiled-away`.
 Testing: `xplat-fixtures`. And `a-rust-file-holds-more-than-rust` says which other set to open for SQL, an
 HTTP handler or `unsafe` code inside a `.rs` file.
@@ -107,7 +117,7 @@ behavioural laws types cannot encode, and unit tests are regression pins.
 
 ### The tokio, HTTP and unsafe Rust sets
 
-All 38 are included. The behaviours they quote were run first, on tokio 1.55, axum 0.8.9 and Rust 1.96, on
+All 40 are included. The behaviours the first 37 quote were run first, on tokio 1.55, axum 0.8.9 and Rust 1.96, on
 Windows 11, and their Rust samples compile. Tokio: `a-spawned-task-has-an-owner`, `a-dropped-future-stops-at-its-await`,
 `every-outside-wait-has-a-deadline`, `blocking-work-cannot-be-cancelled`,
 `a-lock-is-hidden-behind-sync-methods`, `a-lagging-receiver-is-not-a-closed-one`,
@@ -120,7 +130,8 @@ HTTP: `a-request-is-parsed-before-the-handler`, `a-status-says-who-must-act`,
 `every-request-has-a-limit`, `a-handler-stops-when-its-client-leaves`,
 `a-server-finishes-what-it-accepted`, `a-list-comes-in-pages`, `an-answer-is-not-the-database-row`,
 `a-signed-in-user-is-a-type`, `a-cross-origin-grant-names-its-origins`,
-`a-forwarded-address-is-a-claim`.
+`a-forwarded-address-is-a-claim`, `a-credential-stays-with-its-origin`,
+`a-shared-cache-keys-on-all-that-shaped-the-answer`.
 
 Unsafe: `an-unsafe-block-states-its-proof`, `unsafe-stays-behind-a-safe-type`, `a-handle-closes-itself`,
 `a-last-error-is-read-at-once`, `a-panic-stops-at-a-foreign-caller`,
@@ -156,7 +167,7 @@ cost argument.
 
 ### The Python set
 
-All 16 Python rules are included, and like the Java set they are the **language**
+All 17 Python rules are included, and like the Java set they are the **language**
 discipline. Python has no compiler to refuse a wrong program, so one rule installs the
 substitute and the type-driven rules lean on it: `a-type-hint-is-checked-or-it-is-a-comment`
 (a strict checker in the gate, or the annotation is documentation),
@@ -168,7 +179,8 @@ type error in every `match` that forgot it). Evaluation and aliasing:
 loop, not an error), `truthiness-is-not-presence`. Failure and lifetime:
 `catch-only-what-you-can-handle` (a bare `except` also catches task cancellation),
 `a-with-block-owns-the-resource`. Concurrency: `a-coroutine-never-blocks-the-loop`,
-`every-task-has-an-owner`, `the-gil-is-not-a-lock`. And three where the standard
+`every-task-has-an-owner`, `a-cancelled-await-leaves-shared-state-whole`,
+`the-gil-is-not-a-lock`. And three where the standard
 library's default is the trap: `open-names-its-encoding` (the locale decides, and on
 Windows that is not UTF-8), `a-datetime-carries-its-zone`, and
 `subprocess-run-checks-its-exit` (a failed command returns normally). Most bodies name the
@@ -204,17 +216,18 @@ the JavaScript set. Delivery: `test-the-javascript-you-ship`. Most bodies name t
 
 ### The Go set
 
-All 17 are included. The first is the one the rest depend on:
+All 19 are included. The first is the one the rest depend on:
 `the-go-compiler-is-not-the-whole-checker` (a clean `go build` accepts ignored errors, copied
 locks and data races, so `go vet`, `staticcheck`, `errcheck` and `go test -race` are gate
 stages). Errors and types: `every-error-is-checked-and-wrapped`,
 `a-nil-pointer-in-an-interface-is-not-nil`, `a-zero-value-is-a-state`,
 `an-iota-constant-is-not-a-closed-set` (Go has no closed enum, so exhaustiveness is a linter's
-job), `decoded-json-is-not-validated`, `an-integer-conversion-wraps-silently`. Concurrency:
+job), `decoded-json-is-not-validated`, `an-integer-conversion-wraps-silently`,
+`an-announced-length-is-a-claim`. Concurrency:
 `every-goroutine-has-a-way-to-stop`, `a-context-is-passed-and-honoured`,
 `shared-state-is-locked-or-owned`, `only-the-sender-closes-a-channel`. Failure:
 `a-failed-step-releases-what-came-before`. Language semantics:
-`a-slice-shares-its-backing-array`, `the-go-directive-decides-loop-semantics` (per-iteration
+`a-slice-shares-its-backing-array`, `a-pooled-buffer-is-not-yours-after-put`, `the-go-directive-decides-loop-semantics` (per-iteration
 loop variables apply only from `go 1.22` in go.mod), `defer-runs-when-the-function-returns`,
 `a-panic-stays-inside-its-package`. Services: `an-http-call-has-a-timeout-and-closes-its-body`.
 Most bodies name the `go vet` analyzer or golangci-lint linter that holds them mechanically.
@@ -236,28 +249,28 @@ any `Some`), `a-clause-is-antt-not-rust`, `a-fact-crosses-a-call-only-if-stated`
 
 ### The JavaScript set
 
-All 26 are included, and a TypeScript project needs them too. Nine came from the TypeScript set on
+All 27 are included, and a TypeScript project needs them too. Nine came from the TypeScript set on
 2026-12-21: `every-promise-is-awaited-or-handled`, `nullish-is-not-falsy`,
 `readonly-is-a-compile-time-promise`, `a-number-is-not-an-integer` (IDs above 2^53 round silently),
 `a-caught-value-is-unknown`, `a-date-string-says-its-zone`, `sort-takes-a-comparator`
 (`[10, 9, 1].sort()` is `[1, 10, 9]`), `a-method-passed-is-unbound` and `a-dictionary-is-a-map`
-(prototype pollution). The behaviours the other 17 quote were run on Node 24 first, and
+(prototype pollution). The behaviours the other 18 quote were run on Node 24 first, and
 `text-never-becomes-html` in Edge 159. Start with `plain-javascript-can-be-type-checked`. The one thread: `a-long-task-blocks-every-other`,
 `a-regex-can-take-exponential-time`, `state-read-before-an-await-is-stale-after-it`,
 `a-delay-is-a-minimum-and-has-a-ceiling`. Failures that say nothing:
 `a-fetch-resolves-on-an-error-status`, `an-error-event-needs-a-listener`,
 `json-drops-what-it-cannot-say`, `an-import-cycle-reads-a-name-too-early`,
-`a-listener-is-removed-by-its-owner`. The language: `a-binding-is-const-and-never-var`,
+`a-listener-is-removed-by-its-owner`, `a-callback-you-were-given-can-throw`. The language: `a-binding-is-const-and-never-var`,
 `a-callback-receives-more-than-you-named`, `an-array-is-walked-with-for-of`,
 `a-global-regex-keeps-its-place`, `a-string-is-counted-in-code-units`. Security:
 `text-never-becomes-html`, `an-install-runs-other-peoples-code`.
 
 ### The shell set
 
-All 18 are included. Each names a mistake that usually exits 0, and each was reproduced on bash 5.2
+All 19 are included. Each names a mistake that usually exits 0, and each was reproduced on bash 5.2
 before it was written down. Start with `shell-stays-small-and-checked` (ShellCheck in the gate, and
 when to stop using shell) and `errexit-is-off-inside-a-condition` (`set -e` is not error handling).
-Lost statuses: `a-pipeline-reports-its-last-command` (and why `pipefail` breaks `grep -q`),
+Lost statuses: `a-function-returns-its-last-commands-status`, `a-pipeline-reports-its-last-command` (and why `pipefail` breaks `grep -q`),
 `a-declaration-hides-its-commands-exit`, `a-process-substitution-loses-its-exit`,
 `a-piped-loop-runs-in-a-subshell`, `a-loop-over-nothing-is-not-a-pass`. Wrong files:
 `quote-every-expansion`, `a-failed-cd-stops-the-script`, `a-destructive-path-is-proved-non-empty`,
@@ -291,7 +304,7 @@ from WCAG 2.2: `a-control-is-a-native-element`, `every-field-has-a-label`, `an-i
 
 ### The IAM set
 
-All 15 are included. Like `low-latency` this is a **discipline** domain, so it loads by
+All 16 are included. Like `low-latency` this is a **discipline** domain, so it loads by
 description rather than by file type. Workload identity: `a-workload-holds-no-stored-key`
 (CI, Kubernetes and VMs authenticate by the identity their platform attests, exchanged for a
 short-lived credential) and `a-federated-trust-pins-the-subject` (a shared OIDC issuer is
@@ -303,7 +316,7 @@ synced versus device-bound passkeys by assurance level),
 `recovery-is-the-weakest-authenticator`. Authorization: `a-grant-is-derived-from-use`,
 `authorization-is-per-object-and-fails-closed`, `a-principal-is-one-human-or-one-workload`,
 `standing-privilege-is-elevation-that-expires`, `a-grant-ends-when-its-reason-ends`. Protocol
-and process: `an-oauth-client-uses-pkce-and-exact-redirects`,
+and process: `an-oauth-client-uses-pkce-and-exact-redirects`, `a-one-time-code-is-spent-in-one-step`,
 `an-iam-change-is-reviewed-as-code`. Each names the standard it was written from in `source`.
 
 ### The low-latency set
@@ -393,13 +406,13 @@ the body, and any edit makes the next regeneration a conflict and is silently re
 Add front-matter (applyTo:) only if the agreed path is a path-scoped *.instructions.md
 file, and only that one key.
 
-STEP 4 — Report the final path, the line count (expected: 10470), and confirm that no
+STEP 4 — Report the final path, the line count (expected: 11057), and confirm that no
 other file was created or modified.
 ```
 
 The expected line count belongs in the prompt because it is the one check the person
-pasting it can make without reading the file: 10470 for this pack. A single-home build is
-shorter — 1195 for `global` alone, 656 for `domain-rust` alone — so correct the number if
+pasting it can make without reading the file: 11057 for this pack. A single-home build is
+shorter — 1204 for `global` alone, 720 for `domain-rust` alone — so correct the number if
 you narrowed the set (see *Eight rules are about other repositories*, below). Every figure
 in this paragraph and in the prompt is read back by `tests/pack_counts.rs`, the single-home
 ones by building that home alone.

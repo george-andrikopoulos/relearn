@@ -128,7 +128,7 @@ The general form is `[R:verify-through-production-path]`, and the same argument 
 
 ## A record that crosses between a BPF program and user space is defined once, for both sides [R:a-bpf-record-is-defined-once]
 
-> Written down from aya-rs/aya-template at main: the {{project-name}}-common crate (#![no_std], #[repr(C)], unsafe impl aya::Pod behind the user feature) shared by the -ebpf and user crates -- read 2026-12-21. Not built: the BPF target needs bpf-linker, absent on this machine.
+> Written down from aya-rs/aya-template at main: the {{project-name}}-common crate (#![no_std], #[repr(C)], unsafe impl aya::Pod behind the user feature) shared by the -ebpf and user crates -- read 2026-12-21. Not built: the BPF target needs bpf-linker, absent on this machine; extended from commits bcc d3b8def9, c2d8f9b4; tetragon d86c94244, read 2026-12-23.
 
 The kernel hands user space a byte array, and nothing checks it against the struct the reader uses.
 Two copies of one struct can drift with no build error, and the reader then decodes garbage.
@@ -154,6 +154,11 @@ unsafe impl aya::Pod for ExecEvent {}
 * **Use fixed-width fields only.** A `long` is 64 bits in BPF and can be 32 bits in user space.
 * **Write padding as named fields, and zero them in the program.** A padding byte left unwritten
   sends kernel stack contents to user space.
+* **Start with `struct ... val = {};` and read text with `bpf_probe_read_kernel_str`.** The plain helper
+  copies the full length, past the end of a short string. Two bcc tools sent kernel pointers to user
+  space this way, one for each reason.
+* **Copy a map value before you delete its entry.** The slot is reused at once, and Tetragon then read
+  another thread's data.
 * **Assert the size on both sides**, with `_Static_assert` in C or `const _: () = assert!(..)` in
   Rust, so a drift fails the build.
 
@@ -464,4 +469,4 @@ clang release keep it fixed?**
 
 The commonest cause found this way is `[R:a-bounds-check-is-on-the-register-it-guards]`.
 
-<!-- relearn:generated v0.1.0 sha256=bdb0c6b617876fb561b045ddc04e9d279649fc926eb702244508a387f383d8fb rules=R:a-bounds-check-is-on-the-register-it-guards,R:a-bpf-loader-holds-cap-bpf-not-root,R:a-bpf-program-lives-as-long-as-its-last-reference,R:a-bpf-program-loads-on-every-kernel-it-ships-to,R:a-bpf-record-is-defined-once,R:a-dropped-event-is-counted,R:a-full-map-refuses-the-update,R:a-kernel-field-is-read-through-core,R:a-kfunc-is-probed-on-the-running-kernel,R:a-kprobe-names-a-symbol-the-compiler-chose,R:a-probe-runs-on-the-core-it-traces,R:a-shared-bpf-counter-is-per-cpu-or-atomic,R:a-skeleton-is-configured-before-load,R:a-verifier-rejection-is-read-at-its-instruction -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=0f51d64f2deddd824c9c314f1420f22619b67a29777632e473aaf566f909e1e5 rules=R:a-bounds-check-is-on-the-register-it-guards,R:a-bpf-loader-holds-cap-bpf-not-root,R:a-bpf-program-lives-as-long-as-its-last-reference,R:a-bpf-program-loads-on-every-kernel-it-ships-to,R:a-bpf-record-is-defined-once,R:a-dropped-event-is-counted,R:a-full-map-refuses-the-update,R:a-kernel-field-is-read-through-core,R:a-kfunc-is-probed-on-the-running-kernel,R:a-kprobe-names-a-symbol-the-compiler-chose,R:a-probe-runs-on-the-core-it-traces,R:a-shared-bpf-counter-is-per-cpu-or-atomic,R:a-skeleton-is-configured-before-load,R:a-verifier-rejection-is-read-at-its-instruction -- DO NOT EDIT; regenerate with `relearn build` -->

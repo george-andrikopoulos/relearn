@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A resource is closed by the construct that opened it, on every path [R:close-what-you-open]
 
+> Written down from Commits netty 9dde43000; kafka 412363e818 -- read 2026-12-23, for what was added that day.
+
 Open a resource in a `try`-with-resources header and nowhere else. The construct closes on
 every exit, in reverse order, and — the part a hand-written `finally` cannot do — it keeps
 the original exception when the close also fails.
@@ -28,6 +30,9 @@ Three cases where the construct does not apply and the discipline still does:
 * **A resource whose lifetime is a field**, not a block — a pool, a client, an executor.
   The owning object becomes `AutoCloseable` and the discipline moves up a level; the thing
   to refuse is a field that is opened and never closed by anyone in particular.
+* **A resource you hand on.** Until the new owner has it, it is yours: if the constructor that should
+  take it throws, close it. Netty lost an accepted socket that way (9dde43000), and Kafka a remote
+  stream whose `finally` tested the wrong condition (412363e818).
 * **An `ExecutorService`** is not closed by `shutdown()` alone. `shutdown()` then
   `awaitTermination()` then `shutdownNow()` is the sequence, and skipping it leaves
   non-daemon threads holding the JVM up.
@@ -41,4 +46,4 @@ failed.
 Failure-mode check, for every resource: **which construct closes this if the next line
 throws?** If the answer is a `close()` call further down the method, nothing does.
 
-<!-- relearn:generated v0.1.0 sha256=720d92efa61504d4751dee10e01110c5fdb33616084cc40a4b2a87e0b15d6509 rules=R:close-what-you-open -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=baf776fdeca927fb6f0296a5e35058d3bdf8f447d5f6dfc2927504bbfac57c1b rules=R:close-what-you-open -- DO NOT EDIT; regenerate with `relearn build` -->

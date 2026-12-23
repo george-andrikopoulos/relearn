@@ -1,7 +1,10 @@
 # Rules checked against other people's bug fixes, 2026-12-23
 
-A dated snapshot. The Go, tokio, Rust and unsafe-Rust rules were mostly written from documentation. This
-is what happened when some of them were compared with bugs that real projects had to fix.
+A dated snapshot. Most rules here were written from documentation. This is what happened when they were
+compared with bugs that real projects had to fix. The first pass covered Go, tokio, Rust and unsafe Rust. The
+second, later the same day, covered the other languages and went back to Go and Rust with more projects.
+
+# First pass
 
 ## What was read
 
@@ -71,7 +74,8 @@ etcd, prometheus, grpc-go, containerd, nats-server, caddy.
 
 ## Seen, and not drafted, because one project is not a pattern
 
-- After a rename, sync the directory as well (etcd cf31e1f60, 780ec6178).
+- After a rename, sync the directory as well (etcd cf31e1f60, 780ec6178). The second pass found it in five
+  more projects, and it is now a rule.
 - Remember an input as processed only after it loaded (grpc-go 4e49413d).
 - Compare a file time with "different", not "newer" (vector 837a9dd98).
 - Bring a URL path to one form before matching it (several caddy titles, diffs not read).
@@ -82,3 +86,95 @@ etcd, prometheus, grpc-go, containerd, nats-server, caddy.
 - All twelve are libraries or servers with careful maintainers. Application code may fail differently.
 - A bug that was fixed shows that the mistake happens. It does not show that a rule prevents it.
 - Examples were run on Go 1.27.5, Rust 1.96 nightly, tokio 1.55 and bytes 1.12.
+
+# Second pass
+
+## What was read
+
+The histories of 128 more projects in twelve of the other homes and in Go and Rust again. The commit
+messages were searched for the words a bug of each kind uses. For most hits only the title was read; for the
+ones that looked like a rule, the message, and for some the diff. Nobody counted them. Only the commits named
+in a rule's `source` count as evidence.
+
+## New rules
+
+| Rule | Home | Projects that had fixed it |
+|---|---|---|
+| `a-file-is-on-disk-before-its-name-points-to-it` | shared-state | etcd, pebble, prometheus, neon, tantivy, raft-engine |
+| `a-worker-that-stops-tells-its-waiters` | shared-state | neon, consul, moby, h2, celery, netty, undici, trpc |
+| `only-your-own-code-runs-under-a-lock` | shared-state | h2, celery, minio, consul, kafka, spring-framework |
+| `a-check-before-the-lock-is-made-again-inside` | shared-state | nvm, zfs, h2, kafka, caddy, trpc |
+| `an-argument-is-read-not-edited` | shared-state | moby, go, go-redis, quic-go, fastify, deno, vite, typeorm, socket.io, urllib3, polars, celery |
+| `a-wait-is-capped-before-it-grows` | global | nomad, consul, grpc-go, prometheus, go-redis, tokio, reqwest, tonic, rust-libp2p, hickory-dns, hyper, tikv |
+| `a-credential-stays-with-its-origin` | http-api | undici, reqwest, go, aiohttp, urllib3 |
+| `a-shared-cache-keys-on-all-that-shaped-the-answer` | http-api | undici, django, netty, deno |
+| `a-one-time-code-is-spent-in-one-step` | iam | keycloak, dex, gitea, authelia |
+| `a-cancelled-await-leaves-shared-state-whole` | python | aiohttp, cpython, celery, redis-py |
+| `a-callback-you-were-given-can-throw` | javascript | trpc, socket.io, undici, hono |
+| `an-announced-length-is-a-claim` | go | go-redis, etcd, pebble, moby |
+| `a-pooled-buffer-is-not-yours-after-put` | go | fasthttp, nats-server, pebble, tracee |
+| `a-string-is-cut-at-a-char-boundary` | rust | nushell, influxdb, cargo, qdrant, vector, uv, polars |
+| `a-comparator-is-a-total-order` | rust | hickory-dns, vector, nushell |
+| `a-function-returns-its-last-commands-status` | shell | acme.sh, nvm, pi-hole, bats-core |
+
+## Additions to rules that were right
+
+Each addition names its commit in the rule: `cleanup-lives-in-an-exit-trap`,
+`never-build-a-command-from-text`, `authorization-is-per-object-and-fails-closed`,
+`a-token-is-verified-not-decoded`, `a-control-is-a-native-element`,
+`a-write-transaction-says-so-at-the-start`, `a-struct-for-user-space-is-zeroed-first`,
+`init-unwinds-in-reverse-what-it-did`, `a-bpf-record-is-defined-once`,
+`verify-ordering-on-the-weakest-target`, `no-false-sharing-on-a-hot-line`,
+`only-the-sender-closes-a-channel`, `shared-state-is-locked-or-owned`, `exceptions-name-what-failed`,
+`close-what-you-open`, `detach-from-the-interpreter-for-long-rust-work`. An addition may rest on one project;
+a new rule may not. `a-state-is-recorded-before-it-is-announced` gained celery, zfs and guava, no longer
+says that it is for Rust and Go only, and moved from `global` to the new home `shared-state`.
+
+## What was run, and what was not
+
+| Claim | Result |
+|---|---|
+| `fetch` on a redirect to another port, Node 24.20 | `Authorization` and `Cookie` dropped, `X-Api-Key` sent |
+| 100 ms doubled in Go 1.27 | negative at the 37th doubling, zero at the 64th; a negative timer fires at once |
+| `Duration` and `Instant` sums past the top, Rust 1.96 | panic; the `checked_` and `saturating_` forms do not |
+| 1000 lists with NaN, `partial_cmp` with a fallback | 148 panicked, 685 returned numbers out of order |
+| Three requests that share one default array of one cookie, Node 24 | the array holds four cookies |
+| `tls.Config.Clone()`, then an edit of `NextProtos`, Go 1.27 | the caller's slice changed |
+| A second `RLock` while a writer waits, Go 1.27 | blocks |
+| A slice kept after `Pool.Put` | later reads the next user's text |
+| A two-byte body that announces 60 MB, Go 1.27 | `make` takes 60 MB, `io.CopyN` into a buffer under one |
+| A handler that throws before the bookkeeping, Node 24 | the caller waits for ever |
+| Status of a function that ends in `if`, `echo` or a false test, bash 5.2 | 0, 0, and 1 |
+
+**Not run:** the Python rule (no Python on this machine), the power cut in the file rule, the login race, the
+cache rule, and every addition to the eBPF, kernel-module, Java, pyo3 and IAM rules. Those rest on the commits.
+
+## Rules that a real bug confirmed as they stand
+
+- **Shell:** `a-redirect-empties-its-target-first` (acme.sh 6467ca97, pi-hole),
+  `a-loop-over-nothing-is-not-a-pass` (bats-core fbd904b), `a-pipeline-reports-its-last-command` (pi-hole
+  a6616ca6), `a-declaration-hides-its-commands-exit` (nvm 22714eb), `quote-every-expansion` (acme.sh 75c5686b).
+- **JavaScript:** `a-dictionary-is-a-map` (undici ca5111ee, socket.io 830e3642),
+  `an-error-event-needs-a-listener` (socket.io f8e87464), `nullish-is-not-falsy` (typeorm 413f0a68),
+  `a-regex-can-take-exponential-time` (undici 830d41b4), `a-listener-is-removed-by-its-owner` (trpc 95f0b5c6),
+  `state-read-before-an-await-is-stale-after-it` (trpc 65cfaadc).
+- **Java:** `publish-safely-or-not-at-all` (caffeine 97ab0f11, kafka 34ea45cf6c), `equality-is-one-contract`
+  (agrona b495956c).
+- **Kernel and eBPF:** `exit-waits-for-everything-init-started` (zfs 41b1dc1b3),
+  `a-bounds-check-is-on-the-register-it-guards` (tetragon fe06297f3).
+- **Others:** `no-retry-loop-on-a-contended-path` (agrona 8161d4c2), `a-value-is-bound-never-spliced` (pi-hole
+  63a1e2f3), `a-datetime-carries-its-zone` (gitea dbb18507c, the same mistake in Go),
+  `never-block-on-a-rust-lock-while-attached` (pyo3 d120c2b7).
+
+## Seen, and not drafted
+
+- Holding a permit when the wait for it is interrupted (redisson c1b02f29e, 2644b2b57) or a predicate throws
+  (resilience4j 2f3d998c). Two Java projects.
+- NUL characters in JSON are refused by PostgreSQL (mattermost c47f72640).
+- A lock held while a virtual thread is pinned (jackson-databind 48124cdba).
+
+## Limits of this pass
+
+- The search used words such as "deadlock" and "leak". A mistake that maintainers name otherwise was not found.
+- Popular projects fix what their users report. Mistakes that nobody notices are missing here too.
+- Whether any of these rules changes what a model writes has not been measured.

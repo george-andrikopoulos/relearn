@@ -6,7 +6,7 @@ alwaysApply: false
 
 # A bearer token is verified -- signature under a pinned algorithm, issuer, audience and time -- before any claim in it is read [R:a-token-is-verified-not-decoded]
 
-> Written down from RFC 7519, JSON Web Token; RFC 8725, JSON Web Token Best Current Practices; RFC 7517, JSON Web Key.
+> Written down from RFC 7519, JSON Web Token; RFC 8725, JSON Web Token Best Current Practices; RFC 7517, JSON Web Key; extended from commits keycloak 068526593d, read 2026-12-23.
 
 Base64 is not a signature. Every claim in a token is attacker-controlled text until the signature has
 been checked against a key you chose, and the token's context against what you expected.
@@ -22,6 +22,9 @@ been checked against a key you chose, and the token's context against what you e
 * **Require `iss` to equal the expected issuer exactly, and `aud` to contain this service.** A token
   minted for another API of the same issuer is genuine, and must still be refused here.
 * **Check `exp` and `nbf`**, with a small explicit clock-skew allowance: seconds, not hours.
+* **Use the bytes you verified.** If the signature is checked over the raw text and the message is then
+  read by another parser, a repeated or encoded name can give the second one a message nobody signed
+  (keycloak 068526593d). Read the claims from the verifier's own result, and refuse duplicates.
 * **Check the token type** where the issuer sets `typ` (RFC 8725's explicit typing), so an ID token is
   never accepted as an access token.
 * **Parse the verified claims into a domain type once.** A handler receives a `VerifiedPrincipal`,
@@ -35,4 +38,4 @@ which line refuses it?**
 The key's source is a case of `[R:anchor-outside-the-checked-partys-reach]`; the domain type, of
 `[R:parse-dont-validate]`; the lifetime, of `[R:a-credential-expires-and-has-an-owner]`.
 
-<!-- relearn:generated v0.1.0 sha256=2e4b1a01207c6e6d3c57e3cd7e25020158c2c62571566e3b323fc67707572861 rules=R:a-token-is-verified-not-decoded -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=9d9e6d9be3c82776b84abe5a495f99ad1a04f68cf9902d09f8129bf71123739b rules=R:a-token-is-verified-not-decoded -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -7,6 +7,8 @@ description: "Engineering discipline for working in html. Covers: a control is a
 
 ## What can be clicked is a button, a link or an input, never a div with a handler [R:a-control-is-a-native-element]
 
+> Written down from Commits govuk-frontend 904cbcd03; base-ui 01ba3f56, 63be369c -- read 2026-12-23, for what was added that day.
+
 ```html
 <button type="button" class="quiet">Cancel</button>   <!-- does something here -->
 <a href="/orders/1823">Order 1823</a>                  <!-- goes somewhere -->
@@ -24,6 +26,9 @@ look in high-contrast mode. `role="button"` brings only the announcement, which 
 * **An icon alone needs a name**: `aria-label="Delete order 1823"`. "Delete" twenty times is no help.
 * **The first rule of ARIA is not to use it** where an element does the job. Wrong ARIA is worse than
   none.
+* **Set an ARIA attribute only where the role allows it.** `aria-expanded` on a radio button and
+  `aria-orientation` on a `group` are ignored or misread. axe reports them. GOV.UK and Base UI had to
+  take such attributes out again.
 * **Never put one control in another**, such as a button inside a link.
 
 Failure-mode check: **unplug the mouse. Can everything still be reached, seen and pressed?**
@@ -294,4 +299,4 @@ With layers, the order in the first line decides, and the selector's weight coun
 
 Failure-mode check, for each new rule: **what must the next person write to override this?**
 
-<!-- relearn:generated v0.1.0 sha256=c69380d6dc197813af7d11c3f9b7a1d3691f98d6a7ed8d17791401cf40a966af rules=R:a-control-is-a-native-element,R:a-layout-holds-at-320-pixels,R:a-page-follows-the-readers-settings,R:a-page-starts-with-five-lines,R:a-page-states-what-it-may-load,R:a-table-holds-data-and-names-its-headers,R:an-image-says-what-it-is-for,R:colour-is-never-the-only-signal,R:every-field-has-a-label,R:focus-is-seen-and-comes-back,R:headings-and-landmarks-are-the-outline,R:specificity-stays-flat-with-layers -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=8aed0030d9919db191db3273ebb7ce32a2f8cb240d631c62f8742b0b181b95e2 rules=R:a-control-is-a-native-element,R:a-layout-holds-at-320-pixels,R:a-page-follows-the-readers-settings,R:a-page-starts-with-five-lines,R:a-page-states-what-it-may-load,R:a-table-holds-data-and-names-its-headers,R:an-image-says-what-it-is-for,R:colour-is-never-the-only-signal,R:every-field-has-a-label,R:focus-is-seen-and-comes-back,R:headings-and-landmarks-are-the-outline,R:specificity-stays-flat-with-layers -- DO NOT EDIT; regenerate with `relearn build` -->

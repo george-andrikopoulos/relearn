@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Zero a whole struct with memset before filling the fields that are copied to user space [R:a-struct-for-user-space-is-zeroed-first]
 
-> Written down from The .config of Ubuntu linux-headers-6.8.0-155-generic and /proc/config.gz of WSL 6.6.114.1-microsoft-standard-WSL2 -- read, and the program below run as userspace C built with gcc 13.3.0 under WSL, 2026-12-21.
+> Written down from The .config of Ubuntu linux-headers-6.8.0-155-generic and /proc/config.gz of WSL 6.6.114.1-microsoft-standard-WSL2 -- read, and the program below run as userspace C built with gcc 13.3.0 under WSL, 2026-12-21; extended from commits rtw88 caa6a79, read 2026-12-23.
 
 The compiler need not write a struct's padding. Whether old bytes leak depends on the optimiser
 and on the kernel's configuration, so a test that sees zeros proves nothing.
@@ -33,6 +33,8 @@ memset first:     01000000000000000200000000000000
 * **Zero a buffer allocated for user space**: `kzalloc`, never `kmalloc` and a partial fill.
 * **Copy back only the bytes you wrote.** A fixed-size copy of a buffer filled to `n` bytes sends
   what lay beyond `n`.
+* **The same holds for a device or the air.** A driver that rounds a transfer up to a block sends what
+  lies after the frame. Pad and zero it first, as rtw88 now does (caa6a79).
 * **Order a user-facing struct so it has no padding**, largest members first, with explicit
   `__u8 reserved[n]` fields that you zero. Padding the compiler never adds cannot leak.
 * **Zero it yourself on every kernel, whatever `CONFIG_INIT_STACK_*` says.** Ubuntu 6.8.0-155
@@ -43,4 +45,4 @@ Failure-mode check, for each struct that reaches user space: **which byte of it 
 
 The same hole on the Rust side is `[R:memory-is-written-before-it-is-read]`.
 
-<!-- relearn:generated v0.1.0 sha256=473ba7228942b5d1d9644ca259b4eae6168f12058c6156ca0bac57850d74b344 rules=R:a-struct-for-user-space-is-zeroed-first -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=6835be4d7a430834a82f187cab982c85763fef6b367a01befde480a15c863a8d rules=R:a-struct-for-user-space-is-zeroed-first -- DO NOT EDIT; regenerate with `relearn build` -->

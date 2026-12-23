@@ -1,6 +1,6 @@
 ---
 name: domain-shell
-description: "Engineering discipline for working in shell. Covers: a command in a loop eats its input; a declaration hides its commands exit; a destructive path is proved non empty; a failed cd stops the script; a filename can be anything; a loop over nothing is not a pass; a piped loop runs in a subshell; a pipeline reports its last command; a process substitution loses its exit; a redirect empties its target first; a test operator is not arithmetic; an unmatched glob is its own text; cleanup lives in an exit trap; errexit is off inside a condition; never build a command from text; quote every expansion; shell stays small and checked; the shebang names the shell it needs"
+description: "Engineering discipline for working in shell. Covers: a command in a loop eats its input; a declaration hides its commands exit; a destructive path is proved non empty; a failed cd stops the script; a filename can be anything; a function returns its last commands status; a loop over nothing is not a pass; a piped loop runs in a subshell; a pipeline reports its last command; a process substitution loses its exit; a redirect empties its target first; a test operator is not arithmetic; an unmatched glob is its own text; cleanup lives in an exit trap; errexit is off inside a condition; never build a command from text; quote every expansion; shell stays small and checked; the shebang names the shell it needs"
 ---
 
 # domain: shell rules
@@ -122,6 +122,39 @@ while IFS= read -r -d '' f; do ...; done < <(find . -print0)
   put it in a string that is run (`[R:never-build-a-command-from-text]`).
 
 Failure-mode check: **what happens here to a file named `-rf`, and to one named `a b`?**
+
+## A function's status is that of its last command: return the failure where it happens [R:a-function-returns-its-last-commands-status]
+
+> Written down from Commits acme.sh 787b05ed, f5f2242d; nvm 0bcbb6f, a549731; pi-hole 1d61ab09, 2aa38f4f; bats-core 87380dc -- read 2026-12-23.
+
+| The function ends with | Status | What it hides |
+|---|---|---|
+| `export_key; if [ -n "$v" ]; then echo ok; fi` | 0 | the export failed |
+| `export_key; echo done` | 0 | the export failed |
+| `export_key; [ -n "$v" ] && echo ok` | 1 | nothing: the export **worked** |
+
+```bash
+export_key() {
+    openssl pkcs12 -export ... || return
+    if [ -n "$verbose" ]; then echo "exported"; fi
+}
+```
+
+* **Write `|| return` on the command that matters.** With no number it passes on the status it got.
+* **Do not end a function with `[ ... ] && cmd`.** A false test becomes the function's status, and under
+  `set -e` it stops the caller. Use `if`, which gives 0 when there was nothing to do.
+* **Before a cleanup line, keep the status**: `cmd; rc=$?; rm -f "$tmp"; return "$rc"`.
+* **Join steps with `&&`, not `;`**, also in a command sent through `ssh`. With `;` only the last step
+  counts, and the later ones run on what the failed one left.
+* **Print "done" only after the check.** acme.sh printed Success for an export that had failed.
+* **Put single quotes round a trap that reads `$?`.** In double quotes it is read when the trap is set.
+* **Test each function with its main command replaced by `false`.**
+
+Failure-mode check: **if the important command here fails, which line turns that into the function's
+status?**
+
+`[R:a-declaration-hides-its-commands-exit]` and `[R:a-pipeline-reports-its-last-command]` lose the status on
+one line. This loses it across lines.
 
 ## A script that checks things fails when it found nothing to check, or a tool it needs is missing [R:a-loop-over-nothing-is-not-a-pass]
 
@@ -304,7 +337,7 @@ Failure-mode check: **what does this line do in an empty folder?**
 
 ## Clean up in one `trap ... EXIT`, set as soon as there is something to clean [R:cleanup-lives-in-an-exit-trap]
 
-> Written down from bash(1) 5.2, trap -- read, and the examples run on bash 5.2.21, 2026-12-21.
+> Written down from bash(1) 5.2, trap -- read, and the examples run on bash 5.2.21, 2026-12-21; extended from commits dokku 8d6a2d3a9; bats-core 87380dc, read 2026-12-23.
 
 ```bash
 work=$(mktemp -d) || exit
@@ -315,6 +348,9 @@ trap 'rm -rf -- "${work:?}"' EXIT
   trap runs.
 * **One trap per signal.** A second `trap ... EXIT` replaces the first, so a script with several things
   to clean calls one `cleanup` function and adds to that.
+* **A function that sets a trap replaces its caller's.** Give it a subshell for a body,
+  `helper() ( trap ... EXIT; ... )`, and both run. A Dokku helper had left a key file in `/tmp` on every
+  call (8d6a2d3a9).
 * **It runs on `exit`, on a `set -e` stop and, in bash, on Ctrl-C and SIGTERM.** Under dash a signal
   skips it, so an `sh` script also needs `trap 'exit 143' TERM` and `trap 'exit 130' INT`. Nothing
   runs on SIGKILL or a power cut, so the next start must cope with leftovers.
@@ -354,7 +390,7 @@ Failure-mode check: **is anything on the call path testing this function's statu
 
 ## Pass values as arguments, never pasted into a string that a shell will run [R:never-build-a-command-from-text]
 
-> Written down from Google Shell Style Guide, Eval; bash(1) 5.2, OPTIONS, -c, and Parameter transformation -- read, and the examples run on bash 5.2.21, 2026-12-21.
+> Written down from Google Shell Style Guide, Eval; bash(1) 5.2, OPTIONS, -c, and Parameter transformation -- read, and the examples run on bash 5.2.21, 2026-12-21; extended from commits acme.sh 99b153c2, b90c487c; dokku e9dc76a02; pi-hole e001c874, read 2026-12-23.
 
 ```bash
 bash -c "process $f"                     # f is now code
@@ -367,6 +403,9 @@ find . -exec sh -c 'process "$1"' _ {} ';'
 * **`ssh host cmd "$x"` is text too.** ssh joins its arguments with spaces and the remote shell parses the
   result again. Quote for it with `${x@Q}` or `printf %q` when the far shell is bash, or send the
   value on standard input.
+* **Reading a file with `.` or `source` runs it.** Do that only with files you wrote. Read settings from
+  others line by line, and take only the names you know: a key called `PATH` or `BASH_ENV` is also code.
+  acme.sh (99b153c2), Dokku (e9dc76a02) and Pi-hole (e001c874) each ran values that came from outside.
 * **`trap`, `xargs sh -c`, `watch`, `su -c`, cron and CI templating** all run strings. A CI expression
   pasted into a script body is the same hole: put it in the environment and read `"$VAR"`.
 * **Arithmetic evaluates its text.** `$((x))` and `[[ $x -eq 1 ]]` can run code from an array subscript in
@@ -442,4 +481,4 @@ Failure-mode check: **could a colleague say what this script does if its fifth c
 
 Failure-mode check: **which program will run this file on each machine it is meant for?**
 
-<!-- relearn:generated v0.1.0 sha256=7642f206d37c0e497fc6a62930a91eb7dad1cb2d8a2ebd3b5f5b874455fdd4b2 rules=R:a-command-in-a-loop-eats-its-input,R:a-declaration-hides-its-commands-exit,R:a-destructive-path-is-proved-non-empty,R:a-failed-cd-stops-the-script,R:a-filename-can-be-anything,R:a-loop-over-nothing-is-not-a-pass,R:a-piped-loop-runs-in-a-subshell,R:a-pipeline-reports-its-last-command,R:a-process-substitution-loses-its-exit,R:a-redirect-empties-its-target-first,R:a-test-operator-is-not-arithmetic,R:an-unmatched-glob-is-its-own-text,R:cleanup-lives-in-an-exit-trap,R:errexit-is-off-inside-a-condition,R:never-build-a-command-from-text,R:quote-every-expansion,R:shell-stays-small-and-checked,R:the-shebang-names-the-shell-it-needs -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=a56debc2facaee3dd10ab8d99f9d20f62c9d2bf274d5b30867d50aa12d2d9880 rules=R:a-command-in-a-loop-eats-its-input,R:a-declaration-hides-its-commands-exit,R:a-destructive-path-is-proved-non-empty,R:a-failed-cd-stops-the-script,R:a-filename-can-be-anything,R:a-function-returns-its-last-commands-status,R:a-loop-over-nothing-is-not-a-pass,R:a-piped-loop-runs-in-a-subshell,R:a-pipeline-reports-its-last-command,R:a-process-substitution-loses-its-exit,R:a-redirect-empties-its-target-first,R:a-test-operator-is-not-arithmetic,R:an-unmatched-glob-is-its-own-text,R:cleanup-lives-in-an-exit-trap,R:errexit-is-off-inside-a-condition,R:never-build-a-command-from-text,R:quote-every-expansion,R:shell-stays-small-and-checked,R:the-shebang-names-the-shell-it-needs -- DO NOT EDIT; regenerate with `relearn build` -->

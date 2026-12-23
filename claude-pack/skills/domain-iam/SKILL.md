@@ -1,6 +1,6 @@
 ---
 name: domain-iam
-description: "Engineering discipline for working in iam. Covers: a credential expires and has an owner; a federated trust pins the subject; a grant ends when its reason ends; a grant is derived from use; a passkey is two factors only with uv; a principal is one human or one workload; a token is verified not decoded; a webauthn ceremony is verified server side; a workload holds no stored key; an iam change is reviewed as code; an oauth client uses pkce and exact redirects; authorization is per object and fails closed; phishing resistant means origin bound; recovery is the weakest authenticator; standing privilege is elevation that expires"
+description: "Engineering discipline for working in iam. Covers: a credential expires and has an owner; a federated trust pins the subject; a grant ends when its reason ends; a grant is derived from use; a one time code is spent in one step; a passkey is two factors only with uv; a principal is one human or one workload; a token is verified not decoded; a webauthn ceremony is verified server side; a workload holds no stored key; an iam change is reviewed as code; an oauth client uses pkce and exact redirects; authorization is per object and fails closed; phishing resistant means origin bound; recovery is the weakest authenticator; standing privilege is elevation that expires"
 ---
 
 # domain: iam rules
@@ -128,6 +128,36 @@ of resources, that this principal has a reason to touch -- written down, scoped,
 Failure-mode check: **if this principal's credentials were stolen now, what could the thief do that
 its job never does?**
 
+## Spend a one-time code in the same step that accepts it [R:a-one-time-code-is-spent-in-one-step]
+
+> Written down from Commits keycloak 11c147887a (CVE-2026-118030), 641c549949; dex da93fee; gitea f3bdcc58a, a5a323ccc; authelia 5d3e7a018 -- read 2026-12-23.
+
+A one-time password, an authorization code, a device code, a reset link and an invitation are all good for
+one use. The proof of that use is a write, and only one request may win it.
+
+```sql
+-- wrong: SELECT the code, check it, then mark it used. Two requests pass the check.
+DELETE FROM codes WHERE code_hash = ? AND expires_at > ? RETURNING user_id;
+-- no row: refuse. It was used, it is too old, or it never existed.
+```
+
+* **Let one conditional write decide**: a `DELETE ... RETURNING`, an `UPDATE ... WHERE used_at IS NULL`,
+  or a compare-and-swap of the counter. Count the rows, and refuse on zero.
+* **Issue the session after that write**, never before it or beside it.
+* **Record the last accepted step of a time-based code.** It stays valid for its whole window, usually 30
+  seconds and often more, so without a record it can be used again.
+* **Bring the code to one form before both checks.** In gitea a space around a used code made it look new.
+* **Treat a second use as a signal.** For a refresh token, end the whole family (RFC 9700 4.14.2), and
+  allow a short grace period for a client that asked twice.
+* **Store a hash of the code**, with an expiry that is checked in the same statement.
+* **Test it with two requests at once.** Exactly one may succeed.
+
+Failure-mode check: **if this request arrived twice in the same millisecond, which line refuses the
+second?**
+
+The database half is `[R:a-write-checks-how-many-rows-it-changed]`. Codes in OAuth also need
+`[R:an-oauth-client-uses-pkce-and-exact-redirects]`.
+
 ## A passkey counts as multi-factor only when the server requires and checks the user-verified flag [R:a-passkey-is-two-factors-only-with-uv]
 
 > Written down from W3C Web Authentication Level 3 (user presence and user verification, the authenticator data flags, UserVerificationRequirement); NIST SP 800-63B-4 (multi-factor cryptographic authenticators).
@@ -181,7 +211,7 @@ one deployment that took it?**
 
 ## A bearer token is verified -- signature under a pinned algorithm, issuer, audience and time -- before any claim in it is read [R:a-token-is-verified-not-decoded]
 
-> Written down from RFC 7519, JSON Web Token; RFC 8725, JSON Web Token Best Current Practices; RFC 7517, JSON Web Key.
+> Written down from RFC 7519, JSON Web Token; RFC 8725, JSON Web Token Best Current Practices; RFC 7517, JSON Web Key; extended from commits keycloak 068526593d, read 2026-12-23.
 
 Base64 is not a signature. Every claim in a token is attacker-controlled text until the signature has
 been checked against a key you chose, and the token's context against what you expected.
@@ -197,6 +227,9 @@ been checked against a key you chose, and the token's context against what you e
 * **Require `iss` to equal the expected issuer exactly, and `aud` to contain this service.** A token
   minted for another API of the same issuer is genuine, and must still be refused here.
 * **Check `exp` and `nbf`**, with a small explicit clock-skew allowance: seconds, not hours.
+* **Use the bytes you verified.** If the signature is checked over the raw text and the message is then
+  read by another parser, a repeated or encoded name can give the second one a message nobody signed
+  (keycloak 068526593d). Read the claims from the verifier's own result, and refuse duplicates.
 * **Check the token type** where the issuer sets `typ` (RFC 8725's explicit typing), so an ID token is
   never accepted as an access token.
 * **Parse the verified claims into a domain type once.** A handler receives a `VerifiedPrincipal`,
@@ -343,7 +376,7 @@ stops them redeeming it?**
 
 ## Authorization is decided per request, per object, in one place, and anything it cannot answer is a deny [R:authorization-is-per-object-and-fails-closed]
 
-> Written down from OWASP API Security Top 10 (2023), API1 Broken Object Level Authorization and API5 Broken Function Level Authorization; OWASP Authorization Cheat Sheet.
+> Written down from OWASP API Security Top 10 (2023), API1 Broken Object Level Authorization and API5 Broken Function Level Authorization; OWASP Authorization Cheat Sheet; extended from commits keycloak f2326fc9f4, 6619484c65, f115df863f; authentik 5a185bbb5; gitea a5a323ccc; authelia b8985b57b, b6d1d60ba, read 2026-12-23.
 
 Knowing who the caller is answers nothing about what they may do. Every request that reaches a
 resource asks a second question -- may *this* principal perform *this* action on *this* object --
@@ -356,6 +389,11 @@ and the default answer is no.
 * **One decision point.** Route every check through one authorization function or policy engine
   (OPA, Cedar, a library such as Casbin), invoked by the framework's middleware, so "this route
   forgot" is a missing annotation a test can find rather than a missing `if` nobody can.
+* **Every door runs the same check.** A second way in (a device flow, an API token, basic auth, a
+  package registry) must refuse a disabled account, an expired token and a missing PKCE as the first one
+  does. Keycloak, authentik and gitea had each left one open.
+* **Bring a name to one form before you compare it**, in the login, the ban list and the access rule.
+  Authelia missed a ban when the user name was written in other letters.
 * **Fail closed.** No matching rule, an engine error, a timeout, an unknown role, an unparseable
   claim: each one is a deny. Model the outcome as `Allow | Deny(reason)`, matched exhaustively --
   never a boolean that an exception path leaves `true`
@@ -451,4 +489,4 @@ you ask for.
 Failure-mode check: **if an administrator's laptop were compromised right now, what could the
 attacker do without triggering an approval or an alert?**
 
-<!-- relearn:generated v0.1.0 sha256=d570a8494257530a8617543c60a58bdea2c2d053dfae4aedaf6915e7509a5e3c rules=R:a-credential-expires-and-has-an-owner,R:a-federated-trust-pins-the-subject,R:a-grant-ends-when-its-reason-ends,R:a-grant-is-derived-from-use,R:a-passkey-is-two-factors-only-with-uv,R:a-principal-is-one-human-or-one-workload,R:a-token-is-verified-not-decoded,R:a-webauthn-ceremony-is-verified-server-side,R:a-workload-holds-no-stored-key,R:an-iam-change-is-reviewed-as-code,R:an-oauth-client-uses-pkce-and-exact-redirects,R:authorization-is-per-object-and-fails-closed,R:phishing-resistant-means-origin-bound,R:recovery-is-the-weakest-authenticator,R:standing-privilege-is-elevation-that-expires -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=c7ed7e5eabb42e2f20d535b94e225d093b1aebef181a8b1d5bbe9d4663118828 rules=R:a-credential-expires-and-has-an-owner,R:a-federated-trust-pins-the-subject,R:a-grant-ends-when-its-reason-ends,R:a-grant-is-derived-from-use,R:a-one-time-code-is-spent-in-one-step,R:a-passkey-is-two-factors-only-with-uv,R:a-principal-is-one-human-or-one-workload,R:a-token-is-verified-not-decoded,R:a-webauthn-ceremony-is-verified-server-side,R:a-workload-holds-no-stored-key,R:an-iam-change-is-reviewed-as-code,R:an-oauth-client-uses-pkce-and-exact-redirects,R:authorization-is-per-object-and-fails-closed,R:phishing-resistant-means-origin-bound,R:recovery-is-the-weakest-authenticator,R:standing-privilege-is-elevation-that-expires -- DO NOT EDIT; regenerate with `relearn build` -->
