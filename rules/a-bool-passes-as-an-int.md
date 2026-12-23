@@ -6,7 +6,7 @@ home = { kind = "domain", name = "python" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits redis-py a1788da; synapse a134e626e; pytest 8a9713a81; lancedb 413cdfc8 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:typed:true-passes-as-int + pack-test:true_taken_as_number", uncovered = "a conversion such as int(True), and a parameter annotated as int that is handed True", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Four projects had fixed it. In synapse a room accepted `true` as a power level, which the specification for that room version does not permit."
 +++
 

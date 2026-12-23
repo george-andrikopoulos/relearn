@@ -13,3 +13,11 @@ class Conn:
         self.half = 1  # MISSED a change in two steps: cancel_at_each_await finds it
         await asyncio.sleep(0)
         self.half = 0
+
+
+async def connect(conn: Conn) -> None:
+    try:
+        await conn.send()
+    except Exception:  # HIT typed:cancel-skips-the-undo
+        conn.half = 0
+        raise

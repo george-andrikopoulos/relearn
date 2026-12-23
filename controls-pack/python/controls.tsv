@@ -117,3 +117,13 @@ R:truthiness-is-not-presence	lint	typed:truth-of-optional	typed_lint	PART	a type
 R:truthiness-is-not-presence	lint	typed:truth-of-optional-bool	typed_lint	PART	every type except bool or None
 R:truthiness-is-not-presence	lint	typed:truth-of-unknown	typed_lint	PART	a type without None, where zero itself was made to mean absent
 R:truthiness-is-not-presence	lint	typed:is-on-value	typed_lint	PART	every test for truth
+R:a-bool-passes-as-an-int	lint	typed:true-passes-as-int	typed_lint	PART	a conversion such as int(True), and a parameter annotated as int that is handed True
+R:a-bool-passes-as-an-int	test	true_taken_as_number	lib/runtime_checks.py	PART	a parser, or a numeric field, that no test gives it
+R:an-operator-returns-notimplemented	lint	typed:operator-answers-for-stranger	typed_lint	PART	an operator that never asks for the type and answers anyway
+R:an-operator-returns-notimplemented	lint	typed:operator-reads-a-stranger	typed_lint	PART	an operator that converts the other operand instead of reading it
+R:an-operator-returns-notimplemented	lint	typed:not-implemented-tested	typed_lint	PART	an answer that is kept in a variable first
+R:an-operator-returns-notimplemented	lint	ruff:F901	ruff.toml	PART	NotImplementedError, which is a correct name for something else
+R:an-operator-returns-notimplemented	test	answers_for_strangers	lib/runtime_checks.py	PART	a class that no test passes to it
+R:a-cancelled-await-leaves-shared-state-whole	lint	typed:cancel-skips-the-undo	typed_lint/flow.py	PART	an undo that catches a list of errors, and a change of state with no undo at all
+R:a-kept-exception-keeps-its-frames	lint	typed:raised-from-a-local	typed_lint/flow.py	PART	a reference cycle through a task, a protocol or a traceback kept by C code
+R:a-string-is-a-list-of-letters	lint	typed:string-for-a-list	typed_lint/values.py	PART	a string bound with no annotation and no parentheses, such as template_fields = "sql"

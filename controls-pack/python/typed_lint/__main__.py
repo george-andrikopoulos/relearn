@@ -12,7 +12,7 @@ import sys
 import traceback
 from pathlib import Path
 
-from . import flow, values
+from . import flow, operands, values
 from .model import CannotCheck, Config, load
 
 
@@ -29,7 +29,7 @@ def main() -> int:
     if not files or unread:
         raise CannotCheck(f"no types for {', '.join(unread[:5]) or 'any file'}")
     for file in files:
-        for check in (*values.CHECKS, *flow.CHECKS):
+        for check in (*values.CHECKS, *flow.CHECKS, *operands.CHECKS):
             check(file)
     flow.across_files(files)
     only = set(filter(None, a.only.split(",")))

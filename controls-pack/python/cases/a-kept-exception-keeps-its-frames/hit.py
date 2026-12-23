@@ -41,3 +41,7 @@ def later() -> None:
         print()
     except OSError as e:
         remember(e)  # MISSED
+
+
+def result(reply: Exception) -> None:
+    raise reply  # HIT typed:raised-from-a-local

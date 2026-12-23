@@ -40,3 +40,7 @@ def show(hosts: Iterable[object]) -> list[object]:  # MISSED an iterable of some
 
 
 show("abc")  # MISSED
+
+
+class Operator:
+    template_ext = (".txt")  # HIT typed:string-for-a-list

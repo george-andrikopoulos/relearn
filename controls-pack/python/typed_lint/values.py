@@ -156,6 +156,29 @@ def strings(file: File) -> None:
                 pass
 
 
+def one_string_for_many(file: File) -> None:
+    """`x: Sequence[str] = "sql"`, and `x = (".txt")`, which is the string and no tuple."""
+    for n in file.walk(ast.Assign, ast.AnnAssign, ast.Compare):
+        match n:
+            case ast.AnnAssign(annotation=note, value=ast.Constant(value=str()) as v) if accepts_bare_string(note):
+                file.report(n, "string-for-a-list", f"{v.value!r} is read letter by letter here: ({v.value!r},)")
+            case ast.Assign(value=ast.Constant(value=str()) as v) | ast.AnnAssign(value=ast.Constant(value=str()) as v):
+                if in_parentheses(file, v):
+                    file.report(n, "string-for-a-list", f"({v.value!r}) is a string and no tuple: ({v.value!r},)")
+            case ast.Compare(ops=[ast.In() | ast.NotIn()], comparators=[ast.Constant(value=str()) as v]):
+                if in_parentheses(file, v):
+                    file.report(n, "string-for-a-list", f"in ({v.value!r}) looks for a part of the string: ({v.value!r},)")
+            case _:
+                pass
+
+
+def in_parentheses(file: File, v: ast.Constant) -> bool:
+    if v.end_lineno != v.lineno or v.end_col_offset is None:
+        return False
+    line = file.lines[v.lineno - 1].encode()
+    return line[: v.col_offset].rstrip().endswith(b"(") and line[v.end_col_offset :].lstrip().startswith(b")")
+
+
 def accepts_bare_string(note: ast.AST) -> str | None:
     """The name of an `Iterable[str]` in `note`. `str | Iterable[str]` says that one string is expected, and passes."""
     match note:
@@ -657,4 +680,4 @@ def exceptions(file: File) -> None:
             file.report(init, "exception-not-rebuilt", message)
 
 
-CHECKS = (presence, strings, trusted_any, iterators, copies, states, records, defaults, caches, closures, exceptions)
+CHECKS = (presence, strings, one_string_for_many, trusted_any, iterators, copies, states, records, defaults, caches, closures, exceptions)

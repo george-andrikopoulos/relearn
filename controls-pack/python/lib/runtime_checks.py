@@ -110,3 +110,53 @@ def lost_updates(step: Callable[[], object], total: Callable[[], int], *, thread
     finally:
         sys.setswitchinterval(interval)
     return threads * times - (total() - before)
+
+
+def true_taken_as_number(parse: Callable[[Any], object], document: Any) -> list[str]:
+    """R:a-bool-passes-as-an-int: put True in place of each number of a valid `document`; name the places `parse` accepts.
+
+    `document` is what a JSON or YAML reader gives. `parse` must refuse by raising ValueError or TypeError.
+    """
+    parse(document)  # or every refusal below would prove nothing
+    taken: list[str] = []
+
+    def places(node: Any, path: str, rebuild: Callable[[Any], Any]) -> None:
+        if isinstance(node, dict):
+            for k, v in node.items():
+                places(v, f"{path}.{k}", lambda new, k=k: rebuild({**node, k: new}))
+        elif isinstance(node, list):
+            for i, v in enumerate(node):
+                places(v, f"{path}[{i}]", lambda new, i=i: rebuild([*node[:i], new, *node[i + 1 :]]))
+        elif type(node) in (int, float):
+            try:
+                parse(rebuild(True))
+            except (ValueError, TypeError):
+                return
+            taken.append(path or "the document")
+
+    places(document, "", lambda new: new)
+    return taken
+
+
+class Stranger:
+    """A type that did not exist when the operator was written."""
+
+    __slots__ = ()
+
+
+def answers_for_strangers(value: object) -> list[str]:
+    """R:an-operator-returns-notimplemented: the operators of `value`, written in Python, that do not pass a stranger on."""
+    names = ["add", "sub", "mul", "matmul", "truediv", "floordiv", "mod", "divmod", "pow", "lshift", "rshift", "and", "xor", "or"]
+    wrong: list[str] = []
+    for name in [f"__{p}{n}__" for n in names for p in ("", "r", "i")] + [f"__{n}__" for n in ("eq", "ne", "lt", "le", "gt", "ge")]:
+        operator = getattr(type(value), name, None)
+        if not isinstance(operator, types.FunctionType):
+            continue  # not defined, or one of C, which does it right
+        try:
+            answer = operator(value, Stranger())
+        except Exception as error:
+            wrong.append(f"{name} raised {type(error).__name__}")
+        else:
+            if answer is not NotImplemented:
+                wrong.append(f"{name} answered {answer!r}")
+    return wrong

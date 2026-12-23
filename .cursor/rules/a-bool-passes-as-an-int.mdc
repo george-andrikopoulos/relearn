@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Refuse True where a number is meant [R:a-bool-passes-as-an-int]
 
+> Partly held by lint:typed:true-passes-as-int + pack-test:true_taken_as_number where the controls pack is installed; a conversion such as int(True), and a parameter annotated as int that is handed True is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits redis-py a1788da; synapse a134e626e; pytest 8a9713a81; lancedb 413cdfc8 -- read 2026-12-23.
 
 `bool` is a subclass of `int`, and `True` is 1 in every calculation.
@@ -31,4 +33,4 @@ Failure-mode check: **what does this field do with `true`?**
 
 Parsing at the edge is `[R:parse-dont-validate]`.
 
-<!-- relearn:generated v0.8.0 sha256=79c8e7ae16bc0fd5993d6dbf7e8cb505abcdc9da4938c24f1930e6dd1ffe573a rules=R:a-bool-passes-as-an-int -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=be313c2b919928505ae70a75e7eb0665fd678a734f9f9bf04cfcabfb8dab8317 rules=R:a-bool-passes-as-an-int -- DO NOT EDIT; regenerate with `relearn build` -->

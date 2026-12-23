@@ -10,3 +10,8 @@ def wrap(value: str | list[str]) -> list[str]:
 
 
 print(load(["chat_id"]), load(("a", "b")), ",".join(["a"]), list("abc"))
+
+
+class Operator:
+    template_ext = (".txt",)
+    name = "operator"

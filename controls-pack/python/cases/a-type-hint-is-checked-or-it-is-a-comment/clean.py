@@ -10,7 +10,7 @@ def get(u: UserId) -> int:
 
 def port(text: str) -> int:
     n: object = json.loads(text)
-    if not isinstance(n, int):
+    if type(n) is not int:
         raise TypeError(text)
     if not 1 <= n <= 65535:
         raise ValueError(text)

@@ -18,6 +18,7 @@ select = [
   "PLW1509", "PLW1510", "S602", "S604", "S605",  # R:subprocess-run-checks-its-exit, R:a-forked-child-...
   "SIM115", "RUF075",               # R:a-with-block-owns-the-resource (RUF075 preview)
   "E722", "BLE001", "S110", "S112", "B904", "TRY002", "TRY203", "PLW0717",  # R:catch-only-what-you-can-handle
+  "F901",                           # R:an-operator-returns-notimplemented
   "E711", "F632",                   # R:truthiness-is-not-presence
   "B019",                           # R:a-cached-method-keeps-its-instance
   "S101", "PLW1641",                # R:a-value-type-is-frozen-and-validated

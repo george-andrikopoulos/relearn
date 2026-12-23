@@ -6,7 +6,7 @@ home = { kind = "domain", name = "python" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits pydantic 31edf22f, a187a654; scrapy 983e6c11; django a2f8a4a6f9; rpds f378d24 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:typed:operator-answers-for-stranger + lint:typed:operator-reads-a-stranger + pack-test:answers_for_strangers", uncovered = "an operator that converts the other operand instead of asking for its type, in a class that no test passes", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Four projects had fixed it. pydantic returned `False`, and scrapy raised `NotImplementedError`, which is a different thing with nearly the same name."
 +++
 

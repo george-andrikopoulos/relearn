@@ -1,11 +1,13 @@
 ---
 name: domain-python
-description: "Engineering discipline for working in python. Covers: a bool passes as an int; an operator returns notimplemented; a cached method keeps its instance; a cancelled await leaves shared state whole; a closure binds the name not the value; a copy is one level deep; a coroutine never blocks the loop; a datetime carries its zone; a default argument is evaluated once; a forked child has locks and no threads; a kept exception keeps its frames; a match ends in assert never; a string is a list of letters; a type hint is checked or it is a comment; a value type is frozen and validated; a with block owns the resource; an exception survives pickling; an iterator is consumed once; catch only what you can handle; close an async generator with aclosing; every task has an owner; open names its encoding; subprocess run checks its exit; the gil is not a lock; truthiness is not presence"
+description: "Engineering discipline for working in python. Covers: a bool passes as an int; a cached method keeps its instance; a cancelled await leaves shared state whole; a closure binds the name not the value; a copy is one level deep; a coroutine never blocks the loop; a datetime carries its zone; a default argument is evaluated once; a forked child has locks and no threads; a kept exception keeps its frames; a match ends in assert never; a string is a list of letters; a type hint is checked or it is a comment; a value type is frozen and validated; a with block owns the resource; an exception survives pickling; an iterator is consumed once; an operator returns notimplemented; catch only what you can handle; close an async generator with aclosing; every task has an owner; open names its encoding; subprocess run checks its exit; the gil is not a lock; truthiness is not presence"
 ---
 
 # domain: python rules
 
 ## Refuse True where a number is meant [R:a-bool-passes-as-an-int]
+
+> Partly held by lint:typed:true-passes-as-int + pack-test:true_taken_as_number where the controls pack is installed; a conversion such as int(True), and a parameter annotated as int that is handed True is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits redis-py a1788da; synapse a134e626e; pytest 8a9713a81; lancedb 413cdfc8 -- read 2026-12-23.
 
@@ -67,7 +69,7 @@ Failure-mode check: **when the last user of this object lets it go, what still h
 
 ## Cancellation can arrive at any await: leave shared state whole at each one [R:a-cancelled-await-leaves-shared-state-whole]
 
-> Partly held by pack-test:cancel_at_each_await + lint:typed:cancel-reaches-shared-future where the controls pack is installed; a change of shared state in two steps, in a method that no test cancels at each await is held by this instruction alone, and without the pack so is the whole rule.
+> Partly held by pack-test:cancel_at_each_await + lint:typed:cancel-reaches-shared-future + lint:typed:cancel-skips-the-undo where the controls pack is installed; a change of shared state with no undo, in a method that no test cancels at each await is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits aiohttp 5c75e63b, 9df7b2bc, 2f710a99, dea24897; cpython a3ea5d29f5, 49c43f7de0; celery 93b5ba0f; redis-py 30bd3cf, be1af1d -- read 2026-12-23; extended from commits redis-py 334cb3b; anyio 031412d, c7b992c; websockets 0ae899c, 8516801; psycopg bf06859d, 534e0cba, read 2026-12-23.
 
@@ -461,7 +463,7 @@ are they all of the ones that branch on it?**
 
 ## A function that wants several strings refuses a single string [R:a-string-is-a-list-of-letters]
 
-> Partly held by type:lib.shapes.SequenceNotStr + lint:typed:bare-string-fits + lint:typed:string-passed-as-list where the controls pack is installed; a string given to a parameter of a wider type, such as Iterable[object] is held by this instruction alone, and without the pack so is the whole rule.
+> Partly held by type:lib.shapes.SequenceNotStr + lint:typed:bare-string-fits + lint:typed:string-passed-as-list where the controls pack is installed; a string given to a parameter with no annotation, or of a wider type, such as Iterable[object] is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits airflow b528a94154, 154e3c8cdf, 906ce986e9, 24d41b8909; django 84d7c93feb, f19284b85a; redis-py 0f3a2eb -- read 2026-12-23.
 
@@ -698,6 +700,8 @@ Failure-mode check, for every iterable a function receives or builds: **how many
 this iterated, and what does the second pass see?**
 
 ## Return NotImplemented for a type the operator does not know [R:an-operator-returns-notimplemented]
+
+> Partly held by lint:typed:operator-answers-for-stranger + lint:typed:operator-reads-a-stranger + pack-test:answers_for_strangers where the controls pack is installed; an operator that converts the other operand instead of asking for its type, in a class that no test passes is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits pydantic 31edf22f, a187a654; scrapy 983e6c11; django a2f8a4a6f9; rpds f378d24 -- read 2026-12-23.
 
@@ -1024,4 +1028,4 @@ meaning is *absent*, and `is None` is the one test that means only that.
 Failure-mode check, for every condition on a value that may be absent: **can this value be
 0, empty or False legitimately — and if it is, which branch runs?**
 
-<!-- relearn:generated v0.8.0 sha256=9452e480efaee63590b5a774a50a44826aea637c564781a840d113f7a768db43 rules=R:a-bool-passes-as-an-int,R:a-cached-method-keeps-its-instance,R:a-cancelled-await-leaves-shared-state-whole,R:a-closure-binds-the-name-not-the-value,R:a-copy-is-one-level-deep,R:a-coroutine-never-blocks-the-loop,R:a-datetime-carries-its-zone,R:a-default-argument-is-evaluated-once,R:a-forked-child-has-locks-and-no-threads,R:a-kept-exception-keeps-its-frames,R:a-match-ends-in-assert-never,R:a-string-is-a-list-of-letters,R:a-type-hint-is-checked-or-it-is-a-comment,R:a-value-type-is-frozen-and-validated,R:a-with-block-owns-the-resource,R:an-exception-survives-pickling,R:an-iterator-is-consumed-once,R:an-operator-returns-notimplemented,R:catch-only-what-you-can-handle,R:close-an-async-generator-with-aclosing,R:every-task-has-an-owner,R:open-names-its-encoding,R:subprocess-run-checks-its-exit,R:the-gil-is-not-a-lock,R:truthiness-is-not-presence -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=c0f25b0d4222018edaca1912ce6657beb601560b0854de1bd83f20c77badedad rules=R:a-bool-passes-as-an-int,R:a-cached-method-keeps-its-instance,R:a-cancelled-await-leaves-shared-state-whole,R:a-closure-binds-the-name-not-the-value,R:a-copy-is-one-level-deep,R:a-coroutine-never-blocks-the-loop,R:a-datetime-carries-its-zone,R:a-default-argument-is-evaluated-once,R:a-forked-child-has-locks-and-no-threads,R:a-kept-exception-keeps-its-frames,R:a-match-ends-in-assert-never,R:a-string-is-a-list-of-letters,R:a-type-hint-is-checked-or-it-is-a-comment,R:a-value-type-is-frozen-and-validated,R:a-with-block-owns-the-resource,R:an-exception-survives-pickling,R:an-iterator-is-consumed-once,R:an-operator-returns-notimplemented,R:catch-only-what-you-can-handle,R:close-an-async-generator-with-aclosing,R:every-task-has-an-owner,R:open-names-its-encoding,R:subprocess-run-checks-its-exit,R:the-gil-is-not-a-lock,R:truthiness-is-not-presence -- DO NOT EDIT; regenerate with `relearn build` -->

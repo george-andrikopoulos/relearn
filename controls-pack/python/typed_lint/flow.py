@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import re
 from collections.abc import Iterator
 
 from mypy.types import CallableType, Overloaded, ProperType, get_proper_type
@@ -116,6 +117,29 @@ def shared_futures(file: File) -> None:
         if isinstance(a.value, (ast.Attribute, ast.Subscript)) and is_a(t, "_asyncio.Future", "asyncio.futures.Future"):
             message = f"cancelling this task cancels `{ast.unparse(a.value)}` for all who wait: asyncio.shield"
             file.report(a, "cancel-reaches-shared-future", message)
+
+
+def half_cleanups(file: File) -> None:
+    """`except Exception: <undo>; raise` around an await: a cancel is a BaseException and passes the undo by."""
+    for t in file.walk(ast.Try):
+        assert isinstance(t, ast.Try)
+        if t.finalbody or not isinstance(file.function_of(t), ast.AsyncFunctionDef):
+            continue
+        inner = [n for s in t.body for n in ast.walk(s) if isinstance(n, (ast.Await, ast.AsyncFor, ast.AsyncWith))]
+        caught = [ast.unparse(h.type) if h.type else "BaseException" for h in t.handlers]
+        if not inner or any("BaseException" in c or "Cancelled" in c or "cancelled" in c for c in caught):
+            continue
+        for h, name in zip(t.handlers, caught, strict=True):
+            undo = [s for s in h.body[:-1] if not is_log(s)]
+            last = h.body[-1]
+            if re.search(r"\bException\b", name) and undo and isinstance(last, ast.Raise) and last.exc is None:
+                message = f"`{ast.unparse(undo[0]).splitlines()[0]}` does not run when the await is cancelled: except BaseException, or finally"
+                file.report(h, "cancel-skips-the-undo", message)
+
+
+def is_log(s: ast.stmt) -> bool:
+    call = s.value if isinstance(s, ast.Expr) else None
+    return isinstance(call, ast.Call) and bool(re.search(r"(?i)\blog|print|warn|capture_exception", ast.unparse(call.func)))
 
 
 # --- R:close-an-async-generator-with-aclosing
@@ -319,6 +343,45 @@ def kept_exceptions(file: File) -> None:
                 file.report(n, "exception-kept", f"`{ast.unparse(n)}` keeps every frame: keep format_exception(...)")
 
 
+def raised_locals(file: File) -> None:
+    """`raise exc` from a local name: the exception holds its traceback, that holds this frame, and that holds `exc`."""
+    for r in file.walk(ast.Raise):
+        assert isinstance(r, ast.Raise)
+        f = file.function_of(r)
+        if not isinstance(r.exc, ast.Name) or not isinstance(f, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        name, around = r.exc.id, list(file.ancestors(r))
+        if any(isinstance(a, ast.ExceptHandler) and a.name == name for a in around):
+            continue
+        ends = [s for a in around if isinstance(a, ast.Try) for s in a.finalbody]
+        if any(clears(s, name) for s in ends):
+            continue
+        came = [n.value for n in ast.walk(f) if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == name for t in n.targets)]
+        given = name in [x.arg for x in (*f.args.posonlyargs, *f.args.args, *f.args.kwonlyargs)]
+        if given or any(not isinstance(v, ast.Call) or not made_here(file, v) for v in came if not is_none(v)):
+            file.report(r, "raised-from-a-local", f"`{name}` and this frame now hold each other: finally: del {name}")
+
+
+def made_here(file: File, v: ast.Call) -> bool:
+    return ast.unparse(v.func).rpartition(".")[2][:1].isupper()
+
+
+def is_none(v: ast.expr) -> bool:
+    return isinstance(v, ast.Constant) and v.value is None
+
+
+def clears(s: ast.stmt, name: str) -> bool:
+    for n in ast.walk(s):
+        match n:
+            case ast.Delete(targets=targets) if any(isinstance(t, ast.Name) and t.id == name for t in targets):
+                return True
+            case ast.Assign(targets=[ast.Name(id=x)], value=ast.Constant(value=None)) if x == name:
+                return True
+            case _:
+                pass
+    return False
+
+
 def holds(value: ast.expr, name: str | None) -> bool:
     match value:
         case ast.Name():
@@ -517,7 +580,7 @@ def crossings(file: File) -> None:
 
 
 CHECKS = (
-    tasks, shared_futures, async_generators, handlers, kept_exceptions,
+    tasks, shared_futures, half_cleanups, async_generators, handlers, kept_exceptions, raised_locals,
     datetimes, encodings, forks, locks, crossings,
 )  # fmt: skip
 

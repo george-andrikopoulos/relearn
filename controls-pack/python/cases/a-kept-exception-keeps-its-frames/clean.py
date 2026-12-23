@@ -22,3 +22,15 @@ def ask(nodes: list[int]) -> None:
 
 def find() -> None:
     raise KeyError("not found")
+
+
+def handed_on(reply: Exception) -> None:
+    try:
+        raise reply
+    finally:
+        del reply
+
+
+def fresh(name: str) -> None:
+    missing = KeyError(name)
+    raise missing

@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Return NotImplemented for a type the operator does not know [R:an-operator-returns-notimplemented]
 
+> Partly held by lint:typed:operator-answers-for-stranger + lint:typed:operator-reads-a-stranger + pack-test:answers_for_strangers where the controls pack is installed; an operator that converts the other operand instead of asking for its type, in a class that no test passes is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits pydantic 31edf22f, a187a654; scrapy 983e6c11; django a2f8a4a6f9; rpds f378d24 -- read 2026-12-23.
 
 `NotImplemented` means "ask the other one". Python then tries the reflected method, and only after that
@@ -32,4 +34,4 @@ With `return False` there, `Money(1) == ANY` was `False` and `ANY == Money(1)` w
 
 Failure-mode check: **what does this operator return for a type that did not exist when it was written?**
 
-<!-- relearn:generated v0.8.0 sha256=5f2db07600cd79ac785bed46e2468762c131b9269d91ec638d5659a6fe2c5381 rules=R:an-operator-returns-notimplemented -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=d616ee941a332f11e3fd21e952df80b1ca44c125aa5f2ad54ee87840ead2b8f6 rules=R:an-operator-returns-notimplemented -- DO NOT EDIT; regenerate with `relearn build` -->
