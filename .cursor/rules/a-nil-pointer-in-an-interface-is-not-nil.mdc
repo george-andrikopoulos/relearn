@@ -6,6 +6,8 @@ alwaysApply: false
 
 # An interface holding a nil pointer is not nil: return a literal nil, never a typed one [R:a-nil-pointer-in-an-interface-is-not-nil]
 
+> Partly held by lint:relearnvet/typednil + lint:staticcheck/SA4023 where the controls pack is installed; a nil pointer that comes from a parameter, a field, a map or a call with two results is held by this instruction alone, and without the pack so is the whole rule.
+
 An interface value is a (type, value) pair. It equals `nil` only when both halves are empty. A
 nil `*MyError` stored in an `error` has a type, so the interface is not nil:
 
@@ -38,4 +40,4 @@ enable it under `govet` in golangci-lint.
 Failure-mode check, for every function returning an interface: **on the success path, is the
 value returned the literal `nil`?**
 
-<!-- relearn:generated v0.1.0 sha256=b1aa4de1307838ca2b54c613bc6964d0ad106b55704189e55fcfa708891b9e77 rules=R:a-nil-pointer-in-an-interface-is-not-nil -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=a46115b40b70d5ec3a0f6e872e87ffaafe6cb9f0b56efc92c33636caa64ecb55 rules=R:a-nil-pointer-in-an-interface-is-not-nil -- DO NOT EDIT; regenerate with `relearn build` -->

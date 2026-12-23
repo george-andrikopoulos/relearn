@@ -7,6 +7,8 @@ paths:
 
 ## Return the error to main: log.Fatal and os.Exit run no deferred call [R:a-fatal-log-runs-no-defer]
 
+> Partly held by lint:revive/deep-exit + lint:gocritic/exitAfterDefer where the controls pack is installed; Fatal of a logger other than the standard one, and how a goroutine hands its error to the owner is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits runc 0688288; nebula 8c50fc3; headscale 095844e -- read 2026-12-23.
 
 ```go
@@ -44,6 +46,8 @@ The Rust form is `[R:an-exit-runs-no-destructor]`.
 
 ## Make one first attempt and then loop over the retries, so that the limit means what its name says [R:a-retry-limit-counts-retries]
 
+> Partly held by pack-test:heldtest.CountsRetries where the controls pack is installed; a retry loop without such a test, and one word for attempts in setting, log and documentation is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits franz-go d0cb921; rqlite 18bf670; cpython e64395e8eb; authentik aa209efa9 -- read 2026-12-23.
 
 ```go
@@ -79,6 +83,8 @@ How long to wait between them is `[R:a-wait-is-capped-before-it-grows]`.
 
 ## Rebuild the request body before each retry [R:a-second-try-needs-a-new-body]
 
+> Partly held by type:held.Call + lint:relearnvet/retrybody where the controls pack is installed; a retry inside an SDK or a helper, and a body too large to keep in memory is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits rclone 9dfc34699, 4af0c1d90; cockroach 7ade4de6cb; tidb e2d3047ca; caddy a5e7c6e2, d52d0971; go b69f50faef -- read 2026-12-23.
 
 A body is a reader, and a reader is used up. The first attempt reads it to the end.
@@ -109,6 +115,8 @@ Failure-mode check, for each retry: **who read this body before, and what puts i
 Whether the request may be sent twice at all is `[R:a-retried-request-acts-once]`.
 
 ## Wait for every process that you start, once, and only after you have read its output [R:a-started-process-is-waited-for]
+
+> Partly held by lint:relearnvet/startwait where the controls pack is installed; reading the pipe before Wait, a path that never reaches Wait, and a command kept in a field is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits kopia 35a69db; rclone ee92673e1; navidrome e6d717c; zellij 19c15917; ripgrep 5af7707 -- read 2026-12-23.
 
@@ -150,6 +158,8 @@ Rust's `Child` is the same: dropping it neither ends the process nor waits for i
 
 ## Give a wrapped ResponseWriter an Unwrap method [R:a-wrapped-writer-keeps-its-abilities]
 
+> Partly held by type:held.Recorder + lint:relearnvet/writerunwrap + pack-test:heldtest.KeepsFlush where the controls pack is installed; a wrapper that holds bytes back, and a library that asserts http.Flusher itself is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits traefik 98720726; tailscale 523b626a; gin c1d06e3, d75fcd4; mattermost 07d63e7f8; grafana bd45efac76 -- read 2026-12-23.
 
 An embedded interface passes on only its own methods. `http.ResponseWriter` has three, and `Flush` and
@@ -187,6 +197,8 @@ Failure-mode check, for each wrapper: **what could the inner value do that this 
 
 ## Join a host and a port with net.JoinHostPort, because an IPv6 address contains colons [R:an-address-is-joined-by-the-library]
 
+> Partly held by lint:relearnvet/hostjoin + lint:govet/hostport + lint:nosprintfhostport where the controls pack is installed; an address split at a colon by hand, and a host whose variable name does not say so is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits weaviate aeaada8e; alertmanager f0be65e5; hugo 61e3122e; zed 7cca7bc6d -- read 2026-12-23.
 
 ```go
@@ -209,12 +221,15 @@ Both were run on Go 1.27. `url.Parse` refuses the first form as well, with `inva
 * **Look at text built for other programs**: a flag for `ssh`, a link in a page, a config file. No type
   checks them.
 * **`go vet` reports `Sprintf("%s:%d", host, port)`** when the text goes to `net.Dial` in the same function. It
-  said nothing for `host + ":80"`, or when another function made the call.
+  said nothing for `host + ":80"`, for the same `Sprintf` written inside a call of `net.DialTimeout`, or when
+  another function made the call.
 * **Put `::1` in the table of every test that has a host.**
 
 Failure-mode check: **what does this line make of the host `::1`?**
 
 ## Read what arrives, up to a limit: a length in the input is only a claim [R:an-announced-length-is-a-claim]
+
+> Partly held by lint:relearnvet/claimedlen + type:held.ReadAnnounced + pack-property:heldtest.Bounded where the controls pack is installed; a length that is parsed by hand or comes through a parameter, in a decoder without a fuzz target is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits go-redis ea914d1; pebble 0ce8e60f; pgx 83ffb3c; rclone efc8adb0e; go a5a336cda2 -- read 2026-12-23.
 
@@ -248,6 +263,8 @@ The arithmetic is `[R:an-integer-conversion-wraps-silently]`. The Rust form is
 `[R:bytes-from-outside-never-reach-a-panic]`.
 
 ## Return right after you write an error answer [R:an-error-answer-ends-the-handler]
+
+> Partly held by type:held.Handler + lint:relearnvet/answerreturn + pack-test:heldtest.Refuses where the controls pack is installed; a handler of a framework with its own answer methods is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits VictoriaMetrics fe022ed79; vault 512398206, 6c9d585fe; prometheus c20c88e0d, 68d0d3eee; caddy c35ba558; syncthing 4dfb9d7c; gitea b6f15c794; mattermost d2a9819b2, 9d06c9de9; go e64f7ef03f -- read 2026-12-23.
 
@@ -292,6 +309,8 @@ An error that is lost, not answered twice, is `[R:every-error-is-checked-and-wra
 
 ## An HTTP client has a timeout, a response body is always closed, and the status code is checked [R:an-http-call-has-a-timeout-and-closes-its-body]
 
+> Partly held by type:held.Client + lint:forbidigo + lint:relearnvet/httplimits where the controls pack is installed; a client inside an SDK, a server without a write timeout, and whether the limits fit the slowest caller is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits go 1179cfc9b4 -- read 2026-12-23, for what was added that day.
 
 ```go
@@ -326,6 +345,8 @@ Failure-mode check, for every request: **if the peer never answers, how long doe
 does the connection come back to the pool?**
 
 ## A struct `encoding/json` filled in is not a validated value: missing fields are zero, and unknown ones are ignored [R:decoded-json-is-not-validated]
+
+> Partly held by type:held.Decode + lint:forbidigo where the controls pack is installed; whether Check names every range and every relation between fields is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits gvisor ed38782b2; VictoriaMetrics baa1c24b3; gitea a25081f38 -- read 2026-12-23, for what was added that day.
 
@@ -363,4 +384,4 @@ req, err := in.parse()               // required fields, ranges, domain types
 Failure-mode check, for every decoded input: **what does this code do with a request that omits
 a required field, or spells it wrong?**
 
-<!-- relearn:generated v0.1.0 sha256=cae7b47fb819ebce80eba41de7500a6bcf144c67fb2a60f9e36c74a5ae78de8f rules=R:a-fatal-log-runs-no-defer,R:a-retry-limit-counts-retries,R:a-second-try-needs-a-new-body,R:a-started-process-is-waited-for,R:a-wrapped-writer-keeps-its-abilities,R:an-address-is-joined-by-the-library,R:an-announced-length-is-a-claim,R:an-error-answer-ends-the-handler,R:an-http-call-has-a-timeout-and-closes-its-body,R:decoded-json-is-not-validated -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=1f7bc919399790eae02847d9add139147402f23e0e47bb7124db144d4da1b07b rules=R:a-fatal-log-runs-no-defer,R:a-retry-limit-counts-retries,R:a-second-try-needs-a-new-body,R:a-started-process-is-waited-for,R:a-wrapped-writer-keeps-its-abilities,R:an-address-is-joined-by-the-library,R:an-announced-length-is-a-claim,R:an-error-answer-ends-the-handler,R:an-http-call-has-a-timeout-and-closes-its-body,R:decoded-json-is-not-validated -- DO NOT EDIT; regenerate with `relearn build` -->

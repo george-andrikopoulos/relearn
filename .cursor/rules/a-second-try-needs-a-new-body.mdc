@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Rebuild the request body before each retry [R:a-second-try-needs-a-new-body]
 
+> Partly held by type:held.Call + lint:relearnvet/retrybody where the controls pack is installed; a retry inside an SDK or a helper, and a body too large to keep in memory is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits rclone 9dfc34699, 4af0c1d90; cockroach 7ade4de6cb; tidb e2d3047ca; caddy a5e7c6e2, d52d0971; go b69f50faef -- read 2026-12-23.
 
 A body is a reader, and a reader is used up. The first attempt reads it to the end.
@@ -35,4 +37,4 @@ Failure-mode check, for each retry: **who read this body before, and what puts i
 
 Whether the request may be sent twice at all is `[R:a-retried-request-acts-once]`.
 
-<!-- relearn:generated v0.1.0 sha256=4dae223e40d861395be11befaefe9bc6e2f526a26dadafff7e8d76582e90a1cd rules=R:a-second-try-needs-a-new-body -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=bcb218ca06a6df3ab3cd822e7f8c6aa306f0aed53619e6d0ffe5d63a5f148ca1 rules=R:a-second-try-needs-a-new-body -- DO NOT EDIT; regenerate with `relearn build` -->

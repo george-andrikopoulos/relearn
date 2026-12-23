@@ -6,7 +6,7 @@ home = { kind = "domain", name = "go" }
 created = "2026-12-12"
 origin = "codified"
 source = "Commits vault 3ba802d8d; minio 472c2d82; VictoriaMetrics 2655c02d5; etcd 625333c8b -- read 2026-12-23, for what was added that day"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:held.Run + lint:relearnvet/rawgo + pack-test:heldtest.Stops", uncovered = "a function that ignores its context, and a goroutine that a library starts", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Go set. Starting concurrent work costs two characters in Go and stopping it costs a design; a leaked goroutine reports nothing, holds whatever it references, and shows up only as a slow climb in memory and goroutine count."
 +++
 

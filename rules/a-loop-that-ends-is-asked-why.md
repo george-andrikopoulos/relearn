@@ -6,7 +6,7 @@ home = { kind = "domain", name = "go" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits minikube 5dd0f26cd; cockroach 3941342566; istio 650bdccf; containerd 6e638ad27; moby 745ed9686b; gitea 0e183d81f, c453d09c3; cilium e5400d7b42; pgx 5048785; tools 85bb37444, 749de1fc7 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:relearnvet/looperr + type:held.EachLine + type:held.Query", uncovered = "what happens to work already done on the items before the break", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Seven projects had fixed it. In gitea a scanner that stopped early let a push go past a check. Go adds two analyzers for this mistake to go vet in 1.28."
 +++
 
@@ -37,7 +37,8 @@ On Go 1.27.5, three lines with 70,000 bytes in the second gave a loop of one tur
   loop early.
 * **When the loop checks something, treat an error as a refusal.** The part you did not read is not approved.
 * **Let a tool find it.** `rowserrcheck` in golangci-lint covers `sql.Rows`. For the scanner, run the
-  `scannererr` analyzer from `golang.org/x/tools`. Go 1.28 puts it and `sqlrowserr` in `go vet`. Go 1.27 does
+  `scannererr` analyzer from `golang.org/x/tools`. It is satisfied by an `Err` anywhere, also one inside the
+  loop, which a broken read never reaches. Go 1.28 puts it and `sqlrowserr` in `go vet`. Go 1.27 does
   not have them.
 
 Failure-mode check, for each loop over input: **if the source breaks in the middle, which line finds out?**

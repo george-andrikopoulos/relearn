@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Integer arithmetic and conversions wrap without error: range-check before narrowing, and size types deliberately [R:an-integer-conversion-wraps-silently]
 
+> Partly held by lint:gosec/G115 + type:held.To + type:held.Add where the controls pack is installed; a bare +, - or * that wraps, and the negation of the lowest value is held by this instruction alone, and without the pack so is the whole rule.
+
 Go integer arithmetic wraps on overflow, and a conversion between integer types keeps the low
 bits. Neither is an error and neither panics:
 
@@ -42,4 +44,4 @@ Money is never a float and never an `int` that can wrap (`[R:money-is-not-a-floa
 Failure-mode check, for every integer conversion: **what is the largest and the most negative
 value that can arrive here, and does the target type hold both?**
 
-<!-- relearn:generated v0.1.0 sha256=7908c5cc284317f82dc652208fee49ab0b36b3bff1c715392482b2f2cc0847fc rules=R:an-integer-conversion-wraps-silently -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=969166b538c06422b1aad92a01bd3487aefa46e805d6d747ca9901b9f61166e6 rules=R:an-integer-conversion-wraps-silently -- DO NOT EDIT; regenerate with `relearn build` -->

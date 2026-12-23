@@ -6,7 +6,7 @@ home = { kind = "domain", name = "go" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits caddy 0bbda5c7; containerd a88ce40fd, 2b2b80f55, 9dfbcbbc4, f012617ed; etcd 702fd61ff; nats-server 0a497967; prometheus f31ada2a0 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:held.Build + lint:relearnvet/leakonerror + pack-test:heldtest.EachStepFails", uncovered = "the release of what has no Close method, such as a goroutine or a map entry, and an Undo.Add that is missing", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Five of the six Go projects had fixed it. With Go 1.27.5, the first form below left one connection open after a refused handshake, and the second left none."
 +++
 

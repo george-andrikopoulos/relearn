@@ -5,7 +5,7 @@ error_class = "Using `panic` to report an expected failure -- bad input, a missi
 home = { kind = "domain", name = "go" }
 created = "2026-12-12"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:forbidigo + type:held.Run + lint:relearnvet/recoverdrop", uncovered = "a panic from an index, a nil map or a nil pointer, and state left broken after a recover", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Go set. `panic` looks like an exception to anyone arriving from Java or Python, and the comparison fails on the point that matters: a panic in any goroutine with no recover of its own terminates every goroutine in the process, including the ones handling other users' requests."
 +++
 

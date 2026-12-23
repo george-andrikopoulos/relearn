@@ -5,7 +5,7 @@ error_class = "Deferring a Close inside a loop, so every file or connection stay
 home = { kind = "domain", name = "go" }
 created = "2026-12-12"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:gocritic/deferInLoop + lint:errcheck + lint:relearnvet/deferarg", uncovered = "a Close error that is only logged, and an argument that is itself a call", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Go set. `defer f.Close()` is the idiom every tutorial teaches, and it is right for reads in a function that opens one thing; inside a loop it holds every resource to the end, and on a write it discards the only error that reports whether the data reached the disk."
 +++
 

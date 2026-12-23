@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Compare two times with Equal, never with ==, and never as a map key [R:a-time-is-compared-with-equal]
 
+> Partly held by lint:staticcheck/QF1009 + lint:relearnvet/timekey where the controls pack is installed; a comparison through any or a type parameter, and two times of different precision is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits rclone c4531daa4; nats.go 5a64802; hugo b44b698e; VictoriaMetrics 86cf5b47e -- read 2026-12-23.
 
 A `time.Time` holds an instant, a location, and sometimes a monotonic reading. `==` compares all three.
@@ -39,4 +41,4 @@ Failure-mode check: **would this still be equal if one side had been written to 
 
 Go to `time.Since` for how long something took, because it uses the monotonic reading.
 
-<!-- relearn:generated v0.1.0 sha256=6080f9619612a0d6cc8cd0219a4d59a8833f468d3ac87bca03669db9e32da8f6 rules=R:a-time-is-compared-with-equal -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=18d95474ca7319e375356850dcb4a02bebfd41b55e01eb6f4a371caf2918ac0a rules=R:a-time-is-compared-with-equal -- DO NOT EDIT; regenerate with `relearn build` -->

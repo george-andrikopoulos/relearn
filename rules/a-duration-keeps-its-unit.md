@@ -6,7 +6,7 @@ home = { kind = "domain", name = "go" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits minio 67bd71b7; mimir 73ca8087; thanos 715e1604; nomad fe65d8050 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:time.Duration + type:held.Period + lint:relearnvet/timeunit", uncovered = "whether the unit named where the number comes in is the unit of the sender", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Four Go projects had fixed it. In minio a time was stored in nanoseconds in one place and in seconds in another, so a disconnected node counted as online."
 +++
 

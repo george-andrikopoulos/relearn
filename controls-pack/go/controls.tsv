@@ -1,0 +1,139 @@
+tag	kind	control-id	config-file	covers	uncovered
+a-context-is-passed-and-honoured	lint	contextcheck	.golangci.yml	PART	a chain broken through an interface or a stored function
+a-context-is-passed-and-honoured	lint	forbidigo	.golangci.yml	PART	any function in a file called main.go
+a-context-is-passed-and-honoured	lint	containedctx	.golangci.yml	PART	a context kept in a closure or behind another type
+a-context-is-passed-and-honoured	lint	govet/lostcancel	.golangci.yml	PART	a cancel function that is stored and never called
+a-context-is-passed-and-honoured	lint	noctx	.golangci.yml	PART	a library call with no variant that takes a context
+a-context-is-passed-and-honoured	lint	relearnvet/ctxblock	relearnvet/main.go	PART	a loop that only computes, a range over a channel, and a read from a socket
+a-context-is-passed-and-honoured	lint	relearnvet/ctxdetached	relearnvet/main.go	PART	shared work that runs on the context of its first caller
+a-context-is-passed-and-honoured	test	heldtest.Stops	heldtest/heldtest.go	PART	a function without such a test, and a wait outside channels and timers
+a-failed-step-releases-what-came-before	type	held.Build	held/state.go	PART	an acquisition whose Undo.Add nobody wrote
+a-failed-step-releases-what-came-before	lint	relearnvet/leakonerror	relearnvet/main.go	PART	things without a Close method, a goroutine, a map entry, and a constructor whose name does not say that it opens
+a-failed-step-releases-what-came-before	test	heldtest.EachStepFails	heldtest/heldtest.go	PART	a constructor without such a test
+a-loop-that-ends-is-asked-why	type	held.EachLine	held/input.go	PART	work done on the first lines before the break
+a-loop-that-ends-is-asked-why	type	held.Query	held/input.go	PART	rows of another library
+a-loop-that-ends-is-asked-why	lint	relearnvet/looperr	relearnvet/main.go	PART	the first of two loops over one variable, when only the second is asked
+a-loop-that-ends-is-asked-why	lint	rowserrcheck	.golangci.yml	PART	rows other than database/sql, and Err called inside the loop
+a-loop-that-ends-is-asked-why	lint	forbidigo	.golangci.yml	PART	rows that a library hands out
+a-loop-that-ends-is-asked-why	lint	errcheck	.golangci.yml	PART	an error that is only logged
+a-loop-that-ends-is-asked-why	test	heldtest.HearsABreak	heldtest/heldtest.go	PART	a parser without such a test
+a-nil-pointer-in-an-interface-is-not-nil	lint	relearnvet/typednil	relearnvet/main.go	PART	a nil that comes from a parameter, a struct field, a map or a call with two results
+a-nil-pointer-in-an-interface-is-not-nil	lint	staticcheck/SA4023	.golangci.yml	PART	a function that nothing in the project compares with nil, and one that returns a plain nil on another path
+a-panic-stays-inside-its-package	type	held.Run	held/scope.go	PART	a goroutine started without it, which rawgo reports
+a-panic-stays-inside-its-package	lint	forbidigo	.golangci.yml	PART	an index, nil map or nil pointer panic
+a-panic-stays-inside-its-package	lint	forcetypeassert	.golangci.yml	PART	panics other than a type assertion
+a-panic-stays-inside-its-package	lint	relearnvet/mustdynamic	relearnvet/main.go	PART	a MustX that takes something other than text
+a-panic-stays-inside-its-package	lint	relearnvet/recoverdrop	relearnvet/main.go	PART	a recover that logs the value and goes on with broken state
+a-panic-stays-inside-its-package	lint	relearnvet/rawgo	relearnvet/main.go	PART	a goroutine that a library starts
+a-pooled-buffer-is-not-yours-after-put	type	held.Buffers	held/state.go	PART	a callback that keeps a slice of the buffer
+a-pooled-buffer-is-not-yours-after-put	lint	relearnvet/poolescape	relearnvet/main.go	PART	memory kept by a function that the buffer was passed to
+a-pooled-buffer-is-not-yours-after-put	lint	forbidigo	.golangci.yml	PART	a pool of a library
+a-pooled-buffer-is-not-yours-after-put	test	heldtest.Hammer	heldtest/heldtest.go	PART	a kept slice that no test reads
+a-pooled-buffer-is-not-yours-after-put	test	held.Buffers.Poison	held/state.go	PART	a kept slice that no test reads
+a-second-try-needs-a-new-body	type	held.Call	held/web.go	PART	a body that is too large to keep in memory, and every client but this one
+a-second-try-needs-a-new-body	lint	relearnvet/retrybody	relearnvet/main.go	PART	a retry through a helper, a recursion or an SDK
+a-second-try-needs-a-new-body	lint	forbidigo	.golangci.yml	PART	an SDK call that takes a reader
+a-second-try-needs-a-new-body	test	heldtest.ResendsTheBody	heldtest/heldtest.go	PART	a client without such a test
+a-slice-shares-its-backing-array	type	held.List	held/state.go	PART	pointers, slices and maps inside the elements, and every plain slice
+a-slice-shares-its-backing-array	lint	relearnvet/appendshared	relearnvet/main.go	PART	append to a parameter, and a slice stored or returned without a copy
+a-slice-shares-its-backing-array	lint	gocritic/appendAssign	.golangci.yml	PART	the result in a new variable or in a return
+a-slice-shares-its-backing-array	lint	relearnvet/rangecopy	relearnvet/main.go	PART	a copy whose field is read again in the loop
+a-slice-shares-its-backing-array	property	heldtest.KeepsArgument	heldtest/heldtest.go	PART	a function without such a test
+a-wrapped-writer-keeps-its-abilities	type	held.Recorder	held/web.go	PART	every other wrapper
+a-wrapped-writer-keeps-its-abilities	lint	relearnvet/writerunwrap	relearnvet/main.go	PART	a wrapper that holds bytes back and has no FlushError, and a library that asserts http.Flusher
+a-wrapped-writer-keeps-its-abilities	test	heldtest.KeepsFlush	heldtest/heldtest.go	PART	a middleware outside the tested chain
+a-zero-value-is-a-state	type	private-field-and-Parse	cases/a-zero-value-is-a-state/ids/ids.go	PART	T{} and a field that nobody set still compile
+a-zero-value-is-a-state	lint	relearnvet/noliteral	relearnvet/main.go	PART	var x T, a field that nobody set, and a type whose constructor returns no error
+a-zero-value-is-a-state	lint	govet/nilness	.golangci.yml	PART	a nil map that comes from another function or a field
+a-zero-value-is-a-state	lint	staticcheck/SA5000	.golangci.yml	PART	a nil map that comes from another function or a field
+a-zero-value-is-a-state	lint	staticcheck/QF1009	.golangci.yml	PART	a time inside a struct that is compared, or used as a map key
+an-announced-length-is-a-claim	type	held.ReadAnnounced	held/input.go	PART	a decoder that does not use it
+an-announced-length-is-a-claim	type	held.ReadAtMost	held/input.go	PART	a reader that is not passed through it, where nothing says io.ReadAll
+an-announced-length-is-a-claim	lint	relearnvet/claimedlen	relearnvet/main.go	PART	a length parsed by hand or by another package, and one that a parameter carries
+an-announced-length-is-a-claim	lint	forbidigo	.golangci.yml	PART	a library that reads everything
+an-announced-length-is-a-claim	property	heldtest.Bounded	heldtest/heldtest.go	PART	a decoder without a fuzz target
+an-error-answer-ends-the-handler	type	held.Handler	held/web.go	PART	a handler with another signature
+an-error-answer-ends-the-handler	lint	relearnvet/answerreturn	relearnvet/main.go	PART	a framework with its own answer methods, and a helper that only sets a field
+an-error-answer-ends-the-handler	lint	forbidigo	.golangci.yml	PART	a framework with its own answer methods, and a helper that only sets a field
+an-error-answer-ends-the-handler	test	heldtest.Refuses	heldtest/heldtest.go	PART	a handler without such a test
+an-http-call-has-a-timeout-and-closes-its-body	type	held.Client	held/web.go	PART	a client that an SDK makes
+an-http-call-has-a-timeout-and-closes-its-body	lint	forbidigo	.golangci.yml	PART	a client that an SDK makes
+an-http-call-has-a-timeout-and-closes-its-body	lint	bodyclose	.golangci.yml	PART	a body closed and not read to its end
+an-http-call-has-a-timeout-and-closes-its-body	lint	noctx	.golangci.yml	PART	a context without a deadline
+an-http-call-has-a-timeout-and-closes-its-body	lint	relearnvet/httplimits	relearnvet/main.go	PART	a server that is a field of another struct, and a server with no WriteTimeout
+an-http-call-has-a-timeout-and-closes-its-body	lint	relearnvet/statusread	relearnvet/main.go	PART	a status that is read and not acted on
+an-http-call-has-a-timeout-and-closes-its-body	lint	gosec/G112	.golangci.yml	PART	new(http.Server)
+an-http-call-has-a-timeout-and-closes-its-body	lint	gosec/G114	.golangci.yml	PART	a server without a WriteTimeout
+an-integer-conversion-wraps-silently	type	held.To	held/input.go	PART	a conversion that does not use it
+an-integer-conversion-wraps-silently	type	held.Add	held/input.go	PART	arithmetic that does not use Add, Sub and Mul: no lint reports a bare +, - or *, and none reports -n of the lowest value
+an-integer-conversion-wraps-silently	lint	gosec/G115	.golangci.yml	PART	plain + and * that wrap, and a check that tests the wrong bound
+an-integer-conversion-wraps-silently	lint	durationcheck	.golangci.yml	PART	a duration made from too large a number
+an-integer-conversion-wraps-silently	lint	relearnvet/lenoverflow	relearnvet/main.go	PART	a bound compared with something other than len
+an-integer-conversion-wraps-silently	lint	relearnvet/floatduration	relearnvet/main.go	PART	a fraction dropped in a variable first
+an-iota-constant-is-not-a-closed-set	type	sealed-interface	cases/an-iota-constant-is-not-a-closed-set/clean.go	PART	the nil interface
+an-iota-constant-is-not-a-closed-set	lint	exhaustive	.golangci.yml	PART	a chain of if instead of a switch
+an-iota-constant-is-not-a-closed-set	lint	gochecksumtype	.golangci.yml	PART	an interface without the sumtype:decl comment, and a nil one
+an-iota-constant-is-not-a-closed-set	lint	relearnvet/enumconv	relearnvet/main.go	PART	a function that can refuse and does not, and arithmetic on a state
+an-iota-constant-is-not-a-closed-set	lint	relearnvet/enumzero	relearnvet/main.go	PART	a zero constant with the right name that nothing refuses
+an-iota-constant-is-not-a-closed-set	lint	relearnvet/enumdecode	relearnvet/main.go	PART	a decoder that needs no struct tag
+an-iota-constant-is-not-a-closed-set	test	heldtest.ClosedSet	heldtest/heldtest.go	PART	a parse function without such a test
+decoded-json-is-not-validated	type	held.Decode	held/input.go	PART	every decoder but this one, and a value in a wrong range that Check does not name
+decoded-json-is-not-validated	lint	forbidigo	.golangci.yml	PART	a framework that binds the request itself
+decoded-json-is-not-validated	lint	relearnvet/jsontag	relearnvet/main.go	PART	omitempty on a number whose zero means something
+defer-runs-when-the-function-returns	lint	gocritic/deferInLoop	.golangci.yml	PART	a loop made with goto
+defer-runs-when-the-function-returns	lint	errcheck	.golangci.yml	PART	a Close error that is only logged
+defer-runs-when-the-function-returns	lint	govet/defers	.golangci.yml	PART	calls other than time.Since
+defer-runs-when-the-function-returns	lint	relearnvet/deferarg	relearnvet/main.go	PART	an argument that is a call, or that another function changes
+every-error-is-checked-and-wrapped	lint	errcheck	.golangci.yml	PART	the calls on its list of exceptions, such as fmt.Println
+every-error-is-checked-and-wrapped	lint	wrapcheck	.golangci.yml	PART	an error returned bare inside one package
+every-error-is-checked-and-wrapped	lint	errorlint	.golangci.yml	PART	text built without fmt.Errorf
+every-error-is-checked-and-wrapped	lint	nilerr	.golangci.yml	PART	an error turned into another result than nil
+every-error-is-checked-and-wrapped	lint	govet/shadow	.golangci.yml	PART	a shadow that is not used after the inner block
+every-error-is-checked-and-wrapped	lint	relearnvet/errtext	relearnvet/main.go	PART	a message kept in a variable first, and a context that says nothing useful
+every-error-is-checked-and-wrapped	lint	relearnvet/logandreturn	relearnvet/main.go	PART	an error logged in one function and again in its caller
+every-goroutine-has-a-way-to-stop	type	held.Run	held/scope.go	PART	a function that ignores its context: Run then waits for ever
+every-goroutine-has-a-way-to-stop	lint	relearnvet/rawgo	relearnvet/main.go	PART	a goroutine that a library or time.AfterFunc starts
+every-goroutine-has-a-way-to-stop	lint	relearnvet/ctxblock	relearnvet/main.go	PART	a read from a socket, and a loop that only computes
+every-goroutine-has-a-way-to-stop	lint	govet/waitgroup	.golangci.yml	PART	an Add that races with Wait after shutdown began
+every-goroutine-has-a-way-to-stop	lint	staticcheck/SA2000	.golangci.yml	PART	an Add that races with Wait after shutdown began
+every-goroutine-has-a-way-to-stop	test	heldtest.Stops	heldtest/heldtest.go	PART	a goroutine that no test starts
+every-goroutine-has-a-way-to-stop	test	goleak.VerifyNone	cases/every-goroutine-has-a-way-to-stop/case_test.go	PART	a goroutine that no test starts
+only-the-sender-closes-a-channel	type	receive-only-channel	cases/only-the-sender-closes-a-channel/hit_type.go	PART	two senders that both close
+only-the-sender-closes-a-channel	type	held.Produce	held/scope.go	PART	a reader that leaves early without an error: the sender waits for the end of the scope
+only-the-sender-closes-a-channel	type	held.Signal	held/scope.go	PART	a stop that is a plain channel, which rawclose reports
+only-the-sender-closes-a-channel	lint	relearnvet/rawclose	relearnvet/main.go	PART	a channel that nobody closes and a reader ranges over
+only-the-sender-closes-a-channel	lint	relearnvet/ctxblock	relearnvet/main.go	PART	a send in a function without a context
+only-the-sender-closes-a-channel	lint	staticcheck/SA4011	.golangci.yml	PART	a break that is not the last statement of its case, and a closed channel read without ok
+only-the-sender-closes-a-channel	lint	staticcheck/SA5004	.golangci.yml	PART	a busy loop with work in the default case
+shared-state-is-locked-or-owned	type	held.Guarded	held/state.go	PART	a pointer or a map that a callback carries out, and state that is not in one
+shared-state-is-locked-or-owned	lint	govet/copylocks	.golangci.yml	PART	a pointer that is shared without the lock
+shared-state-is-locked-or-owned	lint	relearnvet/unlockpath	relearnvet/main.go	PART	a lock taken in one function and given back in another
+shared-state-is-locked-or-owned	lint	relearnvet/relock	relearnvet/main.go	PART	a chain through an interface, a callback or another package
+shared-state-is-locked-or-owned	lint	relearnvet/lockedblock	relearnvet/main.go	PART	a callback or an I/O call with the lock held
+shared-state-is-locked-or-owned	lint	forbidigo	.golangci.yml	PART	an int64 that a library shares
+shared-state-is-locked-or-owned	test	heldtest.Hammer	heldtest/heldtest.go	PART	a race that no test executes
+the-go-compiler-is-not-the-whole-checker	lint	errcheck	gate.sh	PART	a project whose push and CI do not call the gate
+the-go-compiler-is-not-the-whole-checker	lint	govet/printf	gate.sh	PART	a project whose push and CI do not call the gate
+the-go-compiler-is-not-the-whole-checker	lint	govet/copylocks	gate.sh	PART	a project whose push and CI do not call the gate
+the-go-compiler-is-not-the-whole-checker	test	go-test-race	gate.sh	PART	a race that no test executes
+the-go-directive-decides-loop-semantics	lint	relearnvet/loopversion	relearnvet/main.go	PART	a package of which no file builds on the system of the run, and a nested module that the run does not visit
+a-duration-keeps-its-unit	type	time.Duration	cases/a-duration-keeps-its-unit/clean.go	PART	an integer converted with the wrong unit at the edge, and an untyped constant
+a-duration-keeps-its-unit	type	held.Period	held/names.go	PART	a setting that does not use it
+a-duration-keeps-its-unit	type	held.Instant	held/names.go	PART	a time kept in a plain atomic.Int64
+a-duration-keeps-its-unit	lint	relearnvet/timeunit	relearnvet/main.go	PART	a number whose name does not say that it is a time, such as step, and the wrong unit in time.Duration(n) * unit
+a-fatal-log-runs-no-defer	lint	revive/deep-exit	.golangci.yml	PART	Fatal of another logger, a test helper that ends the test program, and an exit inside a library
+a-fatal-log-runs-no-defer	lint	gocritic/exitAfterDefer	.golangci.yml	PART	a defer of a caller, and one in another goroutine
+a-loop-exit-names-what-it-leaves	lint	staticcheck/SA4011	.golangci.yml	PART	a return or a break that drops the later items, and a break that is not the last statement of its case
+a-retry-limit-counts-retries	test	heldtest.CountsRetries	heldtest/heldtest.go	PART	a retry loop without such a test, and a setting whose name says something else
+a-started-process-is-waited-for	lint	relearnvet/startwait	relearnvet/main.go	PART	Wait called before the pipe is read, a path that does not reach Wait, and a command kept in a field
+a-time-is-compared-with-equal	lint	staticcheck/QF1009	.golangci.yml	PART	a struct, a pointer and a map key
+a-time-is-compared-with-equal	lint	relearnvet/timekey	relearnvet/main.go	PART	a comparison through any or a type parameter, and two times of different precision
+a-trim-takes-a-set-of-characters	lint	relearnvet/trimset	relearnvet/main.go	PART	a set in a variable, an affix of digits and signs only such as -0, and one letter alone
+a-trim-takes-a-set-of-characters	lint	staticcheck/SA1024	.golangci.yml	PART	an affix in which no character comes twice, such as .json
+an-address-is-joined-by-the-library	lint	relearnvet/hostjoin	relearnvet/main.go	PART	a host in a variable whose name does not say so, and an address taken apart at a colon
+an-address-is-joined-by-the-library	lint	govet/hostport	.golangci.yml	PART	an address written inside a call of net.DialTimeout, one for DialContext, and one that passes through another function
+an-address-is-joined-by-the-library	lint	nosprintfhostport	.golangci.yml	PART	an address that is no URL
+an-empty-string-splits-into-one-element	type	held.Items	held/names.go	PART	a list that is split without it
+an-empty-string-splits-into-one-element	lint	relearnvet/splitempty	relearnvet/main.go	PART	the items kept in a variable or passed on, and another separator
+filepath-is-for-this-machine-only	type	held.GuestPath	held/names.go	PART	a remote path kept in a string
+filepath-is-for-this-machine-only	lint	relearnvet/remotepath	relearnvet/main.go	PART	a path for a container, a bucket or a command line, and filepath.Base or Match on a remote name

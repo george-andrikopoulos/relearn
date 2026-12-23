@@ -6,6 +6,8 @@ alwaysApply: true
 
 # No sentinel values: absent states are enum variants [R:no-sentinel-values]
 
+> Partly held by pack-detector:absent-becomes-a-value + pack-detector:no-sentinel-constant where the controls pack is installed; whether an empty text, or a sentinel that arrives in data, is given its own variant is held by this instruction alone, and without the pack so is the whole rule.
+
 If "absent", "stopped" or "unknown" is a real state, make it an enum variant. A magic value of an
 existing type is a state that downstream logic must remember to treat specially.
 
@@ -23,4 +25,4 @@ enum Liveness { Stopped, Running(Age) }                 // the gate must handle 
 Failure-mode check: **which value of this type means "not a value", and what forces every reader to
 handle it?**
 
-<!-- relearn:generated v0.1.0 sha256=2ca033f15cddc246dbd3ee0cdb9a8e1fd88c804cc8740ad89c685862750f567f rules=R:no-sentinel-values -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=b9a15deb1771a0eca66d1a7fd0fdf9c4615d96cb35b204bb049003277506aee9 rules=R:no-sentinel-values -- DO NOT EDIT; regenerate with `relearn build` -->

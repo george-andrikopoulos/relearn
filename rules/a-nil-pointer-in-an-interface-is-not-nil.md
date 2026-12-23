@@ -5,7 +5,7 @@ error_class = "Returning a nil pointer of a concrete type through an interface r
 home = { kind = "domain", name = "go" }
 created = "2026-12-12"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:relearnvet/typednil + lint:staticcheck/SA4023", uncovered = "a nil pointer that comes from a parameter, a field, a map or a call with two results", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Go set. An interface value is a pair of a type and a pointer, and is nil only when both are; the code that creates the non-nil nil reads as correct, compiles, and fails only at a caller that trusted `!= nil`."
 +++
 

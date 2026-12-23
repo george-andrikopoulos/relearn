@@ -1,0 +1,10 @@
+# [R:no-sentinel-values]: a missing value becomes -1, zero or an epoch, which is an ordinary value of the type.
+id: absent-becomes-a-value-typescript
+language: typescript
+severity: error
+message: "a missing value becomes an ordinary value here. Keep null or undefined, or use a discriminated union."
+rule:
+  any:
+    - pattern: $X ?? -1
+    - pattern: $X || -1
+    - pattern: $X ?? new Date(0)

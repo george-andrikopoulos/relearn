@@ -6,6 +6,8 @@ alwaysApply: false
 
 # An HTTP client has a timeout, a response body is always closed, and the status code is checked [R:an-http-call-has-a-timeout-and-closes-its-body]
 
+> Partly held by type:held.Client + lint:forbidigo + lint:relearnvet/httplimits where the controls pack is installed; a client inside an SDK, a server without a write timeout, and whether the limits fit the slowest caller is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits go 1179cfc9b4 -- read 2026-12-23, for what was added that day.
 
 ```go
@@ -39,4 +41,4 @@ if resp.StatusCode != http.StatusOK {
 Failure-mode check, for every request: **if the peer never answers, how long does this wait, and
 does the connection come back to the pool?**
 
-<!-- relearn:generated v0.1.0 sha256=9e160f806cc51095bb399ba734b17bb29416e7e3d170237d1ed06706a29042c4 rules=R:an-http-call-has-a-timeout-and-closes-its-body -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=bdf2a0269c634a6d3fa71db3074fbcdbf3b9fdb15cc1a2851ccc2fd070e915f5 rules=R:an-http-call-has-a-timeout-and-closes-its-body -- DO NOT EDIT; regenerate with `relearn build` -->

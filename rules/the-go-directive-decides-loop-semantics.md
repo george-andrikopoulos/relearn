@@ -5,7 +5,7 @@ error_class = "Assuming the Go 1.22 loop-variable semantics -- a fresh variable 
 home = { kind = "domain", name = "go" }
 created = "2026-12-12"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:relearnvet/loopversion", uncovered = "a package that does not build on the checking system, and a nested module where nobody runs the check", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Go set. Go changed what a loop variable means in 1.22, and gated the change on each module's `go` directive rather than on the compiler version, so whether a closure in a loop captures the right value depends on a line most readers never open."
 +++
 
@@ -22,6 +22,9 @@ for _, job := range jobs {
 
 * **Keep the `go` directive at or above 1.22**, and treat lowering it as a change in language
   semantics, not a compatibility tweak.
+* **Look for `//go:build go1.x` lines too.** One that names a version below 1.22, such as `go1.15`, compiles
+  that file with the loops of Go 1.21, also in a module that says `go 1.27`. syncthing has one in
+  `lib/connections/quic_dial.go`, in a module at 1.26.2.
 * **Code copied between modules carries the reader's assumption, not the semantics.** Before
   moving loop code into a module with an older directive, check the directive.
 * **Know what the directive also sets**: since 1.21 it is a minimum toolchain requirement, and
@@ -29,7 +32,8 @@ for _, job := range jobs {
 * **Pass the value explicitly where clarity matters** — `go run(job)` or a parameter — so the
   meaning does not depend on the module at all.
 
-`go vet`'s `loopclosure` reports the capture in modules below 1.22.
+`go vet`'s `loopclosure` reports a capture in modules below 1.22 only when the `go` or `defer` statement is the
+last one in the loop. With a line after it, and for a closure kept in a slice, it said nothing.
 
 `[R:a-closure-binds-the-name-not-the-value]` is the same hazard in Python, which has no
 directive to fix it.

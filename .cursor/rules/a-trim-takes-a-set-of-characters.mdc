@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Cut a prefix or a suffix with CutPrefix or CutSuffix: Trim, TrimLeft and TrimRight take a set of characters [R:a-trim-takes-a-set-of-characters]
 
+> Partly held by lint:relearnvet/trimset + lint:staticcheck/SA1024 where the controls pack is installed; an affix in a variable, and one made of digits and signs only is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits rclone 5d85e6bc9; ingress-nginx cfc7cbc; syncthing e6866ee9; k3s 80bc4519; tailscale ec1e67b1a; telegraf 755b2ec -- read 2026-12-23.
 
 The second argument looks like a word and is read as a set of letters.
@@ -36,4 +38,4 @@ Failure-mode check: **would the result be right if the rest of the text began wi
 In Rust, `trim_start_matches` takes the whole text but removes it again and again. `strip_prefix` removes it
 once.
 
-<!-- relearn:generated v0.1.0 sha256=92a20c1ac4a64130c9a40f49aaace7cdda2994b733814efe455b9c3b696d54b3 rules=R:a-trim-takes-a-set-of-characters -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=4e334e2824992efcd3b21660691dd5dcb2c54f04d3fafb60c08457550ee9fe89 rules=R:a-trim-takes-a-set-of-characters -- DO NOT EDIT; regenerate with `relearn build` -->

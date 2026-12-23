@@ -8,7 +8,7 @@ command -v jq >/dev/null || fail "jq is not on PATH"
 list=$(dirname "$0")/ask-before.tsv; [ -r "$list" ] || fail "ask-before.tsv is not beside it"
 input=$(cat); get() { jq -r "$1 // \"\"" <<<"$input" | tr -d '\r'; }
 tool=$(get .tool_name)
-case $tool in Bash | PowerShell) text=$(get .tool_input.command) ;; Agent | Task) text=agent ;; *) exit 0 ;; esac
+case $tool in Bash | PowerShell) text=$(get .tool_input.command) ;; Agent | Task) text="agent $(get .tool_input.model)" ;; *) exit 0 ;; esac
 start='(^|[;&|(]|&&|\|\|)[[:space:]]*(sudo |[A-Z_]+=[^ ]* )*'
 while IFS=$'\t' read -r name tag tools decision how pattern unless message; do
   case $name in '' | '#'*) continue ;; esac

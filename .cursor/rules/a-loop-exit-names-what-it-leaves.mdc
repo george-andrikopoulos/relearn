@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Leave a loop with return or a label: break inside select or switch leaves only the select or switch [R:a-loop-exit-names-what-it-leaves]
 
+> Partly held by lint:staticcheck/SA4011 where the controls pack is installed; a return or a break that drops the later items, and a break in the middle of a case is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits kubernetes 73169fc4c, b04cc4c2f; podman 5f997a70; navidrome ce0db83; dgraph 857e30f; reth c2e84609 -- read 2026-12-23.
 
 ```go
@@ -29,7 +31,9 @@ for {
   skip it. For each early `return` in a loop over items, say why the later items do not matter.
 * **A loop on a ticker never uses `break` for "nothing to do now".** dgraph's rebalancer ran once and then
   never again.
-* **Run `staticcheck`.** SA4011 reports a `break` in `select` or `switch` that does nothing. `go vet` does not.
+* **Run `staticcheck`.** SA4011 reports a `break` in `select` or `switch` that does nothing, when it is the last
+  statement of its case or of an `if` that ends the case. With a line after that `if` it says nothing. `go vet`
+  reports neither.
   No tool reports a wrong `return`.
 * **Test with the unusual item first in the list**, and with a cancelled context.
 
@@ -39,4 +43,4 @@ which items does it never reach?**
 A closed channel in the same loop is `[R:only-the-sender-closes-a-channel]`. Rust's `break` leaves the loop
 from inside a `match`, so only the second half applies there.
 
-<!-- relearn:generated v0.1.0 sha256=f9863b1827004c06d9ca415b940531f75a57f06530492dd74c3007bd88a710fa rules=R:a-loop-exit-names-what-it-leaves -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=85217fe98e68b6911edeb43ef080216155b7eda2aa66384a1a2de36a4141e34f rules=R:a-loop-exit-names-what-it-leaves -- DO NOT EDIT; regenerate with `relearn build` -->

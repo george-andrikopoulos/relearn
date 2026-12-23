@@ -70,8 +70,11 @@ fn repo_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).to_path_buf()
 }
 
-/// Every `Cargo.toml` in the repository, `target/` and `.git/` excluded — a
-/// crate added later cannot escape the gate by arriving as a new manifest.
+/// Every `Cargo.toml` in the repository, `target/`, `.git/` and `controls-pack/`
+/// excluded — a crate added later cannot escape the gate by arriving as a new
+/// manifest. The manifests of `controls-pack/` are cases and code that another
+/// project copies: relearn never builds them, and the project that copies one
+/// prices it.
 fn manifests() -> Vec<PathBuf> {
     let mut found = Vec::new();
     collect_manifests(&repo_root(), &mut found);
@@ -90,7 +93,7 @@ fn collect_manifests(dir: &Path, found: &mut Vec<PathBuf>) {
                 path.file_name().and_then(|n| n.to_str()),
                 Some("target" | ".git" | "node_modules")
             );
-            if !skip {
+            if !skip && path != repo_root().join("controls-pack") {
                 collect_manifests(&path, found);
             }
         } else if path.file_name().and_then(|n| n.to_str()) == Some("Cargo.toml") {

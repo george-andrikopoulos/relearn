@@ -5,7 +5,7 @@ error_class = "Converting between integer types -- `int32(n)`, `uint(x)`, `int(l
 home = { kind = "domain", name = "go" }
 created = "2026-12-12"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:gosec/G115 + type:held.To + type:held.Add", uncovered = "a bare +, - or * that wraps, and the negation of the lowest value", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Go set. Go defines integer overflow as wrapping rather than leaving it undefined, which makes it safe for the compiler and silent for the program: a conversion between integer types always compiles, never panics, and is wrong for exactly the inputs nobody tested."
 +++
 

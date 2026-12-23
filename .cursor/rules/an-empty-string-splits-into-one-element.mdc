@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Test for an empty string before you split it, because Split returns one empty element [R:an-empty-string-splits-into-one-element]
 
+> Partly held by type:held.Items + lint:relearnvet/splitempty where the controls pack is installed; a split whose items are kept in a variable or passed on, and what an empty item means is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits syncthing 479712cd; delve af54701; moby 47917135da -- read 2026-12-23.
 
 ```go
@@ -34,4 +36,4 @@ Failure-mode check: **how many items does this give when the setting is empty?**
 
 Rust's `"".split(',')` gives one empty item too, and `split_whitespace` gives none.
 
-<!-- relearn:generated v0.1.0 sha256=36255dc15d974fb2473af83777ff49aa3a826043f6a720f3afab84eb9a5ece1d rules=R:an-empty-string-splits-into-one-element -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=5b881f96930c07a8a081432046b4e6791adb857782096c38e8e1a635a444e067 rules=R:an-empty-string-splits-into-one-element -- DO NOT EDIT; regenerate with `relearn build` -->

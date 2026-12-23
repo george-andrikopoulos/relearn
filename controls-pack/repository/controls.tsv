@@ -3,12 +3,12 @@ doc-currency	test	doc-names-a-gone-path	gates/doc-names-a-gone-path.sh	PART	a fi
 doc-currency	test	doc-command-exists	gates/doc-command-exists.sh	PART	a command that is there and does something else; blocks that fetch or change folder
 claude-md-recreates-the-project	test	doc-command-exists	gates/doc-command-exists.sh	PART	whether the reasons are written down
 measure-the-claim-not-a-subset	test	figure-has-a-command	gates/figure-has-a-command.sh	PART	a counting script whose own scope is too narrow; figures about other things than tests, gates and rules
-verify-through-production-path	test	env-read-is-wired	gates/env-read-is-wired.sh	PART	a stand-in that is not an environment variable, so both recurrences
+verify-through-production-path	test	env-read-is-wired	gates/env-read-is-wired.sh	PART	a stand-in that is not an environment variable
 signal-needs-a-consequence	test	unheld-recurrence-has-a-date	gates/unheld-recurrence-has-a-date.sh	PART	a log or a report that is not the rule library
-signal-needs-a-consequence	detector	no-muted-gate	gates/patterns.tsv	PART	continue-on-error, and the log of another program that nobody reads
+signal-needs-a-consequence	detector	no-muted-gate	gates/patterns.tsv	PART	the log of another program that nobody reads
 prefer-by-construction	detector	no-pair-held-by-comment	gates/patterns.tsv	PART	a pair that no comment admits
 repair-the-lying-artefact	detector	no-unresolved-path-in-output	gates/patterns.tsv	PART	every other false statement that a script or a document makes
-no-sentinel-values	detector	no-sentinel-constant	gates/patterns.tsv	PART	a sentinel that is not a named constant, such as ServiceAge::zero() or return -1
+no-sentinel-values	detector	no-sentinel-constant	gates/patterns.tsv	PART	a sentinel that is not a named constant
 anchor-outside-the-checked-partys-reach	detector	no-checksum-from-the-same-place	gates/patterns.tsv	PART	every anchor but a downloaded checksum
 money-is-not-a-float	detector	no-float-money	gates/patterns.tsv	PART	an amount with another name, or whose type is on another line
 measure-cost-per-task	detector	model-choice-has-its-measurement	gates/patterns.tsv	PART	whether the measurement was made; a mechanism that is not a model
@@ -45,5 +45,21 @@ a-requirement-says-must	lint	vale:House.SaysMust	vale/.vale.ini	PART	a document 
 one-idea-per-sentence	lint	vale:House.OneIdea	vale/.vale.ini	PART	two ideas in a sentence of 30 words or less
 say-what-to-do	lint	vale:House.SayWhatToDo	vale/.vale.ini	PART	a single negative that hides what is allowed
 the-action-comes-before-the-reason	lint	vale:House.ActionFirst	vale/.vale.ini	PART	background that does not open with because or since, and prose outside a list
-the-verb-names-the-action	lint	vale:House.VerbNamesAction	vale/.vale.ini	PART	a passive that hides who acts, and a noun with another verb
+the-verb-names-the-action	lint	vale:House.VerbNamesAction	vale/.vale.ini	PART	a hidden verb that ends in another way, or stands with another verb
 detector-excludes-own-definitions	test	added-line-patterns	gates/added-line-patterns.sh	PART	every other detector; it leaves out its own folder, and no other quotation of a pattern
+measure-the-claim-not-a-subset	test	glob-misses-a-subfolder	gates/glob-misses-a-subfolder.sh	PART	a folder in a variable, and a subset made by a filter that is not a file name
+wired-artifact	test	only-tests-use-it	gates/only-tests-use-it.sh	PART	other languages than Rust, a published library, and a use that is itself unused
+wired-artifact	test	sentinel-has-one-writer	gates/sentinel-has-one-writer.sh	PART	evidence that is not a text searched with grep, and a writer in another repository
+verify-through-production-path	test	start-script-is-tested	gates/start-script-is-tested.sh	PART	a test that runs the script with other settings than production; a mock or a second constructor
+verify-through-production-path	detector	run-what-you-hand-over	hooks/run-what-you-hand-over.sh	PART	a command outside a code block, and one that ran against another file than the real one
+no-silent-spend	detector	run-what-you-hand-over	hooks/run-what-you-hand-over.sh	PART	spending too much, and a check left to the person in other words
+repair-the-lying-artefact	detector	note-about-a-wrong-file	hooks/note-about-a-wrong-file.sh	PART	a note that corrects the fact and does not say that the other file is wrong
+signal-needs-a-consequence	test	signal-names-its-reader	gates/signal-names-its-reader.sh	PART	the log of another program, and a reader who is named and does not read
+one-home-per-rule	test	list-is-the-whole-folder	gates/list-is-the-whole-folder.sh	PART	a fact that is written twice in other words, a copied folder, and a list of things that are not files
+claude-md-recreates-the-project	test	charter-has-its-parts	gates/charter-has-its-parts.sh	PART	whether the reason is the real one, and a decision that nobody wrote down
+prefer-by-construction	detector	no-call-order-held-by-comment	gates/patterns.tsv	PART	a pair that no comment admits
+prefer-by-construction	detector	by-construction-names-its-construction	gates/patterns.tsv	PART	whether what the comment names does refuse the other case
+measure-cost-per-task	detector	agent-model-has-its-measurement	gates/patterns.tsv	PART	whether the measurement was made
+measure-cost-per-task	detector	ask-before[agent-model]	hooks/ask-before.tsv	PART	what the person answers; a mechanism that is not a model
+no-sentinel-values	detector	absent-becomes-a-value	ast-grep/sgconfig.yml	PART	an empty text, a MAX, a sentinel that arrives in data, and a zero that is set far from the state it stands for
+the-verb-names-the-action	lint	vale:House.NamesWhoActs	vale/.vale.ini	PART	a passive with a verb that is not on the list, or that is no requirement

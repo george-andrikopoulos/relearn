@@ -1,0 +1,12 @@
+# [R:no-sentinel-values]: a missing value becomes -1, zero or an epoch, which is an ordinary value of the type.
+id: absent-becomes-a-value-javascript
+language: javascript
+severity: error
+# Code that a bundler wrote is not yours to change.
+ignores: ["**/*.min.js", "**/*.min/**", "**/min/**", "**/dist/**", "**/build/**", "**/static/**", "**/public/**", "**/frontend*/**"]
+message: "a missing value becomes an ordinary value here. Keep null or undefined, or use a discriminated union."
+rule:
+  any:
+    - pattern: $X ?? -1
+    - pattern: $X || -1
+    - pattern: $X ?? new Date(0)

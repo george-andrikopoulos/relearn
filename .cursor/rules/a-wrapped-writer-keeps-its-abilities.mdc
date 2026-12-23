@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Give a wrapped ResponseWriter an Unwrap method [R:a-wrapped-writer-keeps-its-abilities]
 
+> Partly held by type:held.Recorder + lint:relearnvet/writerunwrap + pack-test:heldtest.KeepsFlush where the controls pack is installed; a wrapper that holds bytes back, and a library that asserts http.Flusher itself is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits traefik 98720726; tailscale 523b626a; gin c1d06e3, d75fcd4; mattermost 07d63e7f8; grafana bd45efac76 -- read 2026-12-23.
 
 An embedded interface passes on only its own methods. `http.ResponseWriter` has three, and `Flush` and
@@ -41,4 +43,4 @@ On Go 1.27.5 the server's own writer was an `http.Flusher`, and the wrapper was 
 
 Failure-mode check, for each wrapper: **what could the inner value do that this one cannot?**
 
-<!-- relearn:generated v0.1.0 sha256=560f33dab3afa2859f62bb1a51433319aa96016d51fd6aa33db6bf9ba88033fe rules=R:a-wrapped-writer-keeps-its-abilities -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=e3b89cf90b34abb9288117d6427a25e9982ca96542a30eaabf9cacf5404e31ca rules=R:a-wrapped-writer-keeps-its-abilities -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -6,7 +6,7 @@ home = { kind = "domain", name = "go-service" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits rclone 9dfc34699, 4af0c1d90; cockroach 7ade4de6cb; tidb e2d3047ca; caddy a5e7c6e2, d52d0971; go b69f50faef -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:held.Call + lint:relearnvet/retrybody", uncovered = "a retry inside an SDK or a helper, and a body too large to keep in memory", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Five projects had fixed it. In cockroach the retries of a webhook failed with a length error of their own, which hid the first one."
 +++
 

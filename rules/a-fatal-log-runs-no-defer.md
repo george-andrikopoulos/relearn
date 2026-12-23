@@ -6,7 +6,7 @@ home = { kind = "domain", name = "go-service" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits runc 0688288; nebula 8c50fc3; headscale 095844e -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:revive/deep-exit + lint:gocritic/exitAfterDefer", uncovered = "Fatal of a logger other than the standard one, and how a goroutine hands its error to the owner", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Three Go projects had fixed it. In headscale a port that was in use ended the whole server from a goroutine and skipped the graceful shutdown."
 +++
 

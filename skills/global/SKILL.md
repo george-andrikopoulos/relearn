@@ -1,6 +1,6 @@
 ---
 name: global
-description: "Engineering discipline that applies to every project and language. Covers: guarantee needs a reader; verdict survives the channel; check the claim you inherit; verify through production path; measure the claim not a subset; no silent spend; prefer by construction; repair the lying artefact; signal needs a consequence; detector excludes own definitions; doc currency; add only what was asked; anchor outside the checked partys reach; delegate a fan out; diff against the known good state; evidence must discriminate; measure cost per task; no sentinel values; one home per rule; search before you build; source practice from its artefact; wired artifact; a wait is capped before it grows; an ambiguous write target is a question; case collision; make illegal states unrepresentable; money is not a float; no stale push over fresh; no weak model for judgment; pin eol for executable text; price every dependency; reconcile wiring at start; review against contract not plan; revision integrity"
+description: "Engineering discipline that applies to every project and language. Covers: guarantee needs a reader; verdict survives the channel; check the claim you inherit; verify through production path; no silent spend; prefer by construction; detector excludes own definitions; doc currency; measure the claim not a subset; repair the lying artefact; signal needs a consequence; add only what was asked; anchor outside the checked partys reach; delegate a fan out; diff against the known good state; evidence must discriminate; measure cost per task; one home per rule; search before you build; source practice from its artefact; a wait is capped before it grows; an ambiguous write target is a question; case collision; make illegal states unrepresentable; money is not a float; no sentinel values; no stale push over fresh; no weak model for judgment; pin eol for executable text; price every dependency; reconcile wiring at start; review against contract not plan; revision integrity; wired artifact"
 ---
 
 # global rules
@@ -506,6 +506,8 @@ prevent?**
 
 ## Match the scope before contradicting a recorded figure [R:measure-the-claim-not-a-subset]
 
+> Partly held by pack-test:figure-has-a-command + pack-test:glob-misses-a-subfolder where the controls pack is installed; whether a measurement made by hand covers the scope that the recorded figure claims is held by this instruction alone, and without the pack so is the whole rule.
+
 > Has recurred 1 time(s) since it was written; most recently 2026-11-01.
 
 A figure is written down, your measurement disagrees, and you are about to declare the document
@@ -611,6 +613,8 @@ precision you think you need.
 applied that one has not applied this one.
 
 ## No sentinel values: absent states are enum variants [R:no-sentinel-values]
+
+> Partly held by pack-detector:absent-becomes-a-value + pack-detector:no-sentinel-constant where the controls pack is installed; whether an empty text, or a sentinel that arrives in data, is given its own variant is held by this instruction alone, and without the pack so is the whole rule.
 
 If "absent", "stopped" or "unknown" is a real state, make it an enum variant. A magic value of an
 existing type is a state that downstream logic must remember to treat specially.
@@ -922,6 +926,8 @@ The drill is `[R:wired-artifact]` applied to the thing doing the watching.
 
 ## Repair the artefact that made the false claim, not only the doc about it [R:repair-the-lying-artefact]
 
+> Partly held by pack-detector:note-about-a-wrong-file + pack-detector:no-unresolved-path-in-output where the controls pack is installed; whether the artefact that misled is repaired when the note does not call it wrong is held by this instruction alone, and without the pack so is the whole rule.
+
 > Has recurred 1 time(s) since it was written; most recently 2026-10-24.
 
 When an incident traces to a false claim, repair the artefact the person was reading when they
@@ -1057,6 +1063,8 @@ you cannot name the place you looked, you have not searched. You have assumed.
 
 ## Give a repeated signal a consequence, or stop emitting it [R:signal-needs-a-consequence]
 
+> Partly held by pack-test:signal-names-its-reader + pack-detector:no-muted-gate + pack-test:unheld-recurrence-has-a-date where the controls pack is installed; whether anyone acts on another program's log, or on a signal whose reader is named is held by this instruction alone, and without the pack so is the whole rule.
+
 > Has recurred 1 time(s) since it was written; most recently 2026-09-20.
 
 ```text
@@ -1178,6 +1186,8 @@ The same chain, broken at its neighbouring links:
 
 ## Verify through the production path [R:verify-through-production-path]
 
+> Partly held by pack-test:start-script-is-tested + pack-test:env-read-is-wired + pack-detector:run-what-you-hand-over where the controls pack is installed; whether a mock, a second constructor or a test's own settings stand in for what production uses is held by this instruction alone, and without the pack so is the whole rule.
+
 > Has recurred 2 time(s) since it was written; most recently 2026-12-01.
 
 ```text
@@ -1198,6 +1208,8 @@ Production:  run.sh -> ALLOWED_CIDRS -> allowlist     not JSON: disabled, fails 
 Failure-mode check: **which line of production wiring did my check not execute?**
 
 ## A success check consumes a sentinel nothing else can produce [R:wired-artifact]
+
+> Partly held by pack-test:only-tests-use-it + pack-test:sentinel-has-one-writer + pack-test:check-is-called where the controls pack is installed; whether other evidence that a check accepts could come from a failed run is held by this instruction alone, and without the pack so is the whole rule.
 
 A success check must consume a write-once sentinel that nothing else in the system can produce.
 Matching a date, a header, a log line or a file's presence checks that something happened. That
@@ -1227,4 +1239,4 @@ Failure-mode check: **what else in this system can produce the string my check a
 * `[R:guarantee-needs-a-reader]`: same family. That rule fires when nothing enforces the claim; this
   one fires when something does and accepts the wrong evidence.
 
-<!-- relearn:generated v0.1.0 sha256=33b77277bfd8333df991911682ed20bf64cbbdaf9ed081d63054df072c665236 rules=R:a-wait-is-capped-before-it-grows,R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=8c5b92114f8806692d6d14693d059aa3beb7c3db3e3e8b49c80659d8cc6595a5 rules=R:a-wait-is-capped-before-it-grows,R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact -- DO NOT EDIT; regenerate with `relearn build` -->

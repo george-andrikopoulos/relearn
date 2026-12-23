@@ -183,7 +183,7 @@ scan_file() {
 }
 
 # Every `.rs` file under a root, in sorted order, excluding the build tree, the
-# git directory, and this repository's own fixtures — which contain deliberate
+# git directory, and this repository's own fixtures and pack cases — which contain deliberate
 # violations and would otherwise make the gate permanently red against itself
 # (`[R:detector-excludes-own-definitions]`). The controls pack's cases are left
 # out for the same reason: each `hit.*` there is the mistake, on purpose.

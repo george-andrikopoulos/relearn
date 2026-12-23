@@ -7,6 +7,8 @@ description: "Engineering discipline for working in go. Covers: a context is pas
 
 ## A context is the first parameter of every call that can block, is never stored, and is honoured [R:a-context-is-passed-and-honoured]
 
+> Partly held by lint:contextcheck + lint:relearnvet/ctxblock + pack-test:heldtest.Stops where the controls pack is installed; whether a socket read, a long computation or work shared by several callers ends with the right context is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits argo-cd 773bd3ecb; tailscale f29f127a; thanos 9b5f1fe5; containerd 0bc9f7b54, b550526cc; minio b1c849be -- read 2026-12-23, for what was added that day.
 
 A `context.Context` carries a deadline and a cancellation signal down a call chain. It works
@@ -54,6 +56,8 @@ soon?**
 
 ## Keep a length of time in time.Duration, and put the unit in the name of every bare number [R:a-duration-keeps-its-unit]
 
+> Partly held by type:time.Duration + type:held.Period + lint:relearnvet/timeunit where the controls pack is installed; whether the unit named where the number comes in is the unit of the sender is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits minio 67bd71b7; mimir 73ca8087; thanos 715e1604; nomad fe65d8050 -- read 2026-12-23.
 
 ```go
@@ -82,6 +86,8 @@ agree?**
 The wrap in `time.Duration(n) * time.Second` is `[R:an-integer-conversion-wraps-silently]`.
 
 ## A function that fails half-way releases what it acquired, until the moment it hands it on [R:a-failed-step-releases-what-came-before]
+
+> Partly held by type:held.Build + lint:relearnvet/leakonerror + pack-test:heldtest.EachStepFails where the controls pack is installed; the release of what has no Close method, such as a goroutine or a map entry, and an Undo.Add that is missing is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits caddy 0bbda5c7; containerd a88ce40fd, 2b2b80f55, 9dfbcbbc4, f012617ed; etcd 702fd61ff; nats-server 0a497967; prometheus f31ada2a0 -- read 2026-12-23.
 
@@ -126,6 +132,8 @@ who can still close it?**
 
 ## Leave a loop with return or a label: break inside select or switch leaves only the select or switch [R:a-loop-exit-names-what-it-leaves]
 
+> Partly held by lint:staticcheck/SA4011 where the controls pack is installed; a return or a break that drops the later items, and a break in the middle of a case is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits kubernetes 73169fc4c, b04cc4c2f; podman 5f997a70; navidrome ce0db83; dgraph 857e30f; reth c2e84609 -- read 2026-12-23.
 
 ```go
@@ -149,7 +157,9 @@ for {
   skip it. For each early `return` in a loop over items, say why the later items do not matter.
 * **A loop on a ticker never uses `break` for "nothing to do now".** dgraph's rebalancer ran once and then
   never again.
-* **Run `staticcheck`.** SA4011 reports a `break` in `select` or `switch` that does nothing. `go vet` does not.
+* **Run `staticcheck`.** SA4011 reports a `break` in `select` or `switch` that does nothing, when it is the last
+  statement of its case or of an `if` that ends the case. With a line after that `if` it says nothing. `go vet`
+  reports neither.
   No tool reports a wrong `return`.
 * **Test with the unusual item first in the list**, and with a cancelled context.
 
@@ -160,6 +170,8 @@ A closed channel in the same loop is `[R:only-the-sender-closes-a-channel]`. Rus
 from inside a `match`, so only the second half applies there.
 
 ## After a Scan or Next loop, ask for its error [R:a-loop-that-ends-is-asked-why]
+
+> Partly held by lint:relearnvet/looperr + type:held.EachLine + type:held.Query where the controls pack is installed; what happens to work already done on the items before the break is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits minikube 5dd0f26cd; cockroach 3941342566; istio 650bdccf; containerd 6e638ad27; moby 745ed9686b; gitea 0e183d81f, c453d09c3; cilium e5400d7b42; pgx 5048785; tools 85bb37444, 749de1fc7 -- read 2026-12-23.
 
@@ -190,7 +202,8 @@ On Go 1.27.5, three lines with 70,000 bytes in the second gave a loop of one tur
   loop early.
 * **When the loop checks something, treat an error as a refusal.** The part you did not read is not approved.
 * **Let a tool find it.** `rowserrcheck` in golangci-lint covers `sql.Rows`. For the scanner, run the
-  `scannererr` analyzer from `golang.org/x/tools`. Go 1.28 puts it and `sqlrowserr` in `go vet`. Go 1.27 does
+  `scannererr` analyzer from `golang.org/x/tools`. It is satisfied by an `Err` anywhere, also one inside the
+  loop, which a broken read never reaches. Go 1.28 puts it and `sqlrowserr` in `go vet`. Go 1.27 does
   not have them.
 
 Failure-mode check, for each loop over input: **if the source breaks in the middle, which line finds out?**
@@ -198,6 +211,8 @@ Failure-mode check, for each loop over input: **if the source breaks in the midd
 A reader cut off by `io.LimitReader` ends with no error at all: `[R:decoded-json-is-not-validated]`.
 
 ## An interface holding a nil pointer is not nil: return a literal nil, never a typed one [R:a-nil-pointer-in-an-interface-is-not-nil]
+
+> Partly held by lint:relearnvet/typednil + lint:staticcheck/SA4023 where the controls pack is installed; a nil pointer that comes from a parameter, a field, a map or a call with two results is held by this instruction alone, and without the pack so is the whole rule.
 
 An interface value is a (type, value) pair. It equals `nil` only when both halves are empty. A
 nil `*MyError` stored in an `error` has a type, so the interface is not nil:
@@ -233,6 +248,8 @@ value returned the literal `nil`?**
 
 ## Return errors across package boundaries; a panic is for broken invariants, and is recovered only where a goroutine starts [R:a-panic-stays-inside-its-package]
 
+> Partly held by lint:forbidigo + type:held.Run + lint:relearnvet/recoverdrop where the controls pack is installed; a panic from an index, a nil map or a nil pointer, and state left broken after a recover is held by this instruction alone, and without the pack so is the whole rule.
+
 Go reports expected failures as values. A panic means the program has reached a state it cannot
 reason about — an index out of range, a nil map write, a broken invariant — and it unwinds only
 its own goroutine; if nothing in that goroutine recovers, **the process exits**.
@@ -259,6 +276,8 @@ Failure-mode check, for every `panic` and every `go` statement: **if this panics
 which goroutine recovers it — or does the process exit?**
 
 ## After Put, a pooled buffer belongs to someone else: copy out what you keep [R:a-pooled-buffer-is-not-yours-after-put]
+
+> Partly held by type:held.Buffers + lint:relearnvet/poolescape where the controls pack is installed; a callback or a called function that keeps a slice of the buffer is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits fasthttp 74a001d, 0098cd6, 7ce1896; nats-server d1b647e3, 960c45df; pebble 5ab34209; tracee 617f7026 -- read 2026-12-23.
 
@@ -293,6 +312,8 @@ Why a slice still reaches it is `[R:a-slice-shares-its-backing-array]`. In Rust 
 this.
 
 ## A slice is a view onto a shared array: `append` may or may not copy, so clone when ownership changes [R:a-slice-shares-its-backing-array]
+
+> Partly held by type:held.List + lint:relearnvet/appendshared + pack-property:heldtest.KeepsArgument where the controls pack is installed; an append to a parameter without a test, and a slice stored or returned without a copy is held by this instruction alone, and without the pack so is the whole rule.
 
 A slice is a pointer, a length and a capacity over an underlying array. Slicing shares the
 array; `append` writes into it if there is spare capacity and allocates a new one only if there
@@ -329,6 +350,8 @@ else holds this backing array, and would they see this write?**
 
 ## Compare two times with Equal, never with ==, and never as a map key [R:a-time-is-compared-with-equal]
 
+> Partly held by lint:staticcheck/QF1009 + lint:relearnvet/timekey where the controls pack is installed; a comparison through any or a type parameter, and two times of different precision is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits rclone c4531daa4; nats.go 5a64802; hugo b44b698e; VictoriaMetrics 86cf5b47e -- read 2026-12-23.
 
 A `time.Time` holds an instant, a location, and sometimes a monotonic reading. `==` compares all three.
@@ -364,6 +387,8 @@ Go to `time.Since` for how long something took, because it uses the monotonic re
 
 ## Cut a prefix or a suffix with CutPrefix or CutSuffix: Trim, TrimLeft and TrimRight take a set of characters [R:a-trim-takes-a-set-of-characters]
 
+> Partly held by lint:relearnvet/trimset + lint:staticcheck/SA1024 where the controls pack is installed; an affix in a variable, and one made of digits and signs only is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits rclone 5d85e6bc9; ingress-nginx cfc7cbc; syncthing e6866ee9; k3s 80bc4519; tailscale ec1e67b1a; telegraf 755b2ec -- read 2026-12-23.
 
 The second argument looks like a word and is read as a set of letters.
@@ -395,6 +420,8 @@ In Rust, `trim_start_matches` takes the whole text but removes it again and agai
 once.
 
 ## Every type's zero value is either valid or unreachable: a domain value is a defined type built by its constructor [R:a-zero-value-is-a-state]
+
+> Partly held by type:private-field-and-Parse + lint:relearnvet/noliteral where the controls pack is installed; a zero value from var x T or from a field that nobody set is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits hugo 6f42cfbc; minio 0ba8c0a1; VictoriaMetrics de9481208; nats-server c9098475 -- read 2026-12-23, for what was added that day.
 
@@ -436,6 +463,8 @@ where a valid value is required?**
 
 ## Test for an empty string before you split it, because Split returns one empty element [R:an-empty-string-splits-into-one-element]
 
+> Partly held by type:held.Items + lint:relearnvet/splitempty where the controls pack is installed; a split whose items are kept in a variable or passed on, and what an empty item means is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits syncthing 479712cd; delve af54701; moby 47917135da -- read 2026-12-23.
 
 ```go
@@ -465,6 +494,8 @@ Failure-mode check: **how many items does this give when the setting is empty?**
 Rust's `"".split(',')` gives one empty item too, and `split_whitespace` gives none.
 
 ## Integer arithmetic and conversions wrap without error: range-check before narrowing, and size types deliberately [R:an-integer-conversion-wraps-silently]
+
+> Partly held by lint:gosec/G115 + type:held.To + type:held.Add where the controls pack is installed; a bare +, - or * that wraps, and the negation of the lowest value is held by this instruction alone, and without the pack so is the whole rule.
 
 Go integer arithmetic wraps on overflow, and a conversion between integer types keeps the low
 bits. Neither is an error and neither panics:
@@ -504,6 +535,8 @@ value that can arrive here, and does the target type hold both?**
 
 ## Go has no closed enum: make the zero constant invalid, and let a linter check every switch [R:an-iota-constant-is-not-a-closed-set]
 
+> Partly held by lint:exhaustive + lint:relearnvet/enumconv + lint:relearnvet/enumzero where the controls pack is installed; a chain of if instead of a switch, and a parse function that lets a wrong number through is held by this instruction alone, and without the pack so is the whole rule.
+
 Go has no enum. An `iota` block is a list of integer constants of a defined type; nothing stops
 `State(42)`, and a `switch` that omits a constant compiles.
 
@@ -537,6 +570,8 @@ Failure-mode check: **if a constant is added tomorrow, which tool tells me every
 does not handle it?**
 
 ## `defer` runs when the function returns, not the block, and a deferred Close on a written file is checked [R:defer-runs-when-the-function-returns]
+
+> Partly held by lint:gocritic/deferInLoop + lint:errcheck + lint:relearnvet/deferarg where the controls pack is installed; a Close error that is only logged, and an argument that is itself a call is held by this instruction alone, and without the pack so is the whole rule.
 
 `defer` schedules a call for when the **surrounding function** returns — not the loop body or
 the block.
@@ -583,6 +618,8 @@ about it?**
 
 ## Every error is checked, wrapped with `%w` and context, and matched with errors.Is or errors.As [R:every-error-is-checked-and-wrapped]
 
+> Partly held by lint:errcheck + lint:wrapcheck + lint:errorlint where the controls pack is installed; whether the added context tells the reader which step failed and on what is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits cockroach 2c0f584e05; temporal de1164621; consul 11e7a0d54; minio dc888659; cilium 34c3f3aaf2; vault 912a9e06d -- read 2026-12-23, for what was added that day.
 
 ```go
@@ -617,6 +654,8 @@ Failure-mode check, for every error this function receives: **if it happens in p
 the log line say which input, at which layer, caused it?**
 
 ## Every goroutine has an owner that waits for it and a signal that stops it [R:every-goroutine-has-a-way-to-stop]
+
+> Partly held by type:held.Run + lint:relearnvet/rawgo + pack-test:heldtest.Stops where the controls pack is installed; a function that ignores its context, and a goroutine that a library starts is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits vault 3ba802d8d; minio 472c2d82; VictoriaMetrics 2655c02d5; etcd 625333c8b -- read 2026-12-23, for what was added that day.
 
@@ -660,6 +699,8 @@ return if the caller has gone?**
 
 ## Use filepath for files on this machine, and path for every name that another system reads [R:filepath-is-for-this-machine-only]
 
+> Partly held by type:held.GuestPath + lint:relearnvet/remotepath where the controls pack is installed; a path for a container, a bucket or a command line that is kept in a string is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits minikube 001c4fc7b; seaweedfs 01fc31cb; hugo 4eb1650b; cli 927e4c7; act 014d71a -- read 2026-12-23.
 
 | Go 1.27 on Windows | `filepath` | `path` |
@@ -688,6 +729,8 @@ Failure-mode check, for each `Join`: **which system will open this name, and whi
 A path from outside is cleaned first: `[R:a-path-has-one-form-before-it-is-judged]`.
 
 ## Only the sender closes a channel, once; know which channel operations block forever and which panic [R:only-the-sender-closes-a-channel]
+
+> Partly held by type:held.Produce + type:receive-only-channel + lint:relearnvet/rawclose where the controls pack is installed; a reader that leaves early without an error, and a closed channel read without ok is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits moby fb0f15c89a, f138a5bba9; minio 7fd76dbb; traefik 09d5f597; prometheus 240ced237 -- read 2026-12-23, for what was added that day.
 
@@ -724,6 +767,8 @@ Failure-mode check, for every channel: **who closes it, and what happens to each
 blocked on it if the other side has already gone?**
 
 ## Data reached by two goroutines is owned by one, or guarded by a lock that is never copied [R:shared-state-is-locked-or-owned]
+
+> Partly held by type:held.Guarded + lint:relearnvet/unlockpath + pack-test:heldtest.Hammer where the controls pack is installed; state that is in no Guarded, and a race that no test executes is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits badger 0c13869; syncthing d324b2ac; pebble b47118f1 -- read 2026-12-23, for what was added that day.
 
@@ -765,6 +810,8 @@ what orders their accesses?**
 
 ## vet, staticcheck, errcheck and the race detector run in the gate: `go build` passing proves little [R:the-go-compiler-is-not-the-whole-checker]
 
+> Partly held by lint:errcheck + pack-test:go-test-race where the controls pack is installed; whether the push and the CI job run gate.sh is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits tools 749de1fc7 -- read 2026-12-23, for what was added that day.
 
 Go's compiler is deliberately small. It refuses an import or a local that nothing uses, and
@@ -797,6 +844,8 @@ fails?**
 
 ## The `go` line in go.mod decides language semantics, including whether a loop variable is per iteration [R:the-go-directive-decides-loop-semantics]
 
+> Partly held by lint:relearnvet/loopversion where the controls pack is installed; a package that does not build on the checking system, and a nested module where nobody runs the check is held by this instruction alone, and without the pack so is the whole rule.
+
 Since Go 1.22 each iteration of a `for` loop has its own variable, so a closure or goroutine
 started in the loop captures that iteration's value. The new meaning applies only to packages
 in a module whose `go.mod` says `go 1.22` or later. Below that, one variable is shared by every
@@ -810,6 +859,9 @@ for _, job := range jobs {
 
 * **Keep the `go` directive at or above 1.22**, and treat lowering it as a change in language
   semantics, not a compatibility tweak.
+* **Look for `//go:build go1.x` lines too.** One that names a version below 1.22, such as `go1.15`, compiles
+  that file with the loops of Go 1.21, also in a module that says `go 1.27`. syncthing has one in
+  `lib/connections/quic_dial.go`, in a module at 1.26.2.
 * **Code copied between modules carries the reader's assumption, not the semantics.** Before
   moving loop code into a module with an older directive, check the directive.
 * **Know what the directive also sets**: since 1.21 it is a minimum toolchain requirement, and
@@ -817,7 +869,8 @@ for _, job := range jobs {
 * **Pass the value explicitly where clarity matters** — `go run(job)` or a parameter — so the
   meaning does not depend on the module at all.
 
-`go vet`'s `loopclosure` reports the capture in modules below 1.22.
+`go vet`'s `loopclosure` reports a capture in modules below 1.22 only when the `go` or `defer` statement is the
+last one in the loop. With a line after it, and for a closure kept in a slice, it said nothing.
 
 `[R:a-closure-binds-the-name-not-the-value]` is the same hazard in Python, which has no
 directive to fix it.
@@ -825,4 +878,4 @@ directive to fix it.
 Failure-mode check, for every closure created in a loop: **which `go` version does this
 module's go.mod declare?**
 
-<!-- relearn:generated v0.1.0 sha256=ad9b8cf4fec2e217934404b418309db878f1f6a8d0b76b57b5e41364c2a3a3b9 rules=R:a-context-is-passed-and-honoured,R:a-duration-keeps-its-unit,R:a-failed-step-releases-what-came-before,R:a-loop-exit-names-what-it-leaves,R:a-loop-that-ends-is-asked-why,R:a-nil-pointer-in-an-interface-is-not-nil,R:a-panic-stays-inside-its-package,R:a-pooled-buffer-is-not-yours-after-put,R:a-slice-shares-its-backing-array,R:a-time-is-compared-with-equal,R:a-trim-takes-a-set-of-characters,R:a-zero-value-is-a-state,R:an-empty-string-splits-into-one-element,R:an-integer-conversion-wraps-silently,R:an-iota-constant-is-not-a-closed-set,R:defer-runs-when-the-function-returns,R:every-error-is-checked-and-wrapped,R:every-goroutine-has-a-way-to-stop,R:filepath-is-for-this-machine-only,R:only-the-sender-closes-a-channel,R:shared-state-is-locked-or-owned,R:the-go-compiler-is-not-the-whole-checker,R:the-go-directive-decides-loop-semantics -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=defc45d6185256d656bae8902459a0bb1a3315796002fadadafb8dc2d2fe11cf rules=R:a-context-is-passed-and-honoured,R:a-duration-keeps-its-unit,R:a-failed-step-releases-what-came-before,R:a-loop-exit-names-what-it-leaves,R:a-loop-that-ends-is-asked-why,R:a-nil-pointer-in-an-interface-is-not-nil,R:a-panic-stays-inside-its-package,R:a-pooled-buffer-is-not-yours-after-put,R:a-slice-shares-its-backing-array,R:a-time-is-compared-with-equal,R:a-trim-takes-a-set-of-characters,R:a-zero-value-is-a-state,R:an-empty-string-splits-into-one-element,R:an-integer-conversion-wraps-silently,R:an-iota-constant-is-not-a-closed-set,R:defer-runs-when-the-function-returns,R:every-error-is-checked-and-wrapped,R:every-goroutine-has-a-way-to-stop,R:filepath-is-for-this-machine-only,R:only-the-sender-closes-a-channel,R:shared-state-is-locked-or-owned,R:the-go-compiler-is-not-the-whole-checker,R:the-go-directive-decides-loop-semantics -- DO NOT EDIT; regenerate with `relearn build` -->

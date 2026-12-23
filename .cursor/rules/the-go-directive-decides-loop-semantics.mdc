@@ -6,6 +6,8 @@ alwaysApply: false
 
 # The `go` line in go.mod decides language semantics, including whether a loop variable is per iteration [R:the-go-directive-decides-loop-semantics]
 
+> Partly held by lint:relearnvet/loopversion where the controls pack is installed; a package that does not build on the checking system, and a nested module where nobody runs the check is held by this instruction alone, and without the pack so is the whole rule.
+
 Since Go 1.22 each iteration of a `for` loop has its own variable, so a closure or goroutine
 started in the loop captures that iteration's value. The new meaning applies only to packages
 in a module whose `go.mod` says `go 1.22` or later. Below that, one variable is shared by every
@@ -19,6 +21,9 @@ for _, job := range jobs {
 
 * **Keep the `go` directive at or above 1.22**, and treat lowering it as a change in language
   semantics, not a compatibility tweak.
+* **Look for `//go:build go1.x` lines too.** One that names a version below 1.22, such as `go1.15`, compiles
+  that file with the loops of Go 1.21, also in a module that says `go 1.27`. syncthing has one in
+  `lib/connections/quic_dial.go`, in a module at 1.26.2.
 * **Code copied between modules carries the reader's assumption, not the semantics.** Before
   moving loop code into a module with an older directive, check the directive.
 * **Know what the directive also sets**: since 1.21 it is a minimum toolchain requirement, and
@@ -26,7 +31,8 @@ for _, job := range jobs {
 * **Pass the value explicitly where clarity matters** — `go run(job)` or a parameter — so the
   meaning does not depend on the module at all.
 
-`go vet`'s `loopclosure` reports the capture in modules below 1.22.
+`go vet`'s `loopclosure` reports a capture in modules below 1.22 only when the `go` or `defer` statement is the
+last one in the loop. With a line after it, and for a closure kept in a slice, it said nothing.
 
 `[R:a-closure-binds-the-name-not-the-value]` is the same hazard in Python, which has no
 directive to fix it.
@@ -34,4 +40,4 @@ directive to fix it.
 Failure-mode check, for every closure created in a loop: **which `go` version does this
 module's go.mod declare?**
 
-<!-- relearn:generated v0.1.0 sha256=937571812c7d7b8d89ea1968cc6d1f9285f37047e311865fd5e7185c481c7af8 rules=R:the-go-directive-decides-loop-semantics -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=78d892af8deebbd1d420599bae0f4622b49147930ef48e50f969dfc0782da54e rules=R:the-go-directive-decides-loop-semantics -- DO NOT EDIT; regenerate with `relearn build` -->

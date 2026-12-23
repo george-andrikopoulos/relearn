@@ -47,8 +47,8 @@ pub struct Score(f64);
 impl Score {
     /// `None` for NaN. Both zeros become one.
     #[must_use]
-    pub fn new(raw: f64) -> Option<Self> {
-        (!raw.is_nan()).then_some(Self(if raw == 0.0 { 0.0 } else { raw }))
+    pub fn new(value: f64) -> Option<Self> { // money-scan: measured
+        (!value.is_nan()).then_some(Self(if value == 0.0 { 0.0 } else { value }))
     }
 }
 impl Ord for Score {

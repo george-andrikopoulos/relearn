@@ -5,7 +5,7 @@ error_class = "Declaring states as `iota` constants and switching on them as if 
 home = { kind = "domain", name = "go" }
 created = "2026-12-12"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:exhaustive + lint:relearnvet/enumconv + lint:relearnvet/enumzero", uncovered = "a chain of if instead of a switch, and a parse function that lets a wrong number through", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Go set. Every other language in this corpus can make a missing case a compile error -- Rust's match, Java's sealed switch, Python's assert_never, TypeScript's never -- and Go cannot; the `iota` block looks like an enum and carries none of an enum's guarantees."
 +++
 

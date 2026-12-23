@@ -107,15 +107,13 @@ It is the reference implementation of the error loop described in *Tuning the St
   control holds it; `controls.toml` — one home, beside the rules rather than inside them, so the
   rule format and everything emitted from it stay unchanged — says *where* it lives. `relearn
   controls` gives each control one verdict from a closed set and exits 2, not 0, when a root or
-  settings file was not supplied (`Verdict::outcome` is exhaustive). The map is checked against the
-  corpus both ways: an unplaced control and a stale entry both fail. It is not in bare `verify`,
-  because the push gate must not depend on what is cloned beside this repository; its in-tree half
-  is a `cargo test`.
+  settings file was not supplied (`Verdict::outcome` is exhaustive). An unplaced control and a stale entry both
+  fail. It is not in bare `verify`, because the push gate must not depend on what is cloned beside
+  this repository; its in-tree half is a `cargo test`.
 - **A control from `controls-pack/` is proved here and installed elsewhere.** Such a control is
   `ControlKind::Pack`: `type:`, `compiler:`, `lint:`, `pack-property:`, `pack-test:` or
   `pack-detector:`. Its one home is its row in `controls-pack/<language>/controls.tsv`. relearn cannot
-  see the reader's project, so every emitted mention says "where the controls pack is installed", and a
-  rule graduated on the pack alone keeps its text and is still held by it. `WHOLE` agrees with
+  see the reader's project, so every emitted mention says "where the controls pack is installed". `WHOLE` agrees with
   `graduated` and `PART` with `partial`, or `controls` exits 1.
 - **A detector is proved where it is defined, and installed by a person.** A rule's `[[detector]]`
   tables are its mechanical control, and the rule is their only source: `relearn build --targets

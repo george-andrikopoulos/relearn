@@ -6,6 +6,8 @@ alwaysApply: true
 
 # A success check consumes a sentinel nothing else can produce [R:wired-artifact]
 
+> Partly held by pack-test:only-tests-use-it + pack-test:sentinel-has-one-writer + pack-test:check-is-called where the controls pack is installed; whether other evidence that a check accepts could come from a failed run is held by this instruction alone, and without the pack so is the whole rule.
+
 A success check must consume a write-once sentinel that nothing else in the system can produce.
 Matching a date, a header, a log line or a file's presence checks that something happened. That
 is a different claim from the one being made.
@@ -34,4 +36,4 @@ Failure-mode check: **what else in this system can produce the string my check a
 * `[R:guarantee-needs-a-reader]`: same family. That rule fires when nothing enforces the claim; this
   one fires when something does and accepts the wrong evidence.
 
-<!-- relearn:generated v0.1.0 sha256=4ccc5fd553cfd851185074e3c39fa369eab3734387ec33744f81038d17f051f1 rules=R:wired-artifact -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=470570734f2bd429074586c765969dd7fb9238f4a669f77e5db5c96c2d138faf rules=R:wired-artifact -- DO NOT EDIT; regenerate with `relearn build` -->

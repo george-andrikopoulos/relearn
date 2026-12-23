@@ -6,7 +6,7 @@ home = { kind = "domain", name = "prose" }
 created = "2026-12-21"
 origin = "codified"
 source = "digital.gov Plain language guide, Writing (the current adaptation of the Federal Plain Language Guidelines; the 2011 PDF now redirects to it), Use the active voice, Avoid hidden verbs, and Use the present tense; Google developer documentation style guide, Voice -- read 2026-12-21"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:vale:House.NamesWhoActs + lint:vale:House.VerbNamesAction", uncovered = "whether a passive outside a requirement, or a noun with an unlisted verb, hides who does what", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the prose set, after measuring rules/ at commit 20920cc. The plain-language guide states the reason: active voice makes it clear who should do what."
 +++
 

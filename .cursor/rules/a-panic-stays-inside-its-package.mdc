@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Return errors across package boundaries; a panic is for broken invariants, and is recovered only where a goroutine starts [R:a-panic-stays-inside-its-package]
 
+> Partly held by lint:forbidigo + type:held.Run + lint:relearnvet/recoverdrop where the controls pack is installed; a panic from an index, a nil map or a nil pointer, and state left broken after a recover is held by this instruction alone, and without the pack so is the whole rule.
+
 Go reports expected failures as values. A panic means the program has reached a state it cannot
 reason about — an index out of range, a nil map write, a broken invariant — and it unwinds only
 its own goroutine; if nothing in that goroutine recovers, **the process exits**.
@@ -31,4 +33,4 @@ its own goroutine; if nothing in that goroutine recovers, **the process exits**.
 Failure-mode check, for every `panic` and every `go` statement: **if this panics in production,
 which goroutine recovers it — or does the process exit?**
 
-<!-- relearn:generated v0.1.0 sha256=2b9501158204e870d6faa2065b20e91c2013392112a1086a176812a67207c910 rules=R:a-panic-stays-inside-its-package -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=d7e2d28ede54312c12c29cbc64d4c2e5a2fedc8a4fcf8711dc2415b679af33a2 rules=R:a-panic-stays-inside-its-package -- DO NOT EDIT; regenerate with `relearn build` -->

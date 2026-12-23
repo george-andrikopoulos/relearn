@@ -1,0 +1,9 @@
+# [R:the-verb-names-the-action]: a requirement in the passive that does not say who acts: "must be decided".
+# A state is no action (must be unique, must be set), so only verbs of work are listed.
+extends: existence
+message: "Who does this? Make that person or program the subject, or write the command: '%s'."
+level: error
+ignorecase: true
+nonword: true
+tokens:
+  - \b(?:must|should|needs? to|has to|have to|ought to) (?:also |first |then |always |not )?be (?:checked|verified|validated|reviewed|tested|decided|determined|agreed|approved|updated|changed|added|removed|deleted|created|installed|configured|deployed|restarted|run|executed|performed|carried out|done|considered|ensured|handled|addressed|investigated|monitored|documented|recorded|reported|notified|informed|discussed|taken|made|written|called|sent|moved|copied|rotated|revoked|backed up|cleaned up|merged|released|published)\b(?! by\b)

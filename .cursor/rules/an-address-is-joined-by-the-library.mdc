@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Join a host and a port with net.JoinHostPort, because an IPv6 address contains colons [R:an-address-is-joined-by-the-library]
 
+> Partly held by lint:relearnvet/hostjoin + lint:govet/hostport + lint:nosprintfhostport where the controls pack is installed; an address split at a colon by hand, and a host whose variable name does not say so is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits weaviate aeaada8e; alertmanager f0be65e5; hugo 61e3122e; zed 7cca7bc6d -- read 2026-12-23.
 
 ```go
@@ -28,9 +30,10 @@ Both were run on Go 1.27. `url.Parse` refuses the first form as well, with `inva
 * **Look at text built for other programs**: a flag for `ssh`, a link in a page, a config file. No type
   checks them.
 * **`go vet` reports `Sprintf("%s:%d", host, port)`** when the text goes to `net.Dial` in the same function. It
-  said nothing for `host + ":80"`, or when another function made the call.
+  said nothing for `host + ":80"`, for the same `Sprintf` written inside a call of `net.DialTimeout`, or when
+  another function made the call.
 * **Put `::1` in the table of every test that has a host.**
 
 Failure-mode check: **what does this line make of the host `::1`?**
 
-<!-- relearn:generated v0.1.0 sha256=f86ac5caf4695e123d889ffe77a0774a7e4437e4971f5753870af907e5661997 rules=R:an-address-is-joined-by-the-library -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=d86c1229b027def5495eba77f54b38e0832ae10459997a00415b31f1794c4085 rules=R:an-address-is-joined-by-the-library -- DO NOT EDIT; regenerate with `relearn build` -->

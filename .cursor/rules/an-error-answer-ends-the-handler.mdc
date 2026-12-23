@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Return right after you write an error answer [R:an-error-answer-ends-the-handler]
 
+> Partly held by type:held.Handler + lint:relearnvet/answerreturn + pack-test:heldtest.Refuses where the controls pack is installed; a handler of a framework with its own answer methods is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits VictoriaMetrics fe022ed79; vault 512398206, 6c9d585fe; prometheus c20c88e0d, 68d0d3eee; caddy c35ba558; syncthing 4dfb9d7c; gitea b6f15c794; mattermost d2a9819b2, 9d06c9de9; go e64f7ef03f -- read 2026-12-23.
 
 `http.Error` writes the answer. It does not leave the handler.
@@ -47,4 +49,4 @@ Failure-mode check, for each line that writes an error: **what is the next line 
 
 An error that is lost, not answered twice, is `[R:every-error-is-checked-and-wrapped]`.
 
-<!-- relearn:generated v0.1.0 sha256=9c41e3986d3f8e7e97c03930b15dcd3c076e8cd8591deb53c72603a5690d041f rules=R:an-error-answer-ends-the-handler -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=dff49af3b11fc42f8c494f5a0682d999c609d5bd6b180982a0cd03e765843289 rules=R:an-error-answer-ends-the-handler -- DO NOT EDIT; regenerate with `relearn build` -->

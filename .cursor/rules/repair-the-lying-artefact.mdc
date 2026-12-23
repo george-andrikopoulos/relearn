@@ -6,6 +6,8 @@ alwaysApply: true
 
 # Repair the artefact that made the false claim, not only the doc about it [R:repair-the-lying-artefact]
 
+> Partly held by pack-detector:note-about-a-wrong-file + pack-detector:no-unresolved-path-in-output where the controls pack is installed; whether the artefact that misled is repaired when the note does not call it wrong is held by this instruction alone, and without the pack so is the whole rule.
+
 > Has recurred 1 time(s) since it was written; most recently 2026-10-24.
 
 When an incident traces to a false claim, repair the artefact the person was reading when they
@@ -49,4 +51,4 @@ landed.
   produced. Verifying through a production path that reports a path it never resolved proves
   nothing.
 
-<!-- relearn:generated v0.1.0 sha256=b1ec02f28ec19270cbc3956e0372e488c056d72fe1a1fd104b1f83cecf677cb5 rules=R:repair-the-lying-artefact -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=846d772709eff5dbf04062489c2a0a3a9b13997b272af7c409fe7085a99bc359 rules=R:repair-the-lying-artefact -- DO NOT EDIT; regenerate with `relearn build` -->

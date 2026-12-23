@@ -6,7 +6,7 @@ home = { kind = "domain", name = "go" }
 created = "2026-12-12"
 origin = "codified"
 source = "Commits tools 749de1fc7 -- read 2026-12-23, for what was added that day"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:errcheck + pack-test:go-test-race", uncovered = "whether the push and the CI job run gate.sh", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 when `domain-go` was created, the same day as the Python, PyO3 and TypeScript homes. `go` had been in `emit::domain_globs` from the start, so a home would attach on reading any `.go` file, and the corpus held nothing for it. This rule leads because most of the set names an analyzer as its control, and an analyzer that is not in the gate is advice to whoever remembers to run it."
 +++
 

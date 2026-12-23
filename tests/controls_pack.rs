@@ -193,7 +193,7 @@ fn a_pack_control_has_one_home_and_the_map_is_not_it() {
         "\n[[control]]\ncontrol = \"lint:clippy::x\"\nroot = \"corpus\"\npath = \"clippy.toml\"\n";
     fs::write(dir.path().join("controls.toml"), format!("{MAP}{entry}")).expect("write the map");
     let (code, out) = relearn(&["controls"], dir.path());
-    assert_eq!(code, 1, "{out}");
+    assert_eq!(code, 2, "{out}");
     assert!(out.contains("controls.tsv"), "{out}");
 }
 
@@ -211,7 +211,7 @@ fn every_faulty_line_of_a_table_is_reported_at_once() {
     ];
     let dir = repository(PARTIAL, &rows.concat());
     let (code, out) = relearn(&["controls"], dir.path());
-    assert_eq!(code, 1, "{out}");
+    assert_eq!(code, 2, "{out}");
     for line in 2..=rows.len() + 1 {
         assert!(
             out.contains(&format!("line {line}: ")),
@@ -371,7 +371,7 @@ fn installed_compares_nothing_with_a_project_no_folder_applies_to_and_does_not_p
     };
     assert_eq!(named("rust").0, 1);
     let (code, out) = named("cobol");
-    assert_eq!(code, 1, "{out}");
+    assert_eq!(code, 2, "{out}");
     assert!(out.contains("no such folder"), "{out}");
 }
 

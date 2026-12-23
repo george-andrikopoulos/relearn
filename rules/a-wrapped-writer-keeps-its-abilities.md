@@ -6,7 +6,7 @@ home = { kind = "domain", name = "go-service" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits traefik 98720726; tailscale 523b626a; gin c1d06e3, d75fcd4; mattermost 07d63e7f8; grafana bd45efac76 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:held.Recorder + lint:relearnvet/writerunwrap + pack-test:heldtest.KeepsFlush", uncovered = "a wrapper that holds bytes back, and a library that asserts http.Flusher itself", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Five projects had fixed it. In traefik flush, hijack and the deadlines were all broken behind a wrapper."
 +++
 

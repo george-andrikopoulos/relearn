@@ -6,7 +6,7 @@ home = { kind = "domain", name = "go-service" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits go-redis ea914d1; pebble 0ce8e60f; pgx 83ffb3c; rclone efc8adb0e; go a5a336cda2 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:relearnvet/claimedlen + type:held.ReadAnnounced + pack-property:heldtest.Bounded", uncovered = "a length that is parsed by hand or comes through a parameter, in a decoder without a fuzz target", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Five Go projects had fixed it. In rclone a client that declared a huge part and sent no body made the server reserve all of it. With Go 1.27, two bytes that announced 60 MB made the first form allocate 60 MB and the second less than one; a length near the largest integer made make panic."
 +++
 

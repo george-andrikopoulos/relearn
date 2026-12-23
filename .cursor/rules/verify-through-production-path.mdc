@@ -6,6 +6,8 @@ alwaysApply: true
 
 # Verify through the production path [R:verify-through-production-path]
 
+> Partly held by pack-test:start-script-is-tested + pack-test:env-read-is-wired + pack-detector:run-what-you-hand-over where the controls pack is installed; whether a mock, a second constructor or a test's own settings stand in for what production uses is held by this instruction alone, and without the pack so is the whole rule.
+
 > Has recurred 2 time(s) since it was written; most recently 2026-12-01.
 
 ```text
@@ -25,4 +27,4 @@ Production:  run.sh -> ALLOWED_CIDRS -> allowlist     not JSON: disabled, fails 
 
 Failure-mode check: **which line of production wiring did my check not execute?**
 
-<!-- relearn:generated v0.1.0 sha256=515eb574dd7755064859faba4c8845123f7384dcad2a346ef516818d160f66e6 rules=R:verify-through-production-path -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=cae6aa9a4d58b53be62d14e13f0bb82461f39b678d6d2b48c067e9afcd8739a3 rules=R:verify-through-production-path -- DO NOT EDIT; regenerate with `relearn build` -->

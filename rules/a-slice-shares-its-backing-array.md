@@ -5,7 +5,7 @@ error_class = "Treating a slice as an independent value -- appending to a subsli
 home = { kind = "domain", name = "go" }
 created = "2026-12-12"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:held.List + lint:relearnvet/appendshared + pack-property:heldtest.KeepsArgument", uncovered = "an append to a parameter without a test, and a slice stored or returned without a copy", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Go set. `append` reallocates only when capacity runs out, so the same line aliases the original array on one run and copies it on another; the bug depends on a capacity nobody printed, and passes every test whose slices happened to be full."
 +++
 

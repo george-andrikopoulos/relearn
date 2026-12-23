@@ -6,6 +6,8 @@ alwaysApply: true
 
 # Match the scope before contradicting a recorded figure [R:measure-the-claim-not-a-subset]
 
+> Partly held by pack-test:figure-has-a-command + pack-test:glob-misses-a-subfolder where the controls pack is installed; whether a measurement made by hand covers the scope that the recorded figure claims is held by this instruction alone, and without the pack so is the whole rule.
+
 > Has recurred 1 time(s) since it was written; most recently 2026-11-01.
 
 A figure is written down, your measurement disagrees, and you are about to declare the document
@@ -37,4 +39,4 @@ the excluded set, you have not established the scope. You are not entitled to ov
 
 The gate is `[R:prefer-by-construction]` applied to a number.
 
-<!-- relearn:generated v0.1.0 sha256=d863c42debf0562819dfb00c165460172d334e5ad27f99043ed6293878da5ac6 rules=R:measure-the-claim-not-a-subset -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=87a66f2fe44288ea8f57f2efbe8b801d809c5f0023ff3f912829b2d3883d56b9 rules=R:measure-the-claim-not-a-subset -- DO NOT EDIT; regenerate with `relearn build` -->

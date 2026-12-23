@@ -152,7 +152,7 @@ their provenance is, rather than being copied here.
 - [x] **16 codified rules, corpus 139 → 155, `domain-go` created**, path-scoped to `**/*.go`.
   The push gate requires it installed into `~/.claude` (and recorded in stochos-lab) before
   this corpus is pushed.
-- [ ] **`NOTHING YET — exposed`: no detector or probe.** The cheapest control is a gate that
+- [x] **Superseded 2026-12-23 by `controls-pack/go/`.** *Was:* no detector or probe. The cheapest control is a gate that
   checks a consuming repository's `.golangci.yml` enables `errcheck`, `govet`, `staticcheck`,
   `exhaustive`, `gochecksumtype`, `bodyclose`, `noctx`, `contextcheck` and `gosec`, that its CI
   runs `go test -race`, and that `go.mod`'s `go` directive is at least 1.22. Needs a Go
@@ -518,10 +518,12 @@ tool warns. ARCHITECTURE.md's decisions log has both entries; FEATURES.md has *L
 
 ## The controls pack (2026-12-23)
 
-- [ ] **Merge the Go folder** into `controls-pack/`, then run `relearn controls` and `scripts/controls-pack.sh`. The others are there since 2026-12-23.
-- [ ] **Decide the statuses**, row by row: George's call. A row is an offer until a rule names it.
+- [x] **Done 2026-12-23: the language folders are merged**, and each `run.sh` was rerun after the merge, except where the item below says so.
+- [x] **Done 2026-12-23: the statuses are set**, on George's go-ahead for the whole set. Nearly all are `partial`: each names what its controls miss.
+- [~] **The cases are small and our own**, so they prove that a control reports the mistake as we wrote it. First measurement on real bug fixes, 2026-12-23: the service patterns caught 8 of 227 and 5 of 71 unseen mistakes. Wider patterns are being tested, and the other languages measured.
+- [ ] **No project uses the pack yet**, so no control in it has stopped a mistake. Install one folder in one real project and count what it reports. George's call which project.
 - [ ] **`NOTHING YET — exposed`: `relearn installed` reads levels for Cargo's `[lints]` only.** Every other tool's file reads `NAMED`. A reader for `.golangci.yml`, ruff's `select` or an eslint config would turn that into `ON` or `OFF`.
-- [ ] **Measure what the pack adds to a push** once every language is in. The gate runs all of it each time.
+- [ ] **The systems folders are slow and need Linux**: `kernel-module` took about 10 minutes, `rattle` about 4, and `ebpf` and `kernel-module` need kernel trees. A push runs only the folders it changes, and a folder whose tools are missing prints UNCHECKED.
 
 ## Control resolution — `relearn controls` (2026-10-30)
 

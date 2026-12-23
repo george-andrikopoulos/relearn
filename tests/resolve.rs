@@ -528,7 +528,7 @@ fn a_gate_function_is_wired_by_a_call_and_not_by_its_own_definition() {
 fn a_root_the_map_never_names_is_refused() {
     let dir = corpus(&[("a", "hook:wired")], &only(HOOKS, "hook:wired"));
     let (code, out) = run(dir.path(), &["--root", &root("hookz", "hooks-root")]);
-    assert_eq!(code, 1, "{out}");
+    assert_eq!(code, 2, "{out}");
     assert!(out.contains("hookz"), "{out}");
 }
 
@@ -546,7 +546,7 @@ fn a_map_entry_that_describes_no_artefact_is_refused() {
     ] {
         let dir = corpus(&[], bad);
         let (code, out) = run(dir.path(), &[]);
-        assert_eq!(code, 1, "refused:\n{bad}\n{out}");
+        assert_eq!(code, 2, "refused:\n{bad}\n{out}");
     }
 }
 
@@ -845,7 +845,7 @@ fn a_control_both_mapped_and_proposed_is_refused() {
     let dir = active_corpus(&["a"], &map);
     let (code, out) = run(dir.path(), &["--root", &root("code", "code-root")]);
     assert!(out.contains("mapped twice"), "{out}");
-    assert_eq!(code, 1, "{out}");
+    assert_eq!(code, 2, "{out}");
 }
 
 /// Every proposal in this repository's map names a rule the corpus holds and

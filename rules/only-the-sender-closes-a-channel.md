@@ -6,7 +6,7 @@ home = { kind = "domain", name = "go" }
 created = "2026-12-12"
 origin = "codified"
 source = "Commits moby fb0f15c89a, f138a5bba9; minio 7fd76dbb; traefik 09d5f597; prometheus 240ced237 -- read 2026-12-23, for what was added that day"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:held.Produce + type:receive-only-channel + lint:relearnvet/rawclose", uncovered = "a reader that leaves early without an error, and a closed channel read without ok", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Go set. Channel operations have five outcomes -- proceed, block, block forever, return a zero value, panic -- chosen by state that is not visible at the call site, and the wrong one only appears under the interleaving that tests rarely produce."
 +++
 

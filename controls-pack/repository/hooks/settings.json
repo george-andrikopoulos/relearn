@@ -8,10 +8,14 @@
       { "matcher": "Read|Bash|PowerShell", "hooks": [{ "type": "command", "command": "bash ~/.claude/hooks/secret-file-is-not-printed.sh" }] },
       { "matcher": "Bash|PowerShell", "hooks": [{ "type": "command", "command": "bash ~/.claude/hooks/search-own-work.sh" }] },
       { "matcher": "Agent|Task", "hooks": [{ "type": "command", "command": "bash ~/.claude/hooks/review-names-its-contract.sh" }] },
-      { "matcher": "Bash", "hooks": [{ "type": "command", "command": "bash ~/.claude/hooks/edit-changed-something.sh" }] }
+      { "matcher": "Bash", "hooks": [{ "type": "command", "command": "bash ~/.claude/hooks/edit-changed-something.sh" }] },
+      { "matcher": "Write|Edit|MultiEdit", "hooks": [{ "type": "command", "command": "bash ~/.claude/hooks/note-about-a-wrong-file.sh" }] }
     ],
     "PostToolUse": [
       { "matcher": "Bash", "hooks": [{ "type": "command", "command": "bash ~/.claude/hooks/edit-changed-something.sh" }] }
+    ],
+    "Stop": [
+      { "hooks": [{ "type": "command", "command": "bash ~/.claude/hooks/run-what-you-hand-over.sh" }] }
     ]
   }
 }

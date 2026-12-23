@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Data reached by two goroutines is owned by one, or guarded by a lock that is never copied [R:shared-state-is-locked-or-owned]
 
+> Partly held by type:held.Guarded + lint:relearnvet/unlockpath + pack-test:heldtest.Hammer where the controls pack is installed; state that is in no Guarded, and a race that no test executes is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits badger 0c13869; syncthing d324b2ac; pebble b47118f1 -- read 2026-12-23, for what was added that day.
 
 "Do not communicate by sharing memory; share memory by communicating." Where memory is shared
@@ -44,4 +46,4 @@ anyway, every access goes through the same lock.
 Failure-mode check, for every variable a goroutine closure captures: **who else writes this, and
 what orders their accesses?**
 
-<!-- relearn:generated v0.1.0 sha256=05014c64f79ebdf93b70d1fafde3d64c70448fc6e8cc5aec1fb3c1f94c72b9dd rules=R:shared-state-is-locked-or-owned -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=aee4886fa5355dc5ac27139305e77e9e5542a7fccfdf5ac9246ea2f81bf2cb71 rules=R:shared-state-is-locked-or-owned -- DO NOT EDIT; regenerate with `relearn build` -->

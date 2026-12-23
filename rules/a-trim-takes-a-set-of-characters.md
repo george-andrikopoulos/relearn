@@ -6,7 +6,7 @@ home = { kind = "domain", name = "go" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits rclone 5d85e6bc9; ingress-nginx cfc7cbc; syncthing e6866ee9; k3s 80bc4519; tailscale ec1e67b1a; telegraf 755b2ec -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:relearnvet/trimset + lint:staticcheck/SA1024", uncovered = "an affix in a variable, and one made of digits and signs only", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Five Go projects had fixed it, and a sixth had left a digit out of its set. In k3s the trim of a timestamp also removed the digits at the end of the node name, so snapshots did not match their node."
 +++
 

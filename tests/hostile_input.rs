@@ -246,6 +246,10 @@ fn an_error_is_said_once() {
 /// A directory link to `target` at `link`: a symlink, or on Windows a junction,
 /// which needs no privilege.
 fn link_dir(target: &Path, link: &Path) {
+    // `mklink` reads a `/` inside a path as a switch.
+    let target: PathBuf = target.components().collect();
+    let link: PathBuf = link.components().collect();
+    let (target, link) = (target.as_path(), link.as_path());
     #[cfg(windows)]
     let made = Command::new("cmd")
         .args(["/c", "mklink", "/J"])

@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A slice is a view onto a shared array: `append` may or may not copy, so clone when ownership changes [R:a-slice-shares-its-backing-array]
 
+> Partly held by type:held.List + lint:relearnvet/appendshared + pack-property:heldtest.KeepsArgument where the controls pack is installed; an append to a parameter without a test, and a slice stored or returned without a copy is held by this instruction alone, and without the pack so is the whole rule.
+
 A slice is a pointer, a length and a capacity over an underlying array. Slicing shares the
 array; `append` writes into it if there is spare capacity and allocates a new one only if there
 is not.
@@ -39,4 +41,4 @@ b = append(b, 99)   // capacity remains: writes a[2]; a changes too
 Failure-mode check, for every slice that crosses a function boundary or is appended to: **who
 else holds this backing array, and would they see this write?**
 
-<!-- relearn:generated v0.1.0 sha256=d14706633750cf5ee241228cae9b7ac1bbc632691f94590ccdf6a8479c1f8747 rules=R:a-slice-shares-its-backing-array -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=a276e4c1b147e7058fdaacfb8b872bb18f7afb3fef930f38ed3a9f93709ed0f3 rules=R:a-slice-shares-its-backing-array -- DO NOT EDIT; regenerate with `relearn build` -->
