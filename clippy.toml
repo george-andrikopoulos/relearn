@@ -1,3 +1,7 @@
 # This crate will be published, so lint the public API too rather than
 # exempting exported items (default is to avoid breaking exported API).
 avoid-breaking-exported-api = false
+
+# Used by the [lints.clippy] table in Cargo.toml.
+allow-unwrap-in-tests = true
+allow-print-in-tests = true

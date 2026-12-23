@@ -98,12 +98,12 @@ pub(super) fn run(args: &BudgetArgs) -> Result<ExitCode, BudgetCliError> {
     );
 
     print_table(&set);
-    println!();
-    println!(
+    outln!();
+    outln!(
         "always-resident: {} chars (counts toward the loader's combined total)",
         set.always_total()
     );
-    println!(
+    outln!(
         "path-scoped:     {} chars more if every scope attaches",
         set.scoped_total()
     );
@@ -111,15 +111,15 @@ pub(super) fn run(args: &BudgetArgs) -> Result<ExitCode, BudgetCliError> {
         let total = set.share_total(share);
         match (share, coverage) {
             (Share::User | Share::Ancestor, Coverage::UserUnchecked) => {
-                println!("{:<9} share: UNCHECKED (no --user given)", share.label());
+                outln!("{:<9} share: UNCHECKED (no --user given)", share.label());
             }
             (Share::User | Share::Ancestor, Coverage::ProjectOnly) => {
-                println!("{:<9} share: not measured (--project-only)", share.label());
+                outln!("{:<9} share: not measured (--project-only)", share.label());
             }
-            _ => println!("{:<9} share: {total} chars always-resident", share.label()),
+            _ => outln!("{:<9} share: {total} chars always-resident", share.label()),
         }
     }
-    println!(
+    outln!(
         "limit {} / budget {}{}; session layer {session}",
         limits.limit(),
         limits.budget(),
@@ -128,19 +128,19 @@ pub(super) fn run(args: &BudgetArgs) -> Result<ExitCode, BudgetCliError> {
             .unwrap_or_default(),
     );
     for finding in assessment.findings() {
-        println!("{finding}");
+        outln!("{finding}");
     }
     Ok(match assessment.outcome() {
         Outcome::Clean => {
-            println!("ok: no findings");
+            outln!("ok: no findings");
             ExitCode::SUCCESS
         }
         Outcome::Findings => {
-            println!("{} finding(s)", assessment.findings().len());
+            outln!("{} finding(s)", assessment.findings().len());
             ExitCode::FAILURE
         }
         Outcome::Unchecked => {
-            println!(
+            outln!(
                 "UNCHECKED: no findings in the project share, but the user share was not measured; pass --user, or --project-only if it is not the question"
             );
             ExitCode::from(2)
@@ -169,9 +169,12 @@ fn session_layer(project: &Path, name: Option<&str>) -> Result<LayerSlug, Budget
 
 fn print_table(set: &LoadSet) {
     // LOADS is last because a glob list has no useful width bound.
-    println!(
+    outln!(
         "{:<9} {:>7}  {:<34} {:<52} LOADS",
-        "SHARE", "CHARS", "GENERATED", "PATH"
+        "SHARE",
+        "CHARS",
+        "GENERATED",
+        "PATH"
     );
     for file in set.files() {
         let loads = match file.residency() {
@@ -183,7 +186,7 @@ fn print_table(set: &LoadSet) {
             Authorship::Generated(Some(layer)) => layer.to_string(),
             Authorship::Generated(None) => "yes (no layer)".to_owned(),
         };
-        println!(
+        outln!(
             "{:<9} {:>7}  {:<34} {:<52} {loads}",
             file.share().label(),
             file.chars(),

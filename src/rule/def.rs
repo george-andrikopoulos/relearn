@@ -93,7 +93,10 @@ impl Rule {
     /// `Vec<ScopeTag>` included, so a swap is a compile error. The *file*
     /// format orders itself for a human reader instead: `applies_to` is
     /// written beside `home`, because that is where it is read.
-    #[allow(clippy::too_many_arguments)]
+    #[allow(
+        clippy::too_many_arguments,
+        reason = "every parameter is a distinct type"
+    )]
     #[must_use]
     pub fn new(
         tag: RuleTag,

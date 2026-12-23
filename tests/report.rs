@@ -39,7 +39,10 @@ fn recurrences(dates: &[&str]) -> Vec<Recurrence> {
         .collect()
 }
 
-#[allow(clippy::too_many_arguments)]
+#[allow(
+    clippy::too_many_arguments,
+    reason = "a test fixture, one argument per field"
+)]
 fn rule(
     tag: &str,
     home: Home,
