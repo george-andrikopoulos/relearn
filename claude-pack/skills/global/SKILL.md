@@ -18,9 +18,10 @@ many failures in a row, which is when a tight loop does the most harm.
 
 ```go
 func wait(attempt uint) time.Duration {
-	d := base
+	d := min(base, maxWait)
 	for range attempt {
-		if d *= 2; d >= maxWait { return maxWait }   // the test is inside the growth
+		if d > maxWait/2 { return maxWait }   // the test comes before the growth
+		d *= 2
 	}
 	return d
 }
@@ -30,8 +31,9 @@ func wait(attempt uint) time.Duration {
 base.saturating_mul(2u32.saturating_pow(attempt)).min(MAX_WAIT)
 ```
 
-* **Test the limit at each step, or use arithmetic that stops at the top.** Then stop counting attempts as
-  well.
+* **Test the limit before each step, or use arithmetic that stops at the top.** Then stop counting attempts
+  as well. A test after the doubling is too late when "no limit" is written as the largest number: the first
+  version of the example above then waited -1 306 346 hours at attempt 37, and a property test found it.
 * **Refuse a duration from outside before you convert it**: a TTL, a header, a query value. In Go,
   `time.Duration(seconds) * time.Second` wraps without a word.
 * **A float needs a test that NaN fails.** `NaN < 0` and `NaN > max` are both false. In Rust use
@@ -39,7 +41,8 @@ base.saturating_mul(2u32.saturating_pow(attempt)).min(MAX_WAIT)
 * **Rust panics on `Instant + Duration` and on `Duration` multiplication.** Use `checked_add` and
   `saturating_mul`. "For ever" is `None`, not `Duration::MAX`.
 * **Subtract times so that zero is the floor**: `saturating_duration_since`. A clock can go backwards.
-* **Test attempts 0, 1, 40, 64 and the largest integer.**
+* **Test attempts 0, 1, 40, 64 and the largest integer**, each with a small limit and with the largest one.
+  The law to check is `min(first * 2^n, limit)`, computed with big numbers.
 
 Failure-mode check: **what does this wait at the thousandth attempt, and what does a peer have to send to
 make it zero?**
@@ -1044,7 +1047,7 @@ you cannot name the place you looked, you have not searched. You have assumed.
 ```text
 Signal:   a session-start hook prints "relearn cannot parse the rule library"
 Result:   nobody acts for five days; every session runs on rules five days stale
-Control:  `relearn lint` fails CI on an unheld recurrence, and has always been acted on
+Control:  the push gate runs `relearn verify`, and refuses the push while a layer is stale
 ```
 
 * **Attach a consequence, or stop emitting the signal.** A correct signal that changes nothing is
@@ -1052,6 +1055,9 @@ Control:  `relearn lint` fails CI on an unheld recurrence, and has always been a
 * **The consequence is what makes a signal a control.** Make it a state change: exit non-zero,
   fail the build, block the write, refuse the push. Until then the signal describes a problem. Do
   not count it as coverage.
+* **Run it on a bad case, and read the exit code.** This rule once named `relearn lint` as the control for a
+  rule that recurs while only prose holds it. On 2026-12-23 the gate's `lint --deny error` printed ten such
+  rules as warnings and ended with 0. The oldest had waited three months.
 * **Fire it on an event that already happens**: a commit, a push, a build, a test run. A gate that
   someone must remember to run is the same defect one level up. The gate that would have caught
   this rule's incident existed, and nobody ran it. If what fires it is a person's intention,
@@ -1206,4 +1212,4 @@ Failure-mode check: **what else in this system can produce the string my check a
 * `[R:guarantee-needs-a-reader]`: same family. That rule fires when nothing enforces the claim; this
   one fires when something does and accepts the wrong evidence.
 
-<!-- relearn:generated v0.1.0 sha256=52ea9f43322dadfdf6459b02cf7b3f6a0fe4050ab8f72e6bcd6b329973187f90 rules=R:a-wait-is-capped-before-it-grows,R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=d15d4014ee4a202b3078e31b594bdc4d0bcf1b579aa8bcd7eb1a830b446d258c rules=R:a-wait-is-capped-before-it-grows,R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact -- DO NOT EDIT; regenerate with `relearn build` -->

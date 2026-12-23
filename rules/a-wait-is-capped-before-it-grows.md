@@ -19,9 +19,10 @@ many failures in a row, which is when a tight loop does the most harm.
 
 ```go
 func wait(attempt uint) time.Duration {
-	d := base
+	d := min(base, maxWait)
 	for range attempt {
-		if d *= 2; d >= maxWait { return maxWait }   // the test is inside the growth
+		if d > maxWait/2 { return maxWait }   // the test comes before the growth
+		d *= 2
 	}
 	return d
 }
@@ -31,8 +32,9 @@ func wait(attempt uint) time.Duration {
 base.saturating_mul(2u32.saturating_pow(attempt)).min(MAX_WAIT)
 ```
 
-* **Test the limit at each step, or use arithmetic that stops at the top.** Then stop counting attempts as
-  well.
+* **Test the limit before each step, or use arithmetic that stops at the top.** Then stop counting attempts
+  as well. A test after the doubling is too late when "no limit" is written as the largest number: the first
+  version of the example above then waited -1 306 346 hours at attempt 37, and a property test found it.
 * **Refuse a duration from outside before you convert it**: a TTL, a header, a query value. In Go,
   `time.Duration(seconds) * time.Second` wraps without a word.
 * **A float needs a test that NaN fails.** `NaN < 0` and `NaN > max` are both false. In Rust use
@@ -40,7 +42,8 @@ base.saturating_mul(2u32.saturating_pow(attempt)).min(MAX_WAIT)
 * **Rust panics on `Instant + Duration` and on `Duration` multiplication.** Use `checked_add` and
   `saturating_mul`. "For ever" is `None`, not `Duration::MAX`.
 * **Subtract times so that zero is the floor**: `saturating_duration_since`. A clock can go backwards.
-* **Test attempts 0, 1, 40, 64 and the largest integer.**
+* **Test attempts 0, 1, 40, 64 and the largest integer**, each with a small limit and with the largest one.
+  The law to check is `min(first * 2^n, limit)`, computed with big numbers.
 
 Failure-mode check: **what does this wait at the thousandth attempt, and what does a peer have to send to
 make it zero?**

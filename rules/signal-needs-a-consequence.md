@@ -24,7 +24,7 @@ adversary = "A config file carrying a TODO placeholder, then .githooks/pre-push,
 ```text
 Signal:   a session-start hook prints "relearn cannot parse the rule library"
 Result:   nobody acts for five days; every session runs on rules five days stale
-Control:  `relearn lint` fails CI on an unheld recurrence, and has always been acted on
+Control:  the push gate runs `relearn verify`, and refuses the push while a layer is stale
 ```
 
 * **Attach a consequence, or stop emitting the signal.** A correct signal that changes nothing is
@@ -32,6 +32,9 @@ Control:  `relearn lint` fails CI on an unheld recurrence, and has always been a
 * **The consequence is what makes a signal a control.** Make it a state change: exit non-zero,
   fail the build, block the write, refuse the push. Until then the signal describes a problem. Do
   not count it as coverage.
+* **Run it on a bad case, and read the exit code.** This rule once named `relearn lint` as the control for a
+  rule that recurs while only prose holds it. On 2026-12-23 the gate's `lint --deny error` printed ten such
+  rules as warnings and ended with 0. The oldest had waited three months.
 * **Fire it on an event that already happens**: a commit, a push, a build, a test run. A gate that
   someone must remember to run is the same defect one level up. The gate that would have caught
   this rule's incident existed, and nobody ran it. If what fires it is a person's intention,
