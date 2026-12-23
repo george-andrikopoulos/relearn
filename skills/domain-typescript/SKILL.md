@@ -1,6 +1,6 @@
 ---
 name: domain-typescript
-description: "Engineering discipline for working in typescript. Covers: a bundler strips types it never checks; a discriminated union ends in never; a response is unknown until parsed; any as and bang switch the checker off; brand a domain identifier; test the javascript you ship"
+description: "Engineering discipline for working in typescript. Covers: a bundler strips types it never checks; a declaration depends on what it names; a discriminated union ends in never; a response is unknown until parsed; a type over a union says if it distributes; an optional property says if undefined fits; any as and bang switch the checker off; brand a domain identifier; each export names its types; test the javascript you ship"
 ---
 
 # domain: typescript rules
@@ -17,7 +17,8 @@ bundles and runs.
   the file open.
 * **`"strict": true`, plus two flags that it does not include**: `noUncheckedIndexedAccess`
   (an array element or record lookup is `T | undefined`, which is what it is at runtime) and
-  `exactOptionalPropertyTypes` (an optional property may be absent, not set to `undefined`).
+  `exactOptionalPropertyTypes` (an optional property may be absent, not set to `undefined`:
+  `[R:an-optional-property-says-if-undefined-fits]`).
   Without `strictNullChecks` every type silently includes `null` and `undefined`, and most of
   the other rules in this set hold nothing.
 * **Write `strict` down.** It is on by default since TypeScript 6 and was off in 5, so without it the same
@@ -35,6 +36,37 @@ This is `[R:guarantee-needs-a-reader]` for a language whose reader is optional b
 `[R:a-type-hint-is-checked-or-it-is-a-comment]` is the same rule in Python.
 
 Failure-mode check: **if I introduce a type error now, which command in the gate fails?**
+
+## Ship every type that your declaration files name [R:a-declaration-depends-on-what-it-names]
+
+> Written down from Commits socket.io 07cbe151; vite 57916a476; material-ui 135d00a409; polaris ef4d6da91; vue core 11c2ad4a; astro 70b0246d4 (message only); hono eb9c1126; nest 40adeb15f; solid fb4e637a; TanStack query be3746f06 -- read 2026-12-23.
+
+A declaration file is code for the user's compiler. What it imports must be installed on the user's machine.
+
+```ts
+// node_modules/lib-dep/dist/index.d.ts, where nothing installs the types of "ws"
+import type { Socket } from "ws";
+export declare function connect(): Socket;
+
+connect().anything.at.all;      // in the user's code
+```
+
+With `skipLibCheck: false` this gave `TS2307: Cannot find module 'ws'`. With `skipLibCheck: true` it
+compiled without a word, because `Socket` had become `any`. This ran with TypeScript 7.1.2.
+
+* **Put `@types/x` in `dependencies`** when a declaration names a type of `x`. It is not a development tool.
+* **Make it an optional peer dependency** when the user should choose the version, as vite does for
+  `@types/node`.
+* **Or do not name it.** hono wrote the few members out, so that its types need no DOM library.
+* **Look for what you did not write**: a `/// <reference types>` that the compiler added, and re-exports of a
+  file that `stripInternal` emptied.
+* **Test the package from outside.** Run `npm pack`, install the file in an empty project, and run `tsc` with
+  `skipLibCheck: false`. Inside your own repository every development package is there.
+
+Failure-mode check: **for each import in the published `.d.ts` files, which entry of `package.json` installs
+it for the user?**
+
+The same test for the code is `[R:test-the-javascript-you-ship]`.
 
 ## States are a discriminated union, and every switch over one ends in a never check [R:a-discriminated-union-ends-in-never]
 
@@ -113,6 +145,70 @@ const user = User.parse(await res.json());   // throws, naming the field, if the
 Failure-mode check, for every value that entered from outside: **what ran on the data itself
 before the program trusted its type?**
 
+## Decide whether a type goes over a union member by member [R:a-type-over-a-union-says-if-it-distributes]
+
+> Written down from Commits TanStack query f6d92a7a7, router a9d23a46f; vue core 0695c69e; angular e441ff44b4 -- read 2026-12-23.
+
+`Omit` sees the union as one object and keeps only the common properties. A conditional type on a bare
+parameter does the opposite: it runs once for each member.
+
+```ts
+type Result =
+  | { status: "ok"; id: string; data: number }
+  | { status: "failed"; id: string; error: string };
+
+type Plain = Omit<Result, "id">;                    // { status: "ok" | "failed" }: data is gone
+
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+type Kept = DistributiveOmit<Result, "id">;         // still two members, still narrows
+
+type Each<T>  = T extends string ? { text: T } : { value: T };       // a union of boxes
+type Whole<T> = [T] extends [string] ? { text: T } : { value: T };   // one box of a union
+```
+
+* **Use a distributive form for a union with a tag.** `Pick`, `Omit` and `interface X extends Omit<...>` all
+  flatten it. A mapped type over `keyof T`, such as `Partial`, keeps the members.
+* **Put both sides in square brackets when the union belongs to the value**, as in
+  `FormControl<string | number>`.
+* **Expect `never` from `never`.** A distributive type has no member to run on, so `Each<never>` is `never`.
+* **Write a type test with a union in it.** With a single type both forms look right.
+
+Failure-mode check: **what does this type give for `A | B`, and is that what the value is?**
+
+A tagged union is worth keeping for `[R:a-discriminated-union-ends-in-never]`.
+
+## Write `?: T | undefined` in a public type when undefined is allowed [R:an-optional-property-says-if-undefined-fits]
+
+> Written down from Commits radix-ui primitives 4a49a343; react-router fc85db63; floating-ui 73c1f762; better-auth 2f6ca3f37; typescript-eslint 716b7833e; TanStack query 6c067817d; redux-toolkit ff237714 -- read 2026-12-23.
+
+`timeout?: number` says that the property may be missing. Whether it may also be there with the value
+`undefined` depends on a flag of the **caller's** project.
+
+```ts
+interface Options { timeout?: number; label?: string | undefined }
+declare const given: number | undefined;
+
+start({ label: undefined });    // compiles everywhere
+start({ timeout: given });      // error TS2379 for a caller with exactOptionalPropertyTypes
+
+({ ...{ timeout: 30 }, ...{ timeout: undefined } }).timeout        // undefined, not 30
+```
+
+* **In a type that others import, write `?: T | undefined`** wherever `undefined` means the same as missing.
+  Without the flag the two forms are equal, so nobody loses anything.
+* **Write `?: T` only when the two differ**, as in a patch, where missing means "leave it" and a value of
+  `undefined` would mean "clear it".
+* **Turn the flag on in the library itself.** Only then does its own gate see what those callers see.
+* **Fill defaults by destructuring**: `const { timeout = 30 } = options` gave 30 for missing and for
+  `undefined`. A spread of the options over the defaults did not.
+* **To pass a value on, leave the property out**: `...(n !== undefined && { timeout: n })` compiles under the
+  flag.
+
+Failure-mode check: **what happens when a caller passes this property with the value `undefined`, in the types
+and at run time?**
+
+The flag itself is in `[R:a-bundler-strips-types-it-never-checks]`.
+
 ## `any`, `as` and `!` switch the checker off where they appear: use unknown and narrow [R:any-as-and-bang-switch-the-checker-off]
 
 Each of the three is the programmer telling the checker to stop:
@@ -176,6 +272,34 @@ export function UserId(s: string): UserId {
 Failure-mode check, for every primitive in a signature: **if a caller swaps two of these
 arguments, does it still compile?**
 
+## Name the types in every entry of `exports` [R:each-export-names-its-types]
+
+> Written down from Commits jose 5a6d8f0; effect 713e29a37; hono 26084dbd; svelte eaa9ffa33; shoelace 0e77d8a4; angular da056a1fe2; sequelize 23a0cb45; socket.io 605de78d; deno d1cdf65b1 (message only) -- read 2026-12-23.
+
+Once `package.json` has `exports`, a modern resolver no longer reads the `types` field at the top.
+
+```json
+{ "types": "./dist/index.d.ts",
+  "exports": { ".": { "import": "./dist/esm.js" } } }
+```
+
+Under `nodenext` the import gave `TS7016: Could not find a declaration file`, and the compiler added that
+there are types which it could not reach through `exports`. The old resolver found them.
+
+* **Put `types` into each entry, and put it first.** Conditions are tried in order. TypeScript 5.9 and 7.1
+  still found it when it stood last in my test, but Deno needed a special case for such packages.
+* **Do it for every sub-path**, patterns such as `"./locales/*"` too.
+* **Write the extension inside declaration files.** With `export * from "./thing"` in the `.d.ts` the name was
+  missing under `nodenext` (`TS2305`), and `skipLibCheck` hid the reason. Under `bundler` it worked.
+* **Give each format its own declarations** when you ship both: `import` with `.d.mts`, `require` with
+  `.d.cts`. One ES module declaration for both gave `TS1471` on `require` under `node16`.
+* **Check the packed file**: `npx @arethetypeswrong/cli --pack .` reported this package as "No types" for
+  `node16` and `bundler`, and as fine for `node10`.
+
+Failure-mode check: **does each entry of `exports` resolve to types under `nodenext` and under `bundler`?**
+
+What Node itself loads is `[R:test-the-javascript-you-ship]`.
+
 ## Tests and type checks run against the module resolution and the output that production runs [R:test-the-javascript-you-ship]
 
 `[R:verify-through-production-path]`: in a TypeScript project the production path is the
@@ -208,4 +332,4 @@ So:
 Failure-mode check: **which file and which resolver does production load — and did any test go
 through them?**
 
-<!-- relearn:generated v0.1.0 sha256=8088dc3b824ee1cb130fed4f613788cbf7f7c5873de76fec288b38c35f8a0e0e rules=R:a-bundler-strips-types-it-never-checks,R:a-discriminated-union-ends-in-never,R:a-response-is-unknown-until-parsed,R:any-as-and-bang-switch-the-checker-off,R:brand-a-domain-identifier,R:test-the-javascript-you-ship -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=14e180ccc4e11e04d8dbe89ba2bf942dc48cd4f521aa0ad431dca9904afb0554 rules=R:a-bundler-strips-types-it-never-checks,R:a-declaration-depends-on-what-it-names,R:a-discriminated-union-ends-in-never,R:a-response-is-unknown-until-parsed,R:a-type-over-a-union-says-if-it-distributes,R:an-optional-property-says-if-undefined-fits,R:any-as-and-bang-switch-the-checker-off,R:brand-a-domain-identifier,R:each-export-names-its-types,R:test-the-javascript-you-ship -- DO NOT EDIT; regenerate with `relearn build` -->

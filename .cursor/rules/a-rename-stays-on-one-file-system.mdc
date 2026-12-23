@@ -1,0 +1,34 @@
+---
+description: Make the temporary file in the folder where it will end, because a rename cannot cross file systems (Writing a temporary file in the system's temporary folder and renaming it to its place, which fails where the two are on different file systems, as in a container or with /tmp in memory)
+globs: 
+alwaysApply: false
+---
+
+# Make the temporary file in the folder where it will end, because a rename cannot cross file systems [R:a-rename-stays-on-one-file-system]
+
+> Written down from Commits zed 6bd235c1a; pocketbase 7a3223e; tauri fd125f7; ollama 88738b3 -- read 2026-12-23.
+
+```text
+wrong:  tmp = new file in /tmp;            write tmp;  rename(tmp, /data/config.json)
+right:  tmp = new file in /data;           write tmp;  rename(tmp, /data/config.json)
+```
+
+On Linux the first form gave `rename /tmp/x.part /dev/shm/x: invalid cross-device link`. It works on the machine
+of the author, where both are one disk.
+
+* **Make the temporary file beside its target**: `os.CreateTemp(filepath.Dir(target), ...)` in Go,
+  `NamedTempFile::new_in(dir)` in Rust. It also has room there if the target has.
+* **For a whole folder, keep a `staging` folder inside the data folder.** zed and pocketbase did that. Leave it
+  out of backups and listings.
+* **A fallback that copies is not a rename.** A reader can see half of the file. Copy to a temporary name beside
+  the target, sync it, and rename that.
+* **Do not hide the error.** `EXDEV`, or `ErrorKind::CrossesDevices`, says what is wrong. "File not found" sends
+  people the wrong way.
+* **Remove what an interrupted run left behind**, at the start, by its name pattern.
+* **Test with a target on another file system.** In a Linux container, `/dev/shm` is one.
+
+Failure-mode check: **are these two paths on one file system on every machine, also with a mounted volume?**
+
+What must be synced before and after the rename is `[R:a-file-is-on-disk-before-its-name-points-to-it]`.
+
+<!-- relearn:generated v0.1.0 sha256=0c46465222e7e23af18aedab99e1ee0ecad988ff6bc1737460f9cbfc68dd5609 rules=R:a-rename-stays-on-one-file-system -- DO NOT EDIT; regenerate with `relearn build` -->

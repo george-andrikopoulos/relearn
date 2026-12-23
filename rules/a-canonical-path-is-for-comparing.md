@@ -2,7 +2,7 @@
 tag = "R:a-canonical-path-is-for-comparing"
 title = "Do not canonicalize a path that you will show, store or hand on"
 error_class = "Calling canonicalize only to make a path absolute, so that symbolic links are replaced, a file that does not exist yet is an error, and on Windows a path with \\\\?\\ in front reaches a tool or a user"
-home = { kind = "domain", name = "rust" }
+home = { kind = "domain", name = "rust-std" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits starship 1a8aa96b; alacritty 7dc4062; wezterm 57b10ac0; bevy 920e77bc3, 9bcaad7b4; zed a51d23c93, 356954103; cargo d82b59696; nushell e925073e7, 5e7b65051; ruff 3d4b0559f; deno d5355821c; helix d04288e0 -- read 2026-12-23"

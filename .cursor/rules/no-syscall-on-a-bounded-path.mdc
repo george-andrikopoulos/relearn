@@ -8,6 +8,8 @@ alwaysApply: false
 
 > Written for the rust and java audiences.
 
+> Written down from Linux seccomp(2) and vdso(7); a filter run on kernel 6.6.114 with the TSC clocksource -- run 2026-12-23, for what was added that day.
+
 Which calls on a path enter the kernel cannot be read from the source. Nothing about the
 spelling distinguishes a syscall from a function call.
 
@@ -30,6 +32,16 @@ clock_gettime(CLOCK_MONOTONIC, &ts);  // clocksource TSC: vDSO, no syscall
   TSC. With the clocksource at HPET or `acpi_pm`, the same call traps, and costs a microsecond or
   more. Read `/sys/devices/system/clocksource/*/current_clocksource`. A timestamp taken per
   message is the commonest way this lands on a hot path.
+* **Let a seccomp filter find the calls in a test.** After the warm-up, install a filter on the thread that
+  allows only `exit` and kills the process for anything else. Then run the path. The filter must test `arch`
+  first. It must kill, and not return an error: with `SECCOMP_RET_ERRNO` a `write` failed and nobody saw it.
+
+  ```text
+  passed   arithmetic, clock_gettime(CLOCK_MONOTONIC) with the TSC, an uncontended mutex, malloc(64)
+  killed   clock_gettime(CLOCK_THREAD_CPUTIME_ID), malloc(1 MB), write
+  ```
+
+  It sees only the branches that ran, and it does not see a page fault.
 * **Take the timestamp once and pass it.**
 * **Format and hand off a log line; never write from the path.** A log call that formats and
   writes is a write syscall. It blocks if the sink is a pipe or a full buffer. Batch and defer
@@ -51,4 +63,4 @@ Failure-mode check: **which of the calls on this path enters the kernel, and wha
 know that?** If the answer is that it looks like a library call, nothing has been established.
 The clock is the one that will be wrong.
 
-<!-- relearn:generated v0.1.0 sha256=b51096ef34eb399db45ea2021d702a4b408004fd9dcb44a9c0ba6da008f166d7 rules=R:no-syscall-on-a-bounded-path -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=70a03432299befdc49df69b14e6cc73e7f2256a29987f57fef8e1f1a28eeeeff rules=R:no-syscall-on-a-bounded-path -- DO NOT EDIT; regenerate with `relearn build` -->

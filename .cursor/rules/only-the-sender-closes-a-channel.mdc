@@ -30,7 +30,8 @@ alwaysApply: false
 * **Make `Close` safe to call twice** with `sync.Once`. Teardown is retried after a partial failure, and
   the second `close(ch)` panics. moby, minio and traefik each had this.
 * **When a channel is closed, `return` or use a label.** A `break` inside `select` leaves only the
-  `select`, and the loop then spins on zero values (prometheus 240ced237, moby f138a5bba9).
+  `select`, and the loop then spins on zero values (prometheus 240ced237, moby f138a5bba9). The general rule is
+  `[R:a-loop-exit-names-what-it-leaves]`.
 * **A nil channel disables a `select` case** — useful deliberately, a hang accidentally.
 * **Every blocking send or receive has an exit**: a `select` that also watches `ctx.Done()`
   (`[R:a-context-is-passed-and-honoured]`).
@@ -39,4 +40,4 @@ alwaysApply: false
 Failure-mode check, for every channel: **who closes it, and what happens to each goroutine
 blocked on it if the other side has already gone?**
 
-<!-- relearn:generated v0.1.0 sha256=04e25d46aed7a25a457171b1e7299bed9f7c7c64f6d5eb10028fdbbd7fbbb470 rules=R:only-the-sender-closes-a-channel -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=43bc2fd08da47a96bf196f1b0c8a78cd3e059302b0ff17b6faf387480a2330bc rules=R:only-the-sender-closes-a-channel -- DO NOT EDIT; regenerate with `relearn build` -->

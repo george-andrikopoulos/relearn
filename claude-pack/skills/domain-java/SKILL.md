@@ -1,6 +1,6 @@
 ---
 name: domain-java
-description: "Engineering discipline for working in java. Covers: a case change names its locale; a map function leaves the map alone; a permit is given back once on every path; a repeating task catches its own errors; a speculated path deoptimises when the input changes; a view is not a copy; a wrapper type is not free here; an interrupt is passed on; close what you open; design for inheritance or forbid it; elapsed time is a nanotime difference; equality is one contract; exceptions name what failed; identity is not equality for boxes; no reference to internals escapes; null is not a value; publish safely or not at all; seal the alternatives; serializable is a second constructor"
+description: "Engineering discipline for working in java. Covers: a case change names its locale; a map function leaves the map alone; a permit is given back once on every path; a repeating task catches its own errors; a speculated path deoptimises when the input changes; a view is not a copy; a wrapper type is not free here; an int sum wraps without a word; an interrupt is passed on; close what you open; design for inheritance or forbid it; elapsed time is a nanotime difference; equality is one contract; exceptions name what failed; identity is not equality for boxes; no reference to internals escapes; null is not a value; publish safely or not at all; seal the alternatives; serializable is a second constructor"
 ---
 
 # domain: java rules
@@ -289,6 +289,38 @@ that is true, the cost is dynamic and must be measured rather than assumed.
 Failure-mode check, before wrapping a primitive on a path with a budget: **does this
 object still exist after the JIT has finished, and what told me?** "It is just a wrapper"
 is the Rust answer, and it is the one that does not transfer.
+
+## Widen before you multiply or add, and test a limit by subtraction [R:an-int-sum-wraps-without-a-word]
+
+> Written down from Commits tomcat 05de4e7a6f; lettuce 3acddf50, d87474ff; lucene 8506598d7a; flink ea273d29db; pulsar aed1fec3b9 -- read 2026-12-23.
+
+Java integers wrap without an error. The type you assign to does not matter, only that of the operands.
+
+```java
+long ms = days * 24 * 60 * 60 * 1000;            // int days = 30 gives -1702967296
+long ms = (long) days * 24 * 60 * 60 * 1000;     // 2592000000
+
+if (end + count > limit) grow();                 // false when the sum wrapped: -1794967296
+if (count > limit - end) grow();                 // true
+
+long wait = Math.min((long) (1000 * Math.pow(2, 70)) + 500, 60_000);     // negative
+```
+
+* **Cast the first operand, not the result.** `(long) (a * b)` widens after the damage.
+* **Compare by subtraction** when both sides are known not to be negative.
+* **Treat `Integer.MAX_VALUE` as "no limit".** Adding 5 to that setting gave a negative limit, which even an
+  empty queue exceeds (lettuce 3acddf50).
+* **Cap a delay before you add to it** (`[R:a-wait-is-capped-before-it-grows]`). A cast from `double` stops at
+  the maximum, and the next addition wraps.
+* **Use `Math.addExact`, `multiplyExact` and `toIntExact`** where a wrap is a bug. They throw. A plain
+  `(int) (1L << 32)` is 0.
+* **Never compare by `x - y`.** It sorted 2000000000 before -2000000000. Write `Integer.compare`.
+* **Use `Math.floorMod` for a slot from a hash.** `Math.abs(Integer.MIN_VALUE)` is negative.
+* **Let `Duration` and `TimeUnit` do the units**, and test with the largest setting you accept.
+
+Failure-mode check: **with the largest values that can arrive here, is every step still in range?**
+
+This ran on JDK 25. Go says the same in `[R:an-integer-conversion-wraps-silently]`.
 
 ## When you catch an interrupt, throw it on or set the flag again [R:an-interrupt-is-passed-on]
 
@@ -828,4 +860,4 @@ serializable.
 Failure-mode check, before adding the interface: **what does this class's constructor check,
 and am I content for a byte stream to skip it?**
 
-<!-- relearn:generated v0.1.0 sha256=8f64aaba0913a42efc3291a9076d307c3cf500b8cda1a5f4bde06c81365d7f70 rules=R:a-case-change-names-its-locale,R:a-map-function-leaves-the-map-alone,R:a-permit-is-given-back-once-on-every-path,R:a-repeating-task-catches-its-own-errors,R:a-speculated-path-deoptimises-when-the-input-changes,R:a-view-is-not-a-copy,R:a-wrapper-type-is-not-free-here,R:an-interrupt-is-passed-on,R:close-what-you-open,R:design-for-inheritance-or-forbid-it,R:elapsed-time-is-a-nanotime-difference,R:equality-is-one-contract,R:exceptions-name-what-failed,R:identity-is-not-equality-for-boxes,R:no-reference-to-internals-escapes,R:null-is-not-a-value,R:publish-safely-or-not-at-all,R:seal-the-alternatives,R:serializable-is-a-second-constructor -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=8ca0a5d319d71f110a1bc45763aa5cf774477b73bde1d93562fd053b9eb5246c rules=R:a-case-change-names-its-locale,R:a-map-function-leaves-the-map-alone,R:a-permit-is-given-back-once-on-every-path,R:a-repeating-task-catches-its-own-errors,R:a-speculated-path-deoptimises-when-the-input-changes,R:a-view-is-not-a-copy,R:a-wrapper-type-is-not-free-here,R:an-int-sum-wraps-without-a-word,R:an-interrupt-is-passed-on,R:close-what-you-open,R:design-for-inheritance-or-forbid-it,R:elapsed-time-is-a-nanotime-difference,R:equality-is-one-contract,R:exceptions-name-what-failed,R:identity-is-not-equality-for-boxes,R:no-reference-to-internals-escapes,R:null-is-not-a-value,R:publish-safely-or-not-at-all,R:seal-the-alternatives,R:serializable-is-a-second-constructor -- DO NOT EDIT; regenerate with `relearn build` -->

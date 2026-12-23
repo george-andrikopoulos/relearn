@@ -17,8 +17,8 @@ incident = "Codification-dated, not single-incident: written 2026-12-21 with the
 * **A bashism inside a condition fails quietly.** The error goes to stderr and the test is just false.
 * **Know which bash.** macOS ships 3.2, with no `mapfile`, no associative arrays and no
   `inherit_errexit`. Check `BASH_VERSINFO` at the top if you need more.
-* **`grep`, `sed -i`, `date -d`, `readlink -f` and `stat` differ too**, between GNU and BSD. The shell is
-  the smaller half of portability.
+* **`grep`, `sed -i`, `date -d`, `readlink -f` and `stat` differ too**, between GNU, BSD and BusyBox. The
+  shell is the smaller half of portability (`[R:a-tool-has-many-authors]`).
 * **A CRLF in the first line asks for an interpreter that does not exist**, and the message names the
   script. Pin the endings (`[R:pin-eol-for-executable-text]`).
 

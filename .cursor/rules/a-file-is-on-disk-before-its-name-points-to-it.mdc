@@ -35,7 +35,8 @@ write and sync the marker       only now may anything say "use data"
 Failure-mode check: **if the power went now, which names on the disk would point to something that is
 not there?**
 
+The temporary file has to be on the same file system: `[R:a-rename-stays-on-one-file-system]`.
 The shell form, for readers and not for power cuts, is `[R:a-redirect-empties-its-target-first]`.
 `[R:a-state-is-recorded-before-it-is-announced]` is the same order in memory.
 
-<!-- relearn:generated v0.1.0 sha256=249788f5a5361e2c141a6fca138523eb53be5df16970e8341787f444d5466852 rules=R:a-file-is-on-disk-before-its-name-points-to-it -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=602b030576b560234249fba933b4e7f512a2e6626d4a591ef180e336cbb6cf12 rules=R:a-file-is-on-disk-before-its-name-points-to-it -- DO NOT EDIT; regenerate with `relearn build` -->

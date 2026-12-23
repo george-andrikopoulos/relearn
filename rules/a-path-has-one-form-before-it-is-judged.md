@@ -5,7 +5,7 @@ error_class = "Deciding access on the raw path or on another decoding of it than
 home = { kind = "domain", name = "http-api" }
 created = "2026-12-23"
 origin = "codified"
-source = "Commits caddy 4ec5a5c3; astro bf9e6f9c1, 492e95f87, f38dec76a; vault e1c728322; consul d9206fc7e, 17874a546; keycloak 725d8aec32, 372cbab5c3; authelia 664d65d7f; vite 813ddd615; fasthttp 634ef44; authentik a751bc2b9 -- read 2026-12-23"
+source = "Commits caddy 4ec5a5c3; astro bf9e6f9c1, 492e95f87, f38dec76a; vault e1c728322; consul d9206fc7e, 17874a546; keycloak 725d8aec32, 372cbab5c3; authelia 664d65d7f; vite 813ddd615; fasthttp 634ef44; authentik a751bc2b9; envoy 0aea250f89 -- read 2026-12-23"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Nine projects had fixed it. Both bypasses below were run, in Express 5.3.0 and Fastify 5.12.10."
 +++
@@ -32,7 +32,10 @@ Fastify 5 is exact about capitals and decodes the path: a check on `req.url` let
   part once.
 * **A proxy and the service behind it are two readers.** A rule in the proxy for `/admin` protects only
   the spellings that the proxy knows, so the service checks again.
-* **A file path is resolved and then compared** with the root that it must stay in, after links.
+* **Decide what `;` means.** Some servers read `/admin;x` as `/admin` with a parameter. Envoy's router could
+  ignore the parameter while its access check still saw it.
+* **A file path is resolved and then compared** with the root that it must stay in, after links
+  (`[R:a-file-tool-checks-the-path-after-its-links]`).
 * **Test each rule with the other spellings**: `/ADMIN`, `/%61dmin`, `//admin`, `/x/../admin`, `/admin/`.
 
 Failure-mode check: **do the check and the router read the same value, or two spellings of it?**

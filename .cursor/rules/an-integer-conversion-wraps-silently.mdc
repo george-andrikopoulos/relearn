@@ -29,6 +29,9 @@ uint32(-1)      // compile error for a constant; for a variable, 4294967295
   offsets, byte totals, nanosecond durations — are `int64` or `uint64` explicitly.
 * **Signed for arithmetic, unsigned for bit patterns.** `uint` subtraction below zero wraps to a
   huge value, so `len(a) - len(b)` on unsigned types is a trap.
+* **The lowest value stays negative.** For `math.MinInt64`, both `-n` and `n / -1` give it back unchanged, with
+  no panic. Take the size as `uint64(-n)`, which is right for it too. pgx printed two minus signs (25eeda2),
+  and Go's own `go/constant` had the division (af824cc606).
 * **`time.Duration` is an `int64` of nanoseconds**: `time.Duration(n) * time.Second` overflows
   past about 292 years, and `time.Second * time.Duration(f)` truncates a float.
 * **Where overflow must be an error**, check it: `math/bits.Add64` and `Mul64` report the carry;
@@ -39,4 +42,4 @@ Money is never a float and never an `int` that can wrap (`[R:money-is-not-a-floa
 Failure-mode check, for every integer conversion: **what is the largest and the most negative
 value that can arrive here, and does the target type hold both?**
 
-<!-- relearn:generated v0.1.0 sha256=54343c3c9cddec7f70714910f051abafa55a568f5045670810afd35a51740125 rules=R:an-integer-conversion-wraps-silently -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=7908c5cc284317f82dc652208fee49ab0b36b3bff1c715392482b2f2cc0847fc rules=R:an-integer-conversion-wraps-silently -- DO NOT EDIT; regenerate with `relearn build` -->

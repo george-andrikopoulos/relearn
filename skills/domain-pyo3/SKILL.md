@@ -1,6 +1,6 @@
 ---
 name: domain-pyo3
-description: "Engineering discipline for working in pyo3. Covers: a boundary crossing is not free; a panic never crosses into python; a pyclass borrow is checked at runtime; a pyclass holding python objects traverses them; a rust error maps to a python exception type; detach from the interpreter for long rust work; never block on a rust lock while attached; parse python input at the pyo3 boundary; ship type stubs with the extension; test the extension through python"
+description: "Engineering discipline for working in pyo3. Covers: a boundary crossing is not free; a long rust call answers ctrl c; a panic never crosses into python; a pyclass borrow is checked at runtime; a pyclass holding python objects traverses them; a pyclass says how it pickles; a rust error maps to a python exception type; a rust thread pool does not survive a fork; detach from the interpreter for long rust work; never block on a rust lock while attached; parse python input at the pyo3 boundary; ship type stubs with the extension; test the extension through python"
 ---
 
 # domain: pyo3 rules
@@ -35,11 +35,48 @@ total = rust_score_all(items)               # one crossing; the loop runs in Rus
 Failure-mode check: **per crossing, how much work runs in Rust compared with what is converted
 on the way in and on the way out?**
 
+## Check for signals in a long Rust call [R:a-long-rust-call-answers-ctrl-c]
+
+> Written for the rust and python audiences.
+
+> Written down from Commits polars f826c32da, ba37f1154; datafusion-python dc0d35a; sail 7a80fc6b; and the design of watchfiles 5f6b76b -- read 2026-12-23.
+
+Python's signal handler only sets a flag. The exception is raised when the main thread runs Python code again,
+and inside Rust it does not.
+
+```rust
+py.detach(|| RT.block_on(async {
+    tokio::pin!(job);
+    loop {
+        match tokio::time::timeout(Duration::from_millis(100), &mut job).await {
+            Ok(v) => return Ok(v),
+            Err(_) => Python::attach(|py| py.check_signals())?,   // Err(KeyboardInterrupt)
+        }
+    }
+}))
+```
+
+With Ctrl-C after 0.3 seconds of a 3 second call, this one stopped after 0.3. A call without the check
+stopped after 3.0, attached or detached. `Python::detach` alone does not help.
+
+* **Call `py.check_signals()?` in every loop that can run for a second**, about ten times a second and not on
+  each item.
+* **Wait in slices.** One `block_on` or `recv` without a limit cannot look at the flag.
+* **Return the error as it is.** It is `KeyboardInterrupt`, or what the user's own handler raised.
+* **Stop the work as well.** Drop the future or set a flag for the workers. Otherwise it goes on unseen.
+* **Check on the main thread.** On another thread `check_signals` does nothing: the worker ran to its end.
+* **Test it**: send the process SIGINT during the call and measure. In a shell's background job SIGINT is
+  ignored, so set `signal.default_int_handler` first.
+
+Failure-mode check: **if the user presses Ctrl-C one second into this call, when does it stop?**
+
+Letting other threads run is `[R:detach-from-the-interpreter-for-long-rust-work]`.
+
 ## A panic in a PyO3 function is a bug, never an error path: return PyResult [R:a-panic-never-crosses-into-python]
 
 > Written for the rust and python audiences.
 
-> Written down from pyo3 0.30.1 API documentation, PanicException, https://docs.rs/pyo3/latest/pyo3/panic/struct.PanicException.html -- read 2026-12-12.
+> Written down from pyo3 0.30.1 API documentation, PanicException, https://docs.rs/pyo3/latest/pyo3/panic/struct.PanicException.html -- read 2026-12-12; extended from commits pydantic-core ea443ba; rpds cfdf53b, read 2026-12-23.
 
 PyO3 catches a panic at the boundary and raises `pyo3_runtime.PanicException`. Its
 documentation says why it is shaped that way: like `SystemExit`, it derives from
@@ -65,6 +102,9 @@ fn parse_port(s: &str) -> PyResult<u16> {
   controls** — `[R:no-unwrap-in-production]`, at a higher price. Indexing with a
   caller-supplied index, narrowing a Python int, arithmetic that overflows in a debug build:
   each needs the checked form and a `?`.
+* **A loop over a `PyDict` panics when Python code changes its size.** A callback that inserted a key gave
+  `PanicException: dictionary changed size during iteration`. Loop over a copy of the items if anything in the
+  body can run Python (pydantic-core ea443ba). A user's `__eq__` can raise as well (rpds cfdf53b).
 * **A panic that remains states that the state is impossible**, and its `expect` message
   names the invariant, because that text is all the Python traceback will carry.
 * **Do not wrap the body in `catch_unwind` to convert the panic.** That turns a bug into an
@@ -168,11 +208,49 @@ impl Emitter {
 Failure-mode check, for every `Py<T>` field: **if the object this points to refers back to the
 struct, who finds the cycle?**
 
+## Give a pyclass its module name and a way to be pickled [R:a-pyclass-says-how-it-pickles]
+
+> Written for the rust and python audiences.
+
+> Written down from Commits safetensors fc64639; pydantic-core f499c73, 334a9b0; polars 0a123e56e; rpds e1e9b24; delta-rs ea570609 (message only); opendal 73bbb8591; tokenizers ea0e39f -- read 2026-12-23.
+
+A `#[pyclass]` cannot be pickled or copied until you say how, and it calls itself `builtins.Name` until you
+name its module.
+
+```rust
+#[pyclass(module = "ext")]
+struct Named { x: u32 }
+
+#[pymethods]
+impl Named {
+    #[new]
+    fn new(x: u32) -> Self { Named { x } }
+    fn __getnewargs__(&self) -> (u32,) { (self.x,) }
+}
+```
+
+Without either: `TypeError: cannot pickle 'builtins.Plain' object`, and `copy.copy` fails too. With
+`__getnewargs__` and no `module`: `PicklingError`, `it's not found as builtins.Unnamed`.
+
+* **Write `module = "..."` on every class**, with the path a user imports it from.
+* **Give `create_exception!` the same path.** With a wrong one, a process pool raised
+  `No module named 'wrong_name'` in the parent, and the worker's error was lost.
+* **Add `__getnewargs__` when `#[new]` takes the state**, and `__reduce__` when it does not.
+* **Pickle the source, not what was built from it.** tokenizers pickled a compiled form, and the copy
+  encoded text in another way (ea0e39f).
+* **If a class must not travel, say so** with a `__reduce__` that raises and names the reason.
+* **Test it through Python**: `pickle.loads(pickle.dumps(x)) == x`, and `copy.copy(x)`, for every class and
+  every exception.
+
+Failure-mode check: **can this object, and each error it raises, come back from a process pool?**
+
+Python's own exceptions are `[R:an-exception-survives-pickling]`.
+
 ## Each Rust error variant maps to a named Python exception type, never to a message string [R:a-rust-error-maps-to-a-python-exception-type]
 
 > Written for the rust and python audiences.
 
-> Written down from PyO3 user guide, Python exceptions, https://pyo3.rs/main/exception.html -- read 2026-12-12.
+> Written down from PyO3 user guide, Python exceptions, https://pyo3.rs/main/exception.html -- read 2026-12-12; extended from commits vortex b34597ed6; polars cf06354f5; pydantic-core 1a17d42, read 2026-12-23.
 
 The Rust side carries its failures as an enum with fields (`[R:errors-name-what-failed]`); the
 Python side should receive the same distinctions as exception types
@@ -205,12 +283,55 @@ impl From<ConfigError> for PyErr {
   PyO3 already converts `std::io::Error` that way.
 * **Carry the values, not only a sentence.** The argument to `new_err` becomes the
   exception's `args`; put the offending value there, so Python can read it without parsing.
+* **An exception from a Python callback goes back as it came.** Give the enum a variant that holds the
+  `PyErr`. After `PyRuntimeError::new_err(e.to_string())` a `KeyboardInterrupt` raised in the callback was an
+  ordinary `RuntimeError` that `except Exception` caught. To add context, make a new error and call
+  `set_cause(py, Some(e))`: the `ZeroDivisionError` was then its `__cause__`.
 * With `From<MyError> for PyErr` in place, `?` converts at the boundary: exposed functions
   return `PyResult<T>` while the core keeps returning `Result<T, MyError>` and never mentions
   Python (`[R:parse-python-input-at-the-pyo3-boundary]`).
 
 Failure-mode check: **can a Python caller handle this failure differently from that one
 without reading the message?**
+
+## Check the process id before using a Rust thread pool or runtime from Python [R:a-rust-thread-pool-does-not-survive-a-fork]
+
+> Written for the rust and python audiences.
+
+> Written down from Commits tokenizers 04a7c15; opendal a0323fd9c; temporal sdk-python ceb70588; obstore 71e873a -- read 2026-12-23.
+
+A static runtime is copied by `fork`, and its threads are not. The child holds a pool that nobody serves.
+
+```rust
+static OWNER: OnceLock<u32> = OnceLock::new();
+
+fn runtime() -> PyResult<&'static Runtime> {
+    let owner = *OWNER.get_or_init(std::process::id);
+    if owner != std::process::id() {
+        return Err(PyRuntimeError::new_err(format!(
+            "ext started its threads in process {owner}; use the spawn start method")));
+    }
+    Ok(&RT)                      // a LazyLock<Runtime>
+}
+```
+
+Without the check, the child hung for ever once the parent had used the pool, with tokio and with rayon. If
+the parent had not used it, the child worked. So a test that forks first finds nothing. This ran on Linux
+with Python 3.14.4 and pyo3 0.30.1.
+
+* **Compare the process id before each use**, and raise a Python exception that names the way out.
+* **Raise, do not panic.** obstore's check panics, and `except Exception` does not catch that
+  (`[R:a-panic-never-crosses-into-python]`).
+* **If the child must work, give it a new pool** or do the work on the calling thread. tokenizers lets the
+  child encode on one thread.
+* **Reach every lock in the child with `try_lock`** when a worker of the parent may have held it.
+* **Start nothing at import.** A pool made at import is lost to every child.
+* **Test it with `multiprocessing.get_context("fork")`**, after one call in the parent, and with a time limit.
+  Since Python 3.14 the default on Linux is `forkserver`, which hides the fault.
+
+Failure-mode check: **if the parent has called this once and then forks, what does the child's first call do?**
+
+The Python side is `[R:a-forked-child-has-locks-and-no-threads]`.
 
 ## Rust work that touches no Python object runs detached from the interpreter [R:detach-from-the-interpreter-for-long-rust-work]
 
@@ -250,11 +371,11 @@ fn checksum(py: Python<'_>, data: Vec<u8>) -> u64 {
 Failure-mode check, for every exposed function: **while this runs, can any other Python thread
 make progress — and if not, was that decided?**
 
-## Never block on a Rust lock or one-time initialiser while attached to the interpreter [R:never-block-on-a-rust-lock-while-attached]
+## Never wait for a Rust lock, an initialiser or a worker thread while attached to the interpreter [R:never-block-on-a-rust-lock-while-attached]
 
 > Written for the rust and python audiences.
 
-> Written down from PyO3 user guide, FAQ and Free-threading, https://pyo3.rs/main/faq.html and https://pyo3.rs/main/free-threading.html -- read 2026-12-12.
+> Written down from PyO3 user guide, FAQ and Free-threading, https://pyo3.rs/main/faq.html and https://pyo3.rs/main/free-threading.html -- read 2026-12-12; extended from commits qiskit 2440bbb99, a58029e23; Daft 10f1596c5; polars bace552ec, fd4ddde70, 32e7ee9f9, 9398fe91b; obstore 62f8487; vortex cca42a9d3; safetensors 5161af8, read 2026-12-23.
 
 Two locks, two threads, opposite order — the classic deadlock, with the interpreter as one of
 the locks. Thread A is attached and takes a Rust lock, or starts a `OnceLock` initialiser.
@@ -276,6 +397,20 @@ The interpreter is a lock in a lock hierarchy, and the remedy is ordering:
 * **Better: hold Rust locks only around Rust work.** Detach first
   (`[R:detach-from-the-interpreter-for-long-rust-work]`), lock, compute, unlock, re-attach. The
   interpreter and the lock are then never held together, and the order question disappears.
+
+Waiting for a pool is the same wait, and it was the fault found most often in the PyO3 projects read
+(qiskit, Daft, polars, obstore, vortex). The workers need the interpreter, and the caller keeps it:
+
+```rust
+// hangs for ever: the caller is attached while the workers try to attach
+(0..n).into_par_iter().map(|i| Python::attach(|py| f.call1(py, (i,)))).collect()
+
+// works: detach around the whole parallel part
+py.detach(|| (0..n).into_par_iter().map(|i| Python::attach(|py| f.call1(py, (i,)))).collect())
+```
+
+* **Detach around every `par_iter`, `block_on`, `join` and `recv`** whose work can reach Python, also through
+  a callback or a logger. This hung with rayon on Python 3.14.4 and pyo3 0.30.1.
 
 A free-threaded build removes the GIL but not attachment, and PyO3's free-threading guide gives
 the same tools for the same cycle. There a wait inside the initialiser is harmless, and a garbage
@@ -392,4 +527,4 @@ Python loads.
 Failure-mode check: **which line of PyO3-generated code did my tests execute — and did they
 import the module the way a user will?**
 
-<!-- relearn:generated v0.1.0 sha256=8580895a3948a8c8236eb4003bb1d205ffc06bbb013cd91f9aee89539599cb43 rules=R:a-boundary-crossing-is-not-free,R:a-panic-never-crosses-into-python,R:a-pyclass-borrow-is-checked-at-runtime,R:a-pyclass-holding-python-objects-traverses-them,R:a-rust-error-maps-to-a-python-exception-type,R:detach-from-the-interpreter-for-long-rust-work,R:never-block-on-a-rust-lock-while-attached,R:parse-python-input-at-the-pyo3-boundary,R:ship-type-stubs-with-the-extension,R:test-the-extension-through-python -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=95129a4b16d63cfc673d724b808340236d9928edf302b841c9303838a86684ab rules=R:a-boundary-crossing-is-not-free,R:a-long-rust-call-answers-ctrl-c,R:a-panic-never-crosses-into-python,R:a-pyclass-borrow-is-checked-at-runtime,R:a-pyclass-holding-python-objects-traverses-them,R:a-pyclass-says-how-it-pickles,R:a-rust-error-maps-to-a-python-exception-type,R:a-rust-thread-pool-does-not-survive-a-fork,R:detach-from-the-interpreter-for-long-rust-work,R:never-block-on-a-rust-lock-while-attached,R:parse-python-input-at-the-pyo3-boundary,R:ship-type-stubs-with-the-extension,R:test-the-extension-through-python -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -2,7 +2,7 @@
 tag = "R:a-comparator-is-a-total-order"
 title = "A comparator gives one consistent order, or the sort may panic"
 error_class = "Sorting with partial_cmp and a fallback, with a key that changes during the sort, or with a hand-written order that contradicts itself, so that the result is silently out of order or the sort panics"
-home = { kind = "domain", name = "rust" }
+home = { kind = "domain", name = "rust-std" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits hickory-dns dbbd8be3; vector 582fd3cfd; nushell 12f7273ab -- read 2026-12-23"

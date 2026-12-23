@@ -6,7 +6,7 @@ alwaysApply: false
 
 # A migration and its version number commit together, and a shipped one never changes [R:a-migration-runs-whole-or-not-at-all]
 
-> Written down from SQLite Transaction; PostgreSQL 19 documentation, CREATE INDEX; SQLite PRAGMA user_version -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0 and commit discourse 6820622467, 2026-12-23.
+> Written down from SQLite Transaction; PostgreSQL 19 documentation, CREATE INDEX; SQLite PRAGMA user_version -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0 and commit discourse 6820622467, 2026-12-23; for the lock, commits dbmate e1ae745, sea-orm c453c64e, knex e6d5873c, golang-migrate 7208a16, sqlx 0e56a91b and flyway 4a185ebcd, and a run on PostgreSQL 18.7, 2026-12-23.
 
 * **One transaction holds the changes and the new version.** SQLite and PostgreSQL can both roll back
   schema changes. MySQL commits at each one, so there keep one change to a migration.
@@ -16,7 +16,11 @@ alwaysApply: false
   each and refuse to start when a past one has changed.
 * **Refuse a database newer than the program**, with a message that says so. The old program does not know
   what the new columns mean.
-* **Two copies starting together must not both migrate.** Take the write lock, then read the version again.
+* **Two copies starting together must not both migrate.** Take the write lock, then read the version again:
+  a list of pending migrations that was made before the lock is old.
+* **Release that lock on failure too**, and hold it in a session of its own where a migration builds an index
+  `CONCURRENTLY`. That build waits for every open transaction, so with the lock in an open transaction it
+  waited until its timeout. With the lock in an idle session it ran.
 * **Take a backup first, and try restoring it once.** A down-migration cannot bring back a dropped column.
 * **What cannot run in a transaction gets a migration of its own**, written so it can be run again:
   PostgreSQL's `CREATE INDEX CONCURRENTLY`, which can leave an invalid index behind. Start with
@@ -25,4 +29,4 @@ alwaysApply: false
 
 Failure-mode check: **if the power fails at the third statement, what does the next start do?**
 
-<!-- relearn:generated v0.1.0 sha256=ff0eab05eeb3b9758619edad91c1fef23a8595644aaf2135614aac4bc171312b rules=R:a-migration-runs-whole-or-not-at-all -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=1acf2734918573c260b1625b9f140edf9bd88d4b94469184dde2a152209aad21 rules=R:a-migration-runs-whole-or-not-at-all -- DO NOT EDIT; regenerate with `relearn build` -->

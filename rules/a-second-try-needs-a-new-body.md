@@ -2,7 +2,7 @@
 tag = "R:a-second-try-needs-a-new-body"
 title = "Rebuild the request body before each retry"
 error_class = "Sending one http.Request or one io.Reader again after a failed attempt, so that the first attempt has already read it and the second sends an empty body or fails with a length error"
-home = { kind = "domain", name = "go" }
+home = { kind = "domain", name = "go-service" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits rclone 9dfc34699, 4af0c1d90; cockroach 7ade4de6cb; tidb e2d3047ca; caddy a5e7c6e2, d52d0971; go b69f50faef -- read 2026-12-23"

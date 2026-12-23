@@ -6,7 +6,7 @@ home = { kind = "domain", name = "pyo3" }
 applies_to = ["rust", "python"]
 created = "2026-12-12"
 origin = "codified"
-source = "pyo3 0.30.1 API documentation, PanicException, https://docs.rs/pyo3/latest/pyo3/panic/struct.PanicException.html -- read 2026-12-12"
+source = "pyo3 0.30.1 API documentation, PanicException, https://docs.rs/pyo3/latest/pyo3/panic/struct.PanicException.html -- read 2026-12-12; extended from commits pydantic-core ea443ba; rpds cfdf53b, read 2026-12-23"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 as the first of the PyO3 set, the same day `domain-python` was created, because the corpus now carried a Rust and a Python discipline and nothing for the boundary between them. Homed `domain=pyo3` rather than in either language: every error class in the set needs both runtimes, and homing it in `domain-rust` would load the boundary rules on every `.rs` read in projects that never touch Python. `pyo3` is not a language and has no glob, so the home is OnRequest, reached by its skill description or by a project charter naming the skill. This rule leads because the boundary changes what a panic costs: in a Rust binary it ends a thread with a message; across PyO3 it becomes an exception deliberately placed outside the hierarchy Python code catches."
 +++
@@ -35,6 +35,9 @@ fn parse_port(s: &str) -> PyResult<u16> {
   controls** — `[R:no-unwrap-in-production]`, at a higher price. Indexing with a
   caller-supplied index, narrowing a Python int, arithmetic that overflows in a debug build:
   each needs the checked form and a `?`.
+* **A loop over a `PyDict` panics when Python code changes its size.** A callback that inserted a key gave
+  `PanicException: dictionary changed size during iteration`. Loop over a copy of the items if anything in the
+  body can run Python (pydantic-core ea443ba). A user's `__eq__` can raise as well (rpds cfdf53b).
 * **A panic that remains states that the state is impossible**, and its `expect` message
   names the invariant, because that text is all the Python traceback will carry.
 * **Do not wrap the body in `catch_unwind` to convert the panic.** That turns a bug into an

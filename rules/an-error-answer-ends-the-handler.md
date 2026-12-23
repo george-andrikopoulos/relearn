@@ -2,7 +2,7 @@
 tag = "R:an-error-answer-ends-the-handler"
 title = "Return right after you write an error answer"
 error_class = "Writing an error status with http.Error or a helper like it and forgetting the return, so that the handler goes on, does the refused work and adds a second answer to the first"
-home = { kind = "domain", name = "go" }
+home = { kind = "domain", name = "go-service" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits VictoriaMetrics fe022ed79; vault 512398206, 6c9d585fe; prometheus c20c88e0d, 68d0d3eee; caddy c35ba558; syncthing 4dfb9d7c; gitea b6f15c794; mattermost d2a9819b2, 9d06c9de9; go e64f7ef03f -- read 2026-12-23"

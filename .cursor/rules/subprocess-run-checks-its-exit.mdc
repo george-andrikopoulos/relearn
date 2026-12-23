@@ -31,6 +31,8 @@ out = subprocess.run(cmd, check=True, capture_output=True,
   with `shlex.quote` — knowing that it quotes for POSIX shells and not for `cmd.exe`.
 * **Set a `timeout`** on anything that can hang — a network command, a tool waiting for input
   that will never come — and pass `stdin=subprocess.DEVNULL` to a child that should not read.
+  The timeout kills one process: what a shell had started runs on
+  (`[R:a-stopped-command-takes-its-children]`).
 * **Name the interpreter deliberately.** Run Python with `sys.executable`, never `"python"`,
   which is whichever interpreter `PATH` finds first; for any other tool, `shutil.which` makes
   the resolution explicit and testable.
@@ -43,4 +45,4 @@ are not literals, so it marks a place to read, not a mistake.
 Failure-mode check, for every external command: **if this exits non-zero, which line notices —
 and what does a filename with a space do to it?**
 
-<!-- relearn:generated v0.1.0 sha256=4b0643a6d857be2f6364368c45223a7cc35b60476e759ac2ae765d066f9f9745 rules=R:subprocess-run-checks-its-exit -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=12f3cd3f659f044585d935c1b5675aa3373feea36eb29f538da3f99ab682960a rules=R:subprocess-run-checks-its-exit -- DO NOT EDIT; regenerate with `relearn build` -->

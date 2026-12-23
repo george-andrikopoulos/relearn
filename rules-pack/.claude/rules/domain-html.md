@@ -38,6 +38,38 @@ look in high-contrast mode. `role="button"` brings only the announcement, which 
 
 Failure-mode check: **unplug the mouse. Can everything still be reached, seen and pressed?**
 
+## Use start and end, not left and right [R:a-layout-follows-the-text-direction]
+
+> Written down from Commits bootstrap 6258ed42f, a221626eb; material-ui 4d3b1b0eeb; base-ui 8db1aa95e; zag 4cdd554b8; ariakit 1bfcecc8; carbon 1821bd5c7 -- read 2026-12-23.
+
+With `dir="rtl"` text and flex rows turn round by themselves. `left` and `right` do not.
+
+```css
+.badge { position: absolute; inset-inline-end: 0; margin-inline-start: 8px; }
+.icon-next:dir(rtl) { scale: -1 1; }
+```
+
+```js
+const rtl = getComputedStyle(list).direction === "rtl";
+const nextKey = rtl ? "ArrowLeft" : "ArrowRight";
+```
+
+In a bar 400 pixels wide with `dir="rtl"`, `right: 0` put the badge at 380 and `inset-inline-end: 0` at 0.
+
+* **Write `inline-start` and `inline-end`** for margin, padding, border and inset, and `text-align: start`.
+* **Swap the left and right arrow keys in a horizontal list or a grid.** Up and down stay. In a vertical menu
+  only the keys that open and close a submenu change sides.
+* **Read the direction from the element**, not from `document.dir`. That was empty while the element was
+  `rtl` through its parent.
+* **Mirror an icon that points along the text**, such as next or back. Leave a clock, a tick and a logo alone.
+* **Expect `scrollLeft` below zero.** It is 0 at the right edge and went to -50, and setting 50 did nothing.
+* **State `dir` beside `lang` on `<html>`**, and `dir="auto"` on text that a user wrote.
+* **Look at the page once with `dir="rtl"`**, and go through it with the arrow keys.
+
+Failure-mode check: **with `dir="rtl"` on the page, is anything still on the side where it was?**
+
+This was measured in Edge 159.
+
 ## The page works at 320 pixels wide and at 400% zoom, and only wide content scrolls sideways [R:a-layout-holds-at-320-pixels]
 
 ```css
@@ -84,7 +116,8 @@ body { background: var(--page); color: var(--text); }
 * **Leave the root font size alone.** `html { font-size: 62.5% }` or a size in `px` changes or ignores what
   the reader chose.
 * **Support `forced-colors`** by using real borders and native controls. Backgrounds and shadows vanish
-  there.
+  there. Give a shape made of colour a `border: 1px solid transparent`. It is invisible normally, and turned
+  black in Edge with forced colours on (material-ui 3f1a6109bc; bootstrap cdfbb05c3 does it with `outline`).
 * **Give a report a print style**: black on white, no navigation, and `break-inside: avoid` on tables and
   figures.
 
@@ -280,12 +313,49 @@ Failure-mode check, for each input: **does a click on its label put the cursor i
 * **When content changes, move the focus or announce it.** After a page change in a single-page app, focus
   the new heading. After something is deleted, focus its neighbour, since focus otherwise falls back to
   the beginning. For a message use `role="status"`, which has to be in the page before its text.
+* **Announce the failure too.** A progress bar in carbon went on saying "Loading" after an error (96e76ffe4).
+  Put every end state through the same `role="status"` element, also "no results" (material-ui e50ce16b06).
 * **Do not hide the focused element** under a fixed header: `scroll-padding-top`.
-* **Hide things completely**: `hidden`, `display: none` or `inert`. With `opacity: 0` they can still be
+* **Hide things completely**: `hidden`, `display: none` or `inert`, and move the focus out first
+  (`[R:focus-moves-out-before-a-part-is-hidden]`). With `opacity: 0` they can still be
   reached with Tab.
 * **Make targets at least 24 by 24 pixels**, better 44 on a touch screen.
 
 Failure-mode check: **press Tab from top to bottom. Is it clear at every moment where you are?**
+
+## Move the focus out before you hide a part, and undo the hiding once [R:focus-moves-out-before-a-part-is-hidden]
+
+> Written down from Commits carbon 3579befd4; focus-trap b6ea4b5; base-ui 9dd3b0d48; angular components a4e2b32cf; floating-ui c9f19ece; react-spectrum c4c32e755; zag 44445ae6b; headlessui 07c9f1f (message only) -- read 2026-12-23.
+
+A dialog makes the page behind it unreachable. The order of the steps decides where the user is afterwards.
+
+```js
+function open() {
+  opener = document.activeElement;
+  dialog.hidden = false;
+  dialog.querySelector("button").focus();   // 1. the focus goes in
+  page.inert = true;                        // 2. then the page goes away
+}
+function close() {
+  page.inert = false;                       // 1. first the page comes back
+  opener.focus();                           // 2. then the focus can go there
+  dialog.hidden = true;
+}
+```
+
+In Edge 159 `inert` around the focused button threw the focus to `<body>`. `focus()` on a button in an inert
+part did nothing at all. With `aria-hidden` the focus stayed, and the browser wrote `Blocked aria-hidden on an
+element because its descendant retained focus`.
+
+* **Use `<dialog>` and `showModal()` first.** It does this itself (`[R:focus-is-seen-and-comes-back]`).
+* **Prefer `inert` to `aria-hidden`** for the page behind. `aria-hidden` leaves the Tab key working there.
+* **Count the layers.** With one flag for two dialogs, closing the inner one gave the page back while the outer
+  one was open. Keep a counter or a stack.
+* **Undo in one place, on every way out**: closed, removed from the page, an error, a change of page.
+* **Restore what was there.** A part that was `inert` before you came stays so.
+* **Leave messages reachable.** Do not make a `role="status"` element inert with the rest.
+
+Failure-mode check: **at the moment this part is hidden, where is the focus, and who takes the mark off?**
 
 ## Headings and landmarks describe the page's structure, and are never chosen for their size [R:headings-and-landmarks-are-the-outline]
 
@@ -332,4 +402,4 @@ With layers, the order in the first line decides, and the selector's weight coun
 
 Failure-mode check, for each new rule: **what must the next person write to override this?**
 
-<!-- relearn:generated v0.1.0 sha256=3b9c9017f9bb25acdbaed1750d3bfd3c7a234fcf2b5978932d0faa91e73963e3 rules=R:a-control-is-a-native-element,R:a-layout-holds-at-320-pixels,R:a-page-follows-the-readers-settings,R:a-page-starts-with-five-lines,R:a-page-states-what-it-may-load,R:a-table-holds-data-and-names-its-headers,R:an-id-names-one-element-that-exists,R:an-image-says-what-it-is-for,R:colour-is-never-the-only-signal,R:every-field-has-a-label,R:focus-is-seen-and-comes-back,R:headings-and-landmarks-are-the-outline,R:specificity-stays-flat-with-layers -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=2e24ca5ac024fc051cee5c7b072f75aba8a8e535834c55e5a36f849f0d884b11 rules=R:a-control-is-a-native-element,R:a-layout-follows-the-text-direction,R:a-layout-holds-at-320-pixels,R:a-page-follows-the-readers-settings,R:a-page-starts-with-five-lines,R:a-page-states-what-it-may-load,R:a-table-holds-data-and-names-its-headers,R:an-id-names-one-element-that-exists,R:an-image-says-what-it-is-for,R:colour-is-never-the-only-signal,R:every-field-has-a-label,R:focus-is-seen-and-comes-back,R:focus-moves-out-before-a-part-is-hidden,R:headings-and-landmarks-are-the-outline,R:specificity-stays-flat-with-layers -- DO NOT EDIT; regenerate with `relearn build` -->

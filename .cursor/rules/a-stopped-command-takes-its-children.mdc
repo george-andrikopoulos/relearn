@@ -1,0 +1,34 @@
+---
+description: Stop a command by stopping its whole process group (Killing only the process that was started when a command is cancelled or times out, so the programs it started run on with nobody to stop them)
+globs: 
+alwaysApply: false
+---
+
+# Stop a command by stopping its whole process group [R:a-stopped-command-takes-its-children]
+
+> Written down from Commits block/goose 5be3f8d3d, b39762a1d; openai-agents-python 53cf9661; gemini-cli 5e2f62e77, 128e3567c; mcp-atlassian f73d8d4; litellm 99824533ff; rust-sdk 64995cc, for the child nobody waited for -- read 2026-12-23.
+
+A tool that runs a command starts a shell, and the shell starts the program. Killing the shell stops the one
+part that did no work.
+
+```python
+cmd = "sleep 987 & sleep 987; true"
+p = subprocess.Popen(["sh", "-c", cmd]);  p.kill();  p.wait()                       # 2 sleeps still run
+
+p = subprocess.Popen(["sh", "-c", cmd], start_new_session=True)
+os.killpg(p.pid, signal.SIGKILL);  p.wait()                                         # none
+```
+
+* **Start each command in its own group, and signal the group.** On Windows, put it in a job object.
+* **Ask first, then insist**: SIGTERM, a short wait, SIGKILL.
+* **Wait for the process after killing it**, or it stays as a zombie until you exit.
+* **Treat a closed standard input as the order to stop**, in a server that a client starts. When the client
+  dies nothing else tells it. Linux has `PR_SET_PDEATHSIG` as a second line.
+* **Do the same on every way out**: cancelled, timed out, disconnected, and the program's own exit.
+* **Do not wait for the output to end after the kill.** A surviving child holds the pipe open.
+
+Failure-mode check: **after I cancel this command, what does the process list show?**
+
+The limit on time itself is in `[R:subprocess-run-checks-its-exit]`.
+
+<!-- relearn:generated v0.1.0 sha256=b82e4aa234066525042bb529284e403cb53651632d57c2909e836b3510048c8d rules=R:a-stopped-command-takes-its-children -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -1,6 +1,6 @@
 ---
 name: domain-iam
-description: "Engineering discipline for working in iam. Covers: a credential expires and has an owner; a federated trust pins the subject; a grant ends when its reason ends; a grant is derived from use; a one time code is spent in one step; a passkey is two factors only with uv; a principal is one human or one workload; a secret is compared in constant time; a sign in starts a new session; a token is verified not decoded; a webauthn ceremony is verified server side; a workload holds no stored key; an email address is not an identity; an iam change is reviewed as code; an oauth client uses pkce and exact redirects; authorization is per object and fails closed; phishing resistant means origin bound; recovery is the weakest authenticator; standing privilege is elevation that expires"
+description: "Engineering discipline for working in iam. Covers: a credential expires and has an owner; a disabled account loses its sessions and tokens; a federated trust pins the subject; a forks code never runs with your secrets; a grant ends when its reason ends; a grant is derived from use; a one time code is spent in one step; a passkey is two factors only with uv; a principal is one human or one workload; a secret is compared in constant time; a sign in starts a new session; a token is verified not decoded; a webauthn ceremony is verified server side; a workload holds no stored key; an answer does not say who has an account; an email address is not an identity; an iam change is reviewed as code; an ldap bind needs a password; an oauth client uses pkce and exact redirects; authorization is per object and fails closed; phishing resistant means origin bound; recovery is the weakest authenticator; standing privilege is elevation that expires; text in an ldap filter is escaped"
 ---
 
 # domain: iam rules
@@ -35,6 +35,39 @@ authenticator change.
 
 Failure-mode check: **if this credential leaked an hour ago, who would be paged, and how long until
 it stops working?**
+
+## Disabling an account or changing its password ends every session and token it has [R:a-disabled-account-loses-its-sessions-and-tokens]
+
+> Written down from Commits argo-cd 20ed703e0; authentik 7329df298, 5ebcd8342; zitadel 1494f91f8; grafana a3a7916597; gitea 688d4a1f7, c43eb7c33; vaultwarden 448e6ac, f1ff613; mastodon 844870273, 5fb1c3e93; better-auth 67743ed6e; immich 382481735 -- read 2026-12-23.
+
+Sign-in checks the account. Every later request checks the session, and the session was made before the
+change.
+
+```sql
+SELECT a.id FROM session s JOIN account a ON a.id = s.account_id
+WHERE s.token = ?1 AND NOT a.disabled AND s.created_at >= a.valid_from;
+```
+
+With three sessions, one of a disabled account and one from before a password change, the plain lookup by
+token found all three. This one found the third only.
+
+* **Check the account at each use, not only at sign-in.** With the query above one update ends everything. A
+  list of sessions to delete misses the one created meanwhile.
+* **Set `valid_from` to now** when the password, the second factor or the e-mail address changes, and when
+  the user asks to sign out everywhere.
+* **Count every credential the account can hold**: sessions, refresh tokens, OAuth grants, API keys, SSH
+  keys, "remember this device" tokens. Two projects ended the sessions and forgot one of the others.
+* **A token that is checked without the database lives until it expires.** Keep it to minutes, and check the
+  account when it is refreshed.
+* **Put it in the one function that changes the account.** One project did it in a single API method, and
+  the other ways to delete the user did not.
+* **A sign-in must not enable the account again.** One project's sign-in undid an administrator's decision.
+* **After a password change, keep the current session only by giving it a new identifier.**
+
+Failure-mode check: **an hour after I disable this account, which of its credentials still works?**
+
+When to disable is `[R:a-grant-ends-when-its-reason-ends]`. The new identifier is
+`[R:a-sign-in-starts-a-new-session]`.
 
 ## A federated trust names exactly which workload may assume it, by issuer, audience and subject [R:a-federated-trust-pins-the-subject]
 
@@ -77,6 +110,37 @@ granted itself whatever that role can reach.
 
 Failure-mode check: **which other repository, branch or pull request on this issuer could mint a
 token that satisfies this condition?**
+
+## Code from a fork runs without your secrets and without a token that can write [R:a-forks-code-never-runs-with-your-secrets]
+
+> Written down from Commits langchain 1a95252f0; grafana cd5c383c0a; prisma e58b9dacd; checkout f9e715a -- read 2026-12-23.
+
+On GitHub, `pull_request` from a fork gets no secrets and a token that only reads. `pull_request_target` and
+`workflow_run` get both, because they are meant to run your code and not theirs.
+
+```yaml
+on: pull_request_target
+steps:
+  - uses: actions/checkout@<commit>
+    with: { ref: "${{ github.event.pull_request.head.sha }}" }   # their code
+  - run: npm ci && npm test                                      # with your token
+```
+
+* **Use `pull_request` for everything that builds, tests or lints.** One project had chosen the other for
+  its lint job.
+* **Split a job that needs both.** The first half runs on `pull_request` and only stores the number of the
+  request. The second, on `workflow_run`, has the token and never touches the fork's files.
+* **Treat what the first half stored as input.** Check that a number is a number before using it.
+* **Building is running.** An install script, a test, a build file or a linter's configuration is code.
+* **A job on `pull_request_target` that checks nothing out is fine**: one that sets a label needs the right
+  to write and no files. Give it that permission only.
+* **Forbid the trigger with a check** that has a short list of exceptions. Prisma has such a check.
+
+Failure-mode check: **which workflow of mine runs a file that a stranger can change, and what is in its
+environment?**
+
+The token's size is `[R:a-grant-is-derived-from-use]`. A title spliced into `run:` is
+`[R:never-build-a-command-from-text]`.
 
 ## Every grant is tied to the reason it exists, and is removed automatically when that reason ends [R:a-grant-ends-when-its-reason-ends]
 
@@ -395,6 +459,37 @@ not un-leak it.
 Failure-mode check: **if this workload's whole configuration were published tomorrow, what in it
 would still authenticate?**
 
+## Answer the same, in the same time, whether or not the account exists [R:an-answer-does-not-say-who-has-an-account]
+
+> Written down from Commits keycloak 72baa368c1, a46b9453ec; authelia e95c6a294, 9a8c6602d; better-auth caf9ceeea; vaultwarden 88bea44; gitea 2cb5ec598; discourse 5b9da3ab3b -- read 2026-12-23.
+
+The words "wrong user name or password" are the same for both. The time is not: a password hash is slow on
+purpose, and it is skipped when there is nobody to check.
+
+```js
+const account = users.get(name);
+if (!account) return false;                        // 0.02 ms, and 105 ms for a real account
+
+const a = users.get(name) ?? nobody;               // nobody: a fixed salt and a random hash
+const ok = timingSafeEqual(hash(password, a.salt), a.hash);
+return ok && users.has(name);                      // 113 ms, and 111 ms for a real account
+```
+
+* **Do the slow work in both cases**, with the same cost settings. When the settings are raised, the
+  stand-in must follow.
+* **Find the other early returns**: an empty password, a disabled account, an account that signs in
+  elsewhere.
+* **Answer a reset the same for everybody**: "if there is an account, we have sent a mail". Send the mail
+  after the answer, from a queue.
+* **Cover sign-up, invitations and the second-factor page.** Sign-up can say it in a mail to the address.
+* **Order the checks**: whether the caller may ask at all comes first, or 403 and 404 tell the two apart.
+* **Limit attempts by address and by account.** This hides a difference, and only a limit stops the patient.
+
+Failure-mode check: **can I tell the two cases apart with a stopwatch?**
+
+The error text is `[R:an-error-answer-hides-the-cause]`. The comparison is
+`[R:a-secret-is-compared-in-constant-time]`.
+
 ## Know a user by issuer and subject, never by an email address [R:an-email-address-is-not-an-identity]
 
 > Written down from Commits casdoor 7c6e5206, 1a406376, d929e6a2; cal.com 9ae238175; zitadel 2ad5cf14, dbbab754; supabase auth deb6d9e; vaultwarden 8835ccb; kratos 8e29b68a; grafana b1fc0861f1; better-auth da7e50bee; OpenID Connect Core 5.7 and 8.1 -- read 2026-12-23.
@@ -459,6 +554,31 @@ changed by hand.
 
 Failure-mode check: **for the last permission granted in this account, can I find the pull request,
 the reviewer and the reason?**
+
+## Refuse an empty password before an LDAP bind [R:an-ldap-bind-needs-a-password]
+
+> Written down from Commits dex 6e3e174; vault 0699b2150; gitea f0a989c1d -- read 2026-12-23.
+
+A bind with a name and no password is a legal request for an anonymous connection. Some servers grant it,
+and the answer is "success".
+
+```text
+ldapwhoami -x -D uid=ann,dc=x -w wrong    ldap_bind: Invalid credentials (49)
+ldapwhoami -x -D uid=ann,dc=x -w ""       anonymous      exit 0
+```
+
+The second line is the right user name, no password, and a success.
+
+* **Refuse the empty password in the program, before the bind.** Then the server's settings do not matter.
+* **Do not rely on the server.** OpenLDAP refuses this by default, and allowed it above with `allow
+  bind_anon_dn`. You do not control the directory that a customer connects.
+* **Check the text that will be sent**, after any trimming.
+* **Refuse a failed search as well.** No entry, or more than one, is not a user.
+* **Test it**: sign in as a real user with an empty password.
+
+Failure-mode check: **which line refuses the empty password, and does it run before the bind?**
+
+The search before the bind is `[R:text-in-an-ldap-filter-is-escaped]`.
 
 ## An OAuth client uses the authorization code flow with PKCE, exact redirect-URI matching and state and nonce, never the implicit or password grants [R:an-oauth-client-uses-pkce-and-exact-redirects]
 
@@ -610,4 +730,30 @@ you ask for.
 Failure-mode check: **if an administrator's laptop were compromised right now, what could the
 attacker do without triggering an approval or an alert?**
 
-<!-- relearn:generated v0.1.0 sha256=998310d35f89cb58f10e08f48d38ae88cc6da978deb7d3423221193cff2cb82d rules=R:a-credential-expires-and-has-an-owner,R:a-federated-trust-pins-the-subject,R:a-grant-ends-when-its-reason-ends,R:a-grant-is-derived-from-use,R:a-one-time-code-is-spent-in-one-step,R:a-passkey-is-two-factors-only-with-uv,R:a-principal-is-one-human-or-one-workload,R:a-secret-is-compared-in-constant-time,R:a-sign-in-starts-a-new-session,R:a-token-is-verified-not-decoded,R:a-webauthn-ceremony-is-verified-server-side,R:a-workload-holds-no-stored-key,R:an-email-address-is-not-an-identity,R:an-iam-change-is-reviewed-as-code,R:an-oauth-client-uses-pkce-and-exact-redirects,R:authorization-is-per-object-and-fails-closed,R:phishing-resistant-means-origin-bound,R:recovery-is-the-weakest-authenticator,R:standing-privilege-is-elevation-that-expires -- DO NOT EDIT; regenerate with `relearn build` -->
+## Escape a value for the place in LDAP where it goes: a filter, a name, or neither [R:text-in-an-ldap-filter-is-escaped]
+
+> Written down from Commits dex ae4c32b, 3705207; gitea 6efbe4943; keycloak c8009b4627; authentik a1076d784; metabase 51bb58265c; authelia 47b34b402; vault eadbe9650 -- read 2026-12-23.
+
+A filter is a small language. The user name is data inside it, as in SQL, but there are no parameters.
+
+```text
+(uid=*)               finds ann and bob
+(uid=\2a)             finds nobody: it means a user whose name is an asterisk
+(cn=Ann (Ops))        Bad search filter (-7)
+(cn=Ann \28Ops\29)    finds ann
+```
+
+* **In a filter, use the library's filter escape**: `ldap.EscapeFilter` in Go, `escape_filter_chars` in
+  python-ldap. It writes `*`, `(`, `)`, `\` and the zero byte as `\2a`, `\28`, `\29`, `\5c` and `\00`.
+* **In a distinguished name, use the other one.** There the special characters are `,`, `+`, `"`, `\`, `<`,
+  `>`, `;` and `=`. One project used these in a filter, and `*` passed.
+* **Escape the password for neither.** It is a field of the bind request. Escaping it locked out the users
+  with a special character in theirs.
+* **Escape values that come from the directory too.** A group's name can contain brackets.
+* **Then require exactly one entry**, and bind as that entry's own name.
+
+Failure-mode check: **what does this search find for a user named `*`?**
+
+The rule for SQL is `[R:a-value-is-bound-never-spliced]`.
+
+<!-- relearn:generated v0.1.0 sha256=f820517ffa8d35602b806ea2e289a97a2d3aba9a103d7d780728ce686db3c403 rules=R:a-credential-expires-and-has-an-owner,R:a-disabled-account-loses-its-sessions-and-tokens,R:a-federated-trust-pins-the-subject,R:a-forks-code-never-runs-with-your-secrets,R:a-grant-ends-when-its-reason-ends,R:a-grant-is-derived-from-use,R:a-one-time-code-is-spent-in-one-step,R:a-passkey-is-two-factors-only-with-uv,R:a-principal-is-one-human-or-one-workload,R:a-secret-is-compared-in-constant-time,R:a-sign-in-starts-a-new-session,R:a-token-is-verified-not-decoded,R:a-webauthn-ceremony-is-verified-server-side,R:a-workload-holds-no-stored-key,R:an-answer-does-not-say-who-has-an-account,R:an-email-address-is-not-an-identity,R:an-iam-change-is-reviewed-as-code,R:an-ldap-bind-needs-a-password,R:an-oauth-client-uses-pkce-and-exact-redirects,R:authorization-is-per-object-and-fails-closed,R:phishing-resistant-means-origin-bound,R:recovery-is-the-weakest-authenticator,R:standing-privilege-is-elevation-that-expires,R:text-in-an-ldap-filter-is-escaped -- DO NOT EDIT; regenerate with `relearn build` -->

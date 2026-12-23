@@ -1,0 +1,41 @@
+---
+description: Take the size of a signed number with unsigned_abs or checked_abs, because the lowest one has no positive form (Using abs, unary minus or division on a signed integer that can be the lowest value, so that a debug build panics and a release build returns a negative size)
+globs: **/*.rs
+alwaysApply: false
+---
+
+# Take the size of a signed number with unsigned_abs or checked_abs, because the lowest one has no positive form [R:the-lowest-integer-has-no-positive]
+
+> Written down from Commits typst 2df6f94; jiff a8bbd6c; time afceadc; influxdb 6f07b3f54; pgx 25eeda2; go af824cc606 -- read 2026-12-23.
+
+`i64` goes from -9223372036854775808 to 9223372036854775807. The first has no partner.
+
+| `i64::MIN` | debug | release |
+|---|---|---|
+| `.abs()` | panic | -9223372036854775808 |
+| `-m` | panic | -9223372036854775808 |
+| `m / -1` | panic | panic |
+
+```rust
+let size: u64 = m.unsigned_abs();                    // 9223372036854775808, always right
+let m = m.checked_abs().ok_or(Error::TooLarge)?;     // it stays signed, and may not fit
+```
+
+Run on Rust 1.96 with the default profiles.
+
+* **Use `unsigned_abs` when only the size matters**: a distance, a number to print, a sum.
+* **Use `checked_abs`, `checked_neg`, `checked_div` and `checked_rem`** when the value stays signed and comes
+  from outside.
+* **Division by -1 is the second way to fail**, after division by zero. Test for both, or use `checked_div`.
+* **Do not rely on the panic.** It is there only with `overflow-checks`, which release builds leave off. jiff's
+  documentation promised a panic that came only in debug builds.
+* **Format a number by its size and its sign apart.** pgx printed `--2562047788`.
+* **Put `MIN`, `-1`, `0` and `MAX` in every test of a function on signed integers.** Name them also in a
+  property test: a random `i64` is almost never `MIN`.
+
+Failure-mode check: **what does this give for `i64::MIN`, in the release build?**
+
+In Go `-m`, `m / -1` and a hand-written `abs` give back the negative number and never panic. The other end of
+the range is `[R:an-unsigned-subtraction-checks-first]`.
+
+<!-- relearn:generated v0.1.0 sha256=2f9baa1b0a74bed5f2bcc9a3777c22da6933f4abc8de4c719357947ae96f83c0 rules=R:the-lowest-integer-has-no-positive -- DO NOT EDIT; regenerate with `relearn build` -->

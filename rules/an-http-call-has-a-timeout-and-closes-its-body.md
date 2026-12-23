@@ -2,7 +2,7 @@
 tag = "R:an-http-call-has-a-timeout-and-closes-its-body"
 title = "An HTTP client has a timeout, a response body is always closed, and the status code is checked"
 error_class = "Using `http.Get` or `http.DefaultClient`, which have no timeout, so one slow server holds a goroutine and a connection forever; not closing or not draining `resp.Body`, so connections are never reused and descriptors leak; treating any response without a transport error as success, so a 500 page is parsed as data; or serving with `http.ListenAndServe` and no server timeouts"
-home = { kind = "domain", name = "go" }
+home = { kind = "domain", name = "go-service" }
 created = "2026-12-12"
 origin = "codified"
 source = "Commits go 1179cfc9b4 -- read 2026-12-23, for what was added that day"

@@ -5,7 +5,7 @@ error_class = "Testing a BPF object by compiling it, or by loading it on one dev
 home = { kind = "domain", name = "ebpf" }
 created = "2026-12-21"
 origin = "codified"
-source = "Linux kernel include/linux/bpf.h at master (BPF_COMPLEXITY_LIMIT_INSNS 1000000); Linux kernel documentation, BPF > eBPF verifier; virtme-ng README at main (vng -r <version> -- <command>) -- read 2026-12-21. Not run: nothing may be loaded into the kernel on this machine"
+source = "Linux kernel include/linux/bpf.h at master (BPF_COMPLEXITY_LIMIT_INSNS 1000000); Linux kernel documentation, BPF > eBPF verifier; virtme-ng README at main (vng -r <version> -- <command>) -- read 2026-12-21. Not run: nothing may be loaded into the kernel on this machine; veristat ca3717b and the two 5.10 traps run in virtual machines on kernels 5.10 to 7.0, 2026-12-23"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the eBPF set. The verifier runs at load, on the target kernel, with that kernel's rules and its limit of one million processed instructions. The same object can load on one kernel and be rejected on the next. A build on the developer's machine proves only that clang accepted it."
 +++
@@ -24,7 +24,12 @@ done
 * **Load the shipped object in CI on each supported kernel**: the oldest, each distribution's LTS
   and the newest. Load it the way production does, with the same loader and options.
 * **Track the processed-instruction count with `veristat`** per program and kernel, and fail the
-  build when it nears the limit.
+  build when it nears the limit. `veristat -o csv` keeps a result, and `-C old.csv new.csv` compares two.
+  It exited 0 also for a program that the verifier refused, so your script must read the `verdict` column.
+* **Know two traps of 5.10.** An atomic whose result is used (`old = __sync_fetch_and_add(...)`) needs
+  5.12: 5.10 answered "BPF_STX uses reserved fields". And 5.10 charges maps to `RLIMIT_MEMLOCK`: a map of 1 MB
+  under a limit of 64 KB gave "Operation not permitted", which looks like a missing capability. 6.6, 6.12 and
+  7.0 made the same map. Let libbpf raise the limit, or raise it yourself.
 * **Pin the clang version, and run the matrix again after any change to it.** A new optimisation
   can produce code the verifier no longer accepts.
 * **Run the matrix on each architecture you ship.** JIT and trampoline support differ between

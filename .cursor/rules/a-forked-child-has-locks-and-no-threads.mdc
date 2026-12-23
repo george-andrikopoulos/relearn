@@ -41,6 +41,7 @@ os.register_at_fork(after_in_child=fresh_lock)
 Failure-mode check: **at the moment of the fork, which locks can another thread hold, and which sockets are
 open?**
 
-A lock that a thread waits for is `[R:the-gil-is-not-a-lock]`.
+A lock that a thread waits for is `[R:the-gil-is-not-a-lock]`. An extension module with threads of its own is
+`[R:a-rust-thread-pool-does-not-survive-a-fork]`.
 
-<!-- relearn:generated v0.1.0 sha256=000d2ce1c7a92316b5cf8a1c5ad339ec8f542d97f28be8579fc6a6a8e2dddc26 rules=R:a-forked-child-has-locks-and-no-threads -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=23ef66e3965956c677eb2ce53c7c24e79105077b6e083c2582c326c2b9908beb rules=R:a-forked-child-has-locks-and-no-threads -- DO NOT EDIT; regenerate with `relearn build` -->

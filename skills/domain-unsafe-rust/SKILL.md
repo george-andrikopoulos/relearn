@@ -1,9 +1,76 @@
 ---
 name: domain-unsafe-rust
-description: "Engineering discipline for working in unsafe-rust. Covers: a c string outlives its pointer; a callers code can panic half way; a foreign type states its layout; a handle closes itself; a last error is read at once; a panic stops at a foreign caller; a reference promises more than a pointer; a returned length is checked against the buffer; an unsafe block states its proof; memory is written before it is read; send and sync are claims; unsafe code runs under miri; unsafe stays behind a safe type"
+description: "Engineering discipline for working in unsafe-rust. Covers: a buffer belongs to the kernel until it completes; a byte buffer has the alignment of a byte; a c string outlives its pointer; a callers code can panic half way; a foreign type states its layout; a handle closes itself; a last error is read at once; a panic stops at a foreign caller; a reference promises more than a pointer; a returned length is checked against the buffer; an unsafe block states its proof; memory is written before it is read; send and sync are claims; unsafe code runs under miri; unsafe stays behind a safe type"
 ---
 
 # domain: unsafe-rust rules
+
+## Keep an I/O buffer alive until its completion arrives, not until you lose interest [R:a-buffer-belongs-to-the-kernel-until-it-completes]
+
+> Written down from Commits glommio 6466125; compio b5d3119; tokio-uring 4b0e07e; folly 47ba70b79, diffs read; neon 242dd839, title only -- read 2026-12-23.
+
+With `read`, the kernel has finished with the buffer when the call returns. With io_uring it finishes when the
+completion arrives. Dropping a future or passing a timeout tells the kernel nothing.
+
+```text
+a read of a pipe is submitted, and then somebody writes to the pipe:
+buffer freed, the same address given to a new owner     the new owner reads "written by the kernel"
+ring closed, its memory still mapped                    buffer changed in 2000 of 2000 runs
+ring closed and unmapped                                buffer changed in    0 of 2000 runs
+cancelled, and both completions seen                    buffer unchanged
+```
+
+* **Give the buffer to the operation, and take it back from the completion.** So `read(buf).await` returns the
+  buffer: `(result, buf)`. A safe function that takes a `&mut [u8]` cannot promise this.
+* **When a future is dropped, move its buffer to the driver.** The driver frees it when the completion comes.
+* **A cancel is a request.** It has its own completion. Wait for that of the read as well: `-ECANCELED`, or a
+  normal result.
+* **At shutdown, cancel all and wait for all**, before you free anything.
+* **Closing the ring is not enough.** A mapping keeps it alive, as the table shows. Reads from a disk were not
+  tested.
+* **The same holds for the address, the `iovec` and the `msghdr`** that the operation points to.
+* **Miri does not see the kernel's writes.** Test by dropping the future and then letting the data arrive.
+
+Failure-mode check: **if this future is dropped now, who owns the buffer until the kernel is done?**
+
+What a dropped future leaves undone in general is `[R:a-dropped-future-stops-at-its-await]`.
+
+## Read a structure out of bytes with read_unaligned or a checked cast [R:a-byte-buffer-has-the-alignment-of-a-byte]
+
+> Written down from Commits nix f4fc06d, 0a99945; rustix af0af27; arrow-rs 3a2c3568; winit 2b1c8cea; aya 5f0ff169; qdrant 95ce71103, diffs read; nix 15ed5a5 and memchr 4ee2398, messages read -- read 2026-12-23.
+
+A `[u8]` promises alignment 1. The address is often a multiple of 8 by luck, since the allocator gave it, and
+then all tests pass. winit crashed only on a Raspberry Pi.
+
+```rust
+#[repr(C)] #[derive(Clone, Copy)] struct Rec { len: u32, id: u32 }
+
+let r = unsafe { &*b.as_ptr().cast::<Rec>() };                    // wrong
+let r = unsafe { b.as_ptr().cast::<Rec>().read() };               // wrong too
+
+assert!(b.len() >= size_of::<Rec>());
+let r = unsafe { b.as_ptr().cast::<Rec>().read_unaligned() };     // right
+```
+
+```text
+b begins at an odd address:   debug build                               release build    Miri
+&*                            panics: misaligned pointer dereference    passes           Undefined Behavior
+read()                        passes                                    passes           Undefined Behavior
+read_unaligned()              passes                                    passes           passes
+```
+
+* **Copy the value out with `read_unaligned`**, after a test of the length.
+* **Let `zerocopy` or `bytemuck` do it** without `unsafe`. `Rec::read_from_bytes(b)` copies.
+  `Rec::ref_from_bytes(b)` borrows, and here it returned an error.
+* **When the callee needs an aligned buffer, make one**: a `Vec<u64>`, or a wrapper with `#[repr(align(8))]`.
+* **Turn on `clippy::cast_ptr_alignment`.** It is off by default, and it marked both wrong lines above.
+* **Do not trust the debug check alone.** It saw the reference and not the `read()`. Run Miri.
+* **Test at an odd address.** Put the bytes at offset 1 of an aligned array, so that luck cannot help.
+* **For numbers use `u32::from_le_bytes`.** It needs no alignment, and it states the byte order.
+
+Failure-mode check: **what in the type of this buffer says that its address is a multiple of 4?**
+
+The other promises of a reference are `[R:a-reference-promises-more-than-a-pointer]`.
 
 ## Keep the owner of a string or buffer in a variable for as long as foreign code uses its pointer [R:a-c-string-outlives-its-pointer]
 
@@ -191,7 +258,7 @@ receive then?**
 
 ## Make a reference only when all its promises hold; until then stay with raw pointers [R:a-reference-promises-more-than-a-pointer]
 
-> Written down from Commits git2-rs 24344d7, 09269c6; libbpf-rs ac0ead9, c570d58; nix c98b13e -- read 2026-12-23, for what was added that day; the trybuild case run with rustc 1.100.1.
+> Written down from Commits git2-rs 24344d7, 09269c6; libbpf-rs ac0ead9, c570d58; nix c98b13e -- read 2026-12-23, for what was added that day; the trybuild case run with rustc 1.100.1; gtk-rs-core 5002ac63, b5a4071e, read the same day, and the write through a shared reference run with Miri.
 
 A `&T` promises that the address is aligned and not null, that a valid `T` is there, and that nobody
 changes it while the reference lives. A `&mut T` promises that nobody else even looks. The optimiser
@@ -204,7 +271,12 @@ relies on all of this, whether or not you read anything.
   buffer and derive both from it. The program prints the right value either way, and Miri reports the
   undefined behaviour. quinn fixed three of these in its control-message code (9e1c1e57,
   b4653802, b83e917b).
-* **Read a packed or received structure with `read_unaligned`**, by value. A reference to a packed
+* **Give C a pointer from `&raw mut` when C writes through it.** `&out as *const u32 as *mut u32` compiles,
+  and the optimiser may still treat `out` as constant. Debug and release builds printed the right number, and
+  Miri reported a write through a shared reference. gtk-rs had this twice (5002ac63, b5a4071e).
+  `clippy::ptr_cast_constness` marks the cast.
+* **Read a packed or received structure with `read_unaligned`**, by value
+  (`[R:a-byte-buffer-has-the-alignment-of-a-byte]`). A reference to a packed
   field does not compile (E0793).
 * **Never have two `&mut` to one place**, not even briefly or on one thread. Get several from a slice
   with `split_at_mut`.
@@ -382,4 +454,4 @@ Whoever can change those facts can cause undefined behaviour from safe code.
 Failure-mode check, for each type that uses `unsafe`: **can I cause undefined behaviour from outside
 this module without writing `unsafe`?**
 
-<!-- relearn:generated v0.1.0 sha256=14774a6908933f1c98461b014ae303926d4ef78b17184c7baab385a323a9043d rules=R:a-c-string-outlives-its-pointer,R:a-callers-code-can-panic-half-way,R:a-foreign-type-states-its-layout,R:a-handle-closes-itself,R:a-last-error-is-read-at-once,R:a-panic-stops-at-a-foreign-caller,R:a-reference-promises-more-than-a-pointer,R:a-returned-length-is-checked-against-the-buffer,R:an-unsafe-block-states-its-proof,R:memory-is-written-before-it-is-read,R:send-and-sync-are-claims,R:unsafe-code-runs-under-miri,R:unsafe-stays-behind-a-safe-type -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=5de7abb4b769c0dab89395c651141c46619e26e59c26f08d92b0a8a6fc8ae217 rules=R:a-buffer-belongs-to-the-kernel-until-it-completes,R:a-byte-buffer-has-the-alignment-of-a-byte,R:a-c-string-outlives-its-pointer,R:a-callers-code-can-panic-half-way,R:a-foreign-type-states-its-layout,R:a-handle-closes-itself,R:a-last-error-is-read-at-once,R:a-panic-stops-at-a-foreign-caller,R:a-reference-promises-more-than-a-pointer,R:a-returned-length-is-checked-against-the-buffer,R:an-unsafe-block-states-its-proof,R:memory-is-written-before-it-is-read,R:send-and-sync-are-claims,R:unsafe-code-runs-under-miri,R:unsafe-stays-behind-a-safe-type -- DO NOT EDIT; regenerate with `relearn build` -->

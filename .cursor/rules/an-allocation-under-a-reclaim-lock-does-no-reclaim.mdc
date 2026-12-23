@@ -1,0 +1,52 @@
+---
+description: Allocate without file-system reclaim under a lock that reclaim can take (Calling kmalloc with GFP_KERNEL while holding a lock that a shrinker, an evict or a writeback path also takes, so low memory makes the allocation wait for the lock its own thread holds)
+globs: **/Kbuild,**/Kconfig,**/dkms.conf
+alwaysApply: false
+---
+
+# Allocate without file-system reclaim under a lock that reclaim can take [R:an-allocation-under-a-reclaim-lock-does-no-reclaim]
+
+> Written down from Commits zfs 1e9231ada, 0f8a1105e; lustre e6360b7a1, 7ebc1fce1; linux-exfat-oot 3071e02; drbd 77973dbd, diffs read; drbd ec013939, message read -- read 2026-12-23.
+
+When memory is low, `GFP_KERNEL` frees some before it returns: it runs shrinkers and evicts inodes, in your own
+thread. If those need the lock that you hold, the thread waits for itself.
+
+```c
+mutex_lock(&cache_lock);                      /* the shrinker takes this one too */
+p = kmalloc(4096, GFP_KERNEL);                /* may run the shrinker */
+
+mutex_lock(&cache_lock);
+flags = memalloc_nofs_save();
+p = kmalloc(4096, GFP_KERNEL);                /* no file-system reclaim until the restore */
+memalloc_nofs_restore(flags);
+```
+
+```text
+lockdep, first form:   WARNING: possible circular locking dependency detected
+                       fs_reclaim ... cache_lock ... *** DEADLOCK ***
+second form:           silent
+```
+
+* **Allocate before you take the lock.** Then the question does not arise.
+* **Mark the region, not the call**: `memalloc_nofs_save` in a file system, `memalloc_noio_save` in a block
+  driver. It also covers what the functions you call allocate. A `GFP_NOFS` on one call does not.
+* **Mark the threads and callbacks that reclaim itself needs**, such as writeback workers.
+* **Teach lockdep the shrinker's lock at start.** The shrinker may never run in your tests. The example did
+  this:
+
+  ```c
+  fs_reclaim_acquire(GFP_KERNEL);
+  mutex_lock(&cache_lock);
+  mutex_unlock(&cache_lock);
+  fs_reclaim_release(GFP_KERNEL);
+  ```
+
+* **Do not write `GFP_NOFS` everywhere to be safe.** It fails more often when memory is low.
+* **Set `WQ_MEM_RECLAIM` on a workqueue that reclaim waits for.** This was not run.
+
+Failure-mode check: **if this allocation had to free memory first, which locks would it need?**
+
+Allocating where sleep is not allowed at all is `[R:nothing-sleeps-in-atomic-context]`. The kernel that reports
+this is `[R:a-module-is-tested-on-a-debug-kernel]`.
+
+<!-- relearn:generated v0.1.0 sha256=5ed726269a71325f6796d4d27e41ee79d32e0ee07ca1607c7d6df0ad37724245 rules=R:an-allocation-under-a-reclaim-lock-does-no-reclaim -- DO NOT EDIT; regenerate with `relearn build` -->

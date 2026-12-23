@@ -2,7 +2,7 @@
 tag = "R:a-path-is-not-a-string"
 title = "Keep a path, an argument and a variable from the system as OsStr"
 error_class = "Turning a file name, an argument or an environment variable into a String with unwrap or to_string_lossy, so that one name that is not Unicode ends the program or makes it act on a different file"
-home = { kind = "domain", name = "rust" }
+home = { kind = "domain", name = "rust-std" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits fd 6c9e743; uv f385b7aa2; cargo 87fdf7660; rustup 7fac19df, ae1ca03c; qdrant 1abe3927e; helix 23907a06; nushell 3fa2e1679; vector 2485565b3; starship 5ee09aa4 -- read 2026-12-23"

@@ -1,6 +1,6 @@
 ---
 name: domain-go
-description: "Engineering discipline for working in go. Covers: a context is passed and honoured; a failed step releases what came before; a loop that ends is asked why; a nil pointer in an interface is not nil; a panic stays inside its package; a pooled buffer is not yours after put; a second try needs a new body; a slice shares its backing array; a wrapped writer keeps its abilities; a zero value is a state; an announced length is a claim; an error answer ends the handler; an http call has a timeout and closes its body; an integer conversion wraps silently; an iota constant is not a closed set; decoded json is not validated; defer runs when the function returns; every error is checked and wrapped; every goroutine has a way to stop; only the sender closes a channel; shared state is locked or owned; the go compiler is not the whole checker; the go directive decides loop semantics"
+description: "Engineering discipline for working in go. Covers: a context is passed and honoured; a duration keeps its unit; a failed step releases what came before; a loop exit names what it leaves; a loop that ends is asked why; a nil pointer in an interface is not nil; a panic stays inside its package; a pooled buffer is not yours after put; a slice shares its backing array; a time is compared with equal; a trim takes a set of characters; a zero value is a state; an empty string splits into one element; an integer conversion wraps silently; an iota constant is not a closed set; defer runs when the function returns; every error is checked and wrapped; every goroutine has a way to stop; filepath is for this machine only; only the sender closes a channel; shared state is locked or owned; the go compiler is not the whole checker; the go directive decides loop semantics"
 ---
 
 # domain: go rules
@@ -52,6 +52,35 @@ request built without one.
 Failure-mode check: **if the caller cancels now, which line in this call chain notices, and how
 soon?**
 
+## Keep a length of time in time.Duration, and put the unit in the name of every bare number [R:a-duration-keeps-its-unit]
+
+> Written down from Commits minio 67bd71b7; mimir 73ca8087; thanos 715e1604; nomad fe65d8050 -- read 2026-12-23.
+
+```go
+step := req.GetStep()                      // int64; milliseconds, and nothing here says so
+d := time.Duration(step) * time.Second     // 60000 becomes 16h40m0s and not 1m0s
+
+func (r Request) Step() time.Duration {    // the unit is named once, where the number comes in
+	return time.Duration(r.stepMillis) * time.Millisecond
+}
+```
+
+* **Convert at the edge, once**, and pass `time.Duration` and `time.Time` inside the program.
+* **Name the unit wherever a number must stay**: `stepMillis`, `expires_at_unix`, `timeout_seconds`. That
+  covers a field on the wire, an atomic, a database column and a constant.
+* **Write the atomic through one function.** minio stored `UnixNano()` in one place and `Unix()` in another. A
+  type with `Store(time.Time)` and `Load() time.Time` leaves one unit.
+* **`GetNanos()` of a protobuf timestamp is not the time.** It is the part below one second. nomad used it.
+  Call `AsTime()`.
+* **`encoding/json` writes a `Duration` as nanoseconds.** `{"Timeout":30}` was read as 30ns, and `"30s"` was an
+  error. Give a setting its own type with `UnmarshalText` that calls `time.ParseDuration`.
+* **Test with a value for which a wrong unit gives a wrong answer.** Zero fits every unit.
+
+Failure-mode check, for each integer that holds a time: **which line says its unit, and does the other side
+agree?**
+
+The wrap in `time.Duration(n) * time.Second` is `[R:an-integer-conversion-wraps-silently]`.
+
 ## A function that fails half-way releases what it acquired, until the moment it hands it on [R:a-failed-step-releases-what-came-before]
 
 > Written down from Commits caddy 0bbda5c7; containerd a88ce40fd, 2b2b80f55, 9dfbcbbc4, f012617ed; etcd 702fd61ff; nats-server 0a497967; prometheus f31ada2a0 -- read 2026-12-23.
@@ -94,6 +123,41 @@ who can still close it?**
 
 `[R:defer-runs-when-the-function-returns]` is the case where the function keeps the thing to itself.
 `[R:init-unwinds-in-reverse-what-it-did]` is the kernel-module form.
+
+## Leave a loop with return or a label: break inside select or switch leaves only the select or switch [R:a-loop-exit-names-what-it-leaves]
+
+> Written down from Commits kubernetes 73169fc4c, b04cc4c2f; podman 5f997a70; navidrome ce0db83; dgraph 857e30f; reth c2e84609 -- read 2026-12-23.
+
+```go
+for {
+	select {
+	case <-ctx.Done():
+		break              // leaves the select; the loop turns again, and at once
+	case v := <-in:
+		handle(v)
+	}
+}
+```
+
+`ctx.Done()` stays ready for ever, so this loop also uses a whole core.
+
+* **Write `return` when the function has nothing more to do.** It is the clearest exit.
+* **Use a label when it has**: `loop: for { ... break loop }`.
+* **Treat a change from `if` to `switch` as a change of meaning.** A `break` that ended the loop now ends the
+  `switch`. podman had this for three years.
+* **`continue` skips one item, `return` and `break` drop the rest.** "This one already exists" is a reason to
+  skip it. For each early `return` in a loop over items, say why the later items do not matter.
+* **A loop on a ticker never uses `break` for "nothing to do now".** dgraph's rebalancer ran once and then
+  never again.
+* **Run `staticcheck`.** SA4011 reports a `break` in `select` or `switch` that does nothing. `go vet` does not.
+  No tool reports a wrong `return`.
+* **Test with the unusual item first in the list**, and with a cancelled context.
+
+Failure-mode check, for each `break`, `continue` and `return` in a loop: **which statement comes next, and
+which items does it never reach?**
+
+A closed channel in the same loop is `[R:only-the-sender-closes-a-channel]`. Rust's `break` leaves the loop
+from inside a `match`, so only the second half applies there.
 
 ## After a Scan or Next loop, ask for its error [R:a-loop-that-ends-is-asked-why]
 
@@ -228,37 +292,6 @@ Failure-mode check: **after this `Put`, which slice, goroutine or caller can sti
 Why a slice still reaches it is `[R:a-slice-shares-its-backing-array]`. In Rust the borrow checker refuses
 this.
 
-## Rebuild the request body before each retry [R:a-second-try-needs-a-new-body]
-
-> Written down from Commits rclone 9dfc34699, 4af0c1d90; cockroach 7ade4de6cb; tidb e2d3047ca; caddy a5e7c6e2, d52d0971; go b69f50faef -- read 2026-12-23.
-
-A body is a reader, and a reader is used up. The first attempt reads it to the end.
-
-```go
-body := strings.NewReader("order 8")
-for range 2 {
-    req, _ := http.NewRequest("POST", url, body)
-    client.Do(req)                               // the server received "order 8", then ""
-}
-```
-
-Both calls returned no error on Go 1.27.5. When the same `*http.Request` was sent again on a new connection,
-it failed with `http: ContentLength=7 with Body length 0`. On a kept connection it worked, because the
-transport called `GetBody` itself. So a test against a local server may not find this.
-
-* **Build the request inside the loop**, from bytes or from a function that opens the source again.
-* **Or ask for a new body before each try**: `req.Body, err = req.GetBody()`. `http.NewRequest` sets `GetBody`
-  only for `*bytes.Reader`, `*bytes.Buffer` and `*strings.Reader`. For another reader it is nil: set it.
-  It is nil too when there is no body, so test it before the call, or a GET panics.
-* **In a proxy, decide before the first byte.** To retry, you must keep the body, and that needs a limit. If
-  it is too large to keep, do not retry.
-* **Close the answer of the failed attempt**, or its connection is lost.
-* **Test it with a server that closes the connection after the first request**, and compare what it received.
-
-Failure-mode check, for each retry: **who read this body before, and what puts it back to the start?**
-
-Whether the request may be sent twice at all is `[R:a-retried-request-acts-once]`.
-
 ## A slice is a view onto a shared array: `append` may or may not copy, so clone when ownership changes [R:a-slice-shares-its-backing-array]
 
 A slice is a pointer, a length and a capacity over an underlying array. Slicing shares the
@@ -294,42 +327,71 @@ b = append(b, 99)   // capacity remains: writes a[2]; a changes too
 Failure-mode check, for every slice that crosses a function boundary or is appended to: **who
 else holds this backing array, and would they see this write?**
 
-## Give a wrapped ResponseWriter an Unwrap method [R:a-wrapped-writer-keeps-its-abilities]
+## Compare two times with Equal, never with ==, and never as a map key [R:a-time-is-compared-with-equal]
 
-> Written down from Commits traefik 98720726; tailscale 523b626a; gin c1d06e3, d75fcd4; mattermost 07d63e7f8; grafana bd45efac76 -- read 2026-12-23.
+> Written down from Commits rclone c4531daa4; nats.go 5a64802; hugo b44b698e; VictoriaMetrics 86cf5b47e -- read 2026-12-23.
 
-An embedded interface passes on only its own methods. `http.ResponseWriter` has three, and `Flush` and
-`Hijack` are not among them.
+A `time.Time` holds an instant, a location, and sometimes a monotonic reading. `==` compares all three.
 
 ```go
-type recorder struct {
-    http.ResponseWriter
-    code int
-}
-func (r *recorder) WriteHeader(code int) { r.code = code; r.ResponseWriter.WriteHeader(code) }
-func (r *recorder) Unwrap() http.ResponseWriter { return r.ResponseWriter }   // this line
+t := time.Now()
+b, _ := json.Marshal(t)
+var back time.Time
+_ = json.Unmarshal(b, &back)
 
-err := http.NewResponseController(w).Flush()   // not: w.(http.Flusher)
+t == back              // false
+t.Equal(back)          // true
+t == t.Round(0)        // false: only the monotonic reading went
 ```
 
-On Go 1.27.5 the server's own writer was an `http.Flusher`, and the wrapper was not. The controller returned
-`feature not supported` without `Unwrap`, and worked with it.
+Run on Go 1.27.
 
-* **Write `Unwrap` in every wrapper that passes bytes straight on.** `http.ResponseController` follows it to
-  the writer that can do the work.
-* **A wrapper that holds bytes back needs its own `FlushError`**, which empties its buffer and then flushes the
-  inner writer. With only `Unwrap` around a gzip writer, `Flush` returned no error, and the client got the
-  gzip header without the line.
-* **Call the controller in the handler, and check its error.** A type assertion does not look through
-  `Unwrap`: it gave `false` for both wrappers.
-* **Add a real `Flush` only where an older library asserts for it.** Do not claim a method that the inner
-  writer does not have: a caller that sees it will use it.
-* **Start `code` at 200.** A handler that only writes never calls `WriteHeader` on the wrapper, and the log
-  then shows 0.
-* **Test the whole chain**: send one flushed line through the real middleware, and read it before the handler
-  ends.
+* **Use `Equal`, `Before`, `After` or `Compare`.** Use `IsZero` for "not set".
+* **Make a map key from `t.UnixNano()`**, or from `t.UTC().Round(0)`. A lookup with `t.UTC()` missed the entry
+  stored under `t`.
+* **Look for hidden comparisons**: `==` on a struct that holds a time, `reflect.DeepEqual`, a generic
+  `comparable`, an `any` compared with an `any`. hugo's template functions had the last one, and the first
+  repair missed one function.
+* **With a `*time.Time`, `==` compares addresses.** nats.go did that, and an unchanged setting was refused as a
+  changed one. Test for nil, then call `Equal`.
+* **Cut both sides to the same precision before you compare** with a time that went through a database or a
+  file system. `Equal` compares nanoseconds.
 
-Failure-mode check, for each wrapper: **what could the inner value do that this one cannot?**
+Failure-mode check: **would this still be equal if one side had been written to a file and read back?**
+
+Go to `time.Since` for how long something took, because it uses the monotonic reading.
+
+## Cut a prefix or a suffix with CutPrefix or CutSuffix: Trim, TrimLeft and TrimRight take a set of characters [R:a-trim-takes-a-set-of-characters]
+
+> Written down from Commits rclone 5d85e6bc9; ingress-nginx cfc7cbc; syncthing e6866ee9; k3s 80bc4519; tailscale ec1e67b1a; telegraf 755b2ec -- read 2026-12-23.
+
+The second argument looks like a word and is read as a set of letters.
+
+```go
+strings.TrimLeft("www.wiki.org", "www.")        // "iki.org"
+strings.TrimPrefix("www.wiki.org", "www.")      // "wiki.org"
+strings.TrimRight("mason.json", ".json")        // "ma"
+strings.TrimRight("node-10-1700000123", "-0123456789")   // "node": the 10 went as well
+
+host, ok := strings.CutPrefix("www.wiki.org", "www.")    // "wiki.org", true
+```
+
+The results are from Go 1.27. A test with `www.example.org` passes with both forms.
+
+* **Remove a fixed text with `CutPrefix` or `CutSuffix`** (1.20). They also say whether it was there.
+* **Remove a variable tail by its separator**: `strings.LastIndexByte(s, '-')`, then slice.
+* **Keep `Trim`, `TrimLeft` and `TrimRight` for real sets**, such as `"/"` or `" \t"`, where any number of
+  them in any order may go.
+* **Read a set letter by letter.** Tailscale's set of digits had no 6, and `365d` did not parse. Use
+  `strings.TrimRightFunc` with a function that names the class.
+* **Run `staticcheck`.** SA1024 reports a set that holds one character twice, such as `"www."` or `"uuid:"`. No
+  character repeats in `".json"`, and it says nothing there. `go vet` reports neither.
+* **Test with a value that begins or ends with a letter of the affix.**
+
+Failure-mode check: **would the result be right if the rest of the text began with one of these letters?**
+
+In Rust, `trim_start_matches` takes the whole text but removes it again and again. `strip_prefix` removes it
+once.
 
 ## Every type's zero value is either valid or unreachable: a domain value is a defined type built by its constructor [R:a-zero-value-is-a-state]
 
@@ -365,121 +427,41 @@ func (u UserID) String() string { return u.v }
   field is made in the constructor, and a decoded or optional map is checked before the first write. hugo,
   minio, VictoriaMetrics and NATS each shipped this. In NATS the map was nil because an earlier error had been
   dropped.
-* **Compare times with `Equal`**, not `==`, which also compares location and monotonic reading.
+* **Test a time for "not set" with `IsZero`**, and compare two times with `Equal`
+  (`[R:a-time-is-compared-with-equal]`).
 
 Failure-mode check, for every exported type: **what does `T{}` mean, and can a caller pass one
 where a valid value is required?**
 
-## Read what arrives, up to a limit: a length in the input is only a claim [R:an-announced-length-is-a-claim]
+## Test for an empty string before you split it, because Split returns one empty element [R:an-empty-string-splits-into-one-element]
 
-> Written down from Commits go-redis ea914d1; pebble 0ce8e60f; pgx 83ffb3c; rclone efc8adb0e; go a5a336cda2 -- read 2026-12-23.
+> Written down from Commits syncthing 479712cd; delve af54701; moby 47917135da -- read 2026-12-23.
 
 ```go
-buf := make([]byte, announced)          // wrong: two bytes reserve 60 MB, and a huge value panics
-_, err := io.ReadFull(r, buf)
+strings.Split("", ",")      // [""], length 1
+strings.Split("a,", ",")    // ["a" ""], length 2
+strings.Fields("")          // [], length 0
 
-if announced > maxBody {                // right: refuse first
-	return nil, errTooLong
-}
-var buf bytes.Buffer                    // then grow with what really arrives
-if _, err := io.CopyN(&buf, r, int64(announced)); err != nil {
-	return nil, fmt.Errorf("read body: %w", err)
+func list(s string) []string {
+	return strings.FieldsFunc(s, func(r rune) bool { return r == ',' })   // no empty items
 }
 ```
 
-* **Compare with a limit of your own before anything else**, in the unsigned type it came in.
-* **Grow with the data.** A single `make` is fine for a small length, up to a megabyte for example.
-* **A count is worse than a length.** One element in the input can be a hundred bytes in memory. Limit
-  the count by the bytes that are left.
-* **Never call `io.ReadAll` on something from outside without a limit.** For a request use
-  `http.MaxBytesReader`, which reports the excess.
-* **`io.LimitReader` cuts without an error.** Read one byte more than the limit, and refuse if you get it.
-* **Limit what is unpacked, not what is packed**, and limit depth and the number of entries.
-* **The other side is anyone**: a server you call, a file on the disk, a peer in the cluster.
-* **Fuzz it.** `go test -fuzz` finds a panic in a decoder quickly.
+Run on Go 1.27. `strings.SplitSeq("", ",")` also gives one turn.
 
-Failure-mode check: **what is the most memory that ten bytes from outside can make this function use?**
+* **Use `strings.Fields` or `FieldsFunc`** where an empty item has no meaning.
+* **Where it has one, test `s == ""` first**, and return no items.
+* **Decide what `a,,b` and a comma at the end mean.** Refuse them with an error or skip them. Do not hand an
+  empty name on.
+* **Parse the list once, where the setting is read**, into a slice of checked values. Then `len(peers) == 0`
+  is true when there are none.
+* **Remember the way back.** `strings.Join(nil, " ")` is `""`, and splitting that gives one item. moby sent a
+  list of capabilities to a second process in this way.
+* **Test with the setting absent, empty, and with a separator at the end.**
 
-The arithmetic is `[R:an-integer-conversion-wraps-silently]`. The Rust form is
-`[R:bytes-from-outside-never-reach-a-panic]`.
+Failure-mode check: **how many items does this give when the setting is empty?**
 
-## Return right after you write an error answer [R:an-error-answer-ends-the-handler]
-
-> Written down from Commits VictoriaMetrics fe022ed79; vault 512398206, 6c9d585fe; prometheus c20c88e0d, 68d0d3eee; caddy c35ba558; syncthing 4dfb9d7c; gitea b6f15c794; mattermost d2a9819b2, 9d06c9de9; go e64f7ef03f -- read 2026-12-23.
-
-`http.Error` writes the answer. It does not leave the handler.
-
-```go
-func remove(w http.ResponseWriter, r *http.Request) {
-    id := r.URL.Query().Get("id")
-    if id == "" {
-        http.Error(w, "id is required", http.StatusBadRequest)   // no return
-    }
-    deleteUser(id)
-    json.NewEncoder(w).Encode(map[string]string{"status": "deleted"})
-}
-```
-
-On Go 1.27.5 the client got status 400, and the body held both `id is required` and
-`{"status":"deleted"}`. The delete had run. The compiler and `go vet` said nothing.
-
-* **Let handlers return an error, and write it in one place.** Nobody can then write an error and go on:
-
-```go
-type Handler func(w http.ResponseWriter, r *http.Request) error
-
-func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-    if err := h(w, r); err != nil { writeError(w, err) }   // the only http.Error in the program
-}
-```
-
-* **After the first byte of the body it is too late for a status.** The error text went out behind half a
-  JSON document, with status 200. Build the body first, or end the connection with
-  `panic(http.ErrAbortHandler)`.
-* **Turn on `errcheck`**, which golangci-lint does by default. If such a handler calls `badRequest("id")`
-  and forgets the `return`, the lost error is reported.
-* **Forbid `http.Error` elsewhere** with `forbidigo`, once the program has that one place.
-* **The same holds for a helper that sets a field**, such as mattermost's `c.Err`. Setting it stops nothing.
-* **Test the refusal by its effect**: assert that the work did not happen, not only that the status is 400.
-
-Failure-mode check, for each line that writes an error: **what is the next line that runs?**
-
-An error that is lost, not answered twice, is `[R:every-error-is-checked-and-wrapped]`.
-
-## An HTTP client has a timeout, a response body is always closed, and the status code is checked [R:an-http-call-has-a-timeout-and-closes-its-body]
-
-> Written down from Commits go 1179cfc9b4 -- read 2026-12-23, for what was added that day.
-
-```go
-var client = &http.Client{Timeout: 10 * time.Second}   // one client, reused
-
-req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
-if err != nil { return err }
-resp, err := client.Do(req)
-if err != nil { return fmt.Errorf("get %s: %w", url, err) }
-defer resp.Body.Close()
-if resp.StatusCode != http.StatusOK {
-    return fmt.Errorf("get %s: status %d", url, resp.StatusCode)
-}
-```
-
-* **No default client.** `http.Get`, `http.Post` and `http.DefaultClient` have no timeout.
-  Build one `http.Client` with `Timeout`, reuse it (it pools connections), and pass a context
-  for per-call deadlines (`[R:a-context-is-passed-and-honoured]`).
-* **Close every body**, on every path where `err == nil` — including error statuses.
-  A connection is used again only when its body was read to the end. On Go 1.27 `Close` reads a rest of
-  up to 256 KB by itself (1179cfc9b4). Read it yourself (`io.Copy(io.Discard, resp.Body)`) where the rest
-  can be larger, or where the program is built with an older Go.
-  `bodyclose` in golangci-lint reports a body never closed.
-* **A status code is not an error.** `client.Do` returns `err == nil` for a 404 or a 503; check
-  the status before decoding, and bound what you read (`io.LimitReader`).
-* **A server sets its timeouts**: an `http.Server` with `ReadHeaderTimeout` at least, plus
-  `ReadTimeout`, `WriteTimeout` and `IdleTimeout` as the handlers allow, and
-  `http.MaxBytesReader` on request bodies. `gosec`'s `G112`/`G114` report the bare
-  `ListenAndServe`.
-
-Failure-mode check, for every request: **if the peer never answers, how long does this wait, and
-does the connection come back to the pool?**
+Rust's `"".split(',')` gives one empty item too, and `split_whitespace` gives none.
 
 ## Integer arithmetic and conversions wrap without error: range-check before narrowing, and size types deliberately [R:an-integer-conversion-wraps-silently]
 
@@ -506,6 +488,9 @@ uint32(-1)      // compile error for a constant; for a variable, 4294967295
   offsets, byte totals, nanosecond durations — are `int64` or `uint64` explicitly.
 * **Signed for arithmetic, unsigned for bit patterns.** `uint` subtraction below zero wraps to a
   huge value, so `len(a) - len(b)` on unsigned types is a trap.
+* **The lowest value stays negative.** For `math.MinInt64`, both `-n` and `n / -1` give it back unchanged, with
+  no panic. Take the size as `uint64(-n)`, which is right for it too. pgx printed two minus signs (25eeda2),
+  and Go's own `go/constant` had the division (af824cc606).
 * **`time.Duration` is an `int64` of nanoseconds**: `time.Duration(n) * time.Second` overflows
   past about 292 years, and `time.Second * time.Duration(f)` truncates a float.
 * **Where overflow must be an error**, check it: `math/bits.Add64` and `Mul64` report the carry;
@@ -549,44 +534,6 @@ const (
 
 Failure-mode check: **if a constant is added tomorrow, which tool tells me every switch that
 does not handle it?**
-
-## A struct `encoding/json` filled in is not a validated value: missing fields are zero, and unknown ones are ignored [R:decoded-json-is-not-validated]
-
-> Written down from Commits gvisor ed38782b2; VictoriaMetrics baa1c24b3; gitea a25081f38 -- read 2026-12-23, for what was added that day.
-
-`encoding/json` fills in whatever it recognises and leaves everything else alone. A nil error
-means the JSON parsed; it does not mean the value is complete or correct.
-
-```go
-dec := json.NewDecoder(io.LimitReader(r.Body, 1<<20))
-dec.DisallowUnknownFields()          // a misspelt key is an error, not silence
-var in createUserRequest
-if err := dec.Decode(&in); err != nil { return badRequest(err) }
-req, err := in.parse()               // required fields, ranges, domain types
-```
-
-* **Absent is zero.** A missing `"age"` leaves `Age == 0`, indistinguishable from a real zero.
-  Where absence matters, decode into a pointer or a wrapper type and check it, then convert to
-  the domain type (`[R:parse-dont-validate]`).
-* **Unknown fields are ignored** unless `DisallowUnknownFields` is set — a typo in a config key
-  is silently the default.
-* **Keys match case-insensitively**: `{"ADMIN": true}` fills a field tagged `admin`, which
-  matters when one component decodes and another inspects the raw bytes.
-* **Numbers into `any` become `float64`**, which loses integers above 2^53
-  (`[R:a-number-is-not-an-integer]`); use `dec.UseNumber()`, or decode into typed fields.
-  Money never passes through a float (`[R:money-is-not-a-float]`).
-* **`omitempty` leaves out a real zero.** `0`, `false` and `""` vanish from the output, and the reader cannot
-  tell them from "not set". Use it only where zero means nothing, or on a pointer. `json:"omitempty"`
-  without the comma gives the field the name `omitempty`, and `go vet` does not object.
-* **`Decode` reads one value and stops.** `{"a":1}{"a":2}` is no error. Call `dec.Token()` after it and expect
-  `io.EOF`. Of two equal keys the last one wins, also with no error.
-* **Bound the input** with `io.LimitReader` or `http.MaxBytesReader`.
-* **Wire structs and domain types are separate**: the struct mirrors the JSON; a `parse` method
-  turns it into types that cannot hold the invalid states
-  (`[R:a-response-is-unknown-until-parsed]` is the TypeScript form).
-
-Failure-mode check, for every decoded input: **what does this code do with a request that omits
-a required field, or spells it wrong?**
 
 ## `defer` runs when the function returns, not the block, and a deferred Close on a written file is checked [R:defer-runs-when-the-function-returns]
 
@@ -710,6 +657,35 @@ if err := g.Wait(); err != nil { ... }            // waits for all; first error 
 Failure-mode check, for every `go` statement: **who waits for this goroutine, and what makes it
 return if the caller has gone?**
 
+## Use filepath for files on this machine, and path for every name that another system reads [R:filepath-is-for-this-machine-only]
+
+> Written down from Commits minikube 001c4fc7b; seaweedfs 01fc31cb; hugo 4eb1650b; cli 927e4c7; act 014d71a -- read 2026-12-23.
+
+| Go 1.27 on Windows | `filepath` | `path` |
+|---|---|---|
+| `Join("var", "lib", "etcd")` | `var\lib\etcd` | `var/lib/etcd` |
+| `Base` of `C:\u\a.yml` | `a.yml` | `C:\u\a.yml` |
+| `Match("a*", "a/b")` | **true** | false |
+| `IsAbs("/etc")` | false | true |
+
+On Linux, `filepath` gave the `path` column in all four rows.
+
+* **Ask who opens the name.** This process, on this machine: `filepath`. A container, a cluster, a bucket, a
+  URL, an archive, an `fs.FS` or `embed.FS`: `path`.
+* **Give remote paths a type of their own**, such as `type GuestPath string` with its own `Join`. Then the
+  compiler keeps the two apart, and a wrong import does not.
+* **Convert once, where a name crosses over**: `filepath.ToSlash` on the way out, `filepath.FromSlash` or
+  `filepath.Localize` on the way in. Localize also refuses a name that this system cannot hold.
+* **`ToSlash` on Linux changes nothing.** A Windows path that arrives on a Linux server keeps its backslashes.
+* **Build a URL with `net/url`.** `path.Join("https://h.example", "v1")` gives `https:/h.example/v1`. Use
+  `url.JoinPath`.
+* **Run the tests on Windows too.** For a folder that holds only remote paths, let `depguard` forbid
+  `path/filepath`. minikube left a warning in the import list.
+
+Failure-mode check, for each `Join`: **which system will open this name, and which separator does it use?**
+
+A path from outside is cleaned first: `[R:a-path-has-one-form-before-it-is-judged]`.
+
 ## Only the sender closes a channel, once; know which channel operations block forever and which panic [R:only-the-sender-closes-a-channel]
 
 > Written down from Commits moby fb0f15c89a, f138a5bba9; minio 7fd76dbb; traefik 09d5f597; prometheus 240ced237 -- read 2026-12-23, for what was added that day.
@@ -736,7 +712,8 @@ return if the caller has gone?**
 * **Make `Close` safe to call twice** with `sync.Once`. Teardown is retried after a partial failure, and
   the second `close(ch)` panics. moby, minio and traefik each had this.
 * **When a channel is closed, `return` or use a label.** A `break` inside `select` leaves only the
-  `select`, and the loop then spins on zero values (prometheus 240ced237, moby f138a5bba9).
+  `select`, and the loop then spins on zero values (prometheus 240ced237, moby f138a5bba9). The general rule is
+  `[R:a-loop-exit-names-what-it-leaves]`.
 * **A nil channel disables a `select` case** — useful deliberately, a hang accidentally.
 * **Every blocking send or receive has an exit**: a `select` that also watches `ctx.Done()`
   (`[R:a-context-is-passed-and-honoured]`).
@@ -764,6 +741,10 @@ anyway, every access goes through the same lock.
   The same holds for `sync.WaitGroup`, `sync.Once` and `atomic` types.
 * **Counters and flags use `sync/atomic`'s typed values** (`atomic.Int64`, `atomic.Bool`), not
   a plain field read without a lock.
+* **A plain `int64` used with `atomic.AddInt64` panics on 32-bit systems** unless it lies on a multiple of
+  8 bytes, with `unaligned 64-bit atomic operation` (run with GOARCH=386, Go 1.27; `go vet` was silent).
+  The typed values align themselves. lnd (19440c1e), consul (dce59d927), kubernetes (ffcf653e0), nats.go
+  (377cdca) and btcd (764893c) each had to move a field to the top of its struct.
 * **Hold a lock briefly**, never across I/O or a channel operation, and take several in one
   fixed order. Prometheus sent on a full channel with the lock held, and the receiver needed the
   same lock (a11e73edd).
@@ -843,4 +824,4 @@ directive to fix it.
 Failure-mode check, for every closure created in a loop: **which `go` version does this
 module's go.mod declare?**
 
-<!-- relearn:generated v0.1.0 sha256=9d06451b612c192f33529a17c4f0d98840120407e29e139cb0db203f6d669ab8 rules=R:a-context-is-passed-and-honoured,R:a-failed-step-releases-what-came-before,R:a-loop-that-ends-is-asked-why,R:a-nil-pointer-in-an-interface-is-not-nil,R:a-panic-stays-inside-its-package,R:a-pooled-buffer-is-not-yours-after-put,R:a-second-try-needs-a-new-body,R:a-slice-shares-its-backing-array,R:a-wrapped-writer-keeps-its-abilities,R:a-zero-value-is-a-state,R:an-announced-length-is-a-claim,R:an-error-answer-ends-the-handler,R:an-http-call-has-a-timeout-and-closes-its-body,R:an-integer-conversion-wraps-silently,R:an-iota-constant-is-not-a-closed-set,R:decoded-json-is-not-validated,R:defer-runs-when-the-function-returns,R:every-error-is-checked-and-wrapped,R:every-goroutine-has-a-way-to-stop,R:only-the-sender-closes-a-channel,R:shared-state-is-locked-or-owned,R:the-go-compiler-is-not-the-whole-checker,R:the-go-directive-decides-loop-semantics -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=65be6c1bc16ffd9548c5f45773d0d4ddfd3c02c30efa941d374b11ba9a9be038 rules=R:a-context-is-passed-and-honoured,R:a-duration-keeps-its-unit,R:a-failed-step-releases-what-came-before,R:a-loop-exit-names-what-it-leaves,R:a-loop-that-ends-is-asked-why,R:a-nil-pointer-in-an-interface-is-not-nil,R:a-panic-stays-inside-its-package,R:a-pooled-buffer-is-not-yours-after-put,R:a-slice-shares-its-backing-array,R:a-time-is-compared-with-equal,R:a-trim-takes-a-set-of-characters,R:a-zero-value-is-a-state,R:an-empty-string-splits-into-one-element,R:an-integer-conversion-wraps-silently,R:an-iota-constant-is-not-a-closed-set,R:defer-runs-when-the-function-returns,R:every-error-is-checked-and-wrapped,R:every-goroutine-has-a-way-to-stop,R:filepath-is-for-this-machine-only,R:only-the-sender-closes-a-channel,R:shared-state-is-locked-or-owned,R:the-go-compiler-is-not-the-whole-checker,R:the-go-directive-decides-loop-semantics -- DO NOT EDIT; regenerate with `relearn build` -->

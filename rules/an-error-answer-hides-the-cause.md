@@ -23,7 +23,8 @@ incident = "Codification-dated, not single-incident: written 2026-12-21 with the
   text to go.
 * **Tell the client everything about its own mistake**: which field, and what was expected. Hiding
   that protects nobody. All wrong fields at once are better than one at a time.
-* **Answer the same for "no such user" and "wrong password"**, and in about the same time.
+* **Answer the same for "no such user" and "wrong password"**, and in about the same time
+  (`[R:an-answer-does-not-say-who-has-an-account]`).
 * **Catch a panic at the edge**, with `tower_http`'s `CatchPanicLayer`, so that the client gets a 500
   and not a closed connection. Then count it as a bug.
 

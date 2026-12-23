@@ -1,0 +1,37 @@
+---
+description: Use only the options that every version of a tool has, or check which one is there (Using a GNU option of `sed`, `date`, `mktemp`, `readlink`, `grep` or `xargs` in a script that also runs on macOS or Alpine, where another program has the same name)
+globs: **/*.sh,**/*.bash
+alwaysApply: false
+---
+
+# Use only the options that every version of a tool has, or check which one is there [R:a-tool-has-many-authors]
+
+> Written down from Commits pyenv 68918e69, a944da76; dokku 3ca6245b0; helm 98a6fc5a; asdf 5398d89; bash-it f29a195; direnv 3bb35d3; ohmyzsh 27506acc; acme.sh afa84fc2 -- read 2026-12-23.
+
+macOS has the BSD tools and Alpine has BusyBox. The names are the same and the options are not.
+
+```text
+BusyBox 1.37:  grep -P           invalid option -- 'P'
+               date -d tomorrow  invalid date 'tomorrow'
+               date +%N          %N               no error at all
+               mktemp ./x.XXXX   Invalid argument     six X are needed
+               xargs -d x        invalid option -- 'd'
+               find -printf      unrecognized: -printf
+```
+
+* **Prefer the form that POSIX has**: `head -n 1`, `sed` to a new file and then `mv`, `awk` for `grep -P`.
+* **`sed -i` cannot be written one way for both.** GNU takes `-i`, BSD takes `-i ''`, and each misreads the
+  other's.
+* **Use six or more `X` in `mktemp`**, and no `-p`. Write the folder into the template.
+* **Test for the ability, not for the system**: run the option once on a known input and read the result. A
+  Mac can have GNU tools, and Linux can have BusyBox.
+* **Beware of the option that fails without an error.** `date +%N` printed the text `%N`, and arithmetic on
+  it fails far away.
+* **Run the script in CI on each system that you name**: `macos-latest`, and a container of `alpine`.
+* **When a script needs many of these, use another language** (`[R:shell-stays-small-and-checked]`).
+
+Failure-mode check: **has this line ever run on each system that the README names?**
+
+The shell itself is `[R:the-shebang-names-the-shell-it-needs]`.
+
+<!-- relearn:generated v0.1.0 sha256=8924194f6a3c4447f0118b463a1eaaaf1c28426b06b7de49430de9c78ed93d0c rules=R:a-tool-has-many-authors -- DO NOT EDIT; regenerate with `relearn build` -->

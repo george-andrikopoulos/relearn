@@ -40,7 +40,8 @@ func (u UserID) String() string { return u.v }
   field is made in the constructor, and a decoded or optional map is checked before the first write. hugo,
   minio, VictoriaMetrics and NATS each shipped this. In NATS the map was nil because an earlier error had been
   dropped.
-* **Compare times with `Equal`**, not `==`, which also compares location and monotonic reading.
+* **Test a time for "not set" with `IsZero`**, and compare two times with `Equal`
+  (`[R:a-time-is-compared-with-equal]`).
 
 Failure-mode check, for every exported type: **what does `T{}` mean, and can a caller pass one
 where a valid value is required?**

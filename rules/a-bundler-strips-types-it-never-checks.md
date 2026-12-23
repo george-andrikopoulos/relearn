@@ -19,7 +19,8 @@ bundles and runs.
   the file open.
 * **`"strict": true`, plus two flags that it does not include**: `noUncheckedIndexedAccess`
   (an array element or record lookup is `T | undefined`, which is what it is at runtime) and
-  `exactOptionalPropertyTypes` (an optional property may be absent, not set to `undefined`).
+  `exactOptionalPropertyTypes` (an optional property may be absent, not set to `undefined`:
+  `[R:an-optional-property-says-if-undefined-fits]`).
   Without `strictNullChecks` every type silently includes `null` and `undefined`, and most of
   the other rules in this set hold nothing.
 * **Write `strict` down.** It is on by default since TypeScript 6 and was off in 5, so without it the same

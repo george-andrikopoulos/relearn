@@ -40,7 +40,8 @@ func wait(attempt uint) time.Duration {
   `time.Duration(seconds) * time.Second` wraps without a word.
 * **A float needs a test that NaN fails.** `NaN < 0` and `NaN > max` are both false. In Rust use
   `Duration::try_from_secs_f64`; the plain form panics.
-* **Rust panics on `Instant + Duration` and on `Duration` multiplication.** Use `checked_add` and
+* **Rust panics on `Instant + Duration`, `SystemTime + Duration` and `Duration` multiplication.** fd did for a
+  date on its command line (5becb9d), and wasmtime for a setting (bce00ac86). Use `checked_add` and
   `saturating_mul`. "For ever" is `None`, not `Duration::MAX`.
 * **Subtract times so that zero is the floor**: `saturating_duration_since`. A clock can go backwards.
 * **Test attempts 0, 1, 40, 64 and the largest integer**, each with a small limit and with the largest one.
@@ -52,4 +53,4 @@ make it zero?**
 The general Go case is `[R:an-integer-conversion-wraps-silently]`. Saying "no limit" with a type and not a
 large number is `[R:no-sentinel-values]`.
 
-<!-- relearn:generated v0.1.0 sha256=4445a588e4283c1de2c42262f70343c527a965abd1f1b8fd13ab5b78fcaa50a3 rules=R:a-wait-is-capped-before-it-grows -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=942cb69faa8e76ecdd907e3e3257dc64183e97c020f58b539b9ecf06a1e5fa08 rules=R:a-wait-is-capped-before-it-grows -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -8,7 +8,7 @@ alwaysApply: false
 
 > Written for the rust and python audiences.
 
-> Written down from pyo3 0.30.1 API documentation, PanicException, https://docs.rs/pyo3/latest/pyo3/panic/struct.PanicException.html -- read 2026-12-12.
+> Written down from pyo3 0.30.1 API documentation, PanicException, https://docs.rs/pyo3/latest/pyo3/panic/struct.PanicException.html -- read 2026-12-12; extended from commits pydantic-core ea443ba; rpds cfdf53b, read 2026-12-23.
 
 PyO3 catches a panic at the boundary and raises `pyo3_runtime.PanicException`. Its
 documentation says why it is shaped that way: like `SystemExit`, it derives from
@@ -34,6 +34,9 @@ fn parse_port(s: &str) -> PyResult<u16> {
   controls** — `[R:no-unwrap-in-production]`, at a higher price. Indexing with a
   caller-supplied index, narrowing a Python int, arithmetic that overflows in a debug build:
   each needs the checked form and a `?`.
+* **A loop over a `PyDict` panics when Python code changes its size.** A callback that inserted a key gave
+  `PanicException: dictionary changed size during iteration`. Loop over a copy of the items if anything in the
+  body can run Python (pydantic-core ea443ba). A user's `__eq__` can raise as well (rpds cfdf53b).
 * **A panic that remains states that the state is impossible**, and its `expect` message
   names the invariant, because that text is all the Python traceback will carry.
 * **Do not wrap the body in `catch_unwind` to convert the panic.** That turns a bug into an
@@ -47,4 +50,4 @@ fn parse_port(s: &str) -> PyResult<u16> {
 Failure-mode check, for every exposed function: **which argument values make this panic, and
 what does a Python `except Exception` around the call see?**
 
-<!-- relearn:generated v0.1.0 sha256=de773010ab1e6940f48cd513ac9e7f489e6d0c061b0d7d9d2f0a4cb7dafefe85 rules=R:a-panic-never-crosses-into-python -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=7081699972db84aa9604fc874eeccbf4cf1104cb1645c1b821e190c8c68f5f33 rules=R:a-panic-never-crosses-into-python -- DO NOT EDIT; regenerate with `relearn build` -->

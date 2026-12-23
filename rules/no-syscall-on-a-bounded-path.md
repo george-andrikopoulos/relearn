@@ -6,6 +6,7 @@ home = { kind = "domain", name = "low-latency" }
 applies_to = ["rust", "java"]
 created = "2026-09-18"
 origin = "codified"
+source = "Linux seccomp(2) and vdso(7); a filter run on kernel 6.6.114 with the TSC clocksource -- run 2026-12-23, for what was added that day"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-09-18 from the same review. The reason it is worth a rule rather than general knowledge is the clock: `clock_gettime` is a vDSO call costing tens of nanoseconds on one machine and a genuine syscall costing a microsecond on another, decided by a sysfs setting nobody in the code path has read, and the call looks identical in both."
 +++
@@ -32,6 +33,16 @@ clock_gettime(CLOCK_MONOTONIC, &ts);  // clocksource TSC: vDSO, no syscall
   TSC. With the clocksource at HPET or `acpi_pm`, the same call traps, and costs a microsecond or
   more. Read `/sys/devices/system/clocksource/*/current_clocksource`. A timestamp taken per
   message is the commonest way this lands on a hot path.
+* **Let a seccomp filter find the calls in a test.** After the warm-up, install a filter on the thread that
+  allows only `exit` and kills the process for anything else. Then run the path. The filter must test `arch`
+  first. It must kill, and not return an error: with `SECCOMP_RET_ERRNO` a `write` failed and nobody saw it.
+
+  ```text
+  passed   arithmetic, clock_gettime(CLOCK_MONOTONIC) with the TSC, an uncontended mutex, malloc(64)
+  killed   clock_gettime(CLOCK_THREAD_CPUTIME_ID), malloc(1 MB), write
+  ```
+
+  It sees only the branches that ran, and it does not see a page fault.
 * **Take the timestamp once and pass it.**
 * **Format and hand off a log line; never write from the path.** A log call that formats and
   writes is a write syscall. It blocks if the sink is a pipe or a full buffer. Batch and defer

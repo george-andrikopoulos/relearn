@@ -107,7 +107,7 @@ The owner type for the file descriptor itself is `[R:a-handle-closes-itself]`.
 
 ## A BPF program is loaded in CI on every kernel it ships to, because each kernel verifies it again [R:a-bpf-program-loads-on-every-kernel-it-ships-to]
 
-> Written down from Linux kernel include/linux/bpf.h at master (BPF_COMPLEXITY_LIMIT_INSNS 1000000); Linux kernel documentation, BPF > eBPF verifier; virtme-ng README at main (vng -r <version> -- <command>) -- read 2026-12-21. Not run: nothing may be loaded into the kernel on this machine.
+> Written down from Linux kernel include/linux/bpf.h at master (BPF_COMPLEXITY_LIMIT_INSNS 1000000); Linux kernel documentation, BPF > eBPF verifier; virtme-ng README at main (vng -r <version> -- <command>) -- read 2026-12-21. Not run: nothing may be loaded into the kernel on this machine; veristat ca3717b and the two 5.10 traps run in virtual machines on kernels 5.10 to 7.0, 2026-12-23.
 
 The verifier is part of the kernel, not the toolchain, so each kernel decides again whether the
 object is safe. Its precision, its limits and the helpers it allows all change between releases.
@@ -123,7 +123,12 @@ done
 * **Load the shipped object in CI on each supported kernel**: the oldest, each distribution's LTS
   and the newest. Load it the way production does, with the same loader and options.
 * **Track the processed-instruction count with `veristat`** per program and kernel, and fail the
-  build when it nears the limit.
+  build when it nears the limit. `veristat -o csv` keeps a result, and `-C old.csv new.csv` compares two.
+  It exited 0 also for a program that the verifier refused, so your script must read the `verdict` column.
+* **Know two traps of 5.10.** An atomic whose result is used (`old = __sync_fetch_and_add(...)`) needs
+  5.12: 5.10 answered "BPF_STX uses reserved fields". And 5.10 charges maps to `RLIMIT_MEMLOCK`: a map of 1 MB
+  under a limit of 64 KB gave "Operation not permitted", which looks like a missing capability. 6.6, 6.12 and
+  7.0 made the same map. Let libbpf raise the limit, or raise it yourself.
 * **Pin the clang version, and run the matrix again after any change to it.** A new optimisation
   can produce code the verifier no longer accepts.
 * **Run the matrix on each architecture you ship.** JIT and trampoline support differ between
@@ -178,6 +183,36 @@ Failure-mode check: **if a field is added to this record on one side only, what 
 the reading?**
 
 The layout itself is `[R:a-foreign-type-states-its-layout]`. This rule adds that it has one source.
+
+## A BPF timestamp is converted with the clock that made it [R:a-bpf-timestamp-names-its-clock]
+
+> Written down from Commits opentelemetry-ebpf-profiler f6c6dbd; falcosecurity/libs 941b051e; bpftrace e0a7b05f; tetragon 89fee27bc, diffs read; falcosecurity/libs d66ddf9a, tetragon 5f637de6d and tracee f5cb740e, messages read -- read 2026-12-23.
+
+`bpf_ktime_get_ns` is CLOCK_MONOTONIC, which stops while the machine sleeps. `bpf_ktime_get_boot_ns` is
+CLOCK_BOOTTIME, which does not. The two agree on a server that never sleeps, so the mistake passes its tests.
+
+```text
+a virtual machine, an 8 s suspend, the BPF stamp added to the boot time:
+kernel   ktime_get_ns   ktime_get_boot_ns   event dated with ktime_get_ns   with ktime_get_boot_ns
+5.10         3.2 s            10.7 s               7.4 s too early                 0.0 s
+6.1          4.0 s            11.8 s               7.8 s too early                 0.0 s
+7.0          3.4 s            10.9 s               7.6 s too early                 0.0 s
+```
+
+* **Use `bpf_ktime_get_boot_ns` for a stamp that will become wall time**, or that is compared with a process
+  start time. The kernel has it from 5.8.
+* **Convert with the same clock in user space.** The offset is `CLOCK_REALTIME - CLOCK_BOOTTIME`, both read
+  with `clock_gettime`. For a monotonic stamp it is `CLOCK_REALTIME - CLOCK_MONOTONIC`.
+* **Take the offset again from time to time.** NTP moves CLOCK_REALTIME, and a suspend holds CLOCK_MONOTONIC
+  back.
+* **Do not take the boot time from `btime` in `/proc/stat`.** It has whole seconds only. Falco replaced it.
+* **Use `bpf_ktime_get_ns` for a duration**, when sleep should not count.
+* **Use one clock in all programs of one tool.** In Tetragon, programs on one host disagreed.
+* **Put the clock in the field name**: `boot_ns`, `mono_ns`. A bare `ts` lets the reader guess.
+
+Failure-mode check: **if the machine slept for an hour before this event, what time would the report show?**
+
+A map or record shared by two programs is `[R:a-bpf-record-is-defined-once]`.
 
 ## An event the ring buffer could not take is counted, never lost in silence [R:a-dropped-event-is-counted]
 
@@ -355,6 +390,85 @@ arriving, and what would tell you?**
 
 Its cost on a hot path is `[R:a-probe-runs-on-the-core-it-traces]`.
 
+## Fetch the next key before you delete this one, and expect a walk to repeat [R:a-map-walk-is-not-a-snapshot]
+
+> Written down from Commits cilium/ebpf ece30d6; cilium cef0b371c8; calico d584d4df3; bpftrace bfd1c075, diffs read; cilium b5312923d9 and datadog-agent 18a2518408, messages read -- read 2026-12-23.
+
+`bpf_map_get_next_key` finds your key and gives the one after it. If your key has gone, a hash map starts again
+from the beginning, and an LPM trie goes on from somewhere else.
+
+```c
+int err = bpf_map_get_next_key(fd, NULL, &key);
+while (!err) {
+        __u32 cur = key;
+        err = bpf_map_get_next_key(fd, &cur, &key);   /* first the next one */
+        bpf_map_delete_elem(fd, &cur);                /* then the delete */
+}
+```
+
+```text
+keys returned from a map of 1000     5.10     6.1    6.6    6.12     7.0
+hash, delete then next              48142   47681      -       -   46900
+hash, next then delete               1000    1000      -       -    1000
+LPM trie, delete then next            500       -    500     500    1000     500 entries left, except on 7.0
+LPM trie, next then delete           1000       -   1000    1000    1000
+```
+
+Beside a program that added and deleted keys, one walk of the same map on 6.1 returned 6411 keys.
+
+* **Take the next key first, then delete**, or collect the keys and delete them after the walk.
+* **Put a limit on the number of steps.** Beside a busy writer the walk may not end soon by itself.
+* **Count a key once.** Put the results in a map of your own by key, or a sum counts some of them twice.
+* **A key that has gone before the lookup is not an error.** Go on with the next key.
+* **Test the error at the end of the walk.** In cilium/ebpf, `Next` returns false both at the end and after
+  `ErrIterationAborted`. Read `Err()`.
+* **Read in batches when the map is large.** `bpf_map_lookup_batch` takes whole buckets. This was not run.
+* **For a consistent picture, change maps.** Let the program write to one of two inner maps, and read the other.
+
+Failure-mode check: **if entries come and go during this walk, which ones are counted twice, and which are
+left?**
+
+The order of a hash map in other languages is `[R:a-hash-map-has-no-order]`.
+
+## Pull the headers into the linear part before you read a packet directly [R:a-packet-header-may-not-be-in-the-linear-part]
+
+> Written down from Commits cilium 53e0819091, 2876483d2d; calico aa3ea6436; katran 60e1b473; ovs e289f5e03, 10173ceaa, diffs read; cilium 2960b5f56a, afaa82e9f1, calico fc5879697 and ovs f1112037d, messages read -- read 2026-12-23.
+
+`data` to `data_end` is the linear part of the packet and not the packet. The rest is in fragments. How much is
+linear depends on the sender, the driver and the offload, so your test traffic may never show it.
+
+```c
+if (data + 54 > data_end) {                          /* not linear, and perhaps not short */
+        if (skb->len < 54 || bpf_skb_pull_data(skb, 54))
+                return TCX_DROP;                     /* now it is really too short */
+        data = (void *)(long)skb->data;              /* every old pointer is dead */
+        data_end = (void *)(long)skb->data_end;
+        if (data + 54 > data_end)
+                return TCX_DROP;
+}
+```
+
+```text
+at tcx egress, kernels 6.6 and 7.0   length   linear   after bpf_skb_pull_data(skb, 54)
+UDP send                                600      600      600
+AF_PACKET send through a TX ring        600       14       54
+TCP send of 1000 bytes                 1066       66       66        headers only, no payload
+```
+
+* **Compare with `skb->len` to learn whether the packet is short.** Compare with `data_end` only to learn
+  whether you may read directly.
+* **Pull what you will read, once, near the start.** For a few bytes `bpf_skb_load_bytes` does it with no pull.
+* **Make every pointer again after a pull**, or after any helper that changes the packet. The verifier insists
+  on it in BPF. In a kernel module `pskb_may_pull` does the same thing, and nobody insists: Open vSwitch had
+  kept old header pointers in two places.
+* **Pull the whole length when a UDP packet may come from GRO.** Calico saw a partial pull crash a kernel.
+* **XDP has no `skb`.** With multi-buffer XDP the rest is behind `bpf_xdp_load_bytes`. This was not run.
+* **Test with a sender that leaves only the Ethernet header linear**: `AF_PACKET` with a TX ring does so.
+
+Failure-mode check: **when this test fails, is the packet short, or are its bytes only somewhere else?**
+
+What the verifier wants from the test itself is `[R:a-bounds-check-is-on-the-register-it-guards]`.
+
 ## A per-CPU map keeps other CPUs out, and does not keep out another program on the same CPU [R:a-per-cpu-buffer-has-one-user-at-a-time]
 
 > Written down from Commits falcosecurity/libs 4bbd7852, a3b62311, c8036ab2; tetragon 75469da95, 3653256d4; tracee 35bd8c1b; opentelemetry-ebpf-profiler 83655bb; kernel/trace/bpf_trace.c in the 7.0 source -- read 2026-12-23. Reproduced the same day in virtual machines on kernels 6.1, 6.6, 6.12 and 7.0.0-56 with clang 21.1.8.
@@ -385,7 +499,8 @@ the same with one program: 0 overwritten, but 100405 runs skipped by the kernel'
   record and count it (`[R:a-dropped-event-is-counted]`). Falco does this.
 * **Take a free slot from a small pool, or key a hash map by thread, CPU and interrupt level**, when a
   dropped event is not acceptable. The thread id alone is not enough: every idle task has pid 0.
-* **Claim with one atomic instruction.** A read followed by a write lets two programs take one slot.
+* **Claim with one atomic instruction.** A read followed by a write lets two programs take one slot. An atomic
+  that returns the old value needs kernel 5.12; 5.10 refused to load it.
 * **Use `__sync_fetch_and_add` on a per-CPU counter too**, if two programs or an interrupt add to it.
 * **Read `recursion_misses` in `bpftool prog show`.** The kernel does not start a tracing program that is
   already running on this CPU. That event is lost, and no counter of yours sees it.
@@ -495,6 +610,43 @@ probe_bpf__load(skel);
 Failure-mode check: **is every write to this program's read-only data before the load call, and
 does a misspelled name fail the load?**
 
+## A system-call number means nothing until you know the ABI of the call [R:a-syscall-number-needs-its-abi]
+
+> Written down from Commits tracee 99a2acab, 41658fb6; falcosecurity/libs a13ad07a, b9051b59; tetragon a5aa77af1, 7a6715b08; inspektor-gadget a2189f1a, diffs read; tracee 29f5ee9d and moby 5a345809bc, messages read -- read 2026-12-23.
+
+x86-64 has two tables of system calls, and one process may use both. A 64-bit program reaches the 32-bit table
+with `int $0x80`. So the kind of program does not tell you the kind of call.
+
+```c
+SEC("raw_tp/sys_enter")
+int enter(struct bpf_raw_tracepoint_args *ctx)
+{
+        struct task_struct *t = (void *)bpf_get_current_task();
+        __u32 compat = BPF_CORE_READ(t, thread_info.status) & 2;      /* TS_COMPAT, x86 */
+        long id = ctx->args[1];
+```
+
+```text
+one 64-bit process calls getpid twice; the same on 5.10, 6.1 and 7.0:
+through syscall      id 39   compat 0
+through int $0x80    id 20   compat 1        20 is writev in the 64-bit table
+```
+
+* **Read the ABI for each call**, not once for each process, and not from the ELF class of the program.
+* **Send the ABI with the number**, or map the number to one common name before it leaves the program.
+* **Give a filter an entry in both tables.** A list of 64-bit numbers alone leaves the 32-bit door open.
+  moby met this with `socketcall`, which hides `socket` behind another number.
+* **Cut the arguments of a 32-bit call to 32 bits.** The upper half of the register is not part of them.
+  Falco repaired this.
+* **Test `arch` first in a seccomp filter**, for the same reason.
+* **On arm64 use the thread flag `TIF_32BIT`**, since `TS_COMPAT` is x86. This was not run.
+* **Test with a call through `int $0x80`** from a 64-bit binary. It needs no 32-bit libraries.
+
+Failure-mode check: **what does this program report when a 64-bit process calls through the 32-bit entry?**
+
+Reading a kernel field so that it works on each kernel is `[R:a-kernel-field-is-read-through-core]`. A structure
+that differs between the two ABIs is `[R:an-ioctl-struct-is-the-same-for-32-bit]`.
+
 ## A verifier rejection is fixed from the register state at the failing instruction [R:a-verifier-rejection-is-read-at-its-instruction]
 
 > Written down from Linux kernel documentation, BPF > eBPF verifier; libbpf src/libbpf.h (bpf_object_open_opts.kernel_log_level, bpf_program__set_log_level) at master -- read 2026-12-21. Not run: nothing may be loaded into the kernel on this machine.
@@ -524,4 +676,4 @@ clang release keep it fixed?**
 
 The commonest cause found this way is `[R:a-bounds-check-is-on-the-register-it-guards]`.
 
-<!-- relearn:generated v0.1.0 sha256=7f50da4411b43998b82ead62bffca9678b5e52418146b0285fccc7ec1b941fd0 rules=R:a-bounds-check-is-on-the-register-it-guards,R:a-bpf-loader-holds-cap-bpf-not-root,R:a-bpf-program-lives-as-long-as-its-last-reference,R:a-bpf-program-loads-on-every-kernel-it-ships-to,R:a-bpf-record-is-defined-once,R:a-dropped-event-is-counted,R:a-full-map-refuses-the-update,R:a-kernel-field-is-read-through-core,R:a-kfunc-is-probed-on-the-running-kernel,R:a-kprobe-names-a-symbol-the-compiler-chose,R:a-per-cpu-buffer-has-one-user-at-a-time,R:a-probe-runs-on-the-core-it-traces,R:a-shared-bpf-counter-is-per-cpu-or-atomic,R:a-skeleton-is-configured-before-load,R:a-verifier-rejection-is-read-at-its-instruction -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=6226ffde3697fab16571f6b1c7d628684c061400e1ae6c318f2923899b9d2d31 rules=R:a-bounds-check-is-on-the-register-it-guards,R:a-bpf-loader-holds-cap-bpf-not-root,R:a-bpf-program-lives-as-long-as-its-last-reference,R:a-bpf-program-loads-on-every-kernel-it-ships-to,R:a-bpf-record-is-defined-once,R:a-bpf-timestamp-names-its-clock,R:a-dropped-event-is-counted,R:a-full-map-refuses-the-update,R:a-kernel-field-is-read-through-core,R:a-kfunc-is-probed-on-the-running-kernel,R:a-kprobe-names-a-symbol-the-compiler-chose,R:a-map-walk-is-not-a-snapshot,R:a-packet-header-may-not-be-in-the-linear-part,R:a-per-cpu-buffer-has-one-user-at-a-time,R:a-probe-runs-on-the-core-it-traces,R:a-shared-bpf-counter-is-per-cpu-or-atomic,R:a-skeleton-is-configured-before-load,R:a-syscall-number-needs-its-abi,R:a-verifier-rejection-is-read-at-its-instruction -- DO NOT EDIT; regenerate with `relearn build` -->

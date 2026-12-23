@@ -33,6 +33,8 @@ out = subprocess.run(cmd, check=True, capture_output=True,
   with `shlex.quote` — knowing that it quotes for POSIX shells and not for `cmd.exe`.
 * **Set a `timeout`** on anything that can hang — a network command, a tool waiting for input
   that will never come — and pass `stdin=subprocess.DEVNULL` to a child that should not read.
+  The timeout kills one process: what a shell had started runs on
+  (`[R:a-stopped-command-takes-its-children]`).
 * **Name the interpreter deliberately.** Run Python with `sys.executable`, never `"python"`,
   which is whichever interpreter `PATH` finds first; for any other tool, `shutil.which` makes
   the resolution explicit and testable.

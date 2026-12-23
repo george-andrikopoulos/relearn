@@ -1,0 +1,32 @@
+---
+description: Choose a download by what the system's programs are, not by `uname -m` (Taking the architecture of a download from `uname -m` alone, which names the kernel or the emulation it was asked in, so the wrong binary is installed)
+globs: **/*.sh,**/*.bash
+alwaysApply: false
+---
+
+# Choose a download by what the system's programs are, not by `uname -m` [R:uname-names-the-kernel]
+
+> Written down from Commits nvm 779a34e; rustup bd08d35a, 303c6f99; uv 8998568ef -- read 2026-12-23.
+
+`uname -m` answers for the kernel. The programs on the disk can be of another kind.
+
+```bash
+setarch i686 uname -m                    # i686, on a 64-bit system
+od -An -tx1 -j4 -N1 /bin/sh              # 02: a 64-bit program. 01 is 32-bit
+```
+
+* **On Linux, read a program that is certainly there.** The fifth byte of an ELF file says 32 or 64 bits,
+  and nvm reads it that way. A Raspberry Pi can have a 64-bit kernel with 32-bit programs.
+* **On macOS, ask `sysctl hw.optional.arm64`.** A shell under Rosetta makes `uname -m` say `x86_64` on an
+  ARM machine.
+* **Find the C library as well.** Alpine has musl, and a program built for glibc fails there with "not
+  found".
+* **Run the program once after the download**, with `--version`, before it replaces the old one.
+* **Let the user name the target**, with an option or a variable, and stop with a message for one you do not
+  know.
+
+Failure-mode check: **what would this script install in a 32-bit container on a 64-bit machine?**
+
+Tools with one name and several authors are `[R:a-tool-has-many-authors]`.
+
+<!-- relearn:generated v0.1.0 sha256=8a8d5a116a61c45f211a53b9877a4acf1f6473780baffb2457933c3bce83f81a rules=R:uname-names-the-kernel -- DO NOT EDIT; regenerate with `relearn build` -->

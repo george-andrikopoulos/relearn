@@ -2,7 +2,7 @@
 tag = "R:an-unsigned-subtraction-checks-first"
 title = "Subtract unsigned numbers with a method that says what happens below zero"
 error_class = "Writing a - b on usize, u64, Duration or Instant where b can be larger, so that a debug build panics and a release build goes on with a number near the maximum"
-home = { kind = "domain", name = "rust" }
+home = { kind = "domain", name = "rust-std" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits diesel 3b235e08; helix 28780c87, 10f07d7e; bat 26899e3; axum 816407a; quinn b699e5c8, ec7987f8; tokio ebf61b45; sqlx 5d3787ef; zed e052127e1; nushell 31a60c7cd; h2 0189722; polars 219ba8ff7; vector bd9b87700; nextest 5721906b; rust-libp2p a753ab0a -- read 2026-12-23"
@@ -35,5 +35,6 @@ overflow`, and the release build printed the number above.
 
 Failure-mode check, for each minus: **what if the right side is larger by one?**
 
+The other end, where a signed number has no positive form, is `[R:the-lowest-integer-has-no-positive]`.
 For input from outside, see `[R:bytes-from-outside-never-reach-a-panic]`. Go wraps with no panic in any build:
 `[R:an-integer-conversion-wraps-silently]`.

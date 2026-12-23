@@ -2,7 +2,7 @@
 tag = "R:a-closed-pipe-is-a-normal-end"
 title = "End quietly when the reader of your output has gone"
 error_class = "Writing results with println!, or treating every write error as a failure, so that `tool | head -1` ends in a panic, a bug report or a wrong exit code"
-home = { kind = "domain", name = "rust" }
+home = { kind = "domain", name = "rust-std" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits clap 329fe4a2; helix 8702aaae; ruff 96e7f3f96, 90dc7438e; just d900192; bat a9b112b; fd 2ea23c0; hyperfine c0b3834; vector f2f39c0f9; deno da3c9ec69; rustup a91bc758 -- read 2026-12-23"

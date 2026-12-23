@@ -2,7 +2,7 @@
 tag = "R:a-wrapped-writer-keeps-its-abilities"
 title = "Give a wrapped ResponseWriter an Unwrap method"
 error_class = "Wrapping http.ResponseWriter to log or count, so that the wrapper hides Flush, Hijack and the deadlines of the writer inside, and streaming or a WebSocket stops working behind that middleware"
-home = { kind = "domain", name = "go" }
+home = { kind = "domain", name = "go-service" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits traefik 98720726; tailscale 523b626a; gin c1d06e3, d75fcd4; mattermost 07d63e7f8; grafana bd45efac76 -- read 2026-12-23"

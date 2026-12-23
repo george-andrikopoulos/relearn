@@ -42,7 +42,8 @@ func wait(attempt uint) time.Duration {
   `time.Duration(seconds) * time.Second` wraps without a word.
 * **A float needs a test that NaN fails.** `NaN < 0` and `NaN > max` are both false. In Rust use
   `Duration::try_from_secs_f64`; the plain form panics.
-* **Rust panics on `Instant + Duration` and on `Duration` multiplication.** Use `checked_add` and
+* **Rust panics on `Instant + Duration`, `SystemTime + Duration` and `Duration` multiplication.** fd did for a
+  date on its command line (5becb9d), and wasmtime for a setting (bce00ac86). Use `checked_add` and
   `saturating_mul`. "For ever" is `None`, not `Duration::MAX`.
 * **Subtract times so that zero is the floor**: `saturating_duration_since`. A clock can go backwards.
 * **Test attempts 0, 1, 40, 64 and the largest integer**, each with a small limit and with the largest one.

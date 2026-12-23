@@ -2,7 +2,7 @@
 tag = "R:a-refcell-borrow-ends-before-other-code-runs"
 title = "End a RefCell borrow before you call anything that can come back"
 error_class = "Holding a borrow of a RefCell across a callback, an event, a system call that delivers messages, or an await, so that the same thread asks for it again and the program panics with \"already borrowed\""
-home = { kind = "domain", name = "rust" }
+home = { kind = "domain", name = "rust-std" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits zed 78f5d7446, a658e1d3b; bevy cc4398e17; deno 20a89d46c; actix-web f6ff056b; wezterm 900bab10; cargo 3f2ece7a9, 628ae1d7e; meilisearch 0a21d9bfb -- read 2026-12-23"

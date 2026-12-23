@@ -32,7 +32,8 @@ incident = "Codification-dated, not single-incident: written 2026-12-12 with the
 * **Make `Close` safe to call twice** with `sync.Once`. Teardown is retried after a partial failure, and
   the second `close(ch)` panics. moby, minio and traefik each had this.
 * **When a channel is closed, `return` or use a label.** A `break` inside `select` leaves only the
-  `select`, and the loop then spins on zero values (prometheus 240ced237, moby f138a5bba9).
+  `select`, and the loop then spins on zero values (prometheus 240ced237, moby f138a5bba9). The general rule is
+  `[R:a-loop-exit-names-what-it-leaves]`.
 * **A nil channel disables a `select` case** — useful deliberately, a hang accidentally.
 * **Every blocking send or receive has an exit**: a `select` that also watches `ctx.Done()`
   (`[R:a-context-is-passed-and-honoured]`).

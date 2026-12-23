@@ -16,7 +16,8 @@ bundles and runs.
   the file open.
 * **`"strict": true`, plus two flags that it does not include**: `noUncheckedIndexedAccess`
   (an array element or record lookup is `T | undefined`, which is what it is at runtime) and
-  `exactOptionalPropertyTypes` (an optional property may be absent, not set to `undefined`).
+  `exactOptionalPropertyTypes` (an optional property may be absent, not set to `undefined`:
+  `[R:an-optional-property-says-if-undefined-fits]`).
   Without `strictNullChecks` every type silently includes `null` and `undefined`, and most of
   the other rules in this set hold nothing.
 * **Write `strict` down.** It is on by default since TypeScript 6 and was off in 5, so without it the same
@@ -35,4 +36,4 @@ This is `[R:guarantee-needs-a-reader]` for a language whose reader is optional b
 
 Failure-mode check: **if I introduce a type error now, which command in the gate fails?**
 
-<!-- relearn:generated v0.1.0 sha256=a53e8e07f659500927fb5d392c55419f50e3a2163a15f8fd82c5d35258aaaa09 rules=R:a-bundler-strips-types-it-never-checks -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=7390d75054eb59f90dbf2a22265c04be2c4ae9a6dfa0ec9a06966d7fcb745df2 rules=R:a-bundler-strips-types-it-never-checks -- DO NOT EDIT; regenerate with `relearn build` -->

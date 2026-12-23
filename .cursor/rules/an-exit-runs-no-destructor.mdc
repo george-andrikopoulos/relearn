@@ -1,0 +1,42 @@
+---
+description: Return an ExitCode from main: process::exit runs no destructor (Calling std::process::exit, or a library function that calls it, below main, so that no Drop runs and buffered output, temporary files and final reports are lost)
+globs: **/*.rs
+alwaysApply: false
+---
+
+# Return an ExitCode from main: process::exit runs no destructor [R:an-exit-runs-no-destructor]
+
+> Written down from Commits tikv 074310981; delta 35ba0dc; sccache f40e872 -- read 2026-12-23.
+
+```rust
+let mut w = BufWriter::new(File::create("out.txt")?);
+w.write_all(b"hello")?;
+std::process::exit(3);              // out.txt has 0 bytes
+
+fn main() -> ExitCode {
+    match run() {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => { eprintln!("{e}"); ExitCode::from(2) }
+    }
+}
+```
+
+The empty file was made on Rust 1.96.
+
+* **Return from `main`.** By then everything in `run` has been dropped. `ExitCode::from(2)` carries any status
+  up to 255.
+* **Give the exit code a type**: an enum with one variant for each status, which `main` converts. Functions
+  return it or an error, and none of them ends the process.
+* **Look for exits in libraries.** clap's `parse()` and `Error::exit()` end the process. Call `try_parse()`,
+  print the error, and return its `exit_code()`. sccache lost a profile through `--version`.
+* **If an early exit cannot be avoided, flush first**: standard output, the log writer, and any guard of
+  `tracing_appender`.
+* **Forbid it with `clippy::exit`**, which is off by default. It allows the call in `main` itself.
+* **A destructor is not a promise in any case.** A killed process runs none, so what must be on the disk is
+  flushed and synced where it is written.
+
+Failure-mode check, for each `exit`: **what is alive in the callers, and what does its `Drop` do?**
+
+The Go form is `[R:a-fatal-log-runs-no-defer]`. With `panic = "abort"`, a panic skips every `Drop` too.
+
+<!-- relearn:generated v0.1.0 sha256=0cc4a39178f68f4d32add05a5f8c80389477437059693fe7c9aec15e81cef0ef rules=R:an-exit-runs-no-destructor -- DO NOT EDIT; regenerate with `relearn build` -->

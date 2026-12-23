@@ -1,6 +1,6 @@
 ---
 name: domain-shared-state
-description: "Engineering discipline for working in shared-state. Covers: a check before the lock is made again inside; a file is on disk before its name points to it; a state is recorded before it is announced; a worker that stops tells its waiters; an argument is read not edited; only your own code runs under a lock"
+description: "Engineering discipline for working in shared-state. Covers: a check before the lock is made again inside; a file is on disk before its name points to it; a rename stays on one file system; a state is recorded before it is announced; a wakeup finds only those who sleep; a worker that stops tells its waiters; an argument is read not edited; only your own code runs under a lock"
 ---
 
 # domain: shared-state rules
@@ -67,8 +67,36 @@ write and sync the marker       only now may anything say "use data"
 Failure-mode check: **if the power went now, which names on the disk would point to something that is
 not there?**
 
+The temporary file has to be on the same file system: `[R:a-rename-stays-on-one-file-system]`.
 The shell form, for readers and not for power cuts, is `[R:a-redirect-empties-its-target-first]`.
 `[R:a-state-is-recorded-before-it-is-announced]` is the same order in memory.
+
+## Make the temporary file in the folder where it will end, because a rename cannot cross file systems [R:a-rename-stays-on-one-file-system]
+
+> Written down from Commits zed 6bd235c1a; pocketbase 7a3223e; tauri fd125f7; ollama 88738b3 -- read 2026-12-23.
+
+```text
+wrong:  tmp = new file in /tmp;            write tmp;  rename(tmp, /data/config.json)
+right:  tmp = new file in /data;           write tmp;  rename(tmp, /data/config.json)
+```
+
+On Linux the first form gave `rename /tmp/x.part /dev/shm/x: invalid cross-device link`. It works on the machine
+of the author, where both are one disk.
+
+* **Make the temporary file beside its target**: `os.CreateTemp(filepath.Dir(target), ...)` in Go,
+  `NamedTempFile::new_in(dir)` in Rust. It also has room there if the target has.
+* **For a whole folder, keep a `staging` folder inside the data folder.** zed and pocketbase did that. Leave it
+  out of backups and listings.
+* **A fallback that copies is not a rename.** A reader can see half of the file. Copy to a temporary name beside
+  the target, sync it, and rename that.
+* **Do not hide the error.** `EXDEV`, or `ErrorKind::CrossesDevices`, says what is wrong. "File not found" sends
+  people the wrong way.
+* **Remove what an interrupted run left behind**, at the start, by its name pattern.
+* **Test with a target on another file system.** In a Linux container, `/dev/shm` is one.
+
+Failure-mode check: **are these two paths on one file system on every machine, also with a mounted volume?**
+
+What must be synced before and after the rename is `[R:a-file-is-on-disk-before-its-name-points-to-it]`.
 
 ## Finish the record before the step that lets anyone else act on it [R:a-state-is-recorded-before-it-is-announced]
 
@@ -102,6 +130,56 @@ line, what would it find wrong?**
 
 `[R:transient-state-is-not-a-terminal-state]` is the reader's half, for a queue without locks.
 `[R:a-dropped-future-stops-at-its-await]` needs the same order for a different reason.
+
+## Change the condition under the lock before you wake, because a wakeup that finds nobody asleep is lost [R:a-wakeup-finds-only-those-who-sleep]
+
+> Written down from Commits lnd a1dd51ef; dolt 56bafb93; juicefs e7b31f3; databend e76a65e5 -- read 2026-12-23.
+
+```text
+waiter                          waker
+lock; is it done? no
+                                done = true; signal      nobody is asleep: the signal is gone
+wait (sleeps for ever)
+```
+
+With the waker's two steps under the lock, they cannot come between the waiter's two.
+
+```go
+stop := context.AfterFunc(ctx, func() {
+	g.mu.Lock()                      // without this line and the next, the waiter slept on after the cancel
+	defer g.mu.Unlock()
+	g.cond.Broadcast()
+})
+defer stop()
+
+g.mu.Lock()
+defer g.mu.Unlock()
+for !g.open {
+	if err := ctx.Err(); err != nil { return err }
+	g.cond.Wait()
+}
+```
+
+Run on Go 1.27 with 50 ms of sleep between the test and `Wait`: without the lock it was still asleep after 2 s.
+
+* **Everything that the waiter tests is changed under the waiter's lock**, the stop flag and the cancellation
+  too.
+* **Wait in a loop that tests again.** A wakeup says "look", and not "it is done".
+* **`notify_one` or `notify_all`: count who may be asleep.** One signal for two kinds of waiter can wake the
+  wrong one. When in doubt, wake all.
+* **Know what your tool remembers.** In tokio, `notify_one` stores one permit and `notify_waiters` stores none.
+  Two calls of `notify_one` before anyone waits also wake only one. With `notify_waiters`, make the `notified()`
+  future first, then test the state, then await it.
+* **A send with a `default` on an unbuffered channel is a signal that can be lost.** juicefs built a condition
+  variable on that. Use a buffer of one, and test the state after each receive.
+* **Prefer a tool that keeps the state**: a closed channel, a `watch` channel, a semaphore, a
+  `CancellationToken`. One who comes late still sees it.
+* **Test by putting a sleep between the test and the wait.** Then the rare hang comes every time.
+
+Failure-mode check: **if the signal came just before the waiter went to sleep, what would wake it?**
+
+The worker that ends without any signal is `[R:a-worker-that-stops-tells-its-waiters]`. A poll function that
+does not keep its waker is `[R:a-poll-keeps-the-latest-waker]`.
 
 ## Every way out of a worker answers those who wait for it [R:a-worker-that-stops-tells-its-waiters]
 
@@ -196,4 +274,4 @@ no lock and waits for nothing?**
 Local forms: `[R:shared-state-is-locked-or-owned]` (Go), `[R:a-lock-is-hidden-behind-sync-methods]`
 (tokio), `[R:never-block-on-a-rust-lock-while-attached]` (pyo3).
 
-<!-- relearn:generated v0.1.0 sha256=e467baf1ed924f4a948332eb60b8e850a9470491dc94539311dcbcd693654fa6 rules=R:a-check-before-the-lock-is-made-again-inside,R:a-file-is-on-disk-before-its-name-points-to-it,R:a-state-is-recorded-before-it-is-announced,R:a-worker-that-stops-tells-its-waiters,R:an-argument-is-read-not-edited,R:only-your-own-code-runs-under-a-lock -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=e84c7a5d62bd7d0d4952b6c30f81e5408f7b7d1c86e9b3c389c6ae2965563cb2 rules=R:a-check-before-the-lock-is-made-again-inside,R:a-file-is-on-disk-before-its-name-points-to-it,R:a-rename-stays-on-one-file-system,R:a-state-is-recorded-before-it-is-announced,R:a-wakeup-finds-only-those-who-sleep,R:a-worker-that-stops-tells-its-waiters,R:an-argument-is-read-not-edited,R:only-your-own-code-runs-under-a-lock -- DO NOT EDIT; regenerate with `relearn build` -->

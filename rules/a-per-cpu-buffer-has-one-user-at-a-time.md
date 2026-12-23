@@ -36,7 +36,8 @@ the same with one program: 0 overwritten, but 100405 runs skipped by the kernel'
   record and count it (`[R:a-dropped-event-is-counted]`). Falco does this.
 * **Take a free slot from a small pool, or key a hash map by thread, CPU and interrupt level**, when a
   dropped event is not acceptable. The thread id alone is not enough: every idle task has pid 0.
-* **Claim with one atomic instruction.** A read followed by a write lets two programs take one slot.
+* **Claim with one atomic instruction.** A read followed by a write lets two programs take one slot. An atomic
+  that returns the old value needs kernel 5.12; 5.10 refused to load it.
 * **Use `__sync_fetch_and_add` on a per-CPU counter too**, if two programs or an interrupt add to it.
 * **Read `recursion_misses` in `bpftool prog show`.** The kernel does not start a tracing program that is
   already running on this CPU. That event is lost, and no counter of yours sees it.

@@ -410,6 +410,36 @@ Removing it again is `[R:cleanup-lives-in-an-exit-trap]`.
 
 Failure-mode check: **is this comparing numbers or text, and what is its status when the answer is zero?**
 
+## Use only the options that every version of a tool has, or check which one is there [R:a-tool-has-many-authors]
+
+> Written down from Commits pyenv 68918e69, a944da76; dokku 3ca6245b0; helm 98a6fc5a; asdf 5398d89; bash-it f29a195; direnv 3bb35d3; ohmyzsh 27506acc; acme.sh afa84fc2 -- read 2026-12-23.
+
+macOS has the BSD tools and Alpine has BusyBox. The names are the same and the options are not.
+
+```text
+BusyBox 1.37:  grep -P           invalid option -- 'P'
+               date -d tomorrow  invalid date 'tomorrow'
+               date +%N          %N               no error at all
+               mktemp ./x.XXXX   Invalid argument     six X are needed
+               xargs -d x        invalid option -- 'd'
+               find -printf      unrecognized: -printf
+```
+
+* **Prefer the form that POSIX has**: `head -n 1`, `sed` to a new file and then `mv`, `awk` for `grep -P`.
+* **`sed -i` cannot be written one way for both.** GNU takes `-i`, BSD takes `-i ''`, and each misreads the
+  other's.
+* **Use six or more `X` in `mktemp`**, and no `-p`. Write the folder into the template.
+* **Test for the ability, not for the system**: run the option once on a known input and read the result. A
+  Mac can have GNU tools, and Linux can have BusyBox.
+* **Beware of the option that fails without an error.** `date +%N` printed the text `%N`, and arithmetic on
+  it fails far away.
+* **Run the script in CI on each system that you name**: `macos-latest`, and a container of `alpine`.
+* **When a script needs many of these, use another language** (`[R:shell-stays-small-and-checked]`).
+
+Failure-mode check: **has this line ever run on each system that the README names?**
+
+The shell itself is `[R:the-shebang-names-the-shell-it-needs]`.
+
 ## Set `LC_ALL=C` on a command whose output, order or character classes the script depends on [R:a-tools-output-depends-on-the-locale]
 
 > Written down from Commits acme.sh 534a1714; testssl.sh da436e7; bats-core 3d638a9, befdb35; nvm 93da659; dkms 808ff52; pyenv d51999ad; ohmyzsh 146461f7 -- read 2026-12-23.
@@ -690,11 +720,36 @@ Failure-mode check: **could a colleague say what this script does if its fifth c
 * **A bashism inside a condition fails quietly.** The error goes to stderr and the test is just false.
 * **Know which bash.** macOS ships 3.2, with no `mapfile`, no associative arrays and no
   `inherit_errexit`. Check `BASH_VERSINFO` at the top if you need more.
-* **`grep`, `sed -i`, `date -d`, `readlink -f` and `stat` differ too**, between GNU and BSD. The shell is
-  the smaller half of portability.
+* **`grep`, `sed -i`, `date -d`, `readlink -f` and `stat` differ too**, between GNU, BSD and BusyBox. The
+  shell is the smaller half of portability (`[R:a-tool-has-many-authors]`).
 * **A CRLF in the first line asks for an interpreter that does not exist**, and the message names the
   script. Pin the endings (`[R:pin-eol-for-executable-text]`).
 
 Failure-mode check: **which program will run this file on each machine it is meant for?**
 
-<!-- relearn:generated v0.1.0 sha256=9bacb43880d52b0cf3ae9281d0c7a1071050391422f8928ef3384eaf17e72ed2 rules=R:a-command-in-a-loop-eats-its-input,R:a-declaration-hides-its-commands-exit,R:a-destructive-path-is-proved-non-empty,R:a-failed-cd-stops-the-script,R:a-filename-can-be-anything,R:a-function-returns-its-last-commands-status,R:a-lock-is-taken-in-one-step,R:a-loop-over-nothing-is-not-a-pass,R:a-piped-loop-runs-in-a-subshell,R:a-pipeline-reports-its-last-command,R:a-process-substitution-loses-its-exit,R:a-redirect-empties-its-target-first,R:a-sourced-file-runs-in-the-callers-shell,R:a-temporary-path-is-private,R:a-test-operator-is-not-arithmetic,R:a-tools-output-depends-on-the-locale,R:a-value-in-a-pattern-is-a-pattern,R:a-value-is-printed-with-printf,R:an-unmatched-glob-is-its-own-text,R:cleanup-lives-in-an-exit-trap,R:curl-calls-an-error-page-a-success,R:errexit-is-off-inside-a-condition,R:never-build-a-command-from-text,R:quote-every-expansion,R:shell-stays-small-and-checked,R:the-shebang-names-the-shell-it-needs -- DO NOT EDIT; regenerate with `relearn build` -->
+## Choose a download by what the system's programs are, not by `uname -m` [R:uname-names-the-kernel]
+
+> Written down from Commits nvm 779a34e; rustup bd08d35a, 303c6f99; uv 8998568ef -- read 2026-12-23.
+
+`uname -m` answers for the kernel. The programs on the disk can be of another kind.
+
+```bash
+setarch i686 uname -m                    # i686, on a 64-bit system
+od -An -tx1 -j4 -N1 /bin/sh              # 02: a 64-bit program. 01 is 32-bit
+```
+
+* **On Linux, read a program that is certainly there.** The fifth byte of an ELF file says 32 or 64 bits,
+  and nvm reads it that way. A Raspberry Pi can have a 64-bit kernel with 32-bit programs.
+* **On macOS, ask `sysctl hw.optional.arm64`.** A shell under Rosetta makes `uname -m` say `x86_64` on an
+  ARM machine.
+* **Find the C library as well.** Alpine has musl, and a program built for glibc fails there with "not
+  found".
+* **Run the program once after the download**, with `--version`, before it replaces the old one.
+* **Let the user name the target**, with an option or a variable, and stop with a message for one you do not
+  know.
+
+Failure-mode check: **what would this script install in a 32-bit container on a 64-bit machine?**
+
+Tools with one name and several authors are `[R:a-tool-has-many-authors]`.
+
+<!-- relearn:generated v0.1.0 sha256=e284194d8dd2406390dd7426f7bbdb03c99a6c2c8d2ab0b7c04a6d97d256d68e rules=R:a-command-in-a-loop-eats-its-input,R:a-declaration-hides-its-commands-exit,R:a-destructive-path-is-proved-non-empty,R:a-failed-cd-stops-the-script,R:a-filename-can-be-anything,R:a-function-returns-its-last-commands-status,R:a-lock-is-taken-in-one-step,R:a-loop-over-nothing-is-not-a-pass,R:a-piped-loop-runs-in-a-subshell,R:a-pipeline-reports-its-last-command,R:a-process-substitution-loses-its-exit,R:a-redirect-empties-its-target-first,R:a-sourced-file-runs-in-the-callers-shell,R:a-temporary-path-is-private,R:a-test-operator-is-not-arithmetic,R:a-tool-has-many-authors,R:a-tools-output-depends-on-the-locale,R:a-value-in-a-pattern-is-a-pattern,R:a-value-is-printed-with-printf,R:an-unmatched-glob-is-its-own-text,R:cleanup-lives-in-an-exit-trap,R:curl-calls-an-error-page-a-success,R:errexit-is-off-inside-a-condition,R:never-build-a-command-from-text,R:quote-every-expansion,R:shell-stays-small-and-checked,R:the-shebang-names-the-shell-it-needs,R:uname-names-the-kernel -- DO NOT EDIT; regenerate with `relearn build` -->

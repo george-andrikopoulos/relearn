@@ -33,7 +33,8 @@ overflow`, and the release build printed the number above.
 
 Failure-mode check, for each minus: **what if the right side is larger by one?**
 
+The other end, where a signed number has no positive form, is `[R:the-lowest-integer-has-no-positive]`.
 For input from outside, see `[R:bytes-from-outside-never-reach-a-panic]`. Go wraps with no panic in any build:
 `[R:an-integer-conversion-wraps-silently]`.
 
-<!-- relearn:generated v0.1.0 sha256=7c81e75943f4cec6b4a77439efd465b32979a681936817b877d753b49efb2121 rules=R:an-unsigned-subtraction-checks-first -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=c43701bfa058b5d4b950e76b1c39d4f06098fbba00800452851d15cd47f8d985 rules=R:an-unsigned-subtraction-checks-first -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -22,8 +22,11 @@ incident = "Codification-dated, not single-incident: written 2026-12-21 with the
 * **When content changes, move the focus or announce it.** After a page change in a single-page app, focus
   the new heading. After something is deleted, focus its neighbour, since focus otherwise falls back to
   the beginning. For a message use `role="status"`, which has to be in the page before its text.
+* **Announce the failure too.** A progress bar in carbon went on saying "Loading" after an error (96e76ffe4).
+  Put every end state through the same `role="status"` element, also "no results" (material-ui e50ce16b06).
 * **Do not hide the focused element** under a fixed header: `scroll-padding-top`.
-* **Hide things completely**: `hidden`, `display: none` or `inert`. With `opacity: 0` they can still be
+* **Hide things completely**: `hidden`, `display: none` or `inert`, and move the focus out first
+  (`[R:focus-moves-out-before-a-part-is-hidden]`). With `opacity: 0` they can still be
   reached with Tab.
 * **Make targets at least 24 by 24 pixels**, better 44 on a touch screen.
 

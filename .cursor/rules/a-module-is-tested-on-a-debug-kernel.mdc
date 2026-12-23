@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Test a module on a kernel built with lockdep, the atomic-sleep check and KASAN, because a distribution kernel has none of them [R:a-module-is-tested-on-a-debug-kernel]
 
-> Written down from Linux Documentation/dev-tools/kunit/start.rst at docs.kernel.org; lib/Kconfig.debug and the .config of Ubuntu linux-headers-6.8.0-155-generic; /proc/config.gz of WSL 6.6.114.1-microsoft-standard-WSL2 -- read 2026-12-21; run 2026-12-23 on a 7.0.14 kernel built with these options and on Ubuntu 7.0.0-56, in virtual machines: the first reported each mistake, the second none.
+> Written down from Linux Documentation/dev-tools/kunit/start.rst at docs.kernel.org; lib/Kconfig.debug and the .config of Ubuntu linux-headers-6.8.0-155-generic; /proc/config.gz of WSL 6.6.114.1-microsoft-standard-WSL2 -- read 2026-12-21; run 2026-12-23 on a 7.0.14 kernel built with these options and on Ubuntu 7.0.0-56, in virtual machines: the first reported each mistake, the second none; KUnit run the same day on User Mode Linux and i386, 7.0.14.
 
 The checkers that find kernel bugs cost speed, so distribution kernels leave them out. A module
 that passes its tests there was never checked for what they find.
@@ -29,7 +29,9 @@ $ grep -E '^# CONFIG_(PROVE_LOCKING|DEBUG_ATOMIC_SLEEP|KASAN|KUNIT) ' \
   (`[R:exit-waits-for-everything-init-started]`) appear only on unload.
 * **Write the module's pure logic as KUnit tests**, and run them with
   `tools/testing/kunit/kunit.py run` in a User Mode Linux kernel, the default, or under QEMU.
-  They need no hardware.
+  They need no hardware. For 7.0.14 the first run took 138 s, build included, and the tests 0.1 s.
+* **Run the same tests with `--arch=i386` too.** A `long` has 32 bits there, and `jiffies` wraps five minutes
+  after boot (`[R:jiffies-are-compared-with-time-after]`). That run took 204 s in QEMU.
 * **Treat any lockdep or KASAN report as a failure**, even when the test passed. The checker
   reports a bug that has not yet happened.
 * **Boot again after a lockdep report.** Lockdep turns itself off after the first one, so later runs in the
@@ -40,4 +42,4 @@ Failure-mode check: **which checker in the kernel this test ran on could have re
 
 The same argument for unsafe Rust, where the checker is Miri, is `[R:unsafe-code-runs-under-miri]`.
 
-<!-- relearn:generated v0.1.0 sha256=d1a805c69bf7d9306babbb549fb6b28ee3295c6a425db56d5842e00528173a29 rules=R:a-module-is-tested-on-a-debug-kernel -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=cf8e910b412a65edf7c7aa0725a7c10b352837246a2b587d8dbf1d1d60bc5cd5 rules=R:a-module-is-tested-on-a-debug-kernel -- DO NOT EDIT; regenerate with `relearn build` -->

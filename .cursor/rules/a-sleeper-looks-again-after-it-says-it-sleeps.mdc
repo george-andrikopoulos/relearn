@@ -1,0 +1,46 @@
+---
+description: Say that you sleep, use a full fence, then look at the queue again (Setting an is-sleeping flag and checking the queue with only release and acquire, or without a second check, so the producer sees no sleeper, the consumer sees no work and the item waits)
+globs: 
+alwaysApply: false
+---
+
+# Say that you sleep, use a full fence, then look at the queue again [R:a-sleeper-looks-again-after-it-says-it-sleeps]
+
+> Written down from Commits seastar 788c46cb; glommio 68552c2; liburing 744f415; disruptor 87ca6b9; tokio 7c8b8877, diffs read; scx ef5e1c2f, message read -- read 2026-12-23.
+
+A producer skips the costly wake when nobody sleeps. That is two threads who each write one variable and read
+the other's. Without a full fence each may miss the other's write, and x86 does this too.
+
+```rust
+// the consumer, before it sleeps           // the producer
+asleep.store(true, Relaxed);                work.store(true, Relaxed);
+fence(SeqCst);                              fence(SeqCst);
+if work.load(Relaxed) { return run(); }     if asleep.load(Relaxed) { wake(); }
+park();
+```
+
+```text
+                                            loom 0.7.3          x86, 300000 rounds
+store Release, load Acquire, no fence       finds lost wake     both missed each other in 46
+the fence, but no second look at the work   finds lost wake     not run
+the fence and the second look               passes              0
+```
+
+* **Put a `SeqCst` fence between the store and the load on both sides.** Release and acquire do not order a
+  store before a later load.
+* **Look at the work again after the flag is set.** The first look is only for speed.
+* **Clear the flag when you wake, and look once more.** scx had lost work after that step.
+* **For a ring with `IORING_SETUP_SQPOLL` the kernel thread is the sleeper.** Put a full fence after the tail
+  store and before you read `NEED_WAKEUP`. liburing had missed it.
+* **Do not remove the fence because it is slow.** Remove the sleep: busy-poll where the deadline asks for it.
+* **Prove it in loom with a fence, not with `SeqCst` on the accesses.** loom does not model those fully.
+* **A timeout in the park hides this.** The item is only late. Count the parks that end by timeout with work
+  waiting.
+
+Failure-mode check: **if both sides run at the same moment, which fence makes one of them see the other?**
+
+Why a green test does not settle this is `[R:verify-ordering-on-the-weakest-target]`. What the wake costs is
+`[R:transient-state-is-not-a-terminal-state]`. The same lost wakeup under a lock is
+`[R:a-wakeup-finds-only-those-who-sleep]`.
+
+<!-- relearn:generated v0.1.0 sha256=a8e40160b415ec5579bbf8e269a4694cee23b3d40cac6f4186b2d5d5bfc685cf rules=R:a-sleeper-looks-again-after-it-says-it-sleeps -- DO NOT EDIT; regenerate with `relearn build` -->

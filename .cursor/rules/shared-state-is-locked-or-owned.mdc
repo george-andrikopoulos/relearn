@@ -23,6 +23,10 @@ anyway, every access goes through the same lock.
   The same holds for `sync.WaitGroup`, `sync.Once` and `atomic` types.
 * **Counters and flags use `sync/atomic`'s typed values** (`atomic.Int64`, `atomic.Bool`), not
   a plain field read without a lock.
+* **A plain `int64` used with `atomic.AddInt64` panics on 32-bit systems** unless it lies on a multiple of
+  8 bytes, with `unaligned 64-bit atomic operation` (run with GOARCH=386, Go 1.27; `go vet` was silent).
+  The typed values align themselves. lnd (19440c1e), consul (dce59d927), kubernetes (ffcf653e0), nats.go
+  (377cdca) and btcd (764893c) each had to move a field to the top of its struct.
 * **Hold a lock briefly**, never across I/O or a channel operation, and take several in one
   fixed order. Prometheus sent on a full channel with the lock held, and the receiver needed the
   same lock (a11e73edd).
@@ -40,4 +44,4 @@ anyway, every access goes through the same lock.
 Failure-mode check, for every variable a goroutine closure captures: **who else writes this, and
 what orders their accesses?**
 
-<!-- relearn:generated v0.1.0 sha256=8015a699d96f57f58517d1d294d9168cb31fc9eb481abb904573749aa2219489 rules=R:shared-state-is-locked-or-owned -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=05014c64f79ebdf93b70d1fafde3d64c70448fc6e8cc5aec1fb3c1f94c72b9dd rules=R:shared-state-is-locked-or-owned -- DO NOT EDIT; regenerate with `relearn build` -->

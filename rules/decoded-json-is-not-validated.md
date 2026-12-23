@@ -2,7 +2,7 @@
 tag = "R:decoded-json-is-not-validated"
 title = "A struct `encoding/json` filled in is not a validated value: missing fields are zero, and unknown ones are ignored"
 error_class = "Treating a successful `json.Unmarshal` into a struct as proof the input was well formed, when absent fields silently become zero values indistinguishable from real zeros, unknown and misspelt fields are dropped, keys match struct fields case-insensitively, and numbers decoded into `any` become float64 -- so a request missing a required field proceeds with an empty value, a typo in a config key is ignored, and a large integer ID loses digits"
-home = { kind = "domain", name = "go" }
+home = { kind = "domain", name = "go-service" }
 created = "2026-12-12"
 origin = "codified"
 source = "Commits gvisor ed38782b2; VictoriaMetrics baa1c24b3; gitea a25081f38 -- read 2026-12-23, for what was added that day"

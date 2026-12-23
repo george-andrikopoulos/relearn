@@ -27,6 +27,7 @@ nothing, and defeats an allowlist that believes it.
 * **An address is not an identity.** Many users share one, and one user has many. It is good for
   limits, and not for access.
 * **A header that carries a user name from an identity proxy** is the same claim with more at stake.
-  Verify the signed form that the proxy offers.
+  Verify the signed form that the proxy offers. The proxy's own part is
+  `[R:a-proxy-removes-the-headers-it-sets]`.
 
 Failure-mode check, for each header read: **what happens if I send it myself with curl?**

@@ -1,6 +1,6 @@
 ---
 name: domain-http-api
-description: "Engineering discipline for working in http-api. Covers: a credential stays with its origin; a cross origin grant names its origins; a forwarded address is a claim; a get changes nothing; a handler stops when its client leaves; a list comes in pages; a local server checks host and origin; a path has one form before it is judged; a request is parsed before the handler; a retried request acts once; a return address is parsed before it is followed; a server checks the address it connects to; a server finishes what it accepted; a shared cache keys on all that shaped the answer; a signed in user is a type; a status says who must act; an answer is not the database row; an error answer hides the cause; every request has a limit"
+description: "Engineering discipline for working in http-api. Covers: a credential stays with its origin; a cross origin grant names its origins; a forwarded address is a claim; a get changes nothing; a handler stops when its client leaves; a list comes in pages; a local server checks host and origin; a path has one form before it is judged; a proxy removes the headers it sets; a request is parsed before the handler; a retried request acts once; a return address is parsed before it is followed; a server checks the address it connects to; a server finishes what it accepted; a shared cache keys on all that shaped the answer; a signed in user is a type; a size limit counts the unpacked bytes; a status says who must act; an answer is not the database row; an error answer hides the cause; an uploaded file is not a page of yours; every request has a limit"
 ---
 
 # domain: http-api rules
@@ -83,7 +83,8 @@ nothing, and defeats an allowlist that believes it.
 * **An address is not an identity.** Many users share one, and one user has many. It is good for
   limits, and not for access.
 * **A header that carries a user name from an identity proxy** is the same claim with more at stake.
-  Verify the signed form that the proxy offers.
+  Verify the signed form that the proxy offers. The proxy's own part is
+  `[R:a-proxy-removes-the-headers-it-sets]`.
 
 Failure-mode check, for each header read: **what happens if I send it myself with curl?**
 
@@ -196,7 +197,7 @@ What a grant to another site means is `[R:a-cross-origin-grant-names-its-origins
 
 ## Judge the path that the router will use, not the text that arrived [R:a-path-has-one-form-before-it-is-judged]
 
-> Written down from Commits caddy 4ec5a5c3; astro bf9e6f9c1, 492e95f87, f38dec76a; vault e1c728322; consul d9206fc7e, 17874a546; keycloak 725d8aec32, 372cbab5c3; authelia 664d65d7f; vite 813ddd615; fasthttp 634ef44; authentik a751bc2b9 -- read 2026-12-23.
+> Written down from Commits caddy 4ec5a5c3; astro bf9e6f9c1, 492e95f87, f38dec76a; vault e1c728322; consul d9206fc7e, 17874a546; keycloak 725d8aec32, 372cbab5c3; authelia 664d65d7f; vite 813ddd615; fasthttp 634ef44; authentik a751bc2b9; envoy 0aea250f89 -- read 2026-12-23.
 
 One path has many spellings. If the check reads one and the router another, the difference is a way in.
 
@@ -220,12 +221,44 @@ Fastify 5 is exact about capitals and decodes the path: a check on `req.url` let
   part once.
 * **A proxy and the service behind it are two readers.** A rule in the proxy for `/admin` protects only
   the spellings that the proxy knows, so the service checks again.
-* **A file path is resolved and then compared** with the root that it must stay in, after links.
+* **Decide what `;` means.** Some servers read `/admin;x` as `/admin` with a parameter. Envoy's router could
+  ignore the parameter while its access check still saw it.
+* **A file path is resolved and then compared** with the root that it must stay in, after links
+  (`[R:a-file-tool-checks-the-path-after-its-links]`).
 * **Test each rule with the other spellings**: `/ADMIN`, `/%61dmin`, `//admin`, `/x/../admin`, `/admin/`.
 
 Failure-mode check: **do the check and the router read the same value, or two spellings of it?**
 
 The same for a user name is in `[R:authorization-is-per-object-and-fails-closed]`.
+
+## Delete a client's copy of every header your proxy sets, in every spelling [R:a-proxy-removes-the-headers-it-sets]
+
+> Written down from Commits traefik 61b5bc4a, 51f6b043, b386964a, 108a5264; caddy 09630fa5, 947087ca, 25b3eab6; authentik 2c34c1efb, e9347e88e; oauth2-proxy 14fd934; haproxy 8e581c25e -- read 2026-12-23.
+
+The service behind the proxy trusts `X-Remote-User`. So it matters who else can write it.
+
+```text
+the client sends                      the service reads HTTP_X_REMOTE_USER
+X-Remote-User: root                   ann          (the proxy set its own)
+X_Remote_User: root                   ann, root    (another header until the names are changed)
+Connection: X-Remote-User             nothing      (with Director: the proxy then deleted its own)
+X-Remote-User: root, not signed in    root         (nothing to set, so nothing was removed)
+```
+
+* **Delete first, always, and then set.** Do it also for the request that has no user, and on the paths that
+  skip sign-in.
+* **Drop every header with an underscore in its name.** CGI, WSGI and PHP turn `-` and `_` into the same
+  character. HAProxy and authentik drop them. Caddy found that a dot does it too.
+* **Handle `Connection` before you set yours.** It names headers to remove, and it comes from the client. In
+  Go use `Rewrite`, which does so. `Director` runs before the removal.
+* **Compare names without regard to case**, also in a map that somebody filled directly.
+* **Do it at the outer edge for every trusted name**, not only for those that this route uses.
+* **Close the way round.** The service must be reachable only through the proxy.
+
+Failure-mode check: **what does the service see if I send this header myself, in capitals, with underscores,
+and signed out?**
+
+The reading side is `[R:a-forwarded-address-is-a-claim]`.
 
 ## A request becomes a domain type before the handler runs, and unknown fields are refused [R:a-request-is-parsed-before-the-handler]
 
@@ -449,6 +482,35 @@ or token (`[R:a-token-is-verified-not-decoded]`). A handler that leaves it out h
 Failure-mode check, for each route: **if I delete the authentication middleware, does this still
 compile and answer?**
 
+## Limit the bytes that come out of the decompressor, not only those that go in [R:a-size-limit-counts-the-unpacked-bytes]
+
+> Written down from Commits undici 7aac7f12; grpc-go 761e655b; tonic c1e6206; vector 3162ed1a2; urllib3 24d7b67; jose 67541aa; gitea 4f1f6d777; okhttp 84a028d8 -- read 2026-12-23.
+
+Two hundred million zero bytes are 194,421 bytes of gzip. A limit on the request sees the second number.
+
+```go
+body := http.MaxBytesReader(w, r.Body, 1<<20)            // 98,040 bytes arrived: passes
+z, _ := gzip.NewReader(body)
+io.Copy(dst, z)                                          // 50,000,000 bytes, no error
+
+n, err := io.Copy(dst, io.LimitReader(z, 1<<20+1))       // stops at 1,048,577
+if n > 1<<20 { /* refuse */ }
+```
+
+* **Put a second limit after the decompressor**, and count while reading. A check on the finished buffer
+  comes too late.
+* **Read one byte more than the limit**, so that "too large" and "exactly full" are different.
+* **Limit the number of encodings.** `Content-Encoding: gzip, gzip, gzip` multiplies each time. urllib3
+  stops at five.
+* **Do the same in a client.** Go's unpacks a gzip response by itself, and then the length it reports is
+  unknown.
+* **Look for the hidden ones**: a gRPC message, a WebSocket frame, a compressed token, a zip entry, a PNG.
+* **For an archive, limit the total and the number of entries.** The sizes in its directory are claims.
+
+Failure-mode check: **how many bytes can one request of the allowed size become?**
+
+The other limits are `[R:every-request-has-a-limit]`.
+
 ## The status code tells the client whether to fix the request, to try again, or to give up [R:a-status-says-who-must-act]
 
 Software reads the number. A retry library repeats a 503 and not a 400, a cache may keep a 200, and an
@@ -525,11 +587,40 @@ client see it tomorrow?**
   text to go.
 * **Tell the client everything about its own mistake**: which field, and what was expected. Hiding
   that protects nobody. All wrong fields at once are better than one at a time.
-* **Answer the same for "no such user" and "wrong password"**, and in about the same time.
+* **Answer the same for "no such user" and "wrong password"**, and in about the same time
+  (`[R:an-answer-does-not-say-who-has-an-account]`).
 * **Catch a panic at the edge**, with `tower_http`'s `CatchPanicLayer`, so that the client gets a 500
   and not a closed connection. Then count it as a bug.
 
 Failure-mode check, for each error response: **which words in it came from a library?**
+
+## Serve an uploaded file so that a browser cannot run it on your origin [R:an-uploaded-file-is-not-a-page-of-yours]
+
+> Written down from Commits discourse 772f611f49; casdoor 4e2f98c0; cal.com 821bd37b3; authentik 418998199; gitea 682632157 -- read 2026-12-23.
+
+An SVG image is a document, and it may contain a script. Opened by its address, it runs with the origin that
+served it.
+
+```text
+Content-Type: image/svg+xml                                         the script ran
+  ... and X-Content-Type-Options: nosniff                           the script ran
+  ... and Content-Security-Policy: default-src 'none'; sandbox      it did not
+no Content-Type, and HTML in the body                               the script ran
+  ... and X-Content-Type-Options: nosniff                           it did not
+```
+
+* **Send all three with each upload**: a `Content-Security-Policy` with `sandbox`, `X-Content-Type-Options:
+  nosniff`, and a `Content-Type` from your own list. Each stops something that the others do not.
+* **Send `Content-Disposition: attachment`** for whatever need not be shown.
+* **Serve uploads from another domain** where you can, one that has no cookies.
+* **Change an image to PNG or JPEG** where the picture is all you want. An SVG cleaner has to be right about
+  everything.
+* **Decide the type from the content, on the server.** The name and the type in the upload are the client's
+  words.
+* **Set the headers at the place that serves the files.** Middleware in the application does not see what
+  the proxy or the storage service sends.
+
+Failure-mode check: **if I upload an SVG with a script and open its address, whose cookie does it have?**
 
 ## Every request is limited in size, time and number before any work is done for it [R:every-request-has-a-limit]
 
@@ -543,7 +634,8 @@ let app = routes
   the raw `Request` or streams the body has none, and `tower_http`'s `RequestBodyLimitLayer` covers
   both. Set it near what the route needs.
 * **Inner sizes as well.** A small body can ask for much: a list of 100,000 IDs, a page size of a
-  million, a deeply nested or compressed document. Put the maximum in the type.
+  million, a deeply nested document. Put the maximum in the type. A compressed body needs a second limit,
+  after it is unpacked (`[R:a-size-limit-counts-the-unpacked-bytes]`).
 * **Time.** Axum sets none. A `TimeoutLayer` drops the handler, so read
   `[R:a-handler-stops-when-its-client-leaves]` first.
 * **Number.** Limit requests in progress, and refuse beyond that with 503. A fast refusal keeps the
@@ -555,4 +647,4 @@ let app = routes
 Failure-mode check, for each route: **what is the most that one request may cost, and which line says
 so?**
 
-<!-- relearn:generated v0.1.0 sha256=344afe255710f37dac4a4d8958daa7d8fc2f5887fb9ca5ed606d8093d6302027 rules=R:a-credential-stays-with-its-origin,R:a-cross-origin-grant-names-its-origins,R:a-forwarded-address-is-a-claim,R:a-get-changes-nothing,R:a-handler-stops-when-its-client-leaves,R:a-list-comes-in-pages,R:a-local-server-checks-host-and-origin,R:a-path-has-one-form-before-it-is-judged,R:a-request-is-parsed-before-the-handler,R:a-retried-request-acts-once,R:a-return-address-is-parsed-before-it-is-followed,R:a-server-checks-the-address-it-connects-to,R:a-server-finishes-what-it-accepted,R:a-shared-cache-keys-on-all-that-shaped-the-answer,R:a-signed-in-user-is-a-type,R:a-status-says-who-must-act,R:an-answer-is-not-the-database-row,R:an-error-answer-hides-the-cause,R:every-request-has-a-limit -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=1938c8d9f27b295de7d3d4f47a938d14fab41f3cf47bfa93065a8b1339b3e839 rules=R:a-credential-stays-with-its-origin,R:a-cross-origin-grant-names-its-origins,R:a-forwarded-address-is-a-claim,R:a-get-changes-nothing,R:a-handler-stops-when-its-client-leaves,R:a-list-comes-in-pages,R:a-local-server-checks-host-and-origin,R:a-path-has-one-form-before-it-is-judged,R:a-proxy-removes-the-headers-it-sets,R:a-request-is-parsed-before-the-handler,R:a-retried-request-acts-once,R:a-return-address-is-parsed-before-it-is-followed,R:a-server-checks-the-address-it-connects-to,R:a-server-finishes-what-it-accepted,R:a-shared-cache-keys-on-all-that-shaped-the-answer,R:a-signed-in-user-is-a-type,R:a-size-limit-counts-the-unpacked-bytes,R:a-status-says-who-must-act,R:an-answer-is-not-the-database-row,R:an-error-answer-hides-the-cause,R:an-uploaded-file-is-not-a-page-of-yours,R:every-request-has-a-limit -- DO NOT EDIT; regenerate with `relearn build` -->

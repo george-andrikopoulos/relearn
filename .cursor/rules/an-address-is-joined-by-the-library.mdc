@@ -1,0 +1,34 @@
+---
+description: Join a host and a port with net.JoinHostPort, because an IPv6 address contains colons (Building an address with host + a colon + port, or splitting it at a colon, so that every IPv6 host gives an address that cannot be dialled or parsed)
+globs: **/*.go
+alwaysApply: false
+---
+
+# Join a host and a port with net.JoinHostPort, because an IPv6 address contains colons [R:an-address-is-joined-by-the-library]
+
+> Written down from Commits weaviate aeaada8e; alertmanager f0be65e5; hugo 61e3122e; juicefs aa12c06; dex 9355759; zed 7cca7bc6d -- read 2026-12-23.
+
+```go
+addr := host + ":" + port                 // "2001:db8::1:80"
+net.Dial("tcp", addr)                     // address 2001:db8::1:80: too many colons in address
+
+addr = net.JoinHostPort(host, port)       // "[2001:db8::1]:80"; "example.com:80" stays as it is
+```
+
+Both were run on Go 1.27. `url.Parse` refuses the first form as well, with `invalid port`.
+
+* **Join with `net.JoinHostPort`, split with `net.SplitHostPort`.** For an address that is already a number
+  use `netip.AddrPort`, whose `String` adds the brackets.
+* **Keep the host without brackets inside the program.** `JoinHostPort` does not look for them:
+  `[2001:db8::1]` becomes `[[2001:db8::1]]:80`. From a URL take `u.Hostname()` and `u.Port()`, not `u.Host`.
+* **Say what happens when there is no port.** `SplitHostPort("example.com")` is an error, not a host with an
+  empty port.
+* **Look at text built for other programs**: a flag for `ssh`, a link in a page, a config file. No type
+  checks them.
+* **`go vet` reports `Sprintf("%s:%d", host, port)`** when the text goes to `net.Dial` in the same function. It
+  said nothing for `host + ":80"`, or when another function made the call.
+* **Put `::1` in the table of every test that has a host.**
+
+Failure-mode check: **what does this line make of the host `::1`?**
+
+<!-- relearn:generated v0.1.0 sha256=8881d67a2526949de0e622f5b4d0711b114ace7cb9a81443a25c55a88e9aa8ab rules=R:an-address-is-joined-by-the-library -- DO NOT EDIT; regenerate with `relearn build` -->

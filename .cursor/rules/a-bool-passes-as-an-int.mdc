@@ -1,0 +1,34 @@
+---
+description: Refuse True where a number is meant (Checking a number from outside with `isinstance(x, int)`, so that `true` in a JSON document or a configuration passes and is used as 1)
+globs: **/*.py
+alwaysApply: false
+---
+
+# Refuse True where a number is meant [R:a-bool-passes-as-an-int]
+
+> Written down from Commits redis-py a1788da; synapse a134e626e; pytest 8a9713a81; lancedb 413cdfc8 -- read 2026-12-23.
+
+`bool` is a subclass of `int`, and `True` is 1 in every calculation.
+
+```python
+port = json.loads('{"port": true}')["port"]
+isinstance(port, int) and 0 < port < 65536      # True
+f"{port:d}"                                     # '1'
+
+type(port) is int                               # False
+```
+
+* **Test `type(x) is int`** for a value from JSON, YAML or a caller. Or refuse `bool` first, if subclasses of
+  `int` are welcome.
+* **Ask before you convert.** `int(True)` and `operator.index(True)` both give 1.
+* **Order a chain of checks with `bool` before `int`.** `match True: case int():` takes it too.
+* **Remember numpy.** `np.bool_` is not a `bool`, so lancedb tests for it by name.
+* **Do not mix them as keys.** `{1: "a", True: "b"}` is `{1: "b"}`.
+* **In a parser library, look for the strict mode** and send it `true` once to see.
+* **Put `True` into the test for every numeric field**, beside the text and the negative number.
+
+Failure-mode check: **what does this field do with `true`?**
+
+Parsing at the edge is `[R:parse-dont-validate]`.
+
+<!-- relearn:generated v0.1.0 sha256=79c8e7ae16bc0fd5993d6dbf7e8cb505abcdc9da4938c24f1930e6dd1ffe573a rules=R:a-bool-passes-as-an-int -- DO NOT EDIT; regenerate with `relearn build` -->

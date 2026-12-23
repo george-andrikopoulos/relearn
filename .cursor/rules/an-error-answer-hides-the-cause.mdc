@@ -20,10 +20,11 @@ alwaysApply: false
   text to go.
 * **Tell the client everything about its own mistake**: which field, and what was expected. Hiding
   that protects nobody. All wrong fields at once are better than one at a time.
-* **Answer the same for "no such user" and "wrong password"**, and in about the same time.
+* **Answer the same for "no such user" and "wrong password"**, and in about the same time
+  (`[R:an-answer-does-not-say-who-has-an-account]`).
 * **Catch a panic at the edge**, with `tower_http`'s `CatchPanicLayer`, so that the client gets a 500
   and not a closed connection. Then count it as a bug.
 
 Failure-mode check, for each error response: **which words in it came from a library?**
 
-<!-- relearn:generated v0.1.0 sha256=29fe2f524ce1a87a0e0c4ac02175c25e693e8da82c851a9e7485d8726b0c6cbf rules=R:an-error-answer-hides-the-cause -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=f8fb0ddc3e9a714aba940528b1ef9a57168b4a44e98f5aa7ed7ead0d2cc72eb3 rules=R:an-error-answer-hides-the-cause -- DO NOT EDIT; regenerate with `relearn build` -->

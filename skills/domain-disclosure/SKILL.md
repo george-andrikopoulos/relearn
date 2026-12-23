@@ -1,9 +1,145 @@
 ---
 name: domain-disclosure
-description: "Engineering discipline for working in disclosure. Covers: report the hit not the match; employer identity not in public artefacts; names travel with the quote; no tool attribution in public artefacts; repository private by default"
+description: "Engineering discipline for working in disclosure. Covers: report the hit not the match; a mask knows one spelling; a secret is a type that will not print; a secret is not an argument; a stored secret is never read back; a url can hold a password; employer identity not in public artefacts; names travel with the quote; no tool attribution in public artefacts; repository private by default"
 ---
 
 # domain: disclosure rules
+
+## Mask a secret in each form it can be printed in, the longest first [R:a-mask-knows-one-spelling]
+
+> Written down from Commits airflow c6a4acf8cd, 8400915021; celery c05238bb; cargo f45e34cf5; toolkit 944e6b7 -- read 2026-12-23.
+
+A masker compares text. Between the secret and the log there is usually something that rewrites it.
+
+```python
+s = 'p@ss/w"rd'
+mask(f"login {s}")                       # login ***
+mask(json.dumps({"pw": s}))              # {"pw": "p@ss/w\"rd"}
+mask(quote(s, safe=""))                  # p%40ss%2Fw%22rd
+re.sub("abc|abcdef", "***", "abcdef")    # ***def, when both are secrets
+```
+
+* **Keep the secret out of the output first.** The mask is for what you missed.
+* **Register each form that the program can print**: as it is, JSON-escaped, URL-encoded, Base64, and each
+  line of one with several lines.
+* **Sort by length, longest first**, so a secret that begins another leaves no tail.
+* **Compare field names without regard to case**, and by the names each service uses. `Authorization`,
+  `authorization` and a `sig=` in a URL are three spellings.
+* **Mask a value made at run time as soon as it exists**: an exchanged token, a signed URL.
+* **Do not register an empty or a very short value.** It would mask parts of every line.
+* **Mask the whole message, not each piece.** A secret that arrives in two pieces matches neither.
+
+Failure-mode check: **after JSON, a URL and a line break, is it still the text that I search for?**
+
+## Hold a secret in a type whose printed form hides it [R:a-secret-is-a-type-that-will-not-print]
+
+> Written down from Commits restic ba802d42; langchain 6564f7e01; opencode 023d5a4af4 -- read 2026-12-23.
+
+Nobody writes a line that logs the password. They log the configuration, and it is a field of that.
+
+```python
+@dataclass
+class Db:
+    host: str
+    password: Secret                 # with repr and str that return "Secret(***)"
+
+print(Db("db", Secret("s3cret")))    # Db(host='db', password=Secret(***))
+json.dumps(asdict(db))               # TypeError: Object of type Secret is not JSON serializable
+```
+
+* **Give the secret its own type**, with one method, such as `reveal`, that returns the text. Then a search
+  for that name finds each place that reads it.
+* **Close every way to print**: the string form, the debug form, and serialising. `field(repr=False)` closes
+  the first two, and `json.dumps(asdict(..))` still printed the password.
+* **Check nested printing.** Go's `%+v` prints the fields of a struct, `{Host:db Password:s3cret}`.
+* **In Rust, write `Debug` by hand** or use the `secrecy` crate. A derived one prints everything.
+* **Make the type where the value enters**, when the configuration is read.
+* **Test it**: print the whole configuration and search the result for a known value.
+
+Failure-mode check: **what does printing the object that holds this secret show?**
+
+The general form is `[R:prefer-by-construction]`.
+
+## Pass a secret by file, standard input or environment, never as an argument [R:a-secret-is-not-an-argument]
+
+> Written down from Commits grafana 5219aa459d; acme.sh dac7a3d2; gitea c7f231400; airflow af5e469f8c; argo-cd c012702ce -- read 2026-12-23.
+
+The arguments of a running program are public on most machines. Its environment can be read only by the same
+user and by root.
+
+```bash
+some-tool --password s3cret &
+ps -eo args | grep -c '[-]-password s3cret'      # 1
+
+curl --config - https://api.example.com <<EOF    # curl reads its options from standard input
+header = "Authorization: Bearer $TOKEN"
+EOF
+```
+
+* **In a tool you write, take the secret from a file or from standard input**: `--password-file`, with `-`
+  for standard input.
+* **If the flag must stay, warn when it is used**, and name the other way in the help.
+* **In a script, use the tool's file or input option**, or its variable: `PGPASSFILE`, `curl --config -`.
+* **A shell's built-in `printf` starts no process**, so `printf %s "$TOKEN" | tool` shows nothing. A
+  separate program such as `sed` with the secret in its arguments does.
+* **Create the file closed to others**, with `umask 077` before it is written.
+* **Prefer a file to the environment for a long-running service.** Children inherit the environment, and
+  crash reports print it.
+
+Failure-mode check: **while this runs, what does `ps -eo args` show to another user?**
+
+## A settings API accepts a secret and never returns it [R:a-stored-secret-is-never-read-back]
+
+> Written down from Commits vault 81a5e59e4; minio f3248a4b; nomad dc482bf90; gitea 7a484c078, fa86a4856; litellm ef9fcb1dfe -- read 2026-12-23.
+
+The page needs to know that a password is set. It does not need the password.
+
+```json
+{ "host": "mail.example", "user": "app", "password_set": true }
+```
+
+* **Return whether it is set, and perhaps when it changed.** Not a part of it, and not a row of stars as
+  long as it is.
+* **On a write, no value means keep the old one.** Clearing it is a separate action that somebody asks for.
+* **Never save the placeholder.** A form that shows `****` sends `****` back, and the stored secret is gone.
+* **Ask for the secret again when its address changes.** Otherwise whoever may edit the host can have the
+  stored password sent to a host of their own.
+* **List what may be returned.** Vault had a list of names to delete, and a new kind of credential was not
+  on it.
+* **Cover the other ways out**: the event stream, the audit log, the export, and secrets inside a map of
+  headers.
+
+Failure-mode check: **which response, event or export would contain this value if I searched them all for
+it?**
+
+The general form is `[R:an-answer-is-not-the-database-row]`.
+
+## Remove the password from a URL before it is logged or put in an error [R:a-url-can-hold-a-password]
+
+> Written down from Commits uv f0f6418cc; celery 30649dbd; dbmate 11c251b, 7f13893; gitleaks 7a6183d; moby 9a7298a3e6; mattermost dacac2e3e; gitea 03fce8f3d; pip 9eccfae10; litellm 1ac9cb2a1d -- read 2026-12-23.
+
+A URL looks like an address, and people log addresses. This kind carries its own key.
+
+```go
+u, _ := url.Parse("https://ci:s3cret@git.example/x?token=abc")
+fmt.Println(u)                                        // https://ci:s3cret@git.example/x?token=abc
+fmt.Println(u.Redacted())                             // https://ci:xxxxx@git.example/x?token=abc
+_, err := url.Parse("postgres://app:s3cret%zz@db/shop")
+fmt.Println(err)                                      // parse "postgres://app:s3cret%zz@db/shop": ...
+```
+
+* **Parse the URL and rebuild it without the secret.** A pattern is fooled: `://[^:]+:[^@]+@` on the
+  password `p@ss` left `ss` in the log.
+* **Deal with the query as well.** `Redacted` left `token=abc`. A signed URL has its signature there.
+* **When it does not parse, print none of it.** The parse error quotes the text, and an odd character in a
+  password is one reason for that error.
+* **Do not pass on a driver's or an HTTP client's error unread.** Go's client hides the password in its
+  error and keeps the query.
+* **Log the parts you need**: host, port, database name.
+
+Failure-mode check: **if the password contained `@` or `%`, what would this line print?**
+
+Masking known values everywhere is `[R:a-mask-knows-one-spelling]`.
 
 ## An employer name, internal product name or role title never reaches a public artefact [R:employer-identity-not-in-public-artefacts]
 
@@ -195,4 +331,4 @@ Exception:  gh repo create my-tool --public --source . # allow:public-repo: the 
 
 Failure-mode check, at creation: **did I choose this visibility, or accept it?**
 
-<!-- relearn:generated v0.1.0 sha256=3b8d8c00519b1c3693e52935580d7605da787c7ccafd1184a06675021d3a6717 rules=R:employer-identity-not-in-public-artefacts,R:names-travel-with-the-quote,R:no-tool-attribution-in-public-artefacts,R:report-the-hit-not-the-match,R:repository-private-by-default -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=17dd1c9fdea1da148b99bb45f9f21cd681089d429e54082a91df656555896dd3 rules=R:a-mask-knows-one-spelling,R:a-secret-is-a-type-that-will-not-print,R:a-secret-is-not-an-argument,R:a-stored-secret-is-never-read-back,R:a-url-can-hold-a-password,R:employer-identity-not-in-public-artefacts,R:names-travel-with-the-quote,R:no-tool-attribution-in-public-artefacts,R:report-the-hit-not-the-match,R:repository-private-by-default -- DO NOT EDIT; regenerate with `relearn build` -->

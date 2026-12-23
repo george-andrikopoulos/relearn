@@ -9,27 +9,29 @@ claude-pack/
 └── skills/
     ├── global/SKILL.md                          34 rules — every project, every language
     ├── domain-project-files/SKILL.md             5 rules — the standing project documents
-    ├── domain-disclosure/SKILL.md                5 rules — what may leave for a public audience
-    ├── domain-shared-state/SKILL.md             6 rules — state that more than one thread, task, process or caller sees
-    ├── domain-input-output/SKILL.md             2 rules — what a program reads from others and writes for others
-    ├── domain-rust/SKILL.md                     30 rules — the Rust type-driven discipline
-    ├── domain-tokio/SKILL.md                    13 rules — async Rust on tokio
-    ├── domain-http-api/SKILL.md                 19 rules — HTTP services, with axum for the examples
-    ├── domain-unsafe-rust/SKILL.md              13 rules — unsafe Rust, FFI and Windows calls
-    ├── domain-ebpf/SKILL.md                     15 rules — eBPF programs and their loaders
-    ├── domain-kernel-module/SKILL.md            14 rules — loadable Linux kernel modules
-    ├── domain-low-latency/SKILL.md              15 rules — latency-sensitive systems work
-    ├── domain-java/SKILL.md                     19 rules — the Java language discipline
-    ├── domain-python/SKILL.md                   23 rules — the Python language discipline
-    ├── domain-pyo3/SKILL.md                     10 rules — Rust extensions for Python (PyO3)
+    ├── domain-disclosure/SKILL.md               10 rules — what may leave for a public audience
+    ├── domain-shared-state/SKILL.md             8 rules — state that more than one thread, task, process or caller sees
+    ├── domain-input-output/SKILL.md             7 rules — what a program reads from others and writes for others
+    ├── domain-rust/SKILL.md                     23 rules — the Rust type-driven discipline
+    ├── domain-rust-std/SKILL.md                 11 rules — what the Rust standard library does that surprises
+    ├── domain-tokio/SKILL.md                    14 rules — async Rust on tokio
+    ├── domain-http-api/SKILL.md                 22 rules — HTTP services, with axum for the examples
+    ├── domain-unsafe-rust/SKILL.md              15 rules — unsafe Rust, FFI and Windows calls
+    ├── domain-ebpf/SKILL.md                     19 rules — eBPF programs and their loaders
+    ├── domain-kernel-module/SKILL.md            20 rules — loadable Linux kernel modules
+    ├── domain-low-latency/SKILL.md              17 rules — latency-sensitive systems work
+    ├── domain-java/SKILL.md                     20 rules — the Java language discipline
+    ├── domain-python/SKILL.md                   25 rules — the Python language discipline
+    ├── domain-pyo3/SKILL.md                     13 rules — Rust extensions for Python (PyO3)
     ├── domain-javascript/SKILL.md               28 rules — the JavaScript runtime discipline; TypeScript needs it too
-    ├── domain-typescript/SKILL.md                6 rules — the TypeScript type discipline
+    ├── domain-typescript/SKILL.md               10 rules — the TypeScript type discipline
     ├── domain-go/SKILL.md                       23 rules — the Go language discipline
+    ├── domain-go-service/SKILL.md               10 rules — Go servers, clients and the processes they start
     ├── domain-rattle/SKILL.md                   17 rules — the Rattle language discipline
-    ├── domain-shell/SKILL.md                    26 rules — the shell scripting discipline
-    ├── domain-sql/SKILL.md                      21 rules — the SQL and migrations discipline
-    ├── domain-html/SKILL.md                     13 rules — HTML and CSS
-    ├── domain-iam/SKILL.md                      19 rules — identity and access management
+    ├── domain-shell/SKILL.md                    28 rules — the shell scripting discipline
+    ├── domain-sql/SKILL.md                      23 rules — the SQL and migrations discipline
+    ├── domain-html/SKILL.md                     15 rules — HTML and CSS
+    ├── domain-iam/SKILL.md                      24 rules — identity and access management
     ├── domain-agent-tooling/SKILL.md             1 rule  — building tools and tool loops for agents
     ├── domain-prose/SKILL.md                     7 rules — writing instructions and rules
     ├── project-relearn/SKILL.md                  3 rules — the relearn repository
@@ -121,10 +123,10 @@ the body. Do not reformat, reflow, re-order, summarise, rewrite in your own word
 two layers into one file, or split one across several. Create no other files.
 
 STEP 4 — Report each destination path and its line count, and confirm that no existing
-file was modified or replaced. Expected line counts: global 1218, domain-project-files 170,
-domain-disclosure 198, domain-shared-state 199, domain-input-output 70, domain-rust 968, domain-tokio 410, domain-http-api 558, domain-unsafe-rust 385, domain-ebpf 525, domain-kernel-module 551, domain-html 333, domain-low-latency 873, domain-java 831,
-domain-python 922, domain-pyo3 395, domain-javascript 827, domain-typescript 211, domain-go 846, domain-rattle 497,
-domain-shell 699, domain-sql 522, domain-iam 613, domain-agent-tooling 39, domain-prose 163, project-relearn 79, project-stochos-lab 55,
+file was modified or replaced. Expected line counts: global 1219, domain-project-files 170,
+domain-disclosure 334, domain-shared-state 277, domain-input-output 229, domain-rust 733, domain-rust-std 371, domain-tokio 448, domain-http-api 650, domain-unsafe-rust 457, domain-ebpf 677, domain-kernel-module 790, domain-html 403, domain-low-latency 955, domain-java 863,
+domain-python 980, domain-pyo3 530, domain-javascript 827, domain-typescript 335, domain-go 827, domain-go-service 360, domain-rattle 497,
+domain-shell 754, domain-sql 579, domain-iam 759, domain-agent-tooling 303, domain-prose 163, project-relearn 79, project-stochos-lab 55,
 project-design-architecture-tool 85.
 ```
 

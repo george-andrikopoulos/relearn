@@ -2,7 +2,7 @@
 tag = "R:an-announced-length-is-a-claim"
 title = "Read what arrives, up to a limit: a length in the input is only a claim"
 error_class = "Allocating, reading or indexing by a length or count that came from the other side, so that a few bytes make the program reserve gigabytes, panic, or read past the data"
-home = { kind = "domain", name = "go" }
+home = { kind = "domain", name = "go-service" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits go-redis ea914d1; pebble 0ce8e60f; pgx 83ffb3c; rclone efc8adb0e; go a5a336cda2 -- read 2026-12-23"

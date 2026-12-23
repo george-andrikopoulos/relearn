@@ -39,6 +39,10 @@ No method is `async` and none returns a guard, so a caller has nothing to hold a
   code, which may want the same lock. Move them out under the lock, release it, then wake or drop.
   tokio fixed this deadlock in five of its own types in 2026 (11d1ca09, 3536cd69, 55fbab70, 6303e188,
   babd90de).
+* **Take the value out with `let` before you match on it.** In `if let Some(h) = m.lock().unwrap().remove(&id)`
+  the guard lives until the end of the body, and also in `match` and `while let`. Edition 2024 frees it only for
+  the `else` (run on Rust 1.96, both editions). A `let` line or a plain `if` frees it at once. tauri called a
+  handler in such a body, and the next command waited for ever (66f873d).
 * **In a `Drop`, never `unwrap` a lock.** After a panic elsewhere it is poisoned, and a second panic
   while unwinding ends the process. Use `PoisonError::into_inner`, or return.
 * **Turn on `clippy::await_holding_lock`** for the code that still locks directly.

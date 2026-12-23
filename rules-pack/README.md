@@ -8,6 +8,7 @@ a session that never reads one.
 rules-pack/
 └── .claude/rules/
     ├── domain-go.md      paths: **/*.go
+    ├── domain-go-service.md paths: **/*.go
     ├── domain-html.md    paths: **/*.html, **/*.htm, **/*.css
     ├── domain-java.md    paths: **/*.java
     ├── domain-javascript.md  paths: **/*.js, **/*.jsx, **/*.mjs, **/*.cjs, **/*.ts, **/*.tsx
@@ -15,6 +16,7 @@ rules-pack/
     ├── domain-python.md  paths: **/*.py
     ├── domain-rattle.md  paths: **/*.rt, **/*.antt
     ├── domain-rust.md    paths: **/*.rs
+    ├── domain-rust-std.md  paths: **/*.rs
     ├── domain-shell.md   paths: **/*.sh, **/*.bash
     ├── domain-sql.md     paths: **/*.sql
     ├── domain-tokio.md   paths: **/*.rs

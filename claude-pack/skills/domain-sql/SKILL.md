@@ -1,6 +1,6 @@
 ---
 name: domain-sql
-description: "Engineering discipline for working in sql. Covers: a column type is a hint unless strict; a constraint admits null; a foreign key is checked only if switched on; a join multiplies before it sums; a migration is tested on old data; a migration runs whole or not at all; a read then write is one transaction; a schema change takes a lock; a statement has a limit on its parameters; a table rebuild can delete the children; a value is bound never spliced; a write checks how many rows it changed; a write transaction says so at the start; an aggregate over nothing is null; an index is used only if the plan says so; an outer join is undone by where; not in with a null matches nothing; postgres text refuses the nul; replace is a delete; rows are locked in one order; rows have no order unless asked"
+description: "Engineering discipline for working in sql. Covers: a column type is a hint unless strict; a constraint admits null; a foreign key is checked only if switched on; a join multiplies before it sums; a long name is cut without an error; a migration is tested on old data; a migration runs whole or not at all; a read then write is one transaction; a schema change takes a lock; a statement has a limit on its parameters; a table rebuild can delete the children; a value is bound never spliced; a write checks how many rows it changed; a write transaction says so at the start; an aggregate over nothing is null; an index is used only if the plan says so; an outer join is undone by where; not in with a null matches nothing; postgres text refuses the nul; replace is a delete; rows are locked in one order; rows have no order unless asked; search text is escaped for like"
 ---
 
 # domain: sql rules
@@ -101,6 +101,33 @@ LEFT JOIN (SELECT order_id, count(*)    AS notes FROM note GROUP BY order_id) n 
 
 Failure-mode check: **for one parent row, how many rows leave this join?**
 
+## Keep generated names inside the database's limit, and keep them different [R:a-long-name-is-cut-without-an-error]
+
+> Written down from Commits gorm 26663ab; django 6bdc3c58b6, a5c49174b9; alembic bd07706; typeorm b55a417e, for Oracle's limit; sequelize 5c3b4e3b, for a savepoint -- read 2026-12-23.
+
+PostgreSQL keeps 63 bytes of a name. It cuts the rest and says so in a notice, which a driver seldom shows.
+
+```sql
+CREATE INDEX t_customer_shipping_address_verification_requested_at_customer_idx ON t (a);
+-- stored as t_customer_shipping_address_verification_requested_at_customer_
+CREATE INDEX IF NOT EXISTS t_customer_shipping_address_verification_requested_at_customer_id2 ON t (b);
+-- NOTICE: relation "..." already exists, skipping      and there is no index on b
+```
+
+* **Give each index and constraint a short name by hand** in a migration.
+* **Where the name is generated, cut it yourself and add a short hash** of the whole name.
+* **Count bytes, not characters.** One letter can be more than one byte.
+* **Check column aliases.** Two long ones came back as two columns with the same name, and a map keeps one
+  of them.
+* **Compare with the cut name** when you ask the catalog whether something exists. A name bound as text is
+  not cut.
+* **Know the limit of each database you support.** It is 63 bytes in PostgreSQL, 64 characters in MySQL, and
+  30 bytes in old Oracle versions.
+
+Failure-mode check: **which generated name in this schema is longer than 63 bytes?**
+
+Tool names have the same trouble: `[R:a-tool-name-is-short-and-unique]`.
+
 ## Test a migration on a database that already has rows, from the version before [R:a-migration-is-tested-on-old-data]
 
 > Written down from SQLite ALTER TABLE, ADD COLUMN; relearn rule R:seeded-data-needs-a-migration -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on MySQL 9.7.4, 2026-12-23.
@@ -125,7 +152,7 @@ Failure-mode check: **which databases has this migration been run on, and what w
 
 ## A migration and its version number commit together, and a shipped one never changes [R:a-migration-runs-whole-or-not-at-all]
 
-> Written down from SQLite Transaction; PostgreSQL 19 documentation, CREATE INDEX; SQLite PRAGMA user_version -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0 and commit discourse 6820622467, 2026-12-23.
+> Written down from SQLite Transaction; PostgreSQL 19 documentation, CREATE INDEX; SQLite PRAGMA user_version -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0 and commit discourse 6820622467, 2026-12-23; for the lock, commits dbmate e1ae745, sea-orm c453c64e, knex e6d5873c, golang-migrate 7208a16, sqlx 0e56a91b and flyway 4a185ebcd, and a run on PostgreSQL 18.7, 2026-12-23.
 
 * **One transaction holds the changes and the new version.** SQLite and PostgreSQL can both roll back
   schema changes. MySQL commits at each one, so there keep one change to a migration.
@@ -135,7 +162,11 @@ Failure-mode check: **which databases has this migration been run on, and what w
   each and refuse to start when a past one has changed.
 * **Refuse a database newer than the program**, with a message that says so. The old program does not know
   what the new columns mean.
-* **Two copies starting together must not both migrate.** Take the write lock, then read the version again.
+* **Two copies starting together must not both migrate.** Take the write lock, then read the version again:
+  a list of pending migrations that was made before the lock is old.
+* **Release that lock on failure too**, and hold it in a session of its own where a migration builds an index
+  `CONCURRENTLY`. That build waits for every open transaction, so with the lock in an open transaction it
+  waited until its timeout. With the lock in an idle session it ran.
 * **Take a backup first, and try restoring it once.** A down-migration cannot bring back a dropped column.
 * **What cannot run in a transaction gets a migration of its own**, written so it can be run again:
   PostgreSQL's `CREATE INDEX CONCURRENTLY`, which can leave an invalid index behind. Start with
@@ -277,7 +308,7 @@ let sql = format!("SELECT id FROM user ORDER BY {col}, id");         // a name, 
 * **Bind a list one placeholder per item**, or as an array where the database has them. Decide what an
   empty list means before building `IN ()`.
 * **`LIKE` with a bound value still reads its `%` and `_`.** Escape them and name the character with
-  `ESCAPE`.
+  `ESCAPE` (`[R:search-text-is-escaped-for-like]`).
 * **An ORM's raw fragment is a string too.** So is text put together inside a stored procedure.
 
 Failure-mode check: **is any part of this statement's text chosen outside this source file?**
@@ -519,4 +550,30 @@ ORDER BY created_at DESC, id DESC LIMIT 50;
 
 Failure-mode check: **if two rows tie here, which one comes first, and who decided that?**
 
-<!-- relearn:generated v0.1.0 sha256=4e5249b0626a0fa0e7b790946ec1b95fa98423d2fefb8dc035f8b301c1c5abcc rules=R:a-column-type-is-a-hint-unless-strict,R:a-constraint-admits-null,R:a-foreign-key-is-checked-only-if-switched-on,R:a-join-multiplies-before-it-sums,R:a-migration-is-tested-on-old-data,R:a-migration-runs-whole-or-not-at-all,R:a-read-then-write-is-one-transaction,R:a-schema-change-takes-a-lock,R:a-statement-has-a-limit-on-its-parameters,R:a-table-rebuild-can-delete-the-children,R:a-value-is-bound-never-spliced,R:a-write-checks-how-many-rows-it-changed,R:a-write-transaction-says-so-at-the-start,R:an-aggregate-over-nothing-is-null,R:an-index-is-used-only-if-the-plan-says-so,R:an-outer-join-is-undone-by-where,R:not-in-with-a-null-matches-nothing,R:postgres-text-refuses-the-nul,R:replace-is-a-delete,R:rows-are-locked-in-one-order,R:rows-have-no-order-unless-asked -- DO NOT EDIT; regenerate with `relearn build` -->
+## Escape `%`, `_` and the escape character in text that a user searches for [R:search-text-is-escaped-for-like]
+
+> Written down from Commits discourse 20c48bef71, 2a7085d05a; zitadel 8bc56f6fe; strapi 5515b29fed; mastodon 8152584cf; metabase 90b3db6dec; hibernate-orm e17cdef9c4 -- read 2026-12-23.
+
+Binding stops the text from being SQL. It is still a pattern.
+
+```sql
+SELECT n FROM f WHERE n LIKE 'report_1.pdf';                  -- report_1.pdf and reportX1.pdf
+SELECT n FROM f WHERE n LIKE 'report\_1.pdf' ESCAPE '\';      -- report_1.pdf
+SELECT n FROM f WHERE n LIKE '%' || '%' || '%';               -- every row
+```
+
+* **Escape the escape character first**, then `%` and `_`. In the other order you escape your own.
+* **Write `ESCAPE` each time.** PostgreSQL has a backslash by default. SQLite has none, and there the
+  escaped text matched nothing.
+* **If you want no pattern, use none**: `=`, or `instr(n, ?1) > 0` in SQLite and `strpos` in PostgreSQL.
+* **Never use `LIKE` for a decision about access.** A user named `_` matches every name of one letter.
+* **Put it in one function** that takes the text and returns the pattern. An ORM's `contains` may do it or
+  not, so test it with `_`.
+* **Refuse a very short search on a large table.** A pattern that begins with `%` cannot use an ordinary
+  index.
+
+Failure-mode check: **what does this search return for a single `_`?**
+
+The binding is `[R:a-value-is-bound-never-spliced]`.
+
+<!-- relearn:generated v0.1.0 sha256=51d84c47c56aa979e2d1d27efca4cbd373d00b6e729895d4248a89aa77e73d7d rules=R:a-column-type-is-a-hint-unless-strict,R:a-constraint-admits-null,R:a-foreign-key-is-checked-only-if-switched-on,R:a-join-multiplies-before-it-sums,R:a-long-name-is-cut-without-an-error,R:a-migration-is-tested-on-old-data,R:a-migration-runs-whole-or-not-at-all,R:a-read-then-write-is-one-transaction,R:a-schema-change-takes-a-lock,R:a-statement-has-a-limit-on-its-parameters,R:a-table-rebuild-can-delete-the-children,R:a-value-is-bound-never-spliced,R:a-write-checks-how-many-rows-it-changed,R:a-write-transaction-says-so-at-the-start,R:an-aggregate-over-nothing-is-null,R:an-index-is-used-only-if-the-plan-says-so,R:an-outer-join-is-undone-by-where,R:not-in-with-a-null-matches-nothing,R:postgres-text-refuses-the-nul,R:replace-is-a-delete,R:rows-are-locked-in-one-order,R:rows-have-no-order-unless-asked,R:search-text-is-escaped-for-like -- DO NOT EDIT; regenerate with `relearn build` -->

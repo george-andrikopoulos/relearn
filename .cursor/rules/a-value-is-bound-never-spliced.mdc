@@ -22,9 +22,9 @@ let sql = format!("SELECT id FROM user ORDER BY {col}, id");         // a name, 
 * **Bind a list one placeholder per item**, or as an array where the database has them. Decide what an
   empty list means before building `IN ()`.
 * **`LIKE` with a bound value still reads its `%` and `_`.** Escape them and name the character with
-  `ESCAPE`.
+  `ESCAPE` (`[R:search-text-is-escaped-for-like]`).
 * **An ORM's raw fragment is a string too.** So is text put together inside a stored procedure.
 
 Failure-mode check: **is any part of this statement's text chosen outside this source file?**
 
-<!-- relearn:generated v0.1.0 sha256=3c0600f61c515592577fdf17bc2ebfd37c82017c13242ea3be7c12839d39c47c rules=R:a-value-is-bound-never-spliced -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=cb16e1f66d4c287facb7eaaf989305df59ccbc4875d2aa5fbf602ca428a5c792 rules=R:a-value-is-bound-never-spliced -- DO NOT EDIT; regenerate with `relearn build` -->

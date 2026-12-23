@@ -315,7 +315,10 @@ impl LoadSemantics {
 /// one table.
 fn domain_globs(name: &str) -> Vec<String> {
     let patterns: &[&str] = match name.to_ascii_lowercase().as_str() {
-        "rust" => &["**/*.rs"],
+        // `rust-std` and `go-service` are second homes for one language: a skill's
+        // `description` must name every rule and holds about thirty, so a language with
+        // more rules has more homes, split by what the code does.
+        "rust" | "rust-std" => &["**/*.rs"],
         "python" | "py" => &["**/*.py"],
         "typescript" | "ts" => &["**/*.ts", "**/*.tsx"],
         // `.mjs` and `.cjs` are how a file says which module system it is, so they
@@ -324,7 +327,7 @@ fn domain_globs(name: &str) -> Vec<String> {
         "javascript" | "js" => &[
             "**/*.js", "**/*.jsx", "**/*.mjs", "**/*.cjs", "**/*.ts", "**/*.tsx",
         ],
-        "go" | "golang" => &["**/*.go"],
+        "go" | "golang" | "go-service" => &["**/*.go"],
         "java" => &["**/*.java"],
         "c" => &["**/*.c", "**/*.h"],
         "cpp" | "c++" => &["**/*.cpp", "**/*.hpp", "**/*.cc", "**/*.hh"],

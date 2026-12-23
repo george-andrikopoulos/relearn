@@ -2,7 +2,7 @@
 tag = "R:a-string-is-cut-at-a-char-boundary"
 title = "Cut a string where a character ends, never at a byte you counted"
 error_class = "Slicing or inserting in a str at a byte position taken from a limit, a cursor or a column, so that the first accented letter or emoji at that place makes the program panic"
-home = { kind = "domain", name = "rust" }
+home = { kind = "domain", name = "rust-std" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits nushell 4c8bc5868, d52c66f0a; influxdb 92133efbc; cargo 016f414a5; qdrant e941be438, ce468c04f; vector ef57b2316; uv 4861b285b; polars 8b8dc1e82 -- and in Go alertmanager f0f37b91 -- read 2026-12-23"

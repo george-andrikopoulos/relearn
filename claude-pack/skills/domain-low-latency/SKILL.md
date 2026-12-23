@@ -1,9 +1,40 @@
 ---
 name: domain-low-latency
-description: "Engineering discipline for working in low-latency. Covers: attack the design in a second pass; a measurement matches the regime it reports; a queue without a bound has no overload behaviour; a structure keeps the regime it was proved under; allocated is not resident; answer the requirement at its layer; no allocation on the hot path; no coordinated omission; no false sharing on a hot line; no retry loop on a contended path; no stall inside a publication window; no syscall on a bounded path; profiler samples where it can stop; transient state is not a terminal state; verify ordering on the weakest target"
+description: "Engineering discipline for working in low-latency. Covers: attack the design in a second pass; a cpu number is not below the cpu count; a measurement matches the regime it reports; a queue without a bound has no overload behaviour; a sleeper looks again after it says it sleeps; a structure keeps the regime it was proved under; allocated is not resident; answer the requirement at its layer; no allocation on the hot path; no coordinated omission; no false sharing on a hot line; no retry loop on a contended path; no stall inside a publication window; no syscall on a bounded path; profiler samples where it can stop; transient state is not a terminal state; verify ordering on the weakest target"
 ---
 
 # domain: low-latency rules
+
+## Size a per-CPU table by the highest possible CPU number, not by the count [R:a-cpu-number-is-not-below-the-cpu-count]
+
+> Written down from Commits bcc 7e0784d3, 8338b3a7; cilium/ebpf 9bd3c36, fbb9ed8; libbpf b85e83f; abseil f040e96b; folly 4e762598c, diffs read; dpdk be237f6438, message read -- read 2026-12-23.
+
+CPU numbers have gaps. A machine with an offline CPU has fewer CPUs than its highest number says, and a
+process in a cpuset may have two CPUs with the numbers 6 and 7.
+
+```text
+virtual machine, -smp 4,maxcpus=8, then cpu1 offline:
+  online 0,2-3     possible 0-7     nproc 3     CPU 3 is in use, so a table of nproc entries has no slot for it
+
+process allowed on CPUs 6 and 7 of 12:
+  sched_getcpu() 7     nproc 2     sysconf(_SC_NPROCESSORS_ONLN) 12
+```
+
+* **Size a table that is indexed by CPU with the last number in `/sys/devices/system/cpu/possible`, plus one.**
+  libbpf has `libbpf_num_possible_cpus()`. The value of a per-CPU BPF map has that many entries as well.
+* **Read `possible` or `online` as a list of ranges**, such as `0,2-3`. Do not read it as a count.
+* **Go over the CPUs of the set, not from 0 to the count.** `perf_event_open` on an offline CPU gives `ENODEV`.
+  Skip it, and keep the CPU number with the entry.
+* **Take the number of threads from `sched_getaffinity`**, not from the machine. `nproc` and
+  `std::thread::available_parallelism` do. A cgroup quota is one more limit.
+* **Pin a thread to a number from the allowed set.** "Worker i on CPU i" fails in a container.
+* **The thread can move after you read the number.** A slot by CPU is a hint, and it needs an atomic.
+* **Test in a virtual machine with a CPU offline**: `echo 0 > /sys/devices/system/cpu/cpu1/online`.
+
+Failure-mode check: **if this process may run only on CPUs 6 and 7, which index does it use, and how long is the
+array?**
+
+Keeping two CPUs off one line is `[R:no-false-sharing-on-a-hot-line]`.
 
 ## A measurement states whether it ran warm or cold, and matches production [R:a-measurement-matches-the-regime-it-reports]
 
@@ -107,6 +138,45 @@ drain first, at the same rate that fell behind.
 Failure-mode check: **if consumption falls behind production for ten seconds, what does this queue
 do and who finds out?** If the answer is "it grows" and "nobody", there is no overload behaviour
 here, only an overload symptom waiting.
+
+## Say that you sleep, use a full fence, then look at the queue again [R:a-sleeper-looks-again-after-it-says-it-sleeps]
+
+> Written down from Commits seastar 788c46cb; glommio 68552c2; liburing 744f415; disruptor 87ca6b9; tokio 7c8b8877, diffs read; scx ef5e1c2f, message read -- read 2026-12-23.
+
+A producer skips the costly wake when nobody sleeps. That is two threads who each write one variable and read
+the other's. Without a full fence each may miss the other's write, and x86 does this too.
+
+```rust
+// the consumer, before it sleeps           // the producer
+asleep.store(true, Relaxed);                work.store(true, Relaxed);
+fence(SeqCst);                              fence(SeqCst);
+if work.load(Relaxed) { return run(); }     if asleep.load(Relaxed) { wake(); }
+park();
+```
+
+```text
+                                            loom 0.7.3          x86, 300000 rounds
+store Release, load Acquire, no fence       finds lost wake     both missed each other in 46
+the fence, but no second look at the work   finds lost wake     not run
+the fence and the second look               passes              0
+```
+
+* **Put a `SeqCst` fence between the store and the load on both sides.** Release and acquire do not order a
+  store before a later load.
+* **Look at the work again after the flag is set.** The first look is only for speed.
+* **Clear the flag when you wake, and look once more.** scx had lost work after that step.
+* **For a ring with `IORING_SETUP_SQPOLL` the kernel thread is the sleeper.** Put a full fence after the tail
+  store and before you read `NEED_WAKEUP`. liburing had missed it.
+* **Do not remove the fence because it is slow.** Remove the sleep: busy-poll where the deadline asks for it.
+* **Prove it in loom with a fence, not with `SeqCst` on the accesses.** loom does not model those fully.
+* **A timeout in the park hides this.** The item is only late. Count the parks that end by timeout with work
+  waiting.
+
+Failure-mode check: **if both sides run at the same moment, which fence makes one of them see the other?**
+
+Why a green test does not settle this is `[R:verify-ordering-on-the-weakest-target]`. What the wake costs is
+`[R:transient-state-is-not-a-terminal-state]`. The same lost wakeup under a lock is
+`[R:a-wakeup-finds-only-those-who-sleep]`.
 
 ## A structure is correct only under the concurrency regime its proof assumed [R:a-structure-keeps-the-regime-it-was-proved-under]
 
@@ -618,6 +688,8 @@ Satisfying it is necessary, and does nothing whatever about a writer that has st
 
 > Written for the rust and java audiences.
 
+> Written down from Linux seccomp(2) and vdso(7); a filter run on kernel 6.6.114 with the TSC clocksource -- run 2026-12-23, for what was added that day.
+
 Which calls on a path enter the kernel cannot be read from the source. Nothing about the
 spelling distinguishes a syscall from a function call.
 
@@ -640,6 +712,16 @@ clock_gettime(CLOCK_MONOTONIC, &ts);  // clocksource TSC: vDSO, no syscall
   TSC. With the clocksource at HPET or `acpi_pm`, the same call traps, and costs a microsecond or
   more. Read `/sys/devices/system/clocksource/*/current_clocksource`. A timestamp taken per
   message is the commonest way this lands on a hot path.
+* **Let a seccomp filter find the calls in a test.** After the warm-up, install a filter on the thread that
+  allows only `exit` and kills the process for anything else. Then run the path. The filter must test `arch`
+  first. It must kill, and not return an error: with `SECCOMP_RET_ERRNO` a `write` failed and nobody saw it.
+
+  ```text
+  passed   arithmetic, clock_gettime(CLOCK_MONOTONIC) with the TSC, an uncontended mutex, malloc(64)
+  killed   clock_gettime(CLOCK_THREAD_CPUTIME_ID), malloc(1 MB), write
+  ```
+
+  It sees only the branches that ran, and it does not see a page fault.
 * **Take the timestamp once and pass it.**
 * **Format and hand off a log line; never write from the path.** A log call that formats and
   writes is a write syscall. It blocks if the sink is a pipe or a full buffer. Batch and defer
@@ -870,4 +952,4 @@ passes locally, the ordering is unverified.
 * `[R:guarantee-needs-a-reader]` applies: an ordering that passes only locally is unverified,
   with the unread state being the hardware's.
 
-<!-- relearn:generated v0.1.0 sha256=953e89314f3abdc5764080369e411458ab4205b5b1a761d09c9278646ea61454 rules=R:a-measurement-matches-the-regime-it-reports,R:a-queue-without-a-bound-has-no-overload-behaviour,R:a-structure-keeps-the-regime-it-was-proved-under,R:allocated-is-not-resident,R:answer-the-requirement-at-its-layer,R:attack-the-design-in-a-second-pass,R:no-allocation-on-the-hot-path,R:no-coordinated-omission,R:no-false-sharing-on-a-hot-line,R:no-retry-loop-on-a-contended-path,R:no-stall-inside-a-publication-window,R:no-syscall-on-a-bounded-path,R:profiler-samples-where-it-can-stop,R:transient-state-is-not-a-terminal-state,R:verify-ordering-on-the-weakest-target -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=15366d44a0c22c9502cb540c6904189065ae0ba548420d9e8abd15170a29218e rules=R:a-cpu-number-is-not-below-the-cpu-count,R:a-measurement-matches-the-regime-it-reports,R:a-queue-without-a-bound-has-no-overload-behaviour,R:a-sleeper-looks-again-after-it-says-it-sleeps,R:a-structure-keeps-the-regime-it-was-proved-under,R:allocated-is-not-resident,R:answer-the-requirement-at-its-layer,R:attack-the-design-in-a-second-pass,R:no-allocation-on-the-hot-path,R:no-coordinated-omission,R:no-false-sharing-on-a-hot-line,R:no-retry-loop-on-a-contended-path,R:no-stall-inside-a-publication-window,R:no-syscall-on-a-bounded-path,R:profiler-samples-where-it-can-stop,R:transient-state-is-not-a-terminal-state,R:verify-ordering-on-the-weakest-target -- DO NOT EDIT; regenerate with `relearn build` -->

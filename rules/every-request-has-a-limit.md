@@ -19,7 +19,8 @@ let app = routes
   the raw `Request` or streams the body has none, and `tower_http`'s `RequestBodyLimitLayer` covers
   both. Set it near what the route needs.
 * **Inner sizes as well.** A small body can ask for much: a list of 100,000 IDs, a page size of a
-  million, a deeply nested or compressed document. Put the maximum in the type.
+  million, a deeply nested document. Put the maximum in the type. A compressed body needs a second limit,
+  after it is unpacked (`[R:a-size-limit-counts-the-unpacked-bytes]`).
 * **Time.** Axum sets none. A `TimeoutLayer` drops the handler, so read
   `[R:a-handler-stops-when-its-client-leaves]` first.
 * **Number.** Limit requests in progress, and refuse beyond that with 503. A fast refusal keeps the

@@ -5,6 +5,33 @@ paths:
 
 # Rules for domain: python
 
+## Refuse True where a number is meant [R:a-bool-passes-as-an-int]
+
+> Written down from Commits redis-py a1788da; synapse a134e626e; pytest 8a9713a81; lancedb 413cdfc8 -- read 2026-12-23.
+
+`bool` is a subclass of `int`, and `True` is 1 in every calculation.
+
+```python
+port = json.loads('{"port": true}')["port"]
+isinstance(port, int) and 0 < port < 65536      # True
+f"{port:d}"                                     # '1'
+
+type(port) is int                               # False
+```
+
+* **Test `type(x) is int`** for a value from JSON, YAML or a caller. Or refuse `bool` first, if subclasses of
+  `int` are welcome.
+* **Ask before you convert.** `int(True)` and `operator.index(True)` both give 1.
+* **Order a chain of checks with `bool` before `int`.** `match True: case int():` takes it too.
+* **Remember numpy.** `np.bool_` is not a `bool`, so lancedb tests for it by name.
+* **Do not mix them as keys.** `{1: "a", True: "b"}` is `{1: "b"}`.
+* **In a parser library, look for the strict mode** and send it `true` once to see.
+* **Put `True` into the test for every numeric field**, beside the text and the negative number.
+
+Failure-mode check: **what does this field do with `true`?**
+
+Parsing at the edge is `[R:parse-dont-validate]`.
+
 ## Do not put lru_cache on a method: the cache holds every instance [R:a-cached-method-keeps-its-instance]
 
 > Written down from Commits pytest 614f5394b; poetry dba8df11; pip 24f460085; django c88b304cc2 -- read 2026-12-23.
@@ -320,7 +347,8 @@ os.register_at_fork(after_in_child=fresh_lock)
 Failure-mode check: **at the moment of the fork, which locks can another thread hold, and which sockets are
 open?**
 
-A lock that a thread waits for is `[R:the-gil-is-not-a-lock]`.
+A lock that a thread waits for is `[R:the-gil-is-not-a-lock]`. An extension module with threads of its own is
+`[R:a-rust-thread-pool-does-not-survive-a-fork]`.
 
 ## Do not keep an exception after you have handled it: it holds every local on its traceback [R:a-kept-exception-keeps-its-frames]
 
@@ -636,6 +664,34 @@ Every one of those is a confident answer.
 Failure-mode check, for every iterable a function receives or builds: **how many times is
 this iterated, and what does the second pass see?**
 
+## Return NotImplemented for a type the operator does not know [R:an-operator-returns-notimplemented]
+
+> Written down from Commits pydantic 31edf22f, a187a654; scrapy 983e6c11; django a2f8a4a6f9; rpds f378d24 -- read 2026-12-23.
+
+`NotImplemented` means "ask the other one". Python then tries the reflected method, and only after that
+gives up: `==` becomes `False` and `<` raises `TypeError`.
+
+```python
+def __eq__(self, other):
+    if not isinstance(other, Money):
+        return NotImplemented            # not False, and not raise NotImplementedError
+    return self.value == other.value
+```
+
+With `return False` there, `Money(1) == ANY` was `False` and `ANY == Money(1)` was `True`, with `ANY` from
+`unittest.mock`. In `__lt__` and `__gt__` it made `Money(1) < 3` and `Money(1) > 3` both `False`, where a
+`TypeError` should have named the mistake.
+
+* **Do it in every operator with two operands**: comparison, arithmetic, `|`, and `__iadd__`.
+* **Do not raise `NotImplementedError`.** `Raises() in [1]` then failed, though `in` only asks a question.
+* **Return it, do not test it.** `bool(NotImplemented)` is a `TypeError` in 3.14 and was true with a warning
+  in 3.12. So `not self.__eq__(other)` is wrong. Write `not self == other`, or leave `__ne__` out.
+* **With `__eq__`, define `__hash__` too** or the object cannot be hashed. A frozen dataclass writes both
+  (`[R:a-value-type-is-frozen-and-validated]`).
+* **Test both orders**: `a == b` and `b == a`, with a foreign type and with `ANY`.
+
+Failure-mode check: **what does this operator return for a type that did not exist when it was written?**
+
 ## Catch the exception you can handle, keep its cause, and never swallow the rest [R:catch-only-what-you-can-handle]
 
 > Written down from Commits anyio 003e5d6; celery 9258b0bb; psycopg bf06859d, 534e0cba; cpython 59cba59b15 -- read 2026-12-23, for what was added that day.
@@ -828,6 +884,8 @@ out = subprocess.run(cmd, check=True, capture_output=True,
   with `shlex.quote` — knowing that it quotes for POSIX shells and not for `cmd.exe`.
 * **Set a `timeout`** on anything that can hang — a network command, a tool waiting for input
   that will never come — and pass `stdin=subprocess.DEVNULL` to a child that should not read.
+  The timeout kills one process: what a shell had started runs on
+  (`[R:a-stopped-command-takes-its-children]`).
 * **Name the interpreter deliberately.** Run Python with `sys.executable`, never `"python"`,
   which is whichever interpreter `PATH` finds first; for any other tool, `shutil.which` makes
   the resolution explicit and testable.
@@ -919,4 +977,4 @@ meaning is *absent*, and `is None` is the one test that means only that.
 Failure-mode check, for every condition on a value that may be absent: **can this value be
 0, empty or False legitimately — and if it is, which branch runs?**
 
-<!-- relearn:generated v0.1.0 sha256=a8627c25b74d649ce20e9c517750c874da62454fa097fd25837b819bed819c41 rules=R:a-cached-method-keeps-its-instance,R:a-cancelled-await-leaves-shared-state-whole,R:a-closure-binds-the-name-not-the-value,R:a-copy-is-one-level-deep,R:a-coroutine-never-blocks-the-loop,R:a-datetime-carries-its-zone,R:a-default-argument-is-evaluated-once,R:a-forked-child-has-locks-and-no-threads,R:a-kept-exception-keeps-its-frames,R:a-match-ends-in-assert-never,R:a-string-is-a-list-of-letters,R:a-type-hint-is-checked-or-it-is-a-comment,R:a-value-type-is-frozen-and-validated,R:a-with-block-owns-the-resource,R:an-exception-survives-pickling,R:an-iterator-is-consumed-once,R:catch-only-what-you-can-handle,R:close-an-async-generator-with-aclosing,R:every-task-has-an-owner,R:open-names-its-encoding,R:subprocess-run-checks-its-exit,R:the-gil-is-not-a-lock,R:truthiness-is-not-presence -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=6fd61fda9ff90ad5a1598df07d7180ba60a92274a5de96b5e3e4b4c23d2ca169 rules=R:a-bool-passes-as-an-int,R:a-cached-method-keeps-its-instance,R:a-cancelled-await-leaves-shared-state-whole,R:a-closure-binds-the-name-not-the-value,R:a-copy-is-one-level-deep,R:a-coroutine-never-blocks-the-loop,R:a-datetime-carries-its-zone,R:a-default-argument-is-evaluated-once,R:a-forked-child-has-locks-and-no-threads,R:a-kept-exception-keeps-its-frames,R:a-match-ends-in-assert-never,R:a-string-is-a-list-of-letters,R:a-type-hint-is-checked-or-it-is-a-comment,R:a-value-type-is-frozen-and-validated,R:a-with-block-owns-the-resource,R:an-exception-survives-pickling,R:an-iterator-is-consumed-once,R:an-operator-returns-notimplemented,R:catch-only-what-you-can-handle,R:close-an-async-generator-with-aclosing,R:every-task-has-an-owner,R:open-names-its-encoding,R:subprocess-run-checks-its-exit,R:the-gil-is-not-a-lock,R:truthiness-is-not-presence -- DO NOT EDIT; regenerate with `relearn build` -->

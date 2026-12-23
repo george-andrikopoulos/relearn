@@ -139,6 +139,10 @@ No method is `async` and none returns a guard, so a caller has nothing to hold a
   code, which may want the same lock. Move them out under the lock, release it, then wake or drop.
   tokio fixed this deadlock in five of its own types in 2026 (11d1ca09, 3536cd69, 55fbab70, 6303e188,
   babd90de).
+* **Take the value out with `let` before you match on it.** In `if let Some(h) = m.lock().unwrap().remove(&id)`
+  the guard lives until the end of the body, and also in `match` and `while let`. Edition 2024 frees it only for
+  the `else` (run on Rust 1.96, both editions). A `let` line or a plain `if` frees it at once. tauri called a
+  handler in such a body, and the next command waited for ever (66f873d).
 * **In a `Drop`, never `unwrap` a lock.** After a panic elsewhere it is poisoned, and a second panic
   while unwinding ends the process. Use `PoisonError::into_inner`, or return.
 * **Turn on `clippy::await_holding_lock`** for the code that still locks directly.
@@ -269,6 +273,40 @@ measures the time since the last event, and a timer outside measures the time si
 
 Failure-mode check, for each branch of a `select!` in a loop: **should this start again whenever
 another branch fires?**
+
+## Flush a tokio file or an async writer before you drop it, and read the result [R:a-tokio-file-is-flushed-before-it-is-dropped]
+
+> Written down from Commits databend 908f0b42; Rocket 67ad831; datafusion d0d93117; cloud-hypervisor 562af12 -- read 2026-12-23.
+
+tokio writes to a file on another thread. `write_all` returns when the last part has been handed over, not
+when it has been written.
+
+```rust
+let mut f = tokio::fs::File::create(&path).await?;
+f.write_all(&data).await?;
+f.flush().await?;                 // waits for the last write, and returns its error
+```
+
+| tokio 1.55, Windows | without `flush` | with `flush` |
+|---|---|---|
+| 20 MB, length read at once after the drop | too short in 3 of 100 | 0 of 100 |
+| file opened only for reading | `write_all` is `Ok` | `PermissionDenied` |
+
+With files of 100 kB no run was short in 200, so a small test does not show it. The lost error shows every time.
+
+* **Call `flush().await?` after the last write**, on every path that counts as success.
+* **For one whole buffer, use `tokio::fs::write`.** It does the write and returns the error. Rocket's repair was
+  this.
+* **A `tokio::io::BufWriter` that is dropped writes nothing of what it holds.** Three bytes gave a file with 0
+  bytes. A destructor cannot wait.
+* **`std::io::BufWriter` does write in its `Drop`, and throws the error away.** Call `flush()?` or
+  `into_inner()?`.
+* **For a pipe or a socket, use `shutdown().await`** when the other side waits for the end.
+* **A flush is not a sync.** Data that must survive a power cut also needs `sync_all`
+  (`[R:a-file-is-on-disk-before-its-name-points-to-it]`).
+* **Test with a full disk or a read-only file**, and assert that the function returns an error.
+
+Failure-mode check, for each writer: **which line would report that the last byte could not be written?**
 
 ## An interval makes up missed ticks at once, so choose its missed-tick behaviour [R:an-interval-catches-up-in-a-burst]
 
@@ -407,4 +445,4 @@ An HTTP server's half of this is `[R:a-server-finishes-what-it-accepted]`.
 
 Failure-mode check: **if SIGTERM arrives while this line runs, what is lost?**
 
-<!-- relearn:generated v0.1.0 sha256=64aa16059704b4cb2f1f7b9936f526012090f922f2ee75d038ba6afdc6ef4a53 rules=R:a-dropped-future-stops-at-its-await,R:a-fan-out-has-a-limit,R:a-lagging-receiver-is-not-a-closed-one,R:a-lock-is-hidden-behind-sync-methods,R:a-poll-keeps-the-latest-waker,R:a-spawned-task-has-an-owner,R:a-spawned-task-loses-its-context,R:a-timer-in-a-select-loop-starts-again,R:an-interval-catches-up-in-a-burst,R:async-tests-run-on-paused-time,R:blocking-work-cannot-be-cancelled,R:every-outside-wait-has-a-deadline,R:shutdown-waits-for-what-was-started -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=6dc460399fcf1168612a1f43f093be95f4f8955769ce5534b82d79b6f5451c2a rules=R:a-dropped-future-stops-at-its-await,R:a-fan-out-has-a-limit,R:a-lagging-receiver-is-not-a-closed-one,R:a-lock-is-hidden-behind-sync-methods,R:a-poll-keeps-the-latest-waker,R:a-spawned-task-has-an-owner,R:a-spawned-task-loses-its-context,R:a-timer-in-a-select-loop-starts-again,R:a-tokio-file-is-flushed-before-it-is-dropped,R:an-interval-catches-up-in-a-burst,R:async-tests-run-on-paused-time,R:blocking-work-cannot-be-cancelled,R:every-outside-wait-has-a-deadline,R:shutdown-waits-for-what-was-started -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -6,7 +6,7 @@ home = { kind = "domain", name = "pyo3" }
 applies_to = ["rust", "python"]
 created = "2026-12-12"
 origin = "codified"
-source = "PyO3 user guide, Python exceptions, https://pyo3.rs/main/exception.html -- read 2026-12-12"
+source = "PyO3 user guide, Python exceptions, https://pyo3.rs/main/exception.html -- read 2026-12-12; extended from commits vortex b34597ed6; polars cf06354f5; pydantic-core 1a17d42, read 2026-12-23"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the PyO3 set. Both disciplines this corpus carries insist that a failure is a type with fields -- an error enum in Rust, an exception hierarchy in Python -- and the boundary between them is the one place the shortest code throws both away, because `to_string()` compiles and a string is accepted everywhere."
 +++
@@ -42,6 +42,10 @@ impl From<ConfigError> for PyErr {
   PyO3 already converts `std::io::Error` that way.
 * **Carry the values, not only a sentence.** The argument to `new_err` becomes the
   exception's `args`; put the offending value there, so Python can read it without parsing.
+* **An exception from a Python callback goes back as it came.** Give the enum a variant that holds the
+  `PyErr`. After `PyRuntimeError::new_err(e.to_string())` a `KeyboardInterrupt` raised in the callback was an
+  ordinary `RuntimeError` that `except Exception` caught. To add context, make a new error and call
+  `set_cause(py, Some(e))`: the `ZeroDivisionError` was then its `__cause__`.
 * With `From<MyError> for PyErr` in place, `?` converts at the boundary: exposed functions
   return `PyResult<T>` while the core keeps returning `Result<T, MyError>` and never mentions
   Python (`[R:parse-python-input-at-the-pyo3-boundary]`).

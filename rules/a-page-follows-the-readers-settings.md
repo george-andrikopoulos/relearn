@@ -29,7 +29,8 @@ body { background: var(--page); color: var(--text); }
 * **Leave the root font size alone.** `html { font-size: 62.5% }` or a size in `px` changes or ignores what
   the reader chose.
 * **Support `forced-colors`** by using real borders and native controls. Backgrounds and shadows vanish
-  there.
+  there. Give a shape made of colour a `border: 1px solid transparent`. It is invisible normally, and turned
+  black in Edge with forced colours on (material-ui 3f1a6109bc; bootstrap cdfbb05c3 does it with `outline`).
 * **Give a report a print style**: black on white, no navigation, and `break-inside: avoid` on tables and
   figures.
 

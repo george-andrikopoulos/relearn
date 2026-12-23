@@ -7,6 +7,45 @@ paths:
 
 # Rules for domain: kernel-module
 
+## Declare the byte order of each field from the wire or the disk [R:a-field-from-the-wire-declares-its-byte-order]
+
+> Written down from Commits ovpn-dco 3e9e3ef, fd3dac4; drbd 47916511; zfs 9f3950433, diffs read; drbd 1dff27a5, 08d8689c and 886336dc, titles only -- read 2026-12-23.
+
+A plain `u32` does not say in which order its bytes are. x86 and most arm64 machines are little-endian, so two
+of them agree with each other and are both wrong.
+
+```c
+struct hdr_plain { u32    len; };
+struct hdr_wire  { __le32 len; };
+
+u32 plain_len(const struct hdr_plain *h) { return h->len; }               /* silent */
+u32 wire_len(const struct hdr_wire *h)   { return h->len; }               /* the same mistake */
+u32 wire_ok(const struct hdr_wire *h)    { return le32_to_cpu(h->len); }
+```
+
+```text
+sparse:  wire.c: warning: incorrect type in return expression (different base types)
+         wire.c:    expected unsigned int
+         wire.c:    got restricted __le32 const [usertype] len
+gcc:     nothing about any of the three
+```
+
+The bytes `00 00 01 02` are 258 in network order, and 33619968 as a plain `u32` on x86.
+
+* **Use `__be32` or `__le32` in every structure that is sent or stored.** Keep `u32` for memory.
+* **Run sparse in CI**, with `make C=2`, and let a new endian warning fail the build. Without it the types say
+  nothing.
+* **Convert once, at the edge**, and give the converted value another name.
+* **Read a netlink attribute with the getter of its own width.** ovpn-dco mixed `u8` and `u16`, and the number
+  was wrong only on big-endian machines.
+* **Use `get_unaligned_be32` for a field at any address.**
+* **Test with bytes that you wrote out by hand**, and not with a header made by the same code. A run on a
+  big-endian machine is better still. That was not done here.
+
+Failure-mode check: **which tool would complain if this field were used without its conversion?**
+
+The layout of such a structure in Rust is `[R:a-foreign-type-states-its-layout]`.
+
 ## Declare the module's real licence, and check which of the symbols it calls are GPL-only, before choosing that licence [R:a-gpl-only-symbol-needs-a-gpl-module]
 
 > Written down from Linux Documentation/admin-guide/tainted-kernels.rst at docs.kernel.org, and Module.symvers in Ubuntu linux-headers-6.8.0-155-generic -- read, and the builds below run with gcc 13.3.0 and GNU make 4.3 under WSL, nothing loaded, 2026-12-21.
@@ -37,6 +76,39 @@ ERROR: modpost: GPL-incompatible module gplsym.ko uses GPL-only symbol 'debugfs_
   tainted kernel.
 
 Failure-mode check, for each call into the kernel: **how is this symbol exported in the target tree, and does the module's licence permit it?**
+
+## Keep a large structure off the kernel stack [R:a-large-local-does-not-fit-the-kernel-stack]
+
+> Written down from Commits lustre 8e9abba63; drbd 5b277b60; lttng-modules 9005f76; wireguard-linux-compat 72d89c6, diffs read -- read 2026-12-23.
+
+On x86-64 a kernel thread has 16 KB of stack for the whole chain: the system call, the file system, the block
+layer and your function. It does not grow.
+
+```c
+struct cfg { char name[64]; u32 nid[600]; };
+
+static int __init st_init(void) { struct cfg c; return fill(&c); }
+```
+
+```text
+st.c:5:66: warning: the frame size of 2656 bytes is larger than 2048 bytes [-Wframe-larger-than=]
+```
+
+* **Allocate it with `kmalloc`**, and free it on every way out. `__free(kfree)` does that from 6.5.
+* **Set a limit of your own in the module's Makefile, and fail on it**: `-Werror=frame-larger-than=1024`. The
+  tree's limit is `CONFIG_FRAME_WARN`, which was 2048 here and 1024 where Lustre and LTTng met it.
+* **Build for a 32-bit kernel and with clang too.** DRBD's descriptor passed the limit there, with KASAN.
+* **Split a large `switch`.** The locals of its cases can add up in one frame. The ioctl function of LTTng had
+  1032 bytes.
+* **Do not raise the limit to make the warning go.** WireGuard had set it to 8192, and later removed that line
+  and made the frames smaller.
+* **Do not recurse over input.** The compiler measures one frame and not the chain.
+
+Failure-mode check: **how many bytes does this function add, and who is already on the stack when it runs?**
+
+Checking the size of the allocation that replaces it is
+`[R:an-allocation-from-a-count-uses-the-checked-helpers]`. A limit for nested input is
+`[R:nested-input-has-a-depth-limit]`.
 
 ## Rate-limit every kernel message on a path that runs per packet, per interrupt or per request [R:a-message-on-a-hot-path-is-rate-limited]
 
@@ -114,7 +186,7 @@ Testing the build on the kernel that runs it is `[R:verify-through-production-pa
 
 ## Sign a module with a key the target kernel trusts, and test the load where signatures are enforced [R:a-module-is-signed-for-the-kernel-that-enforces-it]
 
-> Written down from Linux Documentation/admin-guide/module-signing.rst and Documentation/admin-guide/tainted-kernels.rst at docs.kernel.org; kernel/module/signing.c at torvalds/linux tag v6.8; the .config of Ubuntu linux-headers-6.8.0-155-generic; /proc/config.gz of WSL 6.6.114.1 -- read, and modinfo run on a module built against the 6.8 headers, 2026-12-21; nothing was signed or loaded.
+> Written down from Linux Documentation/admin-guide/module-signing.rst and Documentation/admin-guide/tainted-kernels.rst at docs.kernel.org; kernel/module/signing.c at torvalds/linux tag v6.8; the .config of Ubuntu linux-headers-6.8.0-155-generic; /proc/config.gz of WSL 6.6.114.1 -- read, and modinfo run on a module built against the 6.8 headers, 2026-12-21; nothing was signed or loaded; stripping run 2026-12-23 on Ubuntu 7.0.0-56 in a virtual machine, with and without enforcement.
 
 Whether an unsigned module loads is decided by the target machine, not by the build. A test on a
 kernel that never checks signatures says nothing about one that does.
@@ -133,8 +205,11 @@ $ modinfo hello.ko    # built against the 6.8 headers: no signer, no sig_key fie
   Ship the certificate to the target through MOK enrolment or the kernel's built-in keyring.
 * **Let DKMS sign on rebuild**, with a key enrolled once per machine. A module rebuilt for a new
   kernel needs a new signature.
-* **Sign after stripping, never before.** The signature is appended outside the ELF container,
-  and stripping a signed module breaks it.
+* **Sign after stripping, never before.** The signature is appended outside the ELF container. `strip` and
+  a plain `objcopy in.ko out.ko` leave it out, exit 0 and say nothing. Ubuntu's signed `dummy.ko` loaded
+  with `module.sig_enforce=1`. After `strip --strip-debug` the load gave "Key was rejected by service", and
+  without enforcement it loaded and set the taint flag `E`.
+* **Look at the file that you ship**: `modinfo -F signer x.ko` prints nothing when the signature has gone.
 * **Keep the private key off the build machines that do not need it.** Anyone with the key can
   load code into every kernel that trusts it.
 * **Test one load on a machine that enforces**, with the shipped artefact. A permissive kernel
@@ -146,7 +221,7 @@ Testing through the target's own load path is `[R:verify-through-production-path
 
 ## Test a module on a kernel built with lockdep, the atomic-sleep check and KASAN, because a distribution kernel has none of them [R:a-module-is-tested-on-a-debug-kernel]
 
-> Written down from Linux Documentation/dev-tools/kunit/start.rst at docs.kernel.org; lib/Kconfig.debug and the .config of Ubuntu linux-headers-6.8.0-155-generic; /proc/config.gz of WSL 6.6.114.1-microsoft-standard-WSL2 -- read 2026-12-21; run 2026-12-23 on a 7.0.14 kernel built with these options and on Ubuntu 7.0.0-56, in virtual machines: the first reported each mistake, the second none.
+> Written down from Linux Documentation/dev-tools/kunit/start.rst at docs.kernel.org; lib/Kconfig.debug and the .config of Ubuntu linux-headers-6.8.0-155-generic; /proc/config.gz of WSL 6.6.114.1-microsoft-standard-WSL2 -- read 2026-12-21; run 2026-12-23 on a 7.0.14 kernel built with these options and on Ubuntu 7.0.0-56, in virtual machines: the first reported each mistake, the second none; KUnit run the same day on User Mode Linux and i386, 7.0.14.
 
 The checkers that find kernel bugs cost speed, so distribution kernels leave them out. A module
 that passes its tests there was never checked for what they find.
@@ -169,7 +244,9 @@ $ grep -E '^# CONFIG_(PROVE_LOCKING|DEBUG_ATOMIC_SLEEP|KASAN|KUNIT) ' \
   (`[R:exit-waits-for-everything-init-started]`) appear only on unload.
 * **Write the module's pure logic as KUnit tests**, and run them with
   `tools/testing/kunit/kunit.py run` in a User Mode Linux kernel, the default, or under QEMU.
-  They need no hardware.
+  They need no hardware. For 7.0.14 the first run took 138 s, build included, and the tests 0.1 s.
+* **Run the same tests with `--arch=i386` too.** A `long` has 32 bits there, and `jiffies` wraps five minutes
+  after boot (`[R:jiffies-are-compared-with-time-after]`). That run took 204 s in QEMU.
 * **Treat any lockdep or KASAN report as a failure**, even when the test passed. The checker
   reports a bug that has not yet happened.
 * **Boot again after a lockdep report.** Lockdep turns itself off after the first one, so later runs in the
@@ -344,6 +421,51 @@ Failure-mode check, for each allocation: **if every number in this size came fro
 
 The Rust side of a size computed from foreign numbers is `[R:a-returned-length-is-checked-against-the-buffer]`.
 
+## Allocate without file-system reclaim under a lock that reclaim can take [R:an-allocation-under-a-reclaim-lock-does-no-reclaim]
+
+> Written down from Commits zfs 1e9231ada, 0f8a1105e; lustre e6360b7a1, 7ebc1fce1; linux-exfat-oot 3071e02; drbd 77973dbd, diffs read; drbd ec013939, message read -- read 2026-12-23.
+
+When memory is low, `GFP_KERNEL` frees some before it returns: it runs shrinkers and evicts inodes, in your own
+thread. If those need the lock that you hold, the thread waits for itself.
+
+```c
+mutex_lock(&cache_lock);                      /* the shrinker takes this one too */
+p = kmalloc(4096, GFP_KERNEL);                /* may run the shrinker */
+
+mutex_lock(&cache_lock);
+flags = memalloc_nofs_save();
+p = kmalloc(4096, GFP_KERNEL);                /* no file-system reclaim until the restore */
+memalloc_nofs_restore(flags);
+```
+
+```text
+lockdep, first form:   WARNING: possible circular locking dependency detected
+                       fs_reclaim ... cache_lock ... *** DEADLOCK ***
+second form:           silent
+```
+
+* **Allocate before you take the lock.** Then the question does not arise.
+* **Mark the region, not the call**: `memalloc_nofs_save` in a file system, `memalloc_noio_save` in a block
+  driver. It also covers what the functions you call allocate. A `GFP_NOFS` on one call does not.
+* **Mark the threads and callbacks that reclaim itself needs**, such as writeback workers.
+* **Teach lockdep the shrinker's lock at start.** The shrinker may never run in your tests. The example did
+  this:
+
+  ```c
+  fs_reclaim_acquire(GFP_KERNEL);
+  mutex_lock(&cache_lock);
+  mutex_unlock(&cache_lock);
+  fs_reclaim_release(GFP_KERNEL);
+  ```
+
+* **Do not write `GFP_NOFS` everywhere to be safe.** It fails more often when memory is low.
+* **Set `WQ_MEM_RECLAIM` on a workqueue that reclaim waits for.** This was not run.
+
+Failure-mode check: **if this allocation had to free memory first, which locks would it need?**
+
+Allocating where sleep is not allowed at all is `[R:nothing-sleeps-in-atomic-context]`. The kernel that reports
+this is `[R:a-module-is-tested-on-a-debug-kernel]`.
+
 ## Test a pointer from a function that returns ERR_PTR with IS_ERR, and read that function's failure convention first [R:an-error-pointer-is-tested-with-is-err]
 
 > Written down from include/linux/err.h in Ubuntu linux-headers-6.8.0-155-generic -- read, and its macros copied into a userspace program built with gcc 13.3.0 under WSL and run, 2026-12-21; nothing was loaded; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21; a duplicate debugfs_create_dir returned 0xffffffffffffffef on a 7.0.14 kernel in a virtual machine, 2026-12-23.
@@ -413,6 +535,88 @@ classapi.c:10:15: error: too many arguments to function 'class_create'
 Failure-mode check: **on which listed kernel was this call last compiled, and who read its header there?**
 
 That a tutorial is an inherited claim about the world is `[R:check-the-claim-you-inherit]`.
+
+## Give an ioctl structure one layout, and set compat_ioctl [R:an-ioctl-struct-is-the-same-for-32-bit]
+
+> Written down from Commits evdi f4a40e3; ovs 3fbd517ac; zfs f7b939bdb; lttng-modules 4343ec8; cryptodev-linux 3f9fef7, diffs read -- read 2026-12-23.
+
+A 32-bit program has shorter pointers and longs, and on x86 it aligns a `__u64` to four bytes. Its call arrives
+at `compat_ioctl` and not at `unlocked_ioctl`.
+
+```c
+struct bad { __u32 id; __u64 len; void *buf; };              /* 24 bytes, and 16 from an i386 program */
+struct pad { __u32 id; __u64 len; };                         /* fixed types, and still 16 and 12 */
+struct one { __u32 id; __u32 len; __aligned_u64 buf; };      /* 16 and 16 */
+
+case ONE_SET:
+        if (copy_from_user(&o, (void __user *)arg, sizeof(o))) return -EFAULT;
+        return take(o.id, o.len, u64_to_user_ptr(o.buf));
+
+        .unlocked_ioctl = kc_ioctl,
+        .compat_ioctl   = compat_ptr_ioctl,
+```
+
+```text
+i386 program               no compat_ioctl   with compat_ptr_ioctl
+struct bad, _IOW           ENOTTY            ENOTTY: _IOW puts the size in the number, so the number differs
+struct bad, _IO            ENOTTY            the driver read len 18434160128769916928 and a wild pointer
+struct pad, _IOW           ENOTTY            ENOTTY
+struct one, _IOW           ENOTTY            ok
+```
+
+* **Use only `__u32`, `__s32`, `__aligned_u64` and the like**, and order the fields so that no hole appears.
+* **Carry a pointer as `__aligned_u64`**, and open it with `u64_to_user_ptr`.
+* **Set `.compat_ioctl = compat_ptr_ioctl`** when every structure has one layout. No other code is needed.
+* **Hold it with an assertion** in the shared header: `_Static_assert(sizeof(struct one) == 16, "ABI")`. Compile
+  it with `-m32` and without.
+* **Translate an old structure that has already shipped.** Define `struct compat_x`, copy it field by field, and
+  use `compat_ptr` on its pointers.
+* **Write with the matching size too.** LTTng wrote a `long` where the caller had room for 32 bits.
+* **Put the size in the number with `_IOW`.** Then a wrong layout is refused and not misread, as the table
+  shows.
+
+Failure-mode check: **what does `sizeof` say about this structure with `-m32`?**
+
+Zeroing the structure that goes back is `[R:a-struct-for-user-space-is-zeroed-first]`.
+
+## Release the lock on every way out of the function [R:every-return-gives-back-the-lock]
+
+> Written down from Commits zfs e53e60c0b, 436731276; rtw88 a48878b; lustre 4da7aead9; falcosecurity/libs 4596f08f, diffs read; lustre e8361646e, message read -- read 2026-12-23.
+
+The error branch is the one that no test takes. It returns the right code, and the function works. The next
+caller hangs, in another place and at another time.
+
+```c
+mutex_lock(&tbl_lock);
+if (id > 8)
+        return -EINVAL;                /* the lock is still held */
+mutex_unlock(&tbl_lock);
+
+guard(mutex)(&tbl_lock);               /* <linux/cleanup.h>: released on every way out */
+if (id > 8)
+        return -EINVAL;
+```
+
+```text
+first form:   the caller got EINVAL; the second caller was in state D
+              lockdep: WARNING: lock held when returning to user space!  1 lock held by io/108: (tbl_lock)
+              smatch:  bad_find() warn: inconsistent returns 'global &tbl_lock'
+              gcc W=1: nothing
+second form:  nothing
+```
+
+* **Use `guard(mutex)(&lock)`** where the kernel has `linux/cleanup.h`, which came in 6.5. `scoped_guard`
+  holds it for one block.
+* **On older kernels leave through one label**: `ret = -EINVAL; goto out;`, with the unlock at `out`.
+* **Do not mix `guard` and `goto` in one function.** Choose one.
+* **When you add a `return`, a `goto` or a `break`, look for the lock above it.** A macro may hide a return.
+* **Run smatch in CI.** It finds this without running the code, where the compiler is silent.
+* **Make each error branch happen once on a debug kernel.** Lockdep speaks only for the paths that ran.
+* **The same holds for `rcu_read_lock`, `preempt_disable` and a reference count.**
+
+Failure-mode check: **for each return in this function, which line gave back the lock?**
+
+Undoing the steps of `init` is `[R:init-unwinds-in-reverse-what-it-did]`.
 
 ## Module exit stops and waits for every timer, work item, thread and RCU callback before freeing what they use [R:exit-waits-for-everything-init-started]
 
@@ -508,6 +712,41 @@ Failure-mode check, for each `goto`: **if this step fails, which earlier steps s
 
 The Rust form of this, where `Drop` undoes each step, is `[R:a-handle-closes-itself]`.
 
+## Compare jiffies with time_after, and keep zero out of it [R:jiffies-are-compared-with-time-after]
+
+> Written down from Commits zfs 0b75bdb36; lustre bd1808a3a; ovs 4029c0435; wireguard-linux-compat 66e170c, diffs read -- read 2026-12-23.
+
+The kernel starts `jiffies` five minutes before it wraps as a 32-bit number, so that this mistake shows itself.
+On a 64-bit kernel it does not show, unless the value is kept in 32 bits.
+
+```c
+if (jiffies > deadline)                                 /* wrong across the wrap */
+if (time_after(jiffies, deadline))                      /* compares the signed difference */
+```
+
+```text
+KUnit, 7.0.14                                    64-bit, HZ 100     i386, HZ 250
+jiffies soon after boot                          ffff8ad0           fffedb50
+time_after(jiffies, 0)                           1                  0     so 0 is in the future, not "never"
+start 50 ticks before the wrap, deadline 50 after:
+  deadline > start                               0                  0
+  time_after(deadline, start)                    1                  1
+```
+
+* **Use `time_after`, `time_before` and `time_after_eq`** for every comparison.
+* **Keep "never" in a flag of its own**, or test it first. Open vSwitch took 0 as a very old time, and for the
+  first five minutes it was not. WireGuard had the same fault.
+* **Use `time_after32` for a stamp kept in a `u32`.** It wraps on a 64-bit kernel too: at HZ 1000 every 50 days.
+* **Use `get_jiffies_64` for a time that may be long ago.** `time_after` is right only within half the range,
+  which is 25 days at HZ 1000 in 32 bits.
+* **Convert with `msecs_to_jiffies`.** A bare number is a different time on each `HZ`.
+* **Use `ktime_get_boottime` when the time in suspend counts.** jiffies stand still there.
+* **Run the tests on a 32-bit kernel**: `kunit.py run --arch=i386`. With the build it took 204 s in QEMU.
+
+Failure-mode check: **what does this comparison say in the first five minutes on a 32-bit machine?**
+
+A value that stands for "absent" is `[R:no-sentinel-values]`.
+
 ## Call nothing that may sleep while holding a spinlock, in an interrupt, or inside an RCU read section [R:nothing-sleeps-in-atomic-context]
 
 > Written down from Linux Documentation/kernel-hacking/locking.rst (Unreliable Guide To Locking), at docs.kernel.org; include/linux/kernel.h and lib/Kconfig.debug in Ubuntu linux-headers-6.8.0-155-generic -- read, and the build below run with gcc 13.3.0 under WSL, nothing loaded, 2026-12-21; reproduced on a 7.0.14 debug kernel in a virtual machine, 2026-12-23.
@@ -550,4 +789,4 @@ The choice of lock for each context is `[R:a-spinlock-disables-every-context-tha
 
 The kernel that reports this class is `[R:a-module-is-tested-on-a-debug-kernel]`.
 
-<!-- relearn:generated v0.1.0 sha256=c0be29e11a3612899cc49c8e8fa48194d6b9889accb481e166395f7d31d745df rules=R:a-gpl-only-symbol-needs-a-gpl-module,R:a-message-on-a-hot-path-is-rate-limited,R:a-module-is-built-by-its-target-kernels-tree,R:a-module-is-signed-for-the-kernel-that-enforces-it,R:a-module-is-tested-on-a-debug-kernel,R:a-spinlock-disables-every-context-that-takes-it,R:a-struct-for-user-space-is-zeroed-first,R:a-user-pointer-is-copied-once-and-checked,R:an-allocation-from-a-count-uses-the-checked-helpers,R:an-error-pointer-is-tested-with-is-err,R:an-in-kernel-api-is-checked-per-release,R:exit-waits-for-everything-init-started,R:init-unwinds-in-reverse-what-it-did,R:nothing-sleeps-in-atomic-context -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=8fd759f57a83ad3b2c67bbb108a91f67e4652183917f68396c4aab52872550fe rules=R:a-field-from-the-wire-declares-its-byte-order,R:a-gpl-only-symbol-needs-a-gpl-module,R:a-large-local-does-not-fit-the-kernel-stack,R:a-message-on-a-hot-path-is-rate-limited,R:a-module-is-built-by-its-target-kernels-tree,R:a-module-is-signed-for-the-kernel-that-enforces-it,R:a-module-is-tested-on-a-debug-kernel,R:a-spinlock-disables-every-context-that-takes-it,R:a-struct-for-user-space-is-zeroed-first,R:a-user-pointer-is-copied-once-and-checked,R:an-allocation-from-a-count-uses-the-checked-helpers,R:an-allocation-under-a-reclaim-lock-does-no-reclaim,R:an-error-pointer-is-tested-with-is-err,R:an-in-kernel-api-is-checked-per-release,R:an-ioctl-struct-is-the-same-for-32-bit,R:every-return-gives-back-the-lock,R:exit-waits-for-everything-init-started,R:init-unwinds-in-reverse-what-it-did,R:jiffies-are-compared-with-time-after,R:nothing-sleeps-in-atomic-context -- DO NOT EDIT; regenerate with `relearn build` -->

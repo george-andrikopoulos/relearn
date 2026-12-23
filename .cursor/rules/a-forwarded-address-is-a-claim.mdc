@@ -25,8 +25,9 @@ nothing, and defeats an allowlist that believes it.
 * **An address is not an identity.** Many users share one, and one user has many. It is good for
   limits, and not for access.
 * **A header that carries a user name from an identity proxy** is the same claim with more at stake.
-  Verify the signed form that the proxy offers.
+  Verify the signed form that the proxy offers. The proxy's own part is
+  `[R:a-proxy-removes-the-headers-it-sets]`.
 
 Failure-mode check, for each header read: **what happens if I send it myself with curl?**
 
-<!-- relearn:generated v0.1.0 sha256=550091936fcf3995074be518a9d3e872a31478fd0a2b4564cc224cac63cf4a7d rules=R:a-forwarded-address-is-a-claim -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=6ce7b649105805a79b33e94793e5fba82d7bea537f5f677ff8543bbf41eaf2fe rules=R:a-forwarded-address-is-a-claim -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -1,12 +1,12 @@
 +++
 tag = "R:never-block-on-a-rust-lock-while-attached"
-title = "Never block on a Rust lock or one-time initialiser while attached to the interpreter"
+title = "Never wait for a Rust lock, an initialiser or a worker thread while attached to the interpreter"
 error_class = "Acquiring a `Mutex`, waiting on a `OnceLock`, `LazyLock`, `lazy_static` or `once_cell` initialiser, or joining a thread while attached to the Python interpreter, when the thread holding that lock or running that initialiser must re-attach to finish -- so the two threads wait on each other: a deadlock that appears only under concurrency, typically when an initialiser imports a Python module"
 home = { kind = "domain", name = "pyo3" }
 applies_to = ["rust", "python"]
 created = "2026-12-12"
 origin = "codified"
-source = "PyO3 user guide, FAQ and Free-threading, https://pyo3.rs/main/faq.html and https://pyo3.rs/main/free-threading.html -- read 2026-12-12"
+source = "PyO3 user guide, FAQ and Free-threading, https://pyo3.rs/main/faq.html and https://pyo3.rs/main/free-threading.html -- read 2026-12-12; extended from commits qiskit 2440bbb99, a58029e23; Daft 10f1596c5; polars bace552ec, fd4ddde70, 32e7ee9f9, 9398fe91b; obstore 62f8487; vortex cca42a9d3; safetensors 5161af8, read 2026-12-23"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the PyO3 set. PyO3's FAQ carries this exact cycle as a named entry for four of the most common Rust lazy-initialisation types, which is the sign of an error class rather than an edge case: the idiomatic Rust way to initialise a global once is the one that deadlocks here."
 +++
@@ -31,6 +31,20 @@ The interpreter is a lock in a lock hierarchy, and the remedy is ordering:
 * **Better: hold Rust locks only around Rust work.** Detach first
   (`[R:detach-from-the-interpreter-for-long-rust-work]`), lock, compute, unlock, re-attach. The
   interpreter and the lock are then never held together, and the order question disappears.
+
+Waiting for a pool is the same wait, and it was the fault found most often in the PyO3 projects read
+(qiskit, Daft, polars, obstore, vortex). The workers need the interpreter, and the caller keeps it:
+
+```rust
+// hangs for ever: the caller is attached while the workers try to attach
+(0..n).into_par_iter().map(|i| Python::attach(|py| f.call1(py, (i,)))).collect()
+
+// works: detach around the whole parallel part
+py.detach(|| (0..n).into_par_iter().map(|i| Python::attach(|py| f.call1(py, (i,)))).collect())
+```
+
+* **Detach around every `par_iter`, `block_on`, `join` and `recv`** whose work can reach Python, also through
+  a callback or a logger. This hung with rayon on Python 3.14.4 and pyo3 0.30.1.
 
 A free-threaded build removes the GIL but not attachment, and PyO3's free-threading guide gives
 the same tools for the same cycle. There a wait inside the initialiser is harmless, and a garbage

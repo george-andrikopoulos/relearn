@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Judge the path that the router will use, not the text that arrived [R:a-path-has-one-form-before-it-is-judged]
 
-> Written down from Commits caddy 4ec5a5c3; astro bf9e6f9c1, 492e95f87, f38dec76a; vault e1c728322; consul d9206fc7e, 17874a546; keycloak 725d8aec32, 372cbab5c3; authelia 664d65d7f; vite 813ddd615; fasthttp 634ef44; authentik a751bc2b9 -- read 2026-12-23.
+> Written down from Commits caddy 4ec5a5c3; astro bf9e6f9c1, 492e95f87, f38dec76a; vault e1c728322; consul d9206fc7e, 17874a546; keycloak 725d8aec32, 372cbab5c3; authelia 664d65d7f; vite 813ddd615; fasthttp 634ef44; authentik a751bc2b9; envoy 0aea250f89 -- read 2026-12-23.
 
 One path has many spellings. If the check reads one and the router another, the difference is a way in.
 
@@ -30,11 +30,14 @@ Fastify 5 is exact about capitals and decodes the path: a check on `req.url` let
   part once.
 * **A proxy and the service behind it are two readers.** A rule in the proxy for `/admin` protects only
   the spellings that the proxy knows, so the service checks again.
-* **A file path is resolved and then compared** with the root that it must stay in, after links.
+* **Decide what `;` means.** Some servers read `/admin;x` as `/admin` with a parameter. Envoy's router could
+  ignore the parameter while its access check still saw it.
+* **A file path is resolved and then compared** with the root that it must stay in, after links
+  (`[R:a-file-tool-checks-the-path-after-its-links]`).
 * **Test each rule with the other spellings**: `/ADMIN`, `/%61dmin`, `//admin`, `/x/../admin`, `/admin/`.
 
 Failure-mode check: **do the check and the router read the same value, or two spellings of it?**
 
 The same for a user name is in `[R:authorization-is-per-object-and-fails-closed]`.
 
-<!-- relearn:generated v0.1.0 sha256=c96adbb77b4d35753cf3e7490db49aa3dbc9aaf97be24912be02934ec8c7294d rules=R:a-path-has-one-form-before-it-is-judged -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=b871fcd18dc097ee86892d39c3a4cdc8b8a5c0d07a0ece0022512fca703c00f5 rules=R:a-path-has-one-form-before-it-is-judged -- DO NOT EDIT; regenerate with `relearn build` -->

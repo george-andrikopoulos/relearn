@@ -32,6 +32,9 @@ uint32(-1)      // compile error for a constant; for a variable, 4294967295
   offsets, byte totals, nanosecond durations — are `int64` or `uint64` explicitly.
 * **Signed for arithmetic, unsigned for bit patterns.** `uint` subtraction below zero wraps to a
   huge value, so `len(a) - len(b)` on unsigned types is a trap.
+* **The lowest value stays negative.** For `math.MinInt64`, both `-n` and `n / -1` give it back unchanged, with
+  no panic. Take the size as `uint64(-n)`, which is right for it too. pgx printed two minus signs (25eeda2),
+  and Go's own `go/constant` had the division (af824cc606).
 * **`time.Duration` is an `int64` of nanoseconds**: `time.Duration(n) * time.Second` overflows
   past about 292 years, and `time.Second * time.Duration(f)` truncates a float.
 * **Where overflow must be an error**, check it: `math/bits.Add64` and `Mul64` report the carry;
