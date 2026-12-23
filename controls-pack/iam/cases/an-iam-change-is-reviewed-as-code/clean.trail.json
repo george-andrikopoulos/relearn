@@ -1,0 +1,9 @@
+{ "pipelines": ["arn:aws:iam::111122223333:role/apply-iam", "apply@example.iam.gserviceaccount.com", "11111111-2222-3333-4444-555555555555", "system:serviceaccount:deploy:apply"],
+  "trail": [
+    { "eventSource": "iam.amazonaws.com", "eventName": "PutRolePolicy", "eventTime": "2026-06-01T10:00:00Z", "readOnly": false, "userIdentity": { "type": "AssumedRole", "arn": "arn:aws:sts::111122223333:assumed-role/apply-iam/run-9", "sessionContext": { "sessionIssuer": { "arn": "arn:aws:iam::111122223333:role/apply-iam" } } } },
+    { "eventSource": "iam.amazonaws.com", "eventName": "ListRoles", "eventTime": "2026-06-01T10:01:00Z", "readOnly": true, "userIdentity": { "type": "IAMUser", "arn": "arn:aws:iam::111122223333:user/reader" } },
+    { "eventSource": "iam.amazonaws.com", "eventName": "AttachRolePolicy", "eventTime": "2026-06-01T10:02:00Z", "readOnly": false, "errorCode": "AccessDenied", "userIdentity": { "type": "IAMUser", "arn": "arn:aws:iam::111122223333:user/reader" } },
+    { "eventSource": "iam.amazonaws.com", "eventName": "UpdateAccessKeyLastUsed", "eventTime": "2026-06-01T10:03:00Z", "readOnly": false, "userIdentity": { "type": "AWSService", "invokedBy": "support.amazonaws.com" } },
+    { "timestamp": "2026-06-01T10:04:00Z", "protoPayload": { "methodName": "google.iam.admin.v1.CreateRole", "authenticationInfo": { "principalEmail": "apply@example.iam.gserviceaccount.com" } } },
+    { "operationName": { "value": "Microsoft.Authorization/roleAssignments/write" }, "eventTimestamp": "2026-06-01T10:05:00Z", "caller": "66666666-2222-3333-4444-555555555555", "claims": { "appid": "11111111-2222-3333-4444-555555555555" }, "status": { "value": "Succeeded" } },
+    { "verb": "create", "objectRef": { "apiGroup": "rbac.authorization.k8s.io", "resource": "rolebindings" }, "user": { "username": "system:serviceaccount:deploy:apply" }, "requestReceivedTimestamp": "2026-06-01T10:06:00Z" } ] }

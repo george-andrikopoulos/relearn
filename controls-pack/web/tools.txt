@@ -5,6 +5,7 @@ npm	@eslint-community/eslint-utils	4.9.0
 npm	@eslint/js	10.0.1
 npm	@types/node	24.19.5
 npm	@types/react	19.3.4
+npm	@arethetypeswrong/core	0.18.5
 npm	axe-core	4.14.1
 npm	eslint	10.17.0
 npm	eslint-plugin-import-x	4.20.3
@@ -17,6 +18,7 @@ npm	eslint-plugin-unicorn	81.0.2
 npm	fast-check	4.11.0
 npm	html-validate	11.29.0
 npm	playwright-core	1.66.0
+npm	publint	0.3.25
 npm	stylelint	18.2.0
 npm	typescript	6.0.3
 npm	typescript-eslint	8.76.0

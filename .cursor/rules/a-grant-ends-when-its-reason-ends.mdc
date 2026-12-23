@@ -32,4 +32,4 @@ Access that has no recorded reason has no condition for removal, so it is never 
 Failure-mode check: **if this person changed teams today, which of their grants would still be there
 in a month, and why?**
 
-<!-- relearn:generated v0.1.0 sha256=008f9fc1ab92e9c06a9269dae5c087d112ba65e59fb75b0d534ca274f2ff6334 rules=R:a-grant-ends-when-its-reason-ends -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=008f9fc1ab92e9c06a9269dae5c087d112ba65e59fb75b0d534ca274f2ff6334 rules=R:a-grant-ends-when-its-reason-ends -- DO NOT EDIT; regenerate with `relearn build` -->

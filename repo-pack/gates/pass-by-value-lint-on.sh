@@ -127,4 +127,4 @@ printf '%s finding(s) in %s:\n' "$count" "$root"
 sed 's/^/  /' "$work/findings"
 exit 1
 
-# <!-- relearn:generated v0.1.0 sha256=88a801de21f59a0da483dceb2fdadb44a0dc933b58e5afad066ee31d7dc81ca6 rules=R:borrow-in-signatures -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.8.0 sha256=88a801de21f59a0da483dceb2fdadb44a0dc933b58e5afad066ee31d7dc81ca6 rules=R:borrow-in-signatures -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -93,4 +93,4 @@ fi
 } >&2
 exit 2
 
-# <!-- relearn:generated v0.1.0 sha256=848926b83390883e57d86e2cac5d92b0ea4ce05a285565d6a2f6821c3ed632de rules=R:features-ledger-names-its-artefact -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.8.0 sha256=848926b83390883e57d86e2cac5d92b0ea4ce05a285565d6a2f6821c3ed632de rules=R:features-ledger-names-its-artefact -- DO NOT EDIT; regenerate with `relearn build` -->

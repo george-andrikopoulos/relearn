@@ -38,4 +38,4 @@ wait $! || exit                  # find_targets' own status
 
 Failure-mode check: **if this command printed nothing because it failed, how would the script know?**
 
-<!-- relearn:generated v0.1.0 sha256=09b5297b1a51748b735a78b66b6599dd061dad99414fdc53aebadaa062e96984 rules=R:a-process-substitution-loses-its-exit -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=09b5297b1a51748b735a78b66b6599dd061dad99414fdc53aebadaa062e96984 rules=R:a-process-substitution-loses-its-exit -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -6,7 +6,7 @@ home = { kind = "domain", name = "typescript" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits socket.io 07cbe151; vite 57916a476; material-ui 135d00a409; polaris ef4d6da91; vue core 11c2ad4a; hono eb9c1126; nest 40adeb15f; solid fb4e637a; TanStack query be3746f06 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-detector:type-not-installed + pack-detector:user-build:TS2307 + pack-detector:user-build:TS2591", uncovered = "a declared version range that allows a version with other types", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Nine projects had fixed it. The commits of material-ui and vue say that the entry moves back into dependencies: it had been right once."
 +++
 

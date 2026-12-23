@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Write `?: T | undefined` in a public type when undefined is allowed [R:an-optional-property-says-if-undefined-fits]
 
+> Partly held by lint:relearn/optional-takes-undefined + lint:relearn/defaults-by-spread where the controls pack is installed; a public type whose name does not say that it holds options is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits radix-ui primitives 4a49a343; react-router fc85db63; floating-ui 73c1f762; better-auth 2f6ca3f37; typescript-eslint 716b7833e; TanStack query 6c067817d; redux-toolkit ff237714 -- read 2026-12-23.
 
 `timeout?: number` says that the property may be missing. Whether it may also be there with the value
@@ -36,4 +38,4 @@ and at run time?**
 
 The flag itself is in `[R:a-bundler-strips-types-it-never-checks]`.
 
-<!-- relearn:generated v0.1.0 sha256=61ce9bb08b2f77d91cf49fe4e4f724a7e7e8d7f0563c24d38edfb5d034183288 rules=R:an-optional-property-says-if-undefined-fits -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=ef5413a393a5339cbbb377b322c315fb3e8ffc61aabc089a3cf0c3f1134407b6 rules=R:an-optional-property-says-if-undefined-fits -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -1,0 +1,1 @@
+{ "name": "names-what-nobody-installs", "version": "1.0.0", "type": "module", "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } }, "files": ["dist"], "devDependencies": { "@types/ws": "8.18.1", "ws": "8.18.3", "@types/node": "24.19.5" } }

@@ -37,4 +37,4 @@ Failure-mode check, for each `return` in this worker: **who is waiting now, and 
 The waiter's half is `[R:every-outside-wait-has-a-deadline]` in tokio and
 `[R:every-goroutine-has-a-way-to-stop]` in Go.
 
-<!-- relearn:generated v0.1.0 sha256=81634e4cf5226388e1abead2963f78aa91bbc2346b96c15c80cbf2b31998c6d1 rules=R:a-worker-that-stops-tells-its-waiters -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=81634e4cf5226388e1abead2963f78aa91bbc2346b96c15c80cbf2b31998c6d1 rules=R:a-worker-that-stops-tells-its-waiters -- DO NOT EDIT; regenerate with `relearn build` -->

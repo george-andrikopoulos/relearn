@@ -56,4 +56,4 @@ case $? in 0 | 1) ;; *) fail "grep could not read the exception marker" ;; esac
 } >&2
 exit 2
 
-# <!-- relearn:generated v0.1.0 sha256=0f9fd4d3409de04c48cfae0db61b3f1635454058f67a7b93a89fcc668eb78cd3 rules=R:no-let-underscore-on-a-local -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.8.0 sha256=0f9fd4d3409de04c48cfae0db61b3f1635454058f67a7b93a89fcc668eb78cd3 rules=R:no-let-underscore-on-a-local -- DO NOT EDIT; regenerate with `relearn build` -->

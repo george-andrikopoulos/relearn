@@ -40,4 +40,4 @@ const (
 Failure-mode check: **if a constant is added tomorrow, which tool tells me every switch that
 does not handle it?**
 
-<!-- relearn:generated v0.1.0 sha256=51f2cb029cd4b33b093fb76caa5541733aca550aa7bb5b89183335a318d9c744 rules=R:an-iota-constant-is-not-a-closed-set -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=51f2cb029cd4b33b093fb76caa5541733aca550aa7bb5b89183335a318d9c744 rules=R:an-iota-constant-is-not-a-closed-set -- DO NOT EDIT; regenerate with `relearn build` -->

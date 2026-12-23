@@ -1,0 +1,8 @@
+on: pull_request_target
+permissions: {}
+jobs:
+  a:
+    runs-on: ubuntu-24.04
+    permissions: { pull-requests: write }
+    steps:
+      - run: ./label.sh

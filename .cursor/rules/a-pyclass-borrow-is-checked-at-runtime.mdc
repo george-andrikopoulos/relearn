@@ -51,4 +51,4 @@ impl Pipeline {
 Failure-mode check, for every `&mut self` method and `PyRefMut`: **what Python code can run
 while this borrow is held, and can that code reach this object?**
 
-<!-- relearn:generated v0.1.0 sha256=c1c0b3753abc79bd2551a941c55b09e83163b94bbfb1b6a3908c3917ed5c5e33 rules=R:a-pyclass-borrow-is-checked-at-runtime -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=c1c0b3753abc79bd2551a941c55b09e83163b94bbfb1b6a3908c3917ed5c5e33 rules=R:a-pyclass-borrow-is-checked-at-runtime -- DO NOT EDIT; regenerate with `relearn build` -->

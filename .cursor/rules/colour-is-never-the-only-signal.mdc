@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Text has enough contrast, and nothing is said by colour alone [R:colour-is-never-the-only-signal]
 
+> Partly held by pack-test:axe/color-contrast + pack-test:page/told-by-colour-alone + pack-test:page/pale-field where the controls pack is installed; a word or a row that only its colour marks, text over an image, and a state that no test opens is held by this instruction alone, and without the pack so is the whole rule.
+
 | What | Least contrast with its background |
 |---|---|
 | Text | 4.5 : 1 |
@@ -25,4 +27,4 @@ alwaysApply: false
 
 Failure-mode check: **on a black-and-white print, which information is gone?**
 
-<!-- relearn:generated v0.1.0 sha256=f62e73d81941d45a4e331b3292c091c06a2749036f56d1a76dd9458e9e3b8f9f rules=R:colour-is-never-the-only-signal -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=53ebf1b538991c2ed6eaca915c1422aa12f2da7d66953e90e0f732f2b0af74cc rules=R:colour-is-never-the-only-signal -- DO NOT EDIT; regenerate with `relearn build` -->

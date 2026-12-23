@@ -54,4 +54,4 @@ Failure-mode check: **if the signal came just before the waiter went to sleep, w
 The worker that ends without any signal is `[R:a-worker-that-stops-tells-its-waiters]`. A poll function that
 does not keep its waker is `[R:a-poll-keeps-the-latest-waker]`.
 
-<!-- relearn:generated v0.1.0 sha256=dca6374e2506f82cd91d88a00144097e9162ac897afb1ac9ba041d4604c910ee rules=R:a-wakeup-finds-only-those-who-sleep -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=dca6374e2506f82cd91d88a00144097e9162ac897afb1ac9ba041d4604c910ee rules=R:a-wakeup-finds-only-those-who-sleep -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -62,3 +62,16 @@ rows-have-no-order-unless-asked	property	law:pages_show_each_row_once	tests/db_l
 search-text-is-escaped-for-like	lint	Relearn_RL11	.sqlfluff sqlfluff-relearn	PART	a pattern put together in the program, and an escape that forgets the escape character
 search-text-is-escaped-for-like	property	law:search_text_is_no_pattern	tests/db_laws.py	PART	searches that no test hands to the law
 a-long-name-is-cut-without-an-error	lint	Relearn_RL12	.sqlfluff sqlfluff-relearn	PART	a name that a program or an ORM makes, and the shorter limit of an older Oracle
+search-text-is-escaped-for-like	lint	like-from-text-py	ast-grep/sql.yml	PART	a pattern that a query builder makes, and one whose escape forgets the escape character
+search-text-is-escaped-for-like	lint	like-from-text-js	ast-grep/sql.yml	PART	a pattern that a query builder makes, and one whose escape forgets the escape character
+search-text-is-escaped-for-like	lint	like-from-text-go	ast-grep/sql.yml	PART	a pattern that a query builder makes, and one whose escape forgets the escape character
+search-text-is-escaped-for-like	lint	like-from-text-rust	ast-grep/sql.yml	PART	a pattern that a query builder makes, and one whose escape forgets the escape character
+search-text-is-escaped-for-like	lint	like-from-text-ruby	ast-grep/sql.yml	PART	a pattern that a query builder makes, and one whose escape forgets the escape character
+a-value-is-bound-never-spliced	lint	sql-from-text-py	ast-grep/sql.yml	PART	a condition added piece by piece, a value with no quotes in Python, a name in quotes, and languages other than Python and JavaScript
+a-value-is-bound-never-spliced	lint	sql-from-text-js	ast-grep/sql.yml	PART	a condition added piece by piece, a value with no quotes in Python, a name in quotes, and languages other than Python and JavaScript
+rows-have-no-order-unless-asked	lint	pages-with-no-last-key-py	ast-grep/sql.yml	PART	an order put together by a function, and an ORM with another spelling
+rows-have-no-order-unless-asked	lint	pages-with-no-last-key-text-py	ast-grep/sql.yml	PART	an order put together by a function, and an ORM with another spelling
+rows-have-no-order-unless-asked	lint	pages-with-no-last-key-js	ast-grep/sql.yml	PART	an order put together by a function, and an ORM with another spelling
+a-write-transaction-says-so-at-the-start	lint	write-transaction-starts-as-a-reader-rust	ast-grep/sql.yml	PART	a transaction begun in a file that does not name SQLite
+a-write-transaction-says-so-at-the-start	lint	write-transaction-starts-as-a-reader-go	ast-grep/sql.yml	PART	a transaction begun in a file that does not name SQLite
+a-schema-change-takes-a-lock	lint	index-made-under-a-lock-py	ast-grep/sql.yml	PART	an index made by add_reference, or by a tool that writes the migration

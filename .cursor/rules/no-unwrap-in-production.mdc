@@ -26,4 +26,4 @@ let x = f()?;                                    // the caller decides
 Failure-mode check: **if this panics, does its one log line say what failed and which invariant
 broke?**
 
-<!-- relearn:generated v0.1.0 sha256=4fe2002634a7b6200d8ad2b1679b3ee288fbffc36f6d7af6104f10d870e16a41 rules=R:no-unwrap-in-production -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=4fe2002634a7b6200d8ad2b1679b3ee288fbffc36f6d7af6104f10d870e16a41 rules=R:no-unwrap-in-production -- DO NOT EDIT; regenerate with `relearn build` -->

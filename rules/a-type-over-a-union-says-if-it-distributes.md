@@ -6,7 +6,7 @@ home = { kind = "domain", name = "typescript" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits TanStack query f6d92a7a7, router a9d23a46f; vue core 0695c69e; angular e441ff44b4 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:relearn/flattened-union", uncovered = "a conditional type that runs for each member where the whole was meant, and an unbounded type parameter", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Three organisations had fixed it: TanStack and Vue needed each member, Angular needed the whole."
 +++
 

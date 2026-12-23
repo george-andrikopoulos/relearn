@@ -38,4 +38,4 @@ the call impossible?**
 thing is an operation at the wrong moment, not a contradictory pair of fields. The remedy is the
 same: make it unrepresentable rather than guarded.
 
-<!-- relearn:generated v0.1.0 sha256=7b291284abed07a63db803591ce86077897d91a331cef00bf819a5f5484ebc18 rules=R:typestate-for-protocols -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=7b291284abed07a63db803591ce86077897d91a331cef00bf819a5f5484ebc18 rules=R:typestate-for-protocols -- DO NOT EDIT; regenerate with `relearn build` -->

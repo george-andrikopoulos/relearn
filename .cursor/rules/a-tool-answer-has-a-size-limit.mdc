@@ -28,4 +28,4 @@ Failure-mode check: **what does this tool return for the largest file in the rep
 
 An API's form of this is `[R:a-list-comes-in-pages]`.
 
-<!-- relearn:generated v0.1.0 sha256=9c2faf297f599fd9493e82f567ee823b58e8f377fcca186ae1eb281731fa6afd rules=R:a-tool-answer-has-a-size-limit -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=9c2faf297f599fd9493e82f567ee823b58e8f377fcca186ae1eb281731fa6afd rules=R:a-tool-answer-has-a-size-limit -- DO NOT EDIT; regenerate with `relearn build` -->

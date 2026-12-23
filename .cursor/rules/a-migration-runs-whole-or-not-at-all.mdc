@@ -31,4 +31,4 @@ alwaysApply: false
 
 Failure-mode check: **if the power fails at the third statement, what does the next start do?**
 
-<!-- relearn:generated v0.1.0 sha256=58a6c087fe613ea1fffeed842705753591a88cb5667d06ef2bc4ebc50d565d1c rules=R:a-migration-runs-whole-or-not-at-all -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=58a6c087fe613ea1fffeed842705753591a88cb5667d06ef2bc4ebc50d565d1c rules=R:a-migration-runs-whole-or-not-at-all -- DO NOT EDIT; regenerate with `relearn build` -->

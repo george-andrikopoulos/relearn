@@ -1,0 +1,2 @@
+{ "pipelines": ["arn:aws:iam::111122223333:role/apply-iam"], "trail": [
+  { "eventSource": "lambda.amazonaws.com", "eventName": "AddPermission20150331v2", "eventTime": "2026-06-01T10:00:00Z", "readOnly": false, "userIdentity": { "type": "IAMUser", "arn": "arn:aws:iam::111122223333:user/somebody" } } ] }

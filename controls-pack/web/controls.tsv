@@ -212,3 +212,32 @@ R:specificity-stays-flat-with-layers	lint	selector-max-id	.stylelintrc.json, htm
 R:specificity-stays-flat-with-layers	lint	declaration-no-important	.stylelintrc.json, html/stylelint-plugin.js	PART	it reports only !important; no row of this rule catches a pseudo-class or an attribute added only for its weight, and styles set by a script
 R:specificity-stays-flat-with-layers	lint	selector-max-class	.stylelintrc.json, html/stylelint-plugin.js	PART	it reports only more than one class in a selector; no row of this rule catches a pseudo-class or an attribute added only for its weight, and styles set by a script
 R:specificity-stays-flat-with-layers	lint	selector-max-compound-selectors	.stylelintrc.json, html/stylelint-plugin.js	PART	it reports only a chain of selectors; no row of this rule catches a pseudo-class or an attribute added only for its weight, and styles set by a script
+R:a-layout-follows-the-text-direction	lint	property-layout-mappings	.stylelintrc.json	PART	a side chosen by a script or a CSS-in-JS call
+R:a-layout-follows-the-text-direction	lint	value-keyword-layout-mappings	.stylelintrc.json	PART	a side chosen by a script or a CSS-in-JS call
+R:a-layout-follows-the-text-direction	lint	relearn/sides-in-a-shorthand	.stylelintrc.json, html/stylelint-plugin.js	PART	a shorthand built from variables
+R:a-layout-follows-the-text-direction	lint	relearn/physical-side	eslint.config.js, eslint-plugin-relearn	PART	a class name that is put together from parts
+R:a-layout-follows-the-text-direction	lint	relearn/arrow-keys-ask-direction	eslint.config.js, eslint-plugin-relearn	PART	arrow keys that ask for the direction and still swap the wrong pair
+R:a-layout-follows-the-text-direction	test	page/stays-on-its-side	html/page-audit.mjs	PART	an icon that is not mirrored, scrollLeft, and a page that no test opens
+R:focus-moves-out-before-a-part-is-hidden	lint	relearn/hidden-by-hand	eslint.config.js, eslint-plugin-relearn	PART	a part that a library hides, and a layer that nobody closes
+R:focus-moves-out-before-a-part-is-hidden	test	dialog/hidden-with-the-focus-inside	html/page-audit.mjs	PART	a dialog that no test opens
+R:focus-moves-out-before-a-part-is-hidden	test	dialog/page-is-back-too-early	html/page-audit.mjs	PART	two layers that no test opens together
+R:focus-moves-out-before-a-part-is-hidden	test	dialog/page-stays-hidden	html/page-audit.mjs	PART	a way out other than Escape: a route change, an error, a removal
+R:focus-moves-out-before-a-part-is-hidden	test	lib/layer.ts	lib/layer.ts	PART	a layer that does not go through it, and one whose closing function nobody calls
+R:colour-is-never-the-only-signal	test	page/told-by-colour-alone	html/page-audit.mjs	PART	a coloured word or row, text over an image, and a state that no test opens
+R:colour-is-never-the-only-signal	test	page/pale-field	html/page-audit.mjs	PART	a pale icon, focus ring or chart line, and a state that no test opens
+R:a-long-task-blocks-every-other	lint	@typescript-eslint/require-await	eslint.config.js	PART	an async function that has an await somewhere and a long loop beside it
+R:a-long-task-blocks-every-other	lint	@typescript-eslint/await-thenable	eslint.config.js	PART	an await of a promise that is already settled
+R:a-string-is-counted-in-code-units	lint	relearn/text-limit	eslint.config.js, eslint-plugin-relearn	PART	a limit written as a bare number, or under a name without max or limit
+R:a-string-is-counted-in-code-units	lint	relearn/chunk-decoded-alone	eslint.config.js, eslint-plugin-relearn	PART	a piece that is passed to another function and decoded there
+R:an-optional-property-says-if-undefined-fits	lint	relearn/optional-takes-undefined	eslint.config.js, eslint-plugin-relearn	PART	a public type whose name does not say that it holds options
+R:an-optional-property-says-if-undefined-fits	lint	relearn/defaults-by-spread	eslint.config.js, eslint-plugin-relearn	PART	defaults whose name does not say so, and options typed as any
+R:an-optional-property-says-if-undefined-fits	compiler	TS2375	tsconfig.json	PART	a caller whose own project does not set the flag
+R:a-type-over-a-union-says-if-it-distributes	lint	relearn/flattened-union	eslint.config.js, eslint-plugin-relearn	PART	an unbounded type parameter, and a conditional type that runs for each member where the whole was meant
+R:a-type-over-a-union-says-if-it-distributes	compiler	TS2339	tsconfig.json	PART	a lost member that no code of this project reads
+R:each-export-names-its-types	detector	attw:UntypedResolution	tools/check-types.mjs	PART	an entry whose types are there and describe something else
+R:each-export-names-its-types	detector	attw:InternalResolutionError	tools/check-types.mjs	PART	an entry whose types are there and describe something else
+R:each-export-names-its-types	detector	attw:FalseESM	tools/check-types.mjs	PART	an entry whose types are there and describe something else
+R:each-export-names-its-types	detector	publint:EXPORTS_TYPES_SHOULD_BE_FIRST	tools/check-types.mjs	PART	an entry whose types are there and describe something else
+R:a-declaration-depends-on-what-it-names	detector	type-not-installed	tools/check-types.mjs	PART	a declared version range whose types differ from those installed here
+R:a-declaration-depends-on-what-it-names	detector	user-build:TS2307	tools/check-types.mjs	PART	a compiler older than the one that runs here
+R:a-declaration-depends-on-what-it-names	detector	user-build:TS2591	tools/check-types.mjs	PART	a DOM type in a package that is checked with --lib dom

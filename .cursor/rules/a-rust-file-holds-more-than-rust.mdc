@@ -30,4 +30,4 @@ to another subject, and nothing announces that its rules were not loaded.
 Failure-mode check, for each Rust file about to change: **which language or protocol other than Rust is
 written in it?**
 
-<!-- relearn:generated v0.1.0 sha256=ec7d0a273db10004e8995ca1d522864d751bc4bc017b3d6b8ead1933621927fb rules=R:a-rust-file-holds-more-than-rust -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=ec7d0a273db10004e8995ca1d522864d751bc4bc017b3d6b8ead1933621927fb rules=R:a-rust-file-holds-more-than-rust -- DO NOT EDIT; regenerate with `relearn build` -->

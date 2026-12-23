@@ -22,4 +22,4 @@ destroyed.
 Failure-mode check: **if a person had written a file at this path by hand, what would this run do to
 it?**
 
-<!-- relearn:generated v0.1.0 sha256=4a8645032ca5a4b1dba18090f901d9e3b223b7ae81b6396f1b4da1b60f0ab154 rules=R:generate-guards-unversioned -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=4a8645032ca5a4b1dba18090f901d9e3b223b7ae81b6396f1b4da1b60f0ab154 rules=R:generate-guards-unversioned -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -315,7 +315,7 @@ Failure-mode check: **how many child rows were there before, and how many now?**
 
 ## A value reaches SQL as a bound parameter, and a name comes from a list in the code [R:a-value-is-bound-never-spliced]
 
-> Partly held by type:E0716 + lint:clippy::disallowed_methods where the controls pack is installed; a column name chosen by the user, and languages other than Rust is held by this instruction alone, and without the pack so is the whole rule.
+> Partly held by type:E0716 + lint:clippy::disallowed_methods + lint:sql-from-text-py where the controls pack is installed; a name chosen by the user, a condition added piece by piece, and other languages is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from OWASP SQL Injection Prevention and Query Parameterization Cheat Sheets -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
 
@@ -571,7 +571,7 @@ A lock outside the database counts as well: paperless-ngx held a file lock and a
 
 ## Without `ORDER BY` on a unique key, any order and any page can come back [R:rows-have-no-order-unless-asked]
 
-> Partly held by lint:AM09 + lint:Relearn_RL06 + pack-property:law:pages_show_each_row_once where the controls pack is installed; code that takes the first row of a query with no `LIMIT` is held by this instruction alone, and without the pack so is the whole rule.
+> Partly held by lint:AM09 + lint:Relearn_RL06 + pack-property:law:pages_show_each_row_once + lint:pages-with-no-last-key-py where the controls pack is installed; an order put together by a function, and the first row of a query with no `LIMIT` is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from PostgreSQL 19 documentation, Sorting Rows, and LIMIT and OFFSET -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0, 2026-12-23.
 
@@ -597,7 +597,7 @@ Failure-mode check: **if two rows tie here, which one comes first, and who decid
 
 ## Escape `%`, `_` and the escape character in text that a user searches for [R:search-text-is-escaped-for-like]
 
-> Partly held by lint:Relearn_RL11 + pack-property:law:search_text_is_no_pattern where the controls pack is installed; a pattern put together in the program is held by this instruction alone, and without the pack so is the whole rule.
+> Partly held by lint:Relearn_RL11 + lint:like-from-text-py + pack-property:law:search_text_is_no_pattern where the controls pack is installed; a pattern that a query builder makes is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits discourse 20c48bef71, 2a7085d05a; zitadel 8bc56f6fe; strapi 5515b29fed; mastodon 8152584cf; metabase 90b3db6dec; hibernate-orm e17cdef9c4 -- read 2026-12-23.
 
@@ -626,4 +626,4 @@ Failure-mode check: **what does this search return for a single `_`?**
 
 The binding is `[R:a-value-is-bound-never-spliced]`.
 
-<!-- relearn:generated v0.1.0 sha256=5e917eb6a5118b3eaca4f5403689f125288b86ec7834c6f7f3ae775392f05901 rules=R:a-column-type-is-a-hint-unless-strict,R:a-constraint-admits-null,R:a-foreign-key-is-checked-only-if-switched-on,R:a-join-multiplies-before-it-sums,R:a-long-name-is-cut-without-an-error,R:a-migration-is-tested-on-old-data,R:a-migration-runs-whole-or-not-at-all,R:a-read-then-write-is-one-transaction,R:a-schema-change-takes-a-lock,R:a-statement-has-a-limit-on-its-parameters,R:a-table-rebuild-can-delete-the-children,R:a-value-is-bound-never-spliced,R:a-write-checks-how-many-rows-it-changed,R:a-write-transaction-says-so-at-the-start,R:an-aggregate-over-nothing-is-null,R:an-index-is-used-only-if-the-plan-says-so,R:an-outer-join-is-undone-by-where,R:not-in-with-a-null-matches-nothing,R:postgres-text-refuses-the-nul,R:replace-is-a-delete,R:rows-are-locked-in-one-order,R:rows-have-no-order-unless-asked,R:search-text-is-escaped-for-like -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=9a82b6459a9aa8756f6575067191ecdca761b4e5d303163c23e281410c75db53 rules=R:a-column-type-is-a-hint-unless-strict,R:a-constraint-admits-null,R:a-foreign-key-is-checked-only-if-switched-on,R:a-join-multiplies-before-it-sums,R:a-long-name-is-cut-without-an-error,R:a-migration-is-tested-on-old-data,R:a-migration-runs-whole-or-not-at-all,R:a-read-then-write-is-one-transaction,R:a-schema-change-takes-a-lock,R:a-statement-has-a-limit-on-its-parameters,R:a-table-rebuild-can-delete-the-children,R:a-value-is-bound-never-spliced,R:a-write-checks-how-many-rows-it-changed,R:a-write-transaction-says-so-at-the-start,R:an-aggregate-over-nothing-is-null,R:an-index-is-used-only-if-the-plan-says-so,R:an-outer-join-is-undone-by-where,R:not-in-with-a-null-matches-nothing,R:postgres-text-refuses-the-nul,R:replace-is-a-delete,R:rows-are-locked-in-one-order,R:rows-have-no-order-unless-asked,R:search-text-is-escaped-for-like -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -36,4 +36,4 @@ Failure-mode check: **does the body keep this parameter, or only read it?**
 
 `[R:justify-every-clone]` is where those clones surface; this rule is how they are never created.
 
-<!-- relearn:generated v0.1.0 sha256=4c58b350a233c222c0d4a81d6eac1cf609a811a001076636768efffd13fe5bcd rules=R:borrow-in-signatures -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=4c58b350a233c222c0d4a81d6eac1cf609a811a001076636768efffd13fe5bcd rules=R:borrow-in-signatures -- DO NOT EDIT; regenerate with `relearn build` -->

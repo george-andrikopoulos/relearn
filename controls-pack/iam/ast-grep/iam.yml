@@ -62,24 +62,38 @@ severity: error
 message: "R:a-secret-is-compared-in-constant-time. Use timingSafeEqual on the hashes of both."
 rule:
   any:
-    - pattern: $A === $B
-    - pattern: $A !== $B
-    - pattern: $A == $B
-    - pattern: $A != $B
-  has: { any: [ { kind: identifier }, { kind: member_expression } ], regex: '(?i)(^|\.|_)(signature|hmac|(api|access|csrf|session|reset|webhook|expected)_?(token|key|secret|signature)|(client|webhook|shared)_?secret|otp|expected_?(hash|mac))$' }
-  not:
-    has: { any: [ { regex: '^(undefined|null|true|false)$' }, { kind: string }, { kind: unary_expression }, { kind: number }, { regex: '(?i)(type|status)$' } ] }
+    - any:
+        - pattern: $A === $B
+        - pattern: $A !== $B
+        - pattern: $A == $B
+        - pattern: $A != $B
+      has: { any: [ { kind: identifier }, { kind: member_expression } ], regex: '(?i)(^|\.|_)(signature|hmac|(api|access|csrf|session|reset|webhook|expected)_?(token|key|secret|signature)|(client|webhook|shared)_?secret|otp|expected_?(hash|mac))$' }
+      not:
+        has: { any: [ { regex: '^(undefined|null|true|false)$' }, { kind: string }, { kind: unary_expression }, { kind: number }, { regex: '(?i)(type|status)$' } ] }
+    # Below: shapes from real fixes.
+    - any: [ { pattern: $A === $B }, { pattern: $A !== $B }, { pattern: $A == $B }, { pattern: $A != $B } ]
+      has: { any: [ { kind: identifier }, { kind: member_expression }, { kind: template_string }, { kind: subscript_expression } ], regex: '(?i)(^|\.|_|[a-z])(Password(Hash)?|Secret|SecretToken|AuthToken|AdminKey|AdminApiKey|StoredToken|BearerToken|(calculated|computed|provided|valid|real)_?(hash|signature|token|key)|csrf(Token)?|totp\w*|passwordHash)$|^`Bearer \$\{' }
+      not:
+        has: { any: [ { regex: '^[A-Z]\w*\.[A-Z]\w*$' },  { regex: '^(undefined|null|true|false)$' }, { kind: string }, { kind: unary_expression }, { kind: number }, { regex: '(?i)(type|status|confirm\w*|repeat\w*|\.length)$' } ] }
 ---
 id: secret-compared-py
 language: Python
 severity: error
 message: "R:a-secret-is-compared-in-constant-time. Use hmac.compare_digest."
 rule:
-  kind: comparison_operator
-  regex: (==|!=)
-  has: { any: [ { kind: identifier }, { kind: attribute } ], regex: '(?i)(^|\.|_)(signature|hmac|(api|access|csrf|session|reset|webhook|expected)_?(token|key|secret|signature)|(client|webhook|shared)_?secret|otp|expected_?(hash|mac)|(settings|config)\..*(token|secret|key))$' }
-  not:
-    has: { any: [ { kind: string }, { kind: none }, { kind: "true" }, { kind: "false" }, { kind: integer } ] }
+  any:
+    - kind: comparison_operator
+      regex: (==|!=)
+      has: { any: [ { kind: identifier }, { kind: attribute } ], regex: '(?i)(^|\.|_)(signature|hmac|(api|access|csrf|session|reset|webhook|expected)_?(token|key|secret|signature)|(client|webhook|shared)_?secret|otp|expected_?(hash|mac)|(settings|config)\..*(token|secret|key))$' }
+      not:
+        has: { any: [ { kind: string }, { kind: none }, { kind: "true" }, { kind: "false" }, { kind: integer } ] }
+    # Below: shapes from real fixes.
+    - kind: comparison_operator
+      regex: (==|!=)
+      has: { any: [ { kind: identifier }, { kind: attribute }, { kind: subscript }, { kind: call } ], regex: '(?i)(^|[._])(password|passwd|(secret|auth|bearer|master|admin|bot|server|configured|stored|provided|valid|verify|verification)_?(token|key)|secret|client_secret|api_?token|computed_(signature|hash|mac)|(password|pw|token|key|secret)_?hash|\w+_digest|scim_token|totp|mfa_code|digest_value|get_secret_value\(\)|hexdigest\(\))$|^self\.token$|^expected(_\w+)?$' }
+      all:
+        - { not: { has: { any: [ { kind: string }, { kind: none }, { kind: "true" }, { kind: "false" }, { kind: integer }, { regex: '(?i)(type|status|name|_id|^len\(.*|^table\.c\..*|content_hash|file_hash)$' } ] } } }
+        - { any: [ { not: { has: { regex: '^expected' } } }, { regex: '(?i)(token|signature|digest|code|secret|hmac|mac)\b' } ] }
 ---
 id: secret-compared-go
 language: Go
@@ -87,13 +101,20 @@ severity: error
 message: "R:a-secret-is-compared-in-constant-time. Use hmac.Equal or subtle.ConstantTimeCompare."
 rule:
   any:
+    - any:
+        - all:
+            - kind: binary_expression
+            - any: [ { pattern: $A == $B }, { pattern: $A != $B } ]
+            - has: { any: [ { kind: identifier }, { kind: selector_expression } ], regex: '(?i)(^|\.)(signature|hmac|mac|(api|access|csrf|session|reset|webhook|expected)(token|key|secret|signature|mac)|(client|webhook|shared)secret|otp)$' }
+            - not: { has: { any: [ { kind: interpreted_string_literal }, { kind: nil }, { kind: int_literal }, { regex: '(?i)(type|status|^tt)$' } ] } }
+        - pattern: bytes.Equal($A.Sum(nil), $B)
+        - pattern: bytes.Equal($A, $B.Sum(nil))
+    # Below: shapes from real fixes.
     - all:
         - kind: binary_expression
         - any: [ { pattern: $A == $B }, { pattern: $A != $B } ]
-        - has: { any: [ { kind: identifier }, { kind: selector_expression } ], regex: '(?i)(^|\.)(signature|hmac|mac|(api|access|csrf|session|reset|webhook|expected)(token|key|secret|signature|mac)|(client|webhook|shared)secret|otp)$' }
-        - not: { has: { any: [ { kind: interpreted_string_literal }, { kind: nil }, { kind: int_literal }, { regex: '(?i)(type|status|^tt)$' } ] } }
-    - pattern: bytes.Equal($A.Sum(nil), $B)
-    - pattern: bytes.Equal($A, $B.Sum(nil))
+        - has: { any: [ { kind: identifier }, { kind: selector_expression }, { kind: call_expression } ], regex: '(?i)(^|\.)(\w*password(hash|hashed)?|pass|passwd|sig|sign|calculatedhash|secret|\w*secretkey|\w*(auth|bearer|admin|verification|expected|stored|valid)token|preshared\w*|authkey|keyhash|tokenhash)$|(?i)Get\("(authorization|x-\w*-?(token|key|signature))"\)$' }
+        - not: { has: { any: [ { kind: interpreted_string_literal }, { kind: raw_string_literal }, { kind: nil }, { kind: int_literal }, { regex: '(?i)(type|status|kind|^tt|len\(.*)$' }, { regex: '^(\w+\.)?(Action|Reset|Required|Forgot|Event)\w*$' }, { regex: '(?i)^(old|prev|existing)\w*\..*$' } ] } }
 ---
 id: account-found-by-provider-email-js
 language: Tsx
@@ -273,10 +294,16 @@ language: Go
 severity: error
 message: "R:text-in-an-ldap-filter-is-escaped. Escape each value with ldap.EscapeFilter."
 rule:
-  kind: call_expression
-  has: { field: function, regex: '^fmt\.Sprintf$' }
-  regex: '^fmt\.Sprintf\([`"][^`"]*\([&|!(]*[A-Za-z]+=\*?%[sv]'
-  not: { regex: 'EscapeFilter' }
+  any:
+    - kind: call_expression
+      has: { field: function, regex: '^fmt\.Sprintf$' }
+      regex: '^fmt\.Sprintf\([`"][^`"]*\([&|!(]*[A-Za-z]+=\*?%[sv]'
+      not: { regex: 'EscapeFilter' }
+    # Below: shapes from real fixes.
+    - kind: call_expression
+      has: { field: function, regex: '^fmt\.Sprintf$' }
+      regex: '^fmt\.Sprintf\([`"][^`"]*\([&|!(]*%[sv][~<>]?=\*?%[sv]'
+      not: { regex: '(?i)escape' }
 ---
 id: ldap-filter-from-text-py
 language: Python
@@ -284,6 +311,102 @@ severity: error
 message: "R:text-in-an-ldap-filter-is-escaped. Escape each value with escape_filter_chars."
 rule:
   any:
-    - { kind: string, regex: '^[rR]?[fF][rR]?["''].*\((uid|cn|mail|sAMAccountName|userPrincipalName|member|memberUid|memberOf|objectClass)=\*?\{' }
-    - { kind: binary_operator, regex: '^["''].*\((uid|cn|mail|sAMAccountName|userPrincipalName|member|memberUid|memberOf)=\*?%s' }
-  not: { regex: 'escape_filter_chars|filter_format' }
+    - any:
+        - { kind: string, regex: '^[rR]?[fF][rR]?["''].*\((uid|cn|mail|sAMAccountName|userPrincipalName|member|memberUid|memberOf|objectClass)=\*?\{' }
+        - { kind: binary_operator, regex: '^["''].*\((uid|cn|mail|sAMAccountName|userPrincipalName|member|memberUid|memberOf)=\*?%s' }
+      not: { regex: 'escape_filter_chars|filter_format' }
+    # Below: shapes from real fixes.
+    - any:
+        - { kind: string, regex: '^[rR]?[fF][rR]?["'']+\([&|!(]*([^\s()]*\)\(?)*([\w-]+|\{[^}]*\})=\*?\{' }
+        - { kind: binary_operator, regex: '^["'']\([&|!(]*([^\s()]*\)\(?)*([\w-]+|%s)=\*?%s' }
+        - { kind: call, regex: '^["'']\([&|!(]*([^\s()]*\)\(?)*[\w-]+=\*?\{\w*\}.*["'']\.format\(' }
+        - { kind: call, regex: '(?i)^\w*(ldap|filter)\w*(\.\w+)*\.(format|replace)\(', has: { field: arguments, regex: '(?i)(uid|user(name)?|login|email)' } }
+      not: { regex: '(?i)escape|filter_format|^log' }
+---
+id: secret-compared-java
+language: Java
+severity: error
+message: "R:a-secret-is-compared-in-constant-time. Use MessageDigest.isEqual."
+rule:
+  kind: method_invocation
+  regex: '(?i)^[\w.()]*(secret|password|signature|hmac|otp|(api|access|csrf|session|reset|expected)(token|key|code|hash|mac)|candidate|(candidate|calculated)(token|code|hash|mac|signature))(\(\))?\.equals\('
+  not: { has: { field: arguments, has: { any: [ { kind: string_literal }, { regex: '(?i)(type|name|\.class|type\(\))$' } ] } } }
+---
+id: secret-compared-ruby
+language: Ruby
+severity: error
+message: "R:a-secret-is-compared-in-constant-time. Use ActiveSupport::SecurityUtils.secure_compare."
+rule:
+  kind: binary
+  regex: '(==|!=)'
+  has: { any: [ { kind: identifier }, { kind: call }, { kind: instance_variable }, { kind: element_reference } ], regex: '(?i)(^|[._@])(signature|hmac|digest|hexdigest(\(.*\))?|(api|access|csrf|reset|webhook|expected|auth|verification)_?(token|key|secret|signature)|client_secret|secret|otp|token_hash|password_hash|sig|sso_secret)$|(?s)^OpenSSL::HMAC\.' }
+  not: { has: { any: [ { kind: string }, { kind: nil }, { kind: "true" }, { kind: "false" }, { kind: integer }, { kind: simple_symbol } ] } }
+---
+id: secret-compared-php
+language: Php
+severity: error
+message: "R:a-secret-is-compared-in-constant-time. Use hash_equals."
+rule:
+  kind: binary_expression
+  regex: '(==|!=)'
+  has: { regex: '(?i)(^|[$>\x27_(])\w*?(signature|hmac|secret|secret\x27\]|(api|access|csrf|reset|webhook|expected|auth)_?(token|key)|otp|passwordhash|hash_hmac\(.*\))$' }
+  not: { has: { any: [ { kind: string }, { kind: encapsed_string }, { kind: "null" }, { kind: boolean }, { kind: integer } ] } }
+---
+id: secret-compared-rust
+language: Rust
+severity: error
+message: "R:a-secret-is-compared-in-constant-time. Use subtle::ConstantTimeEq."
+rule:
+  kind: binary_expression
+  regex: '(==|!=)'
+  has: { any: [ { kind: identifier }, { kind: field_expression }, { kind: call_expression }, { kind: reference_expression }, { kind: unary_expression } ], regex: '(?i)(^|[._*&])((secret|api|auth|access|bearer|expected|csrf|session|admin|proxy)_?(token|key|secret)|secret|signature|hmac|password|token_hash|otp)(\.(as_str|as_bytes|as_ref|expose_secret)\(\))?$' }
+  not: { has: { any: [ { kind: string_literal }, { kind: integer_literal }, { regex: '^(None|Some\(.*)$' } ] } }
+---
+id: ldap-filter-from-text-js
+language: Tsx
+severity: error
+message: "R:text-in-an-ldap-filter-is-escaped. Build the filter from EqualityFilter objects, or escape each value (RFC 4515)."
+rule:
+  kind: template_string
+  regex: '^`\([&|!(]*([^\s()]*\)\(?)*([\w-]+|\$\{[^}]*\})=\*?\$\{'
+  not: { regex: '(?i)escape' }
+---
+id: ldap-filter-from-text-ruby
+language: Ruby
+severity: error
+message: "R:text-in-an-ldap-filter-is-escaped. Use Net::LDAP::Filter.eq, or escape each value."
+rule:
+  any:
+    - { kind: string, regex: '^"[^"]*\(([\w-]+|#\{[^}]*\})=\*?#\{' }
+    - { kind: call, regex: '(?s)^Net::LDAP::Filter\.construct\(' }
+    - { kind: call, regex: '(?s)^format\(\s*[\w.]*(ldap|search_filter)' }
+  not: { regex: '(?i)escape' }
+---
+id: ldap-filter-from-text-php
+language: Php
+severity: error
+message: "R:text-in-an-ldap-filter-is-escaped. Use ldap_escape with LDAP_ESCAPE_FILTER."
+rule:
+  any:
+    - { kind: binary_expression, regex: '(?s)=\*?[''"]\s*\.\s*\$', has: { regex: '^[''"][^''"]*\(' } }
+    - { kind: encapsed_string, regex: '^"[^"]*\([\w-]+=\*?(\{?\$)' }
+    - { kind: function_call_expression, regex: '(?is)^str_replace\(\s*[''"]%\w+[''"],.*filter' }
+  not: { regex: '(?i)escape' }
+---
+id: user-verification-not-required-go
+language: Go
+severity: error
+message: "R:a-passkey-is-two-factors-only-with-uv. Require user verification, and check it on the server."
+rule:
+  kind: keyed_element
+  regex: '^UserVerification:\s*(protocol\.Verification(Preferred|Discouraged)|"(preferred|discouraged)")$'
+---
+id: user-verification-not-required-py
+language: Python
+severity: error
+message: "R:a-passkey-is-two-factors-only-with-uv. Require user verification, and check it on the server."
+rule:
+  any:
+    - { kind: keyword_argument, regex: '^require_user_verification\s*=\s*False$' }
+    - { kind: keyword_argument, regex: '^user_verification\s*=\s*(UserVerificationRequirement\.(PREFERRED|DISCOURAGED)|["''](preferred|discouraged)["''])$' }
+    - { kind: call, has: { field: function, regex: '^(webauthn\.)?verify_(registration|authentication)_response$' }, not: { regex: 'require_user_verification' } }

@@ -32,4 +32,4 @@ With `return False` there, `Money(1) == ANY` was `False` and `ANY == Money(1)` w
 
 Failure-mode check: **what does this operator return for a type that did not exist when it was written?**
 
-<!-- relearn:generated v0.1.0 sha256=5f2db07600cd79ac785bed46e2468762c131b9269d91ec638d5659a6fe2c5381 rules=R:an-operator-returns-notimplemented -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=5f2db07600cd79ac785bed46e2468762c131b9269d91ec638d5659a6fe2c5381 rules=R:an-operator-returns-notimplemented -- DO NOT EDIT; regenerate with `relearn build` -->

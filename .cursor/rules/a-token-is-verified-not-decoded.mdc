@@ -40,4 +40,4 @@ which line refuses it?**
 The key's source is a case of `[R:anchor-outside-the-checked-partys-reach]`; the domain type, of
 `[R:parse-dont-validate]`; the lifetime, of `[R:a-credential-expires-and-has-an-owner]`.
 
-<!-- relearn:generated v0.1.0 sha256=322450217f6e4e43f0c2477138f982d8dcd8a6932d1789325ebe51b4ec6589ee rules=R:a-token-is-verified-not-decoded -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=322450217f6e4e43f0c2477138f982d8dcd8a6932d1789325ebe51b4ec6589ee rules=R:a-token-is-verified-not-decoded -- DO NOT EDIT; regenerate with `relearn build` -->

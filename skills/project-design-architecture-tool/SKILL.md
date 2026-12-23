@@ -82,4 +82,4 @@ Failure-mode check, before any non-ASCII character reaches a widget: **which of 
 this glyph, and what asserted that?** If the answer is that it looked fine where it was typed, nothing has
 been verified.
 
-<!-- relearn:generated v0.1.0 sha256=766190b939c057524c7b8ed0fbd12491cb32049ea475aee6012a7a91616051cd rules=R:role-is-an-edge-property,R:seeded-data-needs-a-migration,R:verify-the-glyph-exists -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=766190b939c057524c7b8ed0fbd12491cb32049ea475aee6012a7a91616051cd rules=R:role-is-an-edge-property,R:seeded-data-needs-a-migration,R:verify-the-glyph-exists -- DO NOT EDIT; regenerate with `relearn build` -->

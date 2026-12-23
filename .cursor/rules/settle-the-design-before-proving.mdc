@@ -36,4 +36,4 @@ While designing, shape the code for the proof:
 Failure-mode check, before the first proof: **what measurement would make me change this data
 layout, and have I taken it?**
 
-<!-- relearn:generated v0.1.0 sha256=0cc33840874d7fe89aa3facee737ed0bdc9cd5f6af51138ada25b90f5bd91abd rules=R:settle-the-design-before-proving -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=0cc33840874d7fe89aa3facee737ed0bdc9cd5f6af51138ada25b90f5bd91abd rules=R:settle-the-design-before-proving -- DO NOT EDIT; regenerate with `relearn build` -->

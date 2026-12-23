@@ -29,4 +29,4 @@ WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id);
 
 Failure-mode check: **what does this filter do with a row where the column is null?**
 
-<!-- relearn:generated v0.1.0 sha256=32dab29c5a5d7d34e0b266dc4062d1b7f6e600e0624ca6aa165df414d2ad189d rules=R:not-in-with-a-null-matches-nothing -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=32dab29c5a5d7d34e0b266dc4062d1b7f6e600e0624ca6aa165df414d2ad189d rules=R:not-in-with-a-null-matches-nothing -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -6,6 +6,8 @@ alwaysApply: false
 
 # length, slice and indexing count UTF-16 code units, not characters [R:a-string-is-counted-in-code-units]
 
+> Partly held by lint:relearn/text-limit + lint:relearn/text-cut + lint:relearn/chunk-decoded-alone where the controls pack is installed; two spellings compared without normalize, and a limit or a cut written as a bare number is held by this instruction alone, and without the pack so is the whole rule.
+
 | Text | `length` | Code points, `[...s].length` | Seen by a person |
 |---|---|---|---|
 | `é` as one character | 1 | 1 | 1 |
@@ -27,4 +29,4 @@ alwaysApply: false
 Failure-mode check, for each `length` and `slice` on text: **what does it do to 👨‍👩‍👧, and who else
 counts the same limit?**
 
-<!-- relearn:generated v0.1.0 sha256=04fd57ebc8606860613fc28c705cf3633e436b0e331893ce4ae9d533d1c4853b rules=R:a-string-is-counted-in-code-units -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=0dadf4854f43762305fffb0310aa349fa2322fdfac03199989474382155bdf49 rules=R:a-string-is-counted-in-code-units -- DO NOT EDIT; regenerate with `relearn build` -->

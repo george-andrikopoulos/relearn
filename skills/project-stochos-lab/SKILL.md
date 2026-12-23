@@ -54,4 +54,4 @@ Failure-mode check: **what did this correct change quietly stop tracking?**
 (Clause recovered 2026-09-27. It survived only in the rules ledger's 2026-07-22 entry, in neither rule
 home, until the 2026-08-16 audit found it and the port to this corpus did not carry it.)
 
-<!-- relearn:generated v0.1.0 sha256=06149bdfd90622404c782896c8e613af9b0de3f631c296ab7d06935c6557f510 rules=R:no-secrets-in-config-repo,R:verify-tracked-after-move -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=06149bdfd90622404c782896c8e613af9b0de3f631c296ab7d06935c6557f510 rules=R:no-secrets-in-config-repo,R:verify-tracked-after-move -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -49,4 +49,4 @@ Failure-mode check, for each line that writes an error: **what is the next line 
 
 An error that is lost, not answered twice, is `[R:every-error-is-checked-and-wrapped]`.
 
-<!-- relearn:generated v0.1.0 sha256=dff49af3b11fc42f8c494f5a0682d999c609d5bd6b180982a0cd03e765843289 rules=R:an-error-answer-ends-the-handler -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=dff49af3b11fc42f8c494f5a0682d999c609d5bd6b180982a0cd03e765843289 rules=R:an-error-answer-ends-the-handler -- DO NOT EDIT; regenerate with `relearn build` -->

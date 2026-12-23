@@ -21,9 +21,9 @@ a-principal-is-one-human-or-one-workload	type	E0308	rust/src/access.rs	PART	two 
 a-principal-is-one-human-or-one-workload	detector	grants-check:a-principal-is-one-human-or-one-workload	tests/grants-check.mjs	PART	a shared password that the export shows as one user
 a-secret-is-compared-in-constant-time	type	E0369	rust/src/secret.rs	PART	a secret that was never put into a Secret
 a-secret-is-compared-in-constant-time	type	TS2367	ts/identity.ts	PART	a secret that was never put into a Secret
-a-secret-is-compared-in-constant-time	lint	secret-compared-js	ast-grep/iam.yml	PART	a secret under another name, and a comparison inside a query or a map; it also reports a form that asks whether a key was edited
-a-secret-is-compared-in-constant-time	lint	secret-compared-py	ast-grep/iam.yml	PART	a secret under another name, and a comparison inside a query or a map; it also reports a form that asks whether a key was edited
-a-secret-is-compared-in-constant-time	lint	secret-compared-go	ast-grep/iam.yml	PART	a secret under another name, and a comparison inside a query or a map; it also reports a form that asks whether a key was edited
+a-secret-is-compared-in-constant-time	lint	secret-compared-js	ast-grep/iam.yml	PART	a secret whose name says nothing (code, ticket, token alone), and a search in a set or a map of secrets; it also reports a form that asks whether a key was edited
+a-secret-is-compared-in-constant-time	lint	secret-compared-py	ast-grep/iam.yml	PART	a secret whose name says nothing (code, ticket, token alone), and a search in a set or a map of secrets; it also reports a form that asks whether a key was edited
+a-secret-is-compared-in-constant-time	lint	secret-compared-go	ast-grep/iam.yml	PART	a secret whose name says nothing (code, ticket, token alone), and a search in a set or a map of secrets; it also reports a form that asks whether a key was edited
 a-sign-in-starts-a-new-session	type	E0382	rust/src/session.rs	PART	another session library beside it
 a-sign-in-starts-a-new-session	test	a_planted_session_is_worth_nothing	rust/tests/laws.rs	PART	another session library beside it
 a-sign-in-starts-a-new-session	test	ts/laws.mjs	ts/laws.mjs ts/identity.ts	PART	code that writes the session itself
@@ -73,6 +73,19 @@ an-ldap-bind-needs-a-password	test	a_filter_value_stays_a_value_and_an_empty_pas
 an-ldap-bind-needs-a-password	test	blackbox:an-ldap-bind-needs-a-password	tests/blackbox.mjs	PART	a directory that the test does not connect to
 text-in-an-ldap-filter-is-escaped	type	E0423	rust/src/ldap.rs	PART	a filter sent as text, and the other escaping for a distinguished name
 text-in-an-ldap-filter-is-escaped	test	a_filter_value_stays_a_value_and_an_empty_password_is_none	rust/tests/laws.rs	PART	a filter sent as text, and the other escaping for a distinguished name
-text-in-an-ldap-filter-is-escaped	lint	ldap-filter-from-text-go	ast-grep/iam.yml	PART	a filter put together with + or in a variable, and other attribute names in Python
-text-in-an-ldap-filter-is-escaped	lint	ldap-filter-from-text-py	ast-grep/iam.yml	PART	a filter put together with + or in a variable, and other attribute names in Python
+text-in-an-ldap-filter-is-escaped	lint	ldap-filter-from-text-go	ast-grep/iam.yml	PART	a filter whose text comes from the configuration, and one built by a function
+text-in-an-ldap-filter-is-escaped	lint	ldap-filter-from-text-py	ast-grep/iam.yml	PART	a filter whose text comes from the configuration, and one built by a function
 text-in-an-ldap-filter-is-escaped	test	blackbox:text-in-an-ldap-filter-is-escaped	tests/blackbox.mjs	PART	searches for groups
+a-secret-is-compared-in-constant-time	lint	secret-compared-java	ast-grep/iam.yml	PART	a secret whose name says nothing (code, ticket, token alone), and a search in a set or a map of secrets
+a-secret-is-compared-in-constant-time	lint	secret-compared-ruby	ast-grep/iam.yml	PART	a secret whose name says nothing (code, ticket, token alone), and a search in a set or a map of secrets
+a-secret-is-compared-in-constant-time	lint	secret-compared-php	ast-grep/iam.yml	PART	a secret whose name says nothing (code, ticket, token alone), and a search in a set or a map of secrets
+a-secret-is-compared-in-constant-time	lint	secret-compared-rust	ast-grep/iam.yml	PART	a secret whose name says nothing (code, ticket, token alone), and a search in a set or a map of secrets
+text-in-an-ldap-filter-is-escaped	lint	ldap-filter-from-text-js	ast-grep/iam.yml	PART	a filter whose text comes from the configuration, and one built by a function
+text-in-an-ldap-filter-is-escaped	lint	ldap-filter-from-text-ruby	ast-grep/iam.yml	PART	a filter whose text comes from the configuration, and one built by a function
+text-in-an-ldap-filter-is-escaped	lint	ldap-filter-from-text-php	ast-grep/iam.yml	PART	a filter whose text comes from the configuration, and one built by a function
+a-passkey-is-two-factors-only-with-uv	lint	user-verification-not-required-go	ast-grep/iam.yml	PART	an option left out in Go, which means preferred
+a-passkey-is-two-factors-only-with-uv	lint	user-verification-not-required-py	ast-grep/iam.yml	PART	an option left out in Go, which means preferred
+a-forks-code-never-runs-with-your-secrets	lint	zizmor:dangerous-triggers	zizmor.yml	PART	a line with an ignore comment: two of the fixed projects had one
+a-workload-holds-no-stored-key	lint	zizmor:use-trusted-publishing	zizmor.yml	PART	a publish step whose key comes from .npmrc or a script
+an-iam-change-is-reviewed-as-code	detector	trail-check	tests/trail-check.mjs	PART	a log that nobody exports, and a change that went through the pipeline unread
+an-iam-change-is-reviewed-as-code	detector	owners-check	tests/owners-check.mjs	PART	a review that approves a wide grant, and a branch that does not require the owner

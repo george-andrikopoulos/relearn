@@ -40,4 +40,4 @@ then?**
 
 Pages that are not there yet, though the file is, are `[R:allocated-is-not-resident]`.
 
-<!-- relearn:generated v0.1.0 sha256=7d68f21bd9f155aee516a854250cccd417ca655f32112e9ebe1f7344b1b1109a rules=R:a-mapped-file-can-shrink -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=7d68f21bd9f155aee516a854250cccd417ca655f32112e9ebe1f7344b1b1109a rules=R:a-mapped-file-can-shrink -- DO NOT EDIT; regenerate with `relearn build` -->

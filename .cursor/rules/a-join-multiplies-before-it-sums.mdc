@@ -32,4 +32,4 @@ LEFT JOIN (SELECT order_id, count(*)    AS notes FROM note GROUP BY order_id) n 
 
 Failure-mode check: **for one parent row, how many rows leave this join?**
 
-<!-- relearn:generated v0.1.0 sha256=af987e3e556a8b2bb04f059f1cf1fa6cac3593cb377f4870c15198c891ee00b4 rules=R:a-join-multiplies-before-it-sums -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=af987e3e556a8b2bb04f059f1cf1fa6cac3593cb377f4870c15198c891ee00b4 rules=R:a-join-multiplies-before-it-sums -- DO NOT EDIT; regenerate with `relearn build` -->

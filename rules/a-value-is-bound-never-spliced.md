@@ -6,7 +6,7 @@ home = { kind = "domain", name = "sql" }
 created = "2026-12-21"
 origin = "codified"
 source = "OWASP SQL Injection Prevention and Query Parameterization Cheat Sheets -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21"
-status = { kind = "partial", by = "type:E0716 + lint:clippy::disallowed_methods", uncovered = "a column name chosen by the user, and languages other than Rust", date = "2026-12-23" }
+status = { kind = "partial", by = "type:E0716 + lint:clippy::disallowed_methods + lint:sql-from-text-py", uncovered = "a name chosen by the user, a condition added piece by piece, and other languages", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the SQL set. Reproduced: `1 or 1=1` spliced after `where id=` returned every row and bound returned none. `ORDER BY ?` bound to a column name was accepted and did not sort by that column."
 +++
 

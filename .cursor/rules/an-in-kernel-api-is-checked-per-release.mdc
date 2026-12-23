@@ -40,4 +40,4 @@ Failure-mode check: **on which listed kernel was this call last compiled, and wh
 
 That a tutorial is an inherited claim about the world is `[R:check-the-claim-you-inherit]`.
 
-<!-- relearn:generated v0.1.0 sha256=fcd223e68c4efa591b4de2324e401f3269f90a64d2c82ce25da2d12dcc5fd23c rules=R:an-in-kernel-api-is-checked-per-release -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=fcd223e68c4efa591b4de2324e401f3269f90a64d2c82ce25da2d12dcc5fd23c rules=R:an-in-kernel-api-is-checked-per-release -- DO NOT EDIT; regenerate with `relearn build` -->

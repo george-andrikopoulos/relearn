@@ -31,4 +31,4 @@ CREATE UNIQUE INDEX one_live_booking ON booking (shift_id) WHERE cancelled_at IS
 
 Failure-mode check: **which insert proves that this constraint refuses anything?**
 
-<!-- relearn:generated v0.1.0 sha256=4c26aa81652e03edf47246fbc17c0bbb6e0ce4ee0d2f03f4d067f12621675bc9 rules=R:a-constraint-admits-null -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=4c26aa81652e03edf47246fbc17c0bbb6e0ce4ee0d2f03f4d067f12621675bc9 rules=R:a-constraint-admits-null -- DO NOT EDIT; regenerate with `relearn build` -->

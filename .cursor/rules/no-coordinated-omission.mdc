@@ -65,4 +65,4 @@ does everything right. The scope looks identical, and the remedy is in the harne
 reasoning. Both are one family, a subset wearing the whole, with a different mechanism and a
 different fix.
 
-<!-- relearn:generated v0.1.0 sha256=c9fe078f4ddc30bdc88468276ff1ae522ce6015c04ab919977796916526cb0e1 rules=R:no-coordinated-omission -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=c9fe078f4ddc30bdc88468276ff1ae522ce6015c04ab919977796916526cb0e1 rules=R:no-coordinated-omission -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -77,3 +77,4 @@ serializable-is-a-second-constructor	lint	BanSerializableRead	errorprone.flags	P
 serializable-is-a-second-constructor	test	ArchRules.SERIALIZABLE	testlib/controls/ArchRules.java	PART	an exception with fields of its own
 transient-state-is-not-a-terminal-state	type	PollState	lib/controls/PollState.java lib/controls/jctools/MpscInbox.java	PART	a queue of the project's own that still answers null for both states
 verify-ordering-on-the-weakest-target	test	jcstress	cases/verify-ordering-on-the-weakest-target/hit.jcstress.java jcstress-aarch64.yml	PART	an ordering without a test; and the aarch64 job is written but was never run
+a-speculated-path-deoptimises-when-the-input-changes	test	DeoptReport	testlib/controls/DeoptReport.java	PART	an input that came in no recorded run, and a slow path that never was compiled

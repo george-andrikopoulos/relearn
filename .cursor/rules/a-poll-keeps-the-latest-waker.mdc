@@ -49,4 +49,4 @@ not the one before, is woken?**
 
 Waking happens after the lock is released: `[R:a-lock-is-hidden-behind-sync-methods]`.
 
-<!-- relearn:generated v0.1.0 sha256=07d7a03cc3c8a31c6480c47e1ddf43ff0f4c95bd42fd3cefb9ab4994fab7bab5 rules=R:a-poll-keeps-the-latest-waker -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=07d7a03cc3c8a31c6480c47e1ddf43ff0f4c95bd42fd3cefb9ab4994fab7bab5 rules=R:a-poll-keeps-the-latest-waker -- DO NOT EDIT; regenerate with `relearn build` -->

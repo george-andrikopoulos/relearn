@@ -41,4 +41,4 @@ The temporary file has to be on the same file system: `[R:a-rename-stays-on-one-
 The shell form, for readers and not for power cuts, is `[R:a-redirect-empties-its-target-first]`.
 `[R:a-state-is-recorded-before-it-is-announced]` is the same order in memory.
 
-<!-- relearn:generated v0.1.0 sha256=4a000068c38b9acb50b1c471facf335a3da3bd8202b37fcf17390f19f94fa2ef rules=R:a-file-is-on-disk-before-its-name-points-to-it -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=4a000068c38b9acb50b1c471facf335a3da3bd8202b37fcf17390f19f94fa2ef rules=R:a-file-is-on-disk-before-its-name-points-to-it -- DO NOT EDIT; regenerate with `relearn build` -->

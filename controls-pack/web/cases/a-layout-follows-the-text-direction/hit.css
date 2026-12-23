@@ -1,0 +1,9 @@
+@layer components {
+  .badge { position: absolute; right: 0; } /* want property-layout-mappings */
+  .item {
+    margin-left: 8px; /* want property-layout-mappings */
+    padding: 0 0 0 8px; /* want relearn/sides-in-a-shorthand */
+    text-align: left; /* want value-keyword-layout-mappings */
+    border-top-left-radius: 4px; /* want property-layout-mappings */
+  }
+}

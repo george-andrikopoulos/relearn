@@ -27,4 +27,4 @@ and that works only if the headings are real.
 
 Failure-mode check: **with every style removed, is the page still in order and easy to skim?**
 
-<!-- relearn:generated v0.1.0 sha256=27c0202572bf09f732bd5a119e03ef3d2f810c1b722e3632ca9255ada301c7af rules=R:headings-and-landmarks-are-the-outline -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=27c0202572bf09f732bd5a119e03ef3d2f810c1b722e3632ca9255ada301c7af rules=R:headings-and-landmarks-are-the-outline -- DO NOT EDIT; regenerate with `relearn build` -->

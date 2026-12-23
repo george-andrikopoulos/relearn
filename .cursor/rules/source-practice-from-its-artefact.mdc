@@ -35,4 +35,4 @@ This is the reading half of the sibling rule on building: search the existing ar
 constructing something new. That rule prevents rebuilding what exists; this one prevents
 describing what does not.
 
-<!-- relearn:generated v0.1.0 sha256=ca20c86c443abb2ae07d5cfed48985d033d931d998e2f5dba6715daf141d7783 rules=R:source-practice-from-its-artefact -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=ca20c86c443abb2ae07d5cfed48985d033d931d998e2f5dba6715daf141d7783 rules=R:source-practice-from-its-artefact -- DO NOT EDIT; regenerate with `relearn build` -->

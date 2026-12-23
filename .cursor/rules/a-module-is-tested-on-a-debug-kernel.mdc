@@ -44,4 +44,4 @@ Failure-mode check: **which checker in the kernel this test ran on could have re
 
 The same argument for unsafe Rust, where the checker is Miri, is `[R:unsafe-code-runs-under-miri]`.
 
-<!-- relearn:generated v0.1.0 sha256=260d7d0e4bf4fcd6010d03b97381d32b95b74eaeaf6ef7dd6c65d06fbea21109 rules=R:a-module-is-tested-on-a-debug-kernel -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=260d7d0e4bf4fcd6010d03b97381d32b95b74eaeaf6ef7dd6c65d06fbea21109 rules=R:a-module-is-tested-on-a-debug-kernel -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -38,4 +38,4 @@ The truncating minus is `[R:no-sentinel-values]` in arithmetic: 0 stands both fo
 Failure-mode check, for each `-` and `/` in a clause: **what does it say when the right side is
 larger, or zero?**
 
-<!-- relearn:generated v0.1.0 sha256=768d8b8875c380c8d6944df6254316b9708044b0d6f1015227b2fb1a59f369d5 rules=R:a-clause-is-antt-not-rust -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=768d8b8875c380c8d6944df6254316b9708044b0d6f1015227b2fb1a59f369d5 rules=R:a-clause-is-antt-not-rust -- DO NOT EDIT; regenerate with `relearn build` -->

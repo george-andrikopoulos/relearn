@@ -39,4 +39,4 @@ void callback or a condition is expected). Turn both on, and fail the gate on th
 Failure-mode check, for every call that returns a promise: **who waits for this, and where does
 its rejection go?**
 
-<!-- relearn:generated v0.1.0 sha256=9d013de1f401ed8dae49a654c7883c57846e418460abd7d5b22c0e6a50894101 rules=R:every-promise-is-awaited-or-handled -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=9d013de1f401ed8dae49a654c7883c57846e418460abd7d5b22c0e6a50894101 rules=R:every-promise-is-awaited-or-handled -- DO NOT EDIT; regenerate with `relearn build` -->

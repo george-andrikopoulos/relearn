@@ -104,4 +104,4 @@ printf '%s finding(s) in %s:\n' "$count" "$root"
 sed 's/^/  /' "$work/findings"
 exit 1
 
-# <!-- relearn:generated v0.1.0 sha256=ab144a1c626c37627e4b8f749f409f9801c81bb722e250820dbe18ab57c9f779 rules=R:pin-eol-for-executable-text -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.8.0 sha256=ab144a1c626c37627e4b8f749f409f9801c81bb722e250820dbe18ab57c9f779 rules=R:pin-eol-for-executable-text -- DO NOT EDIT; regenerate with `relearn build` -->

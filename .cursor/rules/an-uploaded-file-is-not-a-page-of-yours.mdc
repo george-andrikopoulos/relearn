@@ -36,4 +36,4 @@ no Content-Type, and HTML in the body                               the script r
 
 Failure-mode check: **if I upload an SVG with a script and open its address, whose cookie does it have?**
 
-<!-- relearn:generated v0.1.0 sha256=08eef584c09bbe531dbea5391ce478df44adef686cc649059c9945504716912d rules=R:an-uploaded-file-is-not-a-page-of-yours -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=08eef584c09bbe531dbea5391ce478df44adef686cc649059c9945504716912d rules=R:an-uploaded-file-is-not-a-page-of-yours -- DO NOT EDIT; regenerate with `relearn build` -->

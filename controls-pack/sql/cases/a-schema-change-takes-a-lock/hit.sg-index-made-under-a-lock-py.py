@@ -1,0 +1,1 @@
+MIGRATIONS = ["CREATE INDEX IF NOT EXISTS note_day ON note (day)"]

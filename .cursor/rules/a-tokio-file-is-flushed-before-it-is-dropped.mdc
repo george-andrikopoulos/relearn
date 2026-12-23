@@ -38,4 +38,4 @@ With files of 100 kB no run was short in 200, so a small test does not show it. 
 
 Failure-mode check, for each writer: **which line would report that the last byte could not be written?**
 
-<!-- relearn:generated v0.1.0 sha256=225f49e3ca2ca0fdde0d758cc35b74efb52581d7ae6389580424fe695ee43dc9 rules=R:a-tokio-file-is-flushed-before-it-is-dropped -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=225f49e3ca2ca0fdde0d758cc35b74efb52581d7ae6389580424fe695ee43dc9 rules=R:a-tokio-file-is-flushed-before-it-is-dropped -- DO NOT EDIT; regenerate with `relearn build` -->

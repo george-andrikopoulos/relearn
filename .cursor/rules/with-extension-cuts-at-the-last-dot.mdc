@@ -30,4 +30,4 @@ Failure-mode check: **what does this return for the name `app-1.2`?**
 
 Go's `filepath.Ext` cuts at the last dot too.
 
-<!-- relearn:generated v0.1.0 sha256=47719122101580323a4d86635a91c7e0d1e76f4b075a1ae8898c745c0cae0393 rules=R:with-extension-cuts-at-the-last-dot -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=47719122101580323a4d86635a91c7e0d1e76f4b075a1ae8898c745c0cae0393 rules=R:with-extension-cuts-at-the-last-dot -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -30,4 +30,4 @@ people who enlarge.
 
 Failure-mode check: **at 320 pixels, does the page itself scroll sideways?**
 
-<!-- relearn:generated v0.1.0 sha256=ae36b400dc416e4a7ac62ab679a6d54da6852e4e42a86b9d83365e5749eebdaf rules=R:a-layout-holds-at-320-pixels -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=ae36b400dc416e4a7ac62ab679a6d54da6852e4e42a86b9d83365e5749eebdaf rules=R:a-layout-holds-at-320-pixels -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -52,4 +52,4 @@ Failure-mode check, at every `==` between two references: **is this asking about
 If the answer is that it is asking whether the values are the same, it is the wrong
 operator and it will pass the tests.
 
-<!-- relearn:generated v0.1.0 sha256=2362d6c1e83938f6fff490b01f6890072e7e2c10f63ed47a3cfdc98b9bfaf84b rules=R:identity-is-not-equality-for-boxes -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=2362d6c1e83938f6fff490b01f6890072e7e2c10f63ed47a3cfdc98b9bfaf84b rules=R:identity-is-not-equality-for-boxes -- DO NOT EDIT; regenerate with `relearn build` -->

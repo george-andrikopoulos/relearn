@@ -5,7 +5,7 @@ error_class = "Truncating, counting or comparing text with `length`, `slice` and
 home = { kind = "domain", name = "javascript" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:relearn/text-limit + lint:relearn/text-cut + lint:relearn/chunk-decoded-alone", uncovered = "two spellings compared without normalize, and a limit or a cut written as a bare number", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the JavaScript set. On Node 24, a family emoji had length 8, 5 code points and 1 segment, and the two spellings of an accented e were unequal."
 +++
 

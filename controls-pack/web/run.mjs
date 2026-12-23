@@ -1,4 +1,5 @@
 // Runs every case. A line with the comment `want ID ..` must be reported with each of those ids; a clean file with nothing.
+// `node run.mjs TAG ..` runs the cases of these tags only.
 // 0 everything as named / 1 a disagreement / 2 a tool is missing.
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -6,6 +7,8 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const HERE = import.meta.dirname;
+const ONLY = new Set(process.argv.slice(2));
+const isWanted = (tag) => ONLY.size === 0 || ONLY.has(tag);
 const CASES = path.join(HERE, 'cases');
 /** Four at a time. */
 const each = async (items, work) => { const left = [...items]; await Promise.all(Array.from({ length: 4 }, async () => { for (let i = left.shift(); i !== undefined; i = left.shift()) await work(i); })); };
@@ -25,7 +28,7 @@ for (const line of readFileSync(path.join(HERE, 'tools.txt'), 'utf8').split('\n'
 }
 
 const rel = (file) => path.relative(CASES, file).replaceAll('\\', '/');
-const files = readdirSync(CASES, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => rel(path.join(e.parentPath, e.name))).sort();
+const files = readdirSync(CASES, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => rel(path.join(e.parentPath, e.name))).filter((f) => isWanted(f.split('/')[0])).sort();
 const of = (pattern) => files.filter((f) => /^[^/]+\/[^/]+$/.test(f) && pattern.test(f)).map((f) => path.join(CASES, f));
 /** `tag/file:line` to the ids reported there. */
 const reported = new Map();
@@ -61,7 +64,7 @@ const PAGE = 'page';
   try { browser = await chromium.launch(process.env.BROWSER_PATH ? { executablePath: process.env.BROWSER_PATH } : { channel: process.env.BROWSER_CHANNEL ?? 'msedge' }); } catch { missing('a browser: set BROWSER_CHANNEL to chrome, or BROWSER_PATH'); }
   console.log(`browser ${browser.version()}`);
   await each(of(/\.page\.html$/), async (f) => { for (const x of await audit.auditPage(browser, pathToFileURL(f).href)) say(f, PAGE, x.id, x.where); });
-  for (const f of of(/\.dialog\.html$/)) { const p = await browser.newPage(); await p.goto(pathToFileURL(f).href); for (const x of await audit.auditDialog(p, '#open', '#d')) say(f, PAGE, x.id, x.where); await p.close(); }
+  for (const f of of(/\.dialog\.html$/)) { const p = await browser.newPage(); await p.goto(pathToFileURL(f).href); for (const x of await audit.auditDialog(p, '#open', '#d', (await p.locator('#d2').count()) > 0 ? { opener: '#open2', dialog: '#d2' } : undefined)) say(f, PAGE, x.id, x.where); await p.close(); }
   await browser.close();
 }
 
@@ -75,9 +78,14 @@ await each(of(/\.test\.(ts|js|mjs)$/), async (f) => {
 });
 
 // ---- detectors over whole directories: cases/TAG/hit and cases/TAG/clean
-const DETECTORS = { 'an-install-runs-other-peoples-code': 'check-install.mjs', 'test-the-javascript-you-ship': 'smoke-packed.mjs' };
+const DETECTORS = {
+  'an-install-runs-other-peoples-code': { tool: 'check-install.mjs', ids: [] }, // its cases name each line
+  'test-the-javascript-you-ship': { tool: 'smoke-packed.mjs', ids: ['import-not-found', 'undeclared-import', 'does-not-load'] },
+  'each-export-names-its-types': { tool: 'check-types.mjs', ids: ['attw:UntypedResolution', 'attw:InternalResolutionError', 'attw:FalseESM', 'publint:EXPORTS_TYPES_SHOULD_BE_FIRST'] },
+  'a-declaration-depends-on-what-it-names': { tool: 'check-types.mjs', ids: ['type-not-installed', 'user-build:TS2307', 'user-build:TS2591'] },
+};
 const detected = {};
-for (const [tag, tool] of Object.entries(DETECTORS)) {
+for (const [tag, { tool }] of Object.entries(DETECTORS).filter(([t]) => isWanted(t))) {
   for (const side of ['hit', 'clean']) {
     const run = spawnSync(process.execPath, [path.join(HERE, 'tools', tool), path.join(CASES, tag, side)], { encoding: 'utf8' });
     if (run.status === 2) missing(`what ${tool} needs: ${run.stderr.slice(0, 200)}`);
@@ -123,12 +131,9 @@ for (const [key, { status, out }] of Object.entries(detected)) {
   const [tag, side] = key.split('/');
   if (side === 'clean' ? status !== 0 : status !== 1) problem(tag, `the detector exits ${status} on ${side}: ${out.slice(0, 300)}`);
 }
-{
-  const { out } = detected['test-the-javascript-you-ship/hit'];
-  for (const id of ['import-not-found', 'undeclared-import', 'does-not-load']) if (out.includes(`: ${id} `)) prove('test-the-javascript-you-ship', id); else problem('test-the-javascript-you-ship', `hit is not reported as ${id}`);
-}
+for (const [tag, { ids }] of Object.entries(DETECTORS).filter(([t]) => isWanted(t))) for (const id of ids) if (detected[`${tag}/hit`].out.includes(`: ${id} `)) prove(tag, id); else problem(tag, `hit is not reported as ${id}`);
 // Every control that controls.tsv names must have been seen to work.
-const rows = readFileSync(path.join(HERE, 'controls.tsv'), 'utf8').trim().split('\n').slice(1).map((l) => l.replace(/^R:/, '').split('\t'));
+const rows = readFileSync(path.join(HERE, 'controls.tsv'), 'utf8').trim().split('\n').slice(1).map((l) => l.replace(/^R:/, '').split('\t')).filter(([tag]) => isWanted(tag));
 /** A file of the pack, or a named law: shown by a clean test that passes beside a hit test that fails. */
 const isShownByTest = (kind, id) => kind === 'property' || /^(lib|tools|html)\/|^\.npmrc$/.test(id);
 for (const [tag, kind, ids] of rows) for (const id of ids.split(' ')) if (!proven.get(tag)?.has(isShownByTest(kind, id) ? 'test' : id)) problem(tag, `controls.tsv names ${id}, and no case shows it`);

@@ -235,4 +235,4 @@ Failure-mode check: **what does this do when the input is exactly one block long
 
 Pages from a service that names the next page are `[R:a-list-comes-in-pages]`.
 
-<!-- relearn:generated v0.1.0 sha256=f7124f34b96c6c7ad136ffce51f606b53c8fdf28af0bfa8cfd9175e865ec98cb rules=R:a-count-of-zero-ends-the-loop,R:a-hash-map-has-no-order,R:a-key-marks-where-each-part-ends,R:a-mapped-file-can-shrink,R:a-path-prefix-ends-at-a-separator,R:nested-input-has-a-depth-limit,R:the-last-block-can-be-full -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=f7124f34b96c6c7ad136ffce51f606b53c8fdf28af0bfa8cfd9175e865ec98cb rules=R:a-count-of-zero-ends-the-loop,R:a-hash-map-has-no-order,R:a-key-marks-where-each-part-ends,R:a-mapped-file-can-shrink,R:a-path-prefix-ends-at-a-separator,R:nested-input-has-a-depth-limit,R:the-last-block-can-be-full -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -42,4 +42,4 @@ Failure-mode check: **an hour after I disable this account, which of its credent
 When to disable is `[R:a-grant-ends-when-its-reason-ends]`. The new identifier is
 `[R:a-sign-in-starts-a-new-session]`.
 
-<!-- relearn:generated v0.1.0 sha256=45f66cc242acfe602c68569af99793758f47ccc8f62efbc077f7ed373c22f2b3 rules=R:a-disabled-account-loses-its-sessions-and-tokens -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=45f66cc242acfe602c68569af99793758f47ccc8f62efbc077f7ed373c22f2b3 rules=R:a-disabled-account-loses-its-sessions-and-tokens -- DO NOT EDIT; regenerate with `relearn build` -->

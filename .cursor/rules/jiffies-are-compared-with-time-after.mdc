@@ -39,4 +39,4 @@ Failure-mode check: **what does this comparison say in the first five minutes on
 
 A value that stands for "absent" is `[R:no-sentinel-values]`.
 
-<!-- relearn:generated v0.1.0 sha256=ab72b20705bcf3c29c884e0349251affac5f43a2746b057add22596b13cf1f61 rules=R:jiffies-are-compared-with-time-after -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=ab72b20705bcf3c29c884e0349251affac5f43a2746b057add22596b13cf1f61 rules=R:jiffies-are-compared-with-time-after -- DO NOT EDIT; regenerate with `relearn build` -->

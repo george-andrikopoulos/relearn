@@ -34,4 +34,4 @@ Failure-mode check: **which generated name in this schema is longer than 63 byte
 
 Tool names have the same trouble: `[R:a-tool-name-is-short-and-unique]`.
 
-<!-- relearn:generated v0.1.0 sha256=a310619339d076714d77bb77beea072fe0c9502f443bff2ecb56ba43a11d86c1 rules=R:a-long-name-is-cut-without-an-error -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=a310619339d076714d77bb77beea072fe0c9502f443bff2ecb56ba43a11d86c1 rules=R:a-long-name-is-cut-without-an-error -- DO NOT EDIT; regenerate with `relearn build` -->

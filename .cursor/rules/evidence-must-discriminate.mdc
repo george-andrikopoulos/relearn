@@ -38,4 +38,4 @@ the answer is "the same", you have not confirmed anything yet.
 `[R:repair-the-lying-artefact]` undoes an unearned claim once it is recorded, everywhere it was
 copied.
 
-<!-- relearn:generated v0.1.0 sha256=b203c78fb7e30e66efc8fc4e6bdd929a86dc046961c3ef3484b7a2ca1629855e rules=R:evidence-must-discriminate -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=b203c78fb7e30e66efc8fc4e6bdd929a86dc046961c3ef3484b7a2ca1629855e rules=R:evidence-must-discriminate -- DO NOT EDIT; regenerate with `relearn build` -->

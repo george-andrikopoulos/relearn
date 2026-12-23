@@ -32,4 +32,4 @@ own dependencies.
 Failure-mode check, for each line of the lockfile's diff: **who published this, and what did it run on
 this machine?**
 
-<!-- relearn:generated v0.1.0 sha256=391a0ff6bb4e310744299c4d994ef1e7bd23a5b4153055ccbb1ccc140b18db2a rules=R:an-install-runs-other-peoples-code -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=391a0ff6bb4e310744299c4d994ef1e7bd23a5b4153055ccbb1ccc140b18db2a rules=R:an-install-runs-other-peoples-code -- DO NOT EDIT; regenerate with `relearn build` -->

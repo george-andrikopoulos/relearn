@@ -38,4 +38,4 @@ So:
 Failure-mode check: **which file and which resolver does production load — and did any test go
 through them?**
 
-<!-- relearn:generated v0.1.0 sha256=ff8fadb202832ee65165a545c5ada8a705edddd6837536dc4a741ae91a0f88fc rules=R:test-the-javascript-you-ship -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=ff8fadb202832ee65165a545c5ada8a705edddd6837536dc4a741ae91a0f88fc rules=R:test-the-javascript-you-ship -- DO NOT EDIT; regenerate with `relearn build` -->

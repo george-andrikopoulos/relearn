@@ -6,7 +6,7 @@ home = { kind = "domain", name = "iam" }
 created = "2026-12-12"
 origin = "codified"
 source = "AWS IAM Access Analyzer, policy validation and custom policy checks; Google Cloud, Policy Intelligence and organisation policy constraints; the Open Policy Agent and Cedar policy languages"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-detector:trail-check + pack-detector:owners-check + lint:grant-made-by-hand", uncovered = "what a reviewer approves, and drift that is older than the audit log that is read", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the IAM set. IAM configuration is the most security-sensitive configuration in a cloud estate and the most often changed by hand, because a console makes a grant one click and a pull request makes it ten minutes."
 +++
 

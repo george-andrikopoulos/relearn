@@ -51,11 +51,21 @@ these controls says so in every instruction file:
 
 The rule's text is always written out too, whatever its status.
 
-**It does not prove that the control catches the mistake as people make it.** The first measurement
-(2026-12-23) ran the ast-grep patterns of `sql`, `http-api`, `iam` and `shared-state` on real bug-fix
-commits they had not seen. They reported 8 of 227 mistakes in one set and 5 of 71 in another. The types,
-compiler lints and black-box probes need a whole project and were not measured. Read a pattern as a cheap
-extra look, and a type or a compiler check as the stronger control.
+**It does not prove that the control catches the mistake as people make it.** On 2026-12-23 the controls of the
+first release ran on the code before real bug fixes that they had not seen:
+
+| Pack | Mistakes caught | Not run, so counted as missed |
+|---|---|---|
+| `shell` | 29 of 46 | |
+| `rust` | 88 of 199 | Miri |
+| `python` | 29 of 66 | |
+| `go` | 32 of 100 | golangci-lint |
+| `kernel-module` | 8 of 98 | |
+| `sql`, `http-api`, `iam`, `shared-state` | 13 of 298 | types, compiler lints, black-box probes |
+
+The commits were chosen because a rule seemed to cover them, so this is no rate for bugs in general. Tests that run
+the code did best and text patterns worst. The patterns of `sql`, `http-api` and `iam` were widened afterwards. The wider
+ones have no rate on unseen commits yet: they were chosen after the results were read.
 
 `ast-grep scan` skips folders whose name begins with a dot. Give it `--no-ignore hidden`, or the patterns
 for `.github/workflows` read nothing.

@@ -4,3 +4,4 @@ squawk-cli 2.76.0
 psycopg[binary] 3.3.11
 PostgreSQL 19.0          PG_BIN names the folder of initdb, pg_ctl, postgres. Version 18 is the oldest that will do
 cargo 1.88 or later      with clippy; the crates of rust/Cargo.lock (cargo fetch). CARGO_TARGET_DIR keeps the build
+ast-grep 0.51.4          AST_GREP (npm @ast-grep/cli)

@@ -43,4 +43,4 @@ Failure-mode check: **which tool would complain if this field were used without 
 
 The layout of such a structure in Rust is `[R:a-foreign-type-states-its-layout]`.
 
-<!-- relearn:generated v0.1.0 sha256=7028e42493b947b6dafa87074ac7426ad4e95eea8af1c7422126c8fb5c228a11 rules=R:a-field-from-the-wire-declares-its-byte-order -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=7028e42493b947b6dafa87074ac7426ad4e95eea8af1c7422126c8fb5c228a11 rules=R:a-field-from-the-wire-declares-its-byte-order -- DO NOT EDIT; regenerate with `relearn build` -->

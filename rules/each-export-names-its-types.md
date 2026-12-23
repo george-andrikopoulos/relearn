@@ -6,7 +6,7 @@ home = { kind = "domain", name = "typescript" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits jose 5a6d8f0; effect 713e29a37; hono 26084dbd; svelte eaa9ffa33; angular da056a1fe2; sequelize 23a0cb45; socket.io 605de78d; deno d1cdf65b1, a way round for such packages -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-detector:attw:UntypedResolution + pack-detector:attw:InternalResolutionError + pack-detector:publint:EXPORTS_TYPES_SHOULD_BE_FIRST", uncovered = "an entry whose types are found and describe something else", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Seven packages had fixed it. In angular one sub-path had been forgotten."
 +++
 

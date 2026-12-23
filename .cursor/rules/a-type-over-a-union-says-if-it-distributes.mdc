@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Decide whether a type goes over a union member by member [R:a-type-over-a-union-says-if-it-distributes]
 
+> Partly held by lint:relearn/flattened-union where the controls pack is installed; a conditional type that runs for each member where the whole was meant, and an unbounded type parameter is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits TanStack query f6d92a7a7, router a9d23a46f; vue core 0695c69e; angular e441ff44b4 -- read 2026-12-23.
 
 `Omit` sees the union as one object and keeps only the common properties. A conditional type on a bare
@@ -36,4 +38,4 @@ Failure-mode check: **what does this type give for `A | B`, and is that what the
 
 A tagged union is worth keeping for `[R:a-discriminated-union-ends-in-never]`.
 
-<!-- relearn:generated v0.1.0 sha256=20d93e788336749b8fcc79387ce0e7fae71206d69febf6c13454517ca4a046b5 rules=R:a-type-over-a-union-says-if-it-distributes -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=f0af15a4b27820f2e6ed0b378c3e682a77e502d0ebb0bc1753aadcca2e7a7ad6 rules=R:a-type-over-a-union-says-if-it-distributes -- DO NOT EDIT; regenerate with `relearn build` -->

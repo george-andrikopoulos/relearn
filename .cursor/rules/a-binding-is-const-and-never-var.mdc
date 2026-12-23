@@ -28,4 +28,4 @@ function f() { totl = 5; }    // not strict: creates a global; strict: Reference
 Failure-mode check, for a function made in a loop: **which variable does it see when it runs, and is
 there one for each turn?**
 
-<!-- relearn:generated v0.1.0 sha256=b04bdbed36f77f2ed21ca3ff5f76bb8cf4bb06b63997087b983d81f98f4fbf01 rules=R:a-binding-is-const-and-never-var -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=b04bdbed36f77f2ed21ca3ff5f76bb8cf4bb06b63997087b983d81f98f4fbf01 rules=R:a-binding-is-const-and-never-var -- DO NOT EDIT; regenerate with `relearn build` -->

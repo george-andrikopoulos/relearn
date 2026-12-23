@@ -36,4 +36,4 @@ Failure-mode check: **what else in this system can produce the string my check a
 * `[R:guarantee-needs-a-reader]`: same family. That rule fires when nothing enforces the claim; this
   one fires when something does and accepts the wrong evidence.
 
-<!-- relearn:generated v0.1.0 sha256=470570734f2bd429074586c765969dd7fb9238f4a669f77e5db5c96c2d138faf rules=R:wired-artifact -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=470570734f2bd429074586c765969dd7fb9238f4a669f77e5db5c96c2d138faf rules=R:wired-artifact -- DO NOT EDIT; regenerate with `relearn build` -->

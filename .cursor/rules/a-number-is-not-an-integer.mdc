@@ -36,4 +36,4 @@ JSON.parse('{"id": 9007199254740993}').id   // 9007199254740992: a different ID
 Failure-mode check, for every numeric value: **can it exceed 2^53, and if it arrived as text,
 what did the parse refuse?**
 
-<!-- relearn:generated v0.1.0 sha256=77ad9643353264e6e761ac75243a5a282c6722f3deb832031a5ae90eaf540cde rules=R:a-number-is-not-an-integer -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=77ad9643353264e6e761ac75243a5a282c6722f3deb832031a5ae90eaf540cde rules=R:a-number-is-not-an-integer -- DO NOT EDIT; regenerate with `relearn build` -->

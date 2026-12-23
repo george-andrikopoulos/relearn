@@ -50,4 +50,4 @@ ruff's `DTZ` family flags `now()`, `utcnow()`, `fromtimestamp()`, `strptime()`, 
 Failure-mode check, for every datetime: **which zone is this in, and where does the value
 itself say so?** If only a variable name or a comment says so, the value does not.
 
-<!-- relearn:generated v0.1.0 sha256=e70f53d14603eab98caf08aabea3503bed72df5e2fbd2d0543e477b892fad4b2 rules=R:a-datetime-carries-its-zone -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=e70f53d14603eab98caf08aabea3503bed72df5e2fbd2d0543e477b892fad4b2 rules=R:a-datetime-carries-its-zone -- DO NOT EDIT; regenerate with `relearn build` -->

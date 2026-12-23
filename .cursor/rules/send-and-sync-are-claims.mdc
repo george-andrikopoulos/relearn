@@ -33,4 +33,4 @@ unsafe impl<T: Send> Send for Buffer<T> {}
 Failure-mode check, for each such `impl`: **two threads hold this at the same moment and both call every
 method: what goes wrong?**
 
-<!-- relearn:generated v0.1.0 sha256=bc07fc60116b6da61c875686f87679e04bdfe9eab151ea9adff3dd6c2d50d3f2 rules=R:send-and-sync-are-claims -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=bc07fc60116b6da61c875686f87679e04bdfe9eab151ea9adff3dd6c2d50d3f2 rules=R:send-and-sync-are-claims -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -37,4 +37,4 @@ next.items.push(item);           // mutates state.items as well
 Failure-mode check, for every object that crosses a function boundary: **if anything mutates a
 nested value through either reference, who else sees it?**
 
-<!-- relearn:generated v0.1.0 sha256=d1852819dfd7143f3738e9bdaa249e4f6d4982f9f72e2eb62dd2e0ad5d43b063 rules=R:readonly-is-a-compile-time-promise -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=d1852819dfd7143f3738e9bdaa249e4f6d4982f9f72e2eb62dd2e0ad5d43b063 rules=R:readonly-is-a-compile-time-promise -- DO NOT EDIT; regenerate with `relearn build` -->

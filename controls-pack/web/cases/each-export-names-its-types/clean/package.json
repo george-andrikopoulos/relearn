@@ -1,0 +1,1 @@
+{ "name": "types-in-each-entry", "version": "1.0.0", "type": "module", "types": "./dist/index.d.ts", "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" }, "./both": { "import": { "types": "./dist/both.d.ts", "default": "./dist/both.js" }, "require": { "types": "./dist/both.d.cts", "default": "./dist/both.cjs" } } }, "files": ["dist"] }

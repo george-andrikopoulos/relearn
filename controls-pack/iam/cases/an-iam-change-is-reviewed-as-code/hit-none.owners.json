@@ -1,0 +1,1 @@
+{ "k8s/admin.yaml": "kind: ClusterRoleBinding\nmetadata:\n  name: admin\n" }

@@ -38,4 +38,4 @@ For Python the same edge is `[R:a-panic-never-crosses-into-python]`.
 Failure-mode check, for each `extern` function: **which line in it can panic, and what does the caller
 receive then?**
 
-<!-- relearn:generated v0.1.0 sha256=b4405cd91c0d015e2e24038dbdaa3155d1d408f7b1571f75393710a50371a7d1 rules=R:a-panic-stops-at-a-foreign-caller -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=b4405cd91c0d015e2e24038dbdaa3155d1d408f7b1571f75393710a50371a7d1 rules=R:a-panic-stops-at-a-foreign-caller -- DO NOT EDIT; regenerate with `relearn build` -->

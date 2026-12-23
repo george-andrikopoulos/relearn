@@ -48,4 +48,4 @@ tokio::select! {
 Failure-mode check, for each `.await` inside a future that can be dropped: **if this is the last line
 that ever runs, what is left half done?**
 
-<!-- relearn:generated v0.1.0 sha256=5f4db2881a92c872349413d3487c943ce54998b3a420d824536aeb692ade018a rules=R:a-dropped-future-stops-at-its-await -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=5f4db2881a92c872349413d3487c943ce54998b3a420d824536aeb692ade018a rules=R:a-dropped-future-stops-at-its-await -- DO NOT EDIT; regenerate with `relearn build` -->

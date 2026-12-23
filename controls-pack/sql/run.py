@@ -2,6 +2,7 @@
 later: PG_BIN names the folder with initdb, pg_ctl and postgres. A server is made in a temporary folder and removed.
 
 A case says in its first lines what must happen:
+  *.sg-ID.EXT      ast-grep must report ID and nothing else; clean.sg-ID.EXT nothing at all
   *.sql            `expect: CODE ...` for sqlfluff (dialect postgres, or `sqlfluff:dialect:sqlite`)
   *.squawk.sql     `expect: rule ...` for squawk
   *.sqlite.sql, *.postgres.sql   `finds: finding, ...` for tests/schema-checks.*.sql
@@ -74,8 +75,26 @@ def judge(path: pathlib.Path, found: set[str], wanted: list[str], detail: str = 
 
 
 def kind(suffix: str) -> list[pathlib.Path]:
-    every = [p for p in CASES if p.name.endswith(suffix)]
+    every = [p for p in CASES if p.name.endswith(suffix) and ".sg-" not in p.name]
     return every if suffix != ".sql" else [p for p in every if len(p.suffixes) == 1]
+
+
+def ast_grep() -> None:
+    tool_ = os.environ.get("AST_GREP") or shutil.which("ast-grep") or missing("ast-grep (AST_GREP)")
+    out = subprocess.run([tool_, "scan", "-c", "sgconfig.yml", "--json=compact", "cases"], capture_output=True, text=True, encoding="utf8", cwd=HERE)
+    try:
+        hits = json.loads(out.stdout)
+    except ValueError:
+        missing(f"an answer of ast-grep: {out.stderr[:300]}")
+    found = collections.defaultdict(set)
+    for h in hits:
+        found[(HERE / h["file"]).resolve()].add(h["ruleId"])
+    for p in (p for p in CASES if ".sg-" in p.name):
+        wanted = re.search(r"\.sg-([a-z-]+)\d*\.", p.name)[1]
+        got = found[p.resolve()]
+        if p.name.startswith("hit") and got - {wanted}:
+            bad.append(f"{p.parent.name}/{p.name}: also reported {sorted(got - {wanted})}")
+        judge(p, got, [wanted])
 
 
 def sqlfluff() -> None:
@@ -178,6 +197,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
         subprocess.run([exe["pg_ctl"], "-D", str(data), "-m", "immediate", "-w", "stop"], check=False, stdout=subprocess.DEVNULL, env=env)
 sqlfluff()
 squawk()
+ast_grep()
 rust()
 
 controls = [line.split("\t") for line in (HERE / "controls.tsv").read_text(encoding="utf8").splitlines()[1:]]

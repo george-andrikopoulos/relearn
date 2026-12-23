@@ -34,4 +34,4 @@ family, which follows an `any` that arrived from a library; `no-non-null-asserti
 Failure-mode check, for every assertion: **what verified this claim, and what happens at
 runtime when it is false?**
 
-<!-- relearn:generated v0.1.0 sha256=5a04acba8b70ce85c86f0cc4c6e296d900ef3dd52416a2cc074c693b84cb91ff rules=R:any-as-and-bang-switch-the-checker-off -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=5a04acba8b70ce85c86f0cc4c6e296d900ef3dd52416a2cc074c693b84cb91ff rules=R:any-as-and-bang-switch-the-checker-off -- DO NOT EDIT; regenerate with `relearn build` -->

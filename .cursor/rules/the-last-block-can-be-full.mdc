@@ -33,4 +33,4 @@ Failure-mode check: **what does this do when the input is exactly one block long
 
 Pages from a service that names the next page are `[R:a-list-comes-in-pages]`.
 
-<!-- relearn:generated v0.1.0 sha256=0d8652a317b8d1f387e40d9ff5886a18ce1b19c8ade98f8856c04511a131dba7 rules=R:the-last-block-can-be-full -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=0d8652a317b8d1f387e40d9ff5886a18ce1b19c8ade98f8856c04511a131dba7 rules=R:the-last-block-can-be-full -- DO NOT EDIT; regenerate with `relearn build` -->

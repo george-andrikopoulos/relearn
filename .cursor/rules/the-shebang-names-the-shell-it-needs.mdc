@@ -24,4 +24,4 @@ alwaysApply: false
 
 Failure-mode check: **which program will run this file on each machine it is meant for?**
 
-<!-- relearn:generated v0.1.0 sha256=0ccbb1b72770b4aa4254a942466aec95d70133d44bbf7a54de4d4f1f5a110413 rules=R:the-shebang-names-the-shell-it-needs -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=0ccbb1b72770b4aa4254a942466aec95d70133d44bbf7a54de4d4f1f5a110413 rules=R:the-shebang-names-the-shell-it-needs -- DO NOT EDIT; regenerate with `relearn build` -->

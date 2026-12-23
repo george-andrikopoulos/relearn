@@ -38,4 +38,4 @@ const user = User.parse(await res.json());   // throws, naming the field, if the
 Failure-mode check, for every value that entered from outside: **what ran on the data itself
 before the program trusted its type?**
 
-<!-- relearn:generated v0.1.0 sha256=4ed60764ce632cc10feae2b8b8b858e01f8034e25bbc4e01f5b2c03473c7e571 rules=R:a-response-is-unknown-until-parsed -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=4ed60764ce632cc10feae2b8b8b858e01f8034e25bbc4e01f5b2c03473c7e571 rules=R:a-response-is-unknown-until-parsed -- DO NOT EDIT; regenerate with `relearn build` -->

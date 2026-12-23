@@ -1,0 +1,4 @@
+@layer components {
+  .badge { position: absolute; inset-inline-end: 0; top: 0; }
+  .item { margin-inline-start: 8px; padding: 0 8px; text-align: start; border-start-start-radius: 4px; margin-top: 4px; max-width: 100%; }
+}

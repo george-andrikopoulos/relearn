@@ -41,4 +41,4 @@ among them?**
 The general form is `[R:verify-through-production-path]`, and the same argument on hardware is
 `[R:verify-ordering-on-the-weakest-target]`.
 
-<!-- relearn:generated v0.1.0 sha256=384ba568a918651efe799432f063ecc1d8f3a7e1d0b3c66f34454d01f93bf107 rules=R:a-bpf-program-loads-on-every-kernel-it-ships-to -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=384ba568a918651efe799432f063ecc1d8f3a7e1d0b3c66f34454d01f93bf107 rules=R:a-bpf-program-loads-on-every-kernel-it-ships-to -- DO NOT EDIT; regenerate with `relearn build` -->

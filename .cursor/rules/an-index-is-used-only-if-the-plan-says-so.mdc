@@ -32,4 +32,4 @@ WHERE at >= '2026-01-01' AND at < '2026-01-02'        -- SEARCH ... USING INDEX
 
 Failure-mode check: **what does the plan say, on how many rows?**
 
-<!-- relearn:generated v0.1.0 sha256=c482acf4cdc8f3508e12b9b71cd2940b6f901fb1d8456e5ee4631d0ddf278566 rules=R:an-index-is-used-only-if-the-plan-says-so -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=c482acf4cdc8f3508e12b9b71cd2940b6f901fb1d8456e5ee4631d0ddf278566 rules=R:an-index-is-used-only-if-the-plan-says-so -- DO NOT EDIT; regenerate with `relearn build` -->

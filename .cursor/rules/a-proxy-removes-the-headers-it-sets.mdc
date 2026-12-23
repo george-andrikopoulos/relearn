@@ -35,4 +35,4 @@ and signed out?**
 
 The reading side is `[R:a-forwarded-address-is-a-claim]`.
 
-<!-- relearn:generated v0.1.0 sha256=4b92bd0278683573024a219cee8505f1b65ae6feb7341aa709cefb518699d801 rules=R:a-proxy-removes-the-headers-it-sets -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=4b92bd0278683573024a219cee8505f1b65ae6feb7341aa709cefb518699d801 rules=R:a-proxy-removes-the-headers-it-sets -- DO NOT EDIT; regenerate with `relearn build` -->

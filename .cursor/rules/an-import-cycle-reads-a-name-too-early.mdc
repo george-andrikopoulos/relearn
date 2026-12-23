@@ -31,4 +31,4 @@ It works from one entry point and fails from another, so a passing test proves o
 Failure-mode check, for each import: **does anything this file loads import this file again, and do I
 use the name before both have finished?**
 
-<!-- relearn:generated v0.1.0 sha256=be9b44223dc5596e4e830e0115356d64e4f53f85089ec6555f9a6f444ee4a6a1 rules=R:an-import-cycle-reads-a-name-too-early -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=be9b44223dc5596e4e830e0115356d64e4f53f85089ec6555f9a6f444ee4a6a1 rules=R:an-import-cycle-reads-a-name-too-early -- DO NOT EDIT; regenerate with `relearn build` -->

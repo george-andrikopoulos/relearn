@@ -56,4 +56,4 @@ case $? in 0 | 1) ;; *) fail "grep could not read the exception marker" ;; esac
 } >&2
 exit 2
 
-# <!-- relearn:generated v0.1.0 sha256=a0accd0168d6844ac9daed4a7f1490d7aeb44a95078708356c78f9f56fa848f7 rules=R:no-unwrap-in-production -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.8.0 sha256=a0accd0168d6844ac9daed4a7f1490d7aeb44a95078708356c78f9f56fa848f7 rules=R:no-unwrap-in-production -- DO NOT EDIT; regenerate with `relearn build` -->
