@@ -47,7 +47,8 @@
 # EXIT CODES, and the middle one is the point:
 #   0  scanned, clean
 #   1  a banned name is present
-#   2  DISARMED — no term list, or no perl to run the matcher
+#   2  DISARMED — no term list, no perl to run the matcher, no file to read, or
+#      a path that could not be read
 #
 # 2 is a failure, never a pass. A check that reports the same green whether it
 # is armed or absent is worse than none `[R:guarantee-needs-a-reader]`. The
@@ -142,17 +143,48 @@ sub count_hits {
 my %skip_dir = map { $_ => 1 } qw(.git target node_modules);
 my %skip_ext = map { $_ => 1 } qw(png jpg jpeg ico gif wasm pdf zip exe lock);
 
-my ($files, $total) = (0, 0);
+my ($files, $total, $unread) = (0, 0, 0);
+
+# How a path is reported. A component that IS a name is withheld, wherever it
+# sits: a hit inside a folder called by the name would otherwise print it. A name
+# spread over several components withholds the whole path.
+sub shown {
+    my @parts = map { count_hits($_) ? '<withheld>' : $_ } split m{/}, shift;
+    my $path = join '/', @parts;
+    $path = '<withheld path>' if count_hits($path);
+    return $path eq '' ? 'the repository root' : $path;
+}
+sub below {
+    my $rel = shift;
+    $rel =~ s/^\Q$root\E\/?//;
+    return $rel;
+}
+sub parent_of {
+    my $rel = shift;
+    return $rel =~ s{/[^/]*$}{} ? $rel : '';
+}
+
+# File::Find warns about a folder it cannot open, then goes on without it. The
+# warning names the path, so it is counted and not printed.
+local $SIG{__WARN__} = sub { $unread++ };
 find({
     no_chdir => 0,
     wanted   => sub {
+        my $rel = below($File::Find::name);
+        # A LINK: git stores the text of its target, so that text is content.
+        if (-l $_) {
+            my $hits = count_hits($_) + count_hits(readlink($_) // '');
+            if ($hits) {
+                printf "%3d  <link> in %s\n", $hits, shown(parent_of($rel));
+                $total += $hits;
+            }
+            return;
+        }
         if (-d $_) {
             $File::Find::prune = 1 if $skip_dir{$_};
             # A DIRECTORY whose own name is the term: report the parent only.
             if ($_ ne '.' && count_hits($_)) {
-                my $parent = $File::Find::name;
-                $parent =~ s{/[^/]*$}{};
-                print "  1  <directory name> under $parent/\n";
+                print "  1  <directory name> in ", shown(parent_of($rel)), "\n";
                 $total++;
             }
             return;
@@ -161,27 +193,21 @@ find({
         my ($ext) = ($_ =~ /\.([^.]+)$/);
         return if defined $ext && $skip_ext{ lc $ext };
 
-        my $rel = $File::Find::name;
-        $rel =~ s/^\Q$root\E\/?//;
-
         # A FILENAME that is itself the term: printing the path would print the
         # name. Report the directory, never the last component.
         if (count_hits($_)) {
-            my $dir = $rel;
-            $dir =~ s{/[^/]*$}{};
-            print "  1  <file name> in $dir/\n";
+            print "  1  <file name> in ", shown(parent_of($rel)), "\n";
             $total++;
-            return;
         }
 
-        open my $in, '<:raw', $_ or return;
+        open my $in, '<:raw', $_ or do { $unread++; return };
         local $/;
         my $body = <$in>;
         close $in;
         $files++;
         my $hits = count_hits($body);
         if ($hits) {
-            printf "%3d  %s\n", $hits, $rel;
+            printf "%3d  %s\n", $hits, shown($rel);
             $total += $hits;
         }
     },
@@ -191,6 +217,11 @@ if ($total) {
     print STDERR "[banned-names] FAILED: $total occurrence(s) across the tree.\n";
     print STDERR "[banned-names] Locations and counts are above; the term is deliberately not printed.\n";
     exit 1;
+}
+# A file nobody read is not a clean file.
+if ($unread || !$files) {
+    print STDERR "[banned-names] DISARMED: $files file(s) read and $unread path(s) that could not be.\n";
+    exit 2;
 }
 print "[banned-names] ok — $files file(s) scanned, no banned name present.\n";
 exit 0;

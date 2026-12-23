@@ -7,6 +7,7 @@ use std::fs;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
+use super::loops_back;
 use crate::installed::Project;
 use crate::resolve::{
     ControlMap, ControlsPack, Found, HookRegistry, Language, LanguageError, LanguagePack, MapError,
@@ -206,7 +207,7 @@ fn collect_paths(
             .to_string_lossy()
             .replace('\\', "/");
         found(below, &path);
-        if path.is_dir() {
+        if path.is_dir() && !loops_back(&path) {
             collect_paths(&path, root, found)?;
         }
     }
@@ -241,7 +242,7 @@ fn collect_rust(
         let path = entry.map_err(io(dir))?.path();
         let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
         if path.is_dir() {
-            if !SKIPPED_DIRS.contains(&name) {
+            if !SKIPPED_DIRS.contains(&name) && !loops_back(&path) {
                 collect_rust(&path, root, out)?;
             }
         } else if path.extension().is_some_and(|e| e == "rs") {

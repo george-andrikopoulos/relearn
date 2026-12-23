@@ -1102,11 +1102,40 @@ fn declared(known: &[String]) -> String {
 #[must_use = "the exit code is the command's verdict; return it from main"]
 pub fn run() -> ExitCode {
     let cli = Cli::parse();
+    let unread = cli.command.exit_when_unread();
     match dispatch(cli.command) {
         Ok(code) => code,
         Err(err) => {
             report_error(&err);
-            ExitCode::FAILURE
+            unread
+        }
+    }
+}
+
+impl Command {
+    /// The exit code of a run that failed before it reached a verdict.
+    ///
+    /// For the commands whose 1 means "a finding", that is 2: a map that does not
+    /// parse is not a missing control, and a caller that reads 1 as "act on the
+    /// finding" would act on nothing. Exhaustive, so a new command says which.
+    fn exit_when_unread(&self) -> ExitCode {
+        match self {
+            Command::Controls { .. }
+            | Command::Budget(_)
+            | Command::Installed(_)
+            | Command::Loads(_) => ExitCode::from(2),
+            Command::Check { .. }
+            | Command::Build { .. }
+            | Command::List { .. }
+            | Command::New { .. }
+            | Command::Adopt { .. }
+            | Command::Pull { .. }
+            | Command::Contribute { .. }
+            | Command::Report { .. }
+            | Command::Aggregate { .. }
+            | Command::Lint { .. }
+            | Command::Verify { .. }
+            | Command::Probe { .. } => ExitCode::FAILURE,
         }
     }
 }
@@ -1774,15 +1803,20 @@ fn prose(
     literal: Option<&str>,
     file: Option<&Path>,
 ) -> Result<String, CliError> {
-    match (literal, file) {
-        (Some(text), _) => Ok(text.to_owned()),
-        (None, Some(path)) => std::fs::read_to_string(path).map_err(|source| CliError::ReadProse {
-            field,
-            path: path.to_path_buf(),
-            source,
-        }),
-        (None, None) => Err(CliError::MissingProse { field }),
-    }
+    let text = match (literal, file) {
+        (Some(text), _) => text.to_owned(),
+        (None, Some(path)) => {
+            std::fs::read_to_string(path).map_err(|source| CliError::ReadProse {
+                field,
+                path: path.to_path_buf(),
+                source,
+            })?
+        }
+        (None, None) => return Err(CliError::MissingProse { field }),
+    };
+    // A file saved on Windows ends its lines in CRLF. The parser reads a rule's
+    // lines without the CR, so one written here would not read back the same.
+    Ok(text.replace("\r\n", "\n"))
 }
 
 /// Author a new rule file: parse every field at this perimeter, assemble the
@@ -2328,9 +2362,11 @@ fn report(
         source,
     })?;
     let path = reports_dir.join(format!("{}.toml", report.install().as_str()));
-    std::fs::write(&path, &document).map_err(|source| CliError::ContributionWrite {
-        path: path.clone(), // allow:clone: as above — the success line prints the path the error would have owned
-        source,
+    fsio::replace_file(&path, document.as_bytes()).map_err(|source| {
+        CliError::ContributionWrite {
+            path: path.clone(), // allow:clone: as above — the success line prints the path the error would have owned
+            source,
+        }
     })?;
     outln!(
         "written to {} — nothing has been transmitted. Publishing it is a pull request you open, \
@@ -2354,11 +2390,16 @@ fn read_reports(reports_dir: &Path) -> Result<Vec<String>, CliError> {
     let mut documents: Vec<String> = Vec::new();
     match std::fs::read_dir(reports_dir) {
         Ok(entries) => {
+            // Collected with `?`: a report whose entry cannot be read is a
+            // contributor missing from every count, not an absent one.
             let mut paths: Vec<PathBuf> = entries
-                .flatten()
-                .map(|e| e.path())
-                .filter(|p| p.extension().is_some_and(|e| e == "toml"))
-                .collect();
+                .map(|entry| entry.map(|e| e.path()))
+                .collect::<Result<Vec<_>, _>>()
+                .map_err(|source| CliError::ContributionWrite {
+                    path: reports_dir.to_path_buf(),
+                    source,
+                })?;
+            paths.retain(|p| p.extension().is_some_and(|e| e == "toml"));
             paths.sort();
             for path in paths {
                 documents.push(std::fs::read_to_string(&path).map_err(|source| {
@@ -2399,8 +2440,15 @@ fn existing_install_id(reports_dir: &Path) -> Result<Option<InstallId>, CliError
     };
 
     let mut found: Vec<InstallId> = Vec::new();
-    for entry in entries.flatten() {
-        let path = entry.path();
+    for entry in entries {
+        // An unread entry could be this install's own name, and a run that
+        // missed it would give the install a second one.
+        let path = entry
+            .map_err(|source| CliError::ContributionWrite {
+                path: reports_dir.to_path_buf(),
+                source,
+            })?
+            .path();
         if path.extension().is_some_and(|e| e == "toml")
             && let Some(stem) = path.file_stem().and_then(|s| s.to_str())
             && let Ok(id) = InstallId::parse(stem)
@@ -2454,9 +2502,11 @@ fn aggregate(clone: &Path, generated: &str, confirm: bool) -> Result<ExitCode, C
     }
 
     let path = clone.join("aggregate.toml");
-    std::fs::write(&path, &document).map_err(|source| CliError::ContributionWrite {
-        path: path.clone(), // allow:clone: as above — the success line prints the path the error would have owned
-        source,
+    fsio::replace_file(&path, document.as_bytes()).map_err(|source| {
+        CliError::ContributionWrite {
+            path: path.clone(), // allow:clone: as above — the success line prints the path the error would have owned
+            source,
+        }
     })?;
     outln!("written to {}", path.display());
     Ok(ExitCode::SUCCESS)
@@ -2730,10 +2780,16 @@ fn load_upstream_rules(dir: &Path) -> Result<Library<Validated>, CliError> {
 
 /// Print an error and its source chain to stderr.
 fn report_error(err: &CliError) {
-    eprintln!("error: {err}");
+    let mut shown = err.to_string();
+    eprintln!("error: {shown}");
     let mut source = std::error::Error::source(err);
     while let Some(cause) = source {
-        eprintln!("  caused by: {cause}");
+        // Most messages here already end with their cause; it is said once.
+        let text = cause.to_string();
+        if !shown.contains(&text) {
+            eprintln!("  caused by: {text}");
+            shown = text;
+        }
         source = cause.source();
     }
 }

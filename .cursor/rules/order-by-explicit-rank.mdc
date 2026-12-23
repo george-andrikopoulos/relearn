@@ -6,6 +6,8 @@ alwaysApply: true
 
 # Order by an explicit rank, not an incidental string sort [R:order-by-explicit-rank]
 
+> Partly enforced by test:home_rank_orders_general_before_specific + test:pokes_are_ordered_by_rank_then_tag; an order that a new emitter, report or script gives its own output is held by this instruction alone.
+
 Sorting by a string field gives an order, and it is the alphabet's. Three layers, meant to run from
 general to specific:
 
@@ -23,4 +25,4 @@ printf '%s\n' global domain-rust project-x | sort
 
 Failure-mode check: **if one of these names were changed, would the order change with it?**
 
-<!-- relearn:generated v0.1.0 sha256=251766d738a371c904b5a783a958a41c6296a4c517763cf8c329430862f18e26 rules=R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=a7040db88465fbf3ba69dd54ac3a861cf3e215721acb5991263d48ddd398e59a rules=R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->

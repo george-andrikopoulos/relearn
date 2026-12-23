@@ -50,6 +50,30 @@ path = "tests/ledger.rs"
 function = "every_enforced_by_row_names_an_artefact_or_declares_itself_exposed"
 
 [[control]]
+control = "gate:scripts/commit-message-check.sh"
+root = "relearn"
+path = "scripts/commit-message-check.sh"
+invoked_by = [".githooks/commit-msg"]
+
+[[control]]
+control = "test:home_rank_orders_general_before_specific"
+root = "relearn"
+path = "src/emit.rs"
+function = "home_rank_orders_general_before_specific"
+
+[[control]]
+control = "test:pokes_are_ordered_by_rank_then_tag"
+root = "relearn"
+path = "tests/poke.rs"
+function = "pokes_are_ordered_by_rank_then_tag"
+
+[[control]]
+control = "test:refuses_to_clobber_a_file_lacking_the_marker"
+root = "relearn"
+path = "src/fsio.rs"
+function = "refuses_to_clobber_a_file_lacking_the_marker"
+
+[[control]]
 control = "test:tests/pack_counts.rs"
 root = "relearn"
 path = "tests/pack_counts.rs"

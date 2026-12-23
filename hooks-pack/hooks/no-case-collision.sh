@@ -29,26 +29,28 @@ file_path="${file_path//\\//}"
 printf '%s\n' "$file_path" | grep -qE -- "$files_ere"
 case $? in 0) ;; 1) exit 0 ;; *) fail "grep could not read the files pattern" ;; esac
 
-dir="$(dirname -- "$file_path")"
-base="$(basename -- "$file_path")"
+dir="$(dirname -- "$file_path")" || fail "dirname could not read the path"
+base="$(basename -- "$file_path")" || fail "basename could not read the path"
 [ -d "$dir" ] || exit 0
-lower() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }
-base_lc="$(lower "$base")"
-collision=""
+siblings=""
 for entry in "$dir"/* "$dir"/.[!.]* "$dir"/..?*; do
-  [ -e "$entry" ] || continue
+  [ -e "$entry" ] || [ -L "$entry" ] || continue
   sibling="${entry##*/}"
   # The exact name already exists: this write replaces that file, as intended.
   [ "$sibling" = "$base" ] && exit 0
-  if [ -z "$collision" ] && [ "$(lower "$sibling")" = "$base_lc" ]; then
-    collision="$sibling"
-  fi
+  siblings="$siblings$sibling"$'\n'
 done
-[ -n "$collision" ] || exit 0
+# One `tr` for the whole folder: one for each name takes seconds in a large one.
+lower() { tr '[:upper:]' '[:lower:]'; }
+base_lc="$(printf '%s' "$base" | lower)" || fail "tr could not lower the name"
+siblings_lc="$(printf '%s' "$siblings" | lower)" || fail "tr could not lower the folder's names"
+at="$(printf '%s\n' "$siblings_lc" | grep -nxF -- "$base_lc")"
+case $? in 0) ;; 1) exit 0 ;; *) fail "grep could not compare the names" ;; esac
+collision="$(printf '%s' "$siblings" | sed -n "${at%%:*}p")" || fail "sed could not read the match"
 
 {
   printf '[%s] %s: BLOCKED. %s differs only by case from the existing %s in %s. %s\n' "$tag" "$name" "$base" "$collision" "$dir" "$message"
 } >&2
 exit 2
 
-# <!-- relearn:generated v0.1.0 sha256=9824e4f9c8f7d1ab0d63f21b1f0b78272c30de83b3fb86ff4461fb547f2c09bb rules=R:case-collision -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.1.0 sha256=603c6687cc683c7ba4fb605b3664505089d2151f7985dd9b9a23a0c864f9c7bc rules=R:case-collision -- DO NOT EDIT; regenerate with `relearn build` -->

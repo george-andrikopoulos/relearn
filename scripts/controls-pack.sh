@@ -36,7 +36,7 @@ state_of() { git -C "$1" status --porcelain --untracked-files=all -- . 2>/dev/nu
 
 # run_folder <folder> <log>: sets `verdict` to PROVED, UNCHECKED or a reason.
 run_folder() {
-    local folder=$1 log=$2 before after rc tag rest missing=""
+    local folder=$1 log=$2 before after rc tag rest missing="" controls=0
     if [ ! -f "$folder/controls.tsv" ]; then verdict="no controls.tsv"; return; fi
     if [ ! -f "$folder/run.sh" ]; then verdict="no run.sh"; return; fi
     before=$(state_of "$folder")
@@ -57,9 +57,12 @@ run_folder() {
     while IFS=$'\t' read -r tag rest || [ -n "$tag" ]; do
         tag=${tag#R:}
         case "$tag" in tag | "") continue ;; esac
+        controls=$((controls + 1))
         grep -qE "(^|[^a-z0-9-])$tag([^a-z0-9-]|\$)" "$log" || missing="$missing $tag"
     done < "$folder/controls.tsv"
-    if [ -n "$missing" ]; then
+    if [ "$controls" -eq 0 ]; then
+        verdict="controls.tsv names no control"
+    elif [ -n "$missing" ]; then
         verdict="run.sh exited 0 and printed no line for:$missing"
     else
         verdict=PROVED
@@ -155,6 +158,8 @@ self_test() {
     folder disagrees 'echo "R:one"; echo "two"; exit 1'
     folder forgets 'echo "R:one ok"; echo "two-more ok"'
     folder no-newline 'echo "one ok"'
+    folder no-rows 'echo ok'
+    printf 'tag\tkind\n' > "$tmp/no-rows/lang/controls.tsv"
     folder no-runner ''
     rm -f -- "$tmp/no-runner/lang/run.sh"
     mkdir -p "$tmp/empty"
@@ -170,6 +175,7 @@ self_test() {
     expect disagrees 1 "FAIL: lang"
     expect forgets 1 "printed no line for: two"
     expect no-runner 1 "no run.sh"
+    expect no-rows 1 "names no control"
     expect dirties 1 "changed the folder"
     expect missing-tool 2 "UNCHECKED, not a pass: lang"
     expect empty 2 "nothing ran"
@@ -198,7 +204,7 @@ self_test() {
     expect_since no-such-commit 1 "PROVED on its cases: other" "NOT RUN"
 
     [ "$bad" -eq 0 ] || return 1
-    echo "controls-pack self-test ok: 5 refused, 3 unchecked, 1 proved, 3 by what changed."
+    echo "controls-pack self-test ok: 6 refused, 3 unchecked, 1 proved, 3 by what changed."
 }
 
 # Git exports GIT_DIR to a hook run from a linked worktree, and `git -C` below

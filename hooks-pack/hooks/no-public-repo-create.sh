@@ -43,8 +43,10 @@ hits="$(printf '%s\n' "$new" | grep -nE -- "$pattern")"
 case $? in 0) ;; 1) exit 0 ;; *) fail "grep could not read the pattern" ;; esac
 # A line whose first non-blank text is '#' is a comment, not code.
 hits="$(printf '%s\n' "$hits" | grep -vE -- '^[0-9]+:[[:space:]]*#')"
+case $? in 0 | 1) ;; *) fail "grep could not read the comment prefix" ;; esac
 # A line carrying 'allow:public-repo' is a deliberate, marked exception.
 hits="$(printf '%s\n' "$hits" | grep -vF -- 'allow:public-repo')"
+case $? in 0 | 1) ;; *) fail "grep could not read the exception marker" ;; esac
 [ -n "$hits" ] || exit 0
 
 {
@@ -54,4 +56,4 @@ hits="$(printf '%s\n' "$hits" | grep -vF -- 'allow:public-repo')"
 } >&2
 exit 2
 
-# <!-- relearn:generated v0.1.0 sha256=61f5ab0bed5cd8d8be98f43f7753022c41ee09a87e86b9e21cad6142de2c2186 rules=R:repository-private-by-default -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.1.0 sha256=9305b4991695266bf3a1c916d49d3e4e0e8db7dead00ac3cb5398ac3ba717363 rules=R:repository-private-by-default -- DO NOT EDIT; regenerate with `relearn build` -->

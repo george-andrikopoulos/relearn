@@ -43,8 +43,10 @@ hits="$(printf '%s\n' "$new" | grep -nE -- "$pattern")"
 case $? in 0) ;; 1) exit 0 ;; *) fail "grep could not read the pattern" ;; esac
 # A line whose first non-blank text is '//' is a comment, not code.
 hits="$(printf '%s\n' "$hits" | grep -vE -- '^[0-9]+:[[:space:]]*//')"
+case $? in 0 | 1) ;; *) fail "grep could not read the comment prefix" ;; esac
 # A line carrying 'allow:unwrap' is a deliberate, marked exception.
 hits="$(printf '%s\n' "$hits" | grep -vF -- 'allow:unwrap')"
+case $? in 0 | 1) ;; *) fail "grep could not read the exception marker" ;; esac
 [ -n "$hits" ] || exit 0
 
 {
@@ -54,4 +56,4 @@ hits="$(printf '%s\n' "$hits" | grep -vF -- 'allow:unwrap')"
 } >&2
 exit 2
 
-# <!-- relearn:generated v0.1.0 sha256=30930ae837a7d448e728731fa65ce59104fd047d943b5839772b0bf06a2ad813 rules=R:no-unwrap-in-production -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.1.0 sha256=a0accd0168d6844ac9daed4a7f1490d7aeb44a95078708356c78f9f56fa848f7 rules=R:no-unwrap-in-production -- DO NOT EDIT; regenerate with `relearn build` -->

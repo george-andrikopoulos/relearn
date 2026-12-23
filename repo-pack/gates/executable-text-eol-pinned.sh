@@ -54,13 +54,19 @@ collect() {
     git ls-files -z > "$work/paths" || exit 1
     git -c core.attributesFile="$work/empty" check-attr -z --stdin text eol \
       < "$work/paths" > "$work/attrs" || exit 1
+    # Only what is a file here: a tracked path may be deleted, or a submodule.
+    # Then every one of them must be read, or this exits 1. The "./" is for a
+    # name holding "=", which awk would take as an assignment.
+    while IFS= read -r -d '' p; do
+      if [ -f "$p" ]; then printf './%s\0' "$p"; fi
+    done < "$work/paths" > "$work/present"
     : > "$work/first"
-    if [ -s "$work/paths" ]; then
-      xargs -0 awk 'FNR == 1 { l = $0; gsub(/[\t\r]/, "", l); print FILENAME "\t" l; nextfile }' \
-        < "$work/paths" > "$work/first" 2>/dev/null
+    if [ -s "$work/present" ]; then
+      xargs -0 awk 'FNR == 1 { l = $0; gsub(/[\t\r]/, "", l); print substr(FILENAME, 3) "\t" l; nextfile }' \
+        < "$work/present" > "$work/first" || exit 1
     fi
-    tr '\0' '\n' < "$work/paths" > "$work/paths.nl"
-    tr '\0' '\n' < "$work/attrs" > "$work/attrs.nl"
+    tr '\0' '\n' < "$work/paths" > "$work/paths.nl" || exit 1
+    tr '\0' '\n' < "$work/attrs" > "$work/attrs.nl" || exit 1
     awk '
 BEGIN { FS = "\t" }
 FILENAME == ARGV[1] { first[$1] = $2; next }
@@ -98,4 +104,4 @@ printf '%s finding(s) in %s:\n' "$count" "$root"
 sed 's/^/  /' "$work/findings"
 exit 1
 
-# <!-- relearn:generated v0.1.0 sha256=b5591b2477721ba00e15ec92daac72b2d52da67735a6ffd3d21cfc95d021afee rules=R:pin-eol-for-executable-text -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.1.0 sha256=ab144a1c626c37627e4b8f749f409f9801c81bb722e250820dbe18ab57c9f779 rules=R:pin-eol-for-executable-text -- DO NOT EDIT; regenerate with `relearn build` -->

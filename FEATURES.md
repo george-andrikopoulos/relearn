@@ -2103,6 +2103,35 @@ What: a committed emission of the `claude-rules` target's **user** layer — one
 What: a hand-authored Devin plugin carrying the error loop itself, not the rule library: `.devin-plugin/plugin.json` (name `relearn`), an always-on `AGENTS.md` that spots a correction and runs `/relearn:capture` and holds the citation format, a `model_decision` triggered rule `rules/self-checks.md` (checks that validate a rule fail toward confirmation; it cites `[R:evidence-must-discriminate]` instead of minting a second tag for that class), and `skills/capture/SKILL.md`, the six-step loop with homes remapped to Devin's layers (repo `.agents/skills/`, `AGENTS.md`, `.devin/rules/`, personal scope), the ledger moved into git because a cloud session's home directory does not persist, and Devin hooks excluded as enforcement because they fail open. Install steps in `devin-pack/README.md`. `.gitattributes` pins `devin-pack/**` to LF. Added 2026-12-15.
 **Enforced by: NOTHING YET — exposed.** Not an emission: no `verify` stage reads it, so it can drift from the loop's other copies and from Devin's plugin format without anything failing. Carried in TODO.md.
 
+### Input nobody meant to give it (2026-12-23)
+What: each of these was reproduced against the build before its fix. A rule file named `x.MD` is read. A field the
+`home`, `status` or `authority` kind has no meaning for stops the build, where it used to be dropped. A tag held by a file
+of another name is refused by every writer, and `pull --prune` does not say that it dropped such a file. A file counts as
+generated when a line of it starts with the marker, so notes that quote the marker are not overwritten. A file standing
+where a folder must go is found before anything is written. A file is replaced in one step, so a stopped run leaves the
+old one whole. `verify` finds an orphan under `.github/instructions/` and `gates/`. `controls`, `installed`, `budget` and
+`loads` exit 2 when they stop on an error. Prose from a file saved on Windows is written with plain line ends. A folder
+link that leads back to a folder above it is not walked again. An error's cause is printed once.
+
+**Enforced by:** `tests/hostile_input.rs` (the real binary) + `Command::exit_when_unread` (exhaustive, so a new command
+says which code its error gives) + `fsio::replace_file`.
+
+### A gate whose tool fails does not pass (2026-12-23)
+What: each gate and generated gate script runs again with a tool it decides with stubbed out, and must then exit
+anything but 0. The case-collision write hook never blocks a write because a tool failed, and never allows a twin without
+a word. Found this way: the eol gate passed with `xargs` or `tr` gone, the duplicate-paragraph gate with `grep` gone, the
+money scan with `find` or `sort` gone; the case hook blocked every new file with `tr` gone. The banned-names scan no
+longer prints a name that is part of a path, and exits 2 on a file it could not read.
+
+**Enforced by:** `scripts/failing-tools.sh`, a `scripts/check.sh` stage + `tests/banned_names_scan.rs`. **What it cannot
+see.** A tool that answers wrongly and exits 0, and the hooks other than `no-case-collision`.
+
+### Every hook and script is tracked executable (2026-12-23)
+What: git on Linux and macOS skips a hook without the executable bit and goes on. `.githooks/pre-push` was tracked without
+it, so a push from there ran no gate. The packs' scripts are run as `bash <script>` and carry no bit.
+
+**Enforced by:** `tests/executable_scripts.rs::every_hook_and_script_is_tracked_executable`.
+
 ### Output to a reader that has gone, and three parser repairs (2026-12-23)
 What: a command whose reader closed the pipe (`relearn list | head -1`) finishes with its own verdict; it used to
 panic with exit 101. A non-ASCII salt in the banned-terms list is refused and no longer panics. A cost with a huge

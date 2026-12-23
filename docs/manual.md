@@ -703,7 +703,8 @@ Run each gate as its own step and let its exit status stand. A gate piped into `
 | generated gates and dispatcher | clean | finding or blocked | could not check (a `lint-enabled` gate exits 3 when nothing in its scope is tracked: not applicable, neither a finding nor a pass) |
 | generated hooks | allow, or warn | — | block |
 
-**Exit 2 is never a pass.** It means the check could not run.
+**Exit 2 is never a pass.** It means the check could not run. `controls`, `installed`, `budget` and `loads` also exit 2
+when they stop on an error, such as a map that does not parse or a folder that is not there, because their 1 is a finding.
 
 ---
 

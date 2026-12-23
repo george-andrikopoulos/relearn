@@ -119,7 +119,7 @@ pub fn read_rule_sources(dir: &Path) -> Result<Vec<(String, String)>, LoadError>
     Ok(sources)
 }
 
-/// The `*.md` files directly in `dir`, sorted.
+/// The `*.md` files directly in `dir`, sorted. The extension is read in any case.
 fn rule_paths(dir: &Path) -> Result<Vec<PathBuf>, LoadError> {
     let read = fs::read_dir(dir).map_err(|source| LoadError::ReadDir {
         path: dir.to_path_buf(),
@@ -132,7 +132,11 @@ fn rule_paths(dir: &Path) -> Result<Vec<PathBuf>, LoadError> {
             source,
         })?;
         let path = entry.path();
-        if path.extension().is_some_and(|ext| ext == "md") {
+        // Any case: `x.MD` skipped would be a rule dropped without a word.
+        if path
+            .extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("md"))
+        {
             paths.push(path);
         }
     }
@@ -187,6 +191,19 @@ pub enum RuleWriteError {
         /// The target file.
         path: PathBuf,
         /// The tag the write was for.
+        tag: String,
+    },
+    /// Another file in the directory already holds this tag. Writing would leave
+    /// two rules with one tag, and then no command could read the library.
+    #[error(
+        "{tag} is already held by {held:?}, not by {path:?} — rename that file to its tag first"
+    )]
+    HeldInAnotherFile {
+        /// The file the tag names.
+        path: PathBuf,
+        /// The file that holds the tag.
+        held: PathBuf,
+        /// The tag.
         tag: String,
     },
     /// The file could not be read or written.
@@ -268,12 +285,80 @@ fn guarded_write(dir: &Path, tag: &RuleTag, document: &str) -> Result<PathBuf, R
         Err(source) if source.kind() == ErrorKind::NotFound => {}
         Err(source) => return Err(RuleWriteError::Io { path, source }),
     }
+    refuse_a_second_file(dir, tag, &path)?;
 
-    fs::write(&path, document).map_err(|source| RuleWriteError::Io {
+    replace_file(&path, document.as_bytes()).map_err(|source| RuleWriteError::Io {
         path: path.clone(), // allow:clone: the error owns the path for the diagnostic, and the success path returns it
         source,
     })?;
     Ok(path)
+}
+
+/// Refuse when a file other than `path` holds `tag`. A file that cannot be read
+/// or does not parse holds no tag: it is reported when the library loads.
+fn refuse_a_second_file(dir: &Path, tag: &RuleTag, path: &Path) -> Result<(), RuleWriteError> {
+    let others = match rule_paths(dir) {
+        Ok(paths) => paths,
+        // The write that follows names the directory it could not use.
+        Err(_) => return Ok(()),
+    };
+    for held in others {
+        // `X.md` is the same file as `x.md` where case does not count.
+        let same_name = held
+            .file_name()
+            .zip(path.file_name())
+            .is_some_and(|(a, b)| {
+                a.to_string_lossy()
+                    .eq_ignore_ascii_case(&b.to_string_lossy())
+            });
+        let holds_the_tag = !same_name
+            && fs::read_to_string(&held)
+                .ok()
+                .and_then(|text| parse_document(&text).ok())
+                .is_some_and(|rule| rule.tag() == tag);
+        if holds_the_tag {
+            return Err(RuleWriteError::HeldInAnotherFile {
+                path: path.to_path_buf(),
+                held,
+                tag: tag.as_str().to_owned(),
+            });
+        }
+    }
+    Ok(())
+}
+
+/// Replace `path` with `bytes` in one step: written beside it, then renamed over
+/// it, so an interrupted run leaves the old file or the new one, never half of
+/// either. The one function here that writes a file.
+///
+/// A link is followed and the file it names is replaced; an existing file keeps
+/// its permissions, so a script made executable stays so.
+pub(crate) fn replace_file(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    let target = match fs::canonicalize(path) {
+        Ok(resolved) => resolved,
+        Err(source) if source.kind() == ErrorKind::NotFound => path.to_path_buf(),
+        Err(source) => return Err(source),
+    };
+    let mut name = std::ffi::OsString::from(".");
+    name.push(target.file_name().unwrap_or_default());
+    name.push(format!(".{}.tmp", std::process::id()));
+    let temporary = target.with_file_name(name);
+
+    let written = fs::write(&temporary, bytes)
+        .and_then(|()| match fs::metadata(&target) {
+            Ok(existing) if existing.permissions().readonly() => {
+                Err(ErrorKind::PermissionDenied.into())
+            }
+            Ok(existing) => fs::set_permissions(&temporary, existing.permissions()),
+            Err(source) if source.kind() == ErrorKind::NotFound => Ok(()),
+            Err(source) => Err(source),
+        })
+        .and_then(|()| fs::rename(&temporary, &target));
+    if written.is_err() {
+        // The first failure is the one to report; a leftover is only untidy.
+        let _ = fs::remove_file(&temporary);
+    }
+    written
 }
 
 /// Remove a cached rule's file from `rules_dir`.
@@ -305,7 +390,10 @@ pub fn remove_cache(rules_dir: &Path, cache: &DroppableCache) -> Result<PathBuf,
                 });
             }
         }
-        Err(source) if source.kind() == ErrorKind::NotFound => return Ok(path),
+        Err(source) if source.kind() == ErrorKind::NotFound => {
+            refuse_a_second_file(rules_dir, cache.tag(), &path)?;
+            return Ok(path);
+        }
         Err(source) => return Err(RuleWriteError::Io { path, source }),
     }
 
@@ -380,8 +468,22 @@ pub fn write_all(out_dir: &Path, files: &[OutputFile]) -> Result<usize, WriteErr
                     return Err(WriteError::WouldClobberUnversioned { path: target });
                 }
             }
-            // Absent target is the normal case — it will be created below.
-            Err(source) if source.kind() == ErrorKind::NotFound => {}
+            // Absent target is the normal case — it will be created below, unless
+            // a file sits where one of its directories must go. Unix reports that
+            // as `NotADirectory`; Windows says `NotFound`, so it is asked here.
+            Err(source) if source.kind() == ErrorKind::NotFound => {
+                if let Some(blocking) = target
+                    .ancestors()
+                    .skip(1)
+                    .find(|p| p.exists())
+                    .filter(|p| !p.is_dir())
+                {
+                    return Err(WriteError::CreateDir {
+                        path: blocking.to_path_buf(),
+                        source: ErrorKind::NotADirectory.into(),
+                    });
+                }
+            }
             Err(source) => {
                 return Err(WriteError::Io {
                     path: target,
@@ -401,7 +503,7 @@ pub fn write_all(out_dir: &Path, files: &[OutputFile]) -> Result<usize, WriteErr
             })?;
         }
         let rendered = render_with_header(file);
-        fs::write(&target, rendered).map_err(|source| WriteError::Io {
+        replace_file(&target, rendered.as_bytes()).map_err(|source| WriteError::Io {
             path: target,
             source,
         })?;
@@ -549,6 +651,20 @@ pub fn verify_all(out_dir: &Path, files: &[OutputFile]) -> Result<Vec<VerifyRepo
     Ok(reports)
 }
 
+/// Whether `dir`, reached by walking down from a root, is a link back to a
+/// directory the walk is already inside. A walk that follows links asks this
+/// before it enters one: following it again and again ends only when the path is
+/// too long, and with two such links it does not end in any useful time.
+fn loops_back(dir: &Path) -> bool {
+    let is_link = fs::symlink_metadata(dir).is_ok_and(|m| m.file_type().is_symlink());
+    is_link
+        && fs::canonicalize(dir).is_ok_and(|target| {
+            dir.ancestors()
+                .skip(1)
+                .any(|above| fs::canonicalize(above).is_ok_and(|a| a == target))
+        })
+}
+
 /// The name of the directory `path` resolves to — `.` becomes the working
 /// directory's own name. A directory that does not exist yet is named by the
 /// path's last component. `None` for a root, which has no name.
@@ -628,6 +744,15 @@ const OWNED_DIRS: &[OwnedDir] = &[
         root: "hooks",
         layout: Layout::Flat,
     },
+    // `emit::copilot_paths` and `emit::repo`: one file per home, one per gate.
+    OwnedDir {
+        root: ".github/instructions",
+        layout: Layout::Flat,
+    },
+    OwnedDir {
+        root: "gates",
+        layout: Layout::Flat,
+    },
 ];
 
 /// relearn-owned fixed single-file targets. Each has exactly one path, so an
@@ -693,6 +818,7 @@ fn scan_orphans(
 /// Recursively collect regular files under `dir` into `out`. A missing directory
 /// is simply empty, not an error — an output root need not contain every target.
 fn collect_files(dir: &Path, out: &mut Vec<PathBuf>) -> Result<(), VerifyError> {
+    // Links are not followed: `file_type` is the entry's own.
     let entries = match fs::read_dir(dir) {
         Ok(entries) => entries,
         Err(source) if source.kind() == ErrorKind::NotFound => return Ok(()),
@@ -819,12 +945,17 @@ fn sha256_hex(bytes: &[u8]) -> String {
     out
 }
 
-/// Whether `bytes` contains the generated-by marker anywhere. Byte-level (not
-/// UTF-8) so a non-text or invalid-UTF-8 existing file is simply treated as
-/// unversioned (marker absent → refuse), never a read error.
+/// Whether a line of `bytes` opens with the generated-by marker, which is where
+/// the renderer puts it. A sentence that quotes the marker is a person's text and
+/// not a licence to overwrite the file. Byte-level (not UTF-8) so a non-text or
+/// invalid-UTF-8 existing file is simply treated as unversioned (marker absent →
+/// refuse), never a read error.
 fn contains_marker(bytes: &[u8]) -> bool {
-    let marker = GENERATED_MARKER.as_bytes();
-    bytes.windows(marker.len()).any(|window| window == marker)
+    bytes.split(|b| *b == b'\n').any(|line| {
+        line.strip_prefix(SHELL_COMMENT.as_bytes())
+            .unwrap_or(line)
+            .starts_with(GENERATED_MARKER.as_bytes())
+    })
 }
 
 #[cfg(test)]

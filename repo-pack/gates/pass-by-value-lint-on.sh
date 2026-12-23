@@ -59,11 +59,13 @@ collect() {
   (
     cd "$1" || exit 1
     git ls-files -z | tr '\0' '\n' > "$work/paths.nl" || exit 1
-    grep -E -- "$RL_FILES" "$work/paths.nl" > "$work/scoped" || true
+    grep -E -- "$RL_FILES" "$work/paths.nl" > "$work/scoped"
+    [ $? -le 1 ] || exit 1
     if [ -n "$RL_EXCLUDE" ]; then
-      grep -vE -- "$RL_EXCLUDE" "$work/scoped" > "$work/kept" || true
+      grep -vE -- "$RL_EXCLUDE" "$work/scoped" > "$work/kept"
+      [ $? -le 1 ] || exit 1
     else
-      cp "$work/scoped" "$work/kept"
+      cp "$work/scoped" "$work/kept" || exit 1
     fi
     while IFS= read -r p; do
       [ -f "$p" ] || continue
@@ -88,7 +90,7 @@ toml && (table == "[lints.clippy]" || table == "[workspace.lints.clippy]" || tab
   n = split(inner, parts, ",")
   for (i = 1; i <= n; i++) { x = parts[i]; gsub(/[ \t]/, "", x); if (x != "") print p "\t" x "\t" level }
 }
-' "$p"
+' "./$p" || exit 1
     done < "$work/kept"
   )
 }
@@ -125,4 +127,4 @@ printf '%s finding(s) in %s:\n' "$count" "$root"
 sed 's/^/  /' "$work/findings"
 exit 1
 
-# <!-- relearn:generated v0.1.0 sha256=48fad6c5c46a728fa66269cc40a9b26f8f2f0574e9c55dd541e6b7279bd62564 rules=R:borrow-in-signatures -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.1.0 sha256=88a801de21f59a0da483dceb2fdadb44a0dc933b58e5afad066ee31d7dc81ca6 rules=R:borrow-in-signatures -- DO NOT EDIT; regenerate with `relearn build` -->

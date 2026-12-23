@@ -5,7 +5,7 @@ error_class = "Creating a file whose name differs from an existing one only by c
 home = { kind = "global" }
 created = "2026-07-20"
 origin = "mined"
-status = { kind = "graduated", to = "hook:no-case-collision", date = "2026-07-21" }
+status = { kind = "partial", by = "hook:no-case-collision + pack-test:names-differ-by-more-than-case", uncovered = "a folder whose name differs only by case, a non-ASCII or normalised twin at the write, and a file made by a shell command, git or another tool, until it is tracked and the pack test runs", date = "2026-12-23" }
 incident = "Ferridis, 2026-07-20: the code architecture and its decisions log were written to ARCHITECTURE.md while a public design document architecture.md already existed. On ext4 these are two files; on NTFS they are one, and the repository syncs between both, so case-insensitive semantics are the binding constraint. Resolved by merging the code architecture into the existing file as a section rather than keeping a colliding name. Graduated the same day to hooks/no-case-collision.sh, which blocks the collision deterministically at Write time. Ported into this library 2026-08-25 with its graduated status intact, so the annotation names the control that now holds it."
 published_incident = "Two files were created whose names differed only in case: a design document written in lower case, and a code-architecture document written in upper. On a case-sensitive filesystem these are two files; on a case-insensitive one they are a single file that silently takes whichever content was written last. The repository synchronised between both kinds, so the case-insensitive semantics were the binding constraint and one document was quietly overwriting the other. Resolved by merging the two rather than keeping a colliding name, and the class was later closed by a write-time check that refuses a name differing only in case from an existing one."
 
@@ -50,9 +50,8 @@ docs/README.md   new: a second file where case matters, the same file where it d
 * **Check before writing, because the authoring machine shows nothing.** There both files exist
   and everything looks correct. The collision appears only after a sync, as content that vanished
   with no diff and no error to attribute it to.
-* **Check by hand on every path the hook does not see.** This rule has graduated: a write-time
-  hook now blocks the collision deterministically, so the instruction layer no longer carries it
-  on that path. It still applies to every other creation path: a shell redirect, a git operation,
-  another tool. That is why the guidance is kept rather than retired.
+* **Check by hand on every path the hook does not see.** A write-time hook blocks a new file whose
+  name differs from a sibling's in ASCII case. It does not see a shell redirect, a git operation,
+  another tool, a new folder, or two spellings of one accented letter.
 
 Failure-mode check: **does this folder already hold this name in another case or normalisation?**

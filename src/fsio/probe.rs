@@ -8,6 +8,8 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use super::loops_back;
+
 use crate::rule::WorkspaceChange;
 
 /// Directories a workspace comparison never descends into: the arm's own
@@ -65,7 +67,8 @@ fn tree(root: &Path) -> Result<BTreeMap<String, Vec<u8>>, ProbeReadError> {
             };
             let path = entry.path();
             if path.is_dir() {
-                if !(prefix.is_empty() && NOT_THE_WORK.contains(&name.as_str())) {
+                let skipped = prefix.is_empty() && NOT_THE_WORK.contains(&name.as_str());
+                if !skipped && !loops_back(&path) {
                     stack.push((path, rel));
                 }
             } else {

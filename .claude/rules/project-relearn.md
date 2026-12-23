@@ -38,7 +38,7 @@ Failure-mode check: **can a reader act on this rule from its title and its bold 
 
 ## A generator never overwrites content it did not generate [R:generate-guards-unversioned]
 
-> Partly held by type:house_types::Plan + lint:clippy::disallowed_methods[std::fs::write] where the controls pack is installed; whether a generator that is a script, or in another language, checks the marker before it writes is held by this instruction alone, and without the pack so is the whole rule.
+> Partly enforced by test:refuses_to_clobber_a_file_lacking_the_marker, and by type:house_types::Plan + lint:clippy::disallowed_methods[std::fs::write] where the controls pack is installed; whether a generator that is a script, or in another language, checks the marker before it writes is held by this instruction alone.
 
 A generator that writes into a directory shared with hand-authored files must never overwrite a file it
 did not itself generate.
@@ -55,6 +55,8 @@ Failure-mode check: **if a person had written a file at this path by hand, what 
 it?**
 
 ## Order by an explicit rank, not an incidental string sort [R:order-by-explicit-rank]
+
+> Partly enforced by test:home_rank_orders_general_before_specific + test:pokes_are_ordered_by_rank_then_tag; an order that a new emitter, report or script gives its own output is held by this instruction alone.
 
 Sorting by a string field gives an order, and it is the alphabet's. Three layers, meant to run from
 general to specific:
@@ -73,4 +75,4 @@ printf '%s\n' global domain-rust project-x | sort
 
 Failure-mode check: **if one of these names were changed, would the order change with it?**
 
-<!-- relearn:generated v0.1.0 sha256=6e56601a3aee4030ca588e72fd0a68f1f346bb86bc32ae22eda4de24a0a81ecf rules=R:a-rule-is-example-actions-and-check,R:generate-guards-unversioned,R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=351b9e95845bdb007843f420d0e4be30d89be75121d41161be1c415ff8df07a3 rules=R:a-rule-is-example-actions-and-check,R:generate-guards-unversioned,R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -43,6 +43,7 @@ hits="$(printf '%s\n' "$new" | grep -nE -- "$pattern")"
 case $? in 0) ;; 1) exit 0 ;; *) fail "grep could not read the pattern" ;; esac
 # A line carrying 'allow:counted-heading' is a deliberate, marked exception.
 hits="$(printf '%s\n' "$hits" | grep -vF -- 'allow:counted-heading')"
+case $? in 0 | 1) ;; *) fail "grep could not read the exception marker" ;; esac
 [ -n "$hits" ] || exit 0
 
 context="$(
@@ -53,4 +54,4 @@ context="$(
 jq -n --arg c "$context" '{hookSpecificOutput:{hookEventName:"PreToolUse",additionalContext:$c}}' || fail "jq could not build the warning"
 exit 0
 
-# <!-- relearn:generated v0.1.0 sha256=a4854b1eced7dfdbd6f10d709a3244897e7392d579266957cdaafaa23ac2917f rules=R:revision-integrity -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.1.0 sha256=7b19303e3df6d66785371d858fa7739b3d3d4d029c09767b3e929c2a7d91f6a4 rules=R:revision-integrity -- DO NOT EDIT; regenerate with `relearn build` -->

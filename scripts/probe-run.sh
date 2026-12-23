@@ -150,7 +150,7 @@ self_test() {
                 diff) got=$(relearn probe judge --rules "$rules" --tag "$tag" \
                     --fixture "$dir/workspace" --workspace "$dir/cases/$expect") ;;
                 run)
-                    tmp=$(mktemp -d)
+                    tmp=$(mktemp -d) || { echo "FAIL: no scratch directory"; return 1; }
                     cp -r "$dir/cases/$expect/." "$tmp/"
                     bash "$dir/check.sh" "$tmp" "$dir/workspace" 2> /dev/null
                     rc=$?

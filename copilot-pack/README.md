@@ -9,7 +9,7 @@ as custom instructions. Download this folder, copy one file into your repository
 copilot-pack/
 ├── README.md                          this file
 └── .github/
-    └── copilot-instructions.md        467 rules, 16195 lines — the instruction file
+    └── copilot-instructions.md        467 rules, 16196 lines — the instruction file
 ```
 
 The instruction file is **generated** by `relearn build --targets copilot` from the
@@ -51,9 +51,9 @@ nothing read them: this table said 27 / 18 / 7 for long enough to sum to 52 whil
 line above it said 57, and the `domain-low-latency` layer was missing from it altogether.
 **Since 2026-09-13 `tests/pack_counts.rs` checks the two above the table** — the
 instruction file's rule count and its line count — against the generated file, and it
-caught this page claiming 83 rules against 84 on 2026-09-19. The per-layer breakdown in
-the table is **still unchecked**, because no single generated file holds it. For that one,
-`grep -c '^home = ' ../rules/*.md` grouped by home is the reading that cannot rot.
+caught this page claiming 83 rules against 84 on 2026-09-19. **Since 2026-12-23 it also
+counts the table's rows and each "All N are included" line below** against the homes that
+the rules in [`rules/`](../rules) declare.
 `[R:doc-currency]` `[R:signal-needs-a-consequence]`
 
 ### The repository discipline
@@ -511,14 +511,13 @@ step 2 above is the first place to look.
 ## Three things to know
 
 **Do not hand-edit the instruction file.** It ends with a
-`<!-- relearn:generated … sha256=… -->` trailer. The generator refuses to overwrite a
-file whose hash does not match, so an edit here turns the next regeneration into a
-conflict, and the edit itself is invisible to the rule library — it will be silently
-reverted the next time anyone rebuilds. Change the rule in `rules/<tag>.md`, rebuild,
+`<!-- relearn:generated … sha256=… -->` trailer. `relearn verify`
+reports a file whose hash does not match, but a rebuild writes over it: the edit is
+invisible to the rule library and is silently reverted. Change the rule in `rules/<tag>.md`, rebuild,
 re-copy.
 
-**Some rules describe an enforcement that does not exist outside this project.** Eight
-rules are marked *graduated* as of 2026-09-12, and each says its guarantee has moved to
+**Some rules describe an enforcement that does not exist outside this project.** Some
+rules are marked *graduated*, and each says its guarantee has moved to
 a stronger control — a write-time hook in the rule author's own agent configuration, or
 a test or gate inside another of their repositories. In any other environment that
 control does not exist, and the note reads as a reason to relax an instruction which is

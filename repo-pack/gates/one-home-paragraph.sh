@@ -53,22 +53,25 @@ collect() {
   (
     cd "$1" || exit 1
     git ls-files -z | tr '\0' '\n' > "$work/paths.nl" || exit 1
-    grep -E -- "$RL_FILES" "$work/paths.nl" > "$work/scoped" || true
+    grep -E -- "$RL_FILES" "$work/paths.nl" > "$work/scoped"
+    [ $? -le 1 ] || exit 1
     if [ -n "$RL_EXCLUDE" ]; then
-      grep -vE -- "$RL_EXCLUDE" "$work/scoped" > "$work/kept" || true
+      grep -vE -- "$RL_EXCLUDE" "$work/scoped" > "$work/kept"
+      [ $? -le 1 ] || exit 1
     else
-      cp "$work/scoped" "$work/kept"
+      cp "$work/scoped" "$work/kept" || exit 1
     fi
     while IFS= read -r p; do
       [ -f "$p" ] || continue
-      grep -qI '' "$p" || continue
+      grep -qI '' -- "$p"
+      case $? in 0) ;; 1) continue ;; *) exit 1 ;; esac
       RL_PATH="$p" awk '
 BEGIN { p = ENVIRON["RL_PATH"] }
 { gsub(/[ \t\r\f\v]+/, " "); sub(/^ /, ""); sub(/ $/, "") }
 $0 == "" { if (para != "") print p "\t" para; para = ""; next }
 { para = (para == "") ? $0 : para " " $0 }
 END { if (para != "") print p "\t" para }
-' "$p"
+' "./$p" || exit 1
     done < "$work/kept"
   )
 }
@@ -101,4 +104,4 @@ printf '%s finding(s) in %s:\n' "$count" "$root"
 sed 's/^/  /' "$work/findings"
 exit 0
 
-# <!-- relearn:generated v0.1.0 sha256=df8d50de08ca114a9e8fe8e8398f3dc9305fc6f5fa193e01c716f4129abee52b rules=R:one-home-per-rule -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.1.0 sha256=0e6a87e3e1538479c5e890c816818e8dba7eeef665941a959b2730c2c8d84e52 rules=R:one-home-per-rule -- DO NOT EDIT; regenerate with `relearn build` -->

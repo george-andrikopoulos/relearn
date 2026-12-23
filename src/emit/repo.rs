@@ -214,7 +214,7 @@ top="$(git rev-parse --show-toplevel 2>/dev/null)" || disarmed "this is not a gi
 cd "$top" || disarmed "the checkout's top level cannot be entered"
 work="$(mktemp -d)" || disarmed "no scratch directory"
 trap 'rm -rf "$work"' EXIT
-git diff --cached --name-only -z --diff-filter=ACMR > "$work/staged" \
+git diff --cached --name-only -z --diff-filter=ACMRT > "$work/staged" \
   || disarmed "git could not list the staged paths"
 blocked=0
 
@@ -306,7 +306,8 @@ fn commit_function(name: &str, tag: &RuleTag, d: &Detector, engine: &CommitEngin
                 let _ = writeln!(
                     s,
                     "    # A line whose first non-blank text is {} is a comment, not code.\n\
-                     \x20   hits=\"$(printf '%s\\n' \"$hits\" | grep -vE -- {})\"",
+                     \x20   hits=\"$(printf '%s\\n' \"$hits\" | grep -vE -- {})\"\n\
+                     \x20   case $? in 0 | 1) ;; *) disarmed \"$name: grep could not read the comment prefix\" ;; esac",
                     sh_quote(comment.as_str()),
                     sh_quote(&format!(
                         "^[0-9]+:[[:space:]]*{}",
@@ -318,7 +319,8 @@ fn commit_function(name: &str, tag: &RuleTag, d: &Detector, engine: &CommitEngin
                 let _ = writeln!(
                     s,
                     "    # A line carrying {0} is a deliberate, marked exception.\n\
-                     \x20   hits=\"$(printf '%s\\n' \"$hits\" | grep -vF -- {0})\"",
+                     \x20   hits=\"$(printf '%s\\n' \"$hits\" | grep -vF -- {0})\"\n\
+                     \x20   case $? in 0 | 1) ;; *) disarmed \"$name: grep could not read the exception marker\" ;; esac",
                     sh_quote(allow.as_str())
                 );
             }
@@ -685,13 +687,19 @@ collect() {
     git ls-files -z > "$work/paths" || exit 1
     git -c core.attributesFile="$work/empty" check-attr -z --stdin text eol \
       < "$work/paths" > "$work/attrs" || exit 1
+    # Only what is a file here: a tracked path may be deleted, or a submodule.
+    # Then every one of them must be read, or this exits 1. The "./" is for a
+    # name holding "=", which awk would take as an assignment.
+    while IFS= read -r -d '' p; do
+      if [ -f "$p" ]; then printf './%s\0' "$p"; fi
+    done < "$work/paths" > "$work/present"
     : > "$work/first"
-    if [ -s "$work/paths" ]; then
-      xargs -0 awk 'FNR == 1 { l = $0; gsub(/[\t\r]/, "", l); print FILENAME "\t" l; nextfile }' \
-        < "$work/paths" > "$work/first" 2>/dev/null
+    if [ -s "$work/present" ]; then
+      xargs -0 awk 'FNR == 1 { l = $0; gsub(/[\t\r]/, "", l); print substr(FILENAME, 3) "\t" l; nextfile }' \
+        < "$work/present" > "$work/first" || exit 1
     fi
-    tr '\0' '\n' < "$work/paths" > "$work/paths.nl"
-    tr '\0' '\n' < "$work/attrs" > "$work/attrs.nl"
+    tr '\0' '\n' < "$work/paths" > "$work/paths.nl" || exit 1
+    tr '\0' '\n' < "$work/attrs" > "$work/attrs.nl" || exit 1
     awk '
 BEGIN { FS = "\t" }
 FILENAME == ARGV[1] { first[$1] = $2; next }
@@ -718,11 +726,13 @@ collect() {
   (
     cd "$1" || exit 1
     git ls-files -z | tr '\0' '\n' > "$work/paths.nl" || exit 1
-    grep -E -- "$RL_FILES" "$work/paths.nl" > "$work/scoped" || true
+    grep -E -- "$RL_FILES" "$work/paths.nl" > "$work/scoped"
+    [ $? -le 1 ] || exit 1
     if [ -n "$RL_EXCLUDE" ]; then
-      grep -vE -- "$RL_EXCLUDE" "$work/scoped" > "$work/kept" || true
+      grep -vE -- "$RL_EXCLUDE" "$work/scoped" > "$work/kept"
+      [ $? -le 1 ] || exit 1
     else
-      cp "$work/scoped" "$work/kept"
+      cp "$work/scoped" "$work/kept" || exit 1
     fi
     while IFS= read -r p; do
       [ -f "$p" ] || continue
@@ -747,7 +757,7 @@ toml && (table == "[lints.clippy]" || table == "[workspace.lints.clippy]" || tab
   n = split(inner, parts, ",")
   for (i = 1; i <= n; i++) { x = parts[i]; gsub(/[ \t]/, "", x); if (x != "") print p "\t" x "\t" level }
 }
-' "$p"
+' "./$p" || exit 1
     done < "$work/kept"
   )
 }
@@ -761,22 +771,25 @@ collect() {
   (
     cd "$1" || exit 1
     git ls-files -z | tr '\0' '\n' > "$work/paths.nl" || exit 1
-    grep -E -- "$RL_FILES" "$work/paths.nl" > "$work/scoped" || true
+    grep -E -- "$RL_FILES" "$work/paths.nl" > "$work/scoped"
+    [ $? -le 1 ] || exit 1
     if [ -n "$RL_EXCLUDE" ]; then
-      grep -vE -- "$RL_EXCLUDE" "$work/scoped" > "$work/kept" || true
+      grep -vE -- "$RL_EXCLUDE" "$work/scoped" > "$work/kept"
+      [ $? -le 1 ] || exit 1
     else
-      cp "$work/scoped" "$work/kept"
+      cp "$work/scoped" "$work/kept" || exit 1
     fi
     while IFS= read -r p; do
       [ -f "$p" ] || continue
-      grep -qI '' "$p" || continue
+      grep -qI '' -- "$p"
+      case $? in 0) ;; 1) continue ;; *) exit 1 ;; esac
       RL_PATH="$p" awk '
 BEGIN { p = ENVIRON["RL_PATH"] }
 { gsub(/[ \t\r\f\v]+/, " "); sub(/^ /, ""); sub(/ $/, "") }
 $0 == "" { if (para != "") print p "\t" para; para = ""; next }
 { para = (para == "") ? $0 : para " " $0 }
 END { if (para != "") print p "\t" para }
-' "$p"
+' "./$p" || exit 1
     done < "$work/kept"
   )
 }
