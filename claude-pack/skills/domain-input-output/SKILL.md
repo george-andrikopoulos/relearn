@@ -23,6 +23,9 @@ With a writer that always takes 0 bytes, the loop without the line was still at 
 
 * **Use the function that knows this**: `write_all`, `read_exact`, `read_to_end`, `io::copy`. In Go use
   `io.ReadFull` and `io.Copy`. Write the loop only where they do not fit.
+* **In Go, a `Read` that gives `0, nil` is not the end.** Only `io.EOF` is. A loop that stopped at zero got `ab`
+  from a reader that `io.ReadAll` read as `abcd`.
+* **On a datagram socket, zero is an empty packet.** The next read gave the next packet.
 * **In your own loop, handle three cases**: an error, zero, and a count.
 * **Name the end by what you expected.** In the middle of a record it is `UnexpectedEof`. At its start it is
   the normal end.
@@ -113,7 +116,9 @@ the same with posix_fallocate                      "No space left on device", be
 map an empty file                                  mmap: Invalid argument
 ```
 
-* **Reserve the space before you write through a mapping**: `posix_fallocate`, not `ftruncate`. Test its result.
+* **Reserve the space before you write through a mapping**: `posix_fallocate`, not `ftruncate`. Compare its
+  result with 0. It returns the error number and leaves `errno` alone: on a full disk it gave 28, so `< 0` is
+  never true.
   `ftruncate` makes a file with holes, and the disk is asked for blocks only when you write.
 * **Map only files that nobody shortens.** Your writer makes a new file and renames it into place. Then the old
   mapping keeps the old file.
@@ -226,4 +231,4 @@ Failure-mode check: **what does this do when the input is exactly one block long
 
 Pages from a service that names the next page are `[R:a-list-comes-in-pages]`.
 
-<!-- relearn:generated v0.1.0 sha256=1acb4838a436233c166d8181ddfc3ef4b8c2d51edf35809b760c081726e3ca1f rules=R:a-count-of-zero-ends-the-loop,R:a-hash-map-has-no-order,R:a-key-marks-where-each-part-ends,R:a-mapped-file-can-shrink,R:a-path-prefix-ends-at-a-separator,R:nested-input-has-a-depth-limit,R:the-last-block-can-be-full -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=ed18a4eef96fdadbb8e835ea58c482162bc27c5989e5bf81aceb4f379ce3f444 rules=R:a-count-of-zero-ends-the-loop,R:a-hash-map-has-no-order,R:a-key-marks-where-each-part-ends,R:a-mapped-file-can-shrink,R:a-path-prefix-ends-at-a-separator,R:nested-input-has-a-depth-limit,R:the-last-block-can-be-full -- DO NOT EDIT; regenerate with `relearn build` -->

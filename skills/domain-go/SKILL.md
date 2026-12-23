@@ -347,7 +347,8 @@ t == t.Round(0)        // false: only the monotonic reading went
 Run on Go 1.27.
 
 * **Use `Equal`, `Before`, `After` or `Compare`.** Use `IsZero` for "not set".
-* **Make a map key from `t.UnixNano()`**, or from `t.UTC().Round(0)`. A lookup with `t.UTC()` missed the entry
+* **Make a map key from `t.UTC().Round(0)`**, or from `t.UnixNano()` for years 1678 to 2262. Outside them, the
+  zero time included, the number wraps. A lookup with `t.UTC()` missed the entry
   stored under `t`.
 * **Look for hidden comparisons**: `==` on a struct that holds a time, `reflect.DeepEqual`, a generic
   `comparable`, an `any` compared with an `any`. hugo's template functions had the last one, and the first
@@ -824,4 +825,4 @@ directive to fix it.
 Failure-mode check, for every closure created in a loop: **which `go` version does this
 module's go.mod declare?**
 
-<!-- relearn:generated v0.1.0 sha256=65be6c1bc16ffd9548c5f45773d0d4ddfd3c02c30efa941d374b11ba9a9be038 rules=R:a-context-is-passed-and-honoured,R:a-duration-keeps-its-unit,R:a-failed-step-releases-what-came-before,R:a-loop-exit-names-what-it-leaves,R:a-loop-that-ends-is-asked-why,R:a-nil-pointer-in-an-interface-is-not-nil,R:a-panic-stays-inside-its-package,R:a-pooled-buffer-is-not-yours-after-put,R:a-slice-shares-its-backing-array,R:a-time-is-compared-with-equal,R:a-trim-takes-a-set-of-characters,R:a-zero-value-is-a-state,R:an-empty-string-splits-into-one-element,R:an-integer-conversion-wraps-silently,R:an-iota-constant-is-not-a-closed-set,R:defer-runs-when-the-function-returns,R:every-error-is-checked-and-wrapped,R:every-goroutine-has-a-way-to-stop,R:filepath-is-for-this-machine-only,R:only-the-sender-closes-a-channel,R:shared-state-is-locked-or-owned,R:the-go-compiler-is-not-the-whole-checker,R:the-go-directive-decides-loop-semantics -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=ad9b8cf4fec2e217934404b418309db878f1f6a8d0b76b57b5e41364c2a3a3b9 rules=R:a-context-is-passed-and-honoured,R:a-duration-keeps-its-unit,R:a-failed-step-releases-what-came-before,R:a-loop-exit-names-what-it-leaves,R:a-loop-that-ends-is-asked-why,R:a-nil-pointer-in-an-interface-is-not-nil,R:a-panic-stays-inside-its-package,R:a-pooled-buffer-is-not-yours-after-put,R:a-slice-shares-its-backing-array,R:a-time-is-compared-with-equal,R:a-trim-takes-a-set-of-characters,R:a-zero-value-is-a-state,R:an-empty-string-splits-into-one-element,R:an-integer-conversion-wraps-silently,R:an-iota-constant-is-not-a-closed-set,R:defer-runs-when-the-function-returns,R:every-error-is-checked-and-wrapped,R:every-goroutine-has-a-way-to-stop,R:filepath-is-for-this-machine-only,R:only-the-sender-closes-a-channel,R:shared-state-is-locked-or-owned,R:the-go-compiler-is-not-the-whole-checker,R:the-go-directive-decides-loop-semantics -- DO NOT EDIT; regenerate with `relearn build` -->

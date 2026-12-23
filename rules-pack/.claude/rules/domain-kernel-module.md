@@ -9,7 +9,7 @@ paths:
 
 ## Declare the byte order of each field from the wire or the disk [R:a-field-from-the-wire-declares-its-byte-order]
 
-> Written down from Commits ovpn-dco 3e9e3ef, fd3dac4; drbd 47916511; zfs 9f3950433, diffs read; drbd 1dff27a5, 08d8689c and 886336dc, titles only -- read 2026-12-23.
+> Written down from Commits ovpn-dco 3e9e3ef, fd3dac4; drbd 47916511; linux-apfs-rw a7bfd1c; linux-exfat-oot 01a7b8c; drbd 1dff27a5, 08d8689c, 886336dc; zfs 9f3950433, diffs read -- read 2026-12-23.
 
 A plain `u32` does not say in which order its bytes are. x86 and most arm64 machines are little-endian, so two
 of them agree with each other and are both wrong.
@@ -423,7 +423,7 @@ The Rust side of a size computed from foreign numbers is `[R:a-returned-length-i
 
 ## Allocate without file-system reclaim under a lock that reclaim can take [R:an-allocation-under-a-reclaim-lock-does-no-reclaim]
 
-> Written down from Commits zfs 1e9231ada, 0f8a1105e; lustre e6360b7a1, 7ebc1fce1; linux-exfat-oot 3071e02; drbd 77973dbd, diffs read; drbd ec013939, message read -- read 2026-12-23.
+> Written down from Commits zfs 1e9231ada, 0f8a1105e; lustre e6360b7a1, 7ebc1fce1; linux-exfat-oot 3071e02, diffs read -- read 2026-12-23.
 
 When memory is low, `GFP_KERNEL` frees some before it returns: it runs shrinkers and evicts inodes, in your own
 thread. If those need the lock that you hold, the thread waits for itself.
@@ -434,8 +434,11 @@ p = kmalloc(4096, GFP_KERNEL);                /* may run the shrinker */
 
 mutex_lock(&cache_lock);
 flags = memalloc_nofs_save();
-p = kmalloc(4096, GFP_KERNEL);                /* no file-system reclaim until the restore */
+p = kmalloc(4096, GFP_KERNEL);                /* reclaim still runs, now without __GFP_FS */
 memalloc_nofs_restore(flags);
+
+if (!(sc->gfp_mask & __GFP_FS))               /* the shrinker needs this, or the second form hangs too */
+        return SHRINK_STOP;
 ```
 
 ```text
@@ -445,6 +448,9 @@ second form:           silent
 ```
 
 * **Allocate before you take the lock.** Then the question does not arise.
+* **Test `sc->gfp_mask` in your shrinker, or take the lock there with `mutex_trylock`.** The mark does not stop
+  shrinkers, it only tells them. On 7.0.14, with memory full and the region marked, a shrinker without the test
+  ran 23 times in the thread that held the lock. Lockdep is silent about that, because it trusts the mask.
 * **Mark the region, not the call**: `memalloc_nofs_save` in a file system, `memalloc_noio_save` in a block
   driver. It also covers what the functions you call allocate. A `GFP_NOFS` on one call does not.
 * **Mark the threads and callbacks that reclaim itself needs**, such as writeback workers.
@@ -565,7 +571,8 @@ struct one, _IOW           ENOTTY            ok
 ```
 
 * **Use only `__u32`, `__s32`, `__aligned_u64` and the like**, and order the fields so that no hole appears.
-* **Carry a pointer as `__aligned_u64`**, and open it with `u64_to_user_ptr`.
+* **Carry a pointer as `__aligned_u64`**, and open it with `u64_to_user_ptr`. Fill it with
+  `(uintptr_t)p`. A direct cast to `__u64` with `gcc -m32` extends the sign, so a high address comes out wrong.
 * **Set `.compat_ioctl = compat_ptr_ioctl`** when every structure has one layout. No other code is needed.
 * **Hold it with an assertion** in the shared header: `_Static_assert(sizeof(struct one) == 16, "ABI")`. Compile
   it with `-m32` and without.
@@ -789,4 +796,4 @@ The choice of lock for each context is `[R:a-spinlock-disables-every-context-tha
 
 The kernel that reports this class is `[R:a-module-is-tested-on-a-debug-kernel]`.
 
-<!-- relearn:generated v0.1.0 sha256=8fd759f57a83ad3b2c67bbb108a91f67e4652183917f68396c4aab52872550fe rules=R:a-field-from-the-wire-declares-its-byte-order,R:a-gpl-only-symbol-needs-a-gpl-module,R:a-large-local-does-not-fit-the-kernel-stack,R:a-message-on-a-hot-path-is-rate-limited,R:a-module-is-built-by-its-target-kernels-tree,R:a-module-is-signed-for-the-kernel-that-enforces-it,R:a-module-is-tested-on-a-debug-kernel,R:a-spinlock-disables-every-context-that-takes-it,R:a-struct-for-user-space-is-zeroed-first,R:a-user-pointer-is-copied-once-and-checked,R:an-allocation-from-a-count-uses-the-checked-helpers,R:an-allocation-under-a-reclaim-lock-does-no-reclaim,R:an-error-pointer-is-tested-with-is-err,R:an-in-kernel-api-is-checked-per-release,R:an-ioctl-struct-is-the-same-for-32-bit,R:every-return-gives-back-the-lock,R:exit-waits-for-everything-init-started,R:init-unwinds-in-reverse-what-it-did,R:jiffies-are-compared-with-time-after,R:nothing-sleeps-in-atomic-context -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=1f9c42792210a2ff2d8adba52069a209ed1953b6112099cad95ef7c991f4f938 rules=R:a-field-from-the-wire-declares-its-byte-order,R:a-gpl-only-symbol-needs-a-gpl-module,R:a-large-local-does-not-fit-the-kernel-stack,R:a-message-on-a-hot-path-is-rate-limited,R:a-module-is-built-by-its-target-kernels-tree,R:a-module-is-signed-for-the-kernel-that-enforces-it,R:a-module-is-tested-on-a-debug-kernel,R:a-spinlock-disables-every-context-that-takes-it,R:a-struct-for-user-space-is-zeroed-first,R:a-user-pointer-is-copied-once-and-checked,R:an-allocation-from-a-count-uses-the-checked-helpers,R:an-allocation-under-a-reclaim-lock-does-no-reclaim,R:an-error-pointer-is-tested-with-is-err,R:an-in-kernel-api-is-checked-per-release,R:an-ioctl-struct-is-the-same-for-32-bit,R:every-return-gives-back-the-lock,R:exit-waits-for-everything-init-started,R:init-unwinds-in-reverse-what-it-did,R:jiffies-are-compared-with-time-after,R:nothing-sleeps-in-atomic-context -- DO NOT EDIT; regenerate with `relearn build` -->

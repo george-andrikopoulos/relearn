@@ -5,9 +5,9 @@ error_class = "Counting attempts against a setting that is called retries, or te
 home = { kind = "domain", name = "go-service" }
 created = "2026-12-23"
 origin = "codified"
-source = "Commits franz-go d0cb921; rqlite 18bf670; cilium d8f4bebcbc -- read 2026-12-23"
+source = "Commits franz-go d0cb921; rqlite 18bf670; cpython e64395e8eb; authentik aa209efa9 -- read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Three Go projects had fixed it. In franz-go a limit of one retry gave no retry at all."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Two Go projects, CPython and authentik had fixed it. In franz-go a limit of one retry gave no retry at all."
 +++
 
 ```go

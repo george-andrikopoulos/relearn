@@ -24,6 +24,9 @@ With a writer that always takes 0 bytes, the loop without the line was still at 
 
 * **Use the function that knows this**: `write_all`, `read_exact`, `read_to_end`, `io::copy`. In Go use
   `io.ReadFull` and `io.Copy`. Write the loop only where they do not fit.
+* **In Go, a `Read` that gives `0, nil` is not the end.** Only `io.EOF` is. A loop that stopped at zero got `ab`
+  from a reader that `io.ReadAll` read as `abcd`.
+* **On a datagram socket, zero is an empty packet.** The next read gave the next packet.
 * **In your own loop, handle three cases**: an error, zero, and a count.
 * **Name the end by what you expected.** In the middle of a record it is `UnexpectedEof`. At its start it is
   the normal end.

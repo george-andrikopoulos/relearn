@@ -233,6 +233,9 @@ The empty file was made on Rust 1.96.
   return it or an error, and none of them ends the process.
 * **Look for exits in libraries.** clap's `parse()` and `Error::exit()` end the process. Call `try_parse()`,
   print the error, and return its `exit_code()`. sccache lost a profile through `--version`.
+* **With tokio, a blocked thread holds up the return.** After a read of `tokio::io::stdin()` was given up,
+  `main` returned only when the input closed, 4 s later. Drop your own values, then call
+  `Runtime::shutdown_background`.
 * **If an early exit cannot be avoided, flush first**: standard output, the log writer, and any guard of
   `tracing_appender`.
 * **Forbid it with `clippy::exit`**, which is off by default. It allows the call in `main` itself.
@@ -262,8 +265,9 @@ failed item did not reach it.
 
 * **Use `map`, and collect or sum into a `Result`.** It stops at the first error. `try_fold` does the same
   with a state.
-* **Read with `read_to_end`, `io::copy` or `match`.** `while let Ok(n) = r.read(..)` ends in the same way at
-  the end of the file and at an error. In a trial it returned 2 bytes and no error.
+* **Read with `read_to_end`, `io::copy` or `match`.** `while let Ok(n) = r.read(..)` takes an error
+  for the end: in a trial it returned 2 bytes and no error. At the real end `read` gives `Ok(0)`, so without a
+  `break` on zero the loop never ends (`[R:a-count-of-zero-ends-the-loop]`).
 * **If one bad item may be skipped, say so in the code**: a `match` that counts it and writes a log line with
   its name. Return the count with the result.
 * **Search for `.ok()?`, `.flatten()`, `filter_map(Result::ok)` and `if let Ok`** without an `else`. Ask of
@@ -357,7 +361,8 @@ Run on Rust 1.96. `foo-1.2.1` and `foo-1.2.2` both become `foo-1.2.json`, so one
 other.
 
 * **Use `with_extension` only to exchange an extension** that you know is there, such as `.rs` for `.d`.
-* **To add one, use `with_added_extension`** or build the name with `format!` before it becomes a path.
+* **To add one, use `with_added_extension`** (Rust 1.91),
+  or build the name with `format!` before it becomes a path.
 * **Expect dots in names that people or packages choose**: versions, domains, `my.package`, hashes with a
   suffix.
 * **The same holds for `file_stem` and `extension`.** The stem of `a.tar.gz` is `a.tar`, and the "extension" of
@@ -368,4 +373,4 @@ Failure-mode check: **what does this return for the name `app-1.2`?**
 
 Go's `filepath.Ext` cuts at the last dot too.
 
-<!-- relearn:generated v0.1.0 sha256=71686c56bb3d4febe3483e361b2d56df31896cbfeb7ca313b4e9de0fc1a89731 rules=R:a-canonical-path-is-for-comparing,R:a-closed-pipe-is-a-normal-end,R:a-comparator-is-a-total-order,R:a-path-is-not-a-string,R:a-refcell-borrow-ends-before-other-code-runs,R:a-string-is-cut-at-a-char-boundary,R:an-exit-runs-no-destructor,R:an-iterator-drops-the-errors-it-is-told-to-skip,R:an-unsigned-subtraction-checks-first,R:the-lowest-integer-has-no-positive,R:with-extension-cuts-at-the-last-dot -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=90adc46d99471ee1062aab026521dfc68f59fa6d7b77396493a3bc05295afc54 rules=R:a-canonical-path-is-for-comparing,R:a-closed-pipe-is-a-normal-end,R:a-comparator-is-a-total-order,R:a-path-is-not-a-string,R:a-refcell-borrow-ends-before-other-code-runs,R:a-string-is-cut-at-a-char-boundary,R:an-exit-runs-no-destructor,R:an-iterator-drops-the-errors-it-is-told-to-skip,R:an-unsigned-subtraction-checks-first,R:the-lowest-integer-has-no-positive,R:with-extension-cuts-at-the-last-dot -- DO NOT EDIT; regenerate with `relearn build` -->

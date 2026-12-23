@@ -24,6 +24,11 @@ of the author, where both are one disk.
   out of backups and listings.
 * **A fallback that copies is not a rename.** A reader can see half of the file. Copy to a temporary name beside
   the target, sync it, and rename that.
+* **Two mounts count as two, also of one disk.** Between two bind mounts with the same device number the rename
+  gave `EXDEV`. So do not compare `st_dev`: try the rename.
+* **A file that is itself a mount cannot be replaced.** A bind-mounted file, as containers use for
+  settings, gave `EBUSY`. Mount its folder.
+* **Set the mode before the rename.** `os.CreateTemp` makes the file 0600, and the target gets that.
 * **Do not hide the error.** `EXDEV`, or `ErrorKind::CrossesDevices`, says what is wrong. "File not found" sends
   people the wrong way.
 * **Remove what an interrupted run left behind**, at the start, by its name pattern.

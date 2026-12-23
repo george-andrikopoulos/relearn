@@ -5,9 +5,9 @@ error_class = "Declaring a header field from the network or the disk as u32 or u
 home = { kind = "domain", name = "kernel-module" }
 created = "2026-12-23"
 origin = "codified"
-source = "Commits ovpn-dco 3e9e3ef, fd3dac4; drbd 47916511; zfs 9f3950433, diffs read; drbd 1dff27a5, 08d8689c and 886336dc, titles only -- read 2026-12-23"
+source = "Commits ovpn-dco 3e9e3ef, fd3dac4; drbd 47916511; linux-apfs-rw a7bfd1c; linux-exfat-oot 01a7b8c; drbd 1dff27a5, 08d8689c, 886336dc; zfs 9f3950433, diffs read -- read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, and from a test run the same day. ovpn-dco and ZFS had repaired byte-order mistakes, and DRBD changed its headers to declared types. sparse was run on the example against the 7.0.14 tree."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, and from a test run the same day. ovpn-dco, exFAT, linux-apfs-rw and ZFS had repaired byte-order mistakes, sparse having found those of linux-apfs-rw, and DRBD changed its headers to declared types. sparse was run on the example against the 7.0.14 tree."
 +++
 
 A plain `u32` does not say in which order its bytes are. x86 and most arm64 machines are little-endian, so two

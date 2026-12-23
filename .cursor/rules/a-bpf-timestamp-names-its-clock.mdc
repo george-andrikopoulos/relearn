@@ -19,8 +19,9 @@ kernel   ktime_get_ns   ktime_get_boot_ns   event dated with ktime_get_ns   with
 7.0          3.4 s            10.9 s               7.6 s too early                 0.0 s
 ```
 
-* **Use `bpf_ktime_get_boot_ns` for a stamp that will become wall time**, or that is compared with a process
-  start time. The kernel has it from 5.8.
+* **Use `bpf_ktime_get_boot_ns` for a stamp that will become wall time**, or that is compared with the start
+  time in `/proc/PID/stat` or with `start_boottime`. The field `start_time` of a task is monotonic. The kernel
+  has the helper from 5.8.
 * **Convert with the same clock in user space.** The offset is `CLOCK_REALTIME - CLOCK_BOOTTIME`, both read
   with `clock_gettime`. For a monotonic stamp it is `CLOCK_REALTIME - CLOCK_MONOTONIC`.
 * **Take the offset again from time to time.** NTP moves CLOCK_REALTIME, and a suspend holds CLOCK_MONOTONIC
@@ -34,4 +35,4 @@ Failure-mode check: **if the machine slept for an hour before this event, what t
 
 A map or record shared by two programs is `[R:a-bpf-record-is-defined-once]`.
 
-<!-- relearn:generated v0.1.0 sha256=0918754537c0793e09a54ee78b949277344ac0de9dd68b2f70ead55a8719a63c rules=R:a-bpf-timestamp-names-its-clock -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=63bce21701f42acedc0298f2561616373f2b8a96bdb0463f290310dc38d46c7b rules=R:a-bpf-timestamp-names-its-clock -- DO NOT EDIT; regenerate with `relearn build` -->

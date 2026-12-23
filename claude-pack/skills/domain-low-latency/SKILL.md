@@ -7,7 +7,7 @@ description: "Engineering discipline for working in low-latency. Covers: attack 
 
 ## Size a per-CPU table by the highest possible CPU number, not by the count [R:a-cpu-number-is-not-below-the-cpu-count]
 
-> Written down from Commits bcc 7e0784d3, 8338b3a7; cilium/ebpf 9bd3c36, fbb9ed8; libbpf b85e83f; abseil f040e96b; folly 4e762598c, diffs read; dpdk be237f6438, message read -- read 2026-12-23.
+> Written down from Commits bcc 7e0784d3, 8338b3a7; cilium/ebpf 9bd3c36, fbb9ed8; libbpf b85e83f; abseil f040e96b; folly 4e762598c, diffs read -- read 2026-12-23.
 
 CPU numbers have gaps. A machine with an offline CPU has fewer CPUs than its highest number says, and a
 process in a cpuset may have two CPUs with the numbers 6 and 7.
@@ -21,7 +21,8 @@ process allowed on CPUs 6 and 7 of 12:
 ```
 
 * **Size a table that is indexed by CPU with the last number in `/sys/devices/system/cpu/possible`, plus one.**
-  libbpf has `libbpf_num_possible_cpus()`. The value of a per-CPU BPF map has that many entries as well.
+  `libbpf_num_possible_cpus()` counts them, which is the same as long as the list has no gap. The value of a
+  per-CPU BPF map has one entry for each possible CPU, in order.
 * **Read `possible` or `online` as a list of ranges**, such as `0,2-3`. Do not read it as a count.
 * **Go over the CPUs of the set, not from 0 to the count.** `perf_event_open` on an offline CPU gives `ENODEV`.
   Skip it, and keep the CPU number with the entry.
@@ -141,16 +142,16 @@ here, only an overload symptom waiting.
 
 ## Say that you sleep, use a full fence, then look at the queue again [R:a-sleeper-looks-again-after-it-says-it-sleeps]
 
-> Written down from Commits seastar 788c46cb; glommio 68552c2; liburing 744f415; disruptor 87ca6b9; tokio 7c8b8877, diffs read; scx ef5e1c2f, message read -- read 2026-12-23.
+> Written down from Commits seastar 788c46cb; glommio 68552c2; liburing 744f415; tokio 7c8b8877, diffs read; scx ef5e1c2f, message read -- read 2026-12-23.
 
 A producer skips the costly wake when nobody sleeps. That is two threads who each write one variable and read
 the other's. Without a full fence each may miss the other's write, and x86 does this too.
 
 ```rust
 // the consumer, before it sleeps           // the producer
-asleep.store(true, Relaxed);                work.store(true, Relaxed);
+asleep.store(true, Relaxed);                work.store(true, Release);
 fence(SeqCst);                              fence(SeqCst);
-if work.load(Relaxed) { return run(); }     if asleep.load(Relaxed) { wake(); }
+if work.load(Acquire) { return run(); }     if asleep.load(Relaxed) { wake(); }
 park();
 ```
 
@@ -163,11 +164,16 @@ the fence and the second look               passes              0
 
 * **Put a `SeqCst` fence between the store and the load on both sides.** Release and acquire do not order a
   store before a later load.
+* **Keep `Release` and `Acquire` on the work as well.** The fence settles who sees whom, not the item behind the
+  flag. With `Relaxed` on both, loom reported a concurrent read and write of the item.
+* **Use a wake that is remembered**: `unpark`, a semaphore, an eventfd. It can come after the second look and
+  before the park. A `notify_one` without the lock is lost there, and loom found the hang.
 * **Look at the work again after the flag is set.** The first look is only for speed.
 * **Clear the flag when you wake, and look once more.** scx had lost work after that step.
 * **For a ring with `IORING_SETUP_SQPOLL` the kernel thread is the sleeper.** Put a full fence after the tail
   store and before you read `NEED_WAKEUP`. liburing had missed it.
-* **Do not remove the fence because it is slow.** Remove the sleep: busy-poll where the deadline asks for it.
+* **Do not just remove the fence because it is slow.** Remove the sleep: busy-poll where the deadline asks for
+  it. Or let the sleeper call `membarrier`, as glommio does, and the producer needs only a compiler fence.
 * **Prove it in loom with a fence, not with `SeqCst` on the accesses.** loom does not model those fully.
 * **A timeout in the park hides this.** The item is only late. Count the parks that end by timeout with work
   waiting.
@@ -952,4 +958,4 @@ passes locally, the ordering is unverified.
 * `[R:guarantee-needs-a-reader]` applies: an ordering that passes only locally is unverified,
   with the unread state being the hardware's.
 
-<!-- relearn:generated v0.1.0 sha256=15366d44a0c22c9502cb540c6904189065ae0ba548420d9e8abd15170a29218e rules=R:a-cpu-number-is-not-below-the-cpu-count,R:a-measurement-matches-the-regime-it-reports,R:a-queue-without-a-bound-has-no-overload-behaviour,R:a-sleeper-looks-again-after-it-says-it-sleeps,R:a-structure-keeps-the-regime-it-was-proved-under,R:allocated-is-not-resident,R:answer-the-requirement-at-its-layer,R:attack-the-design-in-a-second-pass,R:no-allocation-on-the-hot-path,R:no-coordinated-omission,R:no-false-sharing-on-a-hot-line,R:no-retry-loop-on-a-contended-path,R:no-stall-inside-a-publication-window,R:no-syscall-on-a-bounded-path,R:profiler-samples-where-it-can-stop,R:transient-state-is-not-a-terminal-state,R:verify-ordering-on-the-weakest-target -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=d18cde5a11f3579a047b8e62cfdf9df122c9091bd628a83ce72649f648a64242 rules=R:a-cpu-number-is-not-below-the-cpu-count,R:a-measurement-matches-the-regime-it-reports,R:a-queue-without-a-bound-has-no-overload-behaviour,R:a-sleeper-looks-again-after-it-says-it-sleeps,R:a-structure-keeps-the-regime-it-was-proved-under,R:allocated-is-not-resident,R:answer-the-requirement-at-its-layer,R:attack-the-design-in-a-second-pass,R:no-allocation-on-the-hot-path,R:no-coordinated-omission,R:no-false-sharing-on-a-hot-line,R:no-retry-loop-on-a-contended-path,R:no-stall-inside-a-publication-window,R:no-syscall-on-a-bounded-path,R:profiler-samples-where-it-can-stop,R:transient-state-is-not-a-terminal-state,R:verify-ordering-on-the-weakest-target -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -5,7 +5,7 @@ error_class = "Freeing or reusing the buffer of an io_uring operation when the f
 home = { kind = "domain", name = "unsafe-rust" }
 created = "2026-12-23"
 origin = "codified"
-source = "Commits glommio 6466125; compio b5d3119; tokio-uring 4b0e07e; folly 47ba70b79, diffs read; neon 242dd839, title only -- read 2026-12-23"
+source = "Commits glommio 6466125; compio b5d3119; tokio-uring 4b0e07e; folly 47ba70b79, diffs read -- read 2026-12-23"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, and from a test run the same day. glommio, compio, tokio-uring and folly had each let go too soon of memory that an operation still used. The example ran on kernel 6.6.114 with io_uring called directly from C."
 +++
@@ -23,6 +23,8 @@ cancelled, and both completions seen                    buffer unchanged
 
 * **Give the buffer to the operation, and take it back from the completion.** So `read(buf).await` returns the
   buffer: `(result, buf)`. A safe function that takes a `&mut [u8]` cannot promise this.
+* **`SEND_ZC` completes twice, and the buffer is yours after the second.** The first completion has `F_MORE`,
+  the second `F_NOTIF`. A buffer filled again after the first changed 174080 of the 178176 bytes that arrived.
 * **When a future is dropped, move its buffer to the driver.** The driver frees it when the completion comes.
 * **A cancel is a request.** It has its own completion. Wait for that of the read as well: `-ECANCELED`, or a
   normal result.

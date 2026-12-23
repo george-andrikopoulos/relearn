@@ -22,7 +22,9 @@ the same with posix_fallocate                      "No space left on device", be
 map an empty file                                  mmap: Invalid argument
 ```
 
-* **Reserve the space before you write through a mapping**: `posix_fallocate`, not `ftruncate`. Test its result.
+* **Reserve the space before you write through a mapping**: `posix_fallocate`, not `ftruncate`. Compare its
+  result with 0. It returns the error number and leaves `errno` alone: on a full disk it gave 28, so `< 0` is
+  never true.
   `ftruncate` makes a file with holes, and the disk is asked for blocks only when you write.
 * **Map only files that nobody shortens.** Your writer makes a new file and renames it into place. Then the old
   mapping keeps the old file.

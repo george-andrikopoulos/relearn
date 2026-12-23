@@ -25,8 +25,9 @@ failed item did not reach it.
 
 * **Use `map`, and collect or sum into a `Result`.** It stops at the first error. `try_fold` does the same
   with a state.
-* **Read with `read_to_end`, `io::copy` or `match`.** `while let Ok(n) = r.read(..)` ends in the same way at
-  the end of the file and at an error. In a trial it returned 2 bytes and no error.
+* **Read with `read_to_end`, `io::copy` or `match`.** `while let Ok(n) = r.read(..)` takes an error
+  for the end: in a trial it returned 2 bytes and no error. At the real end `read` gives `Ok(0)`, so without a
+  `break` on zero the loop never ends (`[R:a-count-of-zero-ends-the-loop]`).
 * **If one bad item may be skipped, say so in the code**: a `match` that counts it and writes a log line with
   its name. Return the count with the result.
 * **Search for `.ok()?`, `.flatten()`, `filter_map(Result::ok)` and `if let Ok`** without an `else`. Ask of

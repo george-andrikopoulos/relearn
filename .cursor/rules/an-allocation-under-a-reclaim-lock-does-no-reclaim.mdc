@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Allocate without file-system reclaim under a lock that reclaim can take [R:an-allocation-under-a-reclaim-lock-does-no-reclaim]
 
-> Written down from Commits zfs 1e9231ada, 0f8a1105e; lustre e6360b7a1, 7ebc1fce1; linux-exfat-oot 3071e02; drbd 77973dbd, diffs read; drbd ec013939, message read -- read 2026-12-23.
+> Written down from Commits zfs 1e9231ada, 0f8a1105e; lustre e6360b7a1, 7ebc1fce1; linux-exfat-oot 3071e02, diffs read -- read 2026-12-23.
 
 When memory is low, `GFP_KERNEL` frees some before it returns: it runs shrinkers and evicts inodes, in your own
 thread. If those need the lock that you hold, the thread waits for itself.
@@ -17,8 +17,11 @@ p = kmalloc(4096, GFP_KERNEL);                /* may run the shrinker */
 
 mutex_lock(&cache_lock);
 flags = memalloc_nofs_save();
-p = kmalloc(4096, GFP_KERNEL);                /* no file-system reclaim until the restore */
+p = kmalloc(4096, GFP_KERNEL);                /* reclaim still runs, now without __GFP_FS */
 memalloc_nofs_restore(flags);
+
+if (!(sc->gfp_mask & __GFP_FS))               /* the shrinker needs this, or the second form hangs too */
+        return SHRINK_STOP;
 ```
 
 ```text
@@ -28,6 +31,9 @@ second form:           silent
 ```
 
 * **Allocate before you take the lock.** Then the question does not arise.
+* **Test `sc->gfp_mask` in your shrinker, or take the lock there with `mutex_trylock`.** The mark does not stop
+  shrinkers, it only tells them. On 7.0.14, with memory full and the region marked, a shrinker without the test
+  ran 23 times in the thread that held the lock. Lockdep is silent about that, because it trusts the mask.
 * **Mark the region, not the call**: `memalloc_nofs_save` in a file system, `memalloc_noio_save` in a block
   driver. It also covers what the functions you call allocate. A `GFP_NOFS` on one call does not.
 * **Mark the threads and callbacks that reclaim itself needs**, such as writeback workers.
@@ -49,4 +55,4 @@ Failure-mode check: **if this allocation had to free memory first, which locks w
 Allocating where sleep is not allowed at all is `[R:nothing-sleeps-in-atomic-context]`. The kernel that reports
 this is `[R:a-module-is-tested-on-a-debug-kernel]`.
 
-<!-- relearn:generated v0.1.0 sha256=5ed726269a71325f6796d4d27e41ee79d32e0ee07ca1607c7d6df0ad37724245 rules=R:an-allocation-under-a-reclaim-lock-does-no-reclaim -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=1cd4ec5991f9465b7ee25dbcf950071423abb5ed1a79793b0cec3f9781898530 rules=R:an-allocation-under-a-reclaim-lock-does-no-reclaim -- DO NOT EDIT; regenerate with `relearn build` -->

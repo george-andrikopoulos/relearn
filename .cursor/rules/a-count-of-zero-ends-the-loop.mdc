@@ -22,6 +22,9 @@ With a writer that always takes 0 bytes, the loop without the line was still at 
 
 * **Use the function that knows this**: `write_all`, `read_exact`, `read_to_end`, `io::copy`. In Go use
   `io.ReadFull` and `io.Copy`. Write the loop only where they do not fit.
+* **In Go, a `Read` that gives `0, nil` is not the end.** Only `io.EOF` is. A loop that stopped at zero got `ab`
+  from a reader that `io.ReadAll` read as `abcd`.
+* **On a datagram socket, zero is an empty packet.** The next read gave the next packet.
 * **In your own loop, handle three cases**: an error, zero, and a count.
 * **Name the end by what you expected.** In the middle of a record it is `UnexpectedEof`. At its start it is
   the normal end.
@@ -36,4 +39,4 @@ again?**
 
 A block that is empty at the end is `[R:the-last-block-can-be-full]`.
 
-<!-- relearn:generated v0.1.0 sha256=806cebfd327874261461856c18a60815a5957dbcd234601da171494155776216 rules=R:a-count-of-zero-ends-the-loop -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=5fe7e5bf88af46208c51b0bd7bbc996d6cecadf2f8181e03994829c9844f084f rules=R:a-count-of-zero-ends-the-loop -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -5,9 +5,9 @@ error_class = "Building an address with host + a colon + port, or splitting it a
 home = { kind = "domain", name = "go-service" }
 created = "2026-12-23"
 origin = "codified"
-source = "Commits weaviate aeaada8e; alertmanager f0be65e5; hugo 61e3122e; juicefs aa12c06; dex 9355759; zed 7cca7bc6d -- read 2026-12-23"
+source = "Commits weaviate aeaada8e; alertmanager f0be65e5; hugo 61e3122e; zed 7cca7bc6d -- read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Five Go projects and one Rust project had fixed it. Tests with a name or an IPv4 address pass, so it is found by the first user with an IPv6 network."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Three Go projects and one Rust project had fixed it. Tests with a name or an IPv4 address pass, so it is found by the first user with an IPv6 network."
 +++
 
 ```go
@@ -23,6 +23,8 @@ Both were run on Go 1.27. `url.Parse` refuses the first form as well, with `inva
   use `netip.AddrPort`, whose `String` adds the brackets.
 * **Keep the host without brackets inside the program.** `JoinHostPort` does not look for them:
   `[2001:db8::1]` becomes `[[2001:db8::1]]:80`. From a URL take `u.Hostname()` and `u.Port()`, not `u.Host`.
+* **Put the result in `url.URL{Host: ...}`, not after `"http://"`.** With a zone, `fe80::1%eth0`, the joined
+  text did not parse: `invalid URL escape`. `URL.String` writes the `%25` that it needs.
 * **Say what happens when there is no port.** `SplitHostPort("example.com")` is an error, not a host with an
   empty port.
 * **Look at text built for other programs**: a flag for `ssh`, a link in a page, a config file. No type

@@ -15,8 +15,10 @@ linear depends on the sender, the driver and the offload, so your test traffic m
 
 ```c
 if (data + 54 > data_end) {                          /* not linear, and perhaps not short */
-        if (skb->len < 54 || bpf_skb_pull_data(skb, 54))
-                return TCX_DROP;                     /* now it is really too short */
+        if (skb->len < 54)
+                return TCX_NEXT;                     /* really short: ARP, or a small UDP packet */
+        if (bpf_skb_pull_data(skb, 54))
+                return TCX_DROP;
         data = (void *)(long)skb->data;              /* every old pointer is dead */
         data_end = (void *)(long)skb->data_end;
         if (data + 54 > data_end)
@@ -33,6 +35,8 @@ TCP send of 1000 bytes                 1066       66       66        headers onl
 
 * **Compare with `skb->len` to learn whether the packet is short.** Compare with `data_end` only to learn
   whether you may read directly.
+* **Short is not broken.** 54 bytes are Ethernet, IPv4 and TCP. An ARP request has 42, and so has an empty UDP
+  packet. A program that drops all below 54 cuts off the network. Read the protocol first, then its header.
 * **Pull what you will read, once, near the start.** For a few bytes `bpf_skb_load_bytes` does it with no pull.
 * **Make every pointer again after a pull**, or after any helper that changes the packet. The verifier insists
   on it in BPF. In a kernel module `pskb_may_pull` does the same thing, and nobody insists: Open vSwitch had

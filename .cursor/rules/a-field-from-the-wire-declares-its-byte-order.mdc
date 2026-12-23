@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Declare the byte order of each field from the wire or the disk [R:a-field-from-the-wire-declares-its-byte-order]
 
-> Written down from Commits ovpn-dco 3e9e3ef, fd3dac4; drbd 47916511; zfs 9f3950433, diffs read; drbd 1dff27a5, 08d8689c and 886336dc, titles only -- read 2026-12-23.
+> Written down from Commits ovpn-dco 3e9e3ef, fd3dac4; drbd 47916511; linux-apfs-rw a7bfd1c; linux-exfat-oot 01a7b8c; drbd 1dff27a5, 08d8689c, 886336dc; zfs 9f3950433, diffs read -- read 2026-12-23.
 
 A plain `u32` does not say in which order its bytes are. x86 and most arm64 machines are little-endian, so two
 of them agree with each other and are both wrong.
@@ -43,4 +43,4 @@ Failure-mode check: **which tool would complain if this field were used without 
 
 The layout of such a structure in Rust is `[R:a-foreign-type-states-its-layout]`.
 
-<!-- relearn:generated v0.1.0 sha256=6d11cddbc5b4055ee1d214e12f36f3ce8ff92223968dc6517579d5e2cf2f7014 rules=R:a-field-from-the-wire-declares-its-byte-order -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=7028e42493b947b6dafa87074ac7426ad4e95eea8af1c7422126c8fb5c228a11 rules=R:a-field-from-the-wire-declares-its-byte-order -- DO NOT EDIT; regenerate with `relearn build` -->

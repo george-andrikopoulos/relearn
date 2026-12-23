@@ -5,9 +5,9 @@ error_class = "Calling kmalloc with GFP_KERNEL while holding a lock that a shrin
 home = { kind = "domain", name = "kernel-module" }
 created = "2026-12-23"
 origin = "codified"
-source = "Commits zfs 1e9231ada, 0f8a1105e; lustre e6360b7a1, 7ebc1fce1; linux-exfat-oot 3071e02; drbd 77973dbd, diffs read; drbd ec013939, message read -- read 2026-12-23"
+source = "Commits zfs 1e9231ada, 0f8a1105e; lustre e6360b7a1, 7ebc1fce1; linux-exfat-oot 3071e02, diffs read -- read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, and from a test run the same day. ZFS, Lustre and exFAT had each repaired a deadlock of this kind. Lockdep on a 7.0.14 debug kernel in a virtual machine reported the example without any memory pressure."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, and from a test run the same day. ZFS, Lustre and exFAT had each repaired a deadlock of this kind. Lockdep on a 7.0.14 debug kernel in a virtual machine reported the example without any memory pressure. Under real pressure a shrinker without a test of the mask still ran in the thread that held the lock."
 +++
 
 When memory is low, `GFP_KERNEL` frees some before it returns: it runs shrinkers and evicts inodes, in your own
@@ -19,8 +19,11 @@ p = kmalloc(4096, GFP_KERNEL);                /* may run the shrinker */
 
 mutex_lock(&cache_lock);
 flags = memalloc_nofs_save();
-p = kmalloc(4096, GFP_KERNEL);                /* no file-system reclaim until the restore */
+p = kmalloc(4096, GFP_KERNEL);                /* reclaim still runs, now without __GFP_FS */
 memalloc_nofs_restore(flags);
+
+if (!(sc->gfp_mask & __GFP_FS))               /* the shrinker needs this, or the second form hangs too */
+        return SHRINK_STOP;
 ```
 
 ```text
@@ -30,6 +33,9 @@ second form:           silent
 ```
 
 * **Allocate before you take the lock.** Then the question does not arise.
+* **Test `sc->gfp_mask` in your shrinker, or take the lock there with `mutex_trylock`.** The mark does not stop
+  shrinkers, it only tells them. On 7.0.14, with memory full and the region marked, a shrinker without the test
+  ran 23 times in the thread that held the lock. Lockdep is silent about that, because it trusts the mask.
 * **Mark the region, not the call**: `memalloc_nofs_save` in a file system, `memalloc_noio_save` in a block
   driver. It also covers what the functions you call allocate. A `GFP_NOFS` on one call does not.
 * **Mark the threads and callbacks that reclaim itself needs**, such as writeback workers.

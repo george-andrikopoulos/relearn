@@ -29,6 +29,9 @@ The empty file was made on Rust 1.96.
   return it or an error, and none of them ends the process.
 * **Look for exits in libraries.** clap's `parse()` and `Error::exit()` end the process. Call `try_parse()`,
   print the error, and return its `exit_code()`. sccache lost a profile through `--version`.
+* **With tokio, a blocked thread holds up the return.** After a read of `tokio::io::stdin()` was given up,
+  `main` returned only when the input closed, 4 s later. Drop your own values, then call
+  `Runtime::shutdown_background`.
 * **If an early exit cannot be avoided, flush first**: standard output, the log writer, and any guard of
   `tracing_appender`.
 * **Forbid it with `clippy::exit`**, which is off by default. It allows the call in `main` itself.
@@ -39,4 +42,4 @@ Failure-mode check, for each `exit`: **what is alive in the callers, and what do
 
 The Go form is `[R:a-fatal-log-runs-no-defer]`. With `panic = "abort"`, a panic skips every `Drop` too.
 
-<!-- relearn:generated v0.1.0 sha256=0cc4a39178f68f4d32add05a5f8c80389477437059693fe7c9aec15e81cef0ef rules=R:an-exit-runs-no-destructor -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=12b97bf74d2973119c96ad8f5241e548d22c88fd6d454b1b74e1ef2c0bc46bef rules=R:an-exit-runs-no-destructor -- DO NOT EDIT; regenerate with `relearn build` -->

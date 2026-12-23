@@ -24,7 +24,8 @@ t == t.Round(0)        // false: only the monotonic reading went
 Run on Go 1.27.
 
 * **Use `Equal`, `Before`, `After` or `Compare`.** Use `IsZero` for "not set".
-* **Make a map key from `t.UnixNano()`**, or from `t.UTC().Round(0)`. A lookup with `t.UTC()` missed the entry
+* **Make a map key from `t.UTC().Round(0)`**, or from `t.UnixNano()` for years 1678 to 2262. Outside them, the
+  zero time included, the number wraps. A lookup with `t.UTC()` missed the entry
   stored under `t`.
 * **Look for hidden comparisons**: `==` on a struct that holds a time, `reflect.DeepEqual`, a generic
   `comparable`, an `any` compared with an `any`. hugo's template functions had the last one, and the first
@@ -38,4 +39,4 @@ Failure-mode check: **would this still be equal if one side had been written to 
 
 Go to `time.Since` for how long something took, because it uses the monotonic reading.
 
-<!-- relearn:generated v0.1.0 sha256=1693ba7337291d43f8fd5bf8a70f16e4cb891bce8dbf3b1a17d17f19c22127d8 rules=R:a-time-is-compared-with-equal -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=6080f9619612a0d6cc8cd0219a4d59a8833f468d3ac87bca03669db9e32da8f6 rules=R:a-time-is-compared-with-equal -- DO NOT EDIT; regenerate with `relearn build` -->

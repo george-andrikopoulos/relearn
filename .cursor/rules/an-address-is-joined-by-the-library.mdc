@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Join a host and a port with net.JoinHostPort, because an IPv6 address contains colons [R:an-address-is-joined-by-the-library]
 
-> Written down from Commits weaviate aeaada8e; alertmanager f0be65e5; hugo 61e3122e; juicefs aa12c06; dex 9355759; zed 7cca7bc6d -- read 2026-12-23.
+> Written down from Commits weaviate aeaada8e; alertmanager f0be65e5; hugo 61e3122e; zed 7cca7bc6d -- read 2026-12-23.
 
 ```go
 addr := host + ":" + port                 // "2001:db8::1:80"
@@ -21,6 +21,8 @@ Both were run on Go 1.27. `url.Parse` refuses the first form as well, with `inva
   use `netip.AddrPort`, whose `String` adds the brackets.
 * **Keep the host without brackets inside the program.** `JoinHostPort` does not look for them:
   `[2001:db8::1]` becomes `[[2001:db8::1]]:80`. From a URL take `u.Hostname()` and `u.Port()`, not `u.Host`.
+* **Put the result in `url.URL{Host: ...}`, not after `"http://"`.** With a zone, `fe80::1%eth0`, the joined
+  text did not parse: `invalid URL escape`. `URL.String` writes the `%25` that it needs.
 * **Say what happens when there is no port.** `SplitHostPort("example.com")` is an error, not a host with an
   empty port.
 * **Look at text built for other programs**: a flag for `ssh`, a link in a page, a config file. No type
@@ -31,4 +33,4 @@ Both were run on Go 1.27. `url.Parse` refuses the first form as well, with `inva
 
 Failure-mode check: **what does this line make of the host `::1`?**
 
-<!-- relearn:generated v0.1.0 sha256=8881d67a2526949de0e622f5b4d0711b114ace7cb9a81443a25c55a88e9aa8ab rules=R:an-address-is-joined-by-the-library -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=f86ac5caf4695e123d889ffe77a0774a7e4437e4971f5753870af907e5661997 rules=R:an-address-is-joined-by-the-library -- DO NOT EDIT; regenerate with `relearn build` -->

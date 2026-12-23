@@ -44,7 +44,7 @@ The Rust form is `[R:an-exit-runs-no-destructor]`.
 
 ## Make one first attempt and then loop over the retries, so that the limit means what its name says [R:a-retry-limit-counts-retries]
 
-> Written down from Commits franz-go d0cb921; rqlite 18bf670; cilium d8f4bebcbc -- read 2026-12-23.
+> Written down from Commits franz-go d0cb921; rqlite 18bf670; cpython e64395e8eb; authentik aa209efa9 -- read 2026-12-23.
 
 ```go
 func try(retries int, f func() error) error {
@@ -116,10 +116,11 @@ A finished process stays in the table until its parent asks for the result. Kill
 
 ```go
 cmd := exec.CommandContext(ctx, "ffmpeg", args...)
-cmd.WaitDelay = 5 * time.Second           // bounds the wait for a grandchild that holds the pipe
 out, err := cmd.StdoutPipe()
 if err != nil { return err }
 if err := cmd.Start(); err != nil { return err }
+stop := context.AfterFunc(ctx, func() { out.Close() })   // a grandchild may still hold the pipe
+defer stop()
 
 _, copyErr := io.Copy(w, out)             // first read to the end
 if copyErr != nil { cancel() }            // the reader gave up: end the process
@@ -131,6 +132,9 @@ return errors.Join(copyErr, cmd.Wait())   // then wait, on every path
 * **Read before you wait.** `Wait` closes the pipe. With `go cmd.Wait()` right after `Start`, a reader that came
   20 ms late got `file already closed` and no bytes. In the right order it got all 60000.
 * **Call it once.** The second call is an error. If two places may need the result, use `sync.OnceValue`.
+* **With `StdoutPipe`, close the pipe yourself when the context ends.** `WaitDelay` does not help your own read:
+  with a limit of 200 ms and a `WaitDelay` of 300 ms, `io.Copy` went on for 3 s, as long as a grandchild lived.
+  With the `AfterFunc` it ended after 200 ms.
 * **Set `WaitDelay` when the output goes to a buffer.** A child of the killed process can keep the pipe open.
   With a limit of 100 ms, `Run` came back after 3 s, and with `WaitDelay` of 200 ms after 0.3 s.
 * **Close must reach the process also when closing the connection failed.** kopia returned early there.
@@ -183,7 +187,7 @@ Failure-mode check, for each wrapper: **what could the inner value do that this 
 
 ## Join a host and a port with net.JoinHostPort, because an IPv6 address contains colons [R:an-address-is-joined-by-the-library]
 
-> Written down from Commits weaviate aeaada8e; alertmanager f0be65e5; hugo 61e3122e; juicefs aa12c06; dex 9355759; zed 7cca7bc6d -- read 2026-12-23.
+> Written down from Commits weaviate aeaada8e; alertmanager f0be65e5; hugo 61e3122e; zed 7cca7bc6d -- read 2026-12-23.
 
 ```go
 addr := host + ":" + port                 // "2001:db8::1:80"
@@ -198,6 +202,8 @@ Both were run on Go 1.27. `url.Parse` refuses the first form as well, with `inva
   use `netip.AddrPort`, whose `String` adds the brackets.
 * **Keep the host without brackets inside the program.** `JoinHostPort` does not look for them:
   `[2001:db8::1]` becomes `[[2001:db8::1]]:80`. From a URL take `u.Hostname()` and `u.Port()`, not `u.Host`.
+* **Put the result in `url.URL{Host: ...}`, not after `"http://"`.** With a zone, `fe80::1%eth0`, the joined
+  text did not parse: `invalid URL escape`. `URL.String` writes the `%25` that it needs.
 * **Say what happens when there is no port.** `SplitHostPort("example.com")` is an error, not a host with an
   empty port.
 * **Look at text built for other programs**: a flag for `ssh`, a link in a page, a config file. No type
@@ -357,4 +363,4 @@ req, err := in.parse()               // required fields, ranges, domain types
 Failure-mode check, for every decoded input: **what does this code do with a request that omits
 a required field, or spells it wrong?**
 
-<!-- relearn:generated v0.1.0 sha256=e65bb30a14a597a8e05a134fe36ff17ee28fe1e7f1d07f5627a2e38013519c22 rules=R:a-fatal-log-runs-no-defer,R:a-retry-limit-counts-retries,R:a-second-try-needs-a-new-body,R:a-started-process-is-waited-for,R:a-wrapped-writer-keeps-its-abilities,R:an-address-is-joined-by-the-library,R:an-announced-length-is-a-claim,R:an-error-answer-ends-the-handler,R:an-http-call-has-a-timeout-and-closes-its-body,R:decoded-json-is-not-validated -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=7514fe3d00063237ed9361f259272e7b3fb131f6ce9c5c1a2b0264beaebbd648 rules=R:a-fatal-log-runs-no-defer,R:a-retry-limit-counts-retries,R:a-second-try-needs-a-new-body,R:a-started-process-is-waited-for,R:a-wrapped-writer-keeps-its-abilities,R:an-address-is-joined-by-the-library,R:an-announced-length-is-a-claim,R:an-error-answer-ends-the-handler,R:an-http-call-has-a-timeout-and-closes-its-body,R:decoded-json-is-not-validated -- DO NOT EDIT; regenerate with `relearn build` -->

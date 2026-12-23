@@ -31,7 +31,10 @@ read_unaligned()              passes                                    passes  
 ```
 
 * **Copy the value out with `read_unaligned`**, after a test of the length.
-* **Let `zerocopy` or `bytemuck` do it** without `unsafe`. `Rec::read_from_bytes(b)` copies.
+* **Only for a type that every pattern of bytes fits.** A `bool`, an `enum` or a `char` in it is Undefined
+  Behavior when the byte is wrong: Miri refused a `bool` read from a 2. Use `TryFromBytes` of `zerocopy`.
+* **Let `zerocopy` or `bytemuck` do it** without `unsafe`. `Rec::read_from_bytes(b)` copies, and wants exactly
+  the size of `Rec`. For a longer buffer take `read_from_prefix`.
   `Rec::ref_from_bytes(b)` borrows, and here it returned an error.
 * **When the callee needs an aligned buffer, make one**: a `Vec<u64>`, or a wrapper with `#[repr(align(8))]`.
 * **Turn on `clippy::cast_ptr_alignment`.** It is off by default, and it marked both wrong lines above.

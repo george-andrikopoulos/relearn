@@ -2024,8 +2024,9 @@ kernel   ktime_get_ns   ktime_get_boot_ns   event dated with ktime_get_ns   with
 7.0          3.4 s            10.9 s               7.6 s too early                 0.0 s
 ```
 
-* **Use `bpf_ktime_get_boot_ns` for a stamp that will become wall time**, or that is compared with a process
-  start time. The kernel has it from 5.8.
+* **Use `bpf_ktime_get_boot_ns` for a stamp that will become wall time**, or that is compared with the start
+  time in `/proc/PID/stat` or with `start_boottime`. The field `start_time` of a task is monotonic. The kernel
+  has the helper from 5.8.
 * **Convert with the same clock in user space.** The offset is `CLOCK_REALTIME - CLOCK_BOOTTIME`, both read
   with `clock_gettime`. For a monotonic stamp it is `CLOCK_REALTIME - CLOCK_MONOTONIC`.
 * **Take the offset again from time to time.** NTP moves CLOCK_REALTIME, and a suspend holds CLOCK_MONOTONIC
@@ -2264,8 +2265,10 @@ linear depends on the sender, the driver and the offload, so your test traffic m
 
 ```c
 if (data + 54 > data_end) {                          /* not linear, and perhaps not short */
-        if (skb->len < 54 || bpf_skb_pull_data(skb, 54))
-                return TCX_DROP;                     /* now it is really too short */
+        if (skb->len < 54)
+                return TCX_NEXT;                     /* really short: ARP, or a small UDP packet */
+        if (bpf_skb_pull_data(skb, 54))
+                return TCX_DROP;
         data = (void *)(long)skb->data;              /* every old pointer is dead */
         data_end = (void *)(long)skb->data_end;
         if (data + 54 > data_end)
@@ -2282,6 +2285,8 @@ TCP send of 1000 bytes                 1066       66       66        headers onl
 
 * **Compare with `skb->len` to learn whether the packet is short.** Compare with `data_end` only to learn
   whether you may read directly.
+* **Short is not broken.** 54 bytes are Ethernet, IPv4 and TCP. An ARP request has 42, and so has an empty UDP
+  packet. A program that drops all below 54 cuts off the network. Read the protocol first, then its header.
 * **Pull what you will read, once, near the start.** For a few bytes `bpf_skb_load_bytes` does it with no pull.
 * **Make every pointer again after a pull**, or after any helper that changes the packet. The verifier insists
   on it in BPF. In a kernel module `pskb_may_pull` does the same thing, and nobody insists: Open vSwitch had
@@ -2437,7 +2442,7 @@ does a misspelled name fail the load?**
 
 ## A system-call number means nothing until you know the ABI of the call [R:a-syscall-number-needs-its-abi]
 
-> Written down from Commits tracee 99a2acab, 41658fb6; falcosecurity/libs a13ad07a, b9051b59; tetragon a5aa77af1, 7a6715b08; inspektor-gadget a2189f1a, diffs read; tracee 29f5ee9d and moby 5a345809bc, messages read -- read 2026-12-23.
+> Written down from Commits tracee 99a2acab, 41658fb6; falcosecurity/libs a13ad07a, b9051b59; tetragon a5aa77af1, 7a6715b08, diffs read; tracee 29f5ee9d and moby 5a345809bc, messages read -- read 2026-12-23.
 
 x86-64 has two tables of system calls, and one process may use both. A 64-bit program reaches the 32-bit table
 with `int $0x80`. So the kind of program does not tell you the kind of call.
@@ -2463,7 +2468,9 @@ through int $0x80    id 20   compat 1        20 is writev in the 64-bit table
   moby met this with `socketcall`, which hides `socket` behind another number.
 * **Cut the arguments of a 32-bit call to 32 bits.** The upper half of the register is not part of them.
   Falco repaired this.
-* **Test `arch` first in a seccomp filter**, for the same reason.
+* **Test `arch` first in a seccomp filter**, for the same reason. **Then refuse every number from 0x40000000
+  up.** Those are x32 calls, and they come with the same `arch`. A filter that denied 39 let 0x40000027 pass,
+  and `getpid` answered.
 * **On arm64 use the thread flag `TIF_32BIT`**, since `TS_COMPAT` is x86. This was not run.
 * **Test with a call through `int $0x80`** from a 64-bit binary. It needs no 32-bit libraries.
 
@@ -2843,7 +2850,8 @@ t == t.Round(0)        // false: only the monotonic reading went
 Run on Go 1.27.
 
 * **Use `Equal`, `Before`, `After` or `Compare`.** Use `IsZero` for "not set".
-* **Make a map key from `t.UnixNano()`**, or from `t.UTC().Round(0)`. A lookup with `t.UTC()` missed the entry
+* **Make a map key from `t.UTC().Round(0)`**, or from `t.UnixNano()` for years 1678 to 2262. Outside them, the
+  zero time included, the number wraps. A lookup with `t.UTC()` missed the entry
   stored under `t`.
 * **Look for hidden comparisons**: `==` on a struct that holds a time, `reflect.DeepEqual`, a generic
   `comparable`, an `any` compared with an `any`. hugo's template functions had the last one, and the first
@@ -3359,7 +3367,7 @@ The Rust form is `[R:an-exit-runs-no-destructor]`.
 
 ## Make one first attempt and then loop over the retries, so that the limit means what its name says [R:a-retry-limit-counts-retries]
 
-> Written down from Commits franz-go d0cb921; rqlite 18bf670; cilium d8f4bebcbc -- read 2026-12-23.
+> Written down from Commits franz-go d0cb921; rqlite 18bf670; cpython e64395e8eb; authentik aa209efa9 -- read 2026-12-23.
 
 ```go
 func try(retries int, f func() error) error {
@@ -3431,10 +3439,11 @@ A finished process stays in the table until its parent asks for the result. Kill
 
 ```go
 cmd := exec.CommandContext(ctx, "ffmpeg", args...)
-cmd.WaitDelay = 5 * time.Second           // bounds the wait for a grandchild that holds the pipe
 out, err := cmd.StdoutPipe()
 if err != nil { return err }
 if err := cmd.Start(); err != nil { return err }
+stop := context.AfterFunc(ctx, func() { out.Close() })   // a grandchild may still hold the pipe
+defer stop()
 
 _, copyErr := io.Copy(w, out)             // first read to the end
 if copyErr != nil { cancel() }            // the reader gave up: end the process
@@ -3446,6 +3455,9 @@ return errors.Join(copyErr, cmd.Wait())   // then wait, on every path
 * **Read before you wait.** `Wait` closes the pipe. With `go cmd.Wait()` right after `Start`, a reader that came
   20 ms late got `file already closed` and no bytes. In the right order it got all 60000.
 * **Call it once.** The second call is an error. If two places may need the result, use `sync.OnceValue`.
+* **With `StdoutPipe`, close the pipe yourself when the context ends.** `WaitDelay` does not help your own read:
+  with a limit of 200 ms and a `WaitDelay` of 300 ms, `io.Copy` went on for 3 s, as long as a grandchild lived.
+  With the `AfterFunc` it ended after 200 ms.
 * **Set `WaitDelay` when the output goes to a buffer.** A child of the killed process can keep the pipe open.
   With a limit of 100 ms, `Run` came back after 3 s, and with `WaitDelay` of 200 ms after 0.3 s.
 * **Close must reach the process also when closing the connection failed.** kopia returned early there.
@@ -3498,7 +3510,7 @@ Failure-mode check, for each wrapper: **what could the inner value do that this 
 
 ## Join a host and a port with net.JoinHostPort, because an IPv6 address contains colons [R:an-address-is-joined-by-the-library]
 
-> Written down from Commits weaviate aeaada8e; alertmanager f0be65e5; hugo 61e3122e; juicefs aa12c06; dex 9355759; zed 7cca7bc6d -- read 2026-12-23.
+> Written down from Commits weaviate aeaada8e; alertmanager f0be65e5; hugo 61e3122e; zed 7cca7bc6d -- read 2026-12-23.
 
 ```go
 addr := host + ":" + port                 // "2001:db8::1:80"
@@ -3513,6 +3525,8 @@ Both were run on Go 1.27. `url.Parse` refuses the first form as well, with `inva
   use `netip.AddrPort`, whose `String` adds the brackets.
 * **Keep the host without brackets inside the program.** `JoinHostPort` does not look for them:
   `[2001:db8::1]` becomes `[[2001:db8::1]]:80`. From a URL take `u.Hostname()` and `u.Port()`, not `u.Host`.
+* **Put the result in `url.URL{Host: ...}`, not after `"http://"`.** With a zone, `fe80::1%eth0`, the joined
+  text did not parse: `invalid URL escape`. `URL.String` writes the `%25` that it needs.
 * **Say what happens when there is no port.** `SplitHostPort("example.com")` is an error, not a host with an
   empty port.
 * **Look at text built for other programs**: a flag for `ssh`, a link in a page, a config file. No type
@@ -5478,6 +5492,9 @@ With a writer that always takes 0 bytes, the loop without the line was still at 
 
 * **Use the function that knows this**: `write_all`, `read_exact`, `read_to_end`, `io::copy`. In Go use
   `io.ReadFull` and `io.Copy`. Write the loop only where they do not fit.
+* **In Go, a `Read` that gives `0, nil` is not the end.** Only `io.EOF` is. A loop that stopped at zero got `ab`
+  from a reader that `io.ReadAll` read as `abcd`.
+* **On a datagram socket, zero is an empty packet.** The next read gave the next packet.
 * **In your own loop, handle three cases**: an error, zero, and a count.
 * **Name the end by what you expected.** In the middle of a record it is `UnexpectedEof`. At its start it is
   the normal end.
@@ -5568,7 +5585,9 @@ the same with posix_fallocate                      "No space left on device", be
 map an empty file                                  mmap: Invalid argument
 ```
 
-* **Reserve the space before you write through a mapping**: `posix_fallocate`, not `ftruncate`. Test its result.
+* **Reserve the space before you write through a mapping**: `posix_fallocate`, not `ftruncate`. Compare its
+  result with 0. It returns the error number and leaves `errno` alone: on a full disk it gave 28, so `< 0` is
+  never true.
   `ftruncate` makes a file with holes, and the disk is asked for blocks only when you write.
 * **Map only files that nobody shortens.** Your writer makes a new file and renames it into place. Then the old
   mapping keeps the old file.
@@ -7357,7 +7376,7 @@ Failure-mode check, for each place that text reaches the page: **what happens if
 
 ## Declare the byte order of each field from the wire or the disk [R:a-field-from-the-wire-declares-its-byte-order]
 
-> Written down from Commits ovpn-dco 3e9e3ef, fd3dac4; drbd 47916511; zfs 9f3950433, diffs read; drbd 1dff27a5, 08d8689c and 886336dc, titles only -- read 2026-12-23.
+> Written down from Commits ovpn-dco 3e9e3ef, fd3dac4; drbd 47916511; linux-apfs-rw a7bfd1c; linux-exfat-oot 01a7b8c; drbd 1dff27a5, 08d8689c, 886336dc; zfs 9f3950433, diffs read -- read 2026-12-23.
 
 A plain `u32` does not say in which order its bytes are. x86 and most arm64 machines are little-endian, so two
 of them agree with each other and are both wrong.
@@ -7771,7 +7790,7 @@ The Rust side of a size computed from foreign numbers is `[R:a-returned-length-i
 
 ## Allocate without file-system reclaim under a lock that reclaim can take [R:an-allocation-under-a-reclaim-lock-does-no-reclaim]
 
-> Written down from Commits zfs 1e9231ada, 0f8a1105e; lustre e6360b7a1, 7ebc1fce1; linux-exfat-oot 3071e02; drbd 77973dbd, diffs read; drbd ec013939, message read -- read 2026-12-23.
+> Written down from Commits zfs 1e9231ada, 0f8a1105e; lustre e6360b7a1, 7ebc1fce1; linux-exfat-oot 3071e02, diffs read -- read 2026-12-23.
 
 When memory is low, `GFP_KERNEL` frees some before it returns: it runs shrinkers and evicts inodes, in your own
 thread. If those need the lock that you hold, the thread waits for itself.
@@ -7782,8 +7801,11 @@ p = kmalloc(4096, GFP_KERNEL);                /* may run the shrinker */
 
 mutex_lock(&cache_lock);
 flags = memalloc_nofs_save();
-p = kmalloc(4096, GFP_KERNEL);                /* no file-system reclaim until the restore */
+p = kmalloc(4096, GFP_KERNEL);                /* reclaim still runs, now without __GFP_FS */
 memalloc_nofs_restore(flags);
+
+if (!(sc->gfp_mask & __GFP_FS))               /* the shrinker needs this, or the second form hangs too */
+        return SHRINK_STOP;
 ```
 
 ```text
@@ -7793,6 +7815,9 @@ second form:           silent
 ```
 
 * **Allocate before you take the lock.** Then the question does not arise.
+* **Test `sc->gfp_mask` in your shrinker, or take the lock there with `mutex_trylock`.** The mark does not stop
+  shrinkers, it only tells them. On 7.0.14, with memory full and the region marked, a shrinker without the test
+  ran 23 times in the thread that held the lock. Lockdep is silent about that, because it trusts the mask.
 * **Mark the region, not the call**: `memalloc_nofs_save` in a file system, `memalloc_noio_save` in a block
   driver. It also covers what the functions you call allocate. A `GFP_NOFS` on one call does not.
 * **Mark the threads and callbacks that reclaim itself needs**, such as writeback workers.
@@ -7913,7 +7938,8 @@ struct one, _IOW           ENOTTY            ok
 ```
 
 * **Use only `__u32`, `__s32`, `__aligned_u64` and the like**, and order the fields so that no hole appears.
-* **Carry a pointer as `__aligned_u64`**, and open it with `u64_to_user_ptr`.
+* **Carry a pointer as `__aligned_u64`**, and open it with `u64_to_user_ptr`. Fill it with
+  `(uintptr_t)p`. A direct cast to `__u64` with `gcc -m32` extends the sign, so a high address comes out wrong.
 * **Set `.compat_ioctl = compat_ptr_ioctl`** when every structure has one layout. No other code is needed.
 * **Hold it with an assertion** in the shared header: `_Static_assert(sizeof(struct one) == 16, "ABI")`. Compile
   it with `-m32` and without.
@@ -8139,7 +8165,7 @@ The kernel that reports this class is `[R:a-module-is-tested-on-a-debug-kernel]`
 
 ## Size a per-CPU table by the highest possible CPU number, not by the count [R:a-cpu-number-is-not-below-the-cpu-count]
 
-> Written down from Commits bcc 7e0784d3, 8338b3a7; cilium/ebpf 9bd3c36, fbb9ed8; libbpf b85e83f; abseil f040e96b; folly 4e762598c, diffs read; dpdk be237f6438, message read -- read 2026-12-23.
+> Written down from Commits bcc 7e0784d3, 8338b3a7; cilium/ebpf 9bd3c36, fbb9ed8; libbpf b85e83f; abseil f040e96b; folly 4e762598c, diffs read -- read 2026-12-23.
 
 CPU numbers have gaps. A machine with an offline CPU has fewer CPUs than its highest number says, and a
 process in a cpuset may have two CPUs with the numbers 6 and 7.
@@ -8153,7 +8179,8 @@ process allowed on CPUs 6 and 7 of 12:
 ```
 
 * **Size a table that is indexed by CPU with the last number in `/sys/devices/system/cpu/possible`, plus one.**
-  libbpf has `libbpf_num_possible_cpus()`. The value of a per-CPU BPF map has that many entries as well.
+  `libbpf_num_possible_cpus()` counts them, which is the same as long as the list has no gap. The value of a
+  per-CPU BPF map has one entry for each possible CPU, in order.
 * **Read `possible` or `online` as a list of ranges**, such as `0,2-3`. Do not read it as a count.
 * **Go over the CPUs of the set, not from 0 to the count.** `perf_event_open` on an offline CPU gives `ENODEV`.
   Skip it, and keep the CPU number with the entry.
@@ -8273,16 +8300,16 @@ here, only an overload symptom waiting.
 
 ## Say that you sleep, use a full fence, then look at the queue again [R:a-sleeper-looks-again-after-it-says-it-sleeps]
 
-> Written down from Commits seastar 788c46cb; glommio 68552c2; liburing 744f415; disruptor 87ca6b9; tokio 7c8b8877, diffs read; scx ef5e1c2f, message read -- read 2026-12-23.
+> Written down from Commits seastar 788c46cb; glommio 68552c2; liburing 744f415; tokio 7c8b8877, diffs read; scx ef5e1c2f, message read -- read 2026-12-23.
 
 A producer skips the costly wake when nobody sleeps. That is two threads who each write one variable and read
 the other's. Without a full fence each may miss the other's write, and x86 does this too.
 
 ```rust
 // the consumer, before it sleeps           // the producer
-asleep.store(true, Relaxed);                work.store(true, Relaxed);
+asleep.store(true, Relaxed);                work.store(true, Release);
 fence(SeqCst);                              fence(SeqCst);
-if work.load(Relaxed) { return run(); }     if asleep.load(Relaxed) { wake(); }
+if work.load(Acquire) { return run(); }     if asleep.load(Relaxed) { wake(); }
 park();
 ```
 
@@ -8295,11 +8322,16 @@ the fence and the second look               passes              0
 
 * **Put a `SeqCst` fence between the store and the load on both sides.** Release and acquire do not order a
   store before a later load.
+* **Keep `Release` and `Acquire` on the work as well.** The fence settles who sees whom, not the item behind the
+  flag. With `Relaxed` on both, loom reported a concurrent read and write of the item.
+* **Use a wake that is remembered**: `unpark`, a semaphore, an eventfd. It can come after the second look and
+  before the park. A `notify_one` without the lock is lost there, and loom found the hang.
 * **Look at the work again after the flag is set.** The first look is only for speed.
 * **Clear the flag when you wake, and look once more.** scx had lost work after that step.
 * **For a ring with `IORING_SETUP_SQPOLL` the kernel thread is the sleeper.** Put a full fence after the tail
   store and before you read `NEED_WAKEUP`. liburing had missed it.
-* **Do not remove the fence because it is slow.** Remove the sleep: busy-poll where the deadline asks for it.
+* **Do not just remove the fence because it is slow.** Remove the sleep: busy-poll where the deadline asks for
+  it. Or let the sleeper call `membarrier`, as glommio does, and the producer needs only a compiler fence.
 * **Prove it in loom with a fence, not with `SeqCst` on the accesses.** loom does not model those fully.
 * **A timeout in the park hides this.** The item is only late. Count the parks that end by timeout with work
   waiting.
@@ -12337,6 +12369,9 @@ The empty file was made on Rust 1.96.
   return it or an error, and none of them ends the process.
 * **Look for exits in libraries.** clap's `parse()` and `Error::exit()` end the process. Call `try_parse()`,
   print the error, and return its `exit_code()`. sccache lost a profile through `--version`.
+* **With tokio, a blocked thread holds up the return.** After a read of `tokio::io::stdin()` was given up,
+  `main` returned only when the input closed, 4 s later. Drop your own values, then call
+  `Runtime::shutdown_background`.
 * **If an early exit cannot be avoided, flush first**: standard output, the log writer, and any guard of
   `tracing_appender`.
 * **Forbid it with `clippy::exit`**, which is off by default. It allows the call in `main` itself.
@@ -12366,8 +12401,9 @@ failed item did not reach it.
 
 * **Use `map`, and collect or sum into a `Result`.** It stops at the first error. `try_fold` does the same
   with a state.
-* **Read with `read_to_end`, `io::copy` or `match`.** `while let Ok(n) = r.read(..)` ends in the same way at
-  the end of the file and at an error. In a trial it returned 2 bytes and no error.
+* **Read with `read_to_end`, `io::copy` or `match`.** `while let Ok(n) = r.read(..)` takes an error
+  for the end: in a trial it returned 2 bytes and no error. At the real end `read` gives `Ok(0)`, so without a
+  `break` on zero the loop never ends (`[R:a-count-of-zero-ends-the-loop]`).
 * **If one bad item may be skipped, say so in the code**: a `match` that counts it and writes a log line with
   its name. Return the count with the result.
 * **Search for `.ok()?`, `.flatten()`, `filter_map(Result::ok)` and `if let Ok`** without an `else`. Ask of
@@ -12461,7 +12497,8 @@ Run on Rust 1.96. `foo-1.2.1` and `foo-1.2.2` both become `foo-1.2.json`, so one
 other.
 
 * **Use `with_extension` only to exchange an extension** that you know is there, such as `.rs` for `.d`.
-* **To add one, use `with_added_extension`** or build the name with `format!` before it becomes a path.
+* **To add one, use `with_added_extension`** (Rust 1.91),
+  or build the name with `format!` before it becomes a path.
 * **Expect dots in names that people or packages choose**: versions, domains, `my.package`, hashes with a
   suffix.
 * **The same holds for `file_stem` and `extension`.** The stem of `a.tar.gz` is `a.tar`, and the "extension" of
@@ -12556,6 +12593,11 @@ of the author, where both are one disk.
   out of backups and listings.
 * **A fallback that copies is not a rename.** A reader can see half of the file. Copy to a temporary name beside
   the target, sync it, and rename that.
+* **Two mounts count as two, also of one disk.** Between two bind mounts with the same device number the rename
+  gave `EXDEV`. So do not compare `st_dev`: try the rename.
+* **A file that is itself a mount cannot be replaced.** A bind-mounted file, as containers use for
+  settings, gave `EBUSY`. Mount its folder.
+* **Set the mode before the rename.** `os.CreateTemp` makes the file 0600, and the target gets that.
 * **Do not hide the error.** `EXDEV`, or `ErrorKind::CrossesDevices`, says what is wrong. "File not found" sends
   people the wrong way.
 * **Remove what an interrupted run left behind**, at the start, by its name pattern.
@@ -14827,7 +14869,7 @@ through them?**
 
 ## Keep an I/O buffer alive until its completion arrives, not until you lose interest [R:a-buffer-belongs-to-the-kernel-until-it-completes]
 
-> Written down from Commits glommio 6466125; compio b5d3119; tokio-uring 4b0e07e; folly 47ba70b79, diffs read; neon 242dd839, title only -- read 2026-12-23.
+> Written down from Commits glommio 6466125; compio b5d3119; tokio-uring 4b0e07e; folly 47ba70b79, diffs read -- read 2026-12-23.
 
 With `read`, the kernel has finished with the buffer when the call returns. With io_uring it finishes when the
 completion arrives. Dropping a future or passing a timeout tells the kernel nothing.
@@ -14842,6 +14884,8 @@ cancelled, and both completions seen                    buffer unchanged
 
 * **Give the buffer to the operation, and take it back from the completion.** So `read(buf).await` returns the
   buffer: `(result, buf)`. A safe function that takes a `&mut [u8]` cannot promise this.
+* **`SEND_ZC` completes twice, and the buffer is yours after the second.** The first completion has `F_MORE`,
+  the second `F_NOTIF`. A buffer filled again after the first changed 174080 of the 178176 bytes that arrived.
 * **When a future is dropped, move its buffer to the driver.** The driver frees it when the completion comes.
 * **A cancel is a request.** It has its own completion. Wait for that of the read as well: `-ECANCELED`, or a
   normal result.
@@ -14880,7 +14924,10 @@ read_unaligned()              passes                                    passes  
 ```
 
 * **Copy the value out with `read_unaligned`**, after a test of the length.
-* **Let `zerocopy` or `bytemuck` do it** without `unsafe`. `Rec::read_from_bytes(b)` copies.
+* **Only for a type that every pattern of bytes fits.** A `bool`, an `enum` or a `char` in it is Undefined
+  Behavior when the byte is wrong: Miri refused a `bool` read from a 2. Use `TryFromBytes` of `zerocopy`.
+* **Let `zerocopy` or `bytemuck` do it** without `unsafe`. `Rec::read_from_bytes(b)` copies, and wants exactly
+  the size of `Rec`. For a longer buffer take `read_from_prefix`.
   `Rec::ref_from_bytes(b)` borrows, and here it returned an error.
 * **When the callee needs an aligned buffer, make one**: a `Vec<u64>`, or a wrapper with `#[repr(align(8))]`.
 * **Turn on `clippy::cast_ptr_alignment`.** It is off by default, and it marked both wrong lines above.
@@ -15469,4 +15516,4 @@ Failure-mode check: **what did this correct change quietly stop tracking?**
 (Clause recovered 2026-09-27. It survived only in the rules ledger's 2026-07-22 entry, in neither rule
 home, until the 2026-08-16 audit found it and the port to this corpus did not carry it.)
 
-<!-- relearn:generated v0.1.0 sha256=8d3328e9327948ce699fa0ce19a932c00186eb103a7fdbe9f372c695dcc075a3 rules=R:a-wait-is-capped-before-it-grows,R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact,R:a-cloned-folder-is-not-trusted,R:a-file-tool-checks-the-path-after-its-links,R:a-model-turn-is-for-judgment,R:a-stdio-server-owns-its-stdout,R:a-stopped-command-takes-its-children,R:a-tool-answer-has-a-size-limit,R:a-tool-call-keeps-its-result,R:a-tool-call-with-broken-arguments-does-not-run,R:a-tool-name-is-short-and-unique,R:a-tools-failure-goes-back-to-the-model,R:an-approval-covers-every-command-in-the-text,R:a-mask-knows-one-spelling,R:a-secret-is-a-type-that-will-not-print,R:a-secret-is-not-an-argument,R:a-stored-secret-is-never-read-back,R:a-url-can-hold-a-password,R:employer-identity-not-in-public-artefacts,R:names-travel-with-the-quote,R:no-tool-attribution-in-public-artefacts,R:report-the-hit-not-the-match,R:repository-private-by-default,R:a-bounds-check-is-on-the-register-it-guards,R:a-bpf-loader-holds-cap-bpf-not-root,R:a-bpf-program-lives-as-long-as-its-last-reference,R:a-bpf-program-loads-on-every-kernel-it-ships-to,R:a-bpf-record-is-defined-once,R:a-bpf-timestamp-names-its-clock,R:a-dropped-event-is-counted,R:a-full-map-refuses-the-update,R:a-kernel-field-is-read-through-core,R:a-kfunc-is-probed-on-the-running-kernel,R:a-kprobe-names-a-symbol-the-compiler-chose,R:a-map-walk-is-not-a-snapshot,R:a-packet-header-may-not-be-in-the-linear-part,R:a-per-cpu-buffer-has-one-user-at-a-time,R:a-probe-runs-on-the-core-it-traces,R:a-shared-bpf-counter-is-per-cpu-or-atomic,R:a-skeleton-is-configured-before-load,R:a-syscall-number-needs-its-abi,R:a-verifier-rejection-is-read-at-its-instruction,R:a-context-is-passed-and-honoured,R:a-duration-keeps-its-unit,R:a-failed-step-releases-what-came-before,R:a-loop-exit-names-what-it-leaves,R:a-loop-that-ends-is-asked-why,R:a-nil-pointer-in-an-interface-is-not-nil,R:a-panic-stays-inside-its-package,R:a-pooled-buffer-is-not-yours-after-put,R:a-slice-shares-its-backing-array,R:a-time-is-compared-with-equal,R:a-trim-takes-a-set-of-characters,R:a-zero-value-is-a-state,R:an-empty-string-splits-into-one-element,R:an-integer-conversion-wraps-silently,R:an-iota-constant-is-not-a-closed-set,R:defer-runs-when-the-function-returns,R:every-error-is-checked-and-wrapped,R:every-goroutine-has-a-way-to-stop,R:filepath-is-for-this-machine-only,R:only-the-sender-closes-a-channel,R:shared-state-is-locked-or-owned,R:the-go-compiler-is-not-the-whole-checker,R:the-go-directive-decides-loop-semantics,R:a-fatal-log-runs-no-defer,R:a-retry-limit-counts-retries,R:a-second-try-needs-a-new-body,R:a-started-process-is-waited-for,R:a-wrapped-writer-keeps-its-abilities,R:an-address-is-joined-by-the-library,R:an-announced-length-is-a-claim,R:an-error-answer-ends-the-handler,R:an-http-call-has-a-timeout-and-closes-its-body,R:decoded-json-is-not-validated,R:a-control-is-a-native-element,R:a-layout-follows-the-text-direction,R:a-layout-holds-at-320-pixels,R:a-page-follows-the-readers-settings,R:a-page-starts-with-five-lines,R:a-page-states-what-it-may-load,R:a-table-holds-data-and-names-its-headers,R:an-id-names-one-element-that-exists,R:an-image-says-what-it-is-for,R:colour-is-never-the-only-signal,R:every-field-has-a-label,R:focus-is-seen-and-comes-back,R:focus-moves-out-before-a-part-is-hidden,R:headings-and-landmarks-are-the-outline,R:specificity-stays-flat-with-layers,R:a-credential-stays-with-its-origin,R:a-cross-origin-grant-names-its-origins,R:a-forwarded-address-is-a-claim,R:a-get-changes-nothing,R:a-handler-stops-when-its-client-leaves,R:a-list-comes-in-pages,R:a-local-server-checks-host-and-origin,R:a-path-has-one-form-before-it-is-judged,R:a-proxy-removes-the-headers-it-sets,R:a-request-is-parsed-before-the-handler,R:a-retried-request-acts-once,R:a-return-address-is-parsed-before-it-is-followed,R:a-server-checks-the-address-it-connects-to,R:a-server-finishes-what-it-accepted,R:a-shared-cache-keys-on-all-that-shaped-the-answer,R:a-signed-in-user-is-a-type,R:a-size-limit-counts-the-unpacked-bytes,R:a-status-says-who-must-act,R:an-answer-is-not-the-database-row,R:an-error-answer-hides-the-cause,R:an-uploaded-file-is-not-a-page-of-yours,R:every-request-has-a-limit,R:a-credential-expires-and-has-an-owner,R:a-disabled-account-loses-its-sessions-and-tokens,R:a-federated-trust-pins-the-subject,R:a-forks-code-never-runs-with-your-secrets,R:a-grant-ends-when-its-reason-ends,R:a-grant-is-derived-from-use,R:a-one-time-code-is-spent-in-one-step,R:a-passkey-is-two-factors-only-with-uv,R:a-principal-is-one-human-or-one-workload,R:a-secret-is-compared-in-constant-time,R:a-sign-in-starts-a-new-session,R:a-token-is-verified-not-decoded,R:a-webauthn-ceremony-is-verified-server-side,R:a-workload-holds-no-stored-key,R:an-answer-does-not-say-who-has-an-account,R:an-email-address-is-not-an-identity,R:an-iam-change-is-reviewed-as-code,R:an-ldap-bind-needs-a-password,R:an-oauth-client-uses-pkce-and-exact-redirects,R:authorization-is-per-object-and-fails-closed,R:phishing-resistant-means-origin-bound,R:recovery-is-the-weakest-authenticator,R:standing-privilege-is-elevation-that-expires,R:text-in-an-ldap-filter-is-escaped,R:a-count-of-zero-ends-the-loop,R:a-hash-map-has-no-order,R:a-key-marks-where-each-part-ends,R:a-mapped-file-can-shrink,R:a-path-prefix-ends-at-a-separator,R:nested-input-has-a-depth-limit,R:the-last-block-can-be-full,R:a-case-change-names-its-locale,R:a-map-function-leaves-the-map-alone,R:a-permit-is-given-back-once-on-every-path,R:a-repeating-task-catches-its-own-errors,R:a-speculated-path-deoptimises-when-the-input-changes,R:a-view-is-not-a-copy,R:a-wrapper-type-is-not-free-here,R:an-int-sum-wraps-without-a-word,R:an-interrupt-is-passed-on,R:close-what-you-open,R:design-for-inheritance-or-forbid-it,R:elapsed-time-is-a-nanotime-difference,R:equality-is-one-contract,R:exceptions-name-what-failed,R:identity-is-not-equality-for-boxes,R:no-reference-to-internals-escapes,R:null-is-not-a-value,R:publish-safely-or-not-at-all,R:seal-the-alternatives,R:serializable-is-a-second-constructor,R:a-binding-is-const-and-never-var,R:a-callback-receives-more-than-you-named,R:a-callback-you-were-given-can-throw,R:a-caught-value-is-unknown,R:a-date-string-says-its-zone,R:a-delay-is-a-minimum-and-has-a-ceiling,R:a-dictionary-is-a-map,R:a-fetch-resolves-on-an-error-status,R:a-global-regex-keeps-its-place,R:a-key-press-may-belong-to-the-input-method,R:a-listener-is-removed-by-its-owner,R:a-long-task-blocks-every-other,R:a-method-passed-is-unbound,R:a-number-is-not-an-integer,R:a-regex-can-take-exponential-time,R:a-string-is-counted-in-code-units,R:an-array-is-walked-with-for-of,R:an-error-event-needs-a-listener,R:an-import-cycle-reads-a-name-too-early,R:an-install-runs-other-peoples-code,R:every-promise-is-awaited-or-handled,R:json-drops-what-it-cannot-say,R:nullish-is-not-falsy,R:plain-javascript-can-be-type-checked,R:readonly-is-a-compile-time-promise,R:sort-takes-a-comparator,R:state-read-before-an-await-is-stale-after-it,R:text-never-becomes-html,R:a-field-from-the-wire-declares-its-byte-order,R:a-gpl-only-symbol-needs-a-gpl-module,R:a-large-local-does-not-fit-the-kernel-stack,R:a-message-on-a-hot-path-is-rate-limited,R:a-module-is-built-by-its-target-kernels-tree,R:a-module-is-signed-for-the-kernel-that-enforces-it,R:a-module-is-tested-on-a-debug-kernel,R:a-spinlock-disables-every-context-that-takes-it,R:a-struct-for-user-space-is-zeroed-first,R:a-user-pointer-is-copied-once-and-checked,R:an-allocation-from-a-count-uses-the-checked-helpers,R:an-allocation-under-a-reclaim-lock-does-no-reclaim,R:an-error-pointer-is-tested-with-is-err,R:an-in-kernel-api-is-checked-per-release,R:an-ioctl-struct-is-the-same-for-32-bit,R:every-return-gives-back-the-lock,R:exit-waits-for-everything-init-started,R:init-unwinds-in-reverse-what-it-did,R:jiffies-are-compared-with-time-after,R:nothing-sleeps-in-atomic-context,R:a-cpu-number-is-not-below-the-cpu-count,R:a-measurement-matches-the-regime-it-reports,R:a-queue-without-a-bound-has-no-overload-behaviour,R:a-sleeper-looks-again-after-it-says-it-sleeps,R:a-structure-keeps-the-regime-it-was-proved-under,R:allocated-is-not-resident,R:answer-the-requirement-at-its-layer,R:attack-the-design-in-a-second-pass,R:no-allocation-on-the-hot-path,R:no-coordinated-omission,R:no-false-sharing-on-a-hot-line,R:no-retry-loop-on-a-contended-path,R:no-stall-inside-a-publication-window,R:no-syscall-on-a-bounded-path,R:profiler-samples-where-it-can-stop,R:transient-state-is-not-a-terminal-state,R:verify-ordering-on-the-weakest-target,R:claude-md-recreates-the-project,R:decisions-log-records-rejected-alternatives,R:definition-of-done-every-change,R:features-ledger-names-its-artefact,R:five-files-no-more,R:a-condition-comes-before-its-instruction,R:a-requirement-says-must,R:an-example-carries-the-claim,R:one-idea-per-sentence,R:say-what-to-do,R:the-action-comes-before-the-reason,R:the-verb-names-the-action,R:a-boundary-crossing-is-not-free,R:a-long-rust-call-answers-ctrl-c,R:a-panic-never-crosses-into-python,R:a-pyclass-borrow-is-checked-at-runtime,R:a-pyclass-holding-python-objects-traverses-them,R:a-pyclass-says-how-it-pickles,R:a-rust-error-maps-to-a-python-exception-type,R:a-rust-thread-pool-does-not-survive-a-fork,R:detach-from-the-interpreter-for-long-rust-work,R:never-block-on-a-rust-lock-while-attached,R:parse-python-input-at-the-pyo3-boundary,R:ship-type-stubs-with-the-extension,R:test-the-extension-through-python,R:a-bool-passes-as-an-int,R:a-cached-method-keeps-its-instance,R:a-cancelled-await-leaves-shared-state-whole,R:a-closure-binds-the-name-not-the-value,R:a-copy-is-one-level-deep,R:a-coroutine-never-blocks-the-loop,R:a-datetime-carries-its-zone,R:a-default-argument-is-evaluated-once,R:a-forked-child-has-locks-and-no-threads,R:a-kept-exception-keeps-its-frames,R:a-match-ends-in-assert-never,R:a-string-is-a-list-of-letters,R:a-type-hint-is-checked-or-it-is-a-comment,R:a-value-type-is-frozen-and-validated,R:a-with-block-owns-the-resource,R:an-exception-survives-pickling,R:an-iterator-is-consumed-once,R:an-operator-returns-notimplemented,R:catch-only-what-you-can-handle,R:close-an-async-generator-with-aclosing,R:every-task-has-an-owner,R:open-names-its-encoding,R:subprocess-run-checks-its-exit,R:the-gil-is-not-a-lock,R:truthiness-is-not-presence,R:a-clause-is-antt-not-rust,R:a-fact-crosses-a-call-only-if-stated,R:a-foreign-contract-is-an-axiom,R:a-name-in-a-clause-pattern-binds,R:a-proof-never-weakens-the-claim,R:a-rattle-name-is-copied-not-guessed,R:a-rattle-panic-runs-no-destructor,R:a-value-is-linear-until-it-is-drop,R:a-verdict-bounds-no-stack-or-time,R:a-verdict-is-of-the-sources-it-read,R:an-operator-is-an-obligation-not-a-check,R:break-the-body-to-test-the-contract,R:only-a-program-build-gives-a-verdict,R:proved-safe-is-not-proved-correct,R:rattle-is-a-research-preview,R:settle-the-design-before-proving,R:the-rust-dialect-is-not-rust,R:a-macro-names-its-paths-in-full,R:a-rust-file-holds-more-than-rust,R:async-all-the-way,R:borrow-in-signatures,R:bytes-from-outside-never-reach-a-panic,R:design-types-first,R:each-feature-builds-alone,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures,R:a-canonical-path-is-for-comparing,R:a-closed-pipe-is-a-normal-end,R:a-comparator-is-a-total-order,R:a-path-is-not-a-string,R:a-refcell-borrow-ends-before-other-code-runs,R:a-string-is-cut-at-a-char-boundary,R:an-exit-runs-no-destructor,R:an-iterator-drops-the-errors-it-is-told-to-skip,R:an-unsigned-subtraction-checks-first,R:the-lowest-integer-has-no-positive,R:with-extension-cuts-at-the-last-dot,R:a-check-before-the-lock-is-made-again-inside,R:a-file-is-on-disk-before-its-name-points-to-it,R:a-rename-stays-on-one-file-system,R:a-state-is-recorded-before-it-is-announced,R:a-wakeup-finds-only-those-who-sleep,R:a-worker-that-stops-tells-its-waiters,R:an-argument-is-read-not-edited,R:only-your-own-code-runs-under-a-lock,R:a-command-in-a-loop-eats-its-input,R:a-declaration-hides-its-commands-exit,R:a-destructive-path-is-proved-non-empty,R:a-failed-cd-stops-the-script,R:a-filename-can-be-anything,R:a-function-returns-its-last-commands-status,R:a-lock-is-taken-in-one-step,R:a-loop-over-nothing-is-not-a-pass,R:a-piped-loop-runs-in-a-subshell,R:a-pipeline-reports-its-last-command,R:a-process-substitution-loses-its-exit,R:a-redirect-empties-its-target-first,R:a-sourced-file-runs-in-the-callers-shell,R:a-temporary-path-is-private,R:a-test-operator-is-not-arithmetic,R:a-tool-has-many-authors,R:a-tools-output-depends-on-the-locale,R:a-value-in-a-pattern-is-a-pattern,R:a-value-is-printed-with-printf,R:an-unmatched-glob-is-its-own-text,R:cleanup-lives-in-an-exit-trap,R:curl-calls-an-error-page-a-success,R:errexit-is-off-inside-a-condition,R:never-build-a-command-from-text,R:quote-every-expansion,R:shell-stays-small-and-checked,R:the-shebang-names-the-shell-it-needs,R:uname-names-the-kernel,R:a-column-type-is-a-hint-unless-strict,R:a-constraint-admits-null,R:a-foreign-key-is-checked-only-if-switched-on,R:a-join-multiplies-before-it-sums,R:a-long-name-is-cut-without-an-error,R:a-migration-is-tested-on-old-data,R:a-migration-runs-whole-or-not-at-all,R:a-read-then-write-is-one-transaction,R:a-schema-change-takes-a-lock,R:a-statement-has-a-limit-on-its-parameters,R:a-table-rebuild-can-delete-the-children,R:a-value-is-bound-never-spliced,R:a-write-checks-how-many-rows-it-changed,R:a-write-transaction-says-so-at-the-start,R:an-aggregate-over-nothing-is-null,R:an-index-is-used-only-if-the-plan-says-so,R:an-outer-join-is-undone-by-where,R:not-in-with-a-null-matches-nothing,R:postgres-text-refuses-the-nul,R:replace-is-a-delete,R:rows-are-locked-in-one-order,R:rows-have-no-order-unless-asked,R:search-text-is-escaped-for-like,R:a-dropped-future-stops-at-its-await,R:a-fan-out-has-a-limit,R:a-lagging-receiver-is-not-a-closed-one,R:a-lock-is-hidden-behind-sync-methods,R:a-poll-keeps-the-latest-waker,R:a-spawned-task-has-an-owner,R:a-spawned-task-loses-its-context,R:a-timer-in-a-select-loop-starts-again,R:a-tokio-file-is-flushed-before-it-is-dropped,R:an-interval-catches-up-in-a-burst,R:async-tests-run-on-paused-time,R:blocking-work-cannot-be-cancelled,R:every-outside-wait-has-a-deadline,R:shutdown-waits-for-what-was-started,R:a-bundler-strips-types-it-never-checks,R:a-declaration-depends-on-what-it-names,R:a-discriminated-union-ends-in-never,R:a-response-is-unknown-until-parsed,R:a-type-over-a-union-says-if-it-distributes,R:an-optional-property-says-if-undefined-fits,R:any-as-and-bang-switch-the-checker-off,R:brand-a-domain-identifier,R:each-export-names-its-types,R:test-the-javascript-you-ship,R:a-buffer-belongs-to-the-kernel-until-it-completes,R:a-byte-buffer-has-the-alignment-of-a-byte,R:a-c-string-outlives-its-pointer,R:a-callers-code-can-panic-half-way,R:a-foreign-type-states-its-layout,R:a-handle-closes-itself,R:a-last-error-is-read-at-once,R:a-panic-stops-at-a-foreign-caller,R:a-reference-promises-more-than-a-pointer,R:a-returned-length-is-checked-against-the-buffer,R:an-unsafe-block-states-its-proof,R:memory-is-written-before-it-is-read,R:send-and-sync-are-claims,R:unsafe-code-runs-under-miri,R:unsafe-stays-behind-a-safe-type,R:role-is-an-edge-property,R:seeded-data-needs-a-migration,R:verify-the-glyph-exists,R:a-rule-is-example-actions-and-check,R:generate-guards-unversioned,R:order-by-explicit-rank,R:no-secrets-in-config-repo,R:verify-tracked-after-move -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=05ad2a1e2d3769a75f7c89388db6aa87c6a8b8e22c5120191c6a092a2e283779 rules=R:a-wait-is-capped-before-it-grows,R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact,R:a-cloned-folder-is-not-trusted,R:a-file-tool-checks-the-path-after-its-links,R:a-model-turn-is-for-judgment,R:a-stdio-server-owns-its-stdout,R:a-stopped-command-takes-its-children,R:a-tool-answer-has-a-size-limit,R:a-tool-call-keeps-its-result,R:a-tool-call-with-broken-arguments-does-not-run,R:a-tool-name-is-short-and-unique,R:a-tools-failure-goes-back-to-the-model,R:an-approval-covers-every-command-in-the-text,R:a-mask-knows-one-spelling,R:a-secret-is-a-type-that-will-not-print,R:a-secret-is-not-an-argument,R:a-stored-secret-is-never-read-back,R:a-url-can-hold-a-password,R:employer-identity-not-in-public-artefacts,R:names-travel-with-the-quote,R:no-tool-attribution-in-public-artefacts,R:report-the-hit-not-the-match,R:repository-private-by-default,R:a-bounds-check-is-on-the-register-it-guards,R:a-bpf-loader-holds-cap-bpf-not-root,R:a-bpf-program-lives-as-long-as-its-last-reference,R:a-bpf-program-loads-on-every-kernel-it-ships-to,R:a-bpf-record-is-defined-once,R:a-bpf-timestamp-names-its-clock,R:a-dropped-event-is-counted,R:a-full-map-refuses-the-update,R:a-kernel-field-is-read-through-core,R:a-kfunc-is-probed-on-the-running-kernel,R:a-kprobe-names-a-symbol-the-compiler-chose,R:a-map-walk-is-not-a-snapshot,R:a-packet-header-may-not-be-in-the-linear-part,R:a-per-cpu-buffer-has-one-user-at-a-time,R:a-probe-runs-on-the-core-it-traces,R:a-shared-bpf-counter-is-per-cpu-or-atomic,R:a-skeleton-is-configured-before-load,R:a-syscall-number-needs-its-abi,R:a-verifier-rejection-is-read-at-its-instruction,R:a-context-is-passed-and-honoured,R:a-duration-keeps-its-unit,R:a-failed-step-releases-what-came-before,R:a-loop-exit-names-what-it-leaves,R:a-loop-that-ends-is-asked-why,R:a-nil-pointer-in-an-interface-is-not-nil,R:a-panic-stays-inside-its-package,R:a-pooled-buffer-is-not-yours-after-put,R:a-slice-shares-its-backing-array,R:a-time-is-compared-with-equal,R:a-trim-takes-a-set-of-characters,R:a-zero-value-is-a-state,R:an-empty-string-splits-into-one-element,R:an-integer-conversion-wraps-silently,R:an-iota-constant-is-not-a-closed-set,R:defer-runs-when-the-function-returns,R:every-error-is-checked-and-wrapped,R:every-goroutine-has-a-way-to-stop,R:filepath-is-for-this-machine-only,R:only-the-sender-closes-a-channel,R:shared-state-is-locked-or-owned,R:the-go-compiler-is-not-the-whole-checker,R:the-go-directive-decides-loop-semantics,R:a-fatal-log-runs-no-defer,R:a-retry-limit-counts-retries,R:a-second-try-needs-a-new-body,R:a-started-process-is-waited-for,R:a-wrapped-writer-keeps-its-abilities,R:an-address-is-joined-by-the-library,R:an-announced-length-is-a-claim,R:an-error-answer-ends-the-handler,R:an-http-call-has-a-timeout-and-closes-its-body,R:decoded-json-is-not-validated,R:a-control-is-a-native-element,R:a-layout-follows-the-text-direction,R:a-layout-holds-at-320-pixels,R:a-page-follows-the-readers-settings,R:a-page-starts-with-five-lines,R:a-page-states-what-it-may-load,R:a-table-holds-data-and-names-its-headers,R:an-id-names-one-element-that-exists,R:an-image-says-what-it-is-for,R:colour-is-never-the-only-signal,R:every-field-has-a-label,R:focus-is-seen-and-comes-back,R:focus-moves-out-before-a-part-is-hidden,R:headings-and-landmarks-are-the-outline,R:specificity-stays-flat-with-layers,R:a-credential-stays-with-its-origin,R:a-cross-origin-grant-names-its-origins,R:a-forwarded-address-is-a-claim,R:a-get-changes-nothing,R:a-handler-stops-when-its-client-leaves,R:a-list-comes-in-pages,R:a-local-server-checks-host-and-origin,R:a-path-has-one-form-before-it-is-judged,R:a-proxy-removes-the-headers-it-sets,R:a-request-is-parsed-before-the-handler,R:a-retried-request-acts-once,R:a-return-address-is-parsed-before-it-is-followed,R:a-server-checks-the-address-it-connects-to,R:a-server-finishes-what-it-accepted,R:a-shared-cache-keys-on-all-that-shaped-the-answer,R:a-signed-in-user-is-a-type,R:a-size-limit-counts-the-unpacked-bytes,R:a-status-says-who-must-act,R:an-answer-is-not-the-database-row,R:an-error-answer-hides-the-cause,R:an-uploaded-file-is-not-a-page-of-yours,R:every-request-has-a-limit,R:a-credential-expires-and-has-an-owner,R:a-disabled-account-loses-its-sessions-and-tokens,R:a-federated-trust-pins-the-subject,R:a-forks-code-never-runs-with-your-secrets,R:a-grant-ends-when-its-reason-ends,R:a-grant-is-derived-from-use,R:a-one-time-code-is-spent-in-one-step,R:a-passkey-is-two-factors-only-with-uv,R:a-principal-is-one-human-or-one-workload,R:a-secret-is-compared-in-constant-time,R:a-sign-in-starts-a-new-session,R:a-token-is-verified-not-decoded,R:a-webauthn-ceremony-is-verified-server-side,R:a-workload-holds-no-stored-key,R:an-answer-does-not-say-who-has-an-account,R:an-email-address-is-not-an-identity,R:an-iam-change-is-reviewed-as-code,R:an-ldap-bind-needs-a-password,R:an-oauth-client-uses-pkce-and-exact-redirects,R:authorization-is-per-object-and-fails-closed,R:phishing-resistant-means-origin-bound,R:recovery-is-the-weakest-authenticator,R:standing-privilege-is-elevation-that-expires,R:text-in-an-ldap-filter-is-escaped,R:a-count-of-zero-ends-the-loop,R:a-hash-map-has-no-order,R:a-key-marks-where-each-part-ends,R:a-mapped-file-can-shrink,R:a-path-prefix-ends-at-a-separator,R:nested-input-has-a-depth-limit,R:the-last-block-can-be-full,R:a-case-change-names-its-locale,R:a-map-function-leaves-the-map-alone,R:a-permit-is-given-back-once-on-every-path,R:a-repeating-task-catches-its-own-errors,R:a-speculated-path-deoptimises-when-the-input-changes,R:a-view-is-not-a-copy,R:a-wrapper-type-is-not-free-here,R:an-int-sum-wraps-without-a-word,R:an-interrupt-is-passed-on,R:close-what-you-open,R:design-for-inheritance-or-forbid-it,R:elapsed-time-is-a-nanotime-difference,R:equality-is-one-contract,R:exceptions-name-what-failed,R:identity-is-not-equality-for-boxes,R:no-reference-to-internals-escapes,R:null-is-not-a-value,R:publish-safely-or-not-at-all,R:seal-the-alternatives,R:serializable-is-a-second-constructor,R:a-binding-is-const-and-never-var,R:a-callback-receives-more-than-you-named,R:a-callback-you-were-given-can-throw,R:a-caught-value-is-unknown,R:a-date-string-says-its-zone,R:a-delay-is-a-minimum-and-has-a-ceiling,R:a-dictionary-is-a-map,R:a-fetch-resolves-on-an-error-status,R:a-global-regex-keeps-its-place,R:a-key-press-may-belong-to-the-input-method,R:a-listener-is-removed-by-its-owner,R:a-long-task-blocks-every-other,R:a-method-passed-is-unbound,R:a-number-is-not-an-integer,R:a-regex-can-take-exponential-time,R:a-string-is-counted-in-code-units,R:an-array-is-walked-with-for-of,R:an-error-event-needs-a-listener,R:an-import-cycle-reads-a-name-too-early,R:an-install-runs-other-peoples-code,R:every-promise-is-awaited-or-handled,R:json-drops-what-it-cannot-say,R:nullish-is-not-falsy,R:plain-javascript-can-be-type-checked,R:readonly-is-a-compile-time-promise,R:sort-takes-a-comparator,R:state-read-before-an-await-is-stale-after-it,R:text-never-becomes-html,R:a-field-from-the-wire-declares-its-byte-order,R:a-gpl-only-symbol-needs-a-gpl-module,R:a-large-local-does-not-fit-the-kernel-stack,R:a-message-on-a-hot-path-is-rate-limited,R:a-module-is-built-by-its-target-kernels-tree,R:a-module-is-signed-for-the-kernel-that-enforces-it,R:a-module-is-tested-on-a-debug-kernel,R:a-spinlock-disables-every-context-that-takes-it,R:a-struct-for-user-space-is-zeroed-first,R:a-user-pointer-is-copied-once-and-checked,R:an-allocation-from-a-count-uses-the-checked-helpers,R:an-allocation-under-a-reclaim-lock-does-no-reclaim,R:an-error-pointer-is-tested-with-is-err,R:an-in-kernel-api-is-checked-per-release,R:an-ioctl-struct-is-the-same-for-32-bit,R:every-return-gives-back-the-lock,R:exit-waits-for-everything-init-started,R:init-unwinds-in-reverse-what-it-did,R:jiffies-are-compared-with-time-after,R:nothing-sleeps-in-atomic-context,R:a-cpu-number-is-not-below-the-cpu-count,R:a-measurement-matches-the-regime-it-reports,R:a-queue-without-a-bound-has-no-overload-behaviour,R:a-sleeper-looks-again-after-it-says-it-sleeps,R:a-structure-keeps-the-regime-it-was-proved-under,R:allocated-is-not-resident,R:answer-the-requirement-at-its-layer,R:attack-the-design-in-a-second-pass,R:no-allocation-on-the-hot-path,R:no-coordinated-omission,R:no-false-sharing-on-a-hot-line,R:no-retry-loop-on-a-contended-path,R:no-stall-inside-a-publication-window,R:no-syscall-on-a-bounded-path,R:profiler-samples-where-it-can-stop,R:transient-state-is-not-a-terminal-state,R:verify-ordering-on-the-weakest-target,R:claude-md-recreates-the-project,R:decisions-log-records-rejected-alternatives,R:definition-of-done-every-change,R:features-ledger-names-its-artefact,R:five-files-no-more,R:a-condition-comes-before-its-instruction,R:a-requirement-says-must,R:an-example-carries-the-claim,R:one-idea-per-sentence,R:say-what-to-do,R:the-action-comes-before-the-reason,R:the-verb-names-the-action,R:a-boundary-crossing-is-not-free,R:a-long-rust-call-answers-ctrl-c,R:a-panic-never-crosses-into-python,R:a-pyclass-borrow-is-checked-at-runtime,R:a-pyclass-holding-python-objects-traverses-them,R:a-pyclass-says-how-it-pickles,R:a-rust-error-maps-to-a-python-exception-type,R:a-rust-thread-pool-does-not-survive-a-fork,R:detach-from-the-interpreter-for-long-rust-work,R:never-block-on-a-rust-lock-while-attached,R:parse-python-input-at-the-pyo3-boundary,R:ship-type-stubs-with-the-extension,R:test-the-extension-through-python,R:a-bool-passes-as-an-int,R:a-cached-method-keeps-its-instance,R:a-cancelled-await-leaves-shared-state-whole,R:a-closure-binds-the-name-not-the-value,R:a-copy-is-one-level-deep,R:a-coroutine-never-blocks-the-loop,R:a-datetime-carries-its-zone,R:a-default-argument-is-evaluated-once,R:a-forked-child-has-locks-and-no-threads,R:a-kept-exception-keeps-its-frames,R:a-match-ends-in-assert-never,R:a-string-is-a-list-of-letters,R:a-type-hint-is-checked-or-it-is-a-comment,R:a-value-type-is-frozen-and-validated,R:a-with-block-owns-the-resource,R:an-exception-survives-pickling,R:an-iterator-is-consumed-once,R:an-operator-returns-notimplemented,R:catch-only-what-you-can-handle,R:close-an-async-generator-with-aclosing,R:every-task-has-an-owner,R:open-names-its-encoding,R:subprocess-run-checks-its-exit,R:the-gil-is-not-a-lock,R:truthiness-is-not-presence,R:a-clause-is-antt-not-rust,R:a-fact-crosses-a-call-only-if-stated,R:a-foreign-contract-is-an-axiom,R:a-name-in-a-clause-pattern-binds,R:a-proof-never-weakens-the-claim,R:a-rattle-name-is-copied-not-guessed,R:a-rattle-panic-runs-no-destructor,R:a-value-is-linear-until-it-is-drop,R:a-verdict-bounds-no-stack-or-time,R:a-verdict-is-of-the-sources-it-read,R:an-operator-is-an-obligation-not-a-check,R:break-the-body-to-test-the-contract,R:only-a-program-build-gives-a-verdict,R:proved-safe-is-not-proved-correct,R:rattle-is-a-research-preview,R:settle-the-design-before-proving,R:the-rust-dialect-is-not-rust,R:a-macro-names-its-paths-in-full,R:a-rust-file-holds-more-than-rust,R:async-all-the-way,R:borrow-in-signatures,R:bytes-from-outside-never-reach-a-panic,R:design-types-first,R:each-feature-builds-alone,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures,R:a-canonical-path-is-for-comparing,R:a-closed-pipe-is-a-normal-end,R:a-comparator-is-a-total-order,R:a-path-is-not-a-string,R:a-refcell-borrow-ends-before-other-code-runs,R:a-string-is-cut-at-a-char-boundary,R:an-exit-runs-no-destructor,R:an-iterator-drops-the-errors-it-is-told-to-skip,R:an-unsigned-subtraction-checks-first,R:the-lowest-integer-has-no-positive,R:with-extension-cuts-at-the-last-dot,R:a-check-before-the-lock-is-made-again-inside,R:a-file-is-on-disk-before-its-name-points-to-it,R:a-rename-stays-on-one-file-system,R:a-state-is-recorded-before-it-is-announced,R:a-wakeup-finds-only-those-who-sleep,R:a-worker-that-stops-tells-its-waiters,R:an-argument-is-read-not-edited,R:only-your-own-code-runs-under-a-lock,R:a-command-in-a-loop-eats-its-input,R:a-declaration-hides-its-commands-exit,R:a-destructive-path-is-proved-non-empty,R:a-failed-cd-stops-the-script,R:a-filename-can-be-anything,R:a-function-returns-its-last-commands-status,R:a-lock-is-taken-in-one-step,R:a-loop-over-nothing-is-not-a-pass,R:a-piped-loop-runs-in-a-subshell,R:a-pipeline-reports-its-last-command,R:a-process-substitution-loses-its-exit,R:a-redirect-empties-its-target-first,R:a-sourced-file-runs-in-the-callers-shell,R:a-temporary-path-is-private,R:a-test-operator-is-not-arithmetic,R:a-tool-has-many-authors,R:a-tools-output-depends-on-the-locale,R:a-value-in-a-pattern-is-a-pattern,R:a-value-is-printed-with-printf,R:an-unmatched-glob-is-its-own-text,R:cleanup-lives-in-an-exit-trap,R:curl-calls-an-error-page-a-success,R:errexit-is-off-inside-a-condition,R:never-build-a-command-from-text,R:quote-every-expansion,R:shell-stays-small-and-checked,R:the-shebang-names-the-shell-it-needs,R:uname-names-the-kernel,R:a-column-type-is-a-hint-unless-strict,R:a-constraint-admits-null,R:a-foreign-key-is-checked-only-if-switched-on,R:a-join-multiplies-before-it-sums,R:a-long-name-is-cut-without-an-error,R:a-migration-is-tested-on-old-data,R:a-migration-runs-whole-or-not-at-all,R:a-read-then-write-is-one-transaction,R:a-schema-change-takes-a-lock,R:a-statement-has-a-limit-on-its-parameters,R:a-table-rebuild-can-delete-the-children,R:a-value-is-bound-never-spliced,R:a-write-checks-how-many-rows-it-changed,R:a-write-transaction-says-so-at-the-start,R:an-aggregate-over-nothing-is-null,R:an-index-is-used-only-if-the-plan-says-so,R:an-outer-join-is-undone-by-where,R:not-in-with-a-null-matches-nothing,R:postgres-text-refuses-the-nul,R:replace-is-a-delete,R:rows-are-locked-in-one-order,R:rows-have-no-order-unless-asked,R:search-text-is-escaped-for-like,R:a-dropped-future-stops-at-its-await,R:a-fan-out-has-a-limit,R:a-lagging-receiver-is-not-a-closed-one,R:a-lock-is-hidden-behind-sync-methods,R:a-poll-keeps-the-latest-waker,R:a-spawned-task-has-an-owner,R:a-spawned-task-loses-its-context,R:a-timer-in-a-select-loop-starts-again,R:a-tokio-file-is-flushed-before-it-is-dropped,R:an-interval-catches-up-in-a-burst,R:async-tests-run-on-paused-time,R:blocking-work-cannot-be-cancelled,R:every-outside-wait-has-a-deadline,R:shutdown-waits-for-what-was-started,R:a-bundler-strips-types-it-never-checks,R:a-declaration-depends-on-what-it-names,R:a-discriminated-union-ends-in-never,R:a-response-is-unknown-until-parsed,R:a-type-over-a-union-says-if-it-distributes,R:an-optional-property-says-if-undefined-fits,R:any-as-and-bang-switch-the-checker-off,R:brand-a-domain-identifier,R:each-export-names-its-types,R:test-the-javascript-you-ship,R:a-buffer-belongs-to-the-kernel-until-it-completes,R:a-byte-buffer-has-the-alignment-of-a-byte,R:a-c-string-outlives-its-pointer,R:a-callers-code-can-panic-half-way,R:a-foreign-type-states-its-layout,R:a-handle-closes-itself,R:a-last-error-is-read-at-once,R:a-panic-stops-at-a-foreign-caller,R:a-reference-promises-more-than-a-pointer,R:a-returned-length-is-checked-against-the-buffer,R:an-unsafe-block-states-its-proof,R:memory-is-written-before-it-is-read,R:send-and-sync-are-claims,R:unsafe-code-runs-under-miri,R:unsafe-stays-behind-a-safe-type,R:role-is-an-edge-property,R:seeded-data-needs-a-migration,R:verify-the-glyph-exists,R:a-rule-is-example-actions-and-check,R:generate-guards-unversioned,R:order-by-explicit-rank,R:no-secrets-in-config-repo,R:verify-tracked-after-move -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -21,8 +21,9 @@ kernel   ktime_get_ns   ktime_get_boot_ns   event dated with ktime_get_ns   with
 7.0          3.4 s            10.9 s               7.6 s too early                 0.0 s
 ```
 
-* **Use `bpf_ktime_get_boot_ns` for a stamp that will become wall time**, or that is compared with a process
-  start time. The kernel has it from 5.8.
+* **Use `bpf_ktime_get_boot_ns` for a stamp that will become wall time**, or that is compared with the start
+  time in `/proc/PID/stat` or with `start_boottime`. The field `start_time` of a task is monotonic. The kernel
+  has the helper from 5.8.
 * **Convert with the same clock in user space.** The offset is `CLOCK_REALTIME - CLOCK_BOOTTIME`, both read
   with `clock_gettime`. For a monotonic stamp it is `CLOCK_REALTIME - CLOCK_MONOTONIC`.
 * **Take the offset again from time to time.** NTP moves CLOCK_REALTIME, and a suspend holds CLOCK_MONOTONIC

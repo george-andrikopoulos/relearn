@@ -20,7 +20,8 @@ Run on Rust 1.96. `foo-1.2.1` and `foo-1.2.2` both become `foo-1.2.json`, so one
 other.
 
 * **Use `with_extension` only to exchange an extension** that you know is there, such as `.rs` for `.d`.
-* **To add one, use `with_added_extension`** or build the name with `format!` before it becomes a path.
+* **To add one, use `with_added_extension`** (Rust 1.91),
+  or build the name with `format!` before it becomes a path.
 * **Expect dots in names that people or packages choose**: versions, domains, `my.package`, hashes with a
   suffix.
 * **The same holds for `file_stem` and `extension`.** The stem of `a.tar.gz` is `a.tar`, and the "extension" of

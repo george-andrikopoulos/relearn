@@ -7,7 +7,7 @@ description: "Engineering discipline for working in unsafe-rust. Covers: a buffe
 
 ## Keep an I/O buffer alive until its completion arrives, not until you lose interest [R:a-buffer-belongs-to-the-kernel-until-it-completes]
 
-> Written down from Commits glommio 6466125; compio b5d3119; tokio-uring 4b0e07e; folly 47ba70b79, diffs read; neon 242dd839, title only -- read 2026-12-23.
+> Written down from Commits glommio 6466125; compio b5d3119; tokio-uring 4b0e07e; folly 47ba70b79, diffs read -- read 2026-12-23.
 
 With `read`, the kernel has finished with the buffer when the call returns. With io_uring it finishes when the
 completion arrives. Dropping a future or passing a timeout tells the kernel nothing.
@@ -22,6 +22,8 @@ cancelled, and both completions seen                    buffer unchanged
 
 * **Give the buffer to the operation, and take it back from the completion.** So `read(buf).await` returns the
   buffer: `(result, buf)`. A safe function that takes a `&mut [u8]` cannot promise this.
+* **`SEND_ZC` completes twice, and the buffer is yours after the second.** The first completion has `F_MORE`,
+  the second `F_NOTIF`. A buffer filled again after the first changed 174080 of the 178176 bytes that arrived.
 * **When a future is dropped, move its buffer to the driver.** The driver frees it when the completion comes.
 * **A cancel is a request.** It has its own completion. Wait for that of the read as well: `-ECANCELED`, or a
   normal result.
@@ -60,7 +62,10 @@ read_unaligned()              passes                                    passes  
 ```
 
 * **Copy the value out with `read_unaligned`**, after a test of the length.
-* **Let `zerocopy` or `bytemuck` do it** without `unsafe`. `Rec::read_from_bytes(b)` copies.
+* **Only for a type that every pattern of bytes fits.** A `bool`, an `enum` or a `char` in it is Undefined
+  Behavior when the byte is wrong: Miri refused a `bool` read from a 2. Use `TryFromBytes` of `zerocopy`.
+* **Let `zerocopy` or `bytemuck` do it** without `unsafe`. `Rec::read_from_bytes(b)` copies, and wants exactly
+  the size of `Rec`. For a longer buffer take `read_from_prefix`.
   `Rec::ref_from_bytes(b)` borrows, and here it returned an error.
 * **When the callee needs an aligned buffer, make one**: a `Vec<u64>`, or a wrapper with `#[repr(align(8))]`.
 * **Turn on `clippy::cast_ptr_alignment`.** It is off by default, and it marked both wrong lines above.
@@ -454,4 +459,4 @@ Whoever can change those facts can cause undefined behaviour from safe code.
 Failure-mode check, for each type that uses `unsafe`: **can I cause undefined behaviour from outside
 this module without writing `unsafe`?**
 
-<!-- relearn:generated v0.1.0 sha256=5de7abb4b769c0dab89395c651141c46619e26e59c26f08d92b0a8a6fc8ae217 rules=R:a-buffer-belongs-to-the-kernel-until-it-completes,R:a-byte-buffer-has-the-alignment-of-a-byte,R:a-c-string-outlives-its-pointer,R:a-callers-code-can-panic-half-way,R:a-foreign-type-states-its-layout,R:a-handle-closes-itself,R:a-last-error-is-read-at-once,R:a-panic-stops-at-a-foreign-caller,R:a-reference-promises-more-than-a-pointer,R:a-returned-length-is-checked-against-the-buffer,R:an-unsafe-block-states-its-proof,R:memory-is-written-before-it-is-read,R:send-and-sync-are-claims,R:unsafe-code-runs-under-miri,R:unsafe-stays-behind-a-safe-type -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=27ab2e473fd913c415f815dc660d0a6766f7b23f293a430c1ca7dd29e1b2ff9e rules=R:a-buffer-belongs-to-the-kernel-until-it-completes,R:a-byte-buffer-has-the-alignment-of-a-byte,R:a-c-string-outlives-its-pointer,R:a-callers-code-can-panic-half-way,R:a-foreign-type-states-its-layout,R:a-handle-closes-itself,R:a-last-error-is-read-at-once,R:a-panic-stops-at-a-foreign-caller,R:a-reference-promises-more-than-a-pointer,R:a-returned-length-is-checked-against-the-buffer,R:an-unsafe-block-states-its-proof,R:memory-is-written-before-it-is-read,R:send-and-sync-are-claims,R:unsafe-code-runs-under-miri,R:unsafe-stays-behind-a-safe-type -- DO NOT EDIT; regenerate with `relearn build` -->

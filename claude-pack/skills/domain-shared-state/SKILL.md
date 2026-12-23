@@ -89,6 +89,11 @@ of the author, where both are one disk.
   out of backups and listings.
 * **A fallback that copies is not a rename.** A reader can see half of the file. Copy to a temporary name beside
   the target, sync it, and rename that.
+* **Two mounts count as two, also of one disk.** Between two bind mounts with the same device number the rename
+  gave `EXDEV`. So do not compare `st_dev`: try the rename.
+* **A file that is itself a mount cannot be replaced.** A bind-mounted file, as containers use for
+  settings, gave `EBUSY`. Mount its folder.
+* **Set the mode before the rename.** `os.CreateTemp` makes the file 0600, and the target gets that.
 * **Do not hide the error.** `EXDEV`, or `ErrorKind::CrossesDevices`, says what is wrong. "File not found" sends
   people the wrong way.
 * **Remove what an interrupted run left behind**, at the start, by its name pattern.
@@ -274,4 +279,4 @@ no lock and waits for nothing?**
 Local forms: `[R:shared-state-is-locked-or-owned]` (Go), `[R:a-lock-is-hidden-behind-sync-methods]`
 (tokio), `[R:never-block-on-a-rust-lock-while-attached]` (pyo3).
 
-<!-- relearn:generated v0.1.0 sha256=e84c7a5d62bd7d0d4952b6c30f81e5408f7b7d1c86e9b3c389c6ae2965563cb2 rules=R:a-check-before-the-lock-is-made-again-inside,R:a-file-is-on-disk-before-its-name-points-to-it,R:a-rename-stays-on-one-file-system,R:a-state-is-recorded-before-it-is-announced,R:a-wakeup-finds-only-those-who-sleep,R:a-worker-that-stops-tells-its-waiters,R:an-argument-is-read-not-edited,R:only-your-own-code-runs-under-a-lock -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=e7725aec9b0e8c58cafadeb053f1020a3cdcf654efb951ee192537bd6f201cc0 rules=R:a-check-before-the-lock-is-made-again-inside,R:a-file-is-on-disk-before-its-name-points-to-it,R:a-rename-stays-on-one-file-system,R:a-state-is-recorded-before-it-is-announced,R:a-wakeup-finds-only-those-who-sleep,R:a-worker-that-stops-tells-its-waiters,R:an-argument-is-read-not-edited,R:only-your-own-code-runs-under-a-lock -- DO NOT EDIT; regenerate with `relearn build` -->

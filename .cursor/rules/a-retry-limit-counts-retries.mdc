@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Make one first attempt and then loop over the retries, so that the limit means what its name says [R:a-retry-limit-counts-retries]
 
-> Written down from Commits franz-go d0cb921; rqlite 18bf670; cilium d8f4bebcbc -- read 2026-12-23.
+> Written down from Commits franz-go d0cb921; rqlite 18bf670; cpython e64395e8eb; authentik aa209efa9 -- read 2026-12-23.
 
 ```go
 func try(retries int, f func() error) error {
@@ -39,4 +39,4 @@ Failure-mode check: **with the limit set to 1, how often does the other side see
 
 How long to wait between them is `[R:a-wait-is-capped-before-it-grows]`.
 
-<!-- relearn:generated v0.1.0 sha256=c360018a8eb7ab7f08ac2e83b9462a2adf4cd45a772a625a7d0b34ac02917dd8 rules=R:a-retry-limit-counts-retries -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=dbda230297764f7e3b34cc250b279cca708fbd2fbcbb98872e18c159ad4a5054 rules=R:a-retry-limit-counts-retries -- DO NOT EDIT; regenerate with `relearn build` -->

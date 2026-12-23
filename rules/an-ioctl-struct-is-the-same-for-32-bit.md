@@ -35,7 +35,8 @@ struct one, _IOW           ENOTTY            ok
 ```
 
 * **Use only `__u32`, `__s32`, `__aligned_u64` and the like**, and order the fields so that no hole appears.
-* **Carry a pointer as `__aligned_u64`**, and open it with `u64_to_user_ptr`.
+* **Carry a pointer as `__aligned_u64`**, and open it with `u64_to_user_ptr`. Fill it with
+  `(uintptr_t)p`. A direct cast to `__u64` with `gcc -m32` extends the sign, so a high address comes out wrong.
 * **Set `.compat_ioctl = compat_ptr_ioctl`** when every structure has one layout. No other code is needed.
 * **Hold it with an assertion** in the shared header: `_Static_assert(sizeof(struct one) == 16, "ABI")`. Compile
   it with `-m32` and without.

@@ -31,6 +31,9 @@ The empty file was made on Rust 1.96.
   return it or an error, and none of them ends the process.
 * **Look for exits in libraries.** clap's `parse()` and `Error::exit()` end the process. Call `try_parse()`,
   print the error, and return its `exit_code()`. sccache lost a profile through `--version`.
+* **With tokio, a blocked thread holds up the return.** After a read of `tokio::io::stdin()` was given up,
+  `main` returned only when the input closed, 4 s later. Drop your own values, then call
+  `Runtime::shutdown_background`.
 * **If an early exit cannot be avoided, flush first**: standard output, the log writer, and any guard of
   `tracing_appender`.
 * **Forbid it with `clippy::exit`**, which is off by default. It allows the call in `main` itself.

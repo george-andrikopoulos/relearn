@@ -29,7 +29,10 @@ read_unaligned()              passes                                    passes  
 ```
 
 * **Copy the value out with `read_unaligned`**, after a test of the length.
-* **Let `zerocopy` or `bytemuck` do it** without `unsafe`. `Rec::read_from_bytes(b)` copies.
+* **Only for a type that every pattern of bytes fits.** A `bool`, an `enum` or a `char` in it is Undefined
+  Behavior when the byte is wrong: Miri refused a `bool` read from a 2. Use `TryFromBytes` of `zerocopy`.
+* **Let `zerocopy` or `bytemuck` do it** without `unsafe`. `Rec::read_from_bytes(b)` copies, and wants exactly
+  the size of `Rec`. For a longer buffer take `read_from_prefix`.
   `Rec::ref_from_bytes(b)` borrows, and here it returned an error.
 * **When the callee needs an aligned buffer, make one**: a `Vec<u64>`, or a wrapper with `#[repr(align(8))]`.
 * **Turn on `clippy::cast_ptr_alignment`.** It is off by default, and it marked both wrong lines above.
@@ -41,4 +44,4 @@ Failure-mode check: **what in the type of this buffer says that its address is a
 
 The other promises of a reference are `[R:a-reference-promises-more-than-a-pointer]`.
 
-<!-- relearn:generated v0.1.0 sha256=5d0f1fc11fff29cdd4c2de2d992c14ca726ccee63fb8ed333ae62c1d6a9a7485 rules=R:a-byte-buffer-has-the-alignment-of-a-byte -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=c3442ce91a4531ce3816459116fb16e70c426fd5e17c68788dbd6c569150adbb rules=R:a-byte-buffer-has-the-alignment-of-a-byte -- DO NOT EDIT; regenerate with `relearn build` -->

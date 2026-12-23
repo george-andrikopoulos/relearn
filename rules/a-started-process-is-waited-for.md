@@ -14,10 +14,11 @@ A finished process stays in the table until its parent asks for the result. Kill
 
 ```go
 cmd := exec.CommandContext(ctx, "ffmpeg", args...)
-cmd.WaitDelay = 5 * time.Second           // bounds the wait for a grandchild that holds the pipe
 out, err := cmd.StdoutPipe()
 if err != nil { return err }
 if err := cmd.Start(); err != nil { return err }
+stop := context.AfterFunc(ctx, func() { out.Close() })   // a grandchild may still hold the pipe
+defer stop()
 
 _, copyErr := io.Copy(w, out)             // first read to the end
 if copyErr != nil { cancel() }            // the reader gave up: end the process
@@ -29,6 +30,9 @@ return errors.Join(copyErr, cmd.Wait())   // then wait, on every path
 * **Read before you wait.** `Wait` closes the pipe. With `go cmd.Wait()` right after `Start`, a reader that came
   20 ms late got `file already closed` and no bytes. In the right order it got all 60000.
 * **Call it once.** The second call is an error. If two places may need the result, use `sync.OnceValue`.
+* **With `StdoutPipe`, close the pipe yourself when the context ends.** `WaitDelay` does not help your own read:
+  with a limit of 200 ms and a `WaitDelay` of 300 ms, `io.Copy` went on for 3 s, as long as a grandchild lived.
+  With the `AfterFunc` it ended after 200 ms.
 * **Set `WaitDelay` when the output goes to a buffer.** A child of the killed process can keep the pipe open.
   With a limit of 100 ms, `Run` came back after 3 s, and with `WaitDelay` of 200 ms after 0.3 s.
 * **Close must reach the process also when closing the connection failed.** kopia returned early there.

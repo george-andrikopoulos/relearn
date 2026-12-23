@@ -18,7 +18,8 @@ Run on Rust 1.96. `foo-1.2.1` and `foo-1.2.2` both become `foo-1.2.json`, so one
 other.
 
 * **Use `with_extension` only to exchange an extension** that you know is there, such as `.rs` for `.d`.
-* **To add one, use `with_added_extension`** or build the name with `format!` before it becomes a path.
+* **To add one, use `with_added_extension`** (Rust 1.91),
+  or build the name with `format!` before it becomes a path.
 * **Expect dots in names that people or packages choose**: versions, domains, `my.package`, hashes with a
   suffix.
 * **The same holds for `file_stem` and `extension`.** The stem of `a.tar.gz` is `a.tar`, and the "extension" of
@@ -29,4 +30,4 @@ Failure-mode check: **what does this return for the name `app-1.2`?**
 
 Go's `filepath.Ext` cuts at the last dot too.
 
-<!-- relearn:generated v0.1.0 sha256=ce2722508743a3251b146a354f27105c9b885bb2e2640ef381525c81d9514419 rules=R:with-extension-cuts-at-the-last-dot -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=47719122101580323a4d86635a91c7e0d1e76f4b075a1ae8898c745c0cae0393 rules=R:with-extension-cuts-at-the-last-dot -- DO NOT EDIT; regenerate with `relearn build` -->

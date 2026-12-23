@@ -197,8 +197,9 @@ kernel   ktime_get_ns   ktime_get_boot_ns   event dated with ktime_get_ns   with
 7.0          3.4 s            10.9 s               7.6 s too early                 0.0 s
 ```
 
-* **Use `bpf_ktime_get_boot_ns` for a stamp that will become wall time**, or that is compared with a process
-  start time. The kernel has it from 5.8.
+* **Use `bpf_ktime_get_boot_ns` for a stamp that will become wall time**, or that is compared with the start
+  time in `/proc/PID/stat` or with `start_boottime`. The field `start_time` of a task is monotonic. The kernel
+  has the helper from 5.8.
 * **Convert with the same clock in user space.** The offset is `CLOCK_REALTIME - CLOCK_BOOTTIME`, both read
   with `clock_gettime`. For a monotonic stamp it is `CLOCK_REALTIME - CLOCK_MONOTONIC`.
 * **Take the offset again from time to time.** NTP moves CLOCK_REALTIME, and a suspend holds CLOCK_MONOTONIC
@@ -437,8 +438,10 @@ linear depends on the sender, the driver and the offload, so your test traffic m
 
 ```c
 if (data + 54 > data_end) {                          /* not linear, and perhaps not short */
-        if (skb->len < 54 || bpf_skb_pull_data(skb, 54))
-                return TCX_DROP;                     /* now it is really too short */
+        if (skb->len < 54)
+                return TCX_NEXT;                     /* really short: ARP, or a small UDP packet */
+        if (bpf_skb_pull_data(skb, 54))
+                return TCX_DROP;
         data = (void *)(long)skb->data;              /* every old pointer is dead */
         data_end = (void *)(long)skb->data_end;
         if (data + 54 > data_end)
@@ -455,6 +458,8 @@ TCP send of 1000 bytes                 1066       66       66        headers onl
 
 * **Compare with `skb->len` to learn whether the packet is short.** Compare with `data_end` only to learn
   whether you may read directly.
+* **Short is not broken.** 54 bytes are Ethernet, IPv4 and TCP. An ARP request has 42, and so has an empty UDP
+  packet. A program that drops all below 54 cuts off the network. Read the protocol first, then its header.
 * **Pull what you will read, once, near the start.** For a few bytes `bpf_skb_load_bytes` does it with no pull.
 * **Make every pointer again after a pull**, or after any helper that changes the packet. The verifier insists
   on it in BPF. In a kernel module `pskb_may_pull` does the same thing, and nobody insists: Open vSwitch had
@@ -610,7 +615,7 @@ does a misspelled name fail the load?**
 
 ## A system-call number means nothing until you know the ABI of the call [R:a-syscall-number-needs-its-abi]
 
-> Written down from Commits tracee 99a2acab, 41658fb6; falcosecurity/libs a13ad07a, b9051b59; tetragon a5aa77af1, 7a6715b08; inspektor-gadget a2189f1a, diffs read; tracee 29f5ee9d and moby 5a345809bc, messages read -- read 2026-12-23.
+> Written down from Commits tracee 99a2acab, 41658fb6; falcosecurity/libs a13ad07a, b9051b59; tetragon a5aa77af1, 7a6715b08, diffs read; tracee 29f5ee9d and moby 5a345809bc, messages read -- read 2026-12-23.
 
 x86-64 has two tables of system calls, and one process may use both. A 64-bit program reaches the 32-bit table
 with `int $0x80`. So the kind of program does not tell you the kind of call.
@@ -636,7 +641,9 @@ through int $0x80    id 20   compat 1        20 is writev in the 64-bit table
   moby met this with `socketcall`, which hides `socket` behind another number.
 * **Cut the arguments of a 32-bit call to 32 bits.** The upper half of the register is not part of them.
   Falco repaired this.
-* **Test `arch` first in a seccomp filter**, for the same reason.
+* **Test `arch` first in a seccomp filter**, for the same reason. **Then refuse every number from 0x40000000
+  up.** Those are x32 calls, and they come with the same `arch`. A filter that denied 39 let 0x40000027 pass,
+  and `getpid` answered.
 * **On arm64 use the thread flag `TIF_32BIT`**, since `TS_COMPAT` is x86. This was not run.
 * **Test with a call through `int $0x80`** from a 64-bit binary. It needs no 32-bit libraries.
 
@@ -674,4 +681,4 @@ clang release keep it fixed?**
 
 The commonest cause found this way is `[R:a-bounds-check-is-on-the-register-it-guards]`.
 
-<!-- relearn:generated v0.1.0 sha256=3bbc39f88b4f66cfb78d4c794c0d7ecf0b4cc7982559f5af9772b828ed9077af rules=R:a-bounds-check-is-on-the-register-it-guards,R:a-bpf-loader-holds-cap-bpf-not-root,R:a-bpf-program-lives-as-long-as-its-last-reference,R:a-bpf-program-loads-on-every-kernel-it-ships-to,R:a-bpf-record-is-defined-once,R:a-bpf-timestamp-names-its-clock,R:a-dropped-event-is-counted,R:a-full-map-refuses-the-update,R:a-kernel-field-is-read-through-core,R:a-kfunc-is-probed-on-the-running-kernel,R:a-kprobe-names-a-symbol-the-compiler-chose,R:a-map-walk-is-not-a-snapshot,R:a-packet-header-may-not-be-in-the-linear-part,R:a-per-cpu-buffer-has-one-user-at-a-time,R:a-probe-runs-on-the-core-it-traces,R:a-shared-bpf-counter-is-per-cpu-or-atomic,R:a-skeleton-is-configured-before-load,R:a-syscall-number-needs-its-abi,R:a-verifier-rejection-is-read-at-its-instruction -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=bded3d436f7a1a2916987c84a1c326f5e5527a00d3f236bd72bd5a48b6efd239 rules=R:a-bounds-check-is-on-the-register-it-guards,R:a-bpf-loader-holds-cap-bpf-not-root,R:a-bpf-program-lives-as-long-as-its-last-reference,R:a-bpf-program-loads-on-every-kernel-it-ships-to,R:a-bpf-record-is-defined-once,R:a-bpf-timestamp-names-its-clock,R:a-dropped-event-is-counted,R:a-full-map-refuses-the-update,R:a-kernel-field-is-read-through-core,R:a-kfunc-is-probed-on-the-running-kernel,R:a-kprobe-names-a-symbol-the-compiler-chose,R:a-map-walk-is-not-a-snapshot,R:a-packet-header-may-not-be-in-the-linear-part,R:a-per-cpu-buffer-has-one-user-at-a-time,R:a-probe-runs-on-the-core-it-traces,R:a-shared-bpf-counter-is-per-cpu-or-atomic,R:a-skeleton-is-configured-before-load,R:a-syscall-number-needs-its-abi,R:a-verifier-rejection-is-read-at-its-instruction -- DO NOT EDIT; regenerate with `relearn build` -->

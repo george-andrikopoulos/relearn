@@ -33,7 +33,8 @@ struct one, _IOW           ENOTTY            ok
 ```
 
 * **Use only `__u32`, `__s32`, `__aligned_u64` and the like**, and order the fields so that no hole appears.
-* **Carry a pointer as `__aligned_u64`**, and open it with `u64_to_user_ptr`.
+* **Carry a pointer as `__aligned_u64`**, and open it with `u64_to_user_ptr`. Fill it with
+  `(uintptr_t)p`. A direct cast to `__u64` with `gcc -m32` extends the sign, so a high address comes out wrong.
 * **Set `.compat_ioctl = compat_ptr_ioctl`** when every structure has one layout. No other code is needed.
 * **Hold it with an assertion** in the shared header: `_Static_assert(sizeof(struct one) == 16, "ABI")`. Compile
   it with `-m32` and without.
@@ -47,4 +48,4 @@ Failure-mode check: **what does `sizeof` say about this structure with `-m32`?**
 
 Zeroing the structure that goes back is `[R:a-struct-for-user-space-is-zeroed-first]`.
 
-<!-- relearn:generated v0.1.0 sha256=e5deaabf77e53944e36e088cb93551159bf044ce3f05c42e98458977b190f3f1 rules=R:an-ioctl-struct-is-the-same-for-32-bit -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=8cc98d07917adc7b19881a2eecfd9f32e42eb4496980d1be5d57c1721b6c1df2 rules=R:an-ioctl-struct-is-the-same-for-32-bit -- DO NOT EDIT; regenerate with `relearn build` -->

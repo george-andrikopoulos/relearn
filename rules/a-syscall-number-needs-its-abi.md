@@ -5,7 +5,7 @@ error_class = "Looking up a system-call number from sys_enter in the 64-bit tabl
 home = { kind = "domain", name = "ebpf" }
 created = "2026-12-23"
 origin = "codified"
-source = "Commits tracee 99a2acab, 41658fb6; falcosecurity/libs a13ad07a, b9051b59; tetragon a5aa77af1, 7a6715b08; inspektor-gadget a2189f1a, diffs read; tracee 29f5ee9d and moby 5a345809bc, messages read -- read 2026-12-23"
+source = "Commits tracee 99a2acab, 41658fb6; falcosecurity/libs a13ad07a, b9051b59; tetragon a5aa77af1, 7a6715b08, diffs read; tracee 29f5ee9d and moby 5a345809bc, messages read -- read 2026-12-23"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, and from a test run the same day. Tracee, Falco and Tetragon had each read a 32-bit call as a 64-bit one. The test made the 32-bit call from a 64-bit process in virtual machines on kernels 5.10, 6.1 and 7.0."
 +++
@@ -34,7 +34,9 @@ through int $0x80    id 20   compat 1        20 is writev in the 64-bit table
   moby met this with `socketcall`, which hides `socket` behind another number.
 * **Cut the arguments of a 32-bit call to 32 bits.** The upper half of the register is not part of them.
   Falco repaired this.
-* **Test `arch` first in a seccomp filter**, for the same reason.
+* **Test `arch` first in a seccomp filter**, for the same reason. **Then refuse every number from 0x40000000
+  up.** Those are x32 calls, and they come with the same `arch`. A filter that denied 39 let 0x40000027 pass,
+  and `getpid` answered.
 * **On arm64 use the thread flag `TIF_32BIT`**, since `TS_COMPAT` is x86. This was not run.
 * **Test with a call through `int $0x80`** from a 64-bit binary. It needs no 32-bit libraries.
 

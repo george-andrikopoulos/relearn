@@ -5,7 +5,7 @@ error_class = "Sizing an array by the number of online or allowed CPUs and index
 home = { kind = "domain", name = "low-latency" }
 created = "2026-12-23"
 origin = "codified"
-source = "Commits bcc 7e0784d3, 8338b3a7; cilium/ebpf 9bd3c36, fbb9ed8; libbpf b85e83f; abseil f040e96b; folly 4e762598c, diffs read; dpdk be237f6438, message read -- read 2026-12-23"
+source = "Commits bcc 7e0784d3, 8338b3a7; cilium/ebpf 9bd3c36, fbb9ed8; libbpf b85e83f; abseil f040e96b; folly 4e762598c, diffs read -- read 2026-12-23"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, and from a test run the same day. bcc, cilium/ebpf, libbpf, abseil and folly had each assumed that CPU numbers have no gaps. The numbers come from a virtual machine with hotplug slots and from a process with two allowed CPUs."
 +++
@@ -22,7 +22,8 @@ process allowed on CPUs 6 and 7 of 12:
 ```
 
 * **Size a table that is indexed by CPU with the last number in `/sys/devices/system/cpu/possible`, plus one.**
-  libbpf has `libbpf_num_possible_cpus()`. The value of a per-CPU BPF map has that many entries as well.
+  `libbpf_num_possible_cpus()` counts them, which is the same as long as the list has no gap. The value of a
+  per-CPU BPF map has one entry for each possible CPU, in order.
 * **Read `possible` or `online` as a list of ranges**, such as `0,2-3`. Do not read it as a count.
 * **Go over the CPUs of the set, not from 0 to the count.** `perf_event_open` on an offline CPU gives `ENODEV`.
   Skip it, and keep the CPU number with the entry.
