@@ -7,7 +7,7 @@ applies_to = ["rust", "python"]
 created = "2026-12-23"
 origin = "codified"
 source = "Commits polars f826c32da, ba37f1154; datafusion-python dc0d35a; redb fffa5fa; slint a47a293e; sail 7a80fc6b; and the design of watchfiles 5f6b76b -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:clippy::disallowed_methods[tokio::runtime::Runtime::block_on] + type:interruptible::wait_for + pack-test:extension::seconds_to_stop", uncovered = "a long loop or a wait inside another crate, in a call that the test does not list", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Four projects had fixed it: polars, datafusion-python, redb and slint. watchfiles had it from its first Rust version. sail chose another way: it gave the signal back to the operating system, which ends the process."
 +++
 

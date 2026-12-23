@@ -1,0 +1,14 @@
+# R:seal-closed-trait-sets. Every public trait says which it is. A trait that others may implement gets a comment
+# above it: `// open: why`. The compiler then holds the sealed ones (E0277).
+id: trait-open-or-sealed
+language: rust
+severity: error
+message: "R:seal-closed-trait-sets - any crate can implement $T: add a supertrait `private::Sealed`, or write `// open: why` above it"
+rule:
+  kind: trait_item
+  all:
+    - has: { kind: visibility_modifier, regex: '^pub$' }
+    - has: { field: name, pattern: $T }
+    - not: { has: { field: bounds, regex: 'Sealed|Internal|private::' } }
+    - not: { follows: { stopBy: { not: { any: [ { kind: line_comment }, { kind: attribute_item } ] } }, kind: line_comment, regex: '^// open: \S' } }
+    - not: { inside: { stopBy: end, kind: mod_item, regex: '^(#\[cfg\(test\)\]\s*)?mod\s' } }

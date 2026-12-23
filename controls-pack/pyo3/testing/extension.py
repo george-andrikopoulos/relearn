@@ -3,9 +3,14 @@
 The stub in the wheel names every function, so a function added later is checked without a new test.
 """
 
+import _thread
+import copy
 import gc
 import importlib.metadata
 import inspect
+import multiprocessing
+import pickle
+import signal
 import sys
 import threading
 import time
@@ -121,6 +126,57 @@ def longest_pause(call: Callable[[], object]) -> float:
     done.set()
     thread.join()
     return max(pauses)
+
+
+def seconds_to_stop(call: Callable[[], object], after: float = 0.3) -> float:
+    """R:a-long-rust-call-answers-ctrl-c: how long the call goes on after a Ctrl-C. Give it a call that takes seconds."""
+    # In a background job of a shell SIGINT is ignored, so the handler is set here.
+    before = signal.signal(signal.SIGINT, signal.default_int_handler)
+    timer = threading.Timer(after, _thread.interrupt_main)
+    start = time.perf_counter()
+    try:
+        timer.start()
+        call()
+        timer.join()
+        time.sleep(0.1)
+    except KeyboardInterrupt:
+        return time.perf_counter() - start - after
+    finally:
+        signal.signal(signal.SIGINT, before)
+    raise AssertionError("the call was over before the Ctrl-C, or swallowed it")
+
+
+def travels(value: object) -> None:
+    """R:a-pyclass-says-how-it-pickles: a copy, and a journey to another process and back, give an equal object."""
+    kind = type(value)
+    module = importlib.import_module(kind.__module__)
+    assert getattr(module, kind.__name__, None) is kind, f"{kind.__name__} is not found as {kind.__module__}.{kind.__name__}"  # noqa: S101
+    for other in (copy.copy(value), copy.deepcopy(value), pickle.loads(pickle.dumps(value))):  # noqa: S301
+        if isinstance(value, BaseException):
+            assert type(other) is kind and other.args == value.args  # noqa: S101, PT018
+        else:
+            assert other == value, "the copy is not equal"  # noqa: S101
+
+
+def child_answers(call: Callable[[], object], limit: float = 10.0) -> bool:
+    """R:a-rust-thread-pool-does-not-survive-a-fork: after one call here, does a forked child return or raise in time?
+
+    Only where a process can fork. The call must be one that uses the threads."""
+    call()
+
+    def child() -> None:
+        try:
+            call()
+        except Exception:  # noqa: BLE001, S110
+            pass  # an exception is an answer
+
+    process = multiprocessing.get_context("fork").Process(target=child)
+    process.start()
+    process.join(limit)
+    answered = process.exitcode == 0
+    process.kill()
+    process.join()
+    return answered
 
 
 def is_installed(module: ModuleType) -> bool:

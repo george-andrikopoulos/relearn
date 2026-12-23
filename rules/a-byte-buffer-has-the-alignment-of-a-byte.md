@@ -6,7 +6,7 @@ home = { kind = "domain", name = "unsafe-rust" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits nix f4fc06d, 0a99945; rustix af0af27; arrow-rs 3a2c3568; winit 2b1c8cea; aya 5f0ff169; qdrant 95ce71103, diffs read; nix 15ed5a5 and memchr 4ee2398, messages read -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:clippy::cast_ptr_alignment + type:zerocopy::FromBytes + pack-test:Miri[-Zmiri-symbolic-alignment-check]", uncovered = "a cast through c_void or a type parameter that no Miri test runs", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, and from a test run the same day. Six projects had read a wider type at an address that need not be aligned for it. The example ran with rustc 1.100.1 and Miri."
 +++
 

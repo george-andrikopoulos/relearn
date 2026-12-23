@@ -223,6 +223,8 @@ In JavaScript the same mistake gives a broken character and no error:
 
 ## Return an ExitCode from main: process::exit runs no destructor [R:an-exit-runs-no-destructor]
 
+> Partly held by lint:clippy::exit + lint:clippy::disallowed_methods[R:an-exit-runs-no-destructor] + type:held::output::Exit where the controls pack is installed; an exit inside a library that the list does not name is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits tikv 074310981; delta 35ba0dc; sccache f40e872 -- read 2026-12-23.
 
 ```rust
@@ -260,6 +262,8 @@ Failure-mode check, for each `exit`: **what is alive in the callers, and what do
 The Go form is `[R:a-fatal-log-runs-no-defer]`. With `panic = "abort"`, a panic skips every `Drop` too.
 
 ## Collect into a Result: flat_map, flatten, filter_map with ok and while let Ok all throw the errors away [R:an-iterator-drops-the-errors-it-is-told-to-skip]
+
+> Partly held by pack-detector:ast-grep[lost-error] + lint:clippy::disallowed_methods[std::iter::Iterator::flat_map] + type:held::results::NoLostErrors where the controls pack is installed; an ok() in a called function, a flatten() on a variable in a file without the guard, and an if let Ok with no else is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits zebra f2ec7e5; datafusion b09205af; nushell f9c465236; qdrant d73f359db; deno 49a1c401e -- read 2026-12-23.
 
@@ -330,6 +334,8 @@ For input from outside, see `[R:bytes-from-outside-never-reach-a-panic]`. Go wra
 
 ## Take the size of a signed number with unsigned_abs or checked_abs, because the lowest one has no positive form [R:the-lowest-integer-has-no-positive]
 
+> Partly held by lint:clippy::arithmetic_side_effects + lint:clippy::disallowed_methods[R:the-lowest-integer-has-no-positive] where the controls pack is installed; a division by the constant -1, and an abs inside a crate is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits typst 2df6f94; jiff a8bbd6c; time afceadc; influxdb 6f07b3f54; pgx 25eeda2; go af824cc606 -- read 2026-12-23.
 
 `i64` goes from -9223372036854775808 to 9223372036854775807. The first has no partner.
@@ -364,6 +370,8 @@ the range is `[R:an-unsigned-subtraction-checks-first]`.
 
 ## Add an extension with with_added_extension or format!, because with_extension replaces what follows the last dot [R:with-extension-cuts-at-the-last-dot]
 
+> Partly held by lint:clippy::disallowed_methods[std::path::Path::with_extension,std::path::PathBuf::set_extension] where the controls pack is installed; file_stem and extension, which cut a version at the same dot is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits pixi c3aec7e; deno 366b2f1ed; tauri b52da29; rust f7c51a2d2f -- read 2026-12-23.
 
 ```rust
@@ -388,4 +396,4 @@ Failure-mode check: **what does this return for the name `app-1.2`?**
 
 Go's `filepath.Ext` cuts at the last dot too.
 
-<!-- relearn:generated v0.8.1 sha256=ea5186d63323bb6be6d5d80a2e08b1a63ac6cd2c84568682457758b9532d735b rules=R:a-canonical-path-is-for-comparing,R:a-closed-pipe-is-a-normal-end,R:a-comparator-is-a-total-order,R:a-path-is-not-a-string,R:a-refcell-borrow-ends-before-other-code-runs,R:a-string-is-cut-at-a-char-boundary,R:an-exit-runs-no-destructor,R:an-iterator-drops-the-errors-it-is-told-to-skip,R:an-unsigned-subtraction-checks-first,R:the-lowest-integer-has-no-positive,R:with-extension-cuts-at-the-last-dot -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=433411bf5d3209551e98d9f419ccb57b32fcb63273a945efe7c8ee6fea2244f2 rules=R:a-canonical-path-is-for-comparing,R:a-closed-pipe-is-a-normal-end,R:a-comparator-is-a-total-order,R:a-path-is-not-a-string,R:a-refcell-borrow-ends-before-other-code-runs,R:a-string-is-cut-at-a-char-boundary,R:an-exit-runs-no-destructor,R:an-iterator-drops-the-errors-it-is-told-to-skip,R:an-unsigned-subtraction-checks-first,R:the-lowest-integer-has-no-positive,R:with-extension-cuts-at-the-last-dot -- DO NOT EDIT; regenerate with `relearn build` -->

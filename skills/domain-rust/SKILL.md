@@ -1,13 +1,13 @@
 ---
 name: domain-rust
-description: "Engineering discipline for working in rust. Covers: design types first; a rust file holds more than rust; seal closed trait sets; typestate for protocols; a macro names its paths in full; async all the way; borrow in signatures; bytes from outside never reach a panic; each feature builds alone; errors name what failed; justify every clone; module visibility is deliberate; must use on consequential returns; newtype liberally; no let underscore on a local; parse dont validate; parse wide then range check; private fields only; typestate builder for required fields; verify the abstraction compiled away; xplat fixtures; no anyhow in libraries; no unwrap in production"
+description: "Engineering discipline for working in rust. Covers: design types first; a macro names its paths in full; a rust file holds more than rust; async all the way; borrow in signatures; bytes from outside never reach a panic; each feature builds alone; errors name what failed; justify every clone; module visibility is deliberate; must use on consequential returns; newtype liberally; no let underscore on a local; parse dont validate; parse wide then range check; private fields only; seal closed trait sets; typestate builder for required fields; typestate for protocols; verify the abstraction compiled away; xplat fixtures; no anyhow in libraries; no unwrap in production"
 ---
 
 # domain: rust rules
 
 ## Write every path in a macro so that it holds in a stranger's file [R:a-macro-names-its-paths-in-full]
 
-> Partly held by pack-detector:ast-grep[bare-name-in-a-macro] + lint:clippy::crate_in_macro_def + pack-test:a-hostile-caller-compiles where the controls pack is installed; a macro arm that no test calls, and a procedural macro is held by this instruction alone, and without the pack so is the whole rule.
+> Partly held by pack-detector:ast-grep[bare-name-in-a-macro] + lint:clippy::crate_in_macro_def + pack-test:a-hostile-caller-compiles where the controls pack is installed; a macro inside another macro, a bare constant, an arm that no test calls, and a procedural macro is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits serde b60e4092, 1e36ef55; sea-orm cbbd63e5, 13d383e4; indexmap c067355; bevy 4b525ebb6; tokio b4c3246d, 97d06ae1; polars 4c0d857a5; rust-libp2p 93ff335c; clap 6dc8353f; wasmtime 8da3de675 -- read 2026-12-23.
 
@@ -46,6 +46,8 @@ Failure-mode check, for each name in the output: **if the caller's file has some
 which one is used?**
 
 ## Before editing SQL, an HTTP handler or unsafe code in a Rust file, open the rule set for it [R:a-rust-file-holds-more-than-rust]
+
+> Partly held by pack-detector:gates/subjects-are-named.sh + pack-detector:ast-grep[sql-in-rust] where the controls pack is installed; whether the rule set named in CLAUDE.md was opened, and a subject that no pattern knows is held by this instruction alone, and without the pack so is the whole rule.
 
 Rule sets load by file name, and a `.rs` file loads the ones for Rust. What is inside the file can belong
 to another subject, and nothing announces that its rules were not loaded.
@@ -567,6 +569,8 @@ constructor's check?**
 
 ## Seal a trait whose set of implementors is closed [R:seal-closed-trait-sets]
 
+> Partly held by pack-detector:ast-grep[trait-open-or-sealed] + type:a-private-supertrait where the controls pack is installed; whether the reason written above an open trait is true is held by this instruction alone, and without the pack so is the whole rule.
+
 When a trait exists to describe a fixed family, seal it, so only this crate can implement it. The
 kinds of unit, the supported wire formats and the stages of a protocol are such families:
 
@@ -619,6 +623,8 @@ Failure-mode check: **if a caller leaves out a required field, does the call sti
 sequence; a different illegal thing.
 
 ## Typestate for protocols: out-of-order calls must not compile [R:typestate-for-protocols]
+
+> Partly held by type:transitions-that-consume-the-state + pack-detector:ast-grep[stage-as-a-field] + lint:clippy::struct_excessive_bools[max-struct-bools=1] where the controls pack is installed; a stage in a field with an unusual name, or one that a called function checks is held by this instruction alone, and without the pack so is the whole rule.
 
 Each step consumes the value in one state and produces it in the next. A method that is invalid
 in the current state does not exist, and calling it is a compile error. Run on rustc 1.99.1:
@@ -750,4 +756,4 @@ This rule is the in-flight half of a pair:
   in `.gitattributes`.
 * A repository can satisfy either and fail the other.
 
-<!-- relearn:generated v0.8.1 sha256=71bdeb3f448ba08be8367f45cb97ab3e3b7caa3d3fbaf8e20ee5fed35b1532bc rules=R:a-macro-names-its-paths-in-full,R:a-rust-file-holds-more-than-rust,R:async-all-the-way,R:borrow-in-signatures,R:bytes-from-outside-never-reach-a-panic,R:design-types-first,R:each-feature-builds-alone,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=0610d95b05f6acb09d515d02b1b09d453932b1ddd9f57e4dfc308f7c3d59bf95 rules=R:a-macro-names-its-paths-in-full,R:a-rust-file-holds-more-than-rust,R:async-all-the-way,R:borrow-in-signatures,R:bytes-from-outside-never-reach-a-panic,R:design-types-first,R:each-feature-builds-alone,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures -- DO NOT EDIT; regenerate with `relearn build` -->

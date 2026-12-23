@@ -6,7 +6,7 @@ home = { kind = "domain", name = "unsafe-rust" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits glommio 6466125; compio b5d3119; tokio-uring 4b0e07e; folly 47ba70b79, diffs read -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:held_ffi::inflight::InFlight + lint:clippy::disallowed_methods[R:a-buffer-belongs-to-the-kernel-until-it-completes]", uncovered = "a registered buffer, an address or iovec that an operation points to, and a ring of another crate", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, and from a test run the same day. glommio, compio, tokio-uring and folly had each let go too soon of memory that an operation still used. The example ran on kernel 6.6.114 with io_uring called directly from C."
 +++
 

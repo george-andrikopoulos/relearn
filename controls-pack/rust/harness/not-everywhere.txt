@@ -1,3 +1,5 @@
+io_uring::squeue::SubmissionQueue::push
+io_uring::squeue::SubmissionQueue::push_multiple
 libc::__errno_location
 libc::__error
 libc::closesocket

@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Take the size of a signed number with unsigned_abs or checked_abs, because the lowest one has no positive form [R:the-lowest-integer-has-no-positive]
 
+> Partly held by lint:clippy::arithmetic_side_effects + lint:clippy::disallowed_methods[R:the-lowest-integer-has-no-positive] where the controls pack is installed; a division by the constant -1, and an abs inside a crate is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits typst 2df6f94; jiff a8bbd6c; time afceadc; influxdb 6f07b3f54; pgx 25eeda2; go af824cc606 -- read 2026-12-23.
 
 `i64` goes from -9223372036854775808 to 9223372036854775807. The first has no partner.
@@ -38,4 +40,4 @@ Failure-mode check: **what does this give for `i64::MIN`, in the release build?*
 In Go `-m`, `m / -1` and a hand-written `abs` give back the negative number and never panic. The other end of
 the range is `[R:an-unsigned-subtraction-checks-first]`.
 
-<!-- relearn:generated v0.8.1 sha256=2f9baa1b0a74bed5f2bcc9a3777c22da6933f4abc8de4c719357947ae96f83c0 rules=R:the-lowest-integer-has-no-positive -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=afa0d24ff90f2db451b1c54aaabd500bc30adc9a4f214f277fb452e5627ab840 rules=R:the-lowest-integer-has-no-positive -- DO NOT EDIT; regenerate with `relearn build` -->

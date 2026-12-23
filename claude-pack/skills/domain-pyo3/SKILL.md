@@ -1,6 +1,6 @@
 ---
 name: domain-pyo3
-description: "Engineering discipline for working in pyo3. Covers: a long rust call answers ctrl c; a pyclass says how it pickles; a rust thread pool does not survive a fork; a boundary crossing is not free; a panic never crosses into python; a pyclass borrow is checked at runtime; a pyclass holding python objects traverses them; a rust error maps to a python exception type; detach from the interpreter for long rust work; never block on a rust lock while attached; parse python input at the pyo3 boundary; ship type stubs with the extension; test the extension through python"
+description: "Engineering discipline for working in pyo3. Covers: a boundary crossing is not free; a long rust call answers ctrl c; a panic never crosses into python; a pyclass borrow is checked at runtime; a pyclass holding python objects traverses them; a pyclass says how it pickles; a rust error maps to a python exception type; a rust thread pool does not survive a fork; detach from the interpreter for long rust work; never block on a rust lock while attached; parse python input at the pyo3 boundary; ship type stubs with the extension; test the extension through python"
 ---
 
 # domain: pyo3 rules
@@ -40,6 +40,8 @@ on the way in and on the way out?**
 ## Check for signals in a long Rust call [R:a-long-rust-call-answers-ctrl-c]
 
 > Written for the rust and python audiences.
+
+> Partly held by lint:clippy::disallowed_methods[tokio::runtime::Runtime::block_on] + type:interruptible::wait_for + pack-test:extension::seconds_to_stop where the controls pack is installed; a long loop or a wait inside another crate, in a call that the test does not list is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits polars f826c32da, ba37f1154; datafusion-python dc0d35a; redb fffa5fa; slint a47a293e; sail 7a80fc6b; and the design of watchfiles 5f6b76b -- read 2026-12-23.
 
@@ -221,6 +223,8 @@ struct, who finds the cycle?**
 
 > Written for the rust and python audiences.
 
+> Partly held by lint:binding-lint:pyclass-without-module + lint:binding-lint:pyclass-without-pickle + pack-test:extension::travels where the controls pack is installed; a wrong module name or an unequal copy, for a class or exception that the test does not list is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits safetensors fc64639; pydantic-core f499c73; polars 0a123e56e; rpds e1e9b24; delta-rs ea570609; opendal 73bbb8591; tokenizers ea0e39f -- read 2026-12-23.
 
 A `#[pyclass]` cannot be pickled or copied until you say how, and it calls itself `builtins.Name` until you
@@ -308,6 +312,8 @@ without reading the message?**
 ## Check the process id before using a Rust thread pool or runtime from Python [R:a-rust-thread-pool-does-not-survive-a-fork]
 
 > Written for the rust and python audiences.
+
+> Partly held by type:process_owned::ProcessOwned + lint:binding-lint:static-thread-pool + pack-test:extension::child_answers where the controls pack is installed; a pool that a dependency starts, in a call that the test does not list is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits tokenizers 04a7c15; opendal a0323fd9c; temporal sdk-python ceb70588; obstore 71e873a -- read 2026-12-23.
 
@@ -552,4 +558,4 @@ Python loads.
 Failure-mode check: **which line of PyO3-generated code did my tests execute — and did they
 import the module the way a user will?**
 
-<!-- relearn:generated v0.8.1 sha256=2930fa533802a9effac1a6bb670f64b5d90fd4fe379b99a6ad7201e31ae87f81 rules=R:a-boundary-crossing-is-not-free,R:a-long-rust-call-answers-ctrl-c,R:a-panic-never-crosses-into-python,R:a-pyclass-borrow-is-checked-at-runtime,R:a-pyclass-holding-python-objects-traverses-them,R:a-pyclass-says-how-it-pickles,R:a-rust-error-maps-to-a-python-exception-type,R:a-rust-thread-pool-does-not-survive-a-fork,R:detach-from-the-interpreter-for-long-rust-work,R:never-block-on-a-rust-lock-while-attached,R:parse-python-input-at-the-pyo3-boundary,R:ship-type-stubs-with-the-extension,R:test-the-extension-through-python -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=e4722602757397347012e6b57fba9a404216756a5c269c0d87e23afead2a8313 rules=R:a-boundary-crossing-is-not-free,R:a-long-rust-call-answers-ctrl-c,R:a-panic-never-crosses-into-python,R:a-pyclass-borrow-is-checked-at-runtime,R:a-pyclass-holding-python-objects-traverses-them,R:a-pyclass-says-how-it-pickles,R:a-rust-error-maps-to-a-python-exception-type,R:a-rust-thread-pool-does-not-survive-a-fork,R:detach-from-the-interpreter-for-long-rust-work,R:never-block-on-a-rust-lock-while-attached,R:parse-python-input-at-the-pyo3-boundary,R:ship-type-stubs-with-the-extension,R:test-the-extension-through-python -- DO NOT EDIT; regenerate with `relearn build` -->

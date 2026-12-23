@@ -7,7 +7,7 @@ applies_to = ["rust", "python"]
 created = "2026-12-23"
 origin = "codified"
 source = "Commits tokenizers 04a7c15; opendal a0323fd9c; temporal sdk-python ceb70588; obstore 71e873a -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:process_owned::ProcessOwned + lint:binding-lint:static-thread-pool + pack-test:extension::child_answers", uncovered = "a pool that a dependency starts, in a call that the test does not list", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Four projects had fixed it. In tokenizers the child also found standard-library locks that nobody would ever release."
 +++
 

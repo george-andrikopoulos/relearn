@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Read a structure out of bytes with read_unaligned or a checked cast [R:a-byte-buffer-has-the-alignment-of-a-byte]
 
+> Partly held by lint:clippy::cast_ptr_alignment + type:zerocopy::FromBytes + pack-test:Miri[-Zmiri-symbolic-alignment-check] where the controls pack is installed; a cast through c_void or a type parameter that no Miri test runs is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits nix f4fc06d, 0a99945; rustix af0af27; arrow-rs 3a2c3568; winit 2b1c8cea; aya 5f0ff169; qdrant 95ce71103, diffs read; nix 15ed5a5 and memchr 4ee2398, messages read -- read 2026-12-23.
 
 A `[u8]` promises alignment 1. The address is often a multiple of 8 by luck, since the allocator gave it, and
@@ -44,4 +46,4 @@ Failure-mode check: **what in the type of this buffer says that its address is a
 
 The other promises of a reference are `[R:a-reference-promises-more-than-a-pointer]`.
 
-<!-- relearn:generated v0.8.1 sha256=c3442ce91a4531ce3816459116fb16e70c426fd5e17c68788dbd6c569150adbb rules=R:a-byte-buffer-has-the-alignment-of-a-byte -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=cc0648c827045cf9c8f021908476d2187ec03dc2686710abc4ba2bbf90ac2e95 rules=R:a-byte-buffer-has-the-alignment-of-a-byte -- DO NOT EDIT; regenerate with `relearn build` -->

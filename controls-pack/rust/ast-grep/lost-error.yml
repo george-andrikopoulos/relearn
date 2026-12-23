@@ -1,0 +1,35 @@
+# R:an-iterator-drops-the-errors-it-is-told-to-skip. The forms where the text shows that a Result is thrown away.
+id: lost-error
+language: rust
+severity: error
+message: "R:an-iterator-drops-the-errors-it-is-told-to-skip - a failed item disappears: collect::<Result<_, _>>()?, or held::results::split"
+rule:
+  any:
+    # .filter_map(Result::ok), .flat_map(|x| x.parse().ok()): the closure ends in .ok()
+    - kind: call_expression
+      all:
+        - has: { field: function, kind: field_expression, has: { field: field, regex: '^(filter_map|flat_map|map_while)$' } }
+        - has:
+            field: arguments
+            any:
+              - regex: '^\(\s*(\w+::)*Result::ok\s*,?\s*\)$'
+              - has: { kind: closure_expression, has: { field: body, regex: '\.ok\(\)\s*\}?$' } }
+    # .flat_map(|x| x.parse()), with nothing after the call that can fail
+    - kind: call_expression
+      all:
+        - has: { field: function, kind: field_expression, has: { field: field, regex: '^flat_map$' } }
+        - has: { field: arguments, has: { kind: closure_expression, has: { field: body, regex: '((\.|::)(parse(::<[^()]*>)?|from_str|try_from|try_into|read_to_string|read_dir|canonicalize|metadata))\([^()]*\)\s*\}?$' } } }
+    # .flatten() on an iterator that gives Results
+    - kind: call_expression
+      has:
+        field: function
+        kind: field_expression
+        all:
+          - has: { field: field, regex: '^flatten$' }
+          - has: { field: value, regex: '((\.|::)(read_dir|lines|entries|bytes|split|incoming|into_deserialize|deserialize(::<[^()]*>)?|query_map|query_and_then)\([^()]*\)|\.map\(\|[^|]*\|[^;{}]*(\.|::)(parse(::<[^()]*>)?|from_str|try_from|try_into)\([^()]*\)\s*\)|^([\w:.]*(::|\.))?read_dir\(([^()]|\([^()]*\))*\))(\?|\.ok\(\)\?|\.unwrap\(\)|\.expect\([^()]*\))?$' }
+    # a reader's error taken for its end
+    - kind: while_expression
+      has:
+        field: condition
+        kind: let_condition
+        regex: '^let Ok\(.*(\.|::)(read|read_line|read_until|read_exact|read_buf|next_line|next_entry|next_segment|read_event|read_frame|read_u8|read_u32)\([^()]*\)(\.await)?$'

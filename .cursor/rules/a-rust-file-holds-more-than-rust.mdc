@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Before editing SQL, an HTTP handler or unsafe code in a Rust file, open the rule set for it [R:a-rust-file-holds-more-than-rust]
 
+> Partly held by pack-detector:gates/subjects-are-named.sh + pack-detector:ast-grep[sql-in-rust] where the controls pack is installed; whether the rule set named in CLAUDE.md was opened, and a subject that no pattern knows is held by this instruction alone, and without the pack so is the whole rule.
+
 Rule sets load by file name, and a `.rs` file loads the ones for Rust. What is inside the file can belong
 to another subject, and nothing announces that its rules were not loaded.
 
@@ -30,4 +32,4 @@ to another subject, and nothing announces that its rules were not loaded.
 Failure-mode check, for each Rust file about to change: **which language or protocol other than Rust is
 written in it?**
 
-<!-- relearn:generated v0.8.1 sha256=ec7d0a273db10004e8995ca1d522864d751bc4bc017b3d6b8ead1933621927fb rules=R:a-rust-file-holds-more-than-rust -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=0862e3dc58ecd18394c135fdfd5665775bdda24f4e1df605cc0693c54f1ddd9f rules=R:a-rust-file-holds-more-than-rust -- DO NOT EDIT; regenerate with `relearn build` -->

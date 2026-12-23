@@ -6,7 +6,7 @@ home = { kind = "domain", name = "rust-std" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits pixi c3aec7e; deno 366b2f1ed; tauri b52da29; rust f7c51a2d2f -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:clippy::disallowed_methods[std::path::Path::with_extension,std::path::PathBuf::set_extension]", uncovered = "file_stem and extension, which cut a version at the same dot", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Four Rust projects had fixed it, the compiler among them. In deno a program named my-app-2.9.2 looked for its library under my-app-2.9.so."
 +++
 

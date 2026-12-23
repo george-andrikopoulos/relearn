@@ -6,17 +6,17 @@ a-comparator-is-a-total-order	lint:clippy::disallowed_methods[std::cmp::PartialO
 a-dropped-future-stops-at-its-await	pack-test:held::testing::cancel_everywhere + pack-detector:ast-grep[cancel-unsafe-in-select]	a cancelled future that no such test covers
 a-fan-out-has-a-limit	lint:clippy::disallowed_methods[R:a-fan-out-has-a-limit] + type:held::tasks::Tasks	whether the limit suits the system that is called, and `for_each_concurrent(None, ..)`
 a-foreign-type-states-its-layout	compiler:rustc::improper_ctypes + compiler:const-assertion[size_of,offset_of] + pack-detector:ast-grep[bool-from-c]	a Rust enum that receives a number it does not list
-a-handle-closes-itself	lint:clippy::disallowed_methods[R:a-handle-closes-itself] + type:OwnedFd + type:OwnedHandle	the failure value to test for before a handle is wrapped
+a-handle-closes-itself	pack-detector:ast-grep[raw-handle-is-kept] + lint:clippy::disallowed_methods[R:a-handle-closes-itself] + type:OwnedFd	a raw number in a local variable, and the failure value to test for before a handle is wrapped
 a-lagging-receiver-is-not-a-closed-one	lint:clippy::disallowed_methods[R:a-lagging-receiver-is-not-a-closed-one] + type:held::events::Events	what the program does about the missed events
 a-last-error-is-read-at-once	pack-detector:ast-grep[last-error-by-hand] + type:held_ffi::os_call	which return value means failure for the function called
 a-lock-is-hidden-behind-sync-methods	lint:clippy::disallowed_types[R:a-lock-is-hidden-behind-sync-methods] + type:held::locked::Locked + lint:clippy::await_holding_lock	a call back into the same locked value from inside its own closure
-a-macro-names-its-paths-in-full	pack-detector:ast-grep[bare-name-in-a-macro] + lint:clippy::crate_in_macro_def + pack-test:a-hostile-caller-compiles	a macro arm that no test calls, and a procedural macro
+a-macro-names-its-paths-in-full	pack-detector:ast-grep[bare-name-in-a-macro] + lint:clippy::crate_in_macro_def + pack-test:a-hostile-caller-compiles	a macro inside another macro, a bare constant, an arm that no test calls, and a procedural macro
 a-panic-stops-at-a-foreign-caller	type:held_ffi::call::guard + pack-detector:ast-grep[extern-fn-without-a-catch]	code in a callback before its guard, and a callback made by a macro
 a-path-is-not-a-string	lint:clippy::disallowed_methods[R:a-path-is-not-a-string] + pack-detector:ast-grep[display-as-a-path]	a path put into a longer `format!`
 a-poll-keeps-the-latest-waker	lint:clippy::disallowed_methods[std::task::Context::waker] + pack-test:held::testing::wakes_the_last_waker	a `Poll::Pending` returned with no waker stored
 a-refcell-borrow-ends-before-other-code-runs	lint:clippy::disallowed_types[std::cell::RefCell]	a `RefCell` that a dependency hands out
 a-reference-promises-more-than-a-pointer	compiler:rustc::invalid_reference_casting + lint:clippy::mut_from_ref + pack-test:Miri	an invented lifetime, and aliasing that no Miri test reaches
-a-returned-length-is-checked-against-the-buffer	lint:clippy::disallowed_methods[R:a-returned-length-is-checked-against-the-buffer] + lint:clippy::indexing_slicing + type:held_ffi::call::ask	a length counted in characters and used as bytes, and `from_raw_parts` with a length from outside
+a-returned-length-is-checked-against-the-buffer	pack-detector:ast-grep[slice-from-a-foreign-pointer] + lint:clippy::disallowed_methods[R:a-returned-length-is-checked-against-the-buffer] + type:held_ffi::call::ask	a length counted in characters and used as bytes, and a length larger than the memory
 a-spawned-task-has-an-owner	lint:clippy::disallowed_methods[R:a-spawned-task-has-an-owner] + type:held::tasks::Tasks	what the program does when a task ends
 a-spawned-task-loses-its-context	lint:clippy::await_holding_invalid_type[tracing::span::Entered,tracing::span::EnteredSpan] + type:held::tasks::Tasks::spawn	a thread or blocking closure, which starts with no span
 a-string-is-cut-at-a-char-boundary	lint:clippy::string_slice + lint:clippy::disallowed_methods[R:a-string-is-cut-at-a-char-boundary]	a cut between characters that a reader sees as one
@@ -36,9 +36,19 @@ module-visibility-is-deliberate	compiler:rustc::unreachable_pub	a reachable `pub
 must-use-on-consequential-returns	lint:clippy::must_use_candidate + compiler:rustc::unused_results + type:held::shapes::Receipt	a consequential return whose caller is in a project without these lints
 newtype-liberally	type:tuple-struct-with-a-private-field + pack-detector:ast-grep[same-primitive-twice] + lint:clippy::fn_params_excessive_bools[max-fn-params-bools=1]	a concept passed as one bare primitive, and private functions
 parse-wide-then-range-check	type:held::numbers::parse_in + pack-detector:ast-grep[narrow-parse]	a narrow parse whose type only inference knows
-send-and-sync-are-claims	type:held_ffi::never_send + pack-detector:ast-grep[send-without-a-bound] + lint:clippy::non_send_fields_in_send_ty	a raw pointer in a type that no such line covers, and a bound that is too weak
+send-and-sync-are-claims	type:held_ffi::never_send + pack-detector:ast-grep[send-without-a-bound] + lint:clippy::non_send_fields_in_send_ty	a raw pointer in a type that no such line covers, a type without parameters, and a bound that is too weak
 shutdown-waits-for-what-was-started	lint:clippy::disallowed_methods[tokio::signal::ctrl_c] + pack-test:held::tasks::Tasks::finish	a return from `main` that skips the wait
 typestate-builder-for-required-fields	type:build-on-the-complete-state-only + pack-detector:ast-grep[missing-field-found-in-build]	a `build()` that fills in a default for a missing field
 unsafe-code-runs-under-miri	pack-detector:gates/unsafe-needs-miri.sh	an unsafe block that no Miri test reaches
 unsafe-stays-behind-a-safe-type	compiler:rustc::unsafe_code[forbid] + lint:clippy::not_unsafe_ptr_arg_deref + pack-detector:ast-grep[public-field]	a safe method that breaks the invariant of the type
 verify-the-abstraction-compiled-away	compiler:const-assertion[size_of] + pack-test:gates/asm-has-no.sh	a cost that nobody listed, or that leaves no name in the assembly
+a-buffer-belongs-to-the-kernel-until-it-completes	type:held_ffi::inflight::InFlight + lint:clippy::disallowed_methods[R:a-buffer-belongs-to-the-kernel-until-it-completes]	a registered buffer, an address or iovec that an operation points to, and a ring of another crate
+a-byte-buffer-has-the-alignment-of-a-byte	lint:clippy::cast_ptr_alignment + type:zerocopy::FromBytes + pack-test:Miri[-Zmiri-symbolic-alignment-check]	a cast through c_void or a type parameter that no Miri test runs
+a-tokio-file-is-flushed-before-it-is-dropped	type:held::files::flushed + lint:clippy::disallowed_methods[R:a-tokio-file-is-flushed-before-it-is-dropped]	a file made by File::open or from std, a socket, and the writer of another crate
+an-exit-runs-no-destructor	lint:clippy::exit + lint:clippy::disallowed_methods[R:an-exit-runs-no-destructor] + type:held::output::Exit	an exit inside a library that the list does not name
+an-iterator-drops-the-errors-it-is-told-to-skip	pack-detector:ast-grep[lost-error] + lint:clippy::disallowed_methods[std::iter::Iterator::flat_map] + type:held::results::NoLostErrors	an ok() in a called function, a flatten() on a variable in a file without the guard, and an if let Ok with no else
+the-lowest-integer-has-no-positive	lint:clippy::arithmetic_side_effects + lint:clippy::disallowed_methods[R:the-lowest-integer-has-no-positive]	a division by the constant -1, and an abs inside a crate
+with-extension-cuts-at-the-last-dot	lint:clippy::disallowed_methods[std::path::Path::with_extension,std::path::PathBuf::set_extension]	file_stem and extension, which cut a version at the same dot
+seal-closed-trait-sets	pack-detector:ast-grep[trait-open-or-sealed] + type:a-private-supertrait	whether the reason written above an open trait is true
+a-rust-file-holds-more-than-rust	pack-detector:gates/subjects-are-named.sh + pack-detector:ast-grep[sql-in-rust]	whether the rule set named in CLAUDE.md was opened, and a subject that no pattern knows
+typestate-for-protocols	type:transitions-that-consume-the-state + pack-detector:ast-grep[stage-as-a-field] + lint:clippy::struct_excessive_bools[max-struct-bools=1]	a stage in a field with an unusual name, or one that a called function checks

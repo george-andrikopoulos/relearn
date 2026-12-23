@@ -293,6 +293,8 @@ another branch fires?**
 
 ## Flush a tokio file or an async writer before you drop it, and read the result [R:a-tokio-file-is-flushed-before-it-is-dropped]
 
+> Partly held by type:held::files::flushed + lint:clippy::disallowed_methods[R:a-tokio-file-is-flushed-before-it-is-dropped] where the controls pack is installed; a file made by File::open or from std, a socket, and the writer of another crate is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits databend 908f0b42; Rocket 67ad831; datafusion d0d93117; cloud-hypervisor 562af12 -- read 2026-12-23.
 
 tokio writes to a file on another thread. `write_all` returns when the last part has been handed over, not
@@ -472,4 +474,4 @@ An HTTP server's half of this is `[R:a-server-finishes-what-it-accepted]`.
 
 Failure-mode check: **if SIGTERM arrives while this line runs, what is lost?**
 
-<!-- relearn:generated v0.8.1 sha256=571ecd191b55997e1ffc2cad7d869530b8364e33bcf7ea5206ade1df77cead5b rules=R:a-dropped-future-stops-at-its-await,R:a-fan-out-has-a-limit,R:a-lagging-receiver-is-not-a-closed-one,R:a-lock-is-hidden-behind-sync-methods,R:a-poll-keeps-the-latest-waker,R:a-spawned-task-has-an-owner,R:a-spawned-task-loses-its-context,R:a-timer-in-a-select-loop-starts-again,R:a-tokio-file-is-flushed-before-it-is-dropped,R:an-interval-catches-up-in-a-burst,R:async-tests-run-on-paused-time,R:blocking-work-cannot-be-cancelled,R:every-outside-wait-has-a-deadline,R:shutdown-waits-for-what-was-started -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=2b3bd40514980dfc6a06568ba45b78d4714bf7b86289dc56feb98811cf3b03b2 rules=R:a-dropped-future-stops-at-its-await,R:a-fan-out-has-a-limit,R:a-lagging-receiver-is-not-a-closed-one,R:a-lock-is-hidden-behind-sync-methods,R:a-poll-keeps-the-latest-waker,R:a-spawned-task-has-an-owner,R:a-spawned-task-loses-its-context,R:a-timer-in-a-select-loop-starts-again,R:a-tokio-file-is-flushed-before-it-is-dropped,R:an-interval-catches-up-in-a-burst,R:async-tests-run-on-paused-time,R:blocking-work-cannot-be-cancelled,R:every-outside-wait-has-a-deadline,R:shutdown-waits-for-what-was-started -- DO NOT EDIT; regenerate with `relearn build` -->

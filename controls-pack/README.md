@@ -68,6 +68,10 @@ the code did best and text patterns worst. The controls of `sql`, `http-api`, `i
 widened afterwards, so the table does not describe them. The wider Go analyzers caught 5 of 9 commits that they had
 not seen, against 4 for the old ones. The new Python checks caught 21 of 33.
 
+**Some checks report a lot when you first switch them on.** `trait-open-or-sealed` asks for a decision on every public
+trait (773 reports in 15 projects), `pyclass-without-pickle` on nearly every `#[pyclass]` (215 of 255 in 7), and
+`raised-from-a-local` gave 75 reports in redis-py. Read the first reports before you let them fail a build.
+
 `ast-grep scan` skips folders whose name begins with a dot. Give it `--no-ignore hidden`, or the patterns
 for `.github/workflows` read nothing.
 

@@ -1,0 +1,13 @@
+# R:a-handle-closes-itself. A number does not close what it names: the early return after it leaks.
+id: raw-handle-is-kept
+language: rust
+severity: error
+message: "R:a-handle-closes-itself - a number closes nothing on an early return: keep and return an OwnedFd, OwnedHandle or OwnedSocket"
+rule:
+  any:
+    - kind: field_declaration
+      all:
+        - has: { field: name, regex: '(^|_)(fd|kq|epoll|handle|socket|sock)$' }
+        - has: { field: type, regex: '^(Option<)?((std::os::(fd|unix::io)::)?RawFd|(std::os::windows::io::)?Raw(Handle|Socket)|(libc::)?c_int|i32|(\w+::)*HANDLE|(\w+::)*SOCKET)>?$' }
+    - kind: function_item
+      has: { field: return_type, regex: '^(\w+::)*Result<\s*(\w+::)*(RawFd|RawHandle|RawSocket|HANDLE|SOCKET)\b' }

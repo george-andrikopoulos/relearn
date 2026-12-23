@@ -24,6 +24,11 @@ disallowed-methods = [
   # R:detach-from-the-interpreter-for-long-rust-work
   { path = "std::thread::sleep", reason = "holds the interpreter: detach first" },
   { path = "pyo3::Python::attach", reason = "panics while Python shuts down: Python::try_attach" },
+  # R:a-long-rust-call-answers-ctrl-c
+  { path = "tokio::runtime::Runtime::block_on", reason = "R:a-long-rust-call-answers-ctrl-c - Ctrl-C does nothing until it ends: interruptible::wait_for", allow-invalid = true },
+  { path = "tokio::runtime::Handle::block_on", reason = "R:a-long-rust-call-answers-ctrl-c - Ctrl-C does nothing until it ends: interruptible::wait_for", allow-invalid = true },
+  { path = "tokio::task::LocalSet::block_on", reason = "R:a-long-rust-call-answers-ctrl-c - Ctrl-C does nothing until it ends: interruptible::wait_for", allow-invalid = true },
+  { path = "futures::executor::block_on", reason = "R:a-long-rust-call-answers-ctrl-c - Ctrl-C does nothing until it ends: interruptible::wait_for", allow-invalid = true },
   # R:a-panic-never-crosses-into-python: std functions that panic on a value the caller may choose
   { path = "std::panic::catch_unwind", reason = "return PyResult, do not hide a panic" },
   { path = "slice::copy_from_slice", reason = "panics on a length mismatch" },

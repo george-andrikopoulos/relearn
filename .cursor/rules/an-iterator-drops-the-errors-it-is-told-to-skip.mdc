@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Collect into a Result: flat_map, flatten, filter_map with ok and while let Ok all throw the errors away [R:an-iterator-drops-the-errors-it-is-told-to-skip]
 
+> Partly held by pack-detector:ast-grep[lost-error] + lint:clippy::disallowed_methods[std::iter::Iterator::flat_map] + type:held::results::NoLostErrors where the controls pack is installed; an ok() in a called function, a flatten() on a variable in a file without the guard, and an if let Ok with no else is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits zebra f2ec7e5; datafusion b09205af; nushell f9c465236; qdrant d73f359db; deno 49a1c401e -- read 2026-12-23.
 
 A `Result` is also an iterator, with one item for `Ok` and none for `Err`. So a `flat_map` over a function
@@ -38,4 +40,4 @@ Failure-mode check: **if the third item fails, how does the caller learn that th
 
 A receiver in `while let Ok` is `[R:a-lagging-receiver-is-not-a-closed-one]`.
 
-<!-- relearn:generated v0.8.1 sha256=14890ed0a866694e6234896ec90ddee434ace758d6542e5db308ee9843b8b7ad rules=R:an-iterator-drops-the-errors-it-is-told-to-skip -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=82cefe3ced55127771c3c2d46e30670fad68e57e5c24bd06bb3e027b27fca6ad rules=R:an-iterator-drops-the-errors-it-is-told-to-skip -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -7,6 +7,8 @@ description: "Engineering discipline for working in unsafe-rust. Covers: a buffe
 
 ## Keep an I/O buffer alive until its completion arrives, not until you lose interest [R:a-buffer-belongs-to-the-kernel-until-it-completes]
 
+> Partly held by type:held_ffi::inflight::InFlight + lint:clippy::disallowed_methods[R:a-buffer-belongs-to-the-kernel-until-it-completes] where the controls pack is installed; a registered buffer, an address or iovec that an operation points to, and a ring of another crate is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits glommio 6466125; compio b5d3119; tokio-uring 4b0e07e; folly 47ba70b79, diffs read -- read 2026-12-23.
 
 With `read`, the kernel has finished with the buffer when the call returns. With io_uring it finishes when the
@@ -38,6 +40,8 @@ Failure-mode check: **if this future is dropped now, who owns the buffer until t
 What a dropped future leaves undone in general is `[R:a-dropped-future-stops-at-its-await]`.
 
 ## Read a structure out of bytes with read_unaligned or a checked cast [R:a-byte-buffer-has-the-alignment-of-a-byte]
+
+> Partly held by lint:clippy::cast_ptr_alignment + type:zerocopy::FromBytes + pack-test:Miri[-Zmiri-symbolic-alignment-check] where the controls pack is installed; a cast through c_void or a type parameter that no Miri test runs is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits nix f4fc06d, 0a99945; rustix af0af27; arrow-rs 3a2c3568; winit 2b1c8cea; aya 5f0ff169; qdrant 95ce71103, diffs read; nix 15ed5a5 and memchr 4ee2398, messages read -- read 2026-12-23.
 
@@ -183,7 +187,7 @@ and who rules it out?**
 
 ## A handle from the operating system is owned by a type that closes it once, and knows which value means failure [R:a-handle-closes-itself]
 
-> Partly held by lint:clippy::disallowed_methods[R:a-handle-closes-itself] + type:OwnedFd + type:OwnedHandle where the controls pack is installed; the failure value to test for before a handle is wrapped is held by this instruction alone, and without the pack so is the whole rule.
+> Partly held by lint:clippy::disallowed_methods[R:a-handle-closes-itself] + type:OwnedFd + type:OwnedHandle + pack-detector:ast-grep[raw-handle-is-kept] where the controls pack is installed; a raw number in a local variable, and the failure value to test for before a handle is wrapped is held by this instruction alone, and without the pack so is the whole rule.
 
 ```rust
 // SAFETY: `path` ends in a NUL and outlives the call. The other pointers may be null.
@@ -317,7 +321,7 @@ Failure-mode check, for each `&*pointer`: **who else can write here while this r
 
 ## Check a length returned by foreign code against the buffer, in the right unit, before using it [R:a-returned-length-is-checked-against-the-buffer]
 
-> Partly held by lint:clippy::disallowed_methods[R:a-returned-length-is-checked-against-the-buffer] + lint:clippy::indexing_slicing + type:held_ffi::call::ask where the controls pack is installed; a length counted in characters and used as bytes, and `from_raw_parts` with a length from outside is held by this instruction alone, and without the pack so is the whole rule.
+> Partly held by lint:clippy::disallowed_methods[R:a-returned-length-is-checked-against-the-buffer] + lint:clippy::indexing_slicing + type:held_ffi::call::ask + pack-detector:ast-grep[slice-from-a-foreign-pointer] where the controls pack is installed; a length counted in characters and used as bytes, and a length larger than the memory is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits rust-openssl 1d109020, 5af6895c; rustix c9ad9d3 -- read 2026-12-23, for what was added that day.
 
@@ -409,7 +413,7 @@ wrote fewer?**
 
 ## Implement Send or Sync by hand only with the reason written down, because the compiler had refused for one [R:send-and-sync-are-claims]
 
-> Partly held by type:held_ffi::never_send + pack-detector:ast-grep[send-without-a-bound] + lint:clippy::non_send_fields_in_send_ty where the controls pack is installed; a raw pointer in a type that no such line covers, and a bound that is too weak is held by this instruction alone, and without the pack so is the whole rule.
+> Partly held by type:held_ffi::never_send + pack-detector:ast-grep[send-without-a-bound] + lint:clippy::non_send_fields_in_send_ty where the controls pack is installed; a raw pointer in a type that no such line covers, a type without parameters, and a bound that is too weak is held by this instruction alone, and without the pack so is the whole rule.
 
 Raw pointers are neither `Send` nor `Sync`, so that whoever builds on one has to decide. The error is a
 question: may another thread use this, and drop it?
@@ -485,4 +489,4 @@ Whoever can change those facts can cause undefined behaviour from safe code.
 Failure-mode check, for each type that uses `unsafe`: **can I cause undefined behaviour from outside
 this module without writing `unsafe`?**
 
-<!-- relearn:generated v0.8.1 sha256=519c39b93d3a7e09931052d23933391982cde6b3ad655bafb5d3aa24b21660ae rules=R:a-buffer-belongs-to-the-kernel-until-it-completes,R:a-byte-buffer-has-the-alignment-of-a-byte,R:a-c-string-outlives-its-pointer,R:a-callers-code-can-panic-half-way,R:a-foreign-type-states-its-layout,R:a-handle-closes-itself,R:a-last-error-is-read-at-once,R:a-panic-stops-at-a-foreign-caller,R:a-reference-promises-more-than-a-pointer,R:a-returned-length-is-checked-against-the-buffer,R:an-unsafe-block-states-its-proof,R:memory-is-written-before-it-is-read,R:send-and-sync-are-claims,R:unsafe-code-runs-under-miri,R:unsafe-stays-behind-a-safe-type -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=46d84796fcdc88f9efed626d9e72011cc7853a16c2233ed89b3cfa7c7e68b991 rules=R:a-buffer-belongs-to-the-kernel-until-it-completes,R:a-byte-buffer-has-the-alignment-of-a-byte,R:a-c-string-outlives-its-pointer,R:a-callers-code-can-panic-half-way,R:a-foreign-type-states-its-layout,R:a-handle-closes-itself,R:a-last-error-is-read-at-once,R:a-panic-stops-at-a-foreign-caller,R:a-reference-promises-more-than-a-pointer,R:a-returned-length-is-checked-against-the-buffer,R:an-unsafe-block-states-its-proof,R:memory-is-written-before-it-is-read,R:send-and-sync-are-claims,R:unsafe-code-runs-under-miri,R:unsafe-stays-behind-a-safe-type -- DO NOT EDIT; regenerate with `relearn build` -->

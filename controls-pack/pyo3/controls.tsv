@@ -35,3 +35,13 @@ R:ship-type-stubs-with-the-extension	test	extension::stub_of	testing/extension.p
 R:test-the-extension-through-python	lint	binding-lint:not-exported	binding-lint/src/checks.rs	PART	a class that is missing from the module
 R:test-the-extension-through-python	test	extension::Calls	testing/conftest.py,testing/extension.py	PART	a property, and a call whose result nothing asserts
 R:test-the-extension-through-python	test	extension::is_installed	testing/extension.py	PART	a wheel for another platform or Python than the one the tests ran on
+R:a-long-rust-call-answers-ctrl-c	lint	clippy::disallowed_methods[tokio::runtime::Runtime::block_on]	clippy.toml,lints.toml	PART	a wait that is not block_on, and a long loop
+R:a-long-rust-call-answers-ctrl-c	type	interruptible::wait_for	demo/src/interruptible.rs	PART	a call that does not use it or compute, and one step of compute that is long
+R:a-long-rust-call-answers-ctrl-c	test	extension::seconds_to_stop	testing/extension.py,testing/test_extension.py	PART	a call that is not listed in the test
+R:a-pyclass-says-how-it-pickles	lint	binding-lint:pyclass-without-module	binding-lint/src/checks.rs	PART	whether the name is right, and the exceptions of create_exception!
+R:a-pyclass-says-how-it-pickles	lint	binding-lint:pyclass-without-pickle	binding-lint/src/checks.rs	PART	whether the copy is equal, and a class that extends another
+R:a-pyclass-says-how-it-pickles	test	extension::travels	testing/extension.py,testing/test_extension.py	PART	a class that is not listed in the test
+R:a-rust-thread-pool-does-not-survive-a-fork	type	process_owned::ProcessOwned	demo/src/process_owned.rs	PART	a static of another type, and a lock that a thread of the parent held
+R:a-rust-thread-pool-does-not-survive-a-fork	lint	binding-lint:static-thread-pool	binding-lint/src/checks.rs	PART	a pool inside a type of another crate
+R:a-rust-thread-pool-does-not-survive-a-fork	lint	binding-lint:global-thread-pool	binding-lint/src/checks.rs	PART	a core crate or a dependency that uses the global pool
+R:a-rust-thread-pool-does-not-survive-a-fork	test	extension::child_answers	testing/extension.py,testing/test_extension.py	PART	a system without fork, and a call that is not listed in the test

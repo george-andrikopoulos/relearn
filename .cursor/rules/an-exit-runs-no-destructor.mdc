@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Return an ExitCode from main: process::exit runs no destructor [R:an-exit-runs-no-destructor]
 
+> Partly held by lint:clippy::exit + lint:clippy::disallowed_methods[R:an-exit-runs-no-destructor] + type:held::output::Exit where the controls pack is installed; an exit inside a library that the list does not name is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits tikv 074310981; delta 35ba0dc; sccache f40e872 -- read 2026-12-23.
 
 ```rust
@@ -42,4 +44,4 @@ Failure-mode check, for each `exit`: **what is alive in the callers, and what do
 
 The Go form is `[R:a-fatal-log-runs-no-defer]`. With `panic = "abort"`, a panic skips every `Drop` too.
 
-<!-- relearn:generated v0.8.1 sha256=12b97bf74d2973119c96ad8f5241e548d22c88fd6d454b1b74e1ef2c0bc46bef rules=R:an-exit-runs-no-destructor -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=d4a0c0e23d48641b7e3f2f9cf012b2f29c34f22e53bdbdee9d42bb4ea4e537af rules=R:an-exit-runs-no-destructor -- DO NOT EDIT; regenerate with `relearn build` -->

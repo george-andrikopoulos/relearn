@@ -8,6 +8,8 @@ alwaysApply: false
 
 > Written for the rust and python audiences.
 
+> Partly held by type:process_owned::ProcessOwned + lint:binding-lint:static-thread-pool + pack-test:extension::child_answers where the controls pack is installed; a pool that a dependency starts, in a call that the test does not list is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits tokenizers 04a7c15; opendal a0323fd9c; temporal sdk-python ceb70588; obstore 71e873a -- read 2026-12-23.
 
 A static runtime is copied by `fork`, and its threads are not. The child holds a pool that nobody serves.
@@ -43,4 +45,4 @@ Failure-mode check: **if the parent has called this once and then forks, what do
 
 The Python side is `[R:a-forked-child-has-locks-and-no-threads]`.
 
-<!-- relearn:generated v0.8.1 sha256=1ceba6b58c5f384a2205ae512142ba5bc6e9585f3c48e668947c809327290baf rules=R:a-rust-thread-pool-does-not-survive-a-fork -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=d595fd8853bd64bd9625b6594ed50ab0cb0e824ef0c0f60a9e95615005fd6f05 rules=R:a-rust-thread-pool-does-not-survive-a-fork -- DO NOT EDIT; regenerate with `relearn build` -->

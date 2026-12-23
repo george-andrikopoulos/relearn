@@ -31,14 +31,14 @@ pub struct Kilometers(f64);
 impl Miles {
     /// From a number.
     #[must_use]
-    pub const fn new(value: f64) -> Self { // money-scan: measured
+    pub const fn new(value: f64) -> Self {
         Self(value)
     }
 }
 impl Kilometers {
     /// From a number.
     #[must_use]
-    pub const fn new(value: f64) -> Self { // money-scan: measured
+    pub const fn new(value: f64) -> Self {
         Self(value)
     }
 }

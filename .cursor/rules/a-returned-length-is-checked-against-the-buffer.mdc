@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Check a length returned by foreign code against the buffer, in the right unit, before using it [R:a-returned-length-is-checked-against-the-buffer]
 
-> Partly held by lint:clippy::disallowed_methods[R:a-returned-length-is-checked-against-the-buffer] + lint:clippy::indexing_slicing + type:held_ffi::call::ask where the controls pack is installed; a length counted in characters and used as bytes, and `from_raw_parts` with a length from outside is held by this instruction alone, and without the pack so is the whole rule.
+> Partly held by lint:clippy::disallowed_methods[R:a-returned-length-is-checked-against-the-buffer] + lint:clippy::indexing_slicing + type:held_ffi::call::ask + pack-detector:ast-grep[slice-from-a-foreign-pointer] where the controls pack is installed; a length counted in characters and used as bytes, and a length larger than the memory is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits rust-openssl 1d109020, 5af6895c; rustix c9ad9d3 -- read 2026-12-23, for what was added that day.
 
@@ -40,4 +40,4 @@ loop {
 Failure-mode check, for each returned length: **if this number were the largest possible, what would the
 next line do?**
 
-<!-- relearn:generated v0.8.1 sha256=50089f0f1f8699ea25c0039f546541b01d5a5f4e29a0b49776d9803d40675ce1 rules=R:a-returned-length-is-checked-against-the-buffer -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=122cadf3390ce30a29d0c42be66effa33380abcfd8c6ef126186bbbb762e7cdb rules=R:a-returned-length-is-checked-against-the-buffer -- DO NOT EDIT; regenerate with `relearn build` -->

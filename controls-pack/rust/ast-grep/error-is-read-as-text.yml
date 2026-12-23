@@ -1,0 +1,16 @@
+# R:errors-name-what-failed. The text of an error changes with a release or a language, and the match is then silent.
+id: error-is-read-as-text
+language: rust
+severity: error
+message: "R:errors-name-what-failed - the text changes and nothing says so: match on a variant, a kind or a code"
+rule:
+  any:
+    - pattern: $E.to_string() == $S
+    - pattern: $E.to_string() != $S
+    - pattern: $E.to_string().contains($S)
+    - pattern: $E.to_string().starts_with($S)
+    - pattern: $E.to_string().ends_with($S)
+    - pattern: $E.to_string().to_lowercase().contains($S)
+    - pattern: format!("{$$$}").contains($S)
+constraints:
+  E: { regex: '(^|[._])(e|err|error|cause|source)(\(\))?$' }

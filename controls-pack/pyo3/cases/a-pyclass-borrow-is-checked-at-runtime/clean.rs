@@ -1,7 +1,7 @@
 use pyo3::prelude::*;
 use std::sync::atomic::{AtomicU32, Ordering};
 
-#[pyclass(frozen)]
+#[pyclass(frozen, module = "m")] // allow[pyclass-without-pickle]: another rule's case
 struct Pipeline {
     status: AtomicU32,
 }

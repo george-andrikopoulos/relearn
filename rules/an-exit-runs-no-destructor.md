@@ -6,7 +6,7 @@ home = { kind = "domain", name = "rust-std" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits tikv 074310981; delta 35ba0dc; sccache f40e872 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:clippy::exit + lint:clippy::disallowed_methods[R:an-exit-runs-no-destructor] + type:held::output::Exit", uncovered = "an exit inside a library that the list does not name", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Three Rust projects had fixed it. In tikv the control tool printed only part of its output."
 +++
 

@@ -6,7 +6,7 @@ home = { kind = "domain", name = "rust" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits serde b60e4092, 1e36ef55; sea-orm cbbd63e5, 13d383e4; indexmap c067355; bevy 4b525ebb6; tokio b4c3246d, 97d06ae1; polars 4c0d857a5; rust-libp2p 93ff335c; clap 6dc8353f; wasmtime 8da3de675 -- read 2026-12-23"
-status = { kind = "partial", by = "pack-detector:ast-grep[bare-name-in-a-macro] + lint:clippy::crate_in_macro_def + pack-test:a-hostile-caller-compiles", uncovered = "a macro arm that no test calls, and a procedural macro", date = "2026-12-23" }
+status = { kind = "partial", by = "pack-detector:ast-grep[bare-name-in-a-macro] + lint:clippy::crate_in_macro_def + pack-test:a-hostile-caller-compiles", uncovered = "a macro inside another macro, a bare constant, an arm that no test calls, and a procedural macro", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Seven projects had fixed it. In sea-orm a name that the derive macro had made up could be the same as one of the user's. serde and clap had a neighbouring mistake: one made-up name with two different spans."
 +++
 

@@ -6,7 +6,7 @@ home = { kind = "domain", name = "tokio" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits databend 908f0b42; Rocket 67ad831; datafusion d0d93117; cloud-hypervisor 562af12 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:held::files::flushed + lint:clippy::disallowed_methods[R:a-tokio-file-is-flushed-before-it-is-dropped]", uncovered = "a file made by File::open or from std, a socket, and the writer of another crate", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Three projects had fixed it for tokio files, and a fourth for the standard BufWriter. With tokio 1.55, a write to a file that was open only for reading returned Ok."
 +++
 

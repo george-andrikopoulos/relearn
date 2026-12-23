@@ -6,7 +6,7 @@ home = { kind = "domain", name = "rust-std" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits zebra f2ec7e5; datafusion b09205af; nushell f9c465236; qdrant d73f359db; deno 49a1c401e -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-detector:ast-grep[lost-error] + lint:clippy::disallowed_methods[std::iter::Iterator::flat_map] + type:held::results::NoLostErrors", uncovered = "an ok() in a called function, a flatten() on a variable in a file without the guard, and an if let Ok with no else", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Five Rust projects had fixed it. qdrant ended an upload as complete after a read error, so the stored snapshot was cut; zebra left failed transactions out of a sum of money."
 +++
 

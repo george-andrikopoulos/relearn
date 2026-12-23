@@ -1,0 +1,9 @@
+# R:a-returned-length-is-checked-against-the-buffer. Null with length 0 is a normal answer of C, and undefined
+# behaviour here; so is a pointer that is not aligned, or a length above isize::MAX.
+id: slice-from-a-foreign-pointer
+language: rust
+severity: error
+message: "R:a-returned-length-is-checked-against-the-buffer - null with length 0 is undefined behaviour: held_ffi::lent::lent(pointer, length)"
+rule:
+  kind: call_expression
+  has: { field: function, regex: '^((::)?(std|core)::)?slice::from_raw_parts(_mut)?(::<.*>)?$|^from_raw_parts(_mut)?$' }

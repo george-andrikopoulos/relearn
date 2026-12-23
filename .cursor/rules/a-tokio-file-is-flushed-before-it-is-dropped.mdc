@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Flush a tokio file or an async writer before you drop it, and read the result [R:a-tokio-file-is-flushed-before-it-is-dropped]
 
+> Partly held by type:held::files::flushed + lint:clippy::disallowed_methods[R:a-tokio-file-is-flushed-before-it-is-dropped] where the controls pack is installed; a file made by File::open or from std, a socket, and the writer of another crate is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits databend 908f0b42; Rocket 67ad831; datafusion d0d93117; cloud-hypervisor 562af12 -- read 2026-12-23.
 
 tokio writes to a file on another thread. `write_all` returns when the last part has been handed over, not
@@ -38,4 +40,4 @@ With files of 100 kB no run was short in 200, so a small test does not show it. 
 
 Failure-mode check, for each writer: **which line would report that the last byte could not be written?**
 
-<!-- relearn:generated v0.8.1 sha256=225f49e3ca2ca0fdde0d758cc35b74efb52581d7ae6389580424fe695ee43dc9 rules=R:a-tokio-file-is-flushed-before-it-is-dropped -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=a4afa82519c1c6128448ef1dc68f4e34bf1c5742bc8098e499c3c16d349862ae rules=R:a-tokio-file-is-flushed-before-it-is-dropped -- DO NOT EDIT; regenerate with `relearn build` -->

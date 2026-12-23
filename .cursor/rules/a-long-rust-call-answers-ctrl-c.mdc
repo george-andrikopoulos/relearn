@@ -8,6 +8,8 @@ alwaysApply: false
 
 > Written for the rust and python audiences.
 
+> Partly held by lint:clippy::disallowed_methods[tokio::runtime::Runtime::block_on] + type:interruptible::wait_for + pack-test:extension::seconds_to_stop where the controls pack is installed; a long loop or a wait inside another crate, in a call that the test does not list is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits polars f826c32da, ba37f1154; datafusion-python dc0d35a; redb fffa5fa; slint a47a293e; sail 7a80fc6b; and the design of watchfiles 5f6b76b -- read 2026-12-23.
 
 Python's signal handler only sets a flag. The exception is raised when the main thread runs Python code again,
@@ -41,4 +43,4 @@ Failure-mode check: **if the user presses Ctrl-C one second into this call, when
 
 Letting other threads run is `[R:detach-from-the-interpreter-for-long-rust-work]`.
 
-<!-- relearn:generated v0.8.1 sha256=f61790d1d6031eef70219962e8c42fe250cd9b86eeb6a3efbf67eb1477555487 rules=R:a-long-rust-call-answers-ctrl-c -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=15cb670d41860b035f8dd4c2c52d7e20de0bd79810876164793595912b057110 rules=R:a-long-rust-call-answers-ctrl-c -- DO NOT EDIT; regenerate with `relearn build` -->

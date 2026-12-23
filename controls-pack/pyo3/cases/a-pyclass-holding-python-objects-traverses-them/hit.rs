@@ -6,12 +6,12 @@ struct Handlers {
     all: Vec<Py<PyAny>>,
 }
 
-#[pyclass(frozen)]
+#[pyclass(frozen, module = "m")] // allow[pyclass-without-pickle]: another rule's case
 struct Leaky {
     handlers: Handlers, // HIT binding-lint:python-field-untraversed
 }
 
-#[pyclass(frozen)]
+#[pyclass(frozen, module = "m")] // allow[pyclass-without-pickle]: another rule's case
 struct OnlyTraverse {
     one: Py<PyAny>, // HIT binding-lint:python-field-untraversed
     name: Py<PyBytes>,
@@ -24,12 +24,12 @@ impl OnlyTraverse {
     }
 }
 
-#[pyclass(frozen)]
+#[pyclass(frozen, module = "m")] // allow[pyclass-without-pickle]: another rule's case
 struct Boxed {
     call: Box<dyn Fn() + Send + Sync>, // HIT binding-lint:python-field-untraversed
 }
 
-#[pyclass(frozen)]
+#[pyclass(frozen, module = "m")] // allow[pyclass-without-pickle]: another rule's case
 struct Elsewhere {
     foreign: std::sync::Arc<other_crate::Holder>, // MISSED a type of another crate; is_collected finds it
 }

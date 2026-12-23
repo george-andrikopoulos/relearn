@@ -6,7 +6,7 @@ home = { kind = "domain", name = "unsafe-rust" }
 created = "2026-12-21"
 origin = "codified"
 source = "Commits rust-openssl 1d109020, 5af6895c; rustix c9ad9d3 -- read 2026-12-23, for what was added that day"
-status = { kind = "partial", by = "lint:clippy::disallowed_methods[R:a-returned-length-is-checked-against-the-buffer] + lint:clippy::indexing_slicing + type:held_ffi::call::ask", uncovered = "a length counted in characters and used as bytes, and `from_raw_parts` with a length from outside", date = "2026-12-23" }
+status = { kind = "partial", by = "lint:clippy::disallowed_methods[R:a-returned-length-is-checked-against-the-buffer] + lint:clippy::indexing_slicing + type:held_ffi::call::ask + pack-detector:ast-grep[slice-from-a-foreign-pointer]", uncovered = "a length counted in characters and used as bytes, and a length larger than the memory", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the unsafe Rust set. On Windows 11 `GetSystemDirectoryW` asked for 20 characters and then reported 19 written; with a buffer of 3 it returned 20 again, which as a length would read far beyond the buffer."
 +++
 

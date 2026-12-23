@@ -11,7 +11,8 @@
 #   lint, type     clippy with lints.toml and clippy.toml        unsafe   the same with the unsafe tables
 #   sg             ast-grep                                      asm      gates/asm-has-no.sh
 #   test, utest    a test: hit fails with the text in `//! fails:`        miri   the same under Miri
-#   tree           a checkout: each-feature-builds-alone, unsafe-code-runs-under-miri
+#                  (`//! miri: -Z..` gives it flags)
+#   tree           a checkout: each-feature-builds-alone, unsafe-code-runs-under-miri, a-rust-file-holds-more-than-rust
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
 cd "$here" || exit 2
@@ -62,7 +63,7 @@ workspace() { # name, library, lint table, clippy.toml, kinds of examples, kinds
     for kind in $6; do for f in cases/*/*."$kind".rs; do n=$((n + 1)); printf '[[test]]\nname = "%s%s"\npath = "%s"\n' "$kind" $n "$f"; done; done
   } >"$ws/cases/Cargo.toml"
   # names every dependency, so that clippy can resolve the paths in clippy.toml
-  sed -n 's/^\([a-z-]*\) = .*/use \1 as _;/p' "harness/$1-deps.toml" | tr - _ >"$ws/cases/lib.rs"
+  awk '/^\[target.*linux/ { on = "#[cfg(target_os = \"linux\")] " } /^[a-z-]+ = / { gsub("-", "_", $1); print on "use " $1 " as _;" }' "harness/$1-deps.toml" >"$ws/cases/lib.rs"
   if [ -f "harness/$1.lock" ]; then cp "harness/$1.lock" "$ws/Cargo.lock"; fi
 }
 workspace safe lib lints.toml clippy.toml 'lint type' test
@@ -139,7 +140,7 @@ for ws in safe unsafe; do
   done < <("$JQ" -r 'select(.executable and .profile.test) | [.target.src_path, .executable] | map(gsub("\\\\"; "/")) | @tsv' "$WORK/$ws-tests.json" | tr -d '\r')
 done
 while read -r name path; do
-  (cd "$WORK/unsafe" && CARGO_TARGET_DIR="$WORK/build-miri" cargo "+$nightly" miri test -q $net $lock -p cases --test "$name") >"$WORK/one.log" 2>&1 </dev/null
+  (cd "$WORK/unsafe" && MIRIFLAGS=$(sed -n 's,^//! miri: ,,p' "$here/$path") CARGO_TARGET_DIR="$WORK/build-miri" cargo "+$nightly" miri test -q $net $lock -p cases --test "$name") >"$WORK/one.log" 2>&1 </dev/null
   judge "$path" $? "$WORK/one.log"
 done < <(awk -F'"' '/^name = "miri/ { n = $2 } n && /^path/ { print n, $2; n = "" }' "$WORK/unsafe/cases/Cargo.toml")
 
@@ -157,6 +158,10 @@ done
 for t in cases/unsafe-code-runs-under-miri/*.tree; do
   out=$(bash gates/unsafe-needs-miri.sh "$t")
   gate "$t" $? "$(grep -c 'R:' <<<"$out") crates without a step"
+done
+for t in cases/a-rust-file-holds-more-than-rust/*.tree; do
+  out=$(bash gates/subjects-are-named.sh "$t")
+  gate "$t" $? "$(grep -c 'R:' <<<"$out") subjects that CLAUDE.md does not name"
 done
 for t in cases/each-feature-builds-alone/*.tree; do
   tree=$WORK/tree-$(basename "$t")

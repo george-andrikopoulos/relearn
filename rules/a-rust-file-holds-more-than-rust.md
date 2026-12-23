@@ -5,7 +5,7 @@ error_class = "Writing the SQL in a string, the HTTP handler or the `unsafe` blo
 home = { kind = "domain", name = "rust" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-detector:gates/subjects-are-named.sh + pack-detector:ast-grep[sql-in-rust]", uncovered = "whether the rule set named in CLAUDE.md was opened, and a subject that no pattern knows", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21. Counted on 2026-12-21 across the author's own repositories: about 400 SQL statements in 77 Rust files, and 27 `.sql` files, which are the only ones that load the SQL rules by themselves."
 +++
 

@@ -7,6 +7,7 @@ use std::{
 };
 
 /// What failure looks like, for one function: read its documentation.
+// open: each family of C functions has its own convention
 pub trait Outcome<T> {
     /// Whether this answer means failure.
     fn is_failure(&self, answer: &T) -> bool;

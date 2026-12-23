@@ -1,15 +1,19 @@
-# R:typestate-for-protocols
+# R:typestate-for-protocols. A method that looks at the stage of its own object and refuses.
 id: stage-as-a-field
 language: rust
 severity: error
 message: "R:typestate-for-protocols - this method exists in a stage where it is wrong: put the stage in the type"
 rule:
   any:
-    - pattern: "if self.$F != $S::$V { return Err($$$) }"
-    - pattern: "if self.$F == $S::$V { return Err($$$) }"
-    - pattern: "if self.$F != $S::$V { return Err($$$); }"
-    - pattern: "if self.$F == $S::$V { return Err($$$); }"
-    - pattern: "if !matches!(self.$F, $$$) { return Err($$$); }"
-    - pattern: "if !self.$F { return Err($$$); }"
-constraints:
-  F: { regex: '(state|stage|phase|status|connected|authenticated|opened|started|initialized|initialised|closed)$' }
+    - kind: if_expression
+      all:
+        - has: { field: condition, regex: '^!?\s*(matches!\()?\s*&?self\.([a-z_]+\.)*(is_)?([a-z]+_)?(state|stage|phase|step|connected|authenticated|logged_in|opened|started|running|initialized|initialised|configured|handshake_done|finished|finalized)(\(\))?\s*(,|==|!=|\)|$|\.is_(some|none)\(\)$)' }
+        - has: { field: consequence, regex: '^\{\s*(//[^\n]*\n\s*)*(return\s+Err\b|(\w+::)*(bail|panic|unreachable)!)' }
+    - kind: match_expression
+      all:
+        - has: { field: value, regex: '^(&(mut )?)?self\.(state|stage|phase|step)$' }
+        - has:
+            field: body
+            has: { kind: match_arm, has: { field: value, regex: '^(\{\s*)?(return\s+)?(Err\(|(\w+::)*(bail|panic|unreachable)!)' } }
+    - kind: macro_invocation
+      regex: '^(debug_)?(assert|assert_eq|ensure)!\(\s*!?(matches!\()?\s*self\.(state|stage|phase|step|connected|authenticated|started|running|initialized|initialised|finished)\s*(,|==|\)|$)'

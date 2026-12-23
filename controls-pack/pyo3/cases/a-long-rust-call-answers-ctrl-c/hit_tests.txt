@@ -1,0 +1,1 @@
+FAILED test_extension.py::test_ctrl_c_stops_a_wait[Stuck]

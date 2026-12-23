@@ -3,7 +3,7 @@ use pyo3::sync::MutexExt;
 use pyo3::{PyTraverseError, PyVisit};
 use std::sync::Mutex;
 
-#[pyclass(frozen)]
+#[pyclass(frozen, module = "m")] // allow[pyclass-without-pickle]: another rule's case
 struct Emitter {
     handlers: Mutex<Vec<Py<PyAny>>>,
 }

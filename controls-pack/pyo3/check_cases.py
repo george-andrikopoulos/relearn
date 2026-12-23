@@ -6,6 +6,7 @@ hit.rs             each line as marked. refused_N.rs: does not compile, with the
 clean.rs           compiles, and is silent under every control.
 clean.pyi          the stub that the build writes, byte for byte. hit.pyi: one that drifted.
 hit_tests.txt      what the tests must print when they run against the extension with the mistakes (demo, feature hit).
+                   hit_tests_fork.txt: the same, where a process can fork (not Windows).
                    Against the same extension without them, every test must pass.
 
 One line per tag. 0 all as the cases say / 1 a disagreement / 2 a tool is missing or broke.
@@ -153,11 +154,14 @@ def main() -> int:
                     wrong.append(f"{where[1]}:{n} should say {sorted(want)}, and says {sorted(said_here)}")
         wrong += [f"{w[1]}:{w[2]} unexpected {sorted(ids)}" for w, ids in got.items() if w[0] == tag]
         expected = CASES / tag / "hit_tests.txt"
-        lines = expected.read_text(encoding="utf-8").splitlines() if expected.exists() else []
+        expected = [expected, CASES / tag / "hit_tests_fork.txt"] if hasattr(os, "fork") else [expected]
+        lines = [x for e in expected if e.exists() for x in e.read_text(encoding="utf-8").splitlines()]
         wrong += [f"no test said: {line}" for line in lines if line not in said]
         if drifted and tag.startswith("ship-type-stubs"):
             wrong.append("clean.pyi is not the stub that the build wrote")
         failed += bool(wrong)
+        if not hasattr(os, "fork") and (CASES / tag / "hit_tests_fork.txt").exists():
+            print(f"NOT RUN {tag}: its fork test, because this system has no fork")
         print(f"{'FAIL' if wrong else 'ok  '} {tag}: {named} reports named, {len(lines)} failing tests named")
         for w in wrong:
             print(f"       {w}")

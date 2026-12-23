@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Typestate for protocols: out-of-order calls must not compile [R:typestate-for-protocols]
 
+> Partly held by type:transitions-that-consume-the-state + pack-detector:ast-grep[stage-as-a-field] + lint:clippy::struct_excessive_bools[max-struct-bools=1] where the controls pack is installed; a stage in a field with an unusual name, or one that a called function checks is held by this instruction alone, and without the pack so is the whole rule.
+
 Each step consumes the value in one state and produces it in the next. A method that is invalid
 in the current state does not exist, and calling it is a compile error. Run on rustc 1.99.1:
 
@@ -38,4 +40,4 @@ the call impossible?**
 thing is an operation at the wrong moment, not a contradictory pair of fields. The remedy is the
 same: make it unrepresentable rather than guarded.
 
-<!-- relearn:generated v0.8.1 sha256=7b291284abed07a63db803591ce86077897d91a331cef00bf819a5f5484ebc18 rules=R:typestate-for-protocols -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=ba9c1261f1fcde8d4df9f124e11f4a769ace9e3d0bf9703c64e953b3d919a432 rules=R:typestate-for-protocols -- DO NOT EDIT; regenerate with `relearn build` -->

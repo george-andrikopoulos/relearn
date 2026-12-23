@@ -2,3 +2,6 @@ held-ffi = { path = "../lib-ffi" }
 libc = "0.2"
 errno = "0.3"
 windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Networking_WinSock", "Win32_System_Registry", "Win32_System_Services", "Win32_Storage_FileSystem"] }
+zerocopy = { version = "0.8", features = ["derive"] }
+[target.'cfg(target_os = "linux")'.dependencies]
+io-uring = "0.7"

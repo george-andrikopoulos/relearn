@@ -35,7 +35,7 @@ a-lock-is-hidden-behind-sync-methods	lint	clippy::await_holding_lock	lints.toml	
 a-lock-is-hidden-behind-sync-methods	lint	clippy::await_holding_invalid_type	clippy.toml	PART	a tokio::sync guard, and a deadlock without an await
 a-lock-is-hidden-behind-sync-methods	type	held::locked::Locked	lib/src/locked.rs	PART	calling with() inside with() on the same value: it stops for ever
 a-macro-names-its-paths-in-full	lint	clippy::crate_in_macro_def	lints.toml	PART	every form but crate::
-a-macro-names-its-paths-in-full	detector	ast-grep[bare-name-in-a-macro]	ast-grep/bare-name-in-a-macro.yml	PART	a bare helper or dependency name, and a procedural macro
+a-macro-names-its-paths-in-full	detector	ast-grep[bare-name-in-a-macro]	ast-grep/bare-name-in-a-macro.yml	PART	a macro inside another macro, an unexported one, a bare constant, and a procedural macro
 a-macro-names-its-paths-in-full	test	a-hostile-caller-compiles	lib/src/shapes.rs	PART	a macro arm that the file never calls
 a-panic-stops-at-a-foreign-caller	type	held_ffi::call::guard	lib-ffi/src/call.rs	PART	a function that does not use it: Rust then aborts the process
 a-panic-stops-at-a-foreign-caller	detector	ast-grep[extern-fn-without-a-catch]	ast-grep/extern-fn-without-a-catch.yml	PART	code before the guard, and a callback made by a macro
@@ -141,13 +141,13 @@ send-and-sync-are-claims	lint	clippy::non_send_fields_in_send_ty	lints-unsafe.to
 send-and-sync-are-claims	type	held_ffi::never_send	lib-ffi/src/threads.rs	PART	a type without such a line
 send-and-sync-are-claims	type	held_ffi::is_send	lib-ffi/src/threads.rs	PART	a type without such a line
 send-and-sync-are-claims	type	held_ffi::is_sync	lib-ffi/src/threads.rs	PART	a type without such a line
-send-and-sync-are-claims	detector	ast-grep[send-without-a-bound]	ast-grep/send-without-a-bound.yml	PART	a bound that is there and too weak
+send-and-sync-are-claims	detector	ast-grep[send-without-a-bound]	ast-grep/send-without-a-bound.yml	PART	a bound that is there and too weak, a type without parameters, and an impl inside a macro
 shutdown-waits-for-what-was-started	lint	clippy::disallowed_methods[tokio::signal::ctrl_c]	clippy.toml	PART	a service that listens for no signal at all
 shutdown-waits-for-what-was-started	test	held::tasks::Tasks::finish	lib/src/tasks.rs	PART	a return from main that skips finish
 typestate-builder-for-required-fields	type	build-on-the-complete-state-only	lib/src/shapes.rs	PART	a builder of the other kind
 typestate-builder-for-required-fields	detector	ast-grep[missing-field-found-in-build]	ast-grep/missing-field-found-in-build.yml	PART	a build() that fills in a default, or checks with an if
 typestate-for-protocols	type	transitions-that-consume-the-state	lib/src/shapes.rs	PART	a protocol whose stage is a field
-typestate-for-protocols	detector	ast-grep[stage-as-a-field]	ast-grep/stage-as-a-field.yml	PART	a match on the stage, and a field with an unusual name
+typestate-for-protocols	detector	ast-grep[stage-as-a-field]	ast-grep/stage-as-a-field.yml	PART	a check of the stage in a function that the method calls, and a field with an unusual name
 unsafe-code-runs-under-miri	detector	gates/unsafe-needs-miri.sh	gates/unsafe-needs-miri.sh	PART	an unsafe block that no Miri test reaches, and a step that is there and does not block
 unsafe-stays-behind-a-safe-type	compiler	rustc::unsafe_code[forbid]	lints.toml	PART	a safe method of the one crate that breaks the invariant
 unsafe-stays-behind-a-safe-type	lint	clippy::not_unsafe_ptr_arg_deref	lints-unsafe.toml	PART	a pointer that is used one function further down
@@ -155,3 +155,33 @@ unsafe-stays-behind-a-safe-type	detector	ast-grep[public-field]	ast-grep/public-
 verify-the-abstraction-compiled-away	compiler	const-assertion[size_of]	cases/verify-the-abstraction-compiled-away/clean.type.rs	PART	everything but the size
 verify-the-abstraction-compiled-away	test	gates/asm-has-no.sh	gates/asm-has-no.sh	PART	a cost with no symbol in the assembly, and a claim nobody listed
 xplat-fixtures	detector	ast-grep[host-path-in-a-test]	ast-grep/host-path-in-a-test.yml	PART	line endings, path comparison and tools of one system: those need a CI job on each system
+a-buffer-belongs-to-the-kernel-until-it-completes	type	held_ffi::inflight::InFlight	lib-ffi/src/inflight.rs	PART	the address, iovec or msghdr that an operation points to, a buffer registered with the ring, and a ring that does not use it
+a-buffer-belongs-to-the-kernel-until-it-completes	lint	clippy::disallowed_methods[R:a-buffer-belongs-to-the-kernel-until-it-completes]	clippy-unsafe.toml	PART	rings of other crates, a ring behind liburing in C, and Windows overlapped I/O
+a-buffer-belongs-to-the-kernel-until-it-completes	test	cases/a-buffer-belongs-to-the-kernel-until-it-completes/clean.miri.rs	cases/a-buffer-belongs-to-the-kernel-until-it-completes/clean.miri.rs	PART	the kernel itself, which Miri does not see: here a raw pointer stands for it
+a-byte-buffer-has-the-alignment-of-a-byte	lint	clippy::cast_ptr_alignment	lints-unsafe.toml	PART	a cast that goes through c_void, a type parameter or another crate
+a-byte-buffer-has-the-alignment-of-a-byte	type	zerocopy::FromBytes	cases/a-byte-buffer-has-the-alignment-of-a-byte/clean.unsafe.rs	PART	unsafe code that does not use it
+a-byte-buffer-has-the-alignment-of-a-byte	test	Miri[-Zmiri-symbolic-alignment-check]	cases/a-byte-buffer-has-the-alignment-of-a-byte/clean.miri.rs	PART	what no test runs
+a-tokio-file-is-flushed-before-it-is-dropped	lint	clippy::disallowed_methods[R:a-tokio-file-is-flushed-before-it-is-dropped]	clippy.toml	PART	a file opened with File::open or from std, a pipe or socket without shutdown, and the writer of another crate
+a-tokio-file-is-flushed-before-it-is-dropped	type	held::files::flushed	lib/src/files.rs	PART	a writer that was not given to it
+a-tokio-file-is-flushed-before-it-is-dropped	test	a-write-that-cannot-work-is-an-error	cases/a-tokio-file-is-flushed-before-it-is-dropped/clean.test.rs	PART	a function without the test
+an-exit-runs-no-destructor	lint	clippy::exit	lints.toml	PART	an exit in main itself, process::abort, and a library function that ends the process
+an-exit-runs-no-destructor	lint	clippy::disallowed_methods[R:an-exit-runs-no-destructor]	clippy.toml	PART	an exit inside a crate that is not on the list
+an-exit-runs-no-destructor	type	held::output::Exit	lib/src/output.rs	PART	a function that does not return it
+an-iterator-drops-the-errors-it-is-told-to-skip	type	held::results::NoLostErrors	lib/src/results.rs	PART	a file that does not import it, an iterator whose type is a parameter, and flat_map with a closure that returns a Result
+an-iterator-drops-the-errors-it-is-told-to-skip	lint	clippy::disallowed_methods[std::iter::Iterator::flat_map]	clippy.toml	PART	flatten, filter_map with ok, and a loop on a reader
+an-iterator-drops-the-errors-it-is-told-to-skip	lint	clippy::lines_filter_map_ok	lints.toml	PART	every iterator but lines()
+an-iterator-drops-the-errors-it-is-told-to-skip	detector	ast-grep[lost-error]	ast-grep/lost-error.yml	PART	an ok() in a function that the closure calls, a flatten() on a variable, and an if let Ok without an else
+an-iterator-drops-the-errors-it-is-told-to-skip	test	a-bad-item-in-the-middle-is-heard	cases/an-iterator-drops-the-errors-it-is-told-to-skip/clean.test.rs	PART	a function without the test
+the-lowest-integer-has-no-positive	lint	clippy::arithmetic_side_effects	lints.toml	PART	abs, div_euclid and rem_euclid, and a division by the constant -1
+the-lowest-integer-has-no-positive	lint	clippy::disallowed_methods[R:the-lowest-integer-has-no-positive]	clippy.toml	PART	a minus or a division written as an operator
+the-lowest-integer-has-no-positive	lint	clippy::cast_abs_to_unsigned	lints.toml	PART	an abs that stays signed
+the-lowest-integer-has-no-positive	property	a-size-is-the-distance-from-zero	cases/the-lowest-integer-has-no-positive/clean.test.rs	PART	a function without the property
+with-extension-cuts-at-the-last-dot	lint	clippy::disallowed_methods[std::path::Path::with_extension,std::path::PathBuf::set_extension]	clippy.toml	PART	file_stem and extension, which cut at the same dot, and the paths of camino
+with-extension-cuts-at-the-last-dot	test	two-versions-have-two-paths	cases/with-extension-cuts-at-the-last-dot/clean.test.rs	PART	a name without the test
+seal-closed-trait-sets	detector	ast-grep[trait-open-or-sealed]	ast-grep/trait-open-or-sealed.yml	PART	whether the reason beside an open trait is true, and a trait made by a macro
+a-rust-file-holds-more-than-rust	detector	gates/subjects-are-named.sh	gates/subjects-are-named.sh	PART	whether the rule set was opened, and a subject that no pattern knows
+typestate-for-protocols	lint	clippy::struct_excessive_bools[max-struct-bools=1]	lints.toml,clippy.toml	PART	a stage in one bool, an enum or an Option
+a-returned-length-is-checked-against-the-buffer	detector	ast-grep[slice-from-a-foreign-pointer]	ast-grep/slice-from-a-foreign-pointer.yml	PART	a pointer and a length that a cast or a wrapper already hides
+a-returned-length-is-checked-against-the-buffer	type	held_ffi::lent::lent	lib-ffi/src/lent.rs	PART	a length that is too large for the memory
+a-handle-closes-itself	detector	ast-grep[raw-handle-is-kept]	ast-grep/raw-handle-is-kept.yml	PART	a number in a local variable before something owns it
+errors-name-what-failed	detector	ast-grep[error-is-read-as-text]	ast-grep/error-is-read-as-text.yml	PART	a text that was bound to a name before it is compared

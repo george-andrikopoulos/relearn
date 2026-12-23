@@ -2,9 +2,11 @@
 pub mod blocking;
 pub mod bytes;
 pub mod events;
+pub mod files;
 pub mod locked;
 pub mod numbers;
 pub mod output;
+pub mod results;
 pub mod shapes;
 pub mod slot;
 pub mod tasks;

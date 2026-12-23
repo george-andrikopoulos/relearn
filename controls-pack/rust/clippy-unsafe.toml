@@ -31,4 +31,6 @@ disallowed-methods = [
   { path = "slice::get_unchecked", reason = "R:a-returned-length-is-checked-against-the-buffer - get(..n), or ask()", allow-invalid = true },
   { path = "slice::get_unchecked_mut", reason = "R:a-returned-length-is-checked-against-the-buffer - get(..n), or ask()", allow-invalid = true },
   { path = "str::get_unchecked", reason = "R:a-returned-length-is-checked-against-the-buffer - get(..n), or ask()", allow-invalid = true },
+  { path = "io_uring::squeue::SubmissionQueue::push", reason = "R:a-buffer-belongs-to-the-kernel-until-it-completes - submit it through InFlight, which owns the buffer until the last completion", allow-invalid = true },
+  { path = "io_uring::squeue::SubmissionQueue::push_multiple", reason = "R:a-buffer-belongs-to-the-kernel-until-it-completes - submit it through InFlight, which owns the buffer until the last completion", allow-invalid = true },
 ]

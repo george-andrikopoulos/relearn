@@ -6,7 +6,7 @@ alwaysApply: false
 
 # A handle from the operating system is owned by a type that closes it once, and knows which value means failure [R:a-handle-closes-itself]
 
-> Partly held by lint:clippy::disallowed_methods[R:a-handle-closes-itself] + type:OwnedFd + type:OwnedHandle where the controls pack is installed; the failure value to test for before a handle is wrapped is held by this instruction alone, and without the pack so is the whole rule.
+> Partly held by lint:clippy::disallowed_methods[R:a-handle-closes-itself] + type:OwnedFd + type:OwnedHandle + pack-detector:ast-grep[raw-handle-is-kept] where the controls pack is installed; a raw number in a local variable, and the failure value to test for before a handle is wrapped is held by this instruction alone, and without the pack so is the whole rule.
 
 ```rust
 // SAFETY: `path` ends in a NUL and outlives the call. The other pointers may be null.
@@ -32,4 +32,4 @@ let file = unsafe { OwnedHandle::from_raw_handle(raw) };
 Failure-mode check, for each raw handle: **what closes this if the next line returns early, and what
 does its failure value look like?**
 
-<!-- relearn:generated v0.8.1 sha256=acdefb2379dc50b1d5aeb4821f32cf7e03ab24ace1f6cd291d6e2ca7207feccc rules=R:a-handle-closes-itself -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=7586f6e374911bed2ce41fe62a0e6889572f92102a59f463c2fbd09d57ca621c rules=R:a-handle-closes-itself -- DO NOT EDIT; regenerate with `relearn build` -->

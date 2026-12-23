@@ -99,7 +99,7 @@ pub fn all(files: &[File], core: &[String]) -> Vec<Finding> {
     let mut found = Vec::new();
     for file in files {
         let report = Report { file, found: Vec::new() };
-        let mut v = Walk { report, world: &world, core, boundary: false, detached: 0 };
+        let mut v = Walk { report, world: &world, core, boundary: false, detached: 0, installed: 0 };
         v.visit_file(&file.tree);
         found.append(&mut v.report.found);
     }
@@ -117,7 +117,16 @@ struct World {
     clear: BTreeMap<String, Vec<String>>,
     /// Every name that a `#[pymodule]` mentions.
     exported: BTreeSet<String>,
+    /// Types of this crate that hold threads: a runtime or a pool, at any depth.
+    pools: BTreeSet<String>,
+    /// Classes with a method that says how to pickle them, and classes inside a `#[pymodule]`, which names their module.
+    pickled: BTreeSet<String>,
+    placed: BTreeSet<String>,
 }
+
+/// Types that hold threads which a fork does not copy. `ProcessOwned` asks for the process first.
+const POOLS: [&str; 6] = ["Runtime", "ThreadPool", "Handle", "Reactor", "JoinHandle", "OwnedHandle"];
+const PICKLES: [&str; 5] = ["__getnewargs__", "__getnewargs_ex__", "__reduce__", "__reduce_ex__", "__getstate__"];
 
 /// Python types that hold no reference, so no cycle runs through them.
 const LEAVES: [&str; 8] = ["PyInt", "PyBytes", "PyString", "PyFloat", "PyBool", "PyComplex", "PyByteArray", "PyRange"];
@@ -152,6 +161,7 @@ impl World {
                 Item::Fn(f) if attribute(&f.attrs, "pymodule").is_some() => world.exported.extend(words(&f.block)),
                 Item::Mod(m) => {
                     if attribute(&m.attrs, "pymodule").is_some() {
+                        world.placed.extend(m.content.iter().flat_map(|(_, items)| items).filter_map(class_name));
                         world.exported.extend(words(m));
                     }
                     todo.extend(m.content.iter().flat_map(|(_, items)| items));
@@ -160,13 +170,16 @@ impl World {
             }
         }
         loop {
-            let before = world.holders.len();
+            let before = world.holders.len() + world.pools.len();
             for (name, inside) in &types {
                 if inside.iter().any(|w| world.holds_python(w)) {
                     world.holders.insert(name.clone());
                 }
+                if world.holds_threads(inside) {
+                    world.pools.insert(name.clone());
+                }
             }
-            if world.holders.len() == before {
+            if world.holders.len() + world.pools.len() == before {
                 return world;
             }
         }
@@ -176,6 +189,11 @@ impl World {
         matches!(word, "Py" | "PyObject" | "dyn") || self.holders.contains(word)
     }
 
+    fn holds_threads(&self, inside: &[String]) -> bool {
+        let one = |w: &String| POOLS.contains(&w.as_str()) || self.pools.contains(w);
+        !inside.iter().any(|w| w == "ProcessOwned") && inside.iter().any(one)
+    }
+
     fn read_impl(&mut self, i: &ItemImpl) {
         if attribute(&i.attrs, "pymethods").is_none() {
             return;
@@ -183,6 +201,9 @@ impl World {
         let class = class_of(i);
         for item in &i.items {
             if let ImplItem::Fn(f) = item {
+                if PICKLES.iter().any(|p| f.sig.ident == p) {
+                    self.pickled.insert(class.clone());
+                }
                 let into = match f.sig.ident.to_string().as_str() {
                     "__traverse__" => &mut self.traverse,
                     "__clear__" => &mut self.clear,
@@ -191,6 +212,14 @@ impl World {
                 into.insert(class.clone(), words(&f.block));
             }
         }
+    }
+}
+
+fn class_name(item: &Item) -> Option<String> {
+    match item {
+        Item::Struct(s) => Some(s.ident.to_string()),
+        Item::Enum(e) => Some(e.ident.to_string()),
+        _ => None,
     }
 }
 
@@ -209,6 +238,8 @@ struct Walk<'a> {
     boundary: bool,
     /// How many `detach` closures are around the expression.
     detached: usize,
+    /// How many `pool.install` closures are around the expression.
+    installed: usize,
 }
 
 const UNTYPED: [&str; 9] =
@@ -243,6 +274,18 @@ impl Walk<'_> {
             self.report.add(name.span(), "pyclass-not-frozen", message);
         }
         let class = name.to_string();
+        let said = words(attr);
+        if !said.iter().any(|w| w == "module") && !self.world.placed.contains(&class) {
+            let message = format!("{name} calls itself builtins.{name}, so no pickle of it loads: pyclass(module = \"..\")");
+            self.report.add(name.span(), "pyclass-without-module", message);
+        }
+        // An exception is pickled as its class and its `args`, which `BaseException` keeps.
+        let exception = said.iter().any(|w| w == "extends");
+        if !exception && !self.world.pickled.contains(&class) {
+            let message =
+                format!("{name} cannot be copied or sent to a process pool: __getnewargs__, or a __reduce__ that says why");
+            self.report.add(name.span(), "pyclass-without-pickle", message);
+        }
         for field in fields.iter().filter(|f| f.words.iter().any(|w| self.world.holds_python(w))) {
             for (method, table) in [("__traverse__", &self.world.traverse), ("__clear__", &self.world.clear)] {
                 if !table.get(&class).is_some_and(|used| used.contains(&field.name)) {
@@ -352,6 +395,15 @@ impl<'ast> Visit<'ast> for Walk<'_> {
         self.class(&e.attrs, &e.ident, &e.variants.iter().map(field).collect::<Vec<_>>());
     }
 
+    /// R:a-rust-thread-pool-does-not-survive-a-fork.
+    fn visit_item_static(&mut self, s: &'ast syn::ItemStatic) {
+        if self.world.holds_threads(&words(&s.ty)) {
+            let message = format!("{}: after a fork the child has this without its threads: ProcessOwned<T>", s.ident);
+            self.report.add(s.ident.span(), "static-thread-pool", message);
+        }
+        visit::visit_item_static(self, s);
+    }
+
     fn visit_item_fn(&mut self, f: &'ast syn::ItemFn) {
         let exposed = attribute(&f.attrs, "pyfunction").is_some();
         if exposed {
@@ -384,13 +436,30 @@ impl<'ast> Visit<'ast> for Walk<'_> {
 
     fn visit_expr_method_call(&mut self, m: &'ast syn::ExprMethodCall) {
         let detaches = m.method == "detach" || m.method == "allow_threads";
+        let installs = m.method == "install";
+        let name = m.method.to_string();
+        if (name.starts_with("par_") || name == "into_par_iter") && self.installed == 0 {
+            let message = format!("{name} runs in the global pool, whose threads a forked child has not: pool.install");
+            self.report.add(m.method.span(), "global-thread-pool", message);
+        }
         self.detached += usize::from(detaches);
+        self.installed += usize::from(installs);
         visit::visit_expr_method_call(self, m);
         self.detached -= usize::from(detaches);
+        self.installed -= usize::from(installs);
     }
 
     fn visit_expr_call(&mut self, c: &'ast syn::ExprCall) {
         self.error(c);
+        if let Expr::Path(p) = &*c.func
+            && let [first, last] = words(p).as_slice()
+            && first == "rayon"
+            && matches!(last.as_str(), "join" | "scope" | "spawn" | "scope_fifo" | "spawn_fifo")
+            && self.installed == 0
+        {
+            let message = format!("rayon::{last} runs in the global pool, whose threads a forked child has not");
+            self.report.add(c.span(), "global-thread-pool", message);
+        }
         if let Expr::Path(p) = &*c.func
             && let Some(first) = p.path.segments.first()
             && self.core.iter().any(|k| first.ident == k)

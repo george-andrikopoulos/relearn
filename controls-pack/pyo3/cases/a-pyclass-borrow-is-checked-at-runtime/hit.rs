@@ -1,6 +1,6 @@
 use pyo3::prelude::*;
 
-#[pyclass]
+#[pyclass(module = "m")] // allow[pyclass-without-pickle]: another rule's case
 struct Pipeline { // HIT binding-lint:pyclass-not-frozen
     status: u32,
 }
@@ -19,7 +19,7 @@ fn reset(p: &Bound<'_, Pipeline>) {
     p.borrow_mut().status = 0; // HIT clippy::disallowed_methods
 }
 
-#[pyclass(frozen, unsendable)]
+#[pyclass(frozen, unsendable, module = "m")] // allow[pyclass-without-pickle]: another rule's case
 struct Around { // HIT binding-lint:pyclass-not-frozen
     status: std::cell::RefCell<u32>,
 }

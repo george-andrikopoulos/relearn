@@ -11,6 +11,8 @@ path = "lib.rs"
 
 [dependencies]
 pyo3 = "0.30"
+rayon = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "time"] }
 
 [workspace]
 
@@ -154,4 +156,34 @@ crate-type = ["cdylib"]
 [[example]]
 name = "test-the-extension-through-python__clean"
 path = "test-the-extension-through-python/clean.rs"
+crate-type = ["cdylib"]
+
+[[example]]
+name = "a-long-rust-call-answers-ctrl-c__hit"
+path = "a-long-rust-call-answers-ctrl-c/hit.rs"
+crate-type = ["cdylib"]
+
+[[example]]
+name = "a-long-rust-call-answers-ctrl-c__clean"
+path = "a-long-rust-call-answers-ctrl-c/clean.rs"
+crate-type = ["cdylib"]
+
+[[example]]
+name = "a-pyclass-says-how-it-pickles__hit"
+path = "a-pyclass-says-how-it-pickles/hit.rs"
+crate-type = ["cdylib"]
+
+[[example]]
+name = "a-pyclass-says-how-it-pickles__clean"
+path = "a-pyclass-says-how-it-pickles/clean.rs"
+crate-type = ["cdylib"]
+
+[[example]]
+name = "a-rust-thread-pool-does-not-survive-a-fork__hit"
+path = "a-rust-thread-pool-does-not-survive-a-fork/hit.rs"
+crate-type = ["cdylib"]
+
+[[example]]
+name = "a-rust-thread-pool-does-not-survive-a-fork__clean"
+path = "a-rust-thread-pool-does-not-survive-a-fork/clean.rs"
 crate-type = ["cdylib"]

@@ -7,7 +7,7 @@ applies_to = ["rust", "python"]
 created = "2026-12-23"
 origin = "codified"
 source = "Commits safetensors fc64639; pydantic-core f499c73; polars 0a123e56e; rpds e1e9b24; delta-rs ea570609; opendal 73bbb8591; tokenizers ea0e39f -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:binding-lint:pyclass-without-module + lint:binding-lint:pyclass-without-pickle + pack-test:extension::travels", uncovered = "a wrong module name or an unequal copy, for a class or exception that the test does not list", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Six projects had fixed it, and tokenizers had repaired a pickle that gave a wrong copy. In safetensors only the module path of the exception was wrong."
 +++
 

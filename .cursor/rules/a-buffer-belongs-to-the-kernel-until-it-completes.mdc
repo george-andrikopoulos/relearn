@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Keep an I/O buffer alive until its completion arrives, not until you lose interest [R:a-buffer-belongs-to-the-kernel-until-it-completes]
 
+> Partly held by type:held_ffi::inflight::InFlight + lint:clippy::disallowed_methods[R:a-buffer-belongs-to-the-kernel-until-it-completes] where the controls pack is installed; a registered buffer, an address or iovec that an operation points to, and a ring of another crate is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits glommio 6466125; compio b5d3119; tokio-uring 4b0e07e; folly 47ba70b79, diffs read -- read 2026-12-23.
 
 With `read`, the kernel has finished with the buffer when the call returns. With io_uring it finishes when the
@@ -36,4 +38,4 @@ Failure-mode check: **if this future is dropped now, who owns the buffer until t
 
 What a dropped future leaves undone in general is `[R:a-dropped-future-stops-at-its-await]`.
 
-<!-- relearn:generated v0.8.1 sha256=82278dd17aca074dbd116dfd41fd0437fd355ea0ea4b9b87034b6d4a9afdd5bf rules=R:a-buffer-belongs-to-the-kernel-until-it-completes -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=3a0a6fd6375d671f5cfe26f9a7b97ba44938b516ca607d99d3cda57e76fde807 rules=R:a-buffer-belongs-to-the-kernel-until-it-completes -- DO NOT EDIT; regenerate with `relearn build` -->

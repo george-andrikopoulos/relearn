@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Seal a trait whose set of implementors is closed [R:seal-closed-trait-sets]
 
+> Partly held by pack-detector:ast-grep[trait-open-or-sealed] + type:a-private-supertrait where the controls pack is installed; whether the reason written above an open trait is true is held by this instruction alone, and without the pack so is the whole rule.
+
 When a trait exists to describe a fixed family, seal it, so only this crate can implement it. The
 kinds of unit, the supported wire formats and the stages of a protocol are such families:
 
@@ -27,4 +29,4 @@ pub trait UnitKind: private::Sealed { fn path_suffix() -> &'static str; }
 Failure-mode check: **can a crate outside this one implement the trait, and does any code here
 assume it cannot?**
 
-<!-- relearn:generated v0.8.1 sha256=67919dda5a77b18ae561d41eac880480c77ffbd5bb976810ecd328413dc84079 rules=R:seal-closed-trait-sets -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=78be3c58bc8b7607f370286ea8263571d381122c6507a14307c8eefef02a6230 rules=R:seal-closed-trait-sets -- DO NOT EDIT; regenerate with `relearn build` -->

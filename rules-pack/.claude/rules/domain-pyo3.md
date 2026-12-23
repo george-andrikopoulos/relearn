@@ -42,6 +42,8 @@ on the way in and on the way out?**
 
 > Written for the rust and python audiences.
 
+> Partly held by lint:clippy::disallowed_methods[tokio::runtime::Runtime::block_on] + type:interruptible::wait_for + pack-test:extension::seconds_to_stop where the controls pack is installed; a long loop or a wait inside another crate, in a call that the test does not list is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits polars f826c32da, ba37f1154; datafusion-python dc0d35a; redb fffa5fa; slint a47a293e; sail 7a80fc6b; and the design of watchfiles 5f6b76b -- read 2026-12-23.
 
 Python's signal handler only sets a flag. The exception is raised when the main thread runs Python code again,
@@ -222,6 +224,8 @@ struct, who finds the cycle?**
 
 > Written for the rust and python audiences.
 
+> Partly held by lint:binding-lint:pyclass-without-module + lint:binding-lint:pyclass-without-pickle + pack-test:extension::travels where the controls pack is installed; a wrong module name or an unequal copy, for a class or exception that the test does not list is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits safetensors fc64639; pydantic-core f499c73; polars 0a123e56e; rpds e1e9b24; delta-rs ea570609; opendal 73bbb8591; tokenizers ea0e39f -- read 2026-12-23.
 
 A `#[pyclass]` cannot be pickled or copied until you say how, and it calls itself `builtins.Name` until you
@@ -309,6 +313,8 @@ without reading the message?**
 ## Check the process id before using a Rust thread pool or runtime from Python [R:a-rust-thread-pool-does-not-survive-a-fork]
 
 > Written for the rust and python audiences.
+
+> Partly held by type:process_owned::ProcessOwned + lint:binding-lint:static-thread-pool + pack-test:extension::child_answers where the controls pack is installed; a pool that a dependency starts, in a call that the test does not list is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits tokenizers 04a7c15; opendal a0323fd9c; temporal sdk-python ceb70588; obstore 71e873a -- read 2026-12-23.
 
@@ -553,4 +559,4 @@ Python loads.
 Failure-mode check: **which line of PyO3-generated code did my tests execute — and did they
 import the module the way a user will?**
 
-<!-- relearn:generated v0.8.1 sha256=0f64e2d1109b8c2c640b12715ae4da8dbd13272c8304bcada20e44f5a5397917 rules=R:a-boundary-crossing-is-not-free,R:a-long-rust-call-answers-ctrl-c,R:a-panic-never-crosses-into-python,R:a-pyclass-borrow-is-checked-at-runtime,R:a-pyclass-holding-python-objects-traverses-them,R:a-pyclass-says-how-it-pickles,R:a-rust-error-maps-to-a-python-exception-type,R:a-rust-thread-pool-does-not-survive-a-fork,R:detach-from-the-interpreter-for-long-rust-work,R:never-block-on-a-rust-lock-while-attached,R:parse-python-input-at-the-pyo3-boundary,R:ship-type-stubs-with-the-extension,R:test-the-extension-through-python -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=f0dcc195885b4d7cbed9b956878558a5f6848128b65e2d295afd2fab3461bdb6 rules=R:a-boundary-crossing-is-not-free,R:a-long-rust-call-answers-ctrl-c,R:a-panic-never-crosses-into-python,R:a-pyclass-borrow-is-checked-at-runtime,R:a-pyclass-holding-python-objects-traverses-them,R:a-pyclass-says-how-it-pickles,R:a-rust-error-maps-to-a-python-exception-type,R:a-rust-thread-pool-does-not-survive-a-fork,R:detach-from-the-interpreter-for-long-rust-work,R:never-block-on-a-rust-lock-while-attached,R:parse-python-input-at-the-pyo3-boundary,R:ship-type-stubs-with-the-extension,R:test-the-extension-through-python -- DO NOT EDIT; regenerate with `relearn build` -->
