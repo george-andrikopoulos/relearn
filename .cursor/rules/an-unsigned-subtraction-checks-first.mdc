@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Subtract unsigned numbers with a method that says what happens below zero [R:an-unsigned-subtraction-checks-first]
 
+> Partly held by lint:clippy::arithmetic_side_effects + lint:clippy::unchecked_time_subtraction + lint:clippy::disallowed_methods[std::ops::Sub::sub,std::ops::SubAssign::sub_assign] where the controls pack is installed; a `saturating_sub` that hides a wrong count is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits diesel 3b235e08; helix 28780c87, 10f07d7e; bat 26899e3; axum 816407a; quinn b699e5c8, ec7987f8; tokio ebf61b45; sqlx 5d3787ef; zed e052127e1; nushell 31a60c7cd; h2 0189722; polars 219ba8ff7; vector bd9b87700; nextest 5721906b; rust-libp2p a753ab0a -- read 2026-12-23.
 
 ```rust
@@ -37,4 +39,4 @@ The other end, where a signed number has no positive form, is `[R:the-lowest-int
 For input from outside, see `[R:bytes-from-outside-never-reach-a-panic]`. Go wraps with no panic in any build:
 `[R:an-integer-conversion-wraps-silently]`.
 
-<!-- relearn:generated v0.1.0 sha256=c43701bfa058b5d4b950e76b1c39d4f06098fbba00800452851d15cd47f8d985 rules=R:an-unsigned-subtraction-checks-first -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=f7a34332c38aaeb174bd390e9d580bf8b1f69cd16a7c503aba09e105a9579f93 rules=R:an-unsigned-subtraction-checks-first -- DO NOT EDIT; regenerate with `relearn build` -->

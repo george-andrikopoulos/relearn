@@ -1,0 +1,35 @@
+# For the one crate that holds unsafe code: the table in lints.toml, without `unsafe_code = "forbid"`, and with these.
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"             # an-unsafe-block-states-its-proof
+dangling_pointers_from_temporaries = "deny" # a-c-string-outlives-its-pointer
+improper_ctypes = "deny"                    # a-foreign-type-states-its-layout
+improper_ctypes_definitions = "deny"        # a-foreign-type-states-its-layout
+invalid_value = "deny"                      # memory-is-written-before-it-is-read
+invalid_reference_casting = "deny"          # a-reference-promises-more-than-a-pointer
+static_mut_refs = "deny"                    # a-reference-promises-more-than-a-pointer
+unexpected_cfgs = { level = "deny", check-cfg = ["cfg(loom)"] }
+
+[lints.clippy]
+undocumented_unsafe_blocks = "deny"         # an-unsafe-block-states-its-proof          [restriction]
+multiple_unsafe_ops_per_block = "deny"      # an-unsafe-block-states-its-proof          [restriction]
+missing_safety_doc = "deny"                 # an-unsafe-block-states-its-proof          [style]
+not_unsafe_ptr_arg_deref = "deny"           # unsafe-stays-behind-a-safe-type           [correctness]
+uninit_vec = "deny"                         # memory-is-written-before-it-is-read       [correctness]
+uninit_assumed_init = "deny"                # memory-is-written-before-it-is-read       [correctness]
+non_send_fields_in_send_ty = "deny"         # send-and-sync-are-claims                  [nursery]
+mut_from_ref = "deny"                       # a-reference-promises-more-than-a-pointer  [correctness]
+cast_ptr_alignment = "deny"                 # a-reference-promises-more-than-a-pointer  [pedantic]
+borrow_as_ptr = "deny"                      # a-reference-promises-more: &raw const x   [pedantic]
+ref_as_ptr = "deny"                         # a-reference-promises-more: &raw const x   [pedantic]
+transmute_ptr_to_ref = "deny"               # a-reference-promises-more-than-a-pointer  [complexity]
+trailing_empty_array = "deny"               # a-foreign-type-states-its-layout          [nursery]
+mem_forget = "deny"                         # a-handle-closes-itself                    [restriction]
+disallowed_methods = "deny"
+disallowed_types = "deny"
+unwrap_used = "deny"                        # a-panic-stops-at-a-foreign-caller         [restriction]
+expect_used = "deny"                        #                                           [restriction]
+panic = "deny"                              #                                           [restriction]
+indexing_slicing = "deny"                   # a-returned-length-is-checked              [restriction]
+cast_possible_truncation = "deny"           # a-returned-length-is-checked              [pedantic]
+allow_attributes_without_reason = "deny"    #                                           [restriction]

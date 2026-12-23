@@ -6,7 +6,7 @@ home = { kind = "domain", name = "tokio" }
 created = "2026-12-21"
 origin = "codified"
 source = "Commits neon 517a3d0d; helix 385a6b5a; jsonrpsee 5c65daf; qdrant 4fce0037f; sqlx f38c739f; moka 3cb2529 -- read 2026-12-23, for what was added that day"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-test:held::testing::cancel_everywhere + pack-detector:ast-grep[cancel-unsafe-in-select]", uncovered = "a cancelled future that no such test covers", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the tokio set. With tokio 1.55, a `read_exact` that lost a `select!` had consumed three bytes, and the next `read_exact` returned \"LOwor\" where the stream said \"HELLOworld\"."
 +++
 

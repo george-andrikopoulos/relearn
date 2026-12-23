@@ -1,0 +1,12 @@
+# R:send-and-sync-are-claims
+id: send-without-a-bound
+language: rust
+severity: error
+message: "R:send-and-sync-are-claims - $T is carried to another thread whatever it is: unsafe impl<T: Send> Send"
+rule:
+  kind: impl_item
+  all:
+    - regex: '^unsafe impl'
+    - has: { field: trait, regex: '^(\w+::)*(Send|Sync)$' }
+    - has: { field: type_parameters, has: { kind: type_parameter, not: { has: { field: bounds, regex: '.' } } } }
+    - not: { has: { kind: where_clause } }

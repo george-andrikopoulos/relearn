@@ -163,6 +163,7 @@ impl Bucket {
 /// A destination naming **two** kinds — this corpus has three such — reports
 /// none: the field is single-valued, and choosing one of the two would be
 /// inventing a fact. Losing the signal is the honest failure.
+#[must_use]
 pub fn control_of(status: &Status) -> Option<ControlKind> {
     status
         .whole_class_claim()

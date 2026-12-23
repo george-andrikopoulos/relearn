@@ -6,7 +6,7 @@ home = { kind = "domain", name = "tokio" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits quinn 933efede, cdd79406, 8fe66c31; hyper 743a3ba0; sqlx c0ec9c0b, ea37ec4a; tokio 471d65de -- read 2026-12-23; extended from commits h2 4549c4f, 30998f2; wasmtime b6eef2233; polars ab2624867, read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:clippy::disallowed_methods[std::task::Context::waker] + pack-test:held::testing::wakes_the_last_waker", uncovered = "a `Poll::Pending` returned with no waker stored", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Five Rust projects had fixed it. With tokio 1.55, a future polled once and then moved into a spawned task was never woken when it kept its first waker, and was woken when it kept the latest."
 +++
 

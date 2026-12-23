@@ -124,7 +124,7 @@ two layers into one file, or split one across several. Create no other files.
 
 STEP 4 — Report each destination path and its line count, and confirm that no existing
 file was modified or replaced. Expected line counts: global 1231, domain-project-files 176,
-domain-disclosure 346, domain-shared-state 294, domain-input-output 238, domain-rust 733, domain-rust-std 376, domain-tokio 448, domain-http-api 652, domain-unsafe-rust 462, domain-ebpf 684, domain-kernel-module 797, domain-html 427, domain-low-latency 961, domain-java 863,
+domain-disclosure 346, domain-shared-state 294, domain-input-output 238, domain-rust 753, domain-rust-std 391, domain-tokio 475, domain-http-api 652, domain-unsafe-rust 488, domain-ebpf 684, domain-kernel-module 797, domain-html 427, domain-low-latency 961, domain-java 863,
 domain-python 1027, domain-pyo3 555, domain-javascript 883, domain-typescript 347, domain-go 828, domain-go-service 366, domain-rattle 497,
 domain-shell 755, domain-sql 583, domain-iam 768, domain-agent-tooling 318, domain-prose 169, project-relearn 81, project-stochos-lab 57,
 project-design-architecture-tool 85.

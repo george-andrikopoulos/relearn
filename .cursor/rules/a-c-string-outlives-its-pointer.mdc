@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Keep the owner of a string or buffer in a variable for as long as foreign code uses its pointer [R:a-c-string-outlives-its-pointer]
 
+> Partly held by lint:clippy::disallowed_methods[R:a-c-string-outlives-its-pointer] + type:held_ffi::call::with_c_str + compiler:rustc::dangling_pointers_from_temporaries where the controls pack is installed; a C function that keeps the pointer after the call is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits git2-rs 262be4b, c01c276; rust-openssl ca248739, cc268677 -- read 2026-12-23, for what was added that day; the lint run with rustc 1.100.1.
 
 ```rust
@@ -35,4 +37,4 @@ let handle = unsafe { open_device(name.as_ptr()) };
 Failure-mode check, for each `.as_ptr()`: **which variable owns this memory, and on which line does it
 end?**
 
-<!-- relearn:generated v0.1.0 sha256=091688e49d66cb64795a4a46f9a19637179a664bb7662a27460b63112dee1511 rules=R:a-c-string-outlives-its-pointer -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=d76da303e111ba89979d7ba35e1d286692d85433066f732245bb93d6deefe5ac rules=R:a-c-string-outlives-its-pointer -- DO NOT EDIT; regenerate with `relearn build` -->

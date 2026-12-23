@@ -1,0 +1,44 @@
+a-c-string-outlives-its-pointer	lint:clippy::disallowed_methods[R:a-c-string-outlives-its-pointer] + type:held_ffi::call::with_c_str + compiler:rustc::dangling_pointers_from_temporaries	a C function that keeps the pointer after the call
+a-callers-code-can-panic-half-way	pack-test:held_ffi::testing::panic_everywhere	a panic in a caller's drop, eq, hash or closure, and any container that no such test covers
+a-canonical-path-is-for-comparing	lint:clippy::disallowed_methods[R:a-canonical-path-is-for-comparing]	a canonicalize that a crate wraps under a name of its own
+a-closed-pipe-is-a-normal-end	lint:clippy::print_stdout + pack-test:held::output::run_tool	a `writeln!` whose BrokenPipe is reported as a failure
+a-comparator-is-a-total-order	lint:clippy::disallowed_methods[std::cmp::PartialOrd::partial_cmp] + lint:clippy::derive_ord_xor_partial_ord + pack-property:held::testing::is_an_order	a hand-written `Ord` or closure that contradicts itself and has no property test
+a-dropped-future-stops-at-its-await	pack-test:held::testing::cancel_everywhere + pack-detector:ast-grep[cancel-unsafe-in-select]	a cancelled future that no such test covers
+a-fan-out-has-a-limit	lint:clippy::disallowed_methods[R:a-fan-out-has-a-limit] + type:held::tasks::Tasks	whether the limit suits the system that is called, and `for_each_concurrent(None, ..)`
+a-foreign-type-states-its-layout	compiler:rustc::improper_ctypes + compiler:const-assertion[size_of,offset_of] + pack-detector:ast-grep[bool-from-c]	a Rust enum that receives a number it does not list
+a-handle-closes-itself	lint:clippy::disallowed_methods[R:a-handle-closes-itself] + type:OwnedFd + type:OwnedHandle	the failure value to test for before a handle is wrapped
+a-lagging-receiver-is-not-a-closed-one	lint:clippy::disallowed_methods[R:a-lagging-receiver-is-not-a-closed-one] + type:held::events::Events	what the program does about the missed events
+a-last-error-is-read-at-once	pack-detector:ast-grep[last-error-by-hand] + type:held_ffi::os_call	which return value means failure for the function called
+a-lock-is-hidden-behind-sync-methods	lint:clippy::disallowed_types[R:a-lock-is-hidden-behind-sync-methods] + type:held::locked::Locked + lint:clippy::await_holding_lock	a call back into the same locked value from inside its own closure
+a-macro-names-its-paths-in-full	pack-detector:ast-grep[bare-name-in-a-macro] + lint:clippy::crate_in_macro_def + pack-test:a-hostile-caller-compiles	a macro arm that no test calls, and a procedural macro
+a-panic-stops-at-a-foreign-caller	type:held_ffi::call::guard + pack-detector:ast-grep[extern-fn-without-a-catch]	code in a callback before its guard, and a callback made by a macro
+a-path-is-not-a-string	lint:clippy::disallowed_methods[R:a-path-is-not-a-string] + pack-detector:ast-grep[display-as-a-path]	a path put into a longer `format!`
+a-poll-keeps-the-latest-waker	lint:clippy::disallowed_methods[std::task::Context::waker] + pack-test:held::testing::wakes_the_last_waker	a `Poll::Pending` returned with no waker stored
+a-refcell-borrow-ends-before-other-code-runs	lint:clippy::disallowed_types[std::cell::RefCell]	a `RefCell` that a dependency hands out
+a-reference-promises-more-than-a-pointer	compiler:rustc::invalid_reference_casting + lint:clippy::mut_from_ref + pack-test:Miri	an invented lifetime, and aliasing that no Miri test reaches
+a-returned-length-is-checked-against-the-buffer	lint:clippy::disallowed_methods[R:a-returned-length-is-checked-against-the-buffer] + lint:clippy::indexing_slicing + type:held_ffi::call::ask	a length counted in characters and used as bytes, and `from_raw_parts` with a length from outside
+a-spawned-task-has-an-owner	lint:clippy::disallowed_methods[R:a-spawned-task-has-an-owner] + type:held::tasks::Tasks	what the program does when a task ends
+a-spawned-task-loses-its-context	lint:clippy::await_holding_invalid_type[tracing::span::Entered,tracing::span::EnteredSpan] + type:held::tasks::Tasks::spawn	a thread or blocking closure, which starts with no span
+a-string-is-cut-at-a-char-boundary	lint:clippy::string_slice + lint:clippy::disallowed_methods[R:a-string-is-cut-at-a-char-boundary]	a cut between characters that a reader sees as one
+a-timer-in-a-select-loop-starts-again	pack-test:total-time-under-steady-traffic	a select loop without a test of its total time
+an-interval-catches-up-in-a-burst	lint:clippy::disallowed_methods[tokio::time::interval,tokio::time::interval_at]	many instances that all call on the same second, and a `sleep` used as an interval
+an-unsafe-block-states-its-proof	lint:clippy::undocumented_unsafe_blocks + lint:clippy::multiple_unsafe_ops_per_block + pack-detector:ast-grep[safety-without-a-reason]	whether the stated reason is true
+an-unsigned-subtraction-checks-first	lint:clippy::arithmetic_side_effects + lint:clippy::unchecked_time_subtraction + lint:clippy::disallowed_methods[std::ops::Sub::sub,std::ops::SubAssign::sub_assign]	a `saturating_sub` that hides a wrong count
+async-all-the-way	lint:clippy::disallowed_methods[R:async-all-the-way] + pack-test:held::blocking::NeverBlocks	long computation in async code, and a blocking call inside a dependency
+async-tests-run-on-paused-time	pack-detector:ast-grep[real-sleep-in-a-test]	a real sleep in a test helper, and a race that one thread cannot show
+blocking-work-cannot-be-cancelled	lint:clippy::disallowed_methods[R:blocking-work-cannot-be-cancelled] + type:held::blocking::Blocking::run	a closure that never looks at its stop signal
+borrow-in-signatures	lint:clippy::needless_pass_by_value + lint:clippy::ptr_arg	an owned parameter of an async function or a trait method
+bytes-from-outside-never-reach-a-panic	lint:clippy::indexing_slicing + lint:clippy::disallowed_methods[R:bytes-from-outside-never-reach-a-panic] + pack-property:every-prefix-is-an-error	a panic inside a dependency that decodes the bytes
+each-feature-builds-alone	compiler:cargo-hack[--each-feature --no-dev-deps] + compiler:rustc::unexpected_cfgs	a pair of features that fails together, and another target
+every-outside-wait-has-a-deadline	lint:clippy::disallowed_methods[R:every-outside-wait-has-a-deadline] + type:held::wait::Timed	limits that add up, and a client library that the ban does not list
+memory-is-written-before-it-is-read	lint:clippy::disallowed_methods[R:memory-is-written-before-it-is-read] + lint:clippy::uninit_vec + pack-test:Miri	padding, and the one place where `set_len` is allowed
+module-visibility-is-deliberate	compiler:rustc::unreachable_pub	a reachable `pub` that nobody chose
+must-use-on-consequential-returns	lint:clippy::must_use_candidate + compiler:rustc::unused_results + type:held::shapes::Receipt	a consequential return whose caller is in a project without these lints
+newtype-liberally	type:tuple-struct-with-a-private-field + pack-detector:ast-grep[same-primitive-twice] + lint:clippy::fn_params_excessive_bools[max-fn-params-bools=1]	a concept passed as one bare primitive, and private functions
+parse-wide-then-range-check	type:held::numbers::parse_in + pack-detector:ast-grep[narrow-parse]	a narrow parse whose type only inference knows
+send-and-sync-are-claims	type:held_ffi::never_send + pack-detector:ast-grep[send-without-a-bound] + lint:clippy::non_send_fields_in_send_ty	a raw pointer in a type that no such line covers, and a bound that is too weak
+shutdown-waits-for-what-was-started	lint:clippy::disallowed_methods[tokio::signal::ctrl_c] + pack-test:held::tasks::Tasks::finish	a return from `main` that skips the wait
+typestate-builder-for-required-fields	type:build-on-the-complete-state-only + pack-detector:ast-grep[missing-field-found-in-build]	a `build()` that fills in a default for a missing field
+unsafe-code-runs-under-miri	pack-detector:gates/unsafe-needs-miri.sh	an unsafe block that no Miri test reaches
+unsafe-stays-behind-a-safe-type	compiler:rustc::unsafe_code[forbid] + lint:clippy::not_unsafe_ptr_arg_deref + pack-detector:ast-grep[public-field]	a safe method that breaks the invariant of the type
+verify-the-abstraction-compiled-away	compiler:const-assertion[size_of] + pack-test:gates/asm-has-no.sh	a cost that nobody listed, or that leaves no name in the assembly

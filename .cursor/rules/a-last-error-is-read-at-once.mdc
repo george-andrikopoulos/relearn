@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Read the operating system's last error on the line after the call that failed [R:a-last-error-is-read-at-once]
 
+> Partly held by pack-detector:ast-grep[last-error-by-hand] + type:held_ffi::os_call where the controls pack is installed; which return value means failure for the function called is held by this instruction alone, and without the pack so is the whole rule.
+
 ```rust
 // SAFETY: `handle` is open and owned by us.
 if unsafe { FlushFileBuffers(handle) } == 0 {
@@ -32,4 +34,4 @@ Formatting a message, dropping a `File` and allocating memory are calls.
 Failure-mode check, for each `last_os_error`: **what runs between the failing call and this line,
 destructors included?**
 
-<!-- relearn:generated v0.1.0 sha256=433a60c44b1fe47f2af2f03dc5fa9f8ed02fc3db8e1cb6d240deb34c5c7831b2 rules=R:a-last-error-is-read-at-once -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=cee1af37308b2eee9a732f1641d4914e68bdf5506aed3cf8a79fabcfe71e7bb3 rules=R:a-last-error-is-read-at-once -- DO NOT EDIT; regenerate with `relearn build` -->

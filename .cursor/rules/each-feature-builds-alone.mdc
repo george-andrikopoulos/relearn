@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Build each crate and each feature on its own in the gate [R:each-feature-builds-alone]
 
+> Partly held by compiler:cargo-hack[--each-feature --no-dev-deps] + compiler:rustc::unexpected_cfgs where the controls pack is installed; a pair of features that fails together, and another target is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits diesel 43fb47bb; sea-orm 68cad629; swc b70c5f8ade; rustup 41e26d9e; quinn 48ed425d, f28cb3d8; nushell 9d3157963; polars b807825c5; tokio 52cd2400; ruff 28b5a868d; rustls 37cf551f, 121d813c; wasmtime bc06450a0; reqwest 0bfa526; serde 99bc52f6 -- read 2026-12-23.
 
 Cargo builds each dependency once, with every feature that anyone in the build asked for.
@@ -36,4 +38,4 @@ Run on Rust 1.96. The last command found this crate, and also a feature in `b` t
 
 Failure-mode check: **does this crate still build for someone who has only it, with the default features off?**
 
-<!-- relearn:generated v0.1.0 sha256=3b1b9f7ade02f80474117a6ddebdedeb8e4d76cbd544eda5de5c759f85acf117 rules=R:each-feature-builds-alone -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=32336279acd0c94043fdf0547744db74cd59a03bad4f584026882a8a9d23f042 rules=R:each-feature-builds-alone -- DO NOT EDIT; regenerate with `relearn build` -->

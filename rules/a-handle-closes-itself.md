@@ -5,7 +5,7 @@ error_class = "Keeping a raw handle or descriptor as a number and closing it by 
 home = { kind = "domain", name = "unsafe-rust" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:clippy::disallowed_methods[R:a-handle-closes-itself] + type:OwnedFd + type:OwnedHandle", uncovered = "the failure value to test for before a handle is wrapped", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the unsafe Rust set. On Windows 11 a failed `CreateFileW` returned `INVALID_HANDLE_VALUE` and not null, a failed `OpenProcess` returned null and not that, and `GetCurrentProcess()` is equal to `INVALID_HANDLE_VALUE`."
 +++
 

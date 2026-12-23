@@ -5,7 +5,7 @@ error_class = "Starting one task or one future per item with `join_all` or a loo
 home = { kind = "domain", name = "tokio" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:clippy::disallowed_methods[R:a-fan-out-has-a-limit] + type:held::tasks::Tasks", uncovered = "whether the limit suits the system that is called, and `for_each_concurrent(None, ..)`", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the tokio set. With tokio 1.55, 200 tasks behind a `Semaphore` of 8 never had more than 8 in progress; without one nothing holds the number down."
 +++
 

@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Shutdown is a request that every task hears and a wait for them to finish, with a limit [R:shutdown-waits-for-what-was-started]
 
+> Partly held by lint:clippy::disallowed_methods[tokio::signal::ctrl_c] + pack-test:held::tasks::Tasks::finish where the controls pack is installed; a return from `main` that skips the wait is held by this instruction alone, and without the pack so is the whole rule.
+
 When the runtime is dropped, every task is dropped at its next `.await`. The buffer is not flushed and
 the message is not acknowledged. The process still exits with 0.
 
@@ -37,4 +39,4 @@ An HTTP server's half of this is `[R:a-server-finishes-what-it-accepted]`.
 
 Failure-mode check: **if SIGTERM arrives while this line runs, what is lost?**
 
-<!-- relearn:generated v0.1.0 sha256=a021129d1007dd8b547a0d8653d1d1d6034440142fad86231bab301496be5a0b rules=R:shutdown-waits-for-what-was-started -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=161ea55ab2d32e967f3f93c3349d7bcff11d5ba9fb52620246c4fa9e6fd9b1de rules=R:shutdown-waits-for-what-was-started -- DO NOT EDIT; regenerate with `relearn build` -->

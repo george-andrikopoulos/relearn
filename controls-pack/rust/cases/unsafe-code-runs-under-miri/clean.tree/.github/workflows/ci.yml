@@ -1,0 +1,5 @@
+jobs:
+  test:
+    steps:
+      - run: cargo test --workspace
+      - run: cargo +nightly miri test -p raw

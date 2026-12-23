@@ -1,11 +1,13 @@
 ---
 name: domain-rust
-description: "Engineering discipline for working in rust. Covers: design types first; a macro names its paths in full; a rust file holds more than rust; borrow in signatures; bytes from outside never reach a panic; each feature builds alone; module visibility is deliberate; must use on consequential returns; newtype liberally; parse wide then range check; seal closed trait sets; typestate builder for required fields; typestate for protocols; verify the abstraction compiled away; async all the way; errors name what failed; justify every clone; no let underscore on a local; parse dont validate; private fields only; xplat fixtures; no anyhow in libraries; no unwrap in production"
+description: "Engineering discipline for working in rust. Covers: design types first; a rust file holds more than rust; seal closed trait sets; typestate for protocols; a macro names its paths in full; async all the way; borrow in signatures; bytes from outside never reach a panic; each feature builds alone; errors name what failed; justify every clone; module visibility is deliberate; must use on consequential returns; newtype liberally; no let underscore on a local; parse dont validate; parse wide then range check; private fields only; typestate builder for required fields; verify the abstraction compiled away; xplat fixtures; no anyhow in libraries; no unwrap in production"
 ---
 
 # domain: rust rules
 
 ## Write every path in a macro so that it holds in a stranger's file [R:a-macro-names-its-paths-in-full]
+
+> Partly held by pack-detector:ast-grep[bare-name-in-a-macro] + lint:clippy::crate_in_macro_def + pack-test:a-hostile-caller-compiles where the controls pack is installed; a macro arm that no test calls, and a procedural macro is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits serde b60e4092, 1e36ef55; sea-orm cbbd63e5, 13d383e4; indexmap c067355; bevy 4b525ebb6; tokio b4c3246d, 97d06ae1; polars 4c0d857a5; rust-libp2p 93ff335c; clap 6dc8353f; wasmtime 8da3de675 -- read 2026-12-23.
 
@@ -71,7 +73,7 @@ written in it?**
 
 ## Async is async all the way down [R:async-all-the-way]
 
-> Partly enforced by hook:no-block-on-in-async; every other way a runtime thread is blocked inside async -- synchronous file and network I/O, a std::sync lock held across an await, a long CPU section never handed to spawn_blocking -- and any Rust file outside a `src/` tree is held by this instruction alone.
+> Partly enforced by hook:no-block-on-in-async, and by lint:clippy::disallowed_methods[R:async-all-the-way] + pack-test:held::blocking::NeverBlocks where the controls pack is installed; every other way a runtime thread is blocked inside async -- synchronous file and network I/O, a std::sync lock held across an await, a long CPU section never handed to spawn_blocking -- and any Rust file outside a `src/` tree is held by this instruction alone.
 
 An async runtime multiplexes many tasks onto few threads. A blocking call does not delay one task.
 It removes a worker from the pool for its duration, and delays every task that would have run
@@ -109,6 +111,8 @@ on?**
 
 ## Take a borrow in the signature unless the function needs to own [R:borrow-in-signatures]
 
+> Partly held by lint:clippy::needless_pass_by_value + lint:clippy::ptr_arg where the controls pack is installed; an owned parameter of an async function or a trait method is held by this instruction alone, and without the pack so is the whole rule.
+
 A signature is a statement about what the function needs. An owned parameter says "I will keep
 this". When the body only reads, the signature is untrue, and every caller pays for it in an
 allocation. With clippy's `needless_pass_by_value` on (it is in `clippy::pedantic`), Rust 1.99.1
@@ -138,6 +142,8 @@ Failure-mode check: **does the body keep this parameter, or only read it?**
 `[R:justify-every-clone]` is where those clones surface; this rule is how they are never created.
 
 ## Data from outside the process is decoded only with calls that return an error [R:bytes-from-outside-never-reach-a-panic]
+
+> Partly held by lint:clippy::indexing_slicing + lint:clippy::disallowed_methods[R:bytes-from-outside-never-reach-a-panic] + pack-property:every-prefix-is-an-error where the controls pack is installed; a panic inside a dependency that decodes the bytes is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits sqlx 4161768c, 88dbe513, f574e07d; quinn 655a8ad0; vector 26be0f103; uv db0000929 -- read 2026-12-23.
 
@@ -195,6 +201,8 @@ Failure-mode check: **which of these guarantees could move up a layer?** When re
 first, before "does it pass".
 
 ## Build each crate and each feature on its own in the gate [R:each-feature-builds-alone]
+
+> Partly held by compiler:cargo-hack[--each-feature --no-dev-deps] + compiler:rustc::unexpected_cfgs where the controls pack is installed; a pair of features that fails together, and another target is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits diesel 43fb47bb; sea-orm 68cad629; swc b70c5f8ade; rustup 41e26d9e; quinn 48ed425d, f28cb3d8; nushell 9d3157963; polars b807825c5; tokio 52cd2400; ruff 28b5a868d; rustls 37cf551f, 121d813c; wasmtime bc06450a0; reqwest 0bfa526; serde 99bc52f6 -- read 2026-12-23.
 
@@ -290,6 +298,8 @@ Failure-mode check: **what does this clone say about ownership that a borrow cou
 
 ## Modules are the encapsulation boundary; pub is a deliberate export [R:module-visibility-is-deliberate]
 
+> Partly held by compiler:rustc::unreachable_pub where the controls pack is installed; a reachable `pub` that nobody chose is held by this instruction alone, and without the pack so is the whole rule.
+
 Visibility is the statement of what may still be changed freely. It is the only such statement a
 compiler can check, so it is not paperwork.
 
@@ -325,6 +335,8 @@ item. The two are separable: a private field on a `pub` type leaks structure, an
 type with public fields leaks none. Satisfying either says nothing about the other.
 
 ## Mark consequential return values #[must_use] [R:must-use-on-consequential-returns]
+
+> Partly held by lint:clippy::must_use_candidate + compiler:rustc::unused_results + type:held::shapes::Receipt where the controls pack is installed; a consequential return whose caller is in a project without these lints is held by this instruction alone, and without the pack so is the whole rule.
 
 Mark a return that carries the outcome, and the compiler flags a discarded one at every call
 site, present and future. Without the mark, a reviewer must notice one bare statement among a
@@ -363,6 +375,8 @@ pub fn caller() {
 Failure-mode check: **if a caller drops this return value, does the build fail?**
 
 ## Newtype liberally: distinct concepts get distinct types [R:newtype-liberally]
+
+> Partly held by type:tuple-struct-with-a-private-field + pack-detector:ast-grep[same-primitive-twice] + lint:clippy::fn_params_excessive_bools[max-fn-params-bools=1] where the controls pack is installed; a concept passed as one bare primitive, and private functions is held by this instruction alone, and without the pack so is the whole rule.
 
 Every domain concept gets its own type, even when the underlying representation is identical.
 
@@ -498,6 +512,8 @@ value in order to name it.
 
 ## Parse wide, then range-check [R:parse-wide-then-range-check]
 
+> Partly held by type:held::numbers::parse_in + pack-detector:ast-grep[narrow-parse] where the controls pack is installed; a narrow parse whose type only inference knows is held by this instruction alone, and without the pack so is the whole rule.
+
 Run on rustc 1.99.1:
 
 ```rust
@@ -574,6 +590,8 @@ assume it cannot?**
 
 ## Builders make a missing required field a compile error [R:typestate-builder-for-required-fields]
 
+> Partly held by type:build-on-the-complete-state-only + pack-detector:ast-grep[missing-field-found-in-build] where the controls pack is installed; a `build()` that fills in a default for a missing field is held by this instruction alone, and without the pack so is the whole rule.
+
 In a typestate builder, an incomplete build is not an error value to handle but a method that does
 not exist:
 
@@ -635,6 +653,8 @@ thing is an operation at the wrong moment, not a contradictory pair of fields. T
 same: make it unrepresentable rather than guarded.
 
 ## Verify an absent cost; reputation and a fast benchmark both lie [R:verify-the-abstraction-compiled-away]
+
+> Partly held by compiler:const-assertion[size_of] + pack-test:gates/asm-has-no.sh where the controls pack is installed; a cost that nobody listed, or that leaves no name in the assembly is held by this instruction alone, and without the pack so is the whole rule.
 
 "Zero-cost" is a property of a particular abstraction, under a particular optimiser, on a
 particular build profile. In Rust it is usually true. That is why it gets asserted instead of
@@ -730,4 +750,4 @@ This rule is the in-flight half of a pair:
   in `.gitattributes`.
 * A repository can satisfy either and fail the other.
 
-<!-- relearn:generated v0.1.0 sha256=0cfb91203c78527a37fd922679d0ff586e66a6772a5c34142518b971ed1c664d rules=R:a-macro-names-its-paths-in-full,R:a-rust-file-holds-more-than-rust,R:async-all-the-way,R:borrow-in-signatures,R:bytes-from-outside-never-reach-a-panic,R:design-types-first,R:each-feature-builds-alone,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=71bdeb3f448ba08be8367f45cb97ab3e3b7caa3d3fbaf8e20ee5fed35b1532bc rules=R:a-macro-names-its-paths-in-full,R:a-rust-file-holds-more-than-rust,R:async-all-the-way,R:borrow-in-signatures,R:bytes-from-outside-never-reach-a-panic,R:design-types-first,R:each-feature-builds-alone,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures -- DO NOT EDIT; regenerate with `relearn build` -->

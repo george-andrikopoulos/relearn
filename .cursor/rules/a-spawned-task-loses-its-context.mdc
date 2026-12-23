@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A spawned task inherits neither the tracing span nor the task-locals, so pass them on [R:a-spawned-task-loses-its-context]
 
+> Partly held by lint:clippy::await_holding_invalid_type[tracing::span::Entered,tracing::span::EnteredSpan] + type:held::tasks::Tasks::spawn where the controls pack is installed; a thread or blocking closure, which starts with no span is held by this instruction alone, and without the pack so is the whole rule.
+
 ```rust
 use tracing::Instrument;
 
@@ -29,4 +31,4 @@ during an incident, when they are needed.
 Failure-mode check, for each `spawn`: **from one log line of this task, can the request that caused it
 be found?**
 
-<!-- relearn:generated v0.1.0 sha256=943fa5225261c427f3a7f3ba28a05337afc011f9ed92f68f0bebcf17124c93f0 rules=R:a-spawned-task-loses-its-context -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=c2f2cad4f5daf054e69d6d9f4801e3bbb47794c82372ed6c9de9c780eb9c6911 rules=R:a-spawned-task-loses-its-context -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -5,7 +5,7 @@ error_class = "Wrapping computation or a blocking call in `timeout`, or aborting
 home = { kind = "domain", name = "tokio" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:clippy::disallowed_methods[R:blocking-work-cannot-be-cancelled] + type:held::blocking::Blocking::run", uncovered = "a closure that never looks at its stop signal", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the tokio set. With tokio 1.55, a 20 ms `timeout` around 300 ms of blocking returned `Ok` after 300 ms, and an aborted `spawn_blocking` closure ran to its end."
 +++
 

@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Every spawned task has an owner that waits for it, and its result is read [R:a-spawned-task-has-an-owner]
 
+> Partly held by lint:clippy::disallowed_methods[R:a-spawned-task-has-an-owner] + type:held::tasks::Tasks where the controls pack is installed; what the program does when a task ends is held by this instruction alone, and without the pack so is the whole rule.
+
 Dropping a `JoinHandle` does not stop the task. It detaches it: the task runs on, and its panic or its
 `Err` goes to nobody. A consumer loop that died this way looks exactly like one with nothing to do.
 
@@ -31,4 +33,4 @@ while let Some(ended) = tasks.join_next().await {
 
 Failure-mode check, for each `spawn`: **if this task panics now, which line finds out?**
 
-<!-- relearn:generated v0.1.0 sha256=d64819c916c507860e3bbc4361265cf811e5e9700ce038e547b7ed12fa1396c7 rules=R:a-spawned-task-has-an-owner -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=dbca2b9c152d8deb2768960f54435b19373195e433a3fa766eb519029ff225c8 rules=R:a-spawned-task-has-an-owner -- DO NOT EDIT; regenerate with `relearn build` -->

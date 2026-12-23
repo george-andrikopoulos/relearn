@@ -5,7 +5,7 @@ error_class = "Passing a Rust function to C or Windows as a callback, or exporti
 home = { kind = "domain", name = "unsafe-rust" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:held_ffi::call::guard + pack-detector:ast-grep[extern-fn-without-a-catch]", uncovered = "code in a callback before its guard, and a callback made by a macro", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the unsafe Rust set. With Rust 1.96 on Windows, a panic in an `extern \"C\"` function ended the process, although the caller had wrapped the call in `catch_unwind`."
 +++
 

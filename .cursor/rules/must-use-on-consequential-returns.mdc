@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Mark consequential return values #[must_use] [R:must-use-on-consequential-returns]
 
+> Partly held by lint:clippy::must_use_candidate + compiler:rustc::unused_results + type:held::shapes::Receipt where the controls pack is installed; a consequential return whose caller is in a project without these lints is held by this instruction alone, and without the pack so is the whole rule.
+
 Mark a return that carries the outcome, and the compiler flags a discarded one at every call
 site, present and future. Without the mark, a reviewer must notice one bare statement among a
 hundred. Under `cargo clippy` on Rust 1.99.1, both bare calls below warn:
@@ -42,4 +44,4 @@ pub fn caller() {
 
 Failure-mode check: **if a caller drops this return value, does the build fail?**
 
-<!-- relearn:generated v0.1.0 sha256=b350e884d3c55aa3502611a4b1036fec65552fb26fadd5758c07e2625ae5bc2e rules=R:must-use-on-consequential-returns -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=88997876439e4fbd02aa496017775d44b9ca00c79508e2132963c5681effe36c rules=R:must-use-on-consequential-returns -- DO NOT EDIT; regenerate with `relearn build` -->

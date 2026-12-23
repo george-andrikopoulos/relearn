@@ -1,0 +1,15 @@
+# R:typestate-for-protocols
+id: stage-as-a-field
+language: rust
+severity: error
+message: "R:typestate-for-protocols - this method exists in a stage where it is wrong: put the stage in the type"
+rule:
+  any:
+    - pattern: "if self.$F != $S::$V { return Err($$$) }"
+    - pattern: "if self.$F == $S::$V { return Err($$$) }"
+    - pattern: "if self.$F != $S::$V { return Err($$$); }"
+    - pattern: "if self.$F == $S::$V { return Err($$$); }"
+    - pattern: "if !matches!(self.$F, $$$) { return Err($$$); }"
+    - pattern: "if !self.$F { return Err($$$); }"
+constraints:
+  F: { regex: '(state|stage|phase|status|connected|authenticated|opened|started|initialized|initialised|closed)$' }

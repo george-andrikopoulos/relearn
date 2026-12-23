@@ -6,7 +6,7 @@ home = { kind = "domain", name = "rust" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits diesel 43fb47bb; sea-orm 68cad629; swc b70c5f8ade; rustup 41e26d9e; quinn 48ed425d, f28cb3d8; nushell 9d3157963; polars b807825c5; tokio 52cd2400; ruff 28b5a868d; rustls 37cf551f, 121d813c; wasmtime bc06450a0; reqwest 0bfa526; serde 99bc52f6 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "compiler:cargo-hack[--each-feature --no-dev-deps] + compiler:rustc::unexpected_cfgs", uncovered = "a pair of features that fails together, and another target", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Twelve projects had fixed it. quinn, tokio and polars had each left out a feature that their own code needed."
 +++
 

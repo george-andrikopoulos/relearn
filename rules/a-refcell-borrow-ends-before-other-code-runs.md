@@ -6,7 +6,7 @@ home = { kind = "domain", name = "rust-std" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits zed 78f5d7446, a658e1d3b; bevy cc4398e17; deno 20a89d46c; actix-web f6ff056b; wezterm 900bab10; cargo 3f2ece7a9, 628ae1d7e; meilisearch 0a21d9bfb -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:clippy::disallowed_types[std::cell::RefCell]", uncovered = "a `RefCell` that a dependency hands out", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Seven projects had fixed it. In zed and wezterm a Windows call delivered a window message before it returned, and the handler wanted the same cell."
 +++
 
@@ -34,7 +34,8 @@ if taken.is_some() { cell.borrow_mut().replace(2); }
 * **Hide the cell in a type whose methods return values**, never a `Ref`, and never run a caller's closure.
 * **`clippy::await_holding_refcell_ref` is on by default** and finds the `.await` case only.
   `clippy::significant_drop_in_scrutinee` reports the `match` form for a `Mutex` and not for a `RefCell`, and
-  `clippy::single_match` offers an `if let` that panics as well. No lint covers the rest.
+  `clippy::single_match` offers an `if let` that panics as well. To cover the rest, ban
+  `std::cell::RefCell` under `disallowed-types` in `clippy.toml`, and allow it in the one type that hides it.
 * **`try_borrow_mut` does not repair this.** It turns the panic into a lost update, unless you put the work in
   a queue.
 

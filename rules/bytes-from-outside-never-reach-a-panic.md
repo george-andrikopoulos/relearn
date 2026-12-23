@@ -6,7 +6,7 @@ home = { kind = "domain", name = "rust" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits sqlx 4161768c, 88dbe513, f574e07d; quinn 655a8ad0; vector 26be0f103; uv db0000929 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:clippy::indexing_slicing + lint:clippy::disallowed_methods[R:bytes-from-outside-never-reach-a-panic] + pack-property:every-prefix-is-an-error", uncovered = "a panic inside a dependency that decodes the bytes", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Three Rust projects had fixed it. Most of those panics were not an `unwrap`, so `[R:no-unwrap-in-production]` and its hook do not see them. With bytes 1.12, `get_u32` on two bytes panics and `try_get_u32` returns an error."
 +++
 

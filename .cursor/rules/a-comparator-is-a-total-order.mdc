@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A comparator gives one consistent order, or the sort may panic [R:a-comparator-is-a-total-order]
 
+> Partly held by lint:clippy::disallowed_methods[std::cmp::PartialOrd::partial_cmp] + lint:clippy::derive_ord_xor_partial_ord + pack-property:held::testing::is_an_order where the controls pack is installed; a hand-written `Ord` or closure that contradicts itself and has no property test is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits hickory-dns dbbd8be3; vector 582fd3cfd; nushell 12f7273ab -- read 2026-12-23.
 
 Since Rust 1.81 the standard sort may panic when the comparison contradicts itself. More often it says
@@ -37,4 +39,4 @@ and "less" once?**
 Rust and not only Rust: Java's sort throws "Comparison method violates its general contract!" for the same
 reason. The type that keeps NaN out is `[R:parse-dont-validate]`.
 
-<!-- relearn:generated v0.1.0 sha256=d4f5851af201be5a9880ff200381bb28ee063ff7d62e480260e27ea9cf674d1b rules=R:a-comparator-is-a-total-order -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=88ba3b8ee014d5ffa1187fed3827e653a6fb8b047baf69ae3ae056b57ad36c1b rules=R:a-comparator-is-a-total-order -- DO NOT EDIT; regenerate with `relearn build` -->

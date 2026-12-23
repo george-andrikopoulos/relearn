@@ -1,0 +1,15 @@
+# R:parse-wide-then-range-check
+id: narrow-parse
+language: rust
+severity: error
+message: "R:parse-wide-then-range-check - 70000 fails here as 'not a number': parse_in(text, range) keeps the two apart"
+rule:
+  any:
+    - { pattern: "$S.parse::<$N>()" }
+    - { pattern: "$N::from_str($S)" }
+    - { pattern: "$N::from_str_radix($$$)" }
+    - all:
+        - pattern: $S.parse()
+        - inside: { kind: let_declaration, stopBy: { kind: block }, has: { field: type, regex: '^(Result<)?(u8|u16|i8|i16|u32|i32|NonZeroU16)\b' } }
+constraints:
+  N: { regex: '^(u8|u16|i8|i16|u32|i32|NonZero(U8|U16|U32|<u8>|<u16>|<u32>))$' }

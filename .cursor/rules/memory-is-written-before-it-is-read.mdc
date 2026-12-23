@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Reserved memory is not a value until it has been written, so hold it as MaybeUninit [R:memory-is-written-before-it-is-read]
 
+> Partly held by lint:clippy::disallowed_methods[R:memory-is-written-before-it-is-read] + lint:clippy::uninit_vec + pack-test:Miri where the controls pack is installed; padding, and the one place where `set_len` is allowed is held by this instruction alone, and without the pack so is the whole rule.
+
 ```rust
 let mut buffer: Vec<u8> = Vec::with_capacity(size);
 // SAFETY: `read_into` writes at most `size` bytes to this address and returns how many.
@@ -31,4 +33,4 @@ unsafe { buffer.set_len(written) };
 Failure-mode check, for each `set_len` and `assume_init`: **which line wrote the last byte, and what if it
 wrote fewer?**
 
-<!-- relearn:generated v0.1.0 sha256=8163e64708ae8322e128b5b07d76c34ff738888fb13bf169f32ee5d46d1e823d rules=R:memory-is-written-before-it-is-read -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=5c247932148aaae28dab582bdea1cb02fdf7a6747996d1ca974ac6dbc9e3192e rules=R:memory-is-written-before-it-is-read -- DO NOT EDIT; regenerate with `relearn build` -->

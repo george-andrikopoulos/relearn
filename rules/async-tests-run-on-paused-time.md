@@ -5,7 +5,7 @@ error_class = "Testing time-dependent code with real sleeps chosen to be long en
 home = { kind = "domain", name = "tokio" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-detector:ast-grep[real-sleep-in-a-test]", uncovered = "a real sleep in a test helper, and a race that one thread cannot show", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the tokio set. With tokio 1.55, a test with `start_paused = true` slept for an hour in under a second of real time, and a paused test that waited for a real socket hit its timeout at once."
 +++
 

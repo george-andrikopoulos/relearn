@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Async is async all the way down [R:async-all-the-way]
 
-> Partly enforced by hook:no-block-on-in-async; every other way a runtime thread is blocked inside async -- synchronous file and network I/O, a std::sync lock held across an await, a long CPU section never handed to spawn_blocking -- and any Rust file outside a `src/` tree is held by this instruction alone.
+> Partly enforced by hook:no-block-on-in-async, and by lint:clippy::disallowed_methods[R:async-all-the-way] + pack-test:held::blocking::NeverBlocks where the controls pack is installed; every other way a runtime thread is blocked inside async -- synchronous file and network I/O, a std::sync lock held across an await, a long CPU section never handed to spawn_blocking -- and any Rust file outside a `src/` tree is held by this instruction alone.
 
 An async runtime multiplexes many tasks onto few threads. A blocking call does not delay one task.
 It removes a worker from the pool for its duration, and delays every task that would have run
@@ -42,4 +42,4 @@ until load removes the hiding place.
 Failure-mode check: **between two awaits in this async code, what can block the thread it runs
 on?**
 
-<!-- relearn:generated v0.1.0 sha256=621ae8972a151d7da6391ca8140757107e7ca2368503176a3c5ac5815f549125 rules=R:async-all-the-way -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=0db869ddc84df4e279980f6699a48a6a55ae8ed16e4dbf8803d2222efed195b5 rules=R:async-all-the-way -- DO NOT EDIT; regenerate with `relearn build` -->

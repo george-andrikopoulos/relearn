@@ -75,7 +75,7 @@ pub(super) fn run(args: &InstalledArgs) -> Result<ExitCode, InstalledCliError> {
     };
     let findings = installed::findings(&pack, &shipped, &project, &languages);
     for finding in &findings {
-        println!(
+        outln!(
             "{:<8}  {}  {}  {}  {}",
             finding.presence().label(),
             finding.language(),
@@ -90,7 +90,7 @@ pub(super) fn run(args: &InstalledArgs) -> Result<ExitCode, InstalledCliError> {
         .map(|f| f.as_str())
         .collect();
     if !left_out.is_empty() {
-        println!("NOT READ: {}", left_out.join(", "));
+        outln!("NOT READ: {}", left_out.join(", "));
     }
     let count = |label: &str| {
         findings
@@ -109,20 +109,20 @@ pub(super) fn run(args: &InstalledArgs) -> Result<ExitCode, InstalledCliError> {
         count("MISSING")
     );
     if findings.is_empty() {
-        println!("UNCHECKED: no folder of the pack applies, so nothing was compared");
+        outln!("UNCHECKED: no folder of the pack applies, so nothing was compared");
         return Ok(ExitCode::from(2));
     }
     Ok(match installed::outcome(&findings) {
         Outcome::Pass => {
-            println!("PASS: {summary}");
+            outln!("PASS: {summary}");
             ExitCode::SUCCESS
         }
         Outcome::Disarmed => {
-            println!("UNCHECKED: {summary}");
+            outln!("UNCHECKED: {summary}");
             ExitCode::from(2)
         }
         Outcome::Fail => {
-            println!("MISSING: {summary}");
+            outln!("MISSING: {summary}");
             ExitCode::FAILURE
         }
     })

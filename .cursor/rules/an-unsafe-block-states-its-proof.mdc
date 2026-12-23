@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Every unsafe block says why it is sound, and holds one operation [R:an-unsafe-block-states-its-proof]
 
+> Partly held by lint:clippy::undocumented_unsafe_blocks + lint:clippy::multiple_unsafe_ops_per_block + pack-detector:ast-grep[safety-without-a-reason] where the controls pack is installed; whether the stated reason is true is held by this instruction alone, and without the pack so is the whole rule.
+
 `unsafe` does not switch checks off. It moves them from the compiler to you. The comment is the check.
 
 ```rust
@@ -29,4 +31,4 @@ let value = unsafe { self.slots.get_unchecked(index).assume_init_ref() };
 Failure-mode check, for each block: **which later change elsewhere would make this comment false, and
 would whoever makes it see it?**
 
-<!-- relearn:generated v0.1.0 sha256=266022a380fe03110c14e54f80a8105e4feaa62e0b20cd249747ab0d0ca5e212 rules=R:an-unsafe-block-states-its-proof -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=ee78f45953501bcfaf2ac9928aded588b740495d0472f222440a882458196f2b rules=R:an-unsafe-block-states-its-proof -- DO NOT EDIT; regenerate with `relearn build` -->

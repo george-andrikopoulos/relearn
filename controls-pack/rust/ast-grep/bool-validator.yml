@@ -1,0 +1,18 @@
+# R:parse-dont-validate
+id: bool-validator
+language: rust
+severity: error
+message: "R:parse-dont-validate - the answer is forgotten at the next call: return a type that only this check can make"
+rule:
+  kind: function_item
+  all:
+    - has: { field: name, regex: '^(is_valid|validate)(_|$)' }
+    - has:
+        field: return_type
+        any:
+          - regex: '^bool$'
+          - regex: '^(\w+::)*Result<\(\)(,.*)?>$'
+    - has: { field: parameters, has: { kind: parameter } }
+    # a method on the value itself is another matter: this is the free-standing form
+    - not: { has: { field: parameters, has: { kind: self_parameter } } }
+    - not: { inside: { kind: impl_item, stopBy: end, has: { field: trait, regex: '.' } } }

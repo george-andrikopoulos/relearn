@@ -5,7 +5,7 @@ error_class = "Passing a Rust struct with the default layout to C, or receiving 
 home = { kind = "domain", name = "unsafe-rust" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "compiler:rustc::improper_ctypes + compiler:const-assertion[size_of,offset_of] + pack-detector:ast-grep[bool-from-c]", uncovered = "a Rust enum that receives a number it does not list", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the unsafe Rust set. With Rust 1.96, a struct of a `u8`, a `u32` and a `u8` took 12 bytes with `repr(C)` and 8 without, and Miri reported undefined behaviour for a `bool` made from the byte 3."
 +++
 

@@ -1,1 +1,6 @@
-clippy 0.1.96
+# name	version	how to get it
+rust	1.100.1	rustup toolchain install 1.100.1 -c clippy
+rust-nightly	nightly-2026-03-17	rustup toolchain install nightly-2026-03-17 -c miri -c rust-src (another name for the same one: MIRI_TOOLCHAIN)
+ast-grep	0.51.4	npm install @ast-grep/cli@0.51.4
+cargo-hack	0.6.48	cargo install --locked cargo-hack@0.6.48
+jq	1.8.1	any 1.7 or later

@@ -1,0 +1,18 @@
+# R:newtype-liberally. Public functions only; two bools are clippy::fn_params_excessive_bools.
+id: same-primitive-twice
+language: rust
+severity: error
+message: "R:newtype-liberally - two arguments of type $T can be swapped and the call still compiles: give each its own type"
+rule:
+  kind: function_item
+  all:
+    - has: { kind: visibility_modifier }
+    - has:
+        field: parameters
+        has:
+          kind: parameter
+          all:
+            - has: { field: type, pattern: $T }
+            - precedes: { kind: parameter, stopBy: end, has: { field: type, pattern: $T } }
+constraints:
+  T: { regex: "^(u8|u16|u32|u64|u128|usize|i8|i16|i32|i64|i128|isize|f32|f64|String|&('\\w+ )?str)$" }

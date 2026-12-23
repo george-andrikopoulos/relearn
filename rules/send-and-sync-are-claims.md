@@ -5,7 +5,7 @@ error_class = "Adding `unsafe impl Send` or `Sync` to make an error go away, whe
 home = { kind = "domain", name = "unsafe-rust" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:held_ffi::never_send + pack-detector:ast-grep[send-without-a-bound] + lint:clippy::non_send_fields_in_send_ty", uncovered = "a raw pointer in a type that no such line covers, and a bound that is too weak", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the unsafe Rust set. With Rust 1.96 a struct holding a `*mut u8` was refused as not `Send`, which is the compiler saying that it cannot tell."
 +++
 

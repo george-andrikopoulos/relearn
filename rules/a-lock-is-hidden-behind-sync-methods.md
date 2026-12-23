@@ -5,7 +5,7 @@ error_class = "Passing an `Arc<Mutex<T>>` around and locking it wherever it is n
 home = { kind = "domain", name = "tokio" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:clippy::disallowed_types[R:a-lock-is-hidden-behind-sync-methods] + type:held::locked::Locked + lint:clippy::await_holding_lock", uncovered = "a call back into the same locked value from inside its own closure", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the tokio set. Codified from tokio's documentation of `tokio::sync::Mutex`, which recommends the standard mutex behind non-async methods for plain data."
 +++
 
@@ -45,6 +45,7 @@ No method is `async` and none returns a guard, so a caller has nothing to hold a
   handler in such a body, and the next command waited for ever (66f873d).
 * **In a `Drop`, never `unwrap` a lock.** After a panic elsewhere it is poisoned, and a second panic
   while unwinding ends the process. Use `PoisonError::into_inner`, or return.
-* **Turn on `clippy::await_holding_lock`** for the code that still locks directly.
+* **Keep `clippy::await_holding_lock` on** for the code that still locks directly. It is on by default, and
+  does not report a `tokio::sync` guard.
 
 Failure-mode check, for each lock: **can a caller of this type hold the guard while it waits?**

@@ -1,3 +1,157 @@
 tag	kind	control-id	config-file	covers	uncovered
-R:no-unwrap-in-production	lint	clippy::unwrap_used	Cargo.lints.toml	PART	unwrap passed by its path, as in map(Option::unwrap), and a line that allows the lint
-R:no-let-underscore-on-a-local	lint	clippy::let_underscore_untyped	Cargo.lints.toml	PART	a discard with a type written on it, let _: T = value, and a binding named _value
+a-c-string-outlives-its-pointer	compiler	rustc::dangling_pointers_from_temporaries	lints-unsafe.toml	PART	an owner in a variable that ends too early
+a-c-string-outlives-its-pointer	lint	clippy::disallowed_methods[R:a-c-string-outlives-its-pointer]	clippy-unsafe.toml	PART	Vec::as_ptr and Box
+a-c-string-outlives-its-pointer	type	held_ffi::call::with_c_str	lib-ffi/src/call.rs	PART	a function that keeps the pointer after the call
+a-c-string-outlives-its-pointer	test	Miri	cases/a-c-string-outlives-its-pointer/clean.miri.rs	PART	what no test runs, and foreign code
+a-callers-code-can-panic-half-way	test	held_ffi::testing::panic_everywhere	lib-ffi/src/testing.rs	PART	a panic in drop, eq, hash or a closure: it covers clone
+a-canonical-path-is-for-comparing	lint	clippy::disallowed_methods[R:a-canonical-path-is-for-comparing]	clippy.toml	PART	a crate that wraps the call under a name of its own, such as fs_err
+a-closed-pipe-is-a-normal-end	lint	clippy::print_stdout	lints.toml	PART	a writeln! whose BrokenPipe is reported as a failure
+a-closed-pipe-is-a-normal-end	test	held::output::run_tool	lib/src/output.rs	PART	a side path such as --help that no test starts
+a-comparator-is-a-total-order	lint	clippy::disallowed_methods[std::cmp::PartialOrd::partial_cmp]	clippy.toml	PART	a hand-written Ord that contradicts itself, and a key that changes during the sort
+a-comparator-is-a-total-order	lint	clippy::derive_ord_xor_partial_ord	lints.toml	PART	a closure given to sort_by
+a-comparator-is-a-total-order	lint	clippy::derived_hash_with_manual_eq	lints.toml	PART	a closure given to sort_by
+a-comparator-is-a-total-order	lint	clippy::non_canonical_partial_ord_impl	lints.toml	PART	a closure given to sort_by
+a-comparator-is-a-total-order	property	held::testing::is_an_order	lib/src/testing.rs	PART	a comparator without the property, or whose generator never makes the bad three
+a-comparator-is-a-total-order	type	held::numbers::Score	lib/src/numbers.rs	PART	a float that nobody wrapped
+a-dropped-future-stops-at-its-await	test	held::testing::cancel_everywhere	lib/src/testing.rs	PART	a future without the test, and state in another system
+a-dropped-future-stops-at-its-await	detector	ast-grep[cancel-unsafe-in-select]	ast-grep/cancel-unsafe-in-select.yml	PART	the same call one function further down, in timeout, or in an aborted task
+a-fan-out-has-a-limit	lint	clippy::disallowed_methods[R:a-fan-out-has-a-limit]	clippy.toml	PART	for_each_concurrent(None, ..), and the spawn of a crate that is not on the list
+a-fan-out-has-a-limit	type	held::tasks::Tasks	lib/src/tasks.rs	PART	a limit that is too high
+a-fan-out-has-a-limit	test	cases/a-fan-out-has-a-limit/clean.test.rs	lib/src/tasks.rs	PART	a fan-out without the test
+a-foreign-type-states-its-layout	compiler	rustc::improper_ctypes	lints-unsafe.toml	PART	a Rust enum that receives a number that it does not list
+a-foreign-type-states-its-layout	compiler	rustc::improper_ctypes_definitions	lints-unsafe.toml	PART	a Rust enum that receives a number that it does not list
+a-foreign-type-states-its-layout	compiler	const-assertion[size_of,offset_of]	cases/a-foreign-type-states-its-layout/clean.unsafe.rs	PART	a Rust enum that receives a number that it does not list
+a-foreign-type-states-its-layout	detector	ast-grep[bool-from-c]	ast-grep/bool-from-c.yml	PART	an enum, and a bool behind a type alias or a pointer
+a-handle-closes-itself	lint	clippy::disallowed_methods[R:a-handle-closes-itself]	clippy-unsafe.toml	PART	a raw number that nobody closes, and the wrong test for failure
+a-handle-closes-itself	lint	clippy::mem_forget	lints-unsafe.toml	PART	a raw number that nobody closes, and the wrong test for failure
+a-handle-closes-itself	type	OwnedFd	cases/a-handle-closes-itself/clean.unsafe.rs	PART	the failure value of each function
+a-handle-closes-itself	type	OwnedHandle	cases/a-handle-closes-itself/clean.unsafe.rs	PART	the failure value of each function
+a-lagging-receiver-is-not-a-closed-one	lint	clippy::disallowed_methods[R:a-lagging-receiver-is-not-a-closed-one]	clippy.toml	PART	a watch that is read as though it gave every value
+a-lagging-receiver-is-not-a-closed-one	type	held::events::Events	lib/src/events.rs	PART	what the Missed arm does, and a watch
+a-last-error-is-read-at-once	detector	ast-grep[last-error-by-hand]	ast-grep/last-error-by-hand.yml	PART	errno read through a crate's own function
+a-last-error-is-read-at-once	type	held_ffi::os_call	lib-ffi/src/call.rs	PART	the wrong sign of failure for this function
+a-lock-is-hidden-behind-sync-methods	lint	clippy::disallowed_types[R:a-lock-is-hidden-behind-sync-methods]	clippy.toml	PART	a lock type of a crate that is not on the list
+a-lock-is-hidden-behind-sync-methods	lint	clippy::await_holding_lock	lints.toml	PART	a tokio::sync guard, and a deadlock without an await
+a-lock-is-hidden-behind-sync-methods	lint	clippy::await_holding_invalid_type	clippy.toml	PART	a tokio::sync guard, and a deadlock without an await
+a-lock-is-hidden-behind-sync-methods	type	held::locked::Locked	lib/src/locked.rs	PART	calling with() inside with() on the same value: it stops for ever
+a-macro-names-its-paths-in-full	lint	clippy::crate_in_macro_def	lints.toml	PART	every form but crate::
+a-macro-names-its-paths-in-full	detector	ast-grep[bare-name-in-a-macro]	ast-grep/bare-name-in-a-macro.yml	PART	a bare helper or dependency name, and a procedural macro
+a-macro-names-its-paths-in-full	test	a-hostile-caller-compiles	lib/src/shapes.rs	PART	a macro arm that the file never calls
+a-panic-stops-at-a-foreign-caller	type	held_ffi::call::guard	lib-ffi/src/call.rs	PART	a function that does not use it: Rust then aborts the process
+a-panic-stops-at-a-foreign-caller	detector	ast-grep[extern-fn-without-a-catch]	ast-grep/extern-fn-without-a-catch.yml	PART	code before the guard, and a callback made by a macro
+a-path-is-not-a-string	lint	clippy::disallowed_methods[R:a-path-is-not-a-string]	clippy.toml	PART	display() in a longer format!, and debug text used as a path
+a-path-is-not-a-string	detector	ast-grep[display-as-a-path]	ast-grep/display-as-a-path.yml	PART	display() in a longer format!
+a-poll-keeps-the-latest-waker	lint	clippy::disallowed_methods[std::task::Context::waker]	clippy.toml	PART	Poll::Pending returned with no waker stored at all
+a-poll-keeps-the-latest-waker	detector	ast-grep[first-waker-is-kept]	ast-grep/first-waker-is-kept.yml	PART	other ways to keep an old waker
+a-poll-keeps-the-latest-waker	test	held::testing::wakes_the_last_waker	lib/src/testing.rs	PART	a hand-written poll without the test
+a-refcell-borrow-ends-before-other-code-runs	lint	clippy::disallowed_types[std::cell::RefCell]	clippy.toml	PART	a RefCell that a dependency hands out; and a Slot found empty has to be handled
+a-reference-promises-more-than-a-pointer	compiler	rustc::invalid_reference_casting	lints-unsafe.toml	PART	a lifetime that is invented, aliasing through raw pointers
+a-reference-promises-more-than-a-pointer	compiler	rustc::static_mut_refs	lints-unsafe.toml	PART	a lifetime that is invented, aliasing through raw pointers
+a-reference-promises-more-than-a-pointer	lint	clippy::cast_ptr_alignment	lints-unsafe.toml	PART	a lifetime that is invented, aliasing through raw pointers
+a-reference-promises-more-than-a-pointer	lint	clippy::mut_from_ref	lints-unsafe.toml	PART	a lifetime that is invented, aliasing through raw pointers
+a-reference-promises-more-than-a-pointer	lint	clippy::borrow_as_ptr	lints-unsafe.toml	PART	a lifetime that is invented, aliasing through raw pointers
+a-reference-promises-more-than-a-pointer	lint	clippy::ref_as_ptr	lints-unsafe.toml	PART	a lifetime that is invented, aliasing through raw pointers
+a-reference-promises-more-than-a-pointer	test	Miri	cases/a-reference-promises-more-than-a-pointer/clean.miri.rs	PART	what no test runs
+a-reference-promises-more-than-a-pointer	compiler	a-wrong-use-does-not-compile	cases/a-reference-promises-more-than-a-pointer/hit-lifetime.unsafe.rs	PART	a method without such a case
+a-returned-length-is-checked-against-the-buffer	lint	clippy::disallowed_methods[R:a-returned-length-is-checked-against-the-buffer]	clippy-unsafe.toml	PART	from_raw_parts with a length from outside
+a-returned-length-is-checked-against-the-buffer	lint	clippy::indexing_slicing	lints-unsafe.toml	PART	from_raw_parts with a length from outside
+a-returned-length-is-checked-against-the-buffer	lint	clippy::cast_possible_truncation	lints-unsafe.toml	PART	from_raw_parts with a length from outside
+a-returned-length-is-checked-against-the-buffer	type	held_ffi::call::ask	lib-ffi/src/call.rs	PART	bytes taken for characters, and with or without the NUL
+a-rust-file-holds-more-than-rust	detector	ast-grep[sql-in-rust]	ast-grep/sql-in-rust.yml	PART	every subject but SQL, and whether the rules for it were opened
+a-spawned-task-has-an-owner	lint	clippy::disallowed_methods[R:a-spawned-task-has-an-owner]	clippy.toml	PART	what the program does when a task ends, which the report function decides
+a-spawned-task-has-an-owner	type	held::tasks::Tasks	lib/src/tasks.rs	PART	a task started without it
+a-spawned-task-loses-its-context	lint	clippy::disallowed_macros[tokio::task_local]	clippy.toml	PART	a thread or a blocking closure, which starts with no span
+a-spawned-task-loses-its-context	lint	clippy::await_holding_invalid_type[tracing::span::Entered,tracing::span::EnteredSpan]	clippy.toml	PART	a thread or a blocking closure, which starts with no span
+a-spawned-task-loses-its-context	type	held::tasks::Tasks::spawn	lib/src/tasks.rs	PART	a task started without it
+a-string-is-cut-at-a-char-boundary	lint	clippy::disallowed_methods[R:a-string-is-cut-at-a-char-boundary]	clippy.toml	PART	a cut in a crate's own function; and characters that a reader sees as one can still be parted
+a-string-is-cut-at-a-char-boundary	lint	clippy::string_slice	lints.toml	PART	a cut in a crate's own function; and characters that a reader sees as one can still be parted
+a-string-is-cut-at-a-char-boundary	property	a-cut-is-a-whole-prefix	lib/src/text.rs	PART	a cut without the property
+a-timer-in-a-select-loop-starts-again	test	total-time-under-steady-traffic	cases/a-timer-in-a-select-loop-starts-again/clean.test.rs	PART	a loop without the test
+an-interval-catches-up-in-a-burst	lint	clippy::disallowed_methods[tokio::time::interval,tokio::time::interval_at]	clippy.toml	PART	many instances that all call on the same second, and a sleep used as an interval
+an-unsafe-block-states-its-proof	lint	clippy::undocumented_unsafe_blocks	lints-unsafe.toml	PART	a reason that is false or says nothing
+an-unsafe-block-states-its-proof	lint	clippy::multiple_unsafe_ops_per_block	lints-unsafe.toml	PART	a reason that is false or says nothing
+an-unsafe-block-states-its-proof	lint	clippy::missing_safety_doc	lints-unsafe.toml	PART	a reason that is false or says nothing
+an-unsafe-block-states-its-proof	compiler	rustc::unsafe_op_in_unsafe_fn	lints-unsafe.toml	PART	a reason that is false or says nothing
+an-unsafe-block-states-its-proof	detector	ast-grep[safety-without-a-reason]	ast-grep/safety-without-a-reason.yml	PART	a reason that is false
+an-unsigned-subtraction-checks-first	lint	clippy::disallowed_methods[std::ops::Sub::sub,std::ops::SubAssign::sub_assign]	clippy.toml	PART	a saturating_sub that hides a wrong count
+an-unsigned-subtraction-checks-first	lint	clippy::arithmetic_side_effects	lints.toml	PART	a saturating_sub that hides a wrong count
+an-unsigned-subtraction-checks-first	lint	clippy::unchecked_time_subtraction	lints.toml	PART	a saturating_sub that hides a wrong count
+an-unsigned-subtraction-checks-first	type	held::numbers::Columns	lib/src/numbers.rs	PART	a width that nobody wrapped
+async-all-the-way	lint	clippy::disallowed_methods[R:async-all-the-way]	clippy.toml	PART	a blocking call inside a dependency, and computation; it also reports synchronous code of the same crate
+async-all-the-way	test	held::blocking::NeverBlocks	lib/src/blocking.rs	PART	a future that no test polls through it
+async-tests-run-on-paused-time	detector	ast-grep[real-sleep-in-a-test]	ast-grep/real-sleep-in-a-test.yml	PART	a sleep in a helper, and a race that a test on one thread cannot show
+blocking-work-cannot-be-cancelled	lint	clippy::disallowed_methods[R:blocking-work-cannot-be-cancelled]	clippy.toml	PART	a timeout around computation with no await in it
+blocking-work-cannot-be-cancelled	type	held::blocking::Blocking::run	lib/src/blocking.rs	PART	a closure that takes the Stop and never looks at it
+borrow-in-signatures	lint	clippy::needless_pass_by_value	lints.toml	PART	an async function, and a method of a trait
+borrow-in-signatures	lint	clippy::ptr_arg	lints.toml	PART	an async function, and a method of a trait
+bytes-from-outside-never-reach-a-panic	lint	clippy::indexing_slicing	lints.toml	PART	a panic inside a dependency
+bytes-from-outside-never-reach-a-panic	lint	clippy::arithmetic_side_effects	lints.toml	PART	a panic inside a dependency
+bytes-from-outside-never-reach-a-panic	lint	clippy::unwrap_used	lints.toml	PART	a panic inside a dependency
+bytes-from-outside-never-reach-a-panic	lint	clippy::expect_used	lints.toml	PART	a panic inside a dependency
+bytes-from-outside-never-reach-a-panic	lint	clippy::panic	lints.toml	PART	a panic inside a dependency
+bytes-from-outside-never-reach-a-panic	lint	clippy::unreachable	lints.toml	PART	a panic inside a dependency
+bytes-from-outside-never-reach-a-panic	lint	clippy::fallible_impl_from	lints.toml	PART	a panic inside a dependency
+bytes-from-outside-never-reach-a-panic	lint	clippy::disallowed_methods[R:bytes-from-outside-never-reach-a-panic]	clippy.toml	PART	a method that panics and is not on the list
+bytes-from-outside-never-reach-a-panic	property	every-prefix-is-an-error	cases/bytes-from-outside-never-reach-a-panic/clean.test.rs	PART	a decoder without the property
+bytes-from-outside-never-reach-a-panic	type	held::bytes::Reader	lib/src/bytes.rs	PART	a decoder that does not use it
+each-feature-builds-alone	compiler	cargo-hack[--each-feature --no-dev-deps]	run.sh	PART	a pair of features (--feature-powerset), and another target
+each-feature-builds-alone	compiler	rustc::unexpected_cfgs	lints.toml	PART	a cfg that is known and forgotten
+errors-name-what-failed	lint	clippy::result_unit_err	lints.toml	PART	a variant without the values
+errors-name-what-failed	lint	clippy::map_err_ignore	lints.toml	PART	a variant without the values
+errors-name-what-failed	detector	ast-grep[string-error]	ast-grep/string-error.yml	PART	a variant without the values, and Box<dyn Error>
+every-outside-wait-has-a-deadline	lint	clippy::disallowed_methods[R:every-outside-wait-has-a-deadline]	clippy.toml	PART	each client that is not on the list; an accepted connection
+every-outside-wait-has-a-deadline	type	held::wait::Timed	lib/src/wait.rs	PART	a stream that was not wrapped, and limits that add up
+justify-every-clone	lint	clippy::redundant_clone	lints.toml	PART	a clone that is needed only because of the design
+justify-every-clone	lint	clippy::clone_on_ref_ptr	lints.toml	PART	a clone that is needed only because of the design
+justify-every-clone	detector	ast-grep[clone-without-reason]	ast-grep/clone-without-reason.yml	PART	whether the reason is true; to_owned, to_vec, and a clone inside a macro
+memory-is-written-before-it-is-read	lint	clippy::disallowed_methods[R:memory-is-written-before-it-is-read]	clippy-unsafe.toml	PART	padding, and the one place where set_len is allowed
+memory-is-written-before-it-is-read	lint	clippy::uninit_vec	lints-unsafe.toml	PART	padding, and the one place where set_len is allowed
+memory-is-written-before-it-is-read	lint	clippy::uninit_assumed_init	lints-unsafe.toml	PART	padding, and the one place where set_len is allowed
+memory-is-written-before-it-is-read	test	Miri	cases/memory-is-written-before-it-is-read/clean.miri.rs	PART	what no test runs
+module-visibility-is-deliberate	compiler	rustc::unreachable_pub	lints.toml	PART	a reachable pub that nobody chose
+must-use-on-consequential-returns	compiler	rustc::unused_results	lints.toml	PART	a caller in another project, which has not switched them on
+must-use-on-consequential-returns	compiler	rustc::unused_must_use	lints.toml	PART	a caller in another project, which has not switched them on
+must-use-on-consequential-returns	lint	clippy::let_underscore_must_use	lints.toml	PART	a caller in another project, which has not switched them on
+must-use-on-consequential-returns	lint	clippy::must_use_candidate	lints.toml	PART	a function with a &mut argument
+must-use-on-consequential-returns	type	held::shapes::Receipt	lib/src/shapes.rs	PART	a type without it
+newtype-liberally	type	tuple-struct-with-a-private-field	lib/src/shapes.rs	PART	a concept that nobody wrapped
+newtype-liberally	lint	clippy::fn_params_excessive_bools[max-fn-params-bools=1]	lints.toml,clippy.toml	PART	every type but bool
+newtype-liberally	detector	ast-grep[same-primitive-twice]	ast-grep/same-primitive-twice.yml	PART	one bare primitive alone, private functions, and return values
+no-anyhow-in-libraries	lint	clippy::disallowed_types[R:no-anyhow-in-libraries]	clippy.toml	PART	a type alias for it that another crate declares; and a binary needs a clippy.toml of its own
+no-let-underscore-on-a-local	lint	clippy::let_underscore_untyped	lints.toml	PART	a typed `let _: T = x` in a macro's arguments, and a name such as _mode
+no-let-underscore-on-a-local	detector	ast-grep[let-underscore-local]	ast-grep/let-underscore-local.yml	PART	a typed `let _: T = x` in a macro's arguments, and a name such as _mode
+no-unwrap-in-production	lint	clippy::disallowed_methods[std::option::Option::unwrap,std::result::Result::unwrap]	clippy.toml	WHOLE	-
+no-unwrap-in-production	lint	clippy::unwrap_used	lints.toml	PART	unwrap passed by its path, as in map(Option::unwrap)
+no-unwrap-in-production	lint	clippy::expect_used	lints.toml	PART	unwrap passed by its path, as in map(Option::unwrap)
+parse-dont-validate	type	held::shapes::Port	lib/src/shapes.rs	PART	a check that returns nothing to hold
+parse-dont-validate	detector	ast-grep[bool-validator]	ast-grep/bool-validator.yml	PART	a check under another name
+parse-dont-validate	detector	ast-grep[deserialize-skips-the-constructor]	ast-grep/deserialize-skips-the-constructor.yml	PART	a constructor in another file or under another name
+parse-wide-then-range-check	type	held::numbers::parse_in	lib/src/numbers.rs	PART	a parse that does not use it
+parse-wide-then-range-check	detector	ast-grep[narrow-parse]	ast-grep/narrow-parse.yml	PART	a narrow type that only inference knows
+parse-wide-then-range-check	property	out-of-range-is-named-so	cases/parse-wide-then-range-check/clean.test.rs	PART	a parser without the property
+parse-wide-then-range-check	lint	clippy::cast_possible_truncation	lints.toml	PART	parsing: they see `as` only
+parse-wide-then-range-check	lint	clippy::cast_sign_loss	lints.toml	PART	parsing: they see `as` only
+parse-wide-then-range-check	lint	clippy::cast_possible_wrap	lints.toml	PART	parsing: they see `as` only
+private-fields-only	type	a-private-field	lib/src/shapes.rs	PART	a field that is made public
+private-fields-only	lint	clippy::partial_pub_fields	lints.toml	PART	a non_exhaustive struct with public fields only
+private-fields-only	lint	clippy::exhaustive_structs	lints.toml	PART	a non_exhaustive struct with public fields only
+private-fields-only	detector	ast-grep[public-field]	ast-grep/public-field.yml	PART	a struct made by a macro, and an enum's fields, which are always public
+seal-closed-trait-sets	type	a-private-supertrait	lib/src/shapes.rs	PART	noticing that a new trait is a closed set
+send-and-sync-are-claims	lint	clippy::non_send_fields_in_send_ty	lints-unsafe.toml	PART	a type that holds only a raw pointer
+send-and-sync-are-claims	type	held_ffi::never_send	lib-ffi/src/threads.rs	PART	a type without such a line
+send-and-sync-are-claims	type	held_ffi::is_send	lib-ffi/src/threads.rs	PART	a type without such a line
+send-and-sync-are-claims	type	held_ffi::is_sync	lib-ffi/src/threads.rs	PART	a type without such a line
+send-and-sync-are-claims	detector	ast-grep[send-without-a-bound]	ast-grep/send-without-a-bound.yml	PART	a bound that is there and too weak
+shutdown-waits-for-what-was-started	lint	clippy::disallowed_methods[tokio::signal::ctrl_c]	clippy.toml	PART	a service that listens for no signal at all
+shutdown-waits-for-what-was-started	test	held::tasks::Tasks::finish	lib/src/tasks.rs	PART	a return from main that skips finish
+typestate-builder-for-required-fields	type	build-on-the-complete-state-only	lib/src/shapes.rs	PART	a builder of the other kind
+typestate-builder-for-required-fields	detector	ast-grep[missing-field-found-in-build]	ast-grep/missing-field-found-in-build.yml	PART	a build() that fills in a default, or checks with an if
+typestate-for-protocols	type	transitions-that-consume-the-state	lib/src/shapes.rs	PART	a protocol whose stage is a field
+typestate-for-protocols	detector	ast-grep[stage-as-a-field]	ast-grep/stage-as-a-field.yml	PART	a match on the stage, and a field with an unusual name
+unsafe-code-runs-under-miri	detector	gates/unsafe-needs-miri.sh	gates/unsafe-needs-miri.sh	PART	an unsafe block that no Miri test reaches, and a step that is there and does not block
+unsafe-stays-behind-a-safe-type	compiler	rustc::unsafe_code[forbid]	lints.toml	PART	a safe method of the one crate that breaks the invariant
+unsafe-stays-behind-a-safe-type	lint	clippy::not_unsafe_ptr_arg_deref	lints-unsafe.toml	PART	a pointer that is used one function further down
+unsafe-stays-behind-a-safe-type	detector	ast-grep[public-field]	ast-grep/public-field.yml	PART	a safe method that breaks the invariant
+verify-the-abstraction-compiled-away	compiler	const-assertion[size_of]	cases/verify-the-abstraction-compiled-away/clean.type.rs	PART	everything but the size
+verify-the-abstraction-compiled-away	test	gates/asm-has-no.sh	gates/asm-has-no.sh	PART	a cost with no symbol in the assembly, and a claim nobody listed
+xplat-fixtures	detector	ast-grep[host-path-in-a-test]	ast-grep/host-path-in-a-test.yml	PART	line endings, path comparison and tools of one system: those need a CI job on each system

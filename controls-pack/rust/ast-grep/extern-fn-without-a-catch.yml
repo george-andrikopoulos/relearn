@@ -1,0 +1,13 @@
+# R:a-panic-stops-at-a-foreign-caller. A body with no call and no index in it has nothing to catch.
+id: extern-fn-without-a-catch
+language: rust
+severity: error
+message: "R:a-panic-stops-at-a-foreign-caller - a panic here ends the host program: guard(value, || ..) or catch_unwind"
+rule:
+  kind: function_item
+  all:
+    - has: { kind: function_modifiers, has: { kind: extern_modifier, regex: '"(C|system|stdcall)"|^extern$' } }
+    - has:
+        field: body
+        has: { stopBy: end, any: [ { kind: call_expression }, { kind: index_expression }, { kind: macro_invocation } ] }
+    - not: { has: { stopBy: end, regex: '^(catch_unwind|guard)$', any: [ { kind: identifier } ] } }

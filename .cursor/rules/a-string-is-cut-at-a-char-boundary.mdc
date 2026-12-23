@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Cut a string where a character ends, never at a byte you counted [R:a-string-is-cut-at-a-char-boundary]
 
+> Partly held by lint:clippy::string_slice + lint:clippy::disallowed_methods[R:a-string-is-cut-at-a-char-boundary] where the controls pack is installed; a cut between characters that a reader sees as one is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits nushell 4c8bc5868, d52c66f0a; influxdb 92133efbc; cargo 016f414a5; qdrant e941be438, ce468c04f; vector ef57b2316; uv 4861b285b; polars 8b8dc1e82 -- and in Go alertmanager f0f37b91 -- read 2026-12-23.
 
 A `&str` is indexed in bytes, and `&s[..n]` panics when `n` is inside a character. English test data
@@ -37,4 +39,4 @@ Failure-mode check, for each index into a string: **who computed this number, an
 In JavaScript the same mistake gives a broken character and no error:
 `[R:a-string-is-counted-in-code-units]`.
 
-<!-- relearn:generated v0.1.0 sha256=c5048f2e151952742cf17cdef04e1122235d5e6827e33ef30a2b71d25bb35fca rules=R:a-string-is-cut-at-a-char-boundary -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=61941bdb9928a0aaef59d4461b8d9e156058a353275b62a95d82a62a1e6cbef8 rules=R:a-string-is-cut-at-a-char-boundary -- DO NOT EDIT; regenerate with `relearn build` -->

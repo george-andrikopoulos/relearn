@@ -5,7 +5,7 @@ error_class = "Spawning work from a request and expecting its log lines to carry
 home = { kind = "domain", name = "tokio" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:clippy::await_holding_invalid_type[tracing::span::Entered,tracing::span::EnteredSpan] + type:held::tasks::Tasks::spawn", uncovered = "a thread or blocking closure, which starts with no span", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the tokio set. With tokio 1.55, inside a span named `req` the current span in a spawned task was none, and a task-local set by the caller was missing."
 +++
 

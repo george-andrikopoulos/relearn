@@ -6,7 +6,7 @@ home = { kind = "domain", name = "rust-std" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits hickory-dns dbbd8be3; vector 582fd3cfd; nushell 12f7273ab -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:clippy::disallowed_methods[std::cmp::PartialOrd::partial_cmp] + lint:clippy::derive_ord_xor_partial_ord + pack-property:held::testing::is_an_order", uncovered = "a hand-written `Ord` or closure that contradicts itself and has no property test", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Three projects had fixed a panic from this. In Rust 1.96, of 1000 random lists that contained NaN, sort_by with a fallback of Equal panicked for 148 and returned 685 with the ordinary numbers out of order."
 +++
 

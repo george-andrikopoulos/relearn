@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A timeout or an abort acts only at an await, so blocking work needs its own way to stop [R:blocking-work-cannot-be-cancelled]
 
+> Partly held by lint:clippy::disallowed_methods[R:blocking-work-cannot-be-cancelled] + type:held::blocking::Blocking::run where the controls pack is installed; a closure that never looks at its stop signal is held by this instruction alone, and without the pack so is the whole rule.
+
 The runtime regains control only when a future returns `Pending`. Until then it cannot check a timer,
 switch task or stop this one.
 
@@ -28,4 +30,4 @@ What may block at all inside async code is `[R:async-all-the-way]`.
 Failure-mode check, for each computation and `spawn_blocking`: **what makes this stop early, and how
 long after it is asked to?**
 
-<!-- relearn:generated v0.1.0 sha256=6132c8739022074c8f4f92c94a1f58b7fcda8e40eddb810ba5e09d929ad9c788 rules=R:blocking-work-cannot-be-cancelled -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=b0198f159c100811ad20fdc9789bf08bbdf2fe9c064ccb918ba20198a06a7d56 rules=R:blocking-work-cannot-be-cancelled -- DO NOT EDIT; regenerate with `relearn build` -->

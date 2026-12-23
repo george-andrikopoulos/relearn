@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Put a lock inside a type whose methods are not async, so that no guard can cross an await [R:a-lock-is-hidden-behind-sync-methods]
 
+> Partly held by lint:clippy::disallowed_types[R:a-lock-is-hidden-behind-sync-methods] + type:held::locked::Locked + lint:clippy::await_holding_lock where the controls pack is installed; a call back into the same locked value from inside its own closure is held by this instruction alone, and without the pack so is the whole rule.
+
 Whether a guard crosses an `.await` is a property of every place that locks. Hide the lock, and it
 becomes a property of one small type.
 
@@ -42,8 +44,9 @@ No method is `async` and none returns a guard, so a caller has nothing to hold a
   handler in such a body, and the next command waited for ever (66f873d).
 * **In a `Drop`, never `unwrap` a lock.** After a panic elsewhere it is poisoned, and a second panic
   while unwinding ends the process. Use `PoisonError::into_inner`, or return.
-* **Turn on `clippy::await_holding_lock`** for the code that still locks directly.
+* **Keep `clippy::await_holding_lock` on** for the code that still locks directly. It is on by default, and
+  does not report a `tokio::sync` guard.
 
 Failure-mode check, for each lock: **can a caller of this type hold the guard while it waits?**
 
-<!-- relearn:generated v0.1.0 sha256=d9772eb20369a8395fe4ff03e9e7b35517d633257d9068bc6ab1af5fbd5b9a52 rules=R:a-lock-is-hidden-behind-sync-methods -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=893c013a0042b2171abc75118df91c2ee09b7bb0667b8877ac59faeff0230f7f rules=R:a-lock-is-hidden-behind-sync-methods -- DO NOT EDIT; regenerate with `relearn build` -->

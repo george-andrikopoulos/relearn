@@ -1,0 +1,10 @@
+# R:a-path-is-not-a-string. The form that a ban on to_str and to_string_lossy does not see.
+id: display-as-a-path
+language: rust
+severity: error
+message: "R:a-path-is-not-a-string - display() is for people: pass the &Path itself"
+rule:
+  any:
+    - pattern: $P.display().to_string()
+    - all:
+        - pattern: 'format!("{}", $P.display())'

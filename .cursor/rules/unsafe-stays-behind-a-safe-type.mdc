@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Put unsafe code in one small module behind a type that cannot be misused [R:unsafe-stays-behind-a-safe-type]
 
+> Partly held by compiler:rustc::unsafe_code[forbid] + lint:clippy::not_unsafe_ptr_arg_deref + pack-detector:ast-grep[public-field] where the controls pack is installed; a safe method that breaks the invariant of the type is held by this instruction alone, and without the pack so is the whole rule.
+
 An unsafe block relies on facts made true elsewhere: a length, a non-null pointer, a lock that is held.
 Whoever can change those facts can cause undefined behaviour from safe code.
 
@@ -26,4 +28,4 @@ Whoever can change those facts can cause undefined behaviour from safe code.
 Failure-mode check, for each type that uses `unsafe`: **can I cause undefined behaviour from outside
 this module without writing `unsafe`?**
 
-<!-- relearn:generated v0.1.0 sha256=fc60e0d6c76483a5d6f8682e06b86d239b08dad2d85d5eb72bf504bfa382de08 rules=R:unsafe-stays-behind-a-safe-type -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=72e1c332bff7db2c6f0af16ed860742a94bce7fa8b936b2ec5ad957ff59122ca rules=R:unsafe-stays-behind-a-safe-type -- DO NOT EDIT; regenerate with `relearn build` -->

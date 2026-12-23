@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Take a borrow in the signature unless the function needs to own [R:borrow-in-signatures]
 
+> Partly held by lint:clippy::needless_pass_by_value + lint:clippy::ptr_arg where the controls pack is installed; an owned parameter of an async function or a trait method is held by this instruction alone, and without the pack so is the whole rule.
+
 A signature is a statement about what the function needs. An owned parameter says "I will keep
 this". When the body only reads, the signature is untrue, and every caller pays for it in an
 allocation. With clippy's `needless_pass_by_value` on (it is in `clippy::pedantic`), Rust 1.99.1
@@ -34,4 +36,4 @@ Failure-mode check: **does the body keep this parameter, or only read it?**
 
 `[R:justify-every-clone]` is where those clones surface; this rule is how they are never created.
 
-<!-- relearn:generated v0.1.0 sha256=a5068f14da6a87b08b5ef1e9fecdb5a50f573c5b20b5809188fc4921a1606e58 rules=R:borrow-in-signatures -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=4c58b350a233c222c0d4a81d6eac1cf609a811a001076636768efffd13fe5bcd rules=R:borrow-in-signatures -- DO NOT EDIT; regenerate with `relearn build` -->

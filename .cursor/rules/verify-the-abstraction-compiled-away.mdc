@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Verify an absent cost; reputation and a fast benchmark both lie [R:verify-the-abstraction-compiled-away]
 
+> Partly held by compiler:const-assertion[size_of] + pack-test:gates/asm-has-no.sh where the controls pack is installed; a cost that nobody listed, or that leaves no name in the assembly is held by this instruction alone, and without the pack so is the whole rule.
+
 "Zero-cost" is a property of a particular abstraction, under a particular optimiser, on a
 particular build profile. In Rust it is usually true. That is why it gets asserted instead of
 checked, and why the cases where it is false survive review.
@@ -49,4 +51,4 @@ this cost is absent?**
 `[R:verify-through-production-path]` applied to code generation: a claim measured on a build the
 user never runs is evidence about that build alone.
 
-<!-- relearn:generated v0.1.0 sha256=e259b326801f676011cd643e0496ef52fa2affdee969eb037508f9a249725d2f rules=R:verify-the-abstraction-compiled-away -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=c7c44656ce305bfb2d432be61595ba516da1f97276c4072b0d46d4376bedafbf rules=R:verify-the-abstraction-compiled-away -- DO NOT EDIT; regenerate with `relearn build` -->

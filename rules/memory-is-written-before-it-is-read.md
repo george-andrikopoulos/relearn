@@ -5,7 +5,7 @@ error_class = "Making a buffer with `Vec::with_capacity` and `set_len`, or a val
 home = { kind = "domain", name = "unsafe-rust" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:clippy::disallowed_methods[R:memory-is-written-before-it-is-read] + lint:clippy::uninit_vec + pack-test:Miri", uncovered = "padding, and the one place where `set_len` is allowed", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the unsafe Rust set. With Rust 1.96, a function that returned such a buffer passed in a normal run; Miri reported a read of uninitialised memory, and clippy reported the `set_len`."
 +++
 

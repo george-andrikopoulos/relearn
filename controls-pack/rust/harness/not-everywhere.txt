@@ -1,0 +1,15 @@
+libc::__errno_location
+libc::__error
+libc::closesocket
+reqwest::blocking::get
+std::os::fd::IntoRawFd::into_raw_fd
+std::os::windows::io::IntoRawHandle::into_raw_handle
+std::os::windows::io::IntoRawSocket::into_raw_socket
+tokio::net::UnixStream::connect
+windows_sys::Win32::Foundation::CloseHandle
+windows_sys::Win32::Foundation::GetLastError
+windows_sys::Win32::Networking::WinSock::WSAGetLastError
+windows_sys::Win32::Networking::WinSock::closesocket
+windows_sys::Win32::Storage::FileSystem::FindClose
+windows_sys::Win32::System::Registry::RegCloseKey
+windows_sys::Win32::System::Services::CloseServiceHandle

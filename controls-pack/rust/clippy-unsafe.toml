@@ -1,0 +1,34 @@
+# The clippy.toml of the crate that holds unsafe code: these lines are added to clippy.toml's list.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-indexing-slicing-in-tests = true
+disallowed-methods = [
+  { path = "libc::close", reason = "R:a-handle-closes-itself - the owner closes it: OwnedHandle, OwnedFd", allow-invalid = true },
+  { path = "libc::closesocket", reason = "R:a-handle-closes-itself - the owner closes it: OwnedHandle, OwnedFd", allow-invalid = true },
+  { path = "libc::fclose", reason = "R:a-handle-closes-itself - the owner closes it: OwnedHandle, OwnedFd", allow-invalid = true },
+  { path = "windows_sys::Win32::Foundation::CloseHandle", reason = "R:a-handle-closes-itself - the owner closes it: OwnedHandle, OwnedFd", allow-invalid = true },
+  { path = "windows_sys::Win32::Networking::WinSock::closesocket", reason = "R:a-handle-closes-itself - the owner closes it: OwnedHandle, OwnedFd", allow-invalid = true },
+  { path = "windows_sys::Win32::System::Registry::RegCloseKey", reason = "R:a-handle-closes-itself - the owner closes it: OwnedHandle, OwnedFd", allow-invalid = true },
+  { path = "windows_sys::Win32::System::Services::CloseServiceHandle", reason = "R:a-handle-closes-itself - the owner closes it: OwnedHandle, OwnedFd", allow-invalid = true },
+  { path = "windows_sys::Win32::Storage::FileSystem::FindClose", reason = "R:a-handle-closes-itself - the owner closes it: OwnedHandle, OwnedFd", allow-invalid = true },
+  { path = "std::os::fd::IntoRawFd::into_raw_fd", reason = "R:a-handle-closes-itself - the owner closes it: OwnedHandle, OwnedFd", allow-invalid = true },
+  { path = "std::os::windows::io::IntoRawHandle::into_raw_handle", reason = "R:a-handle-closes-itself - the owner closes it: OwnedHandle, OwnedFd", allow-invalid = true },
+  { path = "std::os::windows::io::IntoRawSocket::into_raw_socket", reason = "R:a-handle-closes-itself - the owner closes it: OwnedHandle, OwnedFd", allow-invalid = true },
+  { path = "windows_sys::Win32::Foundation::GetLastError", reason = "R:a-last-error-is-read-at-once - os_call! reads it before anything else runs", allow-invalid = true },
+  { path = "windows_sys::Win32::Networking::WinSock::WSAGetLastError", reason = "R:a-last-error-is-read-at-once - os_call! reads it before anything else runs", allow-invalid = true },
+  { path = "errno::errno", reason = "R:a-last-error-is-read-at-once - os_call! reads it before anything else runs", allow-invalid = true },
+  { path = "libc::__errno_location", reason = "R:a-last-error-is-read-at-once - os_call! reads it before anything else runs", allow-invalid = true },
+  { path = "libc::__error", reason = "R:a-last-error-is-read-at-once - os_call! reads it before anything else runs", allow-invalid = true },
+  { path = "std::ffi::CStr::as_ptr", reason = "R:a-c-string-outlives-its-pointer - with_c_str keeps the owner alive and the pointer inside", allow-invalid = true },
+  { path = "std::ffi::CString::into_raw", reason = "R:a-c-string-outlives-its-pointer - with_c_str keeps the owner alive and the pointer inside", allow-invalid = true },
+  { path = "str::as_ptr", reason = "R:a-c-string-outlives-its-pointer - with_c_str keeps the owner alive and the pointer inside", allow-invalid = true },
+  { path = "std::vec::Vec::set_len", reason = "R:memory-is-written-before-it-is-read - vec![0; n], or a buffer that counts what was written", allow-invalid = true },
+  { path = "bytes::BytesMut::set_len", reason = "R:memory-is-written-before-it-is-read - vec![0; n], or a buffer that counts what was written", allow-invalid = true },
+  { path = "std::mem::zeroed", reason = "R:memory-is-written-before-it-is-read - vec![0; n], or a buffer that counts what was written", allow-invalid = true },
+  { path = "std::mem::uninitialized", reason = "R:memory-is-written-before-it-is-read - vec![0; n], or a buffer that counts what was written", allow-invalid = true },
+  { path = "std::mem::MaybeUninit::zeroed", reason = "R:memory-is-written-before-it-is-read - vec![0; n], or a buffer that counts what was written", allow-invalid = true },
+  { path = "slice::get_unchecked", reason = "R:a-returned-length-is-checked-against-the-buffer - get(..n), or ask()", allow-invalid = true },
+  { path = "slice::get_unchecked_mut", reason = "R:a-returned-length-is-checked-against-the-buffer - get(..n), or ask()", allow-invalid = true },
+  { path = "str::get_unchecked", reason = "R:a-returned-length-is-checked-against-the-buffer - get(..n), or ask()", allow-invalid = true },
+]

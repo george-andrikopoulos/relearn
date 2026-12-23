@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Newtype liberally: distinct concepts get distinct types [R:newtype-liberally]
 
+> Partly held by type:tuple-struct-with-a-private-field + pack-detector:ast-grep[same-primitive-twice] + lint:clippy::fn_params_excessive_bools[max-fn-params-bools=1] where the controls pack is installed; a concept passed as one bare primitive, and private functions is held by this instruction alone, and without the pack so is the whole rule.
+
 Every domain concept gets its own type, even when the underlying representation is identical.
 
 ```rust
@@ -34,4 +36,4 @@ Failure-mode check: **if two arguments of this function are swapped, does the ca
 `[R:parse-dont-validate]` is where the newtype comes from: the boundary mints it as a witness.
 This rule is about carrying it everywhere afterwards.
 
-<!-- relearn:generated v0.1.0 sha256=e8014aa722499041d2dcf39f5f9b4d064874a9c4b296bc6edfe7c6f327622e7e rules=R:newtype-liberally -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=109a7cc8609fe589cc639bbfc8e307a27c2b53ce9e01bb2d3e89766e1a6f633a rules=R:newtype-liberally -- DO NOT EDIT; regenerate with `relearn build` -->

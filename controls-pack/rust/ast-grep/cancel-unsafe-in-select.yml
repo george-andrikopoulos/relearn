@@ -1,0 +1,14 @@
+# R:a-dropped-future-stops-at-its-await. Only the futures of the branches: a handler in braces is left alone.
+id: cancel-unsafe-in-select
+language: rust
+severity: error
+message: "R:a-dropped-future-stops-at-its-await - this call loses what it had read or written when another branch wins"
+rule:
+  kind: identifier
+  regex: '^(read_exact|read_to_end|read_to_string|read_line|read_until|write_all|write_all_buf|write_buf_all)$'
+  precedes: { kind: token_tree, regex: '^\(' }
+  inside:
+    kind: token_tree
+    inside: { kind: macro_invocation, has: { field: macro, regex: '(^|::)select$' } }
+  all:
+    - precedes: { stopBy: end, regex: '^=>$' }

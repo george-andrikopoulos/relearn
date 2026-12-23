@@ -1,0 +1,8 @@
+# R:a-rust-file-holds-more-than-rust. In a .sql file the SQL rules and the SQL tools find it.
+id: sql-in-rust
+language: rust
+severity: error
+message: "R:a-rust-file-holds-more-than-rust - SQL goes in a .sql file: include_str!, sqlx::query_file!"
+rule:
+  any: [ { kind: string_literal }, { kind: raw_string_literal } ]
+  regex: '(?s)^b?r?#*"\s*(SELECT\s.+\sFROM\s|select\s.+\sfrom\s|(INSERT|insert)\s+(OR\s+\w+\s+)?(INTO|into)\s|(UPDATE|update)\s+\S+\s+(SET|set)\s|(DELETE\s+FROM|delete\s+from)\s|CREATE\s+(TABLE|INDEX|VIEW|UNIQUE)\b|create\s+(table|index|view|unique)\b|(ALTER\s+TABLE|alter\s+table)\s|(WITH|with)\s+\w+\s+(AS|as)\s*\()'

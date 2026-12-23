@@ -1,11 +1,13 @@
 ---
 name: domain-tokio
-description: "Engineering discipline for working in tokio. Covers: a dropped future stops at its await; a fan out has a limit; a lagging receiver is not a closed one; a lock is hidden behind sync methods; a poll keeps the latest waker; a spawned task has an owner; a spawned task loses its context; a timer in a select loop starts again; a tokio file is flushed before it is dropped; an interval catches up in a burst; async tests run on paused time; blocking work cannot be cancelled; every outside wait has a deadline; shutdown waits for what was started"
+description: "Engineering discipline for working in tokio. Covers: a tokio file is flushed before it is dropped; a dropped future stops at its await; a fan out has a limit; a lagging receiver is not a closed one; a lock is hidden behind sync methods; a poll keeps the latest waker; a spawned task has an owner; a spawned task loses its context; a timer in a select loop starts again; an interval catches up in a burst; async tests run on paused time; blocking work cannot be cancelled; every outside wait has a deadline; shutdown waits for what was started"
 ---
 
 # domain: tokio rules
 
 ## A future can be dropped at any await, so whatever must finish together never spans one [R:a-dropped-future-stops-at-its-await]
+
+> Partly held by pack-test:held::testing::cancel_everywhere + pack-detector:ast-grep[cancel-unsafe-in-select] where the controls pack is installed; a cancelled future that no such test covers is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits neon 517a3d0d; helix 385a6b5a; jsonrpsee 5c65daf; qdrant 4fce0037f; sqlx f38c739f; moka 3cb2529 -- read 2026-12-23, for what was added that day.
 
@@ -49,6 +51,8 @@ that ever runs, what is left half done?**
 
 ## Work started for each item of a list has a limit on how many run at once [R:a-fan-out-has-a-limit]
 
+> Partly held by lint:clippy::disallowed_methods[R:a-fan-out-has-a-limit] + type:held::tasks::Tasks where the controls pack is installed; whether the limit suits the system that is called, and `for_each_concurrent(None, ..)` is held by this instruction alone, and without the pack so is the whole rule.
+
 A task is cheap, and what it holds is not. Ten thousand tasks are fine. Ten thousand connections are an
 outage, and it happens at the other end.
 
@@ -74,6 +78,8 @@ let results: Vec<_> = futures::stream::iter(ids)
 Failure-mode check, for each fan-out: **with a list a thousand times longer, what runs out first?**
 
 ## Choose a channel by what happens when the reader falls behind, and handle each way that a receive ends [R:a-lagging-receiver-is-not-a-closed-one]
+
+> Partly held by lint:clippy::disallowed_methods[R:a-lagging-receiver-is-not-a-closed-one] + type:held::events::Events where the controls pack is installed; what the program does about the missed events is held by this instruction alone, and without the pack so is the whole rule.
 
 ```rust
 loop {
@@ -108,6 +114,8 @@ Failure-mode check, for each `recv` loop: **which of its exits means that everyt
 which means that something went wrong?**
 
 ## Put a lock inside a type whose methods are not async, so that no guard can cross an await [R:a-lock-is-hidden-behind-sync-methods]
+
+> Partly held by lint:clippy::disallowed_types[R:a-lock-is-hidden-behind-sync-methods] + type:held::locked::Locked + lint:clippy::await_holding_lock where the controls pack is installed; a call back into the same locked value from inside its own closure is held by this instruction alone, and without the pack so is the whole rule.
 
 Whether a guard crosses an `.await` is a property of every place that locks. Hide the lock, and it
 becomes a property of one small type.
@@ -145,11 +153,14 @@ No method is `async` and none returns a guard, so a caller has nothing to hold a
   handler in such a body, and the next command waited for ever (66f873d).
 * **In a `Drop`, never `unwrap` a lock.** After a panic elsewhere it is poisoned, and a second panic
   while unwinding ends the process. Use `PoisonError::into_inner`, or return.
-* **Turn on `clippy::await_holding_lock`** for the code that still locks directly.
+* **Keep `clippy::await_holding_lock` on** for the code that still locks directly. It is on by default, and
+  does not report a `tokio::sync` guard.
 
 Failure-mode check, for each lock: **can a caller of this type hold the guard while it waits?**
 
 ## A hand-written poll stores the waker of its latest call, and takes it back when the future is dropped [R:a-poll-keeps-the-latest-waker]
+
+> Partly held by lint:clippy::disallowed_methods[std::task::Context::waker] + pack-test:held::testing::wakes_the_last_waker where the controls pack is installed; a `Poll::Pending` returned with no waker stored is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits quinn 933efede, cdd79406, 8fe66c31; hyper 743a3ba0; sqlx c0ec9c0b, ea37ec4a; tokio 471d65de -- read 2026-12-23; extended from commits h2 4549c4f, 30998f2; wasmtime b6eef2233; polars ab2624867, read 2026-12-23.
 
@@ -194,6 +205,8 @@ Waking happens after the lock is released: `[R:a-lock-is-hidden-behind-sync-meth
 
 ## Every spawned task has an owner that waits for it, and its result is read [R:a-spawned-task-has-an-owner]
 
+> Partly held by lint:clippy::disallowed_methods[R:a-spawned-task-has-an-owner] + type:held::tasks::Tasks where the controls pack is installed; what the program does when a task ends is held by this instruction alone, and without the pack so is the whole rule.
+
 Dropping a `JoinHandle` does not stop the task. It detaches it: the task runs on, and its panic or its
 `Err` goes to nobody. A consumer loop that died this way looks exactly like one with nothing to do.
 
@@ -221,6 +234,8 @@ Failure-mode check, for each `spawn`: **if this task panics now, which line find
 
 ## A spawned task inherits neither the tracing span nor the task-locals, so pass them on [R:a-spawned-task-loses-its-context]
 
+> Partly held by lint:clippy::await_holding_invalid_type[tracing::span::Entered,tracing::span::EnteredSpan] + type:held::tasks::Tasks::spawn where the controls pack is installed; a thread or blocking closure, which starts with no span is held by this instruction alone, and without the pack so is the whole rule.
+
 ```rust
 use tracing::Instrument;
 
@@ -245,6 +260,8 @@ Failure-mode check, for each `spawn`: **from one log line of this task, can the 
 be found?**
 
 ## A future written inside a select loop starts again on every turn, so pin what must last outside it [R:a-timer-in-a-select-loop-starts-again]
+
+> Partly held by pack-test:total-time-under-steady-traffic where the controls pack is installed; a select loop without a test of its total time is held by this instruction alone, and without the pack so is the whole rule.
 
 ```rust
 let limit = tokio::time::sleep(SESSION_LIMIT);
@@ -310,6 +327,8 @@ Failure-mode check, for each writer: **which line would report that the last byt
 
 ## An interval makes up missed ticks at once, so choose its missed-tick behaviour [R:an-interval-catches-up-in-a-burst]
 
+> Partly held by lint:clippy::disallowed_methods[tokio::time::interval,tokio::time::interval_at] where the controls pack is installed; many instances that all call on the same second, and a `sleep` used as an interval is held by this instruction alone, and without the pack so is the whole rule.
+
 ```rust
 let mut every = tokio::time::interval(POLL_EVERY);
 every.set_missed_tick_behavior(MissedTickBehavior::Delay);
@@ -335,6 +354,8 @@ Failure-mode check, for each interval: **after ten missed periods, what does the
 like to whoever is called?**
 
 ## A test of timeouts and retries pauses the clock, and never sleeps for real [R:async-tests-run-on-paused-time]
+
+> Partly held by pack-detector:ast-grep[real-sleep-in-a-test] where the controls pack is installed; a real sleep in a test helper, and a race that one thread cannot show is held by this instruction alone, and without the pack so is the whole rule.
 
 ```rust
 #[tokio::test(start_paused = true)]
@@ -364,6 +385,8 @@ slower?**
 
 ## A timeout or an abort acts only at an await, so blocking work needs its own way to stop [R:blocking-work-cannot-be-cancelled]
 
+> Partly held by lint:clippy::disallowed_methods[R:blocking-work-cannot-be-cancelled] + type:held::blocking::Blocking::run where the controls pack is installed; a closure that never looks at its stop signal is held by this instruction alone, and without the pack so is the whole rule.
+
 The runtime regains control only when a future returns `Pending`. Until then it cannot check a timer,
 switch task or stop this one.
 
@@ -387,6 +410,8 @@ Failure-mode check, for each computation and `spawn_blocking`: **what makes this
 long after it is asked to?**
 
 ## Every wait on something outside the process has a deadline, set where the request begins [R:every-outside-wait-has-a-deadline]
+
+> Partly held by lint:clippy::disallowed_methods[R:every-outside-wait-has-a-deadline] + type:held::wait::Timed where the controls pack is installed; limits that add up, and a client library that the ban does not list is held by this instruction alone, and without the pack so is the whole rule.
 
 Tokio adds no deadline of its own. A peer that disappears without closing the connection leaves a read
 waiting until something else ends it, and nothing else may exist.
@@ -413,6 +438,8 @@ Failure-mode check, for each call that leaves the process: **if no answer ever c
 up, and after how long?**
 
 ## Shutdown is a request that every task hears and a wait for them to finish, with a limit [R:shutdown-waits-for-what-was-started]
+
+> Partly held by lint:clippy::disallowed_methods[tokio::signal::ctrl_c] + pack-test:held::tasks::Tasks::finish where the controls pack is installed; a return from `main` that skips the wait is held by this instruction alone, and without the pack so is the whole rule.
 
 When the runtime is dropped, every task is dropped at its next `.await`. The buffer is not flushed and
 the message is not acknowledged. The process still exits with 0.
@@ -445,4 +472,4 @@ An HTTP server's half of this is `[R:a-server-finishes-what-it-accepted]`.
 
 Failure-mode check: **if SIGTERM arrives while this line runs, what is lost?**
 
-<!-- relearn:generated v0.1.0 sha256=8c91906b6b5ff9bac069d1954bedea90d23d39b052e511a269330e3b2faaceb4 rules=R:a-dropped-future-stops-at-its-await,R:a-fan-out-has-a-limit,R:a-lagging-receiver-is-not-a-closed-one,R:a-lock-is-hidden-behind-sync-methods,R:a-poll-keeps-the-latest-waker,R:a-spawned-task-has-an-owner,R:a-spawned-task-loses-its-context,R:a-timer-in-a-select-loop-starts-again,R:a-tokio-file-is-flushed-before-it-is-dropped,R:an-interval-catches-up-in-a-burst,R:async-tests-run-on-paused-time,R:blocking-work-cannot-be-cancelled,R:every-outside-wait-has-a-deadline,R:shutdown-waits-for-what-was-started -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=db9691498055fb5ca75860d969b192962f2f0b7c4e67fa5e57618020ca14f1c1 rules=R:a-dropped-future-stops-at-its-await,R:a-fan-out-has-a-limit,R:a-lagging-receiver-is-not-a-closed-one,R:a-lock-is-hidden-behind-sync-methods,R:a-poll-keeps-the-latest-waker,R:a-spawned-task-has-an-owner,R:a-spawned-task-loses-its-context,R:a-timer-in-a-select-loop-starts-again,R:a-tokio-file-is-flushed-before-it-is-dropped,R:an-interval-catches-up-in-a-burst,R:async-tests-run-on-paused-time,R:blocking-work-cannot-be-cancelled,R:every-outside-wait-has-a-deadline,R:shutdown-waits-for-what-was-started -- DO NOT EDIT; regenerate with `relearn build` -->

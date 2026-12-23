@@ -5,7 +5,7 @@ error_class = "Spreading `unsafe` calls through ordinary code, or exposing a typ
 home = { kind = "domain", name = "unsafe-rust" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "compiler:rustc::unsafe_code[forbid] + lint:clippy::not_unsafe_ptr_arg_deref + pack-detector:ast-grep[public-field]", uncovered = "a safe method that breaks the invariant of the type", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the unsafe Rust set. Codified from the Rustonomicon, \"Working with Unsafe\": privacy, not the `unsafe` block, is what limits how much must be read."
 +++
 

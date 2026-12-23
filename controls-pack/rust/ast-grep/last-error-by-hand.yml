@@ -1,0 +1,12 @@
+# R:a-last-error-is-read-at-once. A ban in clippy.toml does not work: clippy 1.100 cannot resolve io::Error::last_os_error.
+id: last-error-by-hand
+language: rust
+severity: error
+message: "R:a-last-error-is-read-at-once - os_call! reads it before anything else runs, destructors included"
+rule:
+  any:
+    - pattern: $E::last_os_error()
+    - pattern: GetLastError()
+    - pattern: $M::GetLastError()
+constraints:
+  E: { regex: '(^|::)Error$' }

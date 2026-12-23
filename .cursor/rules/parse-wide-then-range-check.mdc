@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Parse wide, then range-check [R:parse-wide-then-range-check]
 
+> Partly held by type:held::numbers::parse_in + pack-detector:ast-grep[narrow-parse] where the controls pack is installed; a narrow parse whose type only inference knows is held by this instruction alone, and without the pack so is the whole rule.
+
 Run on rustc 1.99.1:
 
 ```rust
@@ -25,4 +27,4 @@ u16::try_from(wide).ok().filter(|&p| p != 0).map(Port).ok_or(E::OutOfRange)
 
 Failure-mode check: **can a value just past the range reach the out-of-range variant?**
 
-<!-- relearn:generated v0.1.0 sha256=3c0260f01ec7822f4e3c5a7e8de92304bac07b0e7d133de89dd8bb53031244a3 rules=R:parse-wide-then-range-check -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=87b8615d0267e9ddc0734b5ff390443d280f75d074e0474490748b7c104283e1 rules=R:parse-wide-then-range-check -- DO NOT EDIT; regenerate with `relearn build` -->

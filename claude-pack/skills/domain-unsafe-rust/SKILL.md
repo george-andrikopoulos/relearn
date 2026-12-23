@@ -79,6 +79,8 @@ The other promises of a reference are `[R:a-reference-promises-more-than-a-point
 
 ## Keep the owner of a string or buffer in a variable for as long as foreign code uses its pointer [R:a-c-string-outlives-its-pointer]
 
+> Partly held by lint:clippy::disallowed_methods[R:a-c-string-outlives-its-pointer] + type:held_ffi::call::with_c_str + compiler:rustc::dangling_pointers_from_temporaries where the controls pack is installed; a C function that keeps the pointer after the call is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits git2-rs 262be4b, c01c276; rust-openssl ca248739, cc268677 -- read 2026-12-23, for what was added that day; the lint run with rustc 1.100.1.
 
 ```rust
@@ -109,6 +111,8 @@ Failure-mode check, for each `.as_ptr()`: **which variable owns this memory, and
 end?**
 
 ## Leave a value valid before each call into code you did not write, because that code can panic [R:a-callers-code-can-panic-half-way]
+
+> Partly held by pack-test:held_ffi::testing::panic_everywhere where the controls pack is installed; a panic in a caller's drop, eq, hash or closure, and any container that no such test covers is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits hashbrown 1fa1dcc; rust-smallvec 04093b5, 1f40252, 26b2490; tokio a82bdeeb, 82e70af0; rayon 9bb8a6d; imbl-sized-chunks c438e1d1 -- read 2026-12-23. The two functions below were run under Miri, nightly 1.103.0 of 2026-12-18.
 
@@ -151,6 +155,8 @@ Lock state after a panic outside unsafe code is a question for the lock. Running
 
 ## A type shared with foreign code states its layout, and accepts every value the other side can send [R:a-foreign-type-states-its-layout]
 
+> Partly held by compiler:rustc::improper_ctypes + compiler:const-assertion[size_of,offset_of] + pack-detector:ast-grep[bool-from-c] where the controls pack is installed; a Rust enum that receives a number it does not list is held by this instruction alone, and without the pack so is the whole rule.
+
 ```rust
 #[repr(C)]
 pub struct RawReply { kind: u32, length: u32 }          // plain numbers: any bits are valid
@@ -177,6 +183,8 @@ and who rules it out?**
 
 ## A handle from the operating system is owned by a type that closes it once, and knows which value means failure [R:a-handle-closes-itself]
 
+> Partly held by lint:clippy::disallowed_methods[R:a-handle-closes-itself] + type:OwnedFd + type:OwnedHandle where the controls pack is installed; the failure value to test for before a handle is wrapped is held by this instruction alone, and without the pack so is the whole rule.
+
 ```rust
 // SAFETY: `path` ends in a NUL and outlives the call. The other pointers may be null.
 let raw = unsafe { CreateFileW(path.as_ptr(), GENERIC_READ, 0, null(), OPEN_EXISTING, 0, null_mut()) };
@@ -202,6 +210,8 @@ Failure-mode check, for each raw handle: **what closes this if the next line ret
 does its failure value look like?**
 
 ## Read the operating system's last error on the line after the call that failed [R:a-last-error-is-read-at-once]
+
+> Partly held by pack-detector:ast-grep[last-error-by-hand] + type:held_ffi::os_call where the controls pack is installed; which return value means failure for the function called is held by this instruction alone, and without the pack so is the whole rule.
 
 ```rust
 // SAFETY: `handle` is open and owned by us.
@@ -230,6 +240,8 @@ Failure-mode check, for each `last_os_error`: **what runs between the failing ca
 destructors included?**
 
 ## A callback given to foreign code catches its own panics, because one that escapes ends the process [R:a-panic-stops-at-a-foreign-caller]
+
+> Partly held by type:held_ffi::call::guard + pack-detector:ast-grep[extern-fn-without-a-catch] where the controls pack is installed; code in a callback before its guard, and a callback made by a macro is held by this instruction alone, and without the pack so is the whole rule.
 
 ```rust
 extern "system" fn on_event(context: *mut c_void, code: u32) -> u32 {
@@ -262,6 +274,8 @@ Failure-mode check, for each `extern` function: **which line in it can panic, an
 receive then?**
 
 ## Make a reference only when all its promises hold; until then stay with raw pointers [R:a-reference-promises-more-than-a-pointer]
+
+> Partly held by compiler:rustc::invalid_reference_casting + lint:clippy::mut_from_ref + pack-test:Miri where the controls pack is installed; an invented lifetime, and aliasing that no Miri test reaches is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits git2-rs 24344d7, 09269c6; libbpf-rs ac0ead9, c570d58; nix c98b13e -- read 2026-12-23, for what was added that day; the trybuild case run with rustc 1.100.1; gtk-rs-core 5002ac63, b5a4071e, read the same day, and the write through a shared reference run with Miri.
 
@@ -303,6 +317,8 @@ Failure-mode check, for each `&*pointer`: **who else can write here while this r
 
 ## Check a length returned by foreign code against the buffer, in the right unit, before using it [R:a-returned-length-is-checked-against-the-buffer]
 
+> Partly held by lint:clippy::disallowed_methods[R:a-returned-length-is-checked-against-the-buffer] + lint:clippy::indexing_slicing + type:held_ffi::call::ask where the controls pack is installed; a length counted in characters and used as bytes, and `from_raw_parts` with a length from outside is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits rust-openssl 1d109020, 5af6895c; rustix c9ad9d3 -- read 2026-12-23, for what was added that day.
 
 ```rust
@@ -337,6 +353,8 @@ next line do?**
 
 ## Every unsafe block says why it is sound, and holds one operation [R:an-unsafe-block-states-its-proof]
 
+> Partly held by lint:clippy::undocumented_unsafe_blocks + lint:clippy::multiple_unsafe_ops_per_block + pack-detector:ast-grep[safety-without-a-reason] where the controls pack is installed; whether the stated reason is true is held by this instruction alone, and without the pack so is the whole rule.
+
 `unsafe` does not switch checks off. It moves them from the compiler to you. The comment is the check.
 
 ```rust
@@ -361,6 +379,8 @@ Failure-mode check, for each block: **which later change elsewhere would make th
 would whoever makes it see it?**
 
 ## Reserved memory is not a value until it has been written, so hold it as MaybeUninit [R:memory-is-written-before-it-is-read]
+
+> Partly held by lint:clippy::disallowed_methods[R:memory-is-written-before-it-is-read] + lint:clippy::uninit_vec + pack-test:Miri where the controls pack is installed; padding, and the one place where `set_len` is allowed is held by this instruction alone, and without the pack so is the whole rule.
 
 ```rust
 let mut buffer: Vec<u8> = Vec::with_capacity(size);
@@ -389,6 +409,8 @@ wrote fewer?**
 
 ## Implement Send or Sync by hand only with the reason written down, because the compiler had refused for one [R:send-and-sync-are-claims]
 
+> Partly held by type:held_ffi::never_send + pack-detector:ast-grep[send-without-a-bound] + lint:clippy::non_send_fields_in_send_ty where the controls pack is installed; a raw pointer in a type that no such line covers, and a bound that is too weak is held by this instruction alone, and without the pack so is the whole rule.
+
 Raw pointers are neither `Send` nor `Sync`, so that whoever builds on one has to decide. The error is a
 question: may another thread use this, and drop it?
 
@@ -416,6 +438,8 @@ method: what goes wrong?**
 
 ## Tests over unsafe code run under Miri, because a passing test proves nothing about undefined behaviour [R:unsafe-code-runs-under-miri]
 
+> Partly held by pack-detector:gates/unsafe-needs-miri.sh where the controls pack is installed; an unsafe block that no Miri test reaches is held by this instruction alone, and without the pack so is the whole rule.
+
 ```bash
 rustup +nightly component add miri
 cargo +nightly miri test -p the-crate-with-unsafe
@@ -439,6 +463,8 @@ Failure-mode check: **which unsafe block does no Miri test execute?**
 
 ## Put unsafe code in one small module behind a type that cannot be misused [R:unsafe-stays-behind-a-safe-type]
 
+> Partly held by compiler:rustc::unsafe_code[forbid] + lint:clippy::not_unsafe_ptr_arg_deref + pack-detector:ast-grep[public-field] where the controls pack is installed; a safe method that breaks the invariant of the type is held by this instruction alone, and without the pack so is the whole rule.
+
 An unsafe block relies on facts made true elsewhere: a length, a non-null pointer, a lock that is held.
 Whoever can change those facts can cause undefined behaviour from safe code.
 
@@ -459,4 +485,4 @@ Whoever can change those facts can cause undefined behaviour from safe code.
 Failure-mode check, for each type that uses `unsafe`: **can I cause undefined behaviour from outside
 this module without writing `unsafe`?**
 
-<!-- relearn:generated v0.1.0 sha256=27ab2e473fd913c415f815dc660d0a6766f7b23f293a430c1ca7dd29e1b2ff9e rules=R:a-buffer-belongs-to-the-kernel-until-it-completes,R:a-byte-buffer-has-the-alignment-of-a-byte,R:a-c-string-outlives-its-pointer,R:a-callers-code-can-panic-half-way,R:a-foreign-type-states-its-layout,R:a-handle-closes-itself,R:a-last-error-is-read-at-once,R:a-panic-stops-at-a-foreign-caller,R:a-reference-promises-more-than-a-pointer,R:a-returned-length-is-checked-against-the-buffer,R:an-unsafe-block-states-its-proof,R:memory-is-written-before-it-is-read,R:send-and-sync-are-claims,R:unsafe-code-runs-under-miri,R:unsafe-stays-behind-a-safe-type -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=519c39b93d3a7e09931052d23933391982cde6b3ad655bafb5d3aa24b21660ae rules=R:a-buffer-belongs-to-the-kernel-until-it-completes,R:a-byte-buffer-has-the-alignment-of-a-byte,R:a-c-string-outlives-its-pointer,R:a-callers-code-can-panic-half-way,R:a-foreign-type-states-its-layout,R:a-handle-closes-itself,R:a-last-error-is-read-at-once,R:a-panic-stops-at-a-foreign-caller,R:a-reference-promises-more-than-a-pointer,R:a-returned-length-is-checked-against-the-buffer,R:an-unsafe-block-states-its-proof,R:memory-is-written-before-it-is-read,R:send-and-sync-are-claims,R:unsafe-code-runs-under-miri,R:unsafe-stays-behind-a-safe-type -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -5,7 +5,7 @@ error_class = "Writing a builder whose build() is always callable, so a missing 
 home = { kind = "domain", name = "rust" }
 created = "2026-08-24"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:build-on-the-complete-state-only + pack-detector:ast-grep[missing-field-found-in-build]", uncovered = "a `build()` that fills in a default for a missing field", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: ported 2026-08-24 from Pattern 4 of ~/.claude/CLAUDE.md, which states it in prose. Surfaced when the emitted Copilot artefact was audited against that pattern list and ten practices were found to have no rule in this library -- so they reached Claude through the always-on boot index and reached no other assistant at all. A practice that lives in one vendor's instruction layer only is the vendor lock this tool exists to remove."
 published_incident = "Codified from standing practice rather than mined from a failure. It surfaced in an audit of an emitted instruction artefact against the hand-written pattern list it was supposed to replace: ten practices were stated in that one hand-maintained layer and had no rule in the library, so they reached a single assistant and travelled to no other tool — which is the failure the library exists to prevent, arriving in the library's own contents. The practice: track each required field in a type parameter so an incomplete build is not an error value to handle but a method that does not exist. The alternative returns a result every caller handles identically, until the one caller who defaults it ships something pointing at nothing."
 +++

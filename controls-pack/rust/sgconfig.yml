@@ -1,0 +1,3 @@
+# ast-grep. Run at the root of the project: ast-grep scan
+ruleDirs:
+  - ast-grep

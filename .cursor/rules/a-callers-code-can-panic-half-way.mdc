@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Leave a value valid before each call into code you did not write, because that code can panic [R:a-callers-code-can-panic-half-way]
 
+> Partly held by pack-test:held_ffi::testing::panic_everywhere where the controls pack is installed; a panic in a caller's drop, eq, hash or closure, and any container that no such test covers is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits hashbrown 1fa1dcc; rust-smallvec 04093b5, 1f40252, 26b2490; tokio a82bdeeb, 82e70af0; rayon 9bb8a6d; imbl-sized-chunks c438e1d1 -- read 2026-12-23. The two functions below were run under Miri, nightly 1.103.0 of 2026-12-18.
 
 `T: Clone` lets the caller put any code in the middle of yours. If it panics, your destructor runs at
@@ -45,4 +47,4 @@ destructor find?**
 Lock state after a panic outside unsafe code is a question for the lock. Running Miri is
 `[R:unsafe-code-runs-under-miri]`.
 
-<!-- relearn:generated v0.1.0 sha256=81fc36406c28a72f3d6a6b54b7c3b2ab94354e9e2588931c654a5adf705fd627 rules=R:a-callers-code-can-panic-half-way -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=a483a7080d4a7f0179d2db22698d3957d8aa174c1488dab3c6de0f9cc5fe8b08 rules=R:a-callers-code-can-panic-half-way -- DO NOT EDIT; regenerate with `relearn build` -->

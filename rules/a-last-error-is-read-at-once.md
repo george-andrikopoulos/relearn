@@ -5,7 +5,7 @@ error_class = "Reading `GetLastError` or `errno` after another call -- a log lin
 home = { kind = "domain", name = "unsafe-rust" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-detector:ast-grep[last-error-by-hand] + type:held_ffi::os_call", uncovered = "which return value means failure for the function called", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the unsafe Rust set. On Windows 11 the error of a failed `CreateFileW` was 3, and 0 after one more call that succeeded."
 +++
 

@@ -7,6 +7,8 @@ paths:
 
 ## Do not canonicalize a path that you will show, store or hand on [R:a-canonical-path-is-for-comparing]
 
+> Partly held by lint:clippy::disallowed_methods[R:a-canonical-path-is-for-comparing] where the controls pack is installed; a canonicalize that a crate wraps under a name of its own is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits starship 1a8aa96b; alacritty 7dc4062; wezterm 57b10ac0; bevy 920e77bc3, 9bcaad7b4; zed a51d23c93, 356954103; cargo d82b59696; nushell e925073e7, 5e7b65051; ruff 3d4b0559f; deno d5355821c; helix d04288e0 -- read 2026-12-23.
 
 ```rust
@@ -39,6 +41,8 @@ dropped, or does it go somewhere?**
 The test side of this is `[R:xplat-fixtures]`.
 
 ## End quietly when the reader of your output has gone [R:a-closed-pipe-is-a-normal-end]
+
+> Partly held by lint:clippy::print_stdout + pack-test:held::output::run_tool where the controls pack is installed; a `writeln!` whose BrokenPipe is reported as a failure is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits clap 329fe4a2; helix 8702aaae; ruff 96e7f3f96, 90dc7438e; just d900192; bat a9b112b; fd 2ea23c0; hyperfine c0b3834; vector f2f39c0f9; deno da3c9ec69; rustup a91bc758 -- read 2026-12-23.
 
@@ -75,6 +79,8 @@ Failure-mode check: **what does this program print, and what does it exit with, 
 
 ## A comparator gives one consistent order, or the sort may panic [R:a-comparator-is-a-total-order]
 
+> Partly held by lint:clippy::disallowed_methods[std::cmp::PartialOrd::partial_cmp] + lint:clippy::derive_ord_xor_partial_ord + pack-property:held::testing::is_an_order where the controls pack is installed; a hand-written `Ord` or closure that contradicts itself and has no property test is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits hickory-dns dbbd8be3; vector 582fd3cfd; nushell 12f7273ab -- read 2026-12-23.
 
 Since Rust 1.81 the standard sort may panic when the comparison contradicts itself. More often it says
@@ -107,6 +113,8 @@ Rust and not only Rust: Java's sort throws "Comparison method violates its gener
 reason. The type that keeps NaN out is `[R:parse-dont-validate]`.
 
 ## Keep a path, an argument and a variable from the system as OsStr [R:a-path-is-not-a-string]
+
+> Partly held by lint:clippy::disallowed_methods[R:a-path-is-not-a-string] + pack-detector:ast-grep[display-as-a-path] where the controls pack is installed; a path put into a longer `format!` is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits fd 6c9e743; uv f385b7aa2; cargo 87fdf7660; rustup 7fac19df, ae1ca03c; qdrant 1abe3927e; helix 23907a06; nushell 3fa2e1679; vector 2485565b3; starship 5ee09aa4 -- read 2026-12-23.
 
@@ -141,6 +149,8 @@ Failure-mode check, for each path that becomes text: **who reads it, a person or
 
 ## End a RefCell borrow before you call anything that can come back [R:a-refcell-borrow-ends-before-other-code-runs]
 
+> Partly held by lint:clippy::disallowed_types[std::cell::RefCell] where the controls pack is installed; a `RefCell` that a dependency hands out is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits zed 78f5d7446, a658e1d3b; bevy cc4398e17; deno 20a89d46c; actix-web f6ff056b; wezterm 900bab10; cargo 3f2ece7a9, 628ae1d7e; meilisearch 0a21d9bfb -- read 2026-12-23.
 
 ```rust
@@ -167,7 +177,8 @@ if taken.is_some() { cell.borrow_mut().replace(2); }
 * **Hide the cell in a type whose methods return values**, never a `Ref`, and never run a caller's closure.
 * **`clippy::await_holding_refcell_ref` is on by default** and finds the `.await` case only.
   `clippy::significant_drop_in_scrutinee` reports the `match` form for a `Mutex` and not for a `RefCell`, and
-  `clippy::single_match` offers an `if let` that panics as well. No lint covers the rest.
+  `clippy::single_match` offers an `if let` that panics as well. To cover the rest, ban
+  `std::cell::RefCell` under `disallowed-types` in `clippy.toml`, and allow it in the one type that hides it.
 * **`try_borrow_mut` does not repair this.** It turns the panic into a lost update, unless you put the work in
   a queue.
 
@@ -176,6 +187,8 @@ Failure-mode check, for each `borrow`: **which code that I did not write runs be
 With threads the same shape is a deadlock and not a panic: `[R:a-lock-is-hidden-behind-sync-methods]`.
 
 ## Cut a string where a character ends, never at a byte you counted [R:a-string-is-cut-at-a-char-boundary]
+
+> Partly held by lint:clippy::string_slice + lint:clippy::disallowed_methods[R:a-string-is-cut-at-a-char-boundary] where the controls pack is installed; a cut between characters that a reader sees as one is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits nushell 4c8bc5868, d52c66f0a; influxdb 92133efbc; cargo 016f414a5; qdrant e941be438, ce468c04f; vector ef57b2316; uv 4861b285b; polars 8b8dc1e82 -- and in Go alertmanager f0f37b91 -- read 2026-12-23.
 
@@ -282,6 +295,8 @@ A receiver in `while let Ok` is `[R:a-lagging-receiver-is-not-a-closed-one]`.
 
 ## Subtract unsigned numbers with a method that says what happens below zero [R:an-unsigned-subtraction-checks-first]
 
+> Partly held by lint:clippy::arithmetic_side_effects + lint:clippy::unchecked_time_subtraction + lint:clippy::disallowed_methods[std::ops::Sub::sub,std::ops::SubAssign::sub_assign] where the controls pack is installed; a `saturating_sub` that hides a wrong count is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits diesel 3b235e08; helix 28780c87, 10f07d7e; bat 26899e3; axum 816407a; quinn b699e5c8, ec7987f8; tokio ebf61b45; sqlx 5d3787ef; zed e052127e1; nushell 31a60c7cd; h2 0189722; polars 219ba8ff7; vector bd9b87700; nextest 5721906b; rust-libp2p a753ab0a -- read 2026-12-23.
 
 ```rust
@@ -373,4 +388,4 @@ Failure-mode check: **what does this return for the name `app-1.2`?**
 
 Go's `filepath.Ext` cuts at the last dot too.
 
-<!-- relearn:generated v0.1.0 sha256=f8488428c1a37938e0d92feedbf559dfa8ba3b3ff5b697cc4c703fce242808be rules=R:a-canonical-path-is-for-comparing,R:a-closed-pipe-is-a-normal-end,R:a-comparator-is-a-total-order,R:a-path-is-not-a-string,R:a-refcell-borrow-ends-before-other-code-runs,R:a-string-is-cut-at-a-char-boundary,R:an-exit-runs-no-destructor,R:an-iterator-drops-the-errors-it-is-told-to-skip,R:an-unsigned-subtraction-checks-first,R:the-lowest-integer-has-no-positive,R:with-extension-cuts-at-the-last-dot -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=ea5186d63323bb6be6d5d80a2e08b1a63ac6cd2c84568682457758b9532d735b rules=R:a-canonical-path-is-for-comparing,R:a-closed-pipe-is-a-normal-end,R:a-comparator-is-a-total-order,R:a-path-is-not-a-string,R:a-refcell-borrow-ends-before-other-code-runs,R:a-string-is-cut-at-a-char-boundary,R:an-exit-runs-no-destructor,R:an-iterator-drops-the-errors-it-is-told-to-skip,R:an-unsigned-subtraction-checks-first,R:the-lowest-integer-has-no-positive,R:with-extension-cuts-at-the-last-dot -- DO NOT EDIT; regenerate with `relearn build` -->

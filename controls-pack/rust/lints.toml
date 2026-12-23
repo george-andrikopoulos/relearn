@@ -1,0 +1,54 @@
+# The lint table. Copy it into Cargo.toml, or into the workspace's as [workspace.lints] with `lints.workspace = true`
+# in each member. clippy.toml belongs beside it. The clippy group of each lint is in brackets.
+# Run: cargo clippy --all-targets -- -D warnings
+
+[lints.rust]
+unsafe_code = "forbid"                      # unsafe-stays-behind-a-safe-type, send-and-sync-are-claims, and more:
+                                            #   the one crate with unsafe code uses lints-unsafe.toml instead
+unused_must_use = "deny"                    # must-use-on-consequential-returns
+unused_results = "deny"                     # must-use-on-consequential-returns: any dropped value, marked or not
+unreachable_pub = "deny"                    # module-visibility-is-deliberate
+unexpected_cfgs = { level = "deny", check-cfg = ["cfg(loom)"] }   # each-feature-builds-alone
+
+[lints.clippy]
+# on by default: raised so that they stop the build
+derive_ord_xor_partial_ord = "deny"         # a-comparator-is-a-total-order       [correctness]
+derived_hash_with_manual_eq = "deny"        # a-comparator-is-a-total-order       [correctness]
+non_canonical_partial_ord_impl = "deny"     # a-comparator-is-a-total-order       [suspicious]
+await_holding_lock = "deny"                 # a-lock-is-hidden, async-all-the-way [suspicious]
+await_holding_refcell_ref = "deny"          # a-refcell-borrow-ends-before        [suspicious]
+await_holding_invalid_type = "deny"         # a-spawned-task-loses-its-context    [suspicious]
+let_underscore_future = "deny"              # a-spawned-task-has-an-owner         [suspicious]
+crate_in_macro_def = "deny"                 # a-macro-names-its-paths-in-full     [suspicious]
+disallowed_methods = "deny"                 # the lists are in clippy.toml        [style]
+disallowed_types = "deny"                   #                                     [style]
+disallowed_macros = "deny"                  #                                     [style]
+ptr_arg = "deny"                            # borrow-in-signatures                [style]
+result_unit_err = "deny"                    # errors-name-what-failed             [style]
+# off by default
+needless_pass_by_value = "deny"             # borrow-in-signatures                [pedantic]
+cast_possible_truncation = "deny"           # parse-wide-then-range-check         [pedantic]
+cast_sign_loss = "deny"                     # parse-wide-then-range-check         [pedantic]
+cast_possible_wrap = "deny"                 # parse-wide-then-range-check         [pedantic]
+unchecked_time_subtraction = "deny"         # an-unsigned-subtraction             [pedantic]
+must_use_candidate = "warn"                 # must-use-on-consequential-returns   [pedantic]
+fn_params_excessive_bools = "deny"          # newtype-liberally                   [pedantic]
+struct_excessive_bools = "deny"             # typestate-for-protocols             [pedantic]
+redundant_clone = "deny"                    # justify-every-clone                 [nursery]
+fallible_impl_from = "deny"                 # bytes-from-outside                  [nursery]
+significant_drop_in_scrutinee = "deny"      # a-lock-is-hidden                    [nursery]
+unwrap_used = "deny"                        # no-unwrap-in-production             [restriction]
+expect_used = "deny"                        # #[expect(.., reason)] on the line   [restriction]
+panic = "deny"                              # bytes-from-outside                  [restriction]
+unreachable = "deny"                        # bytes-from-outside                  [restriction]
+indexing_slicing = "deny"                   # bytes-from-outside                  [restriction]
+string_slice = "deny"                       # a-string-is-cut-at-a-char-boundary  [restriction]
+arithmetic_side_effects = "deny"            # an-unsigned-subtraction, bytes-from [restriction]
+clone_on_ref_ptr = "deny"                   # justify-every-clone: Arc::clone(&x) [restriction]
+let_underscore_untyped = "deny"             # no-let-underscore-on-a-local        [restriction]
+let_underscore_must_use = "deny"            # must-use-on-consequential-returns   [restriction]
+map_err_ignore = "deny"                     # errors-name-what-failed             [restriction]
+partial_pub_fields = "deny"                 # private-fields-only, with the next  [restriction]
+exhaustive_structs = "deny"                 # private-fields-only                 [restriction]
+print_stdout = "deny"                       # a-closed-pipe-is-a-normal-end       [restriction]
+allow_attributes_without_reason = "deny"    # an exception says why               [restriction]

@@ -1,0 +1,13 @@
+# R:errors-name-what-failed
+id: string-error
+language: rust
+severity: error
+message: "R:errors-name-what-failed - an error that is text cannot be matched on: make it an enum with the values in it"
+rule:
+  kind: generic_type
+  any:
+    - pattern: { context: "type T = Result<$T, String>;", selector: generic_type }
+    - pattern: { context: "type T = Result<$T, &str>;", selector: generic_type }
+    - pattern: { context: "type T = Result<$T, &'static str>;", selector: generic_type }
+    - pattern: { context: "type T = Result<$T, Cow<'static, str>>;", selector: generic_type }
+  not: { inside: { kind: trait_item, stopBy: end } }

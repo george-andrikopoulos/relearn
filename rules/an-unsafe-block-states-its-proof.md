@@ -5,7 +5,7 @@ error_class = "Writing `unsafe { .. }` around several lines with no reason given
 home = { kind = "domain", name = "unsafe-rust" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:clippy::undocumented_unsafe_blocks + lint:clippy::multiple_unsafe_ops_per_block + pack-detector:ast-grep[safety-without-a-reason]", uncovered = "whether the stated reason is true", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the unsafe Rust set. Codified from the standard library's own practice and clippy's `undocumented_unsafe_blocks`, which reported both undocumented blocks in a sample crate."
 +++
 

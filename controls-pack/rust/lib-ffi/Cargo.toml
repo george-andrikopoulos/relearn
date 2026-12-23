@@ -1,0 +1,9 @@
+# For the one crate with unsafe code. Copy the module you need: each file stands alone.
+[package]
+name = "held-ffi"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lints]
+workspace = true

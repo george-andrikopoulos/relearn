@@ -1,0 +1,16 @@
+# R:a-macro-names-its-paths-in-full
+id: bare-name-in-a-macro
+language: rust
+severity: error
+message: "R:a-macro-names-its-paths-in-full - the caller may have its own item of this name: ::core::result::Result::Ok, $crate::.."
+rule:
+  any: [ { kind: identifier }, { kind: type_identifier } ]
+  regex: '^(Ok|Err|Some|None|Result|Option|Vec|String|Box|Default|Clone|Into|From|Iterator|ToString|panic|format|vec|assert|assert_eq|println|write)$'
+  not: { follows: { regex: '^::$' } }
+  inside:
+    kind: token_tree
+    stopBy: end
+    inside:
+      kind: macro_rule
+      stopBy: end
+      inside: { kind: macro_definition, follows: { stopBy: { not: { any: [ { kind: attribute_item }, { kind: line_comment } ] } }, kind: attribute_item, regex: 'macro_export' } }

@@ -5,7 +5,7 @@ error_class = "Picking a channel by its shape and writing `while let Ok(m) = rx.
 home = { kind = "domain", name = "tokio" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:clippy::disallowed_methods[R:a-lagging-receiver-is-not-a-closed-one] + type:held::events::Events", uncovered = "what the program does about the missed events", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the tokio set. With tokio 1.55, a `while let Ok` loop on a `broadcast` channel of two, after five sends, read none of them and ended, while the sender was still open and the next `recv` returned a message."
 +++
 

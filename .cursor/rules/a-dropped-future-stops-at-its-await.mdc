@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A future can be dropped at any await, so whatever must finish together never spans one [R:a-dropped-future-stops-at-its-await]
 
+> Partly held by pack-test:held::testing::cancel_everywhere + pack-detector:ast-grep[cancel-unsafe-in-select] where the controls pack is installed; a cancelled future that no such test covers is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits neon 517a3d0d; helix 385a6b5a; jsonrpsee 5c65daf; qdrant 4fce0037f; sqlx f38c739f; moka 3cb2529 -- read 2026-12-23, for what was added that day.
 
 Cancelling in async Rust is dropping. `select!` drops the branches that lost, `timeout` drops what was
@@ -46,4 +48,4 @@ tokio::select! {
 Failure-mode check, for each `.await` inside a future that can be dropped: **if this is the last line
 that ever runs, what is left half done?**
 
-<!-- relearn:generated v0.1.0 sha256=58433ac3e6d379187b3bca24704d4931d90d4ccf9bfa021f02fb2063b13cc9ec rules=R:a-dropped-future-stops-at-its-await -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=5f4db2881a92c872349413d3487c943ce54998b3a420d824536aeb692ade018a rules=R:a-dropped-future-stops-at-its-await -- DO NOT EDIT; regenerate with `relearn build` -->

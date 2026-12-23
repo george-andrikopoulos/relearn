@@ -5,7 +5,7 @@ error_class = "Ending a service by returning from `main` or by letting the signa
 home = { kind = "domain", name = "tokio" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:clippy::disallowed_methods[tokio::signal::ctrl_c] + pack-test:held::tasks::Tasks::finish", uncovered = "a return from `main` that skips the wait", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the tokio set. With tokio 1.55, a task still sleeping when `main` returned never reached its next line, and nothing was reported."
 +++
 

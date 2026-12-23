@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A callback given to foreign code catches its own panics, because one that escapes ends the process [R:a-panic-stops-at-a-foreign-caller]
 
+> Partly held by type:held_ffi::call::guard + pack-detector:ast-grep[extern-fn-without-a-catch] where the controls pack is installed; code in a callback before its guard, and a callback made by a macro is held by this instruction alone, and without the pack so is the whole rule.
+
 ```rust
 extern "system" fn on_event(context: *mut c_void, code: u32) -> u32 {
     let outcome = std::panic::catch_unwind(AssertUnwindSafe(|| {
@@ -36,4 +38,4 @@ For Python the same edge is `[R:a-panic-never-crosses-into-python]`.
 Failure-mode check, for each `extern` function: **which line in it can panic, and what does the caller
 receive then?**
 
-<!-- relearn:generated v0.1.0 sha256=81b240c83c81b756046b7496ea57f75786eb68a33ffea14542316e47ae4c8cc9 rules=R:a-panic-stops-at-a-foreign-caller -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=b4405cd91c0d015e2e24038dbdaa3155d1d408f7b1571f75393710a50371a7d1 rules=R:a-panic-stops-at-a-foreign-caller -- DO NOT EDIT; regenerate with `relearn build` -->

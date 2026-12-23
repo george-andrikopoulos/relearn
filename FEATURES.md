@@ -2102,3 +2102,14 @@ What: a committed emission of the `claude-rules` target's **user** layer — one
 ### `devin-pack/` — the relearn loop as a Devin plugin
 What: a hand-authored Devin plugin carrying the error loop itself, not the rule library: `.devin-plugin/plugin.json` (name `relearn`), an always-on `AGENTS.md` that spots a correction and runs `/relearn:capture` and holds the citation format, a `model_decision` triggered rule `rules/self-checks.md` (checks that validate a rule fail toward confirmation; it cites `[R:evidence-must-discriminate]` instead of minting a second tag for that class), and `skills/capture/SKILL.md`, the six-step loop with homes remapped to Devin's layers (repo `.agents/skills/`, `AGENTS.md`, `.devin/rules/`, personal scope), the ledger moved into git because a cloud session's home directory does not persist, and Devin hooks excluded as enforcement because they fail open. Install steps in `devin-pack/README.md`. `.gitattributes` pins `devin-pack/**` to LF. Added 2026-12-15.
 **Enforced by: NOTHING YET — exposed.** Not an emission: no `verify` stage reads it, so it can drift from the loop's other copies and from Devin's plugin format without anything failing. Carried in TODO.md.
+
+### Output to a reader that has gone, and three parser repairs (2026-12-23)
+What: a command whose reader closed the pipe (`relearn list | head -1`) finishes with its own verdict; it used to
+panic with exit 101. A non-ASCII salt in the banned-terms list is refused and no longer panics. A cost with a huge
+exponent in a transcript is refused at once. An escaped quote in a Rust char literal no longer hides the comment after it
+from the control resolver. A `[lints]` table in `Cargo.toml` holds the classes that lints can see.
+
+**Enforced by:** `src/cli/out.rs::a_closed_pipe_is_a_normal_end_and_a_full_disk_is_not` +
+`src/probe/transcript.rs::an_exponent_is_not_a_size_to_allocate` +
+`src/resolve/scan.rs::an_escaped_quote_does_not_close_its_char_literal` + the salt cases in `src/scrub.rs` + clippy in
+`scripts/check.sh` (`print_stdout`, `unwrap_used`).

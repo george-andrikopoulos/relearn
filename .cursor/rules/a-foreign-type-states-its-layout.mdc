@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A type shared with foreign code states its layout, and accepts every value the other side can send [R:a-foreign-type-states-its-layout]
 
+> Partly held by compiler:rustc::improper_ctypes + compiler:const-assertion[size_of,offset_of] + pack-detector:ast-grep[bool-from-c] where the controls pack is installed; a Rust enum that receives a number it does not list is held by this instruction alone, and without the pack so is the whole rule.
+
 ```rust
 #[repr(C)]
 pub struct RawReply { kind: u32, length: u32 }          // plain numbers: any bits are valid
@@ -30,4 +32,4 @@ impl Reply { fn from_raw(raw: RawReply) -> Result<Self, UnknownKind> { Kind::kno
 Failure-mode check, for each field that arrives from outside: **which bit pattern would be invalid here,
 and who rules it out?**
 
-<!-- relearn:generated v0.1.0 sha256=4204e844dff21562b22c5bfd6da3dd5da8e75fb159970b1ada937f33474a2342 rules=R:a-foreign-type-states-its-layout -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=ef81719f44ba90b7a0143336357a547ad3be0433467c3720dc857acb53acfbc6 rules=R:a-foreign-type-states-its-layout -- DO NOT EDIT; regenerate with `relearn build` -->

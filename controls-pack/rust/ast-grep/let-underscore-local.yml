@@ -1,0 +1,11 @@
+# R:no-let-underscore-on-a-local. The two forms that clippy::let_underscore_untyped does not see.
+id: let-underscore-local
+language: rust
+severity: error
+message: "R:no-let-underscore-on-a-local - this value was computed to decide something: use it, report it or delete it"
+rule:
+  any:
+    - pattern: "let _: $T = $X;"
+    - pattern: "_ = $X"
+constraints:
+  X: { kind: identifier }

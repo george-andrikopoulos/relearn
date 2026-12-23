@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Builders make a missing required field a compile error [R:typestate-builder-for-required-fields]
 
+> Partly held by type:build-on-the-complete-state-only + pack-detector:ast-grep[missing-field-found-in-build] where the controls pack is installed; a `build()` that fills in a default for a missing field is held by this instruction alone, and without the pack so is the whole rule.
+
 In a typestate builder, an incomplete build is not an error value to handle but a method that does
 not exist:
 
@@ -32,4 +34,4 @@ Failure-mode check: **if a caller leaves out a required field, does the call sti
 `[R:typestate-for-protocols]`: this rule applies the same remedy to construction rather than to
 sequence; a different illegal thing.
 
-<!-- relearn:generated v0.1.0 sha256=97d7709f7a02ba76e17ef9b83a9f3f0410ca12a3a1ff7fa7cbb80abd258bc20b rules=R:typestate-builder-for-required-fields -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=c8928a87959c84efae64c7450b1b45afa2694cbcb7f409e56548fcbcd7380508 rules=R:typestate-builder-for-required-fields -- DO NOT EDIT; regenerate with `relearn build` -->

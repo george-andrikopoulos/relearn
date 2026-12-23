@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Implement Send or Sync by hand only with the reason written down, because the compiler had refused for one [R:send-and-sync-are-claims]
 
+> Partly held by type:held_ffi::never_send + pack-detector:ast-grep[send-without-a-bound] + lint:clippy::non_send_fields_in_send_ty where the controls pack is installed; a raw pointer in a type that no such line covers, and a bound that is too weak is held by this instruction alone, and without the pack so is the whole rule.
+
 Raw pointers are neither `Send` nor `Sync`, so that whoever builds on one has to decide. The error is a
 question: may another thread use this, and drop it?
 
@@ -31,4 +33,4 @@ unsafe impl<T: Send> Send for Buffer<T> {}
 Failure-mode check, for each such `impl`: **two threads hold this at the same moment and both call every
 method: what goes wrong?**
 
-<!-- relearn:generated v0.1.0 sha256=3bb753c0d13596d843a49cb463426160972a793560498c0dbdcbb0657a2ec0c8 rules=R:send-and-sync-are-claims -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=bc07fc60116b6da61c875686f87679e04bdfe9eab151ea9adff3dd6c2d50d3f2 rules=R:send-and-sync-are-claims -- DO NOT EDIT; regenerate with `relearn build` -->

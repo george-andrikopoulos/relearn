@@ -1,0 +1,12 @@
+# R:xplat-fixtures
+id: host-path-in-a-test
+language: rust
+severity: error
+message: "R:xplat-fixtures - this path exists on one kind of machine: tempfile::tempdir(), or env!(\"CARGO_BIN_EXE_..\")"
+rule:
+  any: [ { kind: string_literal }, { kind: raw_string_literal } ]
+  regex: '^b?r?#*"(/tmp/|/home/|[A-Za-z]:\\|(\./)?target/(debug|release)/)'
+  inside:
+    kind: call_expression
+    stopBy: end
+    has: { field: function, regex: '(Command::new|fs::\w+|File::(open|create)|set_current_dir)$' }

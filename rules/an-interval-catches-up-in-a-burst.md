@@ -5,7 +5,7 @@ error_class = "Using `tokio::time::interval` with its default for polling, flush
 home = { kind = "domain", name = "tokio" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:clippy::disallowed_methods[tokio::time::interval,tokio::time::interval_at]", uncovered = "many instances that all call on the same second, and a `sleep` used as an interval", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the tokio set. With tokio 1.55, after a stall of 105 ms a 20 ms interval ticked five times within the same millisecond; with `Delay` and `Skip` it did not."
 +++
 

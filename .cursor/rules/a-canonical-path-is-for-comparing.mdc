@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Do not canonicalize a path that you will show, store or hand on [R:a-canonical-path-is-for-comparing]
 
+> Partly held by lint:clippy::disallowed_methods[R:a-canonical-path-is-for-comparing] where the controls pack is installed; a canonicalize that a crate wraps under a name of its own is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits starship 1a8aa96b; alacritty 7dc4062; wezterm 57b10ac0; bevy 920e77bc3, 9bcaad7b4; zed a51d23c93, 356954103; cargo d82b59696; nushell e925073e7, 5e7b65051; ruff 3d4b0559f; deno d5355821c; helix d04288e0 -- read 2026-12-23.
 
 ```rust
@@ -37,4 +39,4 @@ dropped, or does it go somewhere?**
 
 The test side of this is `[R:xplat-fixtures]`.
 
-<!-- relearn:generated v0.1.0 sha256=056f9f7ef8a9c13e125cbfe6c6f05a0fc42d56072c34431840f517b8cdc49c9e rules=R:a-canonical-path-is-for-comparing -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=a4720fedcf71d5235e2aec158277ab133b33a15d778b9bc6bcd88020f071ed86 rules=R:a-canonical-path-is-for-comparing -- DO NOT EDIT; regenerate with `relearn build` -->

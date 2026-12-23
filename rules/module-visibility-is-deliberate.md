@@ -5,7 +5,7 @@ error_class = "Marking items pub by reflex, so a crate's internal structure beco
 home = { kind = "domain", name = "rust" }
 created = "2026-08-24"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "compiler:rustc::unreachable_pub", uncovered = "a reachable `pub` that nobody chose", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: ported 2026-08-24 from the General Coding Rules of ~/.claude/CLAUDE.md, which state it in prose. Surfaced when the emitted Copilot artefact was audited against that pattern list and ten practices were found to have no rule in this library -- so they reached Claude through the always-on boot index and reached no other assistant at all. A practice that lives in one vendor's instruction layer only is the vendor lock this tool exists to remove."
 published_incident = "Codified from standing practice rather than mined from a failure. It surfaced in an audit of an emitted instruction artefact against the hand-written pattern list it was supposed to replace: ten practices were stated in that one hand-maintained layer and had no rule in the library, so they reached a single assistant and travelled to no other tool — which is the failure the library exists to prevent, arriving in the library's own contents. The practice: visibility is the only statement a compiler can check about what may still be changed freely. A public item is cheap to add and expensive to remove — once it is public the module cannot be reorganised and the helper written for one call site is a supported interface, none of which was decided."
 +++

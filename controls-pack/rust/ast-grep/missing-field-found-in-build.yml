@@ -1,0 +1,15 @@
+# R:typestate-builder-for-required-fields
+id: missing-field-found-in-build
+language: rust
+severity: error
+message: "R:typestate-builder-for-required-fields - a missing field is found at run time: give build() to the complete state only"
+rule:
+  any:
+    - pattern: self.$F.ok_or($$$)
+    - pattern: self.$F.ok_or_else($$$)
+    - pattern: self.$F.expect($$$)
+    - pattern: self.$F.unwrap()
+    - pattern: self.$F.take().ok_or($$$)
+    - pattern: self.$F.clone().ok_or($$$)
+    - pattern: self.$F.as_ref().ok_or($$$)
+  inside: { kind: function_item, stopBy: end, has: { field: name, regex: '^(try_)?(build|finish)$' } }

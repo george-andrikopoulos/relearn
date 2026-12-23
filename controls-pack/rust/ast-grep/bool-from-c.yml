@@ -1,0 +1,16 @@
+# R:a-foreign-type-states-its-layout. improper_ctypes accepts bool.
+id: bool-from-c
+language: rust
+severity: error
+message: "R:a-foreign-type-states-its-layout - any value but 0 and 1 is undefined behaviour on arrival: receive c_int or u8 and compare"
+rule:
+  any:
+    - kind: function_signature_item
+      has: { field: return_type, regex: '^bool$' }
+      inside: { kind: foreign_mod_item, stopBy: end }
+    - kind: parameter
+      has: { field: type, regex: '^bool$' }
+      inside: { kind: function_item, stopBy: end, has: { kind: function_modifiers, has: { kind: extern_modifier } } }
+    - kind: field_declaration
+      has: { field: type, regex: '^bool$' }
+      inside: { kind: struct_item, stopBy: end, follows: { stopBy: { not: { kind: attribute_item } }, kind: attribute_item, regex: 'repr\(C' } }

@@ -274,9 +274,17 @@ fn decode_hex(s: &str) -> Option<Vec<u8>> {
     if s.is_empty() || !s.len().is_multiple_of(2) {
         return None;
     }
-    (0..s.len())
-        .step_by(2)
-        .map(|i| u8::from_str_radix(&s[i..i + 2], 16).ok())
+    let nibble = |b: u8| {
+        char::from(b)
+            .to_digit(16)
+            .and_then(|d| u8::try_from(d).ok())
+    };
+    s.as_bytes()
+        .chunks_exact(2)
+        .map(|pair| match pair {
+            [high, low] => Some((nibble(*high)? << 4) | nibble(*low)?),
+            _ => None,
+        })
         .collect()
 }
 
@@ -297,6 +305,10 @@ mod tests {
         assert!(decode_hex("0").is_none());
         assert!(decode_hex("zz").is_none());
         assert!(decode_hex("").is_none());
+        // Four bytes, and byte 2 is inside the first character: this panicked.
+        assert!(decode_hex("\u{20ac}a").is_none());
+        // `from_str_radix` takes a sign, so this used to decode to 0x0f.
+        assert!(decode_hex("+f").is_none());
     }
 
     // The format's own shape: a list that cannot match anything is refused.

@@ -5,7 +5,7 @@ error_class = "Taking a green test run as evidence that unsafe code is sound, wh
 home = { kind = "domain", name = "unsafe-rust" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-detector:gates/unsafe-needs-miri.sh", uncovered = "an unsafe block that no Miri test reaches", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the unsafe Rust set. With Rust 1.96, five tests over unsafe code passed in a normal run; four of them held undefined behaviour, and Miri reported all four and none in the fifth."
 +++
 

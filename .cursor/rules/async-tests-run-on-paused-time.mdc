@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A test of timeouts and retries pauses the clock, and never sleeps for real [R:async-tests-run-on-paused-time]
 
+> Partly held by pack-detector:ast-grep[real-sleep-in-a-test] where the controls pack is installed; a real sleep in a test helper, and a race that one thread cannot show is held by this instruction alone, and without the pack so is the whole rule.
+
 ```rust
 #[tokio::test(start_paused = true)]
 async fn gives_up_after_the_limit() {
@@ -32,4 +34,4 @@ are waiting. The test is exact and takes no time. It needs tokio's `test-util` f
 Failure-mode check, for each test with a duration in it: **would it still pass on a machine ten times
 slower?**
 
-<!-- relearn:generated v0.1.0 sha256=31296e70cb471d7be76965ece3e300d9be648d27c1519bf579ec66979f7b0617 rules=R:async-tests-run-on-paused-time -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=08796bfc5087eefce0ebdef894a2386ffab09c8839b0b0d9f4c83b14e3326964 rules=R:async-tests-run-on-paused-time -- DO NOT EDIT; regenerate with `relearn build` -->

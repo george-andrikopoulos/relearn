@@ -5,7 +5,7 @@ error_class = "Awaiting a connection, a read, a database or another service with
 home = { kind = "domain", name = "tokio" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:clippy::disallowed_methods[R:every-outside-wait-has-a-deadline] + type:held::wait::Timed", uncovered = "limits that add up, and a client library that the ban does not list", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the tokio set. With tokio 1.55, a read from a peer that sent nothing was still waiting when a one-second limit ended it; the socket itself sets none."
 +++
 

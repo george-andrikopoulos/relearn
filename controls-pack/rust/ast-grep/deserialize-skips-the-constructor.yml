@@ -1,0 +1,28 @@
+# R:parse-dont-validate
+id: deserialize-skips-the-constructor
+language: rust
+severity: error
+message: "R:parse-dont-validate - the derived Deserialize builds $N without its constructor: add #[serde(try_from = \"..\")]"
+rule:
+  kind: struct_item
+  all:
+    - has: { field: name, pattern: $N }
+    - not: { regex: 'deserialize_with' }
+    - follows: { stopBy: { not: { any: [ { kind: attribute_item }, { kind: line_comment } ] } }, kind: attribute_item, regex: 'derive\(.*\bDeserialize\b' }
+    - not: { follows: { stopBy: { not: { any: [ { kind: attribute_item }, { kind: line_comment } ] } }, kind: attribute_item, regex: '(try_)?from' } }
+    # only where a constructor can refuse, and is not itself the way in through serde
+    - inside:
+        any: [ { kind: source_file }, { kind: declaration_list } ]
+        has:
+          kind: impl_item
+          all:
+            - has: { field: type, pattern: $N }
+            - not: { has: { field: trait, regex: '.' } }
+            - has:
+                field: body
+                has:
+                  kind: function_item
+                  all:
+                    - has: { field: name, regex: '^(new|try_new|parse|from_str)$' }
+                    - not: { has: { field: body, regex: 'serde|toml::|json|yaml|deserialize' } }
+                    - has: { field: return_type, regex: '^(\w+::)*(Result|Option)<Self' }

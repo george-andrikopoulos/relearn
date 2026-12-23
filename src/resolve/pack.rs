@@ -92,6 +92,8 @@ impl Language {
 /// one language, and the browser languages, which one toolchain reads.
 const LIBRARY_DOMAINS: &[(&str, &str)] = &[
     ("tokio", "rust"),
+    ("rust-std", "rust"),
+    ("go-service", "go"),
     ("unsafe-rust", "rust"),
     ("javascript", "web"),
     ("typescript", "web"),

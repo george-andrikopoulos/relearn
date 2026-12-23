@@ -6,7 +6,7 @@
 set -u
 cd "$(dirname "$0")" || exit 2
 export CARGO_NET_OFFLINE="${CARGO_NET_OFFLINE:-true}" RUSTUP_TOOLCHAIN="${RUSTUP_TOOLCHAIN:-1.100.1}" CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-2}"
-command -v "${PYTHON:=python3}" >/dev/null || { echo "UNCHECKED: no $PYTHON" >&2; exit 2; }
+"${PYTHON:=python3}" -c "" 2>/dev/null || { echo "UNCHECKED: $PYTHON does not run" >&2; exit 2; }
 command -v cargo >/dev/null || { echo "UNCHECKED: no cargo" >&2; exit 2; }
 if [ -z "${CARGO_TARGET_DIR:-}" ]; then
   made=$(mktemp -d) || exit 2

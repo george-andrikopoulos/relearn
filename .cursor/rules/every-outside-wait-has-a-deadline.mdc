@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Every wait on something outside the process has a deadline, set where the request begins [R:every-outside-wait-has-a-deadline]
 
+> Partly held by lint:clippy::disallowed_methods[R:every-outside-wait-has-a-deadline] + type:held::wait::Timed where the controls pack is installed; limits that add up, and a client library that the ban does not list is held by this instruction alone, and without the pack so is the whole rule.
+
 Tokio adds no deadline of its own. A peer that disappears without closing the connection leaves a read
 waiting until something else ends it, and nothing else may exist.
 
@@ -30,4 +32,4 @@ let answer = tokio::time::timeout(LOOKUP_LIMIT, client.lookup(id))
 Failure-mode check, for each call that leaves the process: **if no answer ever comes, which line gives
 up, and after how long?**
 
-<!-- relearn:generated v0.1.0 sha256=514457ef0ff5b6cf0b84bb3e6004c3ed83e462ccd76aa3a7ae042d00d2408ea6 rules=R:every-outside-wait-has-a-deadline -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=e7b378f7010aff0a22b9d3007c855b58cd8a0c0066d8629a6a59f837a1df18ab rules=R:every-outside-wait-has-a-deadline -- DO NOT EDIT; regenerate with `relearn build` -->

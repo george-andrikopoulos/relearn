@@ -41,6 +41,24 @@ serde_json = "1"
 # patterns are ASCII and matched as bytes (ARCHITECTURE decisions log, 2026-10-30).
 regex = { version = "1", default-features = false, features = ["std", "perf"] }
 
+# Chosen by running each lint over this repository on 2026-12-23. Every one of them
+# is clean here after the fixes that came with this table.
+[lints.rust]
+unused_must_use = "deny"            # R:must-use-on-consequential-returns
+unsafe_code = "forbid"
+unreachable_pub = "warn"            # R:module-visibility-is-deliberate
+
+[lints.clippy]
+unwrap_used = "deny"                # R:no-unwrap-in-production
+print_stdout = "warn"               # R:a-closed-pipe-is-a-normal-end
+allow_attributes_without_reason = "warn"
+must_use_candidate = "warn"         # R:must-use-on-consequential-returns
+derived_hash_with_manual_eq = "deny" # R:equality-is-one-contract
+derive_ord_xor_partial_ord = "deny" # R:equality-is-one-contract
+iter_over_hash_type = "warn"        # R:a-hash-map-has-no-order
+clone_on_ref_ptr = "warn"           # R:justify-every-clone
+ref_as_ptr = "warn"
+
 [dev-dependencies]
 # Property tests carry behavioural laws (rust-typedd hierarchy, tier 2).
 proptest = "1"

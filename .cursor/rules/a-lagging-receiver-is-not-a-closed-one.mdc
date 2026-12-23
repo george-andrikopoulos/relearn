@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Choose a channel by what happens when the reader falls behind, and handle each way that a receive ends [R:a-lagging-receiver-is-not-a-closed-one]
 
+> Partly held by lint:clippy::disallowed_methods[R:a-lagging-receiver-is-not-a-closed-one] + type:held::events::Events where the controls pack is installed; what the program does about the missed events is held by this instruction alone, and without the pack so is the whole rule.
+
 ```rust
 loop {
     match events.recv().await {
@@ -38,4 +40,4 @@ it, with no message, and the service goes on without it.
 Failure-mode check, for each `recv` loop: **which of its exits means that everything is finished, and
 which means that something went wrong?**
 
-<!-- relearn:generated v0.1.0 sha256=a8d755d4d256b13c912abca7344081811bf64cce5f9e86c0ffaad16fc0f2abf1 rules=R:a-lagging-receiver-is-not-a-closed-one -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=c80c4d5abbdd1c5cd2d7370459ddf36c2b1b971e9fd1d99ac06a8582e7c70312 rules=R:a-lagging-receiver-is-not-a-closed-one -- DO NOT EDIT; regenerate with `relearn build` -->

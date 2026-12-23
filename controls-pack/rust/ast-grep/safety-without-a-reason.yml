@@ -1,0 +1,9 @@
+# R:an-unsafe-block-states-its-proof. clippy::undocumented_unsafe_blocks accepts an empty comment.
+id: safety-without-a-reason
+language: rust
+severity: error
+message: "R:an-unsafe-block-states-its-proof - say which line made the condition true, and what keeps it so"
+rule:
+  kind: line_comment
+  regex: '(?i)^//\s*SAFETY:?\s*((this is |it is |is )?(safe|ok|okay|fine|valid|sound|trust me|todo|see above|above)\W*)?$'
+  not: { precedes: { kind: line_comment, not: { regex: '^//\s*$' } } }

@@ -5,7 +5,7 @@ error_class = "Calling `tokio::spawn` as a statement and dropping the `JoinHandl
 home = { kind = "domain", name = "tokio" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:clippy::disallowed_methods[R:a-spawned-task-has-an-owner] + type:held::tasks::Tasks", uncovered = "what the program does when a task ends", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the tokio set. With tokio 1.55, a spawned task that panicked after its handle was dropped left the program running as if nothing had happened, and dropping a `JoinSet` stopped its task at once."
 +++
 

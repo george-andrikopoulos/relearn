@@ -5,7 +5,7 @@ error_class = "Range-validating by parsing straight into the narrow target type,
 home = { kind = "domain", name = "rust" }
 created = "2026-07-22"
 origin = "mined"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:held::numbers::parse_in + pack-detector:ast-grep[narrow-parse]", uncovered = "a narrow parse whose type only inference knows", date = "2026-12-23" }
 incident = "Grouping task 01 (2026-07-22): 5/5 raw samples and 4/5 with skills loaded parsed into u16, so 70000 returned NotANumber; the declared OutOfRange variant was reachable only for 0. One sample documented the bug in its own rustdoc."
 published_incident = "A range check was written by parsing straight into the narrow target type, so an out-of-range value could not be represented long enough to be reported as out of range: the input returned not-a-number instead, and the declared out-of-range variant was reachable for almost nothing. Measured across repeated attempts at the same task, nearly every one made the same mistake, and one of them documented the resulting bug in its own generated documentation without noticing."
 +++

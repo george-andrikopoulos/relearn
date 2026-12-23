@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Tests over unsafe code run under Miri, because a passing test proves nothing about undefined behaviour [R:unsafe-code-runs-under-miri]
 
+> Partly held by pack-detector:gates/unsafe-needs-miri.sh where the controls pack is installed; an unsafe block that no Miri test reaches is held by this instruction alone, and without the pack so is the whole rule.
+
 ```bash
 rustup +nightly component add miri
 cargo +nightly miri test -p the-crate-with-unsafe
@@ -27,4 +29,4 @@ races and leaks. It sees only what a test executes.
 
 Failure-mode check: **which unsafe block does no Miri test execute?**
 
-<!-- relearn:generated v0.1.0 sha256=435f3abc8f568b260f88838a9d70ac149c2ac097af9701bf07a3dfa11f4e4a48 rules=R:unsafe-code-runs-under-miri -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=8659d7dac095aca453f26eb76baa91bef4b1ba30851f566a04756918eb1b9701 rules=R:unsafe-code-runs-under-miri -- DO NOT EDIT; regenerate with `relearn build` -->

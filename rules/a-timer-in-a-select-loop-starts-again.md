@@ -5,7 +5,7 @@ error_class = "Writing `_ = sleep(limit) =>` as a branch of a `select!` inside a
 home = { kind = "domain", name = "tokio" }
 created = "2026-12-21"
 origin = "codified"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-test:total-time-under-steady-traffic", uncovered = "a select loop without a test of its total time", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the tokio set. With tokio 1.55, a 50 ms `sleep` in a loop whose other branch fired every 10 ms had not fired after 300 ms; the same `sleep` pinned outside the loop did."
 +++
 

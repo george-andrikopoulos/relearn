@@ -6,7 +6,7 @@ home = { kind = "domain", name = "unsafe-rust" }
 created = "2026-12-21"
 origin = "codified"
 source = "Commits git2-rs 262be4b, c01c276; rust-openssl ca248739, cc268677 -- read 2026-12-23, for what was added that day; the lint run with rustc 1.100.1"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:clippy::disallowed_methods[R:a-c-string-outlives-its-pointer] + type:held_ffi::call::with_c_str + compiler:rustc::dangling_pointers_from_temporaries", uncovered = "a C function that keeps the pointer after the call", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the unsafe Rust set. With Rust 1.96 the compiler warned that the temporary `CString` was dropped at the end of the statement, and `CString::new(\"a\\0b\")` returned an error."
 +++
 

@@ -1,0 +1,16 @@
+# R:private-fields-only, R:unsafe-stays-behind-a-safe-type. #[repr(C)] is a layout and not a domain type.
+id: public-field
+language: rust
+severity: error
+message: "R:private-fields-only - whoever can write this field can break what the constructor checked"
+rule:
+  any:
+    - kind: field_declaration
+      has: { kind: visibility_modifier }
+    - kind: ordered_field_declaration_list
+      has: { kind: visibility_modifier }
+  not:
+    inside:
+      kind: struct_item
+      stopBy: end
+      follows: { stopBy: { not: { kind: attribute_item } }, kind: attribute_item, regex: 'repr\((C|transparent|packed)' }

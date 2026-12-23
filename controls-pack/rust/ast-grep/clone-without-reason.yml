@@ -1,0 +1,22 @@
+# R:justify-every-clone. Arc::clone(&x) is not reported: the form itself says that only a count goes up.
+id: clone-without-reason
+language: rust
+severity: error
+message: "R:justify-every-clone - say on this line or the line above why a second copy is needed, or borrow"
+rule:
+  pattern: $X.clone()
+  not:
+    any:
+      # a comment above the statement, or behind it
+      - inside:
+          stopBy: { kind: block }
+          any:
+            - follows: { kind: line_comment, regex: '^// ' }
+            - precedes: { kind: line_comment, regex: '^// ' }
+      - inside:
+          stopBy: end
+          any:
+            - kind: mod_item
+              follows: { stopBy: { not: { kind: attribute_item } }, kind: attribute_item, regex: 'cfg\(test\)' }
+            - kind: function_item
+              follows: { stopBy: { not: { kind: attribute_item } }, kind: attribute_item, regex: 'test' }

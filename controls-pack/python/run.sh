@@ -4,7 +4,7 @@
 set -u
 cd "$(dirname "$0")" || exit 2
 export PYTHONDONTWRITEBYTECODE=1 HYPOTHESIS_STORAGE_DIRECTORY="${TMPDIR:-/tmp}/hypothesis"
-command -v "${PYTHON:=python3}" >/dev/null || { echo "UNCHECKED: no $PYTHON" >&2; exit 2; }
+"${PYTHON:=python3}" -c "" 2>/dev/null || { echo "UNCHECKED: $PYTHON does not run" >&2; exit 2; }
 "$PYTHON" check_cases.py
 cases=$?
 [ "$cases" -le 1 ] || exit 2
