@@ -78,12 +78,7 @@ const SAME_TOOL: &[&[&str]] = &[
         "eslint.config.mts",
     ],
     &[".shellcheckrc", "shellcheckrc"],
-    &[
-        "pom.xml",
-        "build.gradle",
-        "build.gradle.kts",
-        ".mvn/jvm.config",
-    ],
+    &["pom.xml", "build.gradle", "build.gradle.kts"],
 ];
 
 /// The Cargo manifest, whose `[lints]` tables are read as tables.

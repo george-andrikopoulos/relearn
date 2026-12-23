@@ -48,7 +48,8 @@ run_folder() {
         2) verdict=UNCHECKED; return ;;
         *) verdict="run.sh exited $rc"; return ;;
     esac
-    while IFS=$'\t' read -r tag rest; do
+    # The second test keeps a last line that has no newline.
+    while IFS=$'\t' read -r tag rest || [ -n "$tag" ]; do
         tag=${tag#R:}
         case "$tag" in tag | "") continue ;; esac
         grep -qE "(^|[^a-z0-9-])$tag([^a-z0-9-]|\$)" "$log" || missing="$missing $tag"
@@ -120,6 +121,7 @@ self_test() {
     folder missing-tool 'echo "R:one"; echo "two"; exit 2'
     folder disagrees 'echo "R:one"; echo "two"; exit 1'
     folder forgets 'echo "R:one ok"; echo "two-more ok"'
+    folder no-newline 'echo "one ok"'
     folder no-runner ''
     rm -f -- "$tmp/no-runner/lang/run.sh"
     mkdir -p "$tmp/empty"
@@ -130,6 +132,8 @@ self_test() {
     cp "$tmp/missing-tool/lang/"* "$tmp/mixed/other/"
 
     # The refusals first: a runner that cannot fail proves nothing.
+    printf 'tag\tkind\none\tlint\nthree\tlint' > "$tmp/no-newline/lang/controls.tsv"
+    expect no-newline 1 "printed no line for: three"
     expect disagrees 1 "FAIL: lang"
     expect forgets 1 "printed no line for: two"
     expect no-runner 1 "no run.sh"
@@ -140,7 +144,7 @@ self_test() {
     expect named 0 "PROVED on its cases: lang"
 
     [ "$bad" -eq 0 ] || return 1
-    echo "controls-pack self-test ok: 4 refused, 3 unchecked, 1 proved."
+    echo "controls-pack self-test ok: 5 refused, 3 unchecked, 1 proved."
 }
 
 # Git exports GIT_DIR to a hook run from a linked worktree, and `git -C` below
