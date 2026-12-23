@@ -23,7 +23,9 @@ mod probe;
 use crate::rule::{
     DroppableCache, EditableRule, ParseError, PulledRule, RuleTag, parse_document, to_document,
 };
-pub use controls::{ControlReadError, read_control_map, read_settings, snapshot};
+pub use controls::{
+    ControlReadError, read_control_map, read_controls_pack, read_project, read_settings, snapshot,
+};
 pub use loadset::{Ancestors, LoadSetReadError, discover_load_set};
 pub use probe::{ProbeReadError, read_text as read_probe_text, workspace_change};
 

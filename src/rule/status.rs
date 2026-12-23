@@ -110,8 +110,10 @@ pub enum InstructionReliance {
     /// `Partial`: named controls hold part of the class and prose holds the
     /// rest, so the layer's absence costs the uncovered part.
     Shared,
-    /// `Graduated`: a named control claims the whole class and still fires
-    /// whether or not the layer loads. The instruction tunes generation before
+    /// `Graduated` on a control that runs where the rule says: it claims the
+    /// whole class and still fires whether or not the layer loads. (On controls
+    /// from the pack alone a graduated rule is `Shared`: a project without the
+    /// pack has the instruction and nothing else.) The instruction tunes generation before
     /// the fact; the control catches after it.
     Backstop,
     /// `Attic`: withdrawn guidance, which `Emittability` already keeps out of
@@ -275,6 +277,9 @@ impl Status {
     pub fn prose_coverage(&self) -> ProseCoverage {
         match self {
             Status::Active | Status::Partial { .. } => ProseCoverage::Holds,
+            // Held by the pack alone, the prose is still the only control in
+            // every project that has not installed it.
+            Status::Graduated { to, .. } if to.are_all_from_pack() => ProseCoverage::Holds,
             Status::Graduated { .. } | Status::Attic { .. } => ProseCoverage::None,
         }
     }
@@ -292,6 +297,7 @@ impl Status {
         match self {
             Status::Active => InstructionReliance::Sole,
             Status::Partial { .. } => InstructionReliance::Shared,
+            Status::Graduated { to, .. } if to.are_all_from_pack() => InstructionReliance::Shared,
             Status::Graduated { .. } => InstructionReliance::Backstop,
             Status::Attic { .. } => InstructionReliance::Withdrawn,
         }
@@ -305,11 +311,30 @@ impl Status {
     /// prose failed, never that the named control lied, because the control never
     /// claimed that ground. Reporting it as a lying artefact would fail CI for
     /// doing the honest thing.
+    ///
+    /// `None` too for a graduation that names only controls from the pack: they
+    /// claim the class where they are installed, and a recurrence does not say
+    /// that they were, so it is no evidence against them.
     #[must_use]
     pub fn whole_class_claim(&self) -> Option<(&Controls, &Date)> {
         match self {
+            Status::Graduated { to, .. } if to.are_all_from_pack() => None,
             Status::Graduated { to, date } => Some((to, date)),
             Status::Active | Status::Partial { .. } | Status::Attic { .. } => None,
+        }
+    }
+
+    /// The controls of a graduation that names controls from the pack and no
+    /// other: a claim on the whole class that holds only where the pack is
+    /// installed.
+    #[must_use]
+    pub fn graduated_on_the_pack_alone(&self) -> Option<&Controls> {
+        match self {
+            Status::Graduated { to, .. } if to.are_all_from_pack() => Some(to),
+            Status::Active
+            | Status::Partial { .. }
+            | Status::Graduated { .. }
+            | Status::Attic { .. } => None,
         }
     }
 
@@ -424,6 +449,21 @@ mod tests {
     fn graduated_claims_the_whole_class() {
         let status = Status::graduated("hook:a-hook", date()).expect("non-empty destination");
         assert!(status.whole_class_claim().is_some());
+    }
+
+    #[test]
+    fn a_graduation_on_the_pack_alone_leaves_the_prose_holding_and_claims_nothing() {
+        // Elsewhere than in a project with the pack, the text is all there is.
+        let pack = Status::graduated("lint:clippy::unwrap_used", date()).expect("a control");
+        assert_eq!(pack.prose_coverage(), ProseCoverage::Holds);
+        assert_eq!(pack.instruction_reliance(), InstructionReliance::Shared);
+        assert!(pack.whole_class_claim().is_none());
+        assert_eq!(pack.emittability(), Emittability::Emit);
+        // Beside a control that runs where the rule says, the claim stands.
+        let both = Status::graduated("hook:h + lint:clippy::unwrap_used", date()).expect("two");
+        assert_eq!(both.prose_coverage(), ProseCoverage::None);
+        assert_eq!(both.instruction_reliance(), InstructionReliance::Backstop);
+        assert!(both.whole_class_claim().is_some());
     }
 
     #[test]

@@ -104,6 +104,11 @@ fn arb_authority() -> impl Strategy<Value = Authority> {
 fn arb_destination() -> impl Strategy<Value = String> {
     let kind = prop_oneof![
         Just("type"),
+        Just("compiler"),
+        Just("lint"),
+        Just("pack-property"),
+        Just("pack-test"),
+        Just("pack-detector"),
         Just("property"),
         Just("test"),
         Just("gate"),
@@ -171,6 +176,16 @@ fn arb_rule(tag_body: String) -> impl Strategy<Value = Rule> {
                 origin,
                 authority,
             )| {
+                // The parser refuses a graduation on the pack alone in a home
+                // wider than one language, so no such rule is generated.
+                let home = match &status {
+                    Status::Graduated { to, .. }
+                        if to.are_all_from_pack() && !home.may_be_one_language() =>
+                    {
+                        Home::domain("rust").expect("non-empty domain")
+                    }
+                    _ => home,
+                };
                 Rule::new(
                     RuleTag::parse(format!("R:{tag_body}")).expect("valid tag"),
                     Title::parse(title).expect("non-empty title"),
@@ -793,6 +808,48 @@ proptest! {
                         tag.as_str(),
                         file.path().as_str()
                     );
+                }
+            }
+        }
+    }
+
+    /// **A control from the controls pack never costs a rule its text.** Whether
+    /// a project installed the pack cannot be seen from here, so for any library
+    /// every rule that names one, graduated ones included, is still written into
+    /// every format with its body, and every mention of the control carries the
+    /// condition it holds under.
+    #[test]
+    fn a_pack_control_never_costs_a_rule_its_text(lib in arb_library_mixed()) {
+        let outputs = [
+            emit::claude::emit(&lib),
+            emit::cursor::emit(&lib),
+            emit::copilot::emit(&lib),
+            emit::copilot_paths::emit(&lib),
+            emit::agents::emit(&lib),
+            every_rules_layer(&lib),
+        ];
+        for rule in lib.rules() {
+            let Some(controls) = rule.status().named_controls() else { continue };
+            let (_, pack) = controls.by_reach();
+            if pack.is_empty() {
+                continue;
+            }
+            for (at, files) in outputs.iter().enumerate() {
+                let mut file = files.iter().filter(|f| f.sources().contains(rule.tag())).peekable();
+                // The rules layer holds no global or organisation home for any
+                // rule; every other format must have written this one somewhere.
+                let is_rules_layer = at == outputs.len() - 1;
+                prop_assert!(is_rules_layer || file.peek().is_some(), "{} was not emitted", rule.tag());
+                for f in file {
+                    prop_assert!(f.contents().contains(rule.body().as_str()));
+                    for control in &pack {
+                        let name = control.to_string();
+                        let says = f
+                            .contents()
+                            .lines()
+                            .any(|l| l.starts_with("> ") && l.contains(&name) && l.contains("where the controls pack is installed"));
+                        prop_assert!(says, "{name} is named without its condition in {}", f.path().as_str());
+                    }
                 }
             }
         }

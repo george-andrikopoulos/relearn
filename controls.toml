@@ -22,12 +22,24 @@
 #   gate      -> `path` is the script, `invoked_by` the file that runs it, or a
 #                chain of files, entry point first, each running the next; and
 #                optionally `function`, a shell function inside the script.
-#   type      -> no resolver; leave unmapped, and it reads UNCHECKABLE.
+#   type, compiler, lint, pack-property, pack-test, pack-detector
+#             -> never an entry here. A control from the controls pack is placed
+#                by its row in <pack>/<language>/controls.tsv; `[pack]` below says
+#                only where the pack is and what runs it. Wired: the row names the
+#                rule, its hit and clean cases and the file a project copies are
+#                there, and each link from the first of `invoked_by` to a folder's
+#                own run.sh names the next. That proves the control on its cases,
+#                never that a project installed it (`relearn installed` reads that).
 #
 # `relearn controls` fails when a rule names a control this file does not place
 # (UNMAPPED) and when this file places one no rule names (STALE_MAP_ENTRY).
 
 here = "relearn"
+
+[pack]
+path = "controls-pack"
+runner = "scripts/controls-pack.sh"
+invoked_by = [".githooks/pre-push", "scripts/check.sh"]
 
 # --- this repository -------------------------------------------------------
 

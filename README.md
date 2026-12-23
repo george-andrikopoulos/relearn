@@ -151,7 +151,7 @@ A rule's `status` records how far it has been pushed from words towards a check:
 |---|---|---|
 | `active` | prose alone | emitted |
 | `partial` | a named control holds part of it, and `uncovered` names the rest | emitted, with "Partly enforced by …" |
-| `graduated` | a named control holds all of it | emitted, with "Also enforced by …" |
+| `graduated` | a named control holds all of it | emitted, with "Also enforced by …", or "Held by … where the controls pack is installed" |
 | `attic` | retired | not emitted; kept so `lint` can flag references to it |
 
 | Command | What it does |
@@ -160,11 +160,12 @@ A rule's `status` records how far it has been pushed from words towards a check:
 | `build` · `verify` | compile to each target, and prove the committed output matches the rules |
 | `lint` | advisory findings: overlaps, dangling references, unheld recurrences, graduation candidates |
 | `controls` | resolve every control a rule names: does it exist, and does anything run it? |
+| `installed` | which controls of the controls pack a project's configuration switches on, and which are missing |
 | `budget` · `loads` | what a Claude Code session loads at start, and what it actually loaded over time |
 | `probe` | judge sessions that replay a rule's error class, with the rule loaded and without it |
 | `contribute` · `pull` · `adopt` · `report` · `aggregate` | optional sharing between installs through a common directory |
 
-The repository also commits ready-to-install packs, each with its own README: [`claude-pack/`](claude-pack/) (skills, for Claude Code and claude.ai), [`copilot-pack/`](copilot-pack/), [`rules-pack/`](rules-pack/) (user-level Claude rules), [`hooks-pack/`](hooks-pack/) (Claude Code hooks), [`repo-pack/`](repo-pack/) (git gates) and [`load-log-pack/`](load-log-pack/) (the load-logging hook).
+The repository also commits ready-to-install packs, each with its own README: [`claude-pack/`](claude-pack/) (skills, for Claude Code and claude.ai), [`copilot-pack/`](copilot-pack/), [`rules-pack/`](rules-pack/) (user-level Claude rules), [`hooks-pack/`](hooks-pack/) (Claude Code hooks), [`repo-pack/`](repo-pack/) (git gates), [`controls-pack/`](controls-pack/) (lints, compiler flags, types and tests to copy into a project, each with the cases that prove it) and [`load-log-pack/`](load-log-pack/) (the load-logging hook).
 
 A real rule set lives in [`rules/`](rules/). It spans a global layer, language and discipline domains (`rust`, `java`, `python`, `pyo3`, `javascript`, `typescript`, `go`, `rattle`, `shell`, `sql`, `html`, `tokio`, `http-api`, `unsafe-rust`, `ebpf`, `kernel-module`, `low-latency`, `shared-state`, `input-output`, `iam`, `disclosure`, `agent-tooling`, `project-files`, `prose`) and several project homes. Run `relearn check` for its current size. A count written here would go stale ([`R:doc-currency`](rules/doc-currency.md)).
 

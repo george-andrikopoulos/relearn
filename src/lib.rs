@@ -29,6 +29,7 @@ pub mod cli;
 pub mod contribute;
 pub mod emit;
 pub mod fsio;
+pub mod installed;
 pub mod library;
 pub mod lint;
 pub mod loadlog;

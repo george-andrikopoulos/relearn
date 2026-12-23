@@ -46,6 +46,13 @@ pub enum ParseError {
 
     #[error("field `status`: {0}")]
     Status(#[from] StatusError),
+    /// A graduation that names only controls from the controls pack, on a rule
+    /// whose home is wider than one language. A folder of the pack holds one
+    /// language, so the claim that the class is wholly held cannot be true.
+    #[error(
+        "field `status`: `{0}` comes from the controls pack, which holds one language, and this rule's home is wider than that; write `partial` and name the rest in `uncovered`"
+    )]
+    PackCannotHoldTheWholeHome(String),
     /// A date field held an out-of-range or malformed value.
     #[error("field `{field}`: {source}")]
     Date {
@@ -305,6 +312,11 @@ impl RawRule {
         let source = self.source.map(SourceArtefact::parse).transpose()?;
         let origin = Origin::parse(&self.origin, approval, source)?;
         let status = self.status.into_status()?;
+        if let Some(to) = status.graduated_on_the_pack_alone()
+            && !home.may_be_one_language()
+        {
+            return Err(ParseError::PackCannotHoldTheWholeHome(to.to_string()));
+        }
         let body = Body::parse(body)?;
         // Collected with `?`, not filtered: a malformed recurrence stops the
         // build like any other field. A recurrence silently dropped is the
@@ -692,6 +704,28 @@ Parse into a type wide enough to represent the out-of-range value.
         // Replace the "Body." trailer with whitespace only.
         doc = doc.replace("\n\nBody.\n", "\n\n   \n");
         assert!(matches!(parse_document(&doc), Err(ParseError::Text(_))));
+    }
+
+    #[test]
+    fn a_pack_control_cannot_graduate_a_rule_wider_than_one_language() {
+        let in_every_home = |to: &str| {
+            with_field(
+                "status",
+                &format!("{{ kind = \"graduated\", to = \"{to}\", date = \"2026-12-23\" }}"),
+            )
+        };
+        let everywhere = in_every_home("lint:clippy::unwrap_used");
+        assert!(matches!(
+            parse_document(&everywhere),
+            Err(ParseError::PackCannotHoldTheWholeHome(_))
+        ));
+        let in_rust = everywhere.replace(
+            "{ kind = \"global\" }",
+            "{ kind = \"domain\", name = \"rust\" }",
+        );
+        assert!(parse_document(&in_rust).is_ok());
+        // A control that runs where the rule says still can, everywhere.
+        assert!(parse_document(&in_every_home("hook:h + lint:x")).is_ok());
     }
 
     #[test]

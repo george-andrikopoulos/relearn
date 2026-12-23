@@ -29,7 +29,7 @@ pub mod load_log;
 pub mod repo;
 
 use crate::library::{Library, Validated};
-use crate::rule::{Emittability, Home, Rule, RuleTag, ScopeTag, Status};
+use crate::rule::{Control, Controls, Emittability, Home, Rule, RuleTag, ScopeTag, Status};
 
 /// A path relative to the output root, in portable forward-slash form. Built
 /// only from known-safe segments inside this crate (`pub(crate)` constructor),
@@ -313,7 +313,7 @@ impl LoadSemantics {
 /// the rule then reaches the assistant by description, never blanket-applied.
 /// Language knowledge lives here so every target that scopes by language reads
 /// one table.
-fn domain_globs(name: &str) -> Vec<String> {
+pub(crate) fn domain_globs(name: &str) -> Vec<String> {
     let patterns: &[&str] = match name.to_ascii_lowercase().as_str() {
         "rust" => &["**/*.rs"],
         "python" | "py" => &["**/*.py"],
@@ -406,13 +406,66 @@ pub(crate) fn emittable(library: &Library<Validated>) -> Vec<&Rule> {
 #[must_use]
 pub(crate) fn enforcement_note(rule: &Rule) -> Option<String> {
     match rule.status() {
-        Status::Graduated { to, .. } => Some(format!("> Also enforced by {to}.\n\n")),
-        Status::Partial { by, uncovered, .. } => Some(format!(
-            "> Partly enforced by {}; {} is held by this instruction alone.\n\n",
-            by,
-            uncovered.as_str()
-        )),
+        Status::Graduated { to, .. } => Some(match by_reach(to) {
+            Reached::Here(here) => format!("> Also enforced by {here}.\n\n"),
+            Reached::Pack(pack) => format!(
+                "> Held by {pack} {WHERE_INSTALLED}; elsewhere by this instruction alone.\n\n"
+            ),
+            Reached::Both { here, pack } => {
+                format!("> Also enforced by {here}, and by {pack} {WHERE_INSTALLED}.\n\n")
+            }
+        }),
+        Status::Partial { by, uncovered, .. } => {
+            let rest = uncovered.as_str();
+            Some(match by_reach(by) {
+                Reached::Here(here) => format!(
+                    "> Partly enforced by {here}; {rest} is held by this instruction alone.\n\n"
+                ),
+                Reached::Pack(pack) => format!(
+                    "> Partly held by {pack} {WHERE_INSTALLED}; {rest} is held by this instruction alone, and without the pack so is the whole rule.\n\n"
+                ),
+                Reached::Both { here, pack } => format!(
+                    "> Partly enforced by {here}, and by {pack} {WHERE_INSTALLED}; {rest} is held by this instruction alone.\n\n"
+                ),
+            })
+        }
         Status::Active | Status::Attic { .. } => None,
+    }
+}
+
+/// The condition every note puts on a control from the pack. relearn proves such
+/// a control on its cases and cannot see whether the project the reader is in
+/// switched it on, so no note may leave the condition out (decision 2026-12-23).
+const WHERE_INSTALLED: &str = "where the controls pack is installed";
+
+/// A destination's controls as text, split by where they run. `Controls` is
+/// never empty, so "neither" is not a case.
+enum Reached {
+    /// Every control runs where the rule says.
+    Here(String),
+    /// Every control comes from the pack.
+    Pack(String),
+    /// Some of each.
+    Both { here: String, pack: String },
+}
+
+fn by_reach(controls: &Controls) -> Reached {
+    let join = |list: Vec<&Control>| {
+        list.iter()
+            .map(ToString::to_string)
+            .collect::<Vec<_>>()
+            .join(" + ")
+    };
+    let (here, pack) = controls.by_reach();
+    if pack.is_empty() {
+        Reached::Here(join(here))
+    } else if here.is_empty() {
+        Reached::Pack(join(pack))
+    } else {
+        Reached::Both {
+            here: join(here),
+            pack: join(pack),
+        }
     }
 }
 
@@ -617,6 +670,34 @@ mod tests {
         assert!(
             !note.contains("Also enforced by"),
             "a partial graduation must never render as a full one"
+        );
+    }
+
+    #[test]
+    fn a_control_from_the_pack_is_always_named_with_its_condition() {
+        // relearn cannot see whether the reader's project installed the pack.
+        // A note that names the control and not the condition would be the
+        // reader's reason to stop looking.
+        let date = || Date::parse("2026-12-23").expect("valid date");
+        let note = |status| enforcement_note(&rule_with_status("R:p", status)).expect("a note");
+        let graduated = |to: &str| note(Status::graduated(to, date()).expect("controls"));
+        let partial = |by: &str| note(Status::partial(by, "the rest", date()).expect("controls"));
+
+        assert_eq!(
+            graduated("lint:clippy::x"),
+            "> Held by lint:clippy::x where the controls pack is installed; elsewhere by this instruction alone.\n\n"
+        );
+        assert_eq!(
+            graduated("hook:h + lint:clippy::x"),
+            "> Also enforced by hook:h, and by lint:clippy::x where the controls pack is installed.\n\n"
+        );
+        assert_eq!(
+            partial("lint:clippy::x + pack-test:t"),
+            "> Partly held by lint:clippy::x + pack-test:t where the controls pack is installed; the rest is held by this instruction alone, and without the pack so is the whole rule.\n\n"
+        );
+        assert_eq!(
+            partial("lint:clippy::x + hook:h"),
+            "> Partly enforced by hook:h, and by lint:clippy::x where the controls pack is installed; the rest is held by this instruction alone.\n\n"
         );
     }
 

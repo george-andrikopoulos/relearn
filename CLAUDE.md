@@ -111,6 +111,12 @@ It is the reference implementation of the error loop described in *Tuning the St
   corpus both ways: an unplaced control and a stale entry both fail. It is not in bare `verify`,
   because the push gate must not depend on what is cloned beside this repository; its in-tree half
   is a `cargo test`.
+- **A control from `controls-pack/` is proved here and installed elsewhere.** Such a control is
+  `ControlKind::Pack`: `type:`, `compiler:`, `lint:`, `pack-property:`, `pack-test:` or
+  `pack-detector:`. Its one home is its row in `controls-pack/<language>/controls.tsv`. relearn cannot
+  see the reader's project, so every emitted mention says "where the controls pack is installed", and a
+  rule graduated on the pack alone keeps its text and is still held by it. `WHOLE` agrees with
+  `graduated` and `PART` with `partial`, or `controls` exits 1.
 - **A detector is proved where it is defined, and installed by a person.** A rule's `[[detector]]`
   tables are its mechanical control, and the rule is their only source: `relearn build --targets
   hooks` compiles each Claude Code one into a hook script (a whole-file `sections` one also runs
@@ -159,11 +165,9 @@ cargo clippy -- -D warnings
 cargo clippy --lib --no-default-features -- -D warnings   # the library as agent-ai builds it (no `cli`)
 cargo fmt --check
 
-# The local gate: every stage hosted CI used to run (fmt, clippy, test, the three
-# verifies, lint --deny error, the money scan), plus the pack-sync reminder's
-# self-test, the loader-constants check, the hook-pack fixtures, the probe self-test
-# and the load budget. Run by
-# .githooks/pre-push on every push. Ends with one PASS/FAIL line.
+# The local gate: fmt, clippy, test, every verify, lint --deny error, every pack's
+# cases, every script's self-test, the load budget. Run by .githooks/pre-push on
+# every push. Ends with one PASS/FAIL line, and names what was UNCHECKED.
 bash scripts/check.sh
 
 bash scripts/verify-dependencies.sh   # the dependency gate alone (a door onto `cargo test`)
@@ -173,6 +177,8 @@ bash scripts/verify-dependencies.sh   # the dependency gate alone (a door onto `
 # source, not this tree — copy the script and its fixtures into that repository.
 bash scripts/no-float-money.sh [ROOT ...]   # 0 clean / 1 hit / 2 disarmed
 bash scripts/no-float-money.sh --self-test  # the detector's own probe, both directions
+
+bash scripts/controls-pack.sh [language ...]   # every pack case: 0 proved / 1 not / 2 UNCHECKED
 
 # Nothing refreshes the claude.ai account copies of the skills (uploaded by hand as .skill bundles in the Claude app)
 # or the user-level domain layers (copied by hand into ~/.claude/rules/). After its gates
@@ -245,6 +251,10 @@ relearn loads --log <load-log.jsonl> --since YYYY-MM-DD [--until YYYY-MM-DD]
 # Not part of bare `verify`: most controls live in other repositories.
 relearn controls --root stochos-lab=<path> --root design-architecture-tool=<path> \
                  --settings <claude settings.json>
+
+# Which pack controls a project's configuration switches on. Read-only.
+# 0 all ON / 1 any MISSING or OFF / 2 the rest NAMED, COPIED or DEFAULT
+relearn installed --project <dir> [--pack controls-pack] [--language rust]
 
 # Probes: replay a rule's error class with its home layer and without it.
 # The relearn half is read-only and pure; the script is the only model caller.
@@ -324,18 +334,19 @@ Before writing an incident, ask: **which repository's detector covers the file I
 - `hooks-pack/` — the `hooks` target's emission: one bash + `jq` Claude Code `PreToolUse` script per detector, a `test-detectors.sh` runner and a `settings-snippet.md`, with a README, not generated, whose script table `tests/pack_counts.rs` reads back, including the `Install` cell that marks a detector on an `active` rule as a `draft` the install steps never copy. Rebuild with `relearn build --targets hooks --out hooks-pack`; `scripts/check.sh` verifies it and runs the runner. It installs into `~/.claude/hooks/relearn/` by hand, beside any hook it did not generate and never over one.
 - `tests/probes/<tag-body>/` — one directory per rule carrying a `[probe]`: the synthetic `workspace/` a session starts in, `cases/held` and `cases/violated` (a transcript for `trace`, a final workspace for `diff` and `run`), and `check.sh` for a `run` checker. Fixtures are synthetic and pinned LF. `tests/probe_corpus.rs` holds the shape; `probe-run.sh --self-test` holds the verdicts.
 - `repo-pack/` — the explicit-only `repo` target's emission: one bash script per **repository gate** (a `[[detector]]` whose event is `repository-gate`), which collects records from a checkout with `git` and judges them in `awk`; `gates/relearn-pre-commit.sh`, every `git-pre-commit` detector in one dispatcher over the index; plus `gates/test-gates.sh`. A README, not generated, holds two tables, gates and commit-time detectors, that `tests/repo_gates.rs` and `tests/pre_commit.rs` read back. Rebuild with `relearn build --targets repo --out repo-pack`. `scripts/check.sh` verifies it, runs the runner over the synthetic checkouts in `tests/gates/<name>/{hit,clean}`, and runs the eol gate over this repository. Copied into a consuming repository by a person, never installed by relearn.
+- `controls-pack/` — lints, compiler flags, types and tests a project copies, one folder per language, each with its cases, `run.sh` and `controls.tsv`. Written by hand, never generated; its README is the format. A row is an offer until a status names it.
 - `load-log-pack/` — the explicit-only `load-log` target's emission: a hook logging every skill and instruction-file load to a local file, its fixture runner and settings snippet, and a README, not generated, saying what it cannot see. Rebuild with `relearn build --targets load-log --out load-log-pack`; `scripts/check.sh` verifies it and runs the runner. Installed by hand, never by relearn. `relearn loads --log <file> --since <date>` reads what it wrote.
-- `docs/manual.md` — the user manual: install, a first rule with real output, the rule-file reference, every target and command, detectors, probes, sharing, CI, exit codes and troubleshooting. Its rule samples are parsed by `tests/doc_samples.rs`. The README is the front page and links here for everything beyond the quick start.
-- `docs/adopting-relearn.md` — the adoption guide. Its premise: relearn is writing code with the rules already loaded, so each rule makes one bad practice less likely and the prompts only say *what*, never *how*. **Nobody copies rules into a project: the library is installed once per machine or account, and the model chooses the rules that apply** and names them by tag; a project carries only its own rules, written by the model with `relearn new`. **Choosing is not loading:** `global` and `domain-project-files` are skills, which load only when the model opens them, so the `CLAUDE.md` the model writes records its chosen layers and tells every session to open those skills — a pointer, never rule text. A **new project** is four prompts: describe it, the model chooses the rules, write the five documents, approve the milestones. An **existing project** is four prompts, one standing document each, in dependency order: the model chooses the rules and writes `ARCHITECTURE.md`, then `FEATURES.md`, `TODO.md`, then `CLAUDE.md`, which summarises the rest; its own conventions become project rules afterwards. Each prompt carries Expect and Check. Both end in milestones, worked one sub-task at a time under the definition of done. Its command outputs are real; its rule sample is parsed by `tests/doc_samples.rs`.
-- `docs/img/` — the README's three diagrams (`hero`, `new-project`, `error-loop`), hand-drawn SVG with an opaque panel and an in-file `prefers-color-scheme` palette. Not Mermaid, by George's call; GitHub strips inline `<svg>`, so they are image files. Nothing generates them; `tests/doc_diagrams.rs` reads their drawn text against the adoption guide (the new-project steps and their order, the five documents, the control ladder).
-- `docs/must-load-placement.md` — a dated snapshot: rules expensive to miss whose home loads on request or on read, with a recommendation each.
-- `docs/graduation-review-2026-11-02.md` — a dated decision sheet: every drafted detector, gate and ADOPT-EXISTING proposal with its fixture and real-code evidence and a recommendation, for George to answer per row.
+- `docs/manual.md` — the user manual: install, a first rule with real output, the rule-file reference, every target and command, detectors, probes, sharing, CI, exit codes and troubleshooting. Its rule samples are parsed by `tests/doc_samples.rs`. The README links here beyond the quick start.
+- `docs/adopting-relearn.md` — the adoption guide. Its premise: relearn is writing code with the rules already loaded, so the prompts only say *what*, never *how*. **Nobody copies rules into a project: the library is installed once per machine or account, and the model chooses the rules that apply** and names them by tag; a project carries only its own rules, written with `relearn new`. **Choosing is not loading:** `global` and `domain-project-files` are skills, which load only when opened, so the `CLAUDE.md` the model writes tells every session to open its chosen skills — a pointer, never rule text. A **new project** and an **existing project** are four prompts each, with Expect and Check, and both end in milestones worked one sub-task at a time under the definition of done. Its command outputs are real; its rule sample is parsed by `tests/doc_samples.rs`.
+- `docs/img/` — the README's three hand-drawn SVG diagrams (`hero`, `new-project`, `error-loop`). Not Mermaid, by George's call. Nothing generates them; `tests/doc_diagrams.rs` reads their drawn text against the adoption guide.
+- `docs/must-load-placement.md` — a dated snapshot: rules expensive to miss whose home may not load.
+- `docs/graduation-review-2026-11-02.md` — a dated decision sheet, answered: each drafted control with its evidence and a recommendation.
 - `docs/field-evidence-2026-12-23.md`, `docs/control-proposals-2026-12-23.md` — dated snapshots: the rules checked against other projects' bug fixes, and a stronger control proposed for each.
 - `docs/control-triage.md` — a dated snapshot binning every `active` rule by the control that could hold it (MECHANICAL, TYPE, EVAL, JUDGMENT), with the detectors drafted from it. A snapshot states its own numbers; nothing else quotes them.
 - `docs/session-start-poke.md` — the `SessionStart` hook snippet for the poke, **deliberately not installed**: anything under `~/.claude` edits the layer loaded into every session on the machine, and no gate in this repository could see it.
 - `ARCHITECTURE.md` — modules, data flow, the decisions log.
 - `FEATURES.md` — the regression ledger; every feature names the artifact that enforces it.
-- `docs/worked-example-two-installs.md` — the same rule published, taken, revised, refreshed and forked between two installs, with real output. The corpus it describes is real: [`relearn-corpus`](https://github.com/george-andrikopoulos/relearn-corpus), public, five rules.
+- `docs/worked-example-two-installs.md` — one rule published, taken, revised, refreshed and forked between two installs, with real output and a real corpus: [`relearn-corpus`](https://github.com/george-andrikopoulos/relearn-corpus), public, five rules.
 - `TODO.md` — open work, including every `NOTHING YET — exposed` gap from FEATURES.md.
 - `README.md` — the public face.
 

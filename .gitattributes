@@ -48,6 +48,10 @@ tests/fixtures/controls/** text eol=lf
 tests/gates/**             text eol=lf
 repo-pack/**               text eol=lf
 
+# The controls pack: a run.sh in each language, and cases and configuration whose
+# bytes are the evidence. `[R:pin-eol-for-executable-text]`
+controls-pack/**           text eol=lf
+
 # The load budget counts this file's characters, and a CRLF checkout holds one more
 # for each line. On 2026-12-23 the same commit was under the budget in one checkout
 # and over it in another. Pin it, so the gate measures one file and not two.

@@ -1,6 +1,11 @@
 # Rust build output
 /target
 
+# What a toolchain leaves in a language folder of the controls pack
+/controls-pack/**/target/
+/controls-pack/**/node_modules/
+/controls-pack/**/__pycache__/
+
 # Backups and crash artifacts
 **/*.rs.bk
 *.pdb

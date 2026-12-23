@@ -249,13 +249,15 @@ approval = { by = "J. Doe", date = "2026-10-01", control = "SEC-12" }
 | Graduated | `{ kind = "graduated", to = "hook:x", date = "..." }` | a control holds all of it | yes, with an "Also enforced by …" note |
 | Attic | `{ kind = "attic", reason = "...", date = "..." }` | retired | no, but the rule is kept so `lint` can flag references to it |
 
-A control is written `kind:name`, where the kind is `hook`, `test`, `gate` or `type`. Several controls are joined with ` + `, and each may carry a note in parentheses:
+A control is written `kind:name`. `hook`, `test`, `property` and `gate` name something that runs in one repository or on one machine. `type`, `compiler`, `lint`, `pack-property`, `pack-test` and `pack-detector` name a control from the [controls pack](../controls-pack/README.md), which a project copies. Several controls are joined with ` + `, and each may carry a note in parentheses:
 
 ```
 by = "hook:gate-verdict-intact (shell pipeline half) + hook:multiline-pattern-eol"
 ```
 
 **Prefer `partial` to `graduated`.** A graduated rule claims that its control covers the *whole* class. That claim is printed into every assistant's layer, so the next time the class recurs outside the control, the record is wrong. A partial rule that does not name its gap will not parse.
+
+**A control from the controls pack holds a rule only where it is installed**, and the note says that: "Held by lint:x where the controls pack is installed; elsewhere by this instruction alone." A rule graduated on such controls alone is still written out in full, still counts a recurrence against its text, and will not parse in a home wider than one language.
 
 `relearn new` always writes `active`. A rule that is graduated on the day it is written records nothing that anyone learned.
 
@@ -401,7 +403,16 @@ path = "scripts/verify-deploy.sh"
 invoked_by = ".githooks/pre-push"
 ```
 
-For a `test` control, adding `function = "<name>"` makes the resolver search for that test function. A test file named without `function` is wired only if the compiler sees it: directly under `tests/`, or declared by `mod <name>;` at every level of its module path. For a `gate` control, `function` names a shell function inside the script, and `invoked_by` may be a chain, entry point first, such as `[".githooks/pre-push", "scripts/check.sh"]`, so every link is checked rather than only the last. A `type` control has no resolver and always reads UNCHECKABLE.
+For a `test` control, adding `function = "<name>"` makes the resolver search for that test function. A test file named without `function` is wired only if the compiler sees it: directly under `tests/`, or declared by `mod <name>;` at every level of its module path. For a `gate` control, `function` names a shell function inside the script, and `invoked_by` may be a chain, entry point first, such as `[".githooks/pre-push", "scripts/check.sh"]`, so every link is checked rather than only the last. A control from the controls pack never has an entry: its row in `controls-pack/<language>/controls.tsv` places it, and one `[pack]` table says where the pack is and what runs it:
+
+```toml
+[pack]
+path = "controls-pack"
+runner = "scripts/controls-pack.sh"
+invoked_by = [".githooks/pre-push", "scripts/check.sh"]
+```
+
+It is wired when the row names the rule, its hit and clean cases are there, the files a project copies are there, and every link down to the folder's own `run.sh` names the next. That proves the control on its cases. It does not say that any project installed it.
 
 ```sh
 relearn controls --root dotclaude="$HOME/.claude" --settings "$HOME/.claude/settings.json"
@@ -409,7 +420,17 @@ relearn controls --root dotclaude="$HOME/.claude" --settings "$HOME/.claude/sett
 
 Write `$HOME`, not `~`: the shell does not expand a tilde that follows `name=`.
 
-Each control gets one verdict: `RESOLVED_AND_WIRED`, `RESOLVED_NOT_WIRED`, `MISSING`, `UNMAPPED` or `UNCHECKABLE`. The map is checked in both directions: a control that no rule names is a `STALE_MAP_ENTRY`. If you did not supply a root, or the settings file, the run exits **2**, never 0. A check that could not run is not a pass.
+Each control gets one verdict: `RESOLVED_AND_WIRED`, `RESOLVED_NOT_WIRED`, `MISSING`, `UNMAPPED`, `COVERAGE_DISAGREES` (a status and the pack's row say different things about how much is held) or `UNCHECKABLE`. A row of the pack with no evidence, or for a rule that does not exist, is a `PACK_FAULT`. The map is checked in both directions: a control that no rule names is a `STALE_MAP_ENTRY`. If you did not supply a root, or the settings file, the run exits **2**, never 0. A check that could not run is not a pass.
+
+### `installed`: which pack controls does a project switch on?
+
+```sh
+relearn installed --project ~/src/app --pack controls-pack [--language rust]
+```
+
+It reads the project's configuration files, runs nothing and writes nothing. A Rust or Clippy lint is `ON` when every package's `[lints]` table sets it to `warn` or higher, directly or through the workspace, and `OFF` when one sets it to `allow`. Another tool's file is only searched for the control's name, so it reads `NAMED`. A copied type or test reads `COPIED`. A control that the pack's own file does not name either reads `DEFAULT`: its tool reports it without being asked. Anything else is `MISSING`, with the reason.
+
+Without `--language` it compares the folders whose language the project's files show, and prints the others as `NOT READ`. It does not read `RUSTFLAGS`, `#![deny(...)]` in source or a lint group.
 
 ### `budget`: what a session actually loads
 
@@ -675,7 +696,8 @@ Run each gate as its own step and let its exit status stand. A gate piped into `
 | `check`, `build`, `new`, `adopt`, `pull`, `contribute`, `report`, `aggregate` | success | failure (named) | — |
 | `verify` | in sync | a file is missing, edited, stale or shadowed | — |
 | `lint` | no findings at or above `--deny` | findings | — |
-| `controls` | all wired | missing, unwired, unmapped or stale | something was UNCHECKABLE |
+| `controls` | all wired | missing, unwired, unmapped, disagreeing or stale | something was UNCHECKABLE |
+| `installed` | every control ON | any MISSING or OFF | some only NAMED, COPIED or DEFAULT, or nothing compared |
 | `budget` | clean | a finding | user share not measured, and `--project-only` not given |
 | `loads` | clean | a finding | no relearn home loaded in the window |
 | generated gates and dispatcher | clean | finding or blocked | could not check (a `lint-enabled` gate exits 3 when nothing in its scope is tracked: not applicable, neither a finding nor a pass) |

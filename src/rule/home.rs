@@ -101,6 +101,21 @@ pub enum Federation {
 }
 
 impl Home {
+    /// Whether everything this home covers could be written in one language.
+    ///
+    /// A folder of the controls pack holds one language, so a rule in a home
+    /// that is wider than any language can be held by the pack in part only
+    /// (`ParseError::PackCannotHoldTheWholeHome`). `Domain` answers yes because
+    /// a domain *may* be a language; which folder closes which domain is
+    /// `resolve`'s question.
+    #[must_use]
+    pub fn may_be_one_language(&self) -> bool {
+        match self {
+            Home::Domain { .. } => true,
+            Home::Global | Home::Org { .. } | Home::Project { .. } => false,
+        }
+    }
+
     /// Whether a rule in this home may leave the machine.
     ///
     /// **An exhaustive match, and that is the enforcement.** Adding a home
