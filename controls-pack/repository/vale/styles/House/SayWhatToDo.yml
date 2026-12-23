@@ -1,0 +1,10 @@
+# [R:say-what-to-do]: two negatives in one instruction.
+extends: existence
+message: "Two negatives. Say what to do: '%s'."
+level: error
+ignorecase: true
+nonword: true
+tokens:
+  - (?:^|[.;:] )(?:do not|don't|never)\b[^.;:]{0,80}\b(?:unless|without|except)\b
+  - \b(?:must not|mustn't|should not|shouldn't)\b[^.;:]{0,80}\b(?:unless|without|except)\b
+  - \bnot un(?:common|usual|reasonable|likely|related|safe)\b

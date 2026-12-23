@@ -1,0 +1,10 @@
+# [R:a-requirement-says-must]: for documents that hold requirements. Switch it off in a tutorial.
+extends: existence
+message: "Is it required? Say 'must', or 'can' when it is optional: '%s'."
+level: error
+ignorecase: true
+tokens:
+  - should(?! be (?:able|enough|fine))
+  - please
+  - (?:is|are) (?:expected|supposed) to
+  - ought to

@@ -1,0 +1,5 @@
+@layer page {
+  .panel { transition: transform 200ms; } /* want relearn/motion-is-asked-for */
+  html { font-size: 62.5%; } /* want rule-selector-property-disallowed-list */
+  .spinner { animation: spin 1s infinite; } /* want relearn/motion-is-asked-for */
+}

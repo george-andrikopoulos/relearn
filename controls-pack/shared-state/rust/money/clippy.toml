@@ -1,0 +1,5 @@
+# [R:money-is-not-a-float]: for the crate that holds amounts, and only that crate.
+disallowed-types = [
+  { path = "f32", reason = "an amount drifts in a binary float; use Money" },
+  { path = "f64", reason = "an amount drifts in a binary float; use Money" },
+]

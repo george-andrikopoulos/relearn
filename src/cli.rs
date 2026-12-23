@@ -54,10 +54,12 @@ use crate::rule::{
 use crate::scrub::{ScrubError, TermList};
 
 mod budget;
+mod installed;
 mod loads;
 mod probe;
 
 pub use budget::BudgetCliError;
+pub use installed::InstalledCliError;
 pub use loads::LoadsCliError;
 pub use probe::ProbeCliError;
 
@@ -506,13 +508,17 @@ enum Command {
     /// hook, test or gate exist, and does anything run it? Reads only.
     ///
     /// Exits 0 when every control is RESOLVED_AND_WIRED; 1 when any is
-    /// MISSING, RESOLVED_NOT_WIRED or UNMAPPED, or the map places a control no
-    /// rule names; **2 when nothing failed but something was UNCHECKABLE** — a
+    /// MISSING, RESOLVED_NOT_WIRED, UNMAPPED or COVERAGE_DISAGREES, the map
+    /// places a control no rule names, or the controls pack has a fault; **2 when nothing failed but something was UNCHECKABLE** — a
     /// root or settings file was not supplied. A disarmed check is not a pass.
     ///
     /// Deliberately not part of bare `verify`: most controls live in other
     /// repositories, and the push gate must not depend on what is cloned
     /// beside this one.
+    ///
+    /// A control from the controls pack reads RESOLVED_AND_WIRED when its row
+    /// and its cases are there and a gate runs them. That is proof on its cases,
+    /// not that any project installed it: `relearn installed` reads that.
     Controls {
         /// Directory of `*.md` rule files.
         #[arg(long, default_value = "rules")]
@@ -530,6 +536,15 @@ enum Command {
         #[arg(long)]
         settings: Option<PathBuf>,
     },
+    /// Say which controls of the controls pack a project's configuration files
+    /// switch on, and which are missing. Reads only, and runs no tool.
+    ///
+    /// ON is read from Cargo's `[lints]` tables. Any other tool's file is only
+    /// searched for the control's name, so it reads NAMED, and a copied type or
+    /// test reads COPIED. One the pack's own file does not name reads DEFAULT.
+    /// Exits 0 when every control is ON, 1 when any is MISSING or OFF, 2 when
+    /// some are only NAMED, COPIED or DEFAULT.
+    Installed(installed::InstalledArgs),
     /// Measure what a Claude Code session in a project loads at start: every
     /// instruction file, its size as the loader counts it, whether it is
     /// always resident or path-scoped, and whether relearn generated it.
@@ -685,6 +700,9 @@ pub enum CliError {
     /// `relearn budget` could not measure.
     #[error(transparent)]
     Budget(#[from] BudgetCliError),
+    /// `relearn installed` could not read.
+    #[error(transparent)]
+    Installed(#[from] InstalledCliError),
     /// `relearn loads` could not read.
     #[error(transparent)]
     Loads(#[from] LoadsCliError),
@@ -1247,6 +1265,7 @@ fn dispatch(command: Command) -> Result<ExitCode, CliError> {
         } => controls(&rules, &map, &roots, settings.as_deref()),
         Command::Probe { command } => probe::dispatch(command),
         Command::Budget(args) => Ok(budget::run(&args)?),
+        Command::Installed(args) => Ok(installed::run(&args)?),
         Command::Loads(args) => loads::run(&args),
     }
 }
@@ -1306,10 +1325,13 @@ fn controls(
     let resolution = resolve::resolve(&validated, &map, &snapshot, registry.as_ref());
 
     for row in resolution.rows() {
-        let place = row
-            .location()
-            .map(|loc| format!("{}:{}", loc.root(), loc.artefact().primary()))
-            .unwrap_or_default();
+        let place = match (row.location(), map.pack()) {
+            (Some(loc), _) => format!("{}:{}", loc.root(), loc.artefact().primary()),
+            (None, Some(pack)) if row.control().kind().is_from_pack() => {
+                format!("{}:{}", map.here(), pack.dir())
+            }
+            (None, _) => String::new(),
+        };
         println!(
             "{:<18}  {}  {}:{}  [{}] {}",
             row.verdict().label(),
@@ -1319,6 +1341,9 @@ fn controls(
             place,
             row.verdict()
         );
+    }
+    for fault in resolution.pack_faults() {
+        println!("PACK_FAULT          {fault}");
     }
     for stale in resolution.unclaimed() {
         println!("STALE_MAP_ENTRY     {stale}  — controls map places it and no rule names it");
@@ -1358,20 +1383,23 @@ fn controls(
             .count()
     };
     let summary = format!(
-        "{} control(s): {} wired, {} not wired, {} missing, {} uncheckable, {} unmapped, {} stale map entries; {} proposal(s), {} stale",
+        "{} control(s): {} wired, {} not wired, {} missing, {} uncheckable, {} unmapped, {} disagreeing, {} stale map entries; {} proposal(s), {} stale; {} pack control(s) no status names, {} pack fault(s)",
         resolution.rows().len(),
         count("RESOLVED_AND_WIRED"),
         count("RESOLVED_NOT_WIRED"),
         count("MISSING"),
         count("UNCHECKABLE"),
         count("UNMAPPED"),
+        count("COVERAGE_DISAGREES"),
         resolution.unclaimed().len(),
         resolution.proposals().len(),
         resolution
             .proposals()
             .iter()
             .filter(|p| !p.is_open())
-            .count()
+            .count(),
+        resolution.pack_offers(),
+        resolution.pack_faults().len()
     );
     Ok(match resolution.outcome() {
         Outcome::Pass => {

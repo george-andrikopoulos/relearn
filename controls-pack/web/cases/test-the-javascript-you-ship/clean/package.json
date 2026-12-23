@@ -1,0 +1,9 @@
+{
+  "name": "shipped",
+  "version": "1.0.0",
+  "type": "module",
+  "exports": "./dist/main.js",
+  "files": [
+    "dist"
+  ]
+}

@@ -1,0 +1,3 @@
+import assert from 'node:assert/strict'; import { test } from 'node:test'; import * as fc from 'fast-check'; import { safeUrl } from '../../lib/safe-url.ts';
+const mess = fc.array(fc.constantFrom('javascript', ':', '\n', '\t', ' ', '\0', 'data', 'JaVa', 'script', '//', '\\', 'https', 'x()', '#', '%0a', 'vbscript')).map((a) => a.join(''));
+test('only three schemes come out, however the text is spelled', async () => { await fc.assert(fc.property(fc.oneof(mess, fc.webUrl(), fc.string()), (s) => { const out = safeUrl(s, 'https://a.example/'); if (out !== undefined) assert.match(new URL(out).protocol, /^(https?|mailto):$/); }), { numRuns: 20_000 }); assert.equal(safeUrl('/orders', 'https://a.example/'), 'https://a.example/orders'); });

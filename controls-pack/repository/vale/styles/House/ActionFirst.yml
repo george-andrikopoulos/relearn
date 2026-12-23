@@ -1,0 +1,8 @@
+# [R:the-action-comes-before-the-reason]: a list item that opens with its background.
+extends: existence
+message: "This step opens with its reason. Put the action first: '%s'."
+level: error
+scope: list
+nonword: true
+tokens:
+  - '^(?:Because|Since|Due to|Given that|Historically|In the past\b)[^,]*,'

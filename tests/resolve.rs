@@ -525,17 +525,6 @@ fn a_gate_function_is_wired_by_a_call_and_not_by_its_own_definition() {
 }
 
 #[test]
-fn a_type_control_has_no_resolver_and_is_uncheckable() {
-    let dir = corpus(&[("a", "type:SomeWitness")], "");
-    let (code, out) = run(dir.path(), &[]);
-    assert!(
-        line_for(&out, "type:SomeWitness").starts_with("UNCHECKABLE"),
-        "{out}"
-    );
-    assert_eq!(code, 2, "{out}");
-}
-
-#[test]
 fn a_root_the_map_never_names_is_refused() {
     let dir = corpus(&[("a", "hook:wired")], &only(HOOKS, "hook:wired"));
     let (code, out) = run(dir.path(), &["--root", &root("hookz", "hooks-root")]);
@@ -609,7 +598,10 @@ fn every_control_this_repository_holds_resolves_and_is_wired() {
             row.control()
         );
         let location = map.locate(&resolve::ControlId::of(row.control()));
-        let here = location.is_some_and(|loc| loc.root() == map.here());
+        // The controls pack is in this repository too, and its row, its cases
+        // and what runs them are all read here.
+        let here = row.control().kind().is_from_pack()
+            || location.is_some_and(|loc| loc.root() == map.here());
         // A generated hook lives here too, but whether it is wired is a fact
         // about the settings file, which this half never reads: it must exist
         // (anything else would be MISSING) and is uncheckable past that.
@@ -644,6 +636,16 @@ fn every_control_this_repository_holds_resolves_and_is_wired() {
             );
         }
     }
+    let faults: Vec<String> = resolution
+        .pack_faults()
+        .iter()
+        .map(ToString::to_string)
+        .collect();
+    assert!(faults.is_empty(), "the controls pack: {faults:#?}");
+    assert!(
+        !snapshot.pack().languages().is_empty(),
+        "controls.toml names a pack and it holds no language"
+    );
     // A floor, so a map that stopped placing anything here fails rather than
     // passing over nothing. Raised from 2 to 7 on 2026-11-02, when the three
     // proposals held here were accepted into `[[control]]` and two generated

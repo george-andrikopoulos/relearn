@@ -1,0 +1,23 @@
+# kind	name	version. run.sh stops with 2 on another version.
+node	node	24
+npm	@eslint-community/eslint-plugin-eslint-comments	4.8.1
+npm	@eslint-community/eslint-utils	4.9.0
+npm	@eslint/js	10.0.1
+npm	@types/node	24.19.5
+npm	@types/react	19.3.4
+npm	axe-core	4.14.1
+npm	eslint	10.17.0
+npm	eslint-plugin-import-x	4.20.3
+npm	eslint-plugin-jsx-a11y	6.10.2
+npm	eslint-plugin-n	18.6.0
+npm	eslint-plugin-no-unsanitized	4.1.5
+npm	eslint-plugin-redos	4.6.2
+npm	eslint-plugin-regexp	3.3.3
+npm	eslint-plugin-unicorn	81.0.2
+npm	fast-check	4.11.0
+npm	html-validate	11.29.0
+npm	playwright-core	1.66.0
+npm	stylelint	18.2.0
+npm	typescript	6.0.3
+npm	typescript-eslint	8.76.0
+npm	zod	4.6.7

@@ -1,0 +1,24 @@
+[package]
+name = "house-types"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+
+[dev-dependencies]
+proptest = "1.11"
+
+[target.'cfg(loom)'.dependencies]
+loom = "0.7"
+
+[lints.rust]
+unsafe_code = "forbid"
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(loom)'] }
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+# The bans of clippy.toml. Copy these two lines with it.
+disallowed_methods = "deny"
+disallowed_types = "deny"
+# [R:a-wait-is-capped-before-it-grows]: `base * 2u32.pow(n)` and `Instant + wait`
+arithmetic_side_effects = "warn"

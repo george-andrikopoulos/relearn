@@ -1,0 +1,4 @@
+@import url("lib.css") layer(vendor);
+@layer reset, base, components, utilities;
+@layer base { a { color: var(--link); } }
+@layer components { .card { padding: 1rem; } .card:hover { padding: 2rem; } }

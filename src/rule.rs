@@ -41,7 +41,7 @@ pub use authority::{
     AdoptError, Authority, CachedIsNotEditable, DroppableCache, EditableRule, NotDroppable,
     NotPullable, Provenance, PulledRule, SourceId, Unwanted, Version,
 };
-pub use control::{Control, ControlError, ControlKind, Controls};
+pub use control::{Control, ControlError, ControlKind, Controls, PackKind};
 pub use date::{Date, DateError};
 pub use def::{Recurrence, Rule};
 pub use detector::{

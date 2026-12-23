@@ -1,0 +1,2 @@
+import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs'; import { test } from 'node:test'; import { ranWith } from '../../tools/npmrc-probe.mjs';
+test('without the .npmrc of this pack both ran, and with it nothing ran', () => { assert.deepEqual(ranWith(''), ['install-script', 'npx']); assert.deepEqual(ranWith(readFileSync(new URL('../../.npmrc', import.meta.url), 'utf8')), [], 'nothing ran'); });

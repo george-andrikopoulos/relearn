@@ -1,0 +1,39 @@
+[[detector]]
+name = "no-count-without-its-command"
+engine = "line-regex"
+pattern = '\b[0-9]+ (of the [0-9]+ )?([A-Za-z-]+ )?(tests|assertions|hooks|gates|skills|detectors)\b'
+allow = "counted:"
+files = ["**/README.md", "**/CLAUDE.md"]
+events = ["claude-code-pre-tool-use"]
+action = "warn"
+message = "This count was typed by hand, so nothing says what it covers or when it stopped being true. Drop the number, or say on this line which command or test produces it: counted: scripts/verify.sh. The scope is then the command's, and nobody can overwrite the figure with a narrower one."
+
+[[detector.fixture]]
+path = "README.md"
+input = '| `skills/` | 9 skills: one for each area |'
+expect = "hit"
+
+[[detector.fixture]]
+path = "CLAUDE.md"
+input = 'bash scripts/test-hooks.sh   # 112 assertions across 22 of the 24 hooks'
+expect = "hit"
+
+[[detector.fixture]]
+path = "README.md"
+input = 'It has 30 PDF tests.'
+expect = "hit"
+
+[[detector.fixture]]
+path = "README.md"
+input = 'It has 30 PDF tests (counted: scripts/verify.sh, all modules of the crate).'
+expect = "clean"
+
+[[detector.fixture]]
+path = "README.md"
+input = 'Run the tests, then the hooks.'
+expect = "clean"
+
+[[detector.fixture]]
+path = "FEATURES.md"
+input = '2026-08-30: 30 pdf tests, up from 23 tests.'
+expect = "clean"

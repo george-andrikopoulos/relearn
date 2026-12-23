@@ -2,12 +2,15 @@
 //! each path the map names under each supplied root. Read-only, and it moves
 //! bytes only — every decision about what they mean is made in `resolve`.
 
+use std::collections::BTreeSet;
 use std::fs;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
+use crate::installed::Project;
 use crate::resolve::{
-    ControlMap, Found, HookRegistry, MapError, RelPath, RootName, SettingsError, Snapshot,
+    ControlMap, ControlsPack, Found, HookRegistry, Language, LanguageError, LanguagePack, MapError,
+    RelPath, RootName, SettingsError, Snapshot, TABLE, TableError,
 };
 
 /// Directories never searched for a test function: build output and VCS
@@ -44,6 +47,18 @@ pub enum ControlReadError {
         #[source]
         source: SettingsError,
     },
+    /// A folder of the controls pack is not named for a language.
+    #[error("{path:?}: {source}")]
+    PackLanguage {
+        /// The folder.
+        path: PathBuf,
+        /// Why.
+        #[source]
+        source: LanguageError,
+    },
+    /// A folder of the controls pack holds a table that does not parse.
+    #[error("the controls pack: {0}")]
+    PackTable(#[from] TableError),
     /// A supplied root is not a directory on this machine. Refused rather than
     /// resolved, because every control under it would read `MISSING` — a
     /// verdict about the artefacts when the fault is the path that was typed.
@@ -109,7 +124,93 @@ pub fn snapshot(
         };
         snapshot.record(root, path.clone(), read_found(dir, path)?); // allow:clone: as above, the snapshot owns its keys
     }
+    if let Some(place) = map.pack() {
+        snapshot.supply_pack(read_controls_pack(&here.join(place.dir().as_str()))?);
+    }
     Ok(snapshot)
+}
+
+/// Read the controls pack: every folder's table and the names of the files
+/// beside it. A folder with no table is an error, not an empty language: the
+/// controls in it would otherwise be on offer to nobody, silently.
+///
+/// # Errors
+/// [`ControlReadError`] naming the folder or the table's lines at fault.
+pub fn read_controls_pack(dir: &Path) -> Result<ControlsPack, ControlReadError> {
+    let mut languages = Vec::new();
+    for entry in fs::read_dir(dir).map_err(io(dir))? {
+        let path = entry.map_err(io(dir))?.path();
+        if !path.is_dir() {
+            continue;
+        }
+        let name = path.file_name().unwrap_or_default().to_string_lossy();
+        let language = Language::parse(name).map_err(|source| ControlReadError::PackLanguage {
+            path: path.clone(), // allow:clone: the error owns the path it reports, on the failure path only
+            source,
+        })?;
+        let table = path.join(TABLE);
+        let text = fs::read_to_string(&table).map_err(io(&table))?;
+        let mut paths = BTreeSet::new();
+        collect_paths(&path, &path, &mut |p, _| {
+            paths.insert(p);
+        })?;
+        languages.push(LanguagePack::parse(language, &text, &paths)?);
+    }
+    Ok(ControlsPack::new(languages))
+}
+
+/// Read a project for `relearn installed`: every file's path, and the text of
+/// each one whose name is wanted.
+///
+/// # Errors
+/// [`ControlReadError`] naming what could not be read.
+pub fn read_project(dir: &Path, wanted: &BTreeSet<String>) -> Result<Project, ControlReadError> {
+    let mut files = Vec::new();
+    collect_paths(dir, dir, &mut |below, path| {
+        files.push((below, path.to_path_buf()));
+    })?;
+    let mut project = Project::new();
+    for (below, path) in files {
+        if path.is_dir() {
+            continue;
+        }
+        let name = below.rsplit('/').next().unwrap_or(&below);
+        let text = if wanted.contains(name) {
+            let bytes = fs::read(&path).map_err(io(&path))?;
+            Some(String::from_utf8_lossy(&bytes).into_owned())
+        } else {
+            None
+        };
+        project.record(below, text);
+    }
+    Ok(project)
+}
+
+/// Every path under a directory as `/`-separated text relative to `root`, with
+/// where it is on disk; directories too. Build output and VCS metadata are
+/// skipped.
+fn collect_paths(
+    dir: &Path,
+    root: &Path,
+    found: &mut impl FnMut(String, &Path),
+) -> Result<(), ControlReadError> {
+    for entry in fs::read_dir(dir).map_err(io(dir))? {
+        let path = entry.map_err(io(dir))?.path();
+        let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
+        if path.is_dir() && SKIPPED_DIRS.contains(&name) {
+            continue;
+        }
+        let below = path
+            .strip_prefix(root)
+            .unwrap_or(&path)
+            .to_string_lossy()
+            .replace('\\', "/");
+        found(below, &path);
+        if path.is_dir() {
+            collect_paths(&path, root, found)?;
+        }
+    }
+    Ok(())
 }
 
 fn read_found(root: &Path, path: &RelPath) -> Result<Found, ControlReadError> {

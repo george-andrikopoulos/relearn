@@ -1,0 +1,3 @@
+tag	kind	control-id	config-file	covers	uncovered
+R:no-unwrap-in-production	lint	clippy::unwrap_used	Cargo.lints.toml	PART	unwrap passed by its path, as in map(Option::unwrap), and a line that allows the lint
+R:no-let-underscore-on-a-local	lint	clippy::let_underscore_untyped	Cargo.lints.toml	PART	a discard with a type written on it, let _: T = value, and a binding named _value

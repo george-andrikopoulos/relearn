@@ -1,0 +1,5 @@
+@layer page {
+  .layout { display: grid; grid-template-columns: 1fr 2fr; } /* want relearn/track-can-shrink */
+  .card { width: 600px; } /* want relearn/no-fixed-width */
+  .side { min-width: 25rem; } /* want relearn/no-fixed-width */
+}

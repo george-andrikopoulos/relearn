@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orders, September 2026</title>
+<style>:root { color-scheme: light dark } body { margin: 1rem; background: light-dark(#fff, #16181d); color: light-dark(#1b1e24, #e8eaee) } main { overflow-wrap: anywhere } </style>
+</head>
+<body>
+<main>
+<h1>Orders</h1>
+<form action="/orders" method="get">
+<label for="email">Email</label>
+<input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com" required aria-describedby="email-error">
+<p id="email-error">Enter an address such as name@example.com</p>
+<fieldset><legend>Which size?</legend><label><input type="radio" name="size" value="s"> Small</label></fieldset>
+<button type="submit">Send</button>
+</form>
+</main>
+</body>
+</html>

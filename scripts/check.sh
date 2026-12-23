@@ -81,6 +81,22 @@ stage git-env-isolation bash scripts/git-env-isolation.sh
 # generated awk judge, and every gate run whole over a synthetic checkout built
 # from tests/gates/. Exit 2 means git is missing: no tree ran, not a pass.
 stage repo-pack-fixtures bash repo-pack/gates/test-gates.sh --trees tests/gates
+# The controls pack: each language's hit and clean cases through its own tools.
+# Exit 2 is a toolchain this machine does not have. It fails nothing, because no
+# machine holds all of them, and it is printed at the end as unchecked.
+stage controls-pack-self-test bash scripts/controls-pack.sh --self-test
+pack_verdict="controls pack"
+# Only the folders this push changes: all of them take many minutes. Run
+# `bash scripts/controls-pack.sh` by hand for the whole pack.
+echo "== controls-pack: bash scripts/controls-pack.sh --changed origin/main"
+bash scripts/controls-pack.sh --changed origin/main
+rc=$?
+echo "== controls-pack exit $rc"
+case "$rc" in
+    0) ;;
+    2) pack_verdict="" ;;
+    *) failed+=("controls-pack") ;;
+esac
 # This repository's own checkout through the eol gate. It found five unpinned
 # shell fixtures the day it was built (2026-11-01).
 stage eol-gate bash repo-pack/gates/executable-text-eol-pinned.sh .
@@ -129,8 +145,9 @@ fi
 stage probe-self-test bash scripts/probe-run.sh --self-test
 
 if [ "${#failed[@]}" -eq 0 ]; then
-    echo "PASS: rustfmt, clippy, clippy lib-only, test, verify x7, hook fixtures, load-log fixtures, git-env isolation, gate fixtures, eol gate, root-documents gate, lint, money-scan, pack-sync, push guard, target directory, commit message, ${loader_verdict:+$loader_verdict, }probe self-test, load budget"
+    echo "PASS: rustfmt, clippy, clippy lib-only, test, verify x7, hook fixtures, load-log fixtures, git-env isolation, gate fixtures, eol gate, root-documents gate, controls-pack self-test, ${pack_verdict:+$pack_verdict, }lint, money-scan, pack-sync, push guard, target directory, commit message, ${loader_verdict:+$loader_verdict, }probe self-test, load budget"
     [ -n "$loader_verdict" ] || echo "UNCHECKED, not a pass: loader constants"
+    [ -n "$pack_verdict" ] || echo "UNCHECKED, not a pass: part of the controls pack (its stage names the languages)"
     exit 0
 fi
 echo "FAIL: ${failed[*]}"

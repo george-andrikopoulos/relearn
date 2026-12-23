@@ -1,0 +1,9 @@
+# [R:the-verb-names-the-action]: the action is hidden in a noun.
+extends: existence
+message: "Name the action with its verb: '%s'."
+level: error
+ignorecase: true
+nonword: true
+tokens:
+  - \b(?:perform|performs|performing|conduct|conducts|carry out|carries out|undertake) (?:a |an |the )?(?:\w+ )?\w+(?:ation|ition|ution|ment|ysis)\b
+  - \b(?:make|makes|making|give|gives) (?:a|an) (?:decision|determination|modification|adjustment|assessment|comparison|assumption|recommendation|indication)\b

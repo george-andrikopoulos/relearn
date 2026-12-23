@@ -1,0 +1,9 @@
+on: push
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - run: npm ci
+      - run: npx --no-install tsc --noEmit
+      - run: pnpm install --frozen-lockfile
+      - run: yarn install --immutable

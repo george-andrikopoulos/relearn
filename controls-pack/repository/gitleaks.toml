@@ -1,0 +1,12 @@
+# [R:no-secrets-in-config-repo], [R:report-the-hit-not-the-match]
+#   gitleaks git --redact --no-banner -c gitleaks.toml .              the whole history
+#   gitleaks git --staged --redact --no-banner -c gitleaks.toml .     before a commit
+# Always with --redact: without it the report is a second copy of the secret.
+title = "house rules"
+[extend]
+useDefault = true
+
+[[rules]]
+id = "machine-local-settings"
+description = "A settings file that belongs to one machine"
+path = '''(^|/)(\.credentials\.json|settings\.local\.json|\.env(\.local)?|\.netrc|\.npmrc|\.pypirc)$'''

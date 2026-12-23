@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orders, September 2026</title>
+<style>:root { color-scheme: light dark } body { margin: 1rem; background: light-dark(#fff, #16181d); color: light-dark(#1b1e24, #e8eaee) } main { overflow-wrap: anywhere } input { min-height: 24px }</style>
+</head>
+<body>
+<main>
+<h1>Orders</h1>
+<div id="fields"></div>
+</main>
+<script nonce="r4nd0m">const make = (name) => { const l = document.createElement("label"); l.htmlFor = name; l.textContent = name; const i = document.createElement("input"); i.id = name; i.name = name; const p = document.createElement("p"); p.append(l, i); document.querySelector("#fields").append(p); }; make("work"); make("private");</script>
+</body>
+</html>

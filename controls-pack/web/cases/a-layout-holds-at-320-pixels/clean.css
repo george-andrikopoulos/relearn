@@ -1,0 +1,6 @@
+@layer page {
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .auto { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); }
+  .card { width: min(100%, 60rem); max-width: 70ch; }
+  @media (min-width: 60rem) { .side { width: 25rem; } }
+}

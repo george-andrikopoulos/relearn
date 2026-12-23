@@ -1,0 +1,39 @@
+# Copy beside Cargo.toml. Each ban sends the raw call to the type that holds the rule.
+# `allow-invalid` keeps a line quiet in a crate that does not have that dependency.
+disallowed-methods = [
+  # [R:a-file-is-on-disk-before-its-name-points-to-it] and [R:generate-guards-unversioned]
+  { path = "std::fs::rename", reason = "it skips both syncs; use Staged::create(..).sync()?.publish()" },
+  { path = "std::fs::write", reason = "it overwrites what it did not write; use generated::Plan or Staged" },
+  { path = "std::fs::copy", reason = "it overwrites what it did not write; use generated::Plan or Staged" },
+  { path = "std::fs::File::create", reason = "it empties the file first; use generated::Plan or Staged" },
+  { path = "std::fs::OpenOptions::open", reason = "it can empty or change the file in place; use Staged, or say why here" },
+  { path = "tokio::fs::rename", reason = "it skips both syncs; use Staged", allow-invalid = true },
+  { path = "tokio::fs::write", reason = "it overwrites what it did not write; use Staged", allow-invalid = true },
+  { path = "tokio::fs::File::create", reason = "it empties the file first; use Staged", allow-invalid = true },
+  { path = "tempfile::NamedTempFile::persist", reason = "it skips both syncs; use Staged", allow-invalid = true },
+  # [R:a-wait-is-capped-before-it-grows]
+  { path = "std::thread::sleep", reason = "use Delay::sleep, whose length Backoff capped" },
+  { path = "tokio::time::sleep", reason = "take a Delay and pass Delay::get", allow-invalid = true },
+  { path = "std::time::Duration::from_secs_f64", reason = "it panics on NaN and on a large value; use try_from_secs_f64" },
+  # [R:nested-input-has-a-depth-limit]
+  { path = "serde_json::Deserializer::disable_recursion_limit", reason = "nested input then ends the process", allow-invalid = true },
+  # [R:verify-through-production-path]: a setting that belongs to one connection is set in one opener,
+  # and the tests must use that opener too. Name your own constructor here.
+  { path = "rusqlite::Connection::open", reason = "foreign_keys is off on it; use db::open, in tests too", allow-invalid = true },
+  { path = "rusqlite::Connection::open_in_memory", reason = "foreign_keys is off on it; use db::open, in tests too", allow-invalid = true },
+]
+disallowed-types = [
+  # [R:a-hash-map-has-no-order]
+  { path = "std::collections::HashMap", reason = "it can be walked, in no order; use KeyMap or BTreeMap" },
+  { path = "std::collections::HashSet", reason = "it can be walked, in no order; use BTreeSet" },
+  { path = "hashbrown::HashMap", reason = "it can be walked, in no order; use KeyMap or BTreeMap", allow-invalid = true },
+  { path = "dashmap::DashMap", reason = "it can be walked, in no order; use OnceMap", allow-invalid = true },
+  # [R:only-your-own-code-runs-under-a-lock] and [R:a-check-before-the-lock-is-made-again-inside]
+  { path = "std::sync::Mutex", reason = "use EventLock, or OnceMap for one value per key" },
+  { path = "std::sync::RwLock", reason = "use EventLock, or OnceMap for one value per key" },
+  { path = "parking_lot::Mutex", reason = "use EventLock, or OnceMap for one value per key", allow-invalid = true },
+  { path = "parking_lot::RwLock", reason = "use EventLock, or OnceMap for one value per key", allow-invalid = true },
+]
+# [R:make-illegal-states-unrepresentable]: two bools in one struct make four states; say which ones exist
+max-struct-bools = 1
+max-fn-params-bools = 0

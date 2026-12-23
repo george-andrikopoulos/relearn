@@ -1,0 +1,7 @@
+rustc, cargo, clippy	1.96.0-nightly (2026-03-16)
+proptest	1.12.0 (Cargo.lock)
+loom	0.7.3 (Cargo.lock)
+go	1.27.5
+node	v24.20.0
+eslint	9.39.5
+typescript	5.9.3

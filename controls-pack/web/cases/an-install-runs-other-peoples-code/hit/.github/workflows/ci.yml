@@ -1,0 +1,12 @@
+on: push
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - run: npm install # want ci-install
+      - run: |
+          npm i --prefer-offline # want ci-install
+          npx tsc --noEmit # want npx-fetches
+      - run: yarn install # want ci-install
+      - run: pnpm install # want ci-install
+      - run: npm exec -- prettier . # want npx-fetches

@@ -1,0 +1,4 @@
+@layer page {
+  .button:focus { outline: none; } /* want declaration-property-value-disallowed-list */
+  .link { outline: 0; } /* want declaration-property-value-disallowed-list */
+}

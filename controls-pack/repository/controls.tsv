@@ -1,0 +1,49 @@
+tag	kind	control-id	config-file	covers	uncovered
+doc-currency	test	doc-names-a-gone-path	gates/doc-names-a-gone-path.sh	PART	a file that is still there and behaves differently
+doc-currency	test	doc-command-exists	gates/doc-command-exists.sh	PART	a command that is there and does something else; blocks that fetch or change folder
+claude-md-recreates-the-project	test	doc-command-exists	gates/doc-command-exists.sh	PART	whether the reasons are written down
+measure-the-claim-not-a-subset	test	figure-has-a-command	gates/figure-has-a-command.sh	PART	a counting script whose own scope is too narrow; figures about other things than tests, gates and rules
+verify-through-production-path	test	env-read-is-wired	gates/env-read-is-wired.sh	PART	a stand-in that is not an environment variable, so both recurrences
+signal-needs-a-consequence	test	unheld-recurrence-has-a-date	gates/unheld-recurrence-has-a-date.sh	PART	a log or a report that is not the rule library
+signal-needs-a-consequence	detector	no-muted-gate	gates/patterns.tsv	PART	continue-on-error, and the log of another program that nobody reads
+prefer-by-construction	detector	no-pair-held-by-comment	gates/patterns.tsv	PART	a pair that no comment admits
+repair-the-lying-artefact	detector	no-unresolved-path-in-output	gates/patterns.tsv	PART	every other false statement that a script or a document makes
+no-sentinel-values	detector	no-sentinel-constant	gates/patterns.tsv	PART	a sentinel that is not a named constant, such as ServiceAge::zero() or return -1
+anchor-outside-the-checked-partys-reach	detector	no-checksum-from-the-same-place	gates/patterns.tsv	PART	every anchor but a downloaded checksum
+money-is-not-a-float	detector	no-float-money	gates/patterns.tsv	PART	an amount with another name, or whose type is on another line
+measure-cost-per-task	detector	model-choice-has-its-measurement	gates/patterns.tsv	PART	whether the measurement was made; a mechanism that is not a model
+definition-of-done-every-change	test	change-ships-with-its-record	gates/change-ships-with-its-record.sh	PART	whether the documents say the right thing; a commit with another prefix
+definition-of-done-every-change	test	closed-item-names-its-artefact	gates/closed-item-names-its-artefact.sh	PART	whether the artefact does what the item asked
+price-every-dependency	test	dependency-has-a-reason	gates/dependency-has-a-reason.sh	PART	a dependency that was refused, which leaves no trace
+decisions-log-records-rejected-alternatives	test	decision-names-what-it-rejected	gates/decision-names-what-it-rejected.sh	PART	whether the alternative was a real one, and a decision that nobody wrote down
+features-ledger-names-its-artefact	test	ledger-artefact-is-real	gates/ledger-artefact-is-real.sh	PART	a feature that has no row, and a name that does not read like a test
+guarantee-needs-a-reader	test	ledger-artefact-is-real	gates/ledger-artefact-is-real.sh	PART	a guarantee outside the ledger; an artefact that cannot see the failure
+wired-artifact	test	check-is-called	gates/check-is-called.sh	PART	a check that is named by a caller that never runs, or that accepts forged evidence
+evidence-must-discriminate	test	fix-fails-without-it	gates/fix-fails-without-it.sh	PART	evidence that is not a test; a test that fails because it does not compile
+verify-tracked-after-move	test	moved-file-is-tracked	gates/moved-file-is-tracked.sh	PART	a file that got another name, or lost half of its lines, in the same move
+case-collision	test	names-differ-by-more-than-case	gates/names-differ-by-more-than-case.sh	PART	a file that is not tracked yet, so the collision exists on disk until it is added
+reconcile-wiring-at-start	test	hooks-are-live	gates/hooks-are-live.sh	PART	a hook that is on and does nothing; a clone where nobody runs this
+no-tool-attribution-in-public-artefacts	test	no-tool-trailer	gates/no-tool-trailer.sh	PART	document metadata, pull request text, and tools that the list does not name
+make-illegal-states-unrepresentable	test	flag-beside-its-option	gates/flag-beside-its-option.sh	PART	a flag whose name does not hold the name of the field
+nested-input-has-a-depth-limit	detector	parser-without-a-depth	ast-grep/sgconfig.yml	PART	two functions that call each other, and a walk over the parsed value
+no-secrets-in-config-repo	detector	gitleaks	gitleaks.toml	PART	a secret with no known form and a name that says nothing
+report-the-hit-not-the-match	detector	secret-file-is-not-printed	hooks/secret-file-is-not-printed.sh	PART	a secret whose name says nothing, the output of a program, a path from a variable
+verdict-survives-the-channel	detector	edit-changed-something	hooks/edit-changed-something.sh	PART	an edit by a script, an interpreter or an API; an edit that changed the wrong line
+no-stale-push-over-fresh	detector	ask-before[force-push]	hooks/ask-before.tsv	PART	a plain copy over a newer file, and what the person answers
+no-stale-push-over-fresh	detector	ask-before[mirror-that-deletes]	hooks/ask-before.tsv	PART	a plain copy over a newer file, and what the person answers
+an-ambiguous-write-target-is-a-question	detector	ask-before[ambient-cluster]	hooks/ask-before.tsv	PART	a file or a service that the assistant picked itself
+an-ambiguous-write-target-is-a-question	detector	ask-before[statement-without-where]	hooks/ask-before.tsv	PART	a file or a service that the assistant picked itself
+an-ambiguous-write-target-is-a-question	detector	ask-before[sweep]	hooks/ask-before.tsv	PART	a file or a service that the assistant picked itself
+repository-private-by-default	detector	ask-before[public-repository]	hooks/ask-before.tsv	PART	the web page, and a script that makes the repository
+repository-private-by-default	detector	ask-before[made-public]	hooks/ask-before.tsv	PART	the web page, and a script that makes the repository
+no-silent-spend	detector	ask-before[paid-run]	hooks/ask-before.tsv	PART	long answers, serial repairs, and spending too little
+no-silent-spend	detector	ask-before[first-agent]	hooks/ask-before.tsv	PART	long answers, serial repairs, and spending too little
+search-before-you-build	detector	search-own-work	hooks/search-own-work.sh	PART	a component inside a project, and a project with other words in its name
+review-against-contract-not-plan	detector	review-names-its-contract	hooks/review-names-its-contract.sh	PART	a review in the same session, and a reviewer who has the contract and does not use it
+a-condition-comes-before-its-instruction	lint	vale:House.ConditionFirst	vale/.vale.ini	PART	a verb that is not on the list, and a condition in the next sentence
+a-requirement-says-must	lint	vale:House.SaysMust	vale/.vale.ini	PART	a document that is not named as a requirement; a requirement with no hedge that is still unclear
+one-idea-per-sentence	lint	vale:House.OneIdea	vale/.vale.ini	PART	two ideas in a sentence of 30 words or less
+say-what-to-do	lint	vale:House.SayWhatToDo	vale/.vale.ini	PART	a single negative that hides what is allowed
+the-action-comes-before-the-reason	lint	vale:House.ActionFirst	vale/.vale.ini	PART	background that does not open with because or since, and prose outside a list
+the-verb-names-the-action	lint	vale:House.VerbNamesAction	vale/.vale.ini	PART	a passive that hides who acts, and a noun with another verb
+detector-excludes-own-definitions	test	added-line-patterns	gates/added-line-patterns.sh	PART	every other detector; it leaves out its own folder, and no other quotation of a pattern

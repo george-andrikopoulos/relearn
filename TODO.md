@@ -517,6 +517,13 @@ tool warns. ARCHITECTURE.md's decisions log has both entries; FEATURES.md has *L
 - [x] **Run on Linux 2026-11-02: passed.** **Probe fixtures and `run` checkers have only run on Windows under Git Bash** (`[R:xplat-fixtures]`).
 - [x] **Reinstall the relearn binary from main once `feat/probes` merges** (done 2026-10-31: `feat/probes` fast-forwarded into main, then `cargo install --path . --locked --force`; the installed binary lists the probes, `relearn check` exits 0, and stochos-lab's `verify-relearn-layers.sh` exits 0). The installed binary refuses the `[probe]` table as an unknown field. On a working tree with this branch checked out, stochos-lab's SessionStart recurrence report prints "could not read the rule library" (observed 2026-10-30), the same failure the detectors branch caused, and the pre-push layer check blocked the branch's first push. On George's call the binary was reinstalled from `feat/probes` on 2026-10-30 to clear both; after that, the layer check exited 0. It is a branch build until this merges.
 
+## The controls pack (2026-12-23)
+
+- [ ] **Merge the language folders** into `controls-pack/`, then run `relearn controls` and `scripts/controls-pack.sh`. `controls-pack/rust/` holds two controls and is a sample.
+- [ ] **Decide the statuses**, row by row: George's call. A row is an offer until a rule names it.
+- [ ] **`NOTHING YET — exposed`: `relearn installed` reads levels for Cargo's `[lints]` only.** Every other tool's file reads `NAMED`. A reader for `.golangci.yml`, ruff's `select` or an eslint config would turn that into `ON` or `OFF`.
+- [ ] **Measure what the pack adds to a push** once every language is in. The gate runs all of it each time.
+
 ## Control resolution — `relearn controls` (2026-10-30)
 
 - [x] **Every control a `partial` or `graduated` rule names is resolved and given one verdict.** `src/resolve.rs`, `controls.toml`, `relearn controls`; exit 0 / 1 / 2 with 2 for a disarmed run. The decisions log carries the map-not-syntax choice, the subcommand-not-`verify` choice, and the `serde_json` price; FEATURES.md carries the enforcing artefacts.
@@ -525,7 +532,7 @@ tool warns. ARCHITECTURE.md's decisions log has both entries; FEATURES.md has *L
 - [x] **Block comments are not stripped** by the line readers in `src/resolve/scan.rs`, so `fn x` inside `/* */` reads as present. Closed 2026-11-02: `RustCode::strip`, literal-aware. Still open: a test file's reachability through `mod`.
 - [x] **Done 2026-12-12: a test file is wired only if the compiler sees it.** `resolve::Reach`, computed from the path at parse; every level of the module path needs a `mod <name>;` in a parent file, or the verdict names the first undeclared level. Not followed: `#[path]` and an inline `mod x { }` wrapper (both err toward NOT_WIRED). `test:client/src/app/font_tests.rs` now needs `mod font_tests;` in `client/src/app.rs` or `client/src/app/mod.rs` and `mod app;` in `client/src/lib.rs` or `main.rs`; not run against design-architecture-tool, which is not on this machine. Was: a file holding `#[test]` read as wired whether or not any module declared it.
 - [x] **Done 2026-12-12: `invoked_by` may be a chain, entry point first, and every link is read.** relearn's three gates under `check.sh` now map as `[".githooks/pre-push", "scripts/check.sh"]`, and resolve wired. The entry point is still a claim (`core.hooksPath` is per-clone config). `gate:verify.sh emoji_ban` keeps its one-link entry: what runs `scripts/verify.sh` in design-architecture-tool was not checked here, so no chain was written for it. Was: a gate's wiring was one link deep.
-- [ ] **`type:` controls have no resolver** and read `UNCHECKABLE`. None exist in the corpus yet; the first one decides what "wired" means for a type (a type existing is not evidence anything uses it — `[R:wired-artifact]`).
+- [x] **Done 2026-12-23: `type:` is a control from the controls pack**, wired when its row and its cases are there and a gate runs them (FEATURES.md, *`controls-pack/`*). *Was:* `type:` controls have no resolver and read `UNCHECKABLE`. None exist in the corpus yet; the first one decides what "wired" means for a type (a type existing is not evidence anything uses it — `[R:wired-artifact]`).
 - [ ] **A mandated rule's `approval.control` is a control reference that is not resolved.** It is free text (`ControlRef`), not a parsed `Controls`, so it cannot be mapped today.
 
 ## `[R:an-ambiguous-write-target-is-a-question]`, and verify misreading the skill sync (2026-10-27)

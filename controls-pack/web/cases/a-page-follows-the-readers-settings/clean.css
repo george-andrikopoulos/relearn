@@ -1,0 +1,5 @@
+@layer page {
+  :root { color-scheme: light dark; }
+  @media (prefers-reduced-motion: no-preference) { .panel { transition: transform 200ms; } }
+  .still { transition: none; }
+}

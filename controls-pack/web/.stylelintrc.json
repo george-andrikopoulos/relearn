@@ -1,0 +1,22 @@
+{
+  "plugins": ["./html/stylelint-plugin.js"],
+  "rules": {
+    "relearn/in-a-layer": true,
+    "declaration-no-important": true,
+    "selector-max-id": 0,
+    "selector-max-class": 1,
+    "selector-max-compound-selectors": 1,
+    "selector-max-specificity": "0,2,0",
+    "no-descending-specificity": true,
+
+    "relearn/track-can-shrink": true,
+    "relearn/no-fixed-width": true,
+
+    "relearn/motion-is-asked-for": true,
+    "rule-selector-property-disallowed-list": { "/^(html|:root)$/": ["font-size"] },
+
+    "declaration-property-value-disallowed-list": {
+      "/^outline(-style|-width)?$/": ["/^(none|0)/"]
+    }
+  }
+}

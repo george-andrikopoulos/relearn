@@ -1,0 +1,9 @@
+# Copy these lines under [lints.clippy] in Cargo.toml, or under
+# [workspace.lints.clippy] with `lints.workspace = true` in every member: Cargo
+# gives a member without that line none of them, and does not say so.
+
+[lints.clippy]
+# R:no-unwrap-in-production
+unwrap_used = "deny"
+# R:no-let-underscore-on-a-local
+let_underscore_untyped = "deny"

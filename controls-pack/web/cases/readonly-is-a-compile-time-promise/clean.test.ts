@@ -1,0 +1,2 @@
+import assert from 'node:assert/strict'; import { test } from 'node:test'; import { deepFreeze } from '../../lib/deep-readonly.ts';
+test('a frozen fixture turns a hidden write into a throw', () => { const mine = deepFreeze({ items: [0], at: { deep: { n: 1 } } }) as { items: number[]; at: { deep: { n: number } } }; const next = { ...mine }; assert.throws(() => { next.items.push(1); }, TypeError); assert.throws(() => { next.at.deep.n = 2; }, TypeError); });

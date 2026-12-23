@@ -31,12 +31,14 @@ pub enum ControlError {
 
     /// An entry with no `kind:` prefix.
     #[error(
-        "control `{0}` has no `kind:` prefix (expected one of type | property | test | gate | hook)"
+        "control `{0}` has no `kind:` prefix (expected one of type | compiler | lint | pack-property | pack-test | pack-detector | property | test | gate | hook)"
     )]
     NoKind(String),
 
     /// A prefix outside the closed vocabulary.
-    #[error("control kind `{0}` is not one of type | property | test | gate | hook")]
+    #[error(
+        "control kind `{0}` is not one of type | compiler | lint | pack-property | pack-test | pack-detector | property | test | gate | hook"
+    )]
     UnknownKind(String),
 
     /// A prefix with nothing after it.
@@ -53,8 +55,9 @@ pub enum ControlError {
 /// the cross-install numbers unaddable.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum ControlKind {
-    /// A type makes the mistake unrepresentable.
-    Type,
+    /// A control out of the controls pack: a project copies its configuration,
+    /// so it holds the rule only where that was done.
+    Pack(PackKind),
     /// A property test states a law over generated input.
     PropertyTest,
     /// A unit test pins a past bug.
@@ -63,6 +66,70 @@ pub enum ControlKind {
     Gate,
     /// A hook at write time.
     Hook,
+}
+
+/// The kinds of control `controls-pack/` holds: configuration, a type or a test
+/// that a project copies into itself (decision 2026-12-23).
+///
+/// Apart from [`ControlKind`]'s other variants because the two make different
+/// claims. `test:tests/ledger.rs` runs in one named repository. `lint:clippy::x`
+/// is proved on its cases here and runs in a project only once that project
+/// switches it on, which relearn cannot see. Being its own variant is what makes
+/// the emitted note, and every policy that asks "does a control hold this?",
+/// answer for it separately.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum PackKind {
+    /// A type that makes the mistake fail to compile.
+    Type,
+    /// A compiler flag or a language-version setting.
+    Compiler,
+    /// A lint, off the shelf or written for the pack.
+    Lint,
+    /// A property-test template.
+    Property,
+    /// A test template.
+    Test,
+    /// A pattern run by a script.
+    Detector,
+}
+
+impl PackKind {
+    /// Every kind, so a reader can be checked against the whole vocabulary.
+    pub const ALL: [PackKind; 6] = [
+        PackKind::Type,
+        PackKind::Compiler,
+        PackKind::Lint,
+        PackKind::Property,
+        PackKind::Test,
+        PackKind::Detector,
+    ];
+
+    /// The prefix as a rule file writes it. The last three carry `pack-`,
+    /// because `test:` already means a test in one repository.
+    #[must_use]
+    pub fn prefix(self) -> &'static str {
+        match self {
+            PackKind::Type => "type",
+            PackKind::Compiler => "compiler",
+            PackKind::Lint => "lint",
+            PackKind::Property => "pack-property",
+            PackKind::Test => "pack-test",
+            PackKind::Detector => "pack-detector",
+        }
+    }
+
+    /// The word a pack's `controls.tsv` writes in its `kind` column.
+    #[must_use]
+    pub fn column(self) -> &'static str {
+        match self {
+            PackKind::Type => "type",
+            PackKind::Compiler => "compiler",
+            PackKind::Lint => "lint",
+            PackKind::Property => "property",
+            PackKind::Test => "test",
+            PackKind::Detector => "detector",
+        }
+    }
 }
 
 impl ControlKind {
@@ -75,7 +142,7 @@ impl ControlKind {
     #[must_use]
     pub fn prefix(self) -> &'static str {
         match self {
-            ControlKind::Type => "type",
+            ControlKind::Pack(kind) => kind.prefix(),
             ControlKind::PropertyTest => "property",
             ControlKind::UnitTest => "test",
             ControlKind::Gate => "gate",
@@ -87,7 +154,7 @@ impl ControlKind {
     #[must_use]
     pub fn published(self) -> &'static str {
         match self {
-            ControlKind::Type => "type",
+            ControlKind::Pack(kind) => kind.prefix(),
             ControlKind::PropertyTest => "property-test",
             ControlKind::UnitTest => "unit-test",
             ControlKind::Gate => "gate",
@@ -97,12 +164,27 @@ impl ControlKind {
 
     fn from_prefix(s: &str) -> Option<Self> {
         match s {
-            "type" => Some(ControlKind::Type),
             "property" => Some(ControlKind::PropertyTest),
             "test" => Some(ControlKind::UnitTest),
             "gate" => Some(ControlKind::Gate),
             "hook" => Some(ControlKind::Hook),
-            _ => None,
+            _ => PackKind::ALL
+                .into_iter()
+                .find(|kind| kind.prefix() == s)
+                .map(ControlKind::Pack),
+        }
+    }
+
+    /// Whether this control comes out of the controls pack, and so holds only
+    /// where a project installed it. Exhaustive: a new kind must say.
+    #[must_use]
+    pub fn is_from_pack(self) -> bool {
+        match self {
+            ControlKind::Pack(_) => true,
+            ControlKind::PropertyTest
+            | ControlKind::UnitTest
+            | ControlKind::Gate
+            | ControlKind::Hook => false,
         }
     }
 }
@@ -219,6 +301,20 @@ impl Controls {
     #[must_use]
     pub fn as_slice(&self) -> &[Control] {
         &self.0
+    }
+
+    /// Whether every control here comes out of the controls pack, so that in a
+    /// project without the pack nothing but the rule's text holds it.
+    #[must_use]
+    pub fn are_all_from_pack(&self) -> bool {
+        self.0.iter().all(|c| c.kind().is_from_pack())
+    }
+
+    /// The controls that run where the rule says, and the ones that run only
+    /// where the pack is installed, each in the order the author wrote them.
+    #[must_use]
+    pub fn by_reach(&self) -> (Vec<&Control>, Vec<&Control>) {
+        self.0.iter().partition(|c| !c.kind().is_from_pack())
     }
 
     /// Every distinct control kind named here, sorted and deduplicated.

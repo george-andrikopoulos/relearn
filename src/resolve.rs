@@ -21,6 +21,7 @@
 //! would make that gate depend on what happens to be cloned beside it.
 
 mod map;
+mod pack;
 mod scan;
 mod settings;
 
@@ -29,12 +30,17 @@ use std::fmt;
 
 pub use map::{
     Artefact, ChainProblem, ControlId, ControlMap, Ident, InvokerChain, Location, MapError,
-    ModuleLevel, ModuleParent, PathProblem, Proposal, Reach, RelPath, RootName, ShapeProblem,
+    ModuleLevel, ModuleParent, PackPlace, PathProblem, Proposal, Reach, RelPath, RootName,
+    ShapeProblem,
+};
+pub use pack::{
+    CASE_RUNNER, ControlsPack, Covers, Disagreement, Gap, Language, LanguageError, LanguagePack,
+    PackFault, PackRow, RowProblem, TABLE, TableError,
 };
 pub use settings::{HookRegistry, SettingsError};
 
 use crate::library::{Library, Validated};
-use crate::rule::{Control, ControlKind, RuleTag};
+use crate::rule::{Control, Emittability, Rule, RuleTag};
 use scan::TestMark;
 
 /// What was on disk at one `(root, path)`.
@@ -53,6 +59,7 @@ pub enum Found {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Snapshot {
     roots: BTreeMap<RootName, BTreeMap<RelPath, Found>>,
+    pack: ControlsPack,
 }
 
 impl Snapshot {
@@ -74,6 +81,18 @@ impl Snapshot {
         if let Some(paths) = self.roots.get_mut(root) {
             paths.insert(path, found);
         }
+    }
+
+    /// Record the controls pack the map names. Until this is called the pack
+    /// holds nothing, so a control from it reads `UNMAPPED`, never wired.
+    pub fn supply_pack(&mut self, pack: ControlsPack) {
+        self.pack = pack;
+    }
+
+    /// The controls pack as read.
+    #[must_use]
+    pub fn pack(&self) -> &ControlsPack {
+        &self.pack
     }
 
     /// What was at a path, or `None` when its root was not supplied. A
@@ -101,6 +120,9 @@ pub enum Wired {
     /// Every link of the invoker chain references the next, and the last
     /// references the gate.
     InvokedBy(InvokerChain),
+    /// Its hit and clean cases are in the controls pack and a gate runs them.
+    /// Proved there, and no more: whether a project installed it is not known.
+    ProvedOnItsCases(Vec<Language>),
 }
 
 /// Why an artefact that exists is not wired.
@@ -132,6 +154,8 @@ pub enum NotWired {
     },
     /// The invoker the map names is not there.
     InvokerAbsent(RelPath),
+    /// The controls pack has its row and not its evidence.
+    NoEvidence(Language, Gap),
 }
 
 /// Why a control could not be checked at all.
@@ -142,8 +166,6 @@ pub enum Uncheckable {
     /// A hook script exists, and no settings file was given to say whether it
     /// is registered.
     SettingsNotSupplied,
-    /// No resolver exists for this kind of control.
-    NoResolver(ControlKind),
     /// A test file with no `src/` or `tests/` directory above it: where its
     /// crate starts, and so what must declare it, cannot be told.
     NoCrateRoot(RelPath),
@@ -160,8 +182,12 @@ pub enum Verdict {
     Missing,
     /// It could not be checked. Never a pass.
     Uncheckable(Uncheckable),
-    /// The map does not say where it lives.
+    /// The map does not say where it lives, or for a control from the pack, no
+    /// row there says it holds this rule.
     Unmapped,
+    /// The control is in the pack, and the pack and the rule's status say
+    /// different things about how much of the rule it holds.
+    Disagrees(Disagreement),
 }
 
 /// What a run of verdicts amounts to, for a gate.
@@ -185,6 +211,7 @@ impl Verdict {
             Verdict::Missing => "MISSING",
             Verdict::Uncheckable(_) => "UNCHECKABLE",
             Verdict::Unmapped => "UNMAPPED",
+            Verdict::Disagrees(_) => "COVERAGE_DISAGREES",
         }
     }
 
@@ -195,7 +222,10 @@ impl Verdict {
         match self {
             Verdict::ResolvedAndWired(_) => Outcome::Pass,
             Verdict::Uncheckable(_) => Outcome::Disarmed,
-            Verdict::ResolvedNotWired(_) | Verdict::Missing | Verdict::Unmapped => Outcome::Fail,
+            Verdict::ResolvedNotWired(_)
+            | Verdict::Missing
+            | Verdict::Unmapped
+            | Verdict::Disagrees(_) => Outcome::Fail,
         }
     }
 }
@@ -211,6 +241,17 @@ impl fmt::Display for Verdict {
             }
             Verdict::ResolvedAndWired(Wired::HoldsTests) => f.write_str("holds a running test"),
             Verdict::ResolvedAndWired(Wired::InvokedBy(by)) => write!(f, "invoked by {by}"),
+            Verdict::ResolvedAndWired(Wired::ProvedOnItsCases(languages)) => {
+                let names: Vec<&str> = languages.iter().map(Language::as_str).collect();
+                write!(
+                    f,
+                    "proved on its cases in the controls pack ({}); whether a project installed it is not checked here",
+                    names.join(", ")
+                )
+            }
+            Verdict::ResolvedNotWired(NotWired::NoEvidence(language, gap)) => {
+                write!(f, "in the controls pack ({language}): {gap}")
+            }
             Verdict::ResolvedNotWired(NotWired::NotRegistered) => {
                 f.write_str("the script exists and no hook in the settings file runs it")
             }
@@ -246,10 +287,10 @@ impl fmt::Display for Verdict {
                 f,
                 "no src/ or tests/ above {file}, so what must declare it cannot be told"
             ),
-            Verdict::Uncheckable(Uncheckable::NoResolver(kind)) => {
-                write!(f, "no resolver exists for `{}:` controls", kind.prefix())
+            Verdict::Unmapped => {
+                f.write_str("neither the controls map nor the controls pack places it")
             }
-            Verdict::Unmapped => f.write_str("controls map does not say where it lives"),
+            Verdict::Disagrees(why) => why.fmt(f),
         }
     }
 }
@@ -371,9 +412,25 @@ pub struct Resolution<'a> {
     rows: Vec<Row<'a>>,
     unclaimed: Vec<&'a ControlId>,
     proposals: Vec<ProposalRow<'a>>,
+    pack_faults: Vec<PackFault<'a>>,
+    pack_offers: usize,
 }
 
 impl<'a> Resolution<'a> {
+    /// What is wrong with the controls pack itself, whatever any status says.
+    #[must_use]
+    pub fn pack_faults(&self) -> &[PackFault<'a>] {
+        &self.pack_faults
+    }
+
+    /// How many rows of the pack hold a rule whose status does not name them:
+    /// controls on offer. Counted and never graded, because naming one is a
+    /// status change and the status is the operator's.
+    #[must_use]
+    pub fn pack_offers(&self) -> usize {
+        self.pack_offers
+    }
+
     /// One row per control occurrence, rules in tag order, controls in the
     /// order each rule writes them.
     #[must_use]
@@ -409,8 +466,10 @@ impl<'a> Resolution<'a> {
             .iter()
             .any(|p| !p.is_open())
             .then_some(Outcome::Fail);
+        let faults = (!self.pack_faults.is_empty()).then_some(Outcome::Fail);
         rows.chain(stale)
             .chain(lapsed)
+            .chain(faults)
             .max()
             .unwrap_or(Outcome::Pass)
     }
@@ -421,7 +480,7 @@ impl<'a> Resolution<'a> {
 pub fn resolve<'a>(
     library: &'a Library<Validated>,
     map: &'a ControlMap,
-    snapshot: &Snapshot,
+    snapshot: &'a Snapshot,
     settings: Option<&HookRegistry>,
 ) -> Resolution<'a> {
     let mut rules: Vec<_> = library.rules().iter().collect();
@@ -436,7 +495,11 @@ pub fn resolve<'a>(
         for control in controls.as_slice() {
             let id = ControlId::of(control);
             let location = map.locate(&id);
-            let verdict = verdict(&id, location, snapshot, settings);
+            let verdict = if control.kind().is_from_pack() {
+                pack_verdict(rule, &id, map, snapshot)
+            } else {
+                verdict(location, snapshot, settings)
+            };
             claimed.insert(id);
             rows.push(Row {
                 tag: rule.tag(),
@@ -469,31 +532,120 @@ pub fn resolve<'a>(
             ProposalRow {
                 control: id,
                 proposal,
-                verdict: verdict(id, Some(proposal.location()), snapshot, settings),
+                verdict: verdict(Some(proposal.location()), snapshot, settings),
                 standing,
             }
         })
         .collect();
+    let named = |tag: &RuleTag, id: &ControlId| {
+        rows.iter()
+            .any(|row| row.tag == tag && ControlId::of(row.control) == *id)
+    };
+    let pack_offers = snapshot
+        .pack
+        .rows()
+        .filter(|(_, row)| !named(row.tag(), row.control()))
+        .count();
+    let pack_faults = pack_faults(&rules, map, snapshot);
     Resolution {
         rows,
         unclaimed,
         proposals,
+        pack_faults,
+        pack_offers,
     }
 }
 
+/// The verdict on a control from the pack: its row is there for this rule, its
+/// cases are there, a gate runs them, and the table and the rule's status agree
+/// about how much it holds.
+fn pack_verdict(rule: &Rule, id: &ControlId, map: &ControlMap, snapshot: &Snapshot) -> Verdict {
+    let rows = snapshot.pack.rows_for(rule.tag(), id);
+    if rows.is_empty() {
+        return Verdict::Unmapped;
+    }
+    for (language, row) in &rows {
+        if let Some(gap) = row.gaps().first() {
+            return Verdict::ResolvedNotWired(NotWired::NoEvidence(
+                (*language).clone(), // allow:clone: the verdict outlives the snapshot borrow it reports on
+                gap.clone(),         // allow:clone: as above
+            ));
+        }
+    }
+    if let Some(why) = pack::disagreement(rule.status(), rule.home(), &rows) {
+        return Verdict::Disagrees(why);
+    }
+    match pack_run(map, snapshot) {
+        Verdict::ResolvedAndWired(_) => Verdict::ResolvedAndWired(Wired::ProvedOnItsCases(
+            rows.iter()
+                .map(|(language, _)| (*language).clone()) // allow:clone: as above
+                .collect(),
+        )),
+        not_run => not_run,
+    }
+}
+
+/// Whether anything runs the pack: each invoker names the next, the last names
+/// the runner, and the runner names each folder's own `run.sh`.
+fn pack_run(map: &ControlMap, snapshot: &Snapshot) -> Verdict {
+    let Some(place) = map.pack() else {
+        return Verdict::Unmapped;
+    };
+    let look = |path: &RelPath| snapshot.at(map.here(), path);
+    match look(place.runner()) {
+        None => not_supplied(map.here()),
+        Some(Found::File(text)) => {
+            if scan::shell_invokes(&scan::shell_lines(text), CASE_RUNNER) {
+                invoked(look, place.invoked_by(), place.runner().file_name())
+            } else {
+                Verdict::ResolvedNotWired(NotWired::NotInvoked {
+                    by: place.runner().clone(), // allow:clone: the verdict owns the path it reports, outliving the map borrow
+                    missing: CASE_RUNNER.to_owned(),
+                })
+            }
+        }
+        Some(Found::Absent | Found::Tree(_)) => Verdict::Missing,
+    }
+}
+
+/// Every fault in the pack that no rule's status has to name for it to matter:
+/// a control on offer with no evidence is offered as proved.
+fn pack_faults<'a>(
+    rules: &[&'a Rule],
+    map: &ControlMap,
+    snapshot: &'a Snapshot,
+) -> Vec<PackFault<'a>> {
+    let mut faults = Vec::new();
+    for (language, row) in snapshot.pack.rows() {
+        match rules
+            .iter()
+            .find(|r| r.tag() == row.tag())
+            .map(|r| r.status().emittability())
+        {
+            Some(Emittability::Emit) => {}
+            Some(Emittability::Suppress) => faults.push(PackFault::WithdrawnRule(language, row)),
+            None => faults.push(PackFault::NoSuchRule(language, row)),
+        }
+        faults.extend(
+            row.gaps()
+                .iter()
+                .map(|gap| PackFault::Incomplete(language, row, gap)),
+        );
+    }
+    if !snapshot.pack.languages().is_empty() {
+        match pack_run(map, snapshot) {
+            Verdict::ResolvedAndWired(_) => {}
+            not_run => faults.push(PackFault::NotRun(not_run)),
+        }
+    }
+    faults
+}
+
 fn verdict(
-    id: &ControlId,
     location: Option<&Location>,
     snapshot: &Snapshot,
     settings: Option<&HookRegistry>,
 ) -> Verdict {
-    match id.kind() {
-        ControlKind::Type => return Verdict::Uncheckable(Uncheckable::NoResolver(id.kind())),
-        ControlKind::Hook
-        | ControlKind::UnitTest
-        | ControlKind::PropertyTest
-        | ControlKind::Gate => {}
-    }
     let Some(location) = location else {
         return Verdict::Unmapped;
     };

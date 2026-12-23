@@ -133,10 +133,11 @@ pub enum ShapeProblem {
     /// A gate nothing invokes is a gate that never runs.
     #[error("a gate needs `invoked_by`: the file that runs it")]
     GateNeedsInvoker,
-    /// A type control has no resolver yet, so mapping one would be a claim the
-    /// tool could only ever answer `UNCHECKABLE`.
-    #[error("a `type:` control has no resolver; leave it unmapped and it reads UNCHECKABLE")]
-    NoResolverForType,
+    /// A control from the controls pack has one home, its row there.
+    #[error(
+        "a control from the controls pack is placed by its row in `<pack>/<language>/controls.tsv`; delete this entry"
+    )]
+    PlacedByThePack,
 }
 
 /// The name of a root: a repository or directory the caller supplies with
@@ -492,7 +493,7 @@ impl ControlId {
     }
 
     /// Parse a mapping entry's `control` field: exactly one control, no note.
-    fn parse(s: &str) -> Result<Self, MapError> {
+    pub(super) fn parse(s: &str) -> Result<Self, MapError> {
         let controls = Controls::parse(s).map_err(|source| MapError::Control {
             value: s.to_owned(),
             source,
@@ -657,7 +658,7 @@ impl Artefact {
                     invoked_by,
                 }),
             },
-            ControlKind::Type => Err(ShapeProblem::NoResolverForType),
+            ControlKind::Pack(_) => Err(ShapeProblem::PlacedByThePack),
         }
     }
 }
@@ -706,10 +707,63 @@ impl Proposal {
     }
 }
 
+/// Where the controls pack is and what runs it: `[pack]` in the map. Always in
+/// the map's own repository. Which controls it holds is the pack's own fact, in
+/// each language's `controls.tsv`, and is not repeated here.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PackPlace {
+    dir: RelPath,
+    runner: RelPath,
+    invoked_by: InvokerChain,
+}
+
+impl PackPlace {
+    /// The pack's directory.
+    #[must_use]
+    pub fn dir(&self) -> &RelPath {
+        &self.dir
+    }
+
+    /// The script that runs every language's cases.
+    #[must_use]
+    pub fn runner(&self) -> &RelPath {
+        &self.runner
+    }
+
+    /// The files that run the runner, entry point first.
+    #[must_use]
+    pub fn invoked_by(&self) -> &InvokerChain {
+        &self.invoked_by
+    }
+
+    fn reads(&self) -> impl Iterator<Item = &RelPath> {
+        std::iter::once(&self.runner).chain(self.invoked_by.links())
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawPack {
+    path: String,
+    runner: String,
+    invoked_by: RawInvokers,
+}
+
+impl RawPack {
+    fn into_place(self) -> Result<PackPlace, MapError> {
+        Ok(PackPlace {
+            dir: RelPath::parse(self.path)?,
+            runner: RelPath::parse(self.runner)?,
+            invoked_by: self.invoked_by.into_chain()?,
+        })
+    }
+}
+
 /// The committed answer to "where does each control live?".
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ControlMap {
     here: RootName,
+    pack: Option<PackPlace>,
     entries: BTreeMap<ControlId, Location>,
     proposals: BTreeMap<ControlId, Proposal>,
 }
@@ -718,6 +772,7 @@ pub struct ControlMap {
 #[serde(deny_unknown_fields)]
 struct RawMap {
     here: String,
+    pack: Option<RawPack>,
     #[serde(default)]
     control: Vec<RawEntry>,
     #[serde(default)]
@@ -788,6 +843,7 @@ impl ControlMap {
     pub fn parse(text: &str) -> Result<Self, MapError> {
         let raw: RawMap = toml::from_str(text).map_err(|e| MapError::Toml(e.to_string()))?;
         let here = RootName::parse(raw.here)?;
+        let pack = raw.pack.map(RawPack::into_place).transpose()?;
         let mut entries = BTreeMap::new();
         for entry in raw.control {
             let (id, control, location) = entry.into_location()?;
@@ -811,6 +867,7 @@ impl ControlMap {
         }
         Ok(ControlMap {
             here,
+            pack,
             entries,
             proposals,
         })
@@ -826,6 +883,12 @@ impl ControlMap {
     #[must_use]
     pub fn here(&self) -> &RootName {
         &self.here
+    }
+
+    /// Where the controls pack is, if the map has one.
+    #[must_use]
+    pub fn pack(&self) -> Option<&PackPlace> {
+        self.pack.as_ref()
     }
 
     /// Where a control lives, if the map says.
@@ -859,6 +922,12 @@ impl ControlMap {
             .values()
             .chain(self.proposals.values().map(Proposal::location))
             .flat_map(|loc| loc.artefact.reads().into_iter().map(|p| (&loc.root, p)))
+            .chain(
+                self.pack
+                    .iter()
+                    .flat_map(PackPlace::reads)
+                    .map(|p| (&self.here, p)),
+            )
             .collect()
     }
 

@@ -1,0 +1,31 @@
+tag	kind	control-id	config-file	covers	uncovered
+a-check-before-the-lock-is-made-again-inside	type	house_types::OnceMap	rust/src/once_map.rs	PART	a check in one EventLock call and the act in the next one, and state outside the process
+a-check-before-the-lock-is-made-again-inside	lint	clippy::disallowed_types[std::sync::Mutex]	rust/clippy.toml	PART	a lock of a crate that the list does not name
+a-check-before-the-lock-is-made-again-inside	property	one_make_in_every_interleaving	rust/tests/loom.rs	PART	it checks OnceMap under loom, and not the project's own locking
+a-file-is-on-disk-before-its-name-points-to-it	type	house_types::Staged	rust/src/atomic_file.rs	PART	a marker written without write_marker, and no power cut was made to try it
+a-file-is-on-disk-before-its-name-points-to-it	lint	clippy::disallowed_methods[std::fs::rename]	rust/clippy.toml	PART	a rename through a crate that the list does not name, or by a shell command
+a-state-is-recorded-before-it-is-announced	type	house_types::Pool	rust/src/counted.rs	PART	a wake, a cancel or a channel send that does not go through the pool
+a-state-is-recorded-before-it-is-announced	property	the_count_covers_what_can_be_seen	rust/tests/loom.rs	PART	it checks Pool under loom, and not the project's own counters
+a-worker-that-stops-tells-its-waiters	type	house_types::Reply	rust/src/reply.rs	PART	a handle that is kept or leaked, a worker that hangs, and a promise made another way
+a-worker-that-stops-tells-its-waiters	property	TestEveryWaiterHears	go/backoff_test.go	PART	Go code that answers without Work
+an-argument-is-read-not-edited	compiler	E0594	rust/Cargo.toml	PART	a &mut parameter where a value would do, and interior mutability; it is on in every crate
+an-argument-is-read-not-edited	type	Deep	js/deep.ts	PART	Object.assign, a parameter that is not declared Deep, and a reference that is kept
+an-argument-is-read-not-edited	lint	eslint:no-param-reassign	js/eslint.config.js	PART	list.push, a second name for the argument, and Object.assign
+only-your-own-code-runs-under-a-lock	type	house_types::EventLock	rust/src/event_lock.rs	PART	a blocking send, or the drop of a foreign value, inside the closure
+only-your-own-code-runs-under-a-lock	lint	clippy::disallowed_types[std::sync::Mutex]	rust/clippy.toml	PART	a lock of a crate that the list does not name
+a-wait-is-capped-before-it-grows	type	house_types::Backoff	rust/src/backoff.rs	PART	a sleep that takes a plain Duration
+a-wait-is-capped-before-it-grows	lint	clippy::arithmetic_side_effects	rust/Cargo.toml	PART	wrapping_mul and wrapping_shl written out, and a saturating factor that stops too early
+a-wait-is-capped-before-it-grows	lint	clippy::disallowed_methods[std::thread::sleep]	rust/clippy.toml	PART	a timer that is not on the list
+a-wait-is-capped-before-it-grows	property	backoff_is_the_capped_double_for_every_input	rust/tests/laws.rs	PART	a backoff that the project writes itself and does not hand to the law
+a-wait-is-capped-before-it-grows	property	FuzzWait	go/backoff_test.go	PART	a backoff that the project writes itself and does not hand to the fuzz test
+money-is-not-a-float	type	house_types::Money	rust/src/money.rs	PART	an amount that is a raw integer, and is divided
+money-is-not-a-float	lint	clippy::disallowed_types[f64]	rust/money/clippy.toml	PART	a float whose type is inferred and never named, and code outside the money crate
+report-the-hit-not-the-match	type	house_types::Finding	rust/src/finding.rs	PART	a program that prints the plain text before it makes a Finding
+generate-guards-unversioned	type	house_types::Plan	rust/src/generated.rs	PART	a generator that does not use Plan
+generate-guards-unversioned	lint	clippy::disallowed_methods[std::fs::write]	rust/clippy.toml	PART	a write through another crate, a build script or a shell command
+a-hash-map-has-no-order	type	house_types::KeyMap	rust/src/key_map.rs	PART	a hash map that a dependency walks for you
+a-hash-map-has-no-order	lint	clippy::disallowed_types[std::collections::HashMap]	rust/clippy.toml	PART	a hash map of a crate that the list does not name, and every other language
+nested-input-has-a-depth-limit	type	house_types::Level	rust/src/depth.rs	PART	a recursive function that takes no Level, or hands its own level on unchanged
+verify-through-production-path	lint	clippy::disallowed_methods[rusqlite::Connection::open]	rust/clippy.toml	PART	every stand-in but the one constructor that the list names
+make-illegal-states-unrepresentable	lint	clippy::struct_excessive_bools	rust/clippy.toml	PART	one bool beside an Option, two Options that exclude each other, a raw integer or String
+make-illegal-states-unrepresentable	lint	clippy::fn_params_excessive_bools	rust/clippy.toml	PART	a method of a trait implementation, and a raw integer or String that stands for a state

@@ -1,0 +1,11 @@
+import { z } from 'zod';
+import { askJson } from '../../lib/http.ts';
+import { parseJson } from '../../lib/json.ts';
+const User = z.object({ id: z.string() });
+type User = z.infer<typeof User>;
+export const a = async (url: string): Promise<User> => User.parse(await askJson(url));
+export const b = (s: string): User => User.parse(parseJson(s));
+export const d = (e: MessageEvent<unknown>): User => User.parse(e.data);
+export const pick = <T>(xs: readonly T[]): T | undefined => xs[0];
+export const first = pick<string>(['a']);
+export const el = document.querySelector<HTMLInputElement>('#a');

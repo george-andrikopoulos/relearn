@@ -1,0 +1,7 @@
+# [R:one-idea-per-sentence]: length is the part of it that a program can see.
+extends: occurrence
+message: "A sentence of more than 30 words: give each idea its own."
+level: error
+scope: sentence
+max: 30
+token: \b[\w'-]+\b

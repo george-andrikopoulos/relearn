@@ -1,0 +1,39 @@
+[[detector]]
+name = "no-pair-held-by-comment"
+engine = "line-regex"
+pattern = '(//|#|\*|--) .*\b([Kk]eep (this |these |it |them )?in sync|([Rr]emember|[Dd]on.t forget) to (also |call|update|add)|[Mm]ust (also be updated|be kept in sync))\b'
+allow = "held-by:"
+files = ["**/*.rs", "**/*.go", "**/*.py", "**/*.ts", "**/*.tsx", "**/*.js", "**/*.java", "**/*.c", "**/*.h", "**/*.sh", "**/*.sql"]
+events = ["claude-code-pre-tool-use"]
+action = "warn"
+message = "This comment asks a person to keep two things equal, or to make two calls together. Derive one from the other, fold both calls into one function, or add a test that fails when they differ. If a test holds it already, name the test on this line: held-by: path::name."
+
+[[detector.fixture]]
+path = "src/aead/integrated.rs"
+input = '    // Keep in sync with the struct in aead.h.'
+expect = "hit"
+
+[[detector.fixture]]
+path = "src/recv.rs"
+input = '    // NB: when adding or removing fields, remember to update `reinit`.'
+expect = "hit"
+
+[[detector.fixture]]
+path = "scripts/deploy.sh"
+input = '# Keep this in sync with the list in ci.yml'
+expect = "hit"
+
+[[detector.fixture]]
+path = "src/opcode.rs"
+input = '// Keep in sync with opcodes.h, held-by: tests/opcodes.rs::the_header_agrees'
+expect = "clean"
+
+[[detector.fixture]]
+path = "src/store.rs"
+input = '    // The sync keeps going after a retry.'
+expect = "clean"
+
+[[detector.fixture]]
+path = "docs/guide.md"
+input = '# Keep in sync with the other guide'
+expect = "clean"

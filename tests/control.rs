@@ -112,8 +112,8 @@ fn prose_without_a_kind_is_refused() {
 #[test]
 fn an_unknown_kind_is_refused() {
     assert!(matches!(
-        Controls::parse("lint:something"),
-        Err(ControlError::UnknownKind(k)) if k == "lint"
+        Controls::parse("linter:something"),
+        Err(ControlError::UnknownKind(k)) if k == "linter"
     ));
 }
 

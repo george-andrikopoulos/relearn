@@ -1,0 +1,19 @@
+# [R:nested-input-has-a-depth-limit]: a function that reads input and calls itself, with no word of a depth
+# in its parameters or its body. It does not see two functions that call each other, or a walk over the result.
+id: parser-without-a-depth-go-method
+language: go
+severity: error
+message: this reader calls itself once for each level of its input. Give it a depth, and refuse input that is deeper.
+rule:
+  any:
+    - kind: method_declaration
+  all:
+    - has: { field: name, pattern: $F, regex: '(?i)^_*((parse|decode|deserialize|unmarshal|skip)(_|[a-z]|$)|read_?(value|object|array|map|type|any|node|element|expr|block|item|group|list|term)$)' }
+    - has: { field: receiver, has: { kind: parameter_declaration, has: { field: name, pattern: $R } } }
+    - has:
+        field: body
+        has:
+          stopBy: end
+          any:
+            - pattern: $R.$F($$$A)
+    - not: { regex: '(?i)(depth|nesting|recurs|level)' }

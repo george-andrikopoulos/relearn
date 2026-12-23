@@ -1,0 +1,29 @@
+[[detector]]
+name = "no-unresolved-path-in-output"
+engine = "line-regex"
+pattern = '\b(echo|printf|say|Write-Host|Write-Output)\b.*\btarget(/|\\)(release|debug)\b'
+allow = "resolved:"
+files = ["**/*.sh", "**/*.ps1", "**/*.cmd", "**/Makefile", "**/justfile", "**/.githooks/*"]
+events = ["claude-code-pre-tool-use", "git-pre-commit"]
+action = "block"
+message = "This line tells the reader where the build is, and it did not look. Cargo writes somewhere else when CARGO_TARGET_DIR or build.target-dir is set, and an old binary at this path then passes for the new one. Read the path from cargo metadata, or from cargo build --message-format=json, and print that."
+
+[[detector.fixture]]
+path = "build.sh"
+input = 'echo "Binary: $ROOT/target/release/app-designer"'
+expect = "hit"
+
+[[detector.fixture]]
+path = "scripts/build.ps1"
+input = 'Write-Host "Built $root\target\debug\app.exe"'
+expect = "hit"
+
+[[detector.fixture]]
+path = "build.sh"
+input = 'echo "Binary: $target_dir/release/app-designer"'
+expect = "clean"
+
+[[detector.fixture]]
+path = "build.sh"
+input = 'rm -rf target/debug/incremental'
+expect = "clean"

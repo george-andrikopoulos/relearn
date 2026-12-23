@@ -267,7 +267,9 @@ fn a_control_kind_never_carries_the_controls_name() {
     );
     assert_eq!(
         control_of(&graduated("type:SomeWitness")),
-        Some(ControlKind::Type)
+        None,
+        "a control from the pack holds the class where a project installed it, so no kind is \
+         published as holding it"
     );
     assert_eq!(
         control_of(&graduated("property:some_law")),

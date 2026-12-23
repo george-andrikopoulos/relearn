@@ -1,0 +1,30 @@
+{
+  // Every line is off by default, or was off in TypeScript 5. `tsc --noEmit` is a stage of the gate of its own.
+  "compilerOptions": {
+    "strict": true, // [R:a-bundler-strips-types-it-never-checks] [R:a-caught-value-is-unknown]
+    "noUncheckedIndexedAccess": true, // [R:a-dictionary-is-a-map] a lookup can miss
+    "exactOptionalPropertyTypes": true, // [R:json-drops-what-it-cannot-say] absent is not undefined
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true,
+    "allowUnreachableCode": false, // [R:a-binding-is-const-and-never-var] a value on the line after `return`
+
+    "allowJs": true,
+    "checkJs": true, // [R:plain-javascript-can-be-type-checked]
+
+    "module": "nodenext", // [R:test-the-javascript-you-ship] the same resolver as Node; no "paths"
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true, // [R:a-discriminated-union-ends-in-never] no enum
+    "isolatedModules": true,
+    "allowImportingTsExtensions": true,
+
+    "target": "esnext",
+    "lib": ["esnext", "dom", "dom.iterable"],
+    "jsx": "react-jsx",
+    "types": ["node"],
+    "noEmit": true,
+    "skipLibCheck": true // it skips your own .d.ts files too: keep hand-written types in .ts
+  },
+  "exclude": ["node_modules", "eslint-plugin-relearn", "html", "tools/*.mjs", "*.mjs", "*.js", "cases/**/*.mjs", "**/*.test.*", "cases/*/hit", "cases/*/clean"]
+}

@@ -1,0 +1,19 @@
+<!-- page dialog/focus-does-not-come-back -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orders, September 2026</title>
+<style>:root { color-scheme: light dark } body { margin: 1rem; background: light-dark(#fff, #16181d); color: light-dark(#1b1e24, #e8eaee) } main { overflow-wrap: anywhere } </style>
+</head>
+<body>
+<main>
+<h1>Orders</h1>
+<button type="button" id="open">Delete</button>
+<dialog id="d" aria-label="Sure?"><button type="button">Yes</button></dialog>
+<a href="/x">Behind</a>
+</main>
+<script nonce="r4nd0m">const d = document.querySelector("#d"); document.querySelector("#open").addEventListener("click", (e) => { d.showModal(); }); d.addEventListener("close", () => { document.querySelector("a").focus(); });</script>
+</body>
+</html>

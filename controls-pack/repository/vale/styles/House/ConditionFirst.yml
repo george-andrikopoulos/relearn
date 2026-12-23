@@ -1,0 +1,8 @@
+# [R:a-condition-comes-before-its-instruction]
+extends: existence
+message: "Put the condition first: '%s'."
+level: error
+scope: sentence
+nonword: true
+tokens:
+  - '^(?:Add|Apply|Change|Click|Close|Copy|Create|Delete|Disable|Edit|Enable|Install|Kill|Merge|Move|Open|Push|Reboot|Remove|Replace|Reset|Restart|Restore|Revert|Run|Set|Skip|Start|Stop|Uninstall|Update|Upgrade|Use)\b[^:?`]*[^,;(] (?:if|unless|only when) (?:the|you|your|it|a|an|any|there|this|that)\b[^.]*'

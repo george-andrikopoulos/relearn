@@ -1,0 +1,5 @@
+bash 5.2.37, git 2.53.0, perl 5.38.2, GNU awk (Git for Windows)
+jq	1.8.1
+vale	3.33.1
+gitleaks	8.30.1
+ast-grep	0.51.4

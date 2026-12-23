@@ -1,0 +1,40 @@
+[[detector]]
+name = "no-muted-gate"
+engine = "line-regex"
+pattern = '(cargo (test|clippy|fmt|audit|deny|check)|go (test|vet)|(npm|pnpm|yarn) (run )?(test|audit|lint|check)|pytest|ruff|mypy|eslint|shellcheck|golangci-lint|(verify|check|gate|lint|test)[a-z_-]*\.sh)[^#|]*\|\| *(true|:|exit 0|echo)( |$)'
+comment = "#"
+allow = "advisory:"
+files = ["**/*.sh", "**/.githooks/*", "**/.github/workflows/*.yml", "**/.github/workflows/*.yaml", "**/Makefile", "**/justfile"]
+events = ["claude-code-pre-tool-use", "git-pre-commit"]
+action = "block"
+message = "This line runs a check and throws its verdict away, so nothing breaks when the check fails. Let the failure stop the job. If the check must stay advisory, write on the same line who reads it: advisory: name, how often, and what they do."
+
+[[detector.fixture]]
+path = ".github/workflows/ci.yml"
+input = '        run: npm run test:db || true'
+expect = "hit"
+
+[[detector.fixture]]
+path = "scripts/release.sh"
+input = 'bash scripts/verify-deploy.sh || echo "verify failed"'
+expect = "hit"
+
+[[detector.fixture]]
+path = ".githooks/pre-push"
+input = 'cargo test --workspace || exit 1'
+expect = "clean"
+
+[[detector.fixture]]
+path = ".github/workflows/ci.yml"
+input = '        run: npm audit || true # advisory: the owner reads it on the first of each month'
+expect = "clean"
+
+[[detector.fixture]]
+path = "scripts/clean.sh"
+input = 'rm -f build.log || true'
+expect = "clean"
+
+[[detector.fixture]]
+path = "scripts/check.sh"
+input = '# the old form was: cargo test || true'
+expect = "clean"
