@@ -412,7 +412,7 @@ Failure-mode check: **is this comparing numbers or text, and what is its status 
 
 ## Use only the options that every version of a tool has, or check which one is there [R:a-tool-has-many-authors]
 
-> Written down from Commits pyenv 68918e69, a944da76; dokku 3ca6245b0; helm 98a6fc5a; asdf 5398d89; bash-it f29a195; direnv 3bb35d3; ohmyzsh 27506acc; acme.sh afa84fc2 -- read 2026-12-23.
+> Written down from Commits pyenv 68918e69, a944da76; dokku 3ca6245b0; helm 98a6fc5a; asdf 5398d89; bash-it f29a195; direnv 3bb35d3; ohmyzsh 27506acc -- read 2026-12-23.
 
 macOS has the BSD tools and Alpine has BusyBox. The names are the same and the options are not.
 
@@ -426,8 +426,9 @@ BusyBox 1.37:  grep -P           invalid option -- 'P'
 ```
 
 * **Prefer the form that POSIX has**: `head -n 1`, `sed` to a new file and then `mv`, `awk` for `grep -P`.
-* **`sed -i` cannot be written one way for both.** GNU takes `-i`, BSD takes `-i ''`, and each misreads the
-  other's.
+* **Write `sed -i.bak`, with the ending attached, and delete the copy.** GNU and BusyBox take it, and
+  grafana's Makefile uses it for macOS too. With no copy there is no common form: GNU takes `-i`, BSD takes
+  `-i ''`, and each misreads the other's.
 * **Use six or more `X` in `mktemp`**, and no `-p`. Write the folder into the template.
 * **Test for the ability, not for the system**: run the option once on a known input and read the result. A
   Mac can have GNU tools, and Linux can have BusyBox.
@@ -729,7 +730,7 @@ Failure-mode check: **which program will run this file on each machine it is mea
 
 ## Choose a download by what the system's programs are, not by `uname -m` [R:uname-names-the-kernel]
 
-> Written down from Commits nvm 779a34e; rustup bd08d35a, 303c6f99; uv 8998568ef -- read 2026-12-23.
+> Written down from Commits nvm 779a34e; rustup bd08d35a; Homebrew install 3811bc4; containerd 89de113de, for the same mistake with `/proc/cpuinfo` -- read 2026-12-23.
 
 `uname -m` answers for the kernel. The programs on the disk can be of another kind.
 
@@ -752,4 +753,4 @@ Failure-mode check: **what would this script install in a 32-bit container on a 
 
 Tools with one name and several authors are `[R:a-tool-has-many-authors]`.
 
-<!-- relearn:generated v0.1.0 sha256=e284194d8dd2406390dd7426f7bbdb03c99a6c2c8d2ab0b7c04a6d97d256d68e rules=R:a-command-in-a-loop-eats-its-input,R:a-declaration-hides-its-commands-exit,R:a-destructive-path-is-proved-non-empty,R:a-failed-cd-stops-the-script,R:a-filename-can-be-anything,R:a-function-returns-its-last-commands-status,R:a-lock-is-taken-in-one-step,R:a-loop-over-nothing-is-not-a-pass,R:a-piped-loop-runs-in-a-subshell,R:a-pipeline-reports-its-last-command,R:a-process-substitution-loses-its-exit,R:a-redirect-empties-its-target-first,R:a-sourced-file-runs-in-the-callers-shell,R:a-temporary-path-is-private,R:a-test-operator-is-not-arithmetic,R:a-tool-has-many-authors,R:a-tools-output-depends-on-the-locale,R:a-value-in-a-pattern-is-a-pattern,R:a-value-is-printed-with-printf,R:an-unmatched-glob-is-its-own-text,R:cleanup-lives-in-an-exit-trap,R:curl-calls-an-error-page-a-success,R:errexit-is-off-inside-a-condition,R:never-build-a-command-from-text,R:quote-every-expansion,R:shell-stays-small-and-checked,R:the-shebang-names-the-shell-it-needs,R:uname-names-the-kernel -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=f39e19690aa739afc2fc93fe7ce6ed75b15a9bc8d98ad464ad46afc902a2c636 rules=R:a-command-in-a-loop-eats-its-input,R:a-declaration-hides-its-commands-exit,R:a-destructive-path-is-proved-non-empty,R:a-failed-cd-stops-the-script,R:a-filename-can-be-anything,R:a-function-returns-its-last-commands-status,R:a-lock-is-taken-in-one-step,R:a-loop-over-nothing-is-not-a-pass,R:a-piped-loop-runs-in-a-subshell,R:a-pipeline-reports-its-last-command,R:a-process-substitution-loses-its-exit,R:a-redirect-empties-its-target-first,R:a-sourced-file-runs-in-the-callers-shell,R:a-temporary-path-is-private,R:a-test-operator-is-not-arithmetic,R:a-tool-has-many-authors,R:a-tools-output-depends-on-the-locale,R:a-value-in-a-pattern-is-a-pattern,R:a-value-is-printed-with-printf,R:an-unmatched-glob-is-its-own-text,R:cleanup-lives-in-an-exit-trap,R:curl-calls-an-error-page-a-success,R:errexit-is-off-inside-a-condition,R:never-build-a-command-from-text,R:quote-every-expansion,R:shell-stays-small-and-checked,R:the-shebang-names-the-shell-it-needs,R:uname-names-the-kernel -- DO NOT EDIT; regenerate with `relearn build` -->

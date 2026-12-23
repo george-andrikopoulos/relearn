@@ -5,9 +5,9 @@ error_class = "Printing a log line, a banner or a library warning to standard ou
 home = { kind = "domain", name = "agent-tooling" }
 created = "2026-12-23"
 origin = "codified"
-source = "Commits servers ddd48604; gemini-cli 4b8d5e762; continue 294ba934d; ai 2e2224b3c; opencode 216ba8f05f, the first lines of the diff only -- read 2026-12-23"
+source = "Commits servers ddd48604; gemini-cli 4b8d5e762; continue 294ba934d; opencode 216ba8f05f -- read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Five projects had fixed it. The example ran on Node 24."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Four projects had fixed it. The example ran on Node 24."
 +++
 
 An MCP server on stdio, a language server or any child that speaks JSON lines has given its standard output

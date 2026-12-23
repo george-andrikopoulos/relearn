@@ -5,9 +5,9 @@ error_class = "Adding an identity or forwarding header in a proxy without removi
 home = { kind = "domain", name = "http-api" }
 created = "2026-12-23"
 origin = "codified"
-source = "Commits traefik 61b5bc4a, 51f6b043, b386964a, 108a5264; caddy 09630fa5, 947087ca, 25b3eab6; authentik 2c34c1efb, e9347e88e; oauth2-proxy 14fd934; haproxy 8e581c25e -- read 2026-12-23"
+source = "Commits traefik 61b5bc4a, 51f6b043, b386964a, 108a5264; caddy 09630fa5, 947087ca; authentik e9347e88e; oauth2-proxy 14fd934; haproxy 8e581c25e -- read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Five projects had fixed it, three of them more than once: each time for one more way in. The examples ran on Go's `httputil.ReverseProxy`, with a service that names headers as CGI does."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Five projects had fixed it, traefik four times and caddy twice: each time for one more way in. The examples ran on Go's `httputil.ReverseProxy`, with a service that names headers as CGI does."
 +++
 
 The service behind the proxy trusts `X-Remote-User`. So it matters who else can write it.

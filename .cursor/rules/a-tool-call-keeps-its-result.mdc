@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Cut, compact and resume a history in whole pairs of tool call and result [R:a-tool-call-keeps-its-result]
 
-> Written down from Commits Roo-Code 87317091e; cline 05213f2a7; block/goose 05882bc94; OpenHands 242664f81; langchain 2b6911d9a, 8f7cee0b5; openai-agents-python 443e1f51; codex 1e3cad95c0 -- read 2026-12-23.
+> Written down from Commits Roo-Code 87317091e; cline 05213f2a7; block/goose 05882bc94; OpenHands 242664f81; langchain 2b6911d9a, 8f7cee0b5; openai-agents-python 443e1f51 -- read 2026-12-23.
 
 A model API takes a tool call and its result as one unit. Half a pair is an invalid request, and because the
 half stays in the history, every request after it fails too.
@@ -33,4 +33,4 @@ Failure-mode check: **for each tool call in the request I am about to send, wher
 
 A call that was never finished must not be run on resume either: `[R:a-retried-request-acts-once]`.
 
-<!-- relearn:generated v0.1.0 sha256=6db0b801c0f4fb6f602933daf7a36fc296e0f489722b342aa29a4dda2b6db51b rules=R:a-tool-call-keeps-its-result -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=473d01c08a993496392fd4e457294aef42968ce1634900e13351cbe479ee8804 rules=R:a-tool-call-keeps-its-result -- DO NOT EDIT; regenerate with `relearn build` -->

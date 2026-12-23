@@ -103,9 +103,10 @@ Failure-mode check: **for one parent row, how many rows leave this join?**
 
 ## Keep generated names inside the database's limit, and keep them different [R:a-long-name-is-cut-without-an-error]
 
-> Written down from Commits gorm 26663ab; django 6bdc3c58b6, a5c49174b9; alembic bd07706; typeorm b55a417e, for Oracle's limit; sequelize 5c3b4e3b, for a savepoint -- read 2026-12-23.
+> Written down from Commits gorm 26663ab; mikro-orm 1987833d, 5b866fab; rails 3682aa1016; dbt-core c3b5b88cd; prisma 71b946c49; django 6bdc3c58b6, a5c49174b9; alembic bd07706; typeorm b55a417e, for Oracle's limit; sequelize 5c3b4e3b, for a savepoint -- read 2026-12-23.
 
 PostgreSQL keeps 63 bytes of a name. It cuts the rest and says so in a notice, which a driver seldom shows.
+MySQL and Oracle refuse the name with an error.
 
 ```sql
 CREATE INDEX t_customer_shipping_address_verification_requested_at_customer_idx ON t (a);
@@ -565,7 +566,10 @@ SELECT n FROM f WHERE n LIKE '%' || '%' || '%';               -- every row
 * **Escape the escape character first**, then `%` and `_`. In the other order you escape your own.
 * **Write `ESCAPE` each time.** PostgreSQL has a backslash by default. SQLite has none, and there the
   escaped text matched nothing.
-* **If you want no pattern, use none**: `=`, or `instr(n, ?1) > 0` in SQLite and `strpos` in PostgreSQL.
+* **Use `!` as the escape character if the query must run on MySQL too.** There a backslash also escapes the
+  quote, so `ESCAPE '\'` does not parse. `!` ran on SQLite and PostgreSQL. MySQL was not run.
+* **If you want no pattern, use none**: `=`, or `instr(n, ?1) > 0` in SQLite and `strpos` in PostgreSQL. Both
+  tell capitals from small letters, and SQLite's `LIKE` does not.
 * **Never use `LIKE` for a decision about access.** A user named `_` matches every name of one letter.
 * **Put it in one function** that takes the text and returns the pattern. An ORM's `contains` may do it or
   not, so test it with `_`.
@@ -576,4 +580,4 @@ Failure-mode check: **what does this search return for a single `_`?**
 
 The binding is `[R:a-value-is-bound-never-spliced]`.
 
-<!-- relearn:generated v0.1.0 sha256=51d84c47c56aa979e2d1d27efca4cbd373d00b6e729895d4248a89aa77e73d7d rules=R:a-column-type-is-a-hint-unless-strict,R:a-constraint-admits-null,R:a-foreign-key-is-checked-only-if-switched-on,R:a-join-multiplies-before-it-sums,R:a-long-name-is-cut-without-an-error,R:a-migration-is-tested-on-old-data,R:a-migration-runs-whole-or-not-at-all,R:a-read-then-write-is-one-transaction,R:a-schema-change-takes-a-lock,R:a-statement-has-a-limit-on-its-parameters,R:a-table-rebuild-can-delete-the-children,R:a-value-is-bound-never-spliced,R:a-write-checks-how-many-rows-it-changed,R:a-write-transaction-says-so-at-the-start,R:an-aggregate-over-nothing-is-null,R:an-index-is-used-only-if-the-plan-says-so,R:an-outer-join-is-undone-by-where,R:not-in-with-a-null-matches-nothing,R:postgres-text-refuses-the-nul,R:replace-is-a-delete,R:rows-are-locked-in-one-order,R:rows-have-no-order-unless-asked,R:search-text-is-escaped-for-like -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=507d28d77b4b2f759fb4d86b4630b6c82ae7774d3d90f686edfa5a5db2a74ac6 rules=R:a-column-type-is-a-hint-unless-strict,R:a-constraint-admits-null,R:a-foreign-key-is-checked-only-if-switched-on,R:a-join-multiplies-before-it-sums,R:a-long-name-is-cut-without-an-error,R:a-migration-is-tested-on-old-data,R:a-migration-runs-whole-or-not-at-all,R:a-read-then-write-is-one-transaction,R:a-schema-change-takes-a-lock,R:a-statement-has-a-limit-on-its-parameters,R:a-table-rebuild-can-delete-the-children,R:a-value-is-bound-never-spliced,R:a-write-checks-how-many-rows-it-changed,R:a-write-transaction-says-so-at-the-start,R:an-aggregate-over-nothing-is-null,R:an-index-is-used-only-if-the-plan-says-so,R:an-outer-join-is-undone-by-where,R:not-in-with-a-null-matches-nothing,R:postgres-text-refuses-the-nul,R:replace-is-a-delete,R:rows-are-locked-in-one-order,R:rows-have-no-order-unless-asked,R:search-text-is-escaped-for-like -- DO NOT EDIT; regenerate with `relearn build` -->

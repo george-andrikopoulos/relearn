@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Use start and end, not left and right [R:a-layout-follows-the-text-direction]
 
-> Written down from Commits bootstrap 6258ed42f, a221626eb; material-ui 4d3b1b0eeb; base-ui 8db1aa95e; zag 4cdd554b8; ariakit 1bfcecc8; carbon 1821bd5c7 -- read 2026-12-23.
+> Written down from Commits bootstrap 6258ed42f, a221626eb; base-ui 8db1aa95e; zag 4cdd554b8; ariakit 1bfcecc8; carbon 1821bd5c7 -- read 2026-12-23.
 
 With `dir="rtl"` text and flex rows turn round by themselves. `left` and `right` do not.
 
@@ -36,4 +36,4 @@ Failure-mode check: **with `dir="rtl"` on the page, is anything still on the sid
 
 This was measured in Edge 159.
 
-<!-- relearn:generated v0.1.0 sha256=d1d3768e806e6f2bba36359ee99f08d08d2d28aeb2e1f954515676675f93dba3 rules=R:a-layout-follows-the-text-direction -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=78b7a9bd90540013abc80191cf2bcd35bc9a1f6c49df0c57fbcaa779ad2c3a48 rules=R:a-layout-follows-the-text-direction -- DO NOT EDIT; regenerate with `relearn build` -->

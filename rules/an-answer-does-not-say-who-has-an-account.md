@@ -23,7 +23,9 @@ return ok && users.has(name);                      // 113 ms, and 111 ms for a r
 ```
 
 * **Do the slow work in both cases**, with the same cost settings. When the settings are raised, the
-  stand-in must follow.
+  stand-in must follow. An account whose hash still has the old cost is told apart until its next sign-in:
+  29 ms against 117.
+* **Count failed attempts for a name that does not exist as well**, or the lock-out tells.
 * **Find the other early returns**: an empty password, a disabled account, an account that signs in
   elsewhere.
 * **Answer a reset the same for everybody**: "if there is an account, we have sent a mail". Send the mail

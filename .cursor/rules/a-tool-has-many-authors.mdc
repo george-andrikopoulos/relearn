@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Use only the options that every version of a tool has, or check which one is there [R:a-tool-has-many-authors]
 
-> Written down from Commits pyenv 68918e69, a944da76; dokku 3ca6245b0; helm 98a6fc5a; asdf 5398d89; bash-it f29a195; direnv 3bb35d3; ohmyzsh 27506acc; acme.sh afa84fc2 -- read 2026-12-23.
+> Written down from Commits pyenv 68918e69, a944da76; dokku 3ca6245b0; helm 98a6fc5a; asdf 5398d89; bash-it f29a195; direnv 3bb35d3; ohmyzsh 27506acc -- read 2026-12-23.
 
 macOS has the BSD tools and Alpine has BusyBox. The names are the same and the options are not.
 
@@ -20,8 +20,9 @@ BusyBox 1.37:  grep -P           invalid option -- 'P'
 ```
 
 * **Prefer the form that POSIX has**: `head -n 1`, `sed` to a new file and then `mv`, `awk` for `grep -P`.
-* **`sed -i` cannot be written one way for both.** GNU takes `-i`, BSD takes `-i ''`, and each misreads the
-  other's.
+* **Write `sed -i.bak`, with the ending attached, and delete the copy.** GNU and BusyBox take it, and
+  grafana's Makefile uses it for macOS too. With no copy there is no common form: GNU takes `-i`, BSD takes
+  `-i ''`, and each misreads the other's.
 * **Use six or more `X` in `mktemp`**, and no `-p`. Write the folder into the template.
 * **Test for the ability, not for the system**: run the option once on a known input and read the result. A
   Mac can have GNU tools, and Linux can have BusyBox.
@@ -34,4 +35,4 @@ Failure-mode check: **has this line ever run on each system that the README name
 
 The shell itself is `[R:the-shebang-names-the-shell-it-needs]`.
 
-<!-- relearn:generated v0.1.0 sha256=8924194f6a3c4447f0118b463a1eaaaf1c28426b06b7de49430de9c78ed93d0c rules=R:a-tool-has-many-authors -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=e653785af618e111359006ab4063fc20dfcf277285dd66e57cb81031d080cf6c rules=R:a-tool-has-many-authors -- DO NOT EDIT; regenerate with `relearn build` -->

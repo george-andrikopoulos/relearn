@@ -1,14 +1,15 @@
 ---
-description: Keep generated names inside the database's limit, and keep them different (Building an index, constraint or alias name from table and column names without checking its length, so the database cuts it and two names become one)
+description: Keep generated names inside the database's limit, and keep them different (Building an index, constraint or alias name from table and column names without checking its length, so the database refuses it, or cuts it and two names become one)
 globs: **/*.sql
 alwaysApply: false
 ---
 
 # Keep generated names inside the database's limit, and keep them different [R:a-long-name-is-cut-without-an-error]
 
-> Written down from Commits gorm 26663ab; django 6bdc3c58b6, a5c49174b9; alembic bd07706; typeorm b55a417e, for Oracle's limit; sequelize 5c3b4e3b, for a savepoint -- read 2026-12-23.
+> Written down from Commits gorm 26663ab; mikro-orm 1987833d, 5b866fab; rails 3682aa1016; dbt-core c3b5b88cd; prisma 71b946c49; django 6bdc3c58b6, a5c49174b9; alembic bd07706; typeorm b55a417e, for Oracle's limit; sequelize 5c3b4e3b, for a savepoint -- read 2026-12-23.
 
 PostgreSQL keeps 63 bytes of a name. It cuts the rest and says so in a notice, which a driver seldom shows.
+MySQL and Oracle refuse the name with an error.
 
 ```sql
 CREATE INDEX t_customer_shipping_address_verification_requested_at_customer_idx ON t (a);
@@ -31,4 +32,4 @@ Failure-mode check: **which generated name in this schema is longer than 63 byte
 
 Tool names have the same trouble: `[R:a-tool-name-is-short-and-unique]`.
 
-<!-- relearn:generated v0.1.0 sha256=1bf146b16930e2663f894346d15929e527cc0448a78067466862af3669459ba6 rules=R:a-long-name-is-cut-without-an-error -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=aad8a4d209686f727c54dd46f58da6f99ce3f1c229e3584a94a1c880b3290bb0 rules=R:a-long-name-is-cut-without-an-error -- DO NOT EDIT; regenerate with `relearn build` -->

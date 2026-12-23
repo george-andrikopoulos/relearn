@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Limit the bytes that come out of the decompressor, not only those that go in [R:a-size-limit-counts-the-unpacked-bytes]
 
-> Written down from Commits undici 7aac7f12; grpc-go 761e655b; tonic c1e6206; vector 3162ed1a2; urllib3 24d7b67; jose 67541aa; gitea 4f1f6d777; okhttp 84a028d8 -- read 2026-12-23.
+> Written down from Commits undici 7aac7f12; grpc-go 761e655b; tonic c1e6206; vector 3162ed1a2; urllib3 24d7b67; gitea 4f1f6d777; okhttp 84a028d8 -- read 2026-12-23.
 
 Two hundred million zero bytes are 194,421 bytes of gzip. A limit on the request sees the second number.
 
@@ -33,4 +33,4 @@ Failure-mode check: **how many bytes can one request of the allowed size become?
 
 The other limits are `[R:every-request-has-a-limit]`.
 
-<!-- relearn:generated v0.1.0 sha256=33c7eb450e8cdf15bea51a0bebc9202aab1ffee05dd69b0cf2dabdbbb7d44440 rules=R:a-size-limit-counts-the-unpacked-bytes -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=fd838d0b5e2e8748e1ab20b137751f927a22e75277bc140a085e526b3ac6ae2b rules=R:a-size-limit-counts-the-unpacked-bytes -- DO NOT EDIT; regenerate with `relearn build` -->

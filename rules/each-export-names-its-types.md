@@ -5,9 +5,9 @@ error_class = "Adding an `exports` map to `package.json` without a `types` condi
 home = { kind = "domain", name = "typescript" }
 created = "2026-12-23"
 origin = "codified"
-source = "Commits jose 5a6d8f0; effect 713e29a37; hono 26084dbd; svelte eaa9ffa33; shoelace 0e77d8a4; angular da056a1fe2; sequelize 23a0cb45; socket.io 605de78d; deno d1cdf65b1 (message only) -- read 2026-12-23"
+source = "Commits jose 5a6d8f0; effect 713e29a37; hono 26084dbd; svelte eaa9ffa33; angular da056a1fe2; sequelize 23a0cb45; socket.io 605de78d; deno d1cdf65b1, a way round for such packages -- read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Eight packages had fixed it. In angular one sub-path had been forgotten."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Seven packages had fixed it. In angular one sub-path had been forgotten."
 +++
 
 Once `package.json` has `exports`, a modern resolver no longer reads the `types` field at the top.

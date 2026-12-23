@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Ship every type that your declaration files name [R:a-declaration-depends-on-what-it-names]
 
-> Written down from Commits socket.io 07cbe151; vite 57916a476; material-ui 135d00a409; polaris ef4d6da91; vue core 11c2ad4a; astro 70b0246d4 (message only); hono eb9c1126; nest 40adeb15f; solid fb4e637a; TanStack query be3746f06 -- read 2026-12-23.
+> Written down from Commits socket.io 07cbe151; vite 57916a476; material-ui 135d00a409; polaris ef4d6da91; vue core 11c2ad4a; hono eb9c1126; nest 40adeb15f; solid fb4e637a; TanStack query be3746f06 -- read 2026-12-23.
 
 A declaration file is code for the user's compiler. What it imports must be installed on the user's machine.
 
@@ -35,4 +35,4 @@ it for the user?**
 
 The same test for the code is `[R:test-the-javascript-you-ship]`.
 
-<!-- relearn:generated v0.1.0 sha256=6a71a8597a8040f8c326fef466dbbc95528952dc1a9bb1d6abe02298d062d588 rules=R:a-declaration-depends-on-what-it-names -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=433290ff5f592dc8c7b200bfffad87706d45f2b401f121be4fe46140193f5cd0 rules=R:a-declaration-depends-on-what-it-names -- DO NOT EDIT; regenerate with `relearn build` -->

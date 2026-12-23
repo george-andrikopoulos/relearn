@@ -26,6 +26,8 @@ The page needs to know that a password is set. It does not need the password.
   on it.
 * **Cover the other ways out**: the event stream, the audit log, the export, and secrets inside a map of
   headers.
+* **A backup that must restore the system is the exception.** It holds the secret, so give it a permission of
+  its own and encrypt it. Minio leaves its export whole on purpose.
 
 Failure-mode check: **which response, event or export would contain this value if I searched them all for
 it?**

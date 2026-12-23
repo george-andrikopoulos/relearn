@@ -8,7 +8,7 @@ alwaysApply: false
 
 > Written for the rust and python audiences.
 
-> Written down from Commits safetensors fc64639; pydantic-core f499c73, 334a9b0; polars 0a123e56e; rpds e1e9b24; delta-rs ea570609 (message only); opendal 73bbb8591; tokenizers ea0e39f -- read 2026-12-23.
+> Written down from Commits safetensors fc64639; pydantic-core f499c73; polars 0a123e56e; rpds e1e9b24; delta-rs ea570609; opendal 73bbb8591; tokenizers ea0e39f -- read 2026-12-23.
 
 A `#[pyclass]` cannot be pickled or copied until you say how, and it calls itself `builtins.Name` until you
 name its module.
@@ -42,4 +42,4 @@ Failure-mode check: **can this object, and each error it raises, come back from 
 
 Python's own exceptions are `[R:an-exception-survives-pickling]`.
 
-<!-- relearn:generated v0.1.0 sha256=a70df7e0527c60acb5b04f679e18204332783e13951812cc80aa7334d8945d95 rules=R:a-pyclass-says-how-it-pickles -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=37573e6c620d831585684178b2ba80ead42c56f3ba1aba7115a74db88f9135d6 rules=R:a-pyclass-says-how-it-pickles -- DO NOT EDIT; regenerate with `relearn build` -->

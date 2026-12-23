@@ -21,7 +21,10 @@ SELECT n FROM f WHERE n LIKE '%' || '%' || '%';               -- every row
 * **Escape the escape character first**, then `%` and `_`. In the other order you escape your own.
 * **Write `ESCAPE` each time.** PostgreSQL has a backslash by default. SQLite has none, and there the
   escaped text matched nothing.
-* **If you want no pattern, use none**: `=`, or `instr(n, ?1) > 0` in SQLite and `strpos` in PostgreSQL.
+* **Use `!` as the escape character if the query must run on MySQL too.** There a backslash also escapes the
+  quote, so `ESCAPE '\'` does not parse. `!` ran on SQLite and PostgreSQL. MySQL was not run.
+* **If you want no pattern, use none**: `=`, or `instr(n, ?1) > 0` in SQLite and `strpos` in PostgreSQL. Both
+  tell capitals from small letters, and SQLite's `LIKE` does not.
 * **Never use `LIKE` for a decision about access.** A user named `_` matches every name of one letter.
 * **Put it in one function** that takes the text and returns the pattern. An ORM's `contains` may do it or
   not, so test it with `_`.

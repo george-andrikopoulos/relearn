@@ -7,7 +7,7 @@ created = "2026-12-23"
 origin = "codified"
 source = "Commits mcp-go dd4fea07; fastmcp 30832ced, 83cd06b3; ai 85f3ff6d1; continue ee79bff04; codex be48ae396e; gemini-cli 46502ffb6 -- read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Six projects had fixed it. The size measurement ran on Python 3.14."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Four projects had set a limit where there was none: mcp-go, fastmcp, ai and continue. codex and gemini-cli had a limit and repaired how it measured. fastmcp's second commit is the lost error flag. The size measurement ran on Python 3.14."
 +++
 
 The author of a tool tests it on a small file. The model calls it on the largest one there is.

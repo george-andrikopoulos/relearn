@@ -55,6 +55,9 @@ token found all three. This one found the third only.
   list of sessions to delete misses the one created meanwhile.
 * **Set `valid_from` to now** when the password, the second factor or the e-mail address changes, and when
   the user asks to sign out everywhere.
+* **Mind the clock's step.** With times in whole seconds, a session made in the same second as the change
+  passed the query. A counter on the account, copied into each session and compared with `=`, has no such gap.
+* **Test the session's own end too.** The query above leaves it out.
 * **Count every credential the account can hold**: sessions, refresh tokens, OAuth grants, API keys, SSH
   keys, "remember this device" tokens. Two projects ended the sessions and forgot one of the others.
 * **A token that is checked without the database lives until it expires.** Keep it to minutes, and check the
@@ -113,7 +116,7 @@ token that satisfies this condition?**
 
 ## Code from a fork runs without your secrets and without a token that can write [R:a-forks-code-never-runs-with-your-secrets]
 
-> Written down from Commits langchain 1a95252f0; grafana cd5c383c0a; prisma e58b9dacd; checkout f9e715a -- read 2026-12-23.
+> Written down from Commits dgraph 4543aab; boa c9aaad1; cue 61bcbc9; materialize deb8d58a; langchain 1a95252f0; grafana cd5c383c0a; prisma e58b9dacd; checkout f9e715a -- read 2026-12-23.
 
 On GitHub, `pull_request` from a fork gets no secrets and a token that only reads. `pull_request_target` and
 `workflow_run` get both, because they are meant to run your code and not theirs.
@@ -130,7 +133,10 @@ steps:
   its lint job.
 * **Split a job that needs both.** The first half runs on `pull_request` and only stores the number of the
   request. The second, on `workflow_run`, has the token and never touches the fork's files.
-* **Treat what the first half stored as input.** Check that a number is a number before using it.
+* **Treat what the first half stored as input.** A request can change the first half itself, and a number
+  that is a number may name another request. Find the request from the run's own commit, and read its labels
+  and state from the API.
+* **Give a machine of your own to no fork**, under either trigger. What one run leaves there, the next finds.
 * **Building is running.** An install script, a test, a build file or a linter's configuration is code.
 * **A job on `pull_request_target` that checks nothing out is fine**: one that sets a label needs the right
   to write and no files. Give it that permission only.
@@ -476,7 +482,9 @@ return ok && users.has(name);                      // 113 ms, and 111 ms for a r
 ```
 
 * **Do the slow work in both cases**, with the same cost settings. When the settings are raised, the
-  stand-in must follow.
+  stand-in must follow. An account whose hash still has the old cost is told apart until its next sign-in:
+  29 ms against 117.
+* **Count failed attempts for a name that does not exist as well**, or the lock-out tells.
 * **Find the other early returns**: an empty password, a disabled account, an account that signs in
   elsewhere.
 * **Answer a reset the same for everybody**: "if there is an account, we have sent a mail". Send the mail
@@ -557,7 +565,7 @@ the reviewer and the reason?**
 
 ## Refuse an empty password before an LDAP bind [R:an-ldap-bind-needs-a-password]
 
-> Written down from Commits dex 6e3e174; vault 0699b2150; gitea f0a989c1d -- read 2026-12-23.
+> Written down from Commits dex 6e3e174; vault 0699b2150; gitea f0a989c1d -- read 2026-12-23; RFC 4513 5.1.2.
 
 A bind with a name and no password is a legal request for an anonymous connection. Some servers grant it,
 and the answer is "success".
@@ -732,7 +740,7 @@ attacker do without triggering an approval or an alert?**
 
 ## Escape a value for the place in LDAP where it goes: a filter, a name, or neither [R:text-in-an-ldap-filter-is-escaped]
 
-> Written down from Commits dex ae4c32b, 3705207; gitea 6efbe4943; keycloak c8009b4627; authentik a1076d784; metabase 51bb58265c; authelia 47b34b402; vault eadbe9650 -- read 2026-12-23.
+> Written down from Commits gitea 6efbe4943; keycloak c8009b4627; authentik a1076d784; dex 3705207, for the password; metabase 51bb58265c and vault eadbe9650, for a name -- read 2026-12-23; RFC 4514 2.4; RFC 4515 3.
 
 A filter is a small language. The user name is data inside it, as in SQL, but there are no parameters.
 
@@ -746,7 +754,8 @@ A filter is a small language. The user name is data inside it, as in SQL, but th
 * **In a filter, use the library's filter escape**: `ldap.EscapeFilter` in Go, `escape_filter_chars` in
   python-ldap. It writes `*`, `(`, `)`, `\` and the zero byte as `\2a`, `\28`, `\29`, `\5c` and `\00`.
 * **In a distinguished name, use the other one.** There the special characters are `,`, `+`, `"`, `\`, `<`,
-  `>`, `;` and `=`. One project used these in a filter, and `*` passed.
+  `>` and `;`, the zero byte, a space or `#` at the beginning, and a space at the end. One project used these
+  in a filter, and `*` passed.
 * **Escape the password for neither.** It is a field of the bind request. Escaping it locked out the users
   with a special character in theirs.
 * **Escape values that come from the directory too.** A group's name can contain brackets.
@@ -756,4 +765,4 @@ Failure-mode check: **what does this search find for a user named `*`?**
 
 The rule for SQL is `[R:a-value-is-bound-never-spliced]`.
 
-<!-- relearn:generated v0.1.0 sha256=f820517ffa8d35602b806ea2e289a97a2d3aba9a103d7d780728ce686db3c403 rules=R:a-credential-expires-and-has-an-owner,R:a-disabled-account-loses-its-sessions-and-tokens,R:a-federated-trust-pins-the-subject,R:a-forks-code-never-runs-with-your-secrets,R:a-grant-ends-when-its-reason-ends,R:a-grant-is-derived-from-use,R:a-one-time-code-is-spent-in-one-step,R:a-passkey-is-two-factors-only-with-uv,R:a-principal-is-one-human-or-one-workload,R:a-secret-is-compared-in-constant-time,R:a-sign-in-starts-a-new-session,R:a-token-is-verified-not-decoded,R:a-webauthn-ceremony-is-verified-server-side,R:a-workload-holds-no-stored-key,R:an-answer-does-not-say-who-has-an-account,R:an-email-address-is-not-an-identity,R:an-iam-change-is-reviewed-as-code,R:an-ldap-bind-needs-a-password,R:an-oauth-client-uses-pkce-and-exact-redirects,R:authorization-is-per-object-and-fails-closed,R:phishing-resistant-means-origin-bound,R:recovery-is-the-weakest-authenticator,R:standing-privilege-is-elevation-that-expires,R:text-in-an-ldap-filter-is-escaped -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=7ad0d4139f6cc1e8c35768aba177b8194e53e89e1f915a103af0970925d8f955 rules=R:a-credential-expires-and-has-an-owner,R:a-disabled-account-loses-its-sessions-and-tokens,R:a-federated-trust-pins-the-subject,R:a-forks-code-never-runs-with-your-secrets,R:a-grant-ends-when-its-reason-ends,R:a-grant-is-derived-from-use,R:a-one-time-code-is-spent-in-one-step,R:a-passkey-is-two-factors-only-with-uv,R:a-principal-is-one-human-or-one-workload,R:a-secret-is-compared-in-constant-time,R:a-sign-in-starts-a-new-session,R:a-token-is-verified-not-decoded,R:a-webauthn-ceremony-is-verified-server-side,R:a-workload-holds-no-stored-key,R:an-answer-does-not-say-who-has-an-account,R:an-email-address-is-not-an-identity,R:an-iam-change-is-reviewed-as-code,R:an-ldap-bind-needs-a-password,R:an-oauth-client-uses-pkce-and-exact-redirects,R:authorization-is-per-object-and-fails-closed,R:phishing-resistant-means-origin-bound,R:recovery-is-the-weakest-authenticator,R:standing-privilege-is-elevation-that-expires,R:text-in-an-ldap-filter-is-escaped -- DO NOT EDIT; regenerate with `relearn build` -->

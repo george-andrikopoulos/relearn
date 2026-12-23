@@ -1,5 +1,5 @@
 ---
-description: Mask a secret in each form it can be printed in, the longest first (Replacing the exact text of a secret in the output, so the same secret passes when it is escaped, encoded, split over lines, or longer than another masked value it begins with)
+description: Mask a secret in each form it can be printed in, the longest first (Masking one spelling of a secret, or of the name of its field, so the secret passes when it is escaped, encoded, split over lines, or stands under the same name in capitals)
 globs: 
 alwaysApply: false
 ---
@@ -21,6 +21,8 @@ re.sub("abc|abcdef", "***", "abcdef")    # ***def, when both are secrets
 * **Keep the secret out of the output first.** The mask is for what you missed.
 * **Register each form that the program can print**: as it is, JSON-escaped, URL-encoded, Base64, and each
   line of one with several lines.
+* **Register `user:password` in Base64 as a whole.** The Base64 of the password alone was inside it for the
+  user `ab`, and not for `a` or `abc`.
 * **Sort by length, longest first**, so a secret that begins another leaves no tail.
 * **Compare field names without regard to case**, and by the names each service uses. `Authorization`,
   `authorization` and a `sig=` in a URL are three spellings.
@@ -30,4 +32,4 @@ re.sub("abc|abcdef", "***", "abcdef")    # ***def, when both are secrets
 
 Failure-mode check: **after JSON, a URL and a line break, is it still the text that I search for?**
 
-<!-- relearn:generated v0.1.0 sha256=02a1779b163fd80e986e01a07308bb25e2895d441205fd0d9b2bdc7dfe6ce557 rules=R:a-mask-knows-one-spelling -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=cbb3555934d22709305fad0effca48388f33cd0cda3139d2bee72aa082643f75 rules=R:a-mask-knows-one-spelling -- DO NOT EDIT; regenerate with `relearn build` -->

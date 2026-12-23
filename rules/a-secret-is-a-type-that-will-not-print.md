@@ -26,7 +26,11 @@ json.dumps(asdict(db))               # TypeError: Object of type Secret is not J
   for that name finds each place that reads it.
 * **Close every way to print**: the string form, the debug form, and serialising. `field(repr=False)` closes
   the first two, and `json.dumps(asdict(..))` still printed the password.
-* **Check nested printing.** Go's `%+v` prints the fields of a struct, `{Host:db Password:s3cret}`.
+* **Check nested printing.** Go's `%+v` prints the fields of a struct, `{Host:db Password:s3cret}`. It calls
+  `String` on an exported field only: with a field named `password` the hiding type printed `s3cret` too.
+  Export the field, or keep a pointer to the text inside the type.
+* **In Go, write `GoString` for `%#v` and `MarshalText` for JSON** beside `String`. JSON printed the secret
+  without the last one.
 * **In Rust, write `Debug` by hand** or use the `secrecy` crate. A derived one prints everything.
 * **Make the type where the value enters**, when the configuration is read.
 * **Test it**: print the whole configuration and search the result for a known value.

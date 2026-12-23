@@ -19,7 +19,10 @@ SELECT n FROM f WHERE n LIKE '%' || '%' || '%';               -- every row
 * **Escape the escape character first**, then `%` and `_`. In the other order you escape your own.
 * **Write `ESCAPE` each time.** PostgreSQL has a backslash by default. SQLite has none, and there the
   escaped text matched nothing.
-* **If you want no pattern, use none**: `=`, or `instr(n, ?1) > 0` in SQLite and `strpos` in PostgreSQL.
+* **Use `!` as the escape character if the query must run on MySQL too.** There a backslash also escapes the
+  quote, so `ESCAPE '\'` does not parse. `!` ran on SQLite and PostgreSQL. MySQL was not run.
+* **If you want no pattern, use none**: `=`, or `instr(n, ?1) > 0` in SQLite and `strpos` in PostgreSQL. Both
+  tell capitals from small letters, and SQLite's `LIKE` does not.
 * **Never use `LIKE` for a decision about access.** A user named `_` matches every name of one letter.
 * **Put it in one function** that takes the text and returns the pattern. An ORM's `contains` may do it or
   not, so test it with `_`.
@@ -30,4 +33,4 @@ Failure-mode check: **what does this search return for a single `_`?**
 
 The binding is `[R:a-value-is-bound-never-spliced]`.
 
-<!-- relearn:generated v0.1.0 sha256=3ad08112a7228e1265be6c2497d46fa9e47a641063ac95834bc77959f6486105 rules=R:search-text-is-escaped-for-like -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=3f0ada7f0365e27a7d95029071e9730f3cfd1e7512cbbdd6527fe2a151ba7159 rules=R:search-text-is-escaped-for-like -- DO NOT EDIT; regenerate with `relearn build` -->

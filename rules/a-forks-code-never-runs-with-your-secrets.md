@@ -5,9 +5,9 @@ error_class = "Running a workflow with the base repository's secrets and write t
 home = { kind = "domain", name = "iam" }
 created = "2026-12-23"
 origin = "codified"
-source = "Commits langchain 1a95252f0; grafana cd5c383c0a; prisma e58b9dacd; checkout f9e715a -- read 2026-12-23"
+source = "Commits dgraph 4543aab; boa c9aaad1; cue 61bcbc9; materialize deb8d58a; langchain 1a95252f0; grafana cd5c383c0a; prisma e58b9dacd; checkout f9e715a -- read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Three projects had left the trigger or forbidden it, and GitHub's own checkout action now refuses the combination. No example was run: it needs a repository on GitHub."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Three projects had run a request's code under the trigger and stopped: dgraph on a machine of its own, boa, and cue, which had approved each run by hand. The others ran no code of the fork: grafana and materialize moved because GitHub blocks the trigger, langchain because its tests did not test the request, prisma has a check that forbids it, and GitHub's own checkout action now refuses the combination. No example was run: it needs a repository on GitHub."
 +++
 
 On GitHub, `pull_request` from a fork gets no secrets and a token that only reads. `pull_request_target` and
@@ -25,7 +25,10 @@ steps:
   its lint job.
 * **Split a job that needs both.** The first half runs on `pull_request` and only stores the number of the
   request. The second, on `workflow_run`, has the token and never touches the fork's files.
-* **Treat what the first half stored as input.** Check that a number is a number before using it.
+* **Treat what the first half stored as input.** A request can change the first half itself, and a number
+  that is a number may name another request. Find the request from the run's own commit, and read its labels
+  and state from the API.
+* **Give a machine of your own to no fork**, under either trigger. What one run leaves there, the next finds.
 * **Building is running.** An install script, a test, a build file or a linter's configuration is code.
 * **A job on `pull_request_target` that checks nothing out is fine**: one that sets a label needs the right
   to write and no files. Give it that permission only.

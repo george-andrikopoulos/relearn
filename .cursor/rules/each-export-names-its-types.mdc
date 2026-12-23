@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Name the types in every entry of `exports` [R:each-export-names-its-types]
 
-> Written down from Commits jose 5a6d8f0; effect 713e29a37; hono 26084dbd; svelte eaa9ffa33; shoelace 0e77d8a4; angular da056a1fe2; sequelize 23a0cb45; socket.io 605de78d; deno d1cdf65b1 (message only) -- read 2026-12-23.
+> Written down from Commits jose 5a6d8f0; effect 713e29a37; hono 26084dbd; svelte eaa9ffa33; angular da056a1fe2; sequelize 23a0cb45; socket.io 605de78d; deno d1cdf65b1, a way round for such packages -- read 2026-12-23.
 
 Once `package.json` has `exports`, a modern resolver no longer reads the `types` field at the top.
 
@@ -32,4 +32,4 @@ Failure-mode check: **does each entry of `exports` resolve to types under `noden
 
 What Node itself loads is `[R:test-the-javascript-you-ship]`.
 
-<!-- relearn:generated v0.1.0 sha256=6c386bec43b18cbd0a3f1f49e852cac0e95f2c6a187a0b4f623a5c0e2b6858f5 rules=R:each-export-names-its-types -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=8011058401513e4780d1b95b1d9c7ded3c2f815c6a10890403256c615610327a rules=R:each-export-names-its-types -- DO NOT EDIT; regenerate with `relearn build` -->

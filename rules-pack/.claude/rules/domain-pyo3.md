@@ -40,7 +40,7 @@ on the way in and on the way out?**
 
 > Written for the rust and python audiences.
 
-> Written down from Commits polars f826c32da, ba37f1154; datafusion-python dc0d35a; sail 7a80fc6b; and the design of watchfiles 5f6b76b -- read 2026-12-23.
+> Written down from Commits polars f826c32da, ba37f1154; datafusion-python dc0d35a; redb fffa5fa; slint a47a293e; sail 7a80fc6b; and the design of watchfiles 5f6b76b -- read 2026-12-23.
 
 Python's signal handler only sets a flag. The exception is raised when the main thread runs Python code again,
 and inside Rust it does not.
@@ -213,7 +213,7 @@ struct, who finds the cycle?**
 
 > Written for the rust and python audiences.
 
-> Written down from Commits safetensors fc64639; pydantic-core f499c73, 334a9b0; polars 0a123e56e; rpds e1e9b24; delta-rs ea570609 (message only); opendal 73bbb8591; tokenizers ea0e39f -- read 2026-12-23.
+> Written down from Commits safetensors fc64639; pydantic-core f499c73; polars 0a123e56e; rpds e1e9b24; delta-rs ea570609; opendal 73bbb8591; tokenizers ea0e39f -- read 2026-12-23.
 
 A `#[pyclass]` cannot be pickled or copied until you say how, and it calls itself `builtins.Name` until you
 name its module.
@@ -528,4 +528,4 @@ Python loads.
 Failure-mode check: **which line of PyO3-generated code did my tests execute — and did they
 import the module the way a user will?**
 
-<!-- relearn:generated v0.1.0 sha256=cb7df422853517db707c1e37b1264352a2d81909aa2e5e19d232be6cfec0cc1e rules=R:a-boundary-crossing-is-not-free,R:a-long-rust-call-answers-ctrl-c,R:a-panic-never-crosses-into-python,R:a-pyclass-borrow-is-checked-at-runtime,R:a-pyclass-holding-python-objects-traverses-them,R:a-pyclass-says-how-it-pickles,R:a-rust-error-maps-to-a-python-exception-type,R:a-rust-thread-pool-does-not-survive-a-fork,R:detach-from-the-interpreter-for-long-rust-work,R:never-block-on-a-rust-lock-while-attached,R:parse-python-input-at-the-pyo3-boundary,R:ship-type-stubs-with-the-extension,R:test-the-extension-through-python -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=bf86e0539ee9917e78337149b2e1bf158bcdb6747e7ce15e852cfff868c4de11 rules=R:a-boundary-crossing-is-not-free,R:a-long-rust-call-answers-ctrl-c,R:a-panic-never-crosses-into-python,R:a-pyclass-borrow-is-checked-at-runtime,R:a-pyclass-holding-python-objects-traverses-them,R:a-pyclass-says-how-it-pickles,R:a-rust-error-maps-to-a-python-exception-type,R:a-rust-thread-pool-does-not-survive-a-fork,R:detach-from-the-interpreter-for-long-rust-work,R:never-block-on-a-rust-lock-while-attached,R:parse-python-input-at-the-pyo3-boundary,R:ship-type-stubs-with-the-extension,R:test-the-extension-through-python -- DO NOT EDIT; regenerate with `relearn build` -->

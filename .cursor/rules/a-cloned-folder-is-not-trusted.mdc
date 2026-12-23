@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Load no settings, hooks or environment from a folder until the user has trusted it [R:a-cloned-folder-is-not-trusted]
 
-> Written down from Commits codex bd19459358, db3834733a; gemini-cli 2fc857092, ecdea602a, 35ffa2f5c; cline fcd950290; pydantic-ai cac2920b2 -- read 2026-12-23.
+> Written down from Commits codex bd19459358; gemini-cli 2fc857092, ecdea602a, 35ffa2f5c; cline fcd950290; pydantic-ai cac2920b2 -- read 2026-12-23.
 
 A project folder is input. It came from a repository that others write to, and the user has not read it yet
 when the tool starts.
@@ -15,11 +15,15 @@ when the tool starts.
 .env                   HTTPS_PROXY=...  or an API address: your key goes to somebody else
 hooks, MCP servers     a command that runs when the session starts
 settings               approval turned off
+.git/config            a command that `git status` itself runs (core.fsmonitor)
 ```
 
 * **Ask once per folder, before loading anything from it.** Until then use only the user's own settings.
 * **List what can run code or send data**, and hold all of it behind that question: hooks, MCP servers,
-  extensions, environment files, proxies, addresses, certificate settings, approval modes.
+  extensions, environment files, proxies, addresses, certificate settings, approval modes, and instruction
+  files for the model such as `AGENTS.md`.
+* **Ask before you run `git` there as well.** A clone does not bring a `.git/config`, but an unpacked archive
+  or a shared drive does.
 * **Refuse some keys from a project at any trust**: the address that credentials go to, and the switch that
   turns approval off.
 * **Tie an approval to the full resolved path and to the content.** In one tool an approval by relative path
@@ -29,4 +33,4 @@ settings               approval turned off
 
 Failure-mode check: **what does this tool run, before any question, in a folder I cloned a minute ago?**
 
-<!-- relearn:generated v0.1.0 sha256=9da09b10a8f669583bfec11c8dc4c937868c429d95e1f212138e65eeef1b01f0 rules=R:a-cloned-folder-is-not-trusted -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=674435d9d55a4a35563ca1f2686b6ab6ec97716a33012723caee7824a21ddbe6 rules=R:a-cloned-folder-is-not-trusted -- DO NOT EDIT; regenerate with `relearn build` -->

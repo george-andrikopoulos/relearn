@@ -40,7 +40,7 @@ Failure-mode check: **if I introduce a type error now, which command in the gate
 
 ## Ship every type that your declaration files name [R:a-declaration-depends-on-what-it-names]
 
-> Written down from Commits socket.io 07cbe151; vite 57916a476; material-ui 135d00a409; polaris ef4d6da91; vue core 11c2ad4a; astro 70b0246d4 (message only); hono eb9c1126; nest 40adeb15f; solid fb4e637a; TanStack query be3746f06 -- read 2026-12-23.
+> Written down from Commits socket.io 07cbe151; vite 57916a476; material-ui 135d00a409; polaris ef4d6da91; vue core 11c2ad4a; hono eb9c1126; nest 40adeb15f; solid fb4e637a; TanStack query be3746f06 -- read 2026-12-23.
 
 A declaration file is code for the user's compiler. What it imports must be installed on the user's machine.
 
@@ -275,7 +275,7 @@ arguments, does it still compile?**
 
 ## Name the types in every entry of `exports` [R:each-export-names-its-types]
 
-> Written down from Commits jose 5a6d8f0; effect 713e29a37; hono 26084dbd; svelte eaa9ffa33; shoelace 0e77d8a4; angular da056a1fe2; sequelize 23a0cb45; socket.io 605de78d; deno d1cdf65b1 (message only) -- read 2026-12-23.
+> Written down from Commits jose 5a6d8f0; effect 713e29a37; hono 26084dbd; svelte eaa9ffa33; angular da056a1fe2; sequelize 23a0cb45; socket.io 605de78d; deno d1cdf65b1, a way round for such packages -- read 2026-12-23.
 
 Once `package.json` has `exports`, a modern resolver no longer reads the `types` field at the top.
 
@@ -333,4 +333,4 @@ So:
 Failure-mode check: **which file and which resolver does production load — and did any test go
 through them?**
 
-<!-- relearn:generated v0.1.0 sha256=4104173da365432afb950e9bd0ceaa679b50df9029a4dfb8e6b36a7a0861a804 rules=R:a-bundler-strips-types-it-never-checks,R:a-declaration-depends-on-what-it-names,R:a-discriminated-union-ends-in-never,R:a-response-is-unknown-until-parsed,R:a-type-over-a-union-says-if-it-distributes,R:an-optional-property-says-if-undefined-fits,R:any-as-and-bang-switch-the-checker-off,R:brand-a-domain-identifier,R:each-export-names-its-types,R:test-the-javascript-you-ship -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=f812412b644bd3b1b14ca28d0bfdb86891a84482f2b22d94fbdb981c3a1f5a9f rules=R:a-bundler-strips-types-it-never-checks,R:a-declaration-depends-on-what-it-names,R:a-discriminated-union-ends-in-never,R:a-response-is-unknown-until-parsed,R:a-type-over-a-union-says-if-it-distributes,R:an-optional-property-says-if-undefined-fits,R:any-as-and-bang-switch-the-checker-off,R:brand-a-domain-identifier,R:each-export-names-its-types,R:test-the-javascript-you-ship -- DO NOT EDIT; regenerate with `relearn build` -->

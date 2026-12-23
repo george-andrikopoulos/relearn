@@ -24,14 +24,17 @@ os.path.normpath(os.path.join(root, p)).startswith(str(root))   # wrong
 * **Resolve the root and the path, then compare them part by part.** A prefix of characters is not a parent
   folder.
 * **For a file that does not exist yet, resolve its parent folder.** Otherwise a write through a linked
-  folder goes out.
-* **Open so that a link swapped in later fails**: `O_NOFOLLOW`, `openat2` with `RESOLVE_BENEATH`, or a
-  library that opens relative to a folder. Between the check and the open the tree can change, and the
-  agent's own commands can change it.
+  folder goes out. Refuse a last part that is itself a link: a link to a file that did not exist yet passed
+  the parent's check, and the write made the file outside.
+* **Open so that a link swapped in later fails**: `openat2` with `RESOLVE_BENEATH`, or a library that opens
+  each part relative to its folder. `O_NOFOLLOW` guards the last part only, and it opened `link/k`. Between
+  the check and the open the tree can change, and the agent's own commands can change it.
+* **Know that a hard link passes all of this.** It is a second name for the file, not a link to follow.
 * **Check each entry of an archive as it is written.** One entry makes a link and the next writes through
   it. In Python, use `tarfile`'s `data` filter.
 * **Put the check where the file is opened**, so that a new tool cannot forget it.
 
 Failure-mode check: **if this path were a link to a private key, what would the tool return?**
 
-The same for a URL's path is `[R:a-path-has-one-form-before-it-is-judged]`.
+The test on the text alone is `[R:a-path-prefix-ends-at-a-separator]`. The same for a URL's path is
+`[R:a-path-has-one-form-before-it-is-judged]`.

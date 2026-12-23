@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Delete a client's copy of every header your proxy sets, in every spelling [R:a-proxy-removes-the-headers-it-sets]
 
-> Written down from Commits traefik 61b5bc4a, 51f6b043, b386964a, 108a5264; caddy 09630fa5, 947087ca, 25b3eab6; authentik 2c34c1efb, e9347e88e; oauth2-proxy 14fd934; haproxy 8e581c25e -- read 2026-12-23.
+> Written down from Commits traefik 61b5bc4a, 51f6b043, b386964a, 108a5264; caddy 09630fa5, 947087ca; authentik e9347e88e; oauth2-proxy 14fd934; haproxy 8e581c25e -- read 2026-12-23.
 
 The service behind the proxy trusts `X-Remote-User`. So it matters who else can write it.
 
@@ -33,4 +33,4 @@ and signed out?**
 
 The reading side is `[R:a-forwarded-address-is-a-claim]`.
 
-<!-- relearn:generated v0.1.0 sha256=2156a5bd0e4254d3027952e69cba8a64c5ee56a4266f3ccfa961d4e8e4a7d746 rules=R:a-proxy-removes-the-headers-it-sets -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=a75ad2abd601212beb046d27f1c0eeb7f1a53478ccc03678121feb852d4a4c00 rules=R:a-proxy-removes-the-headers-it-sets -- DO NOT EDIT; regenerate with `relearn build` -->

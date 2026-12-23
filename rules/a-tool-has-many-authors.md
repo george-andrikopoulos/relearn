@@ -5,9 +5,9 @@ error_class = "Using a GNU option of `sed`, `date`, `mktemp`, `readlink`, `grep`
 home = { kind = "domain", name = "shell" }
 created = "2026-12-23"
 origin = "codified"
-source = "Commits pyenv 68918e69, a944da76; dokku 3ca6245b0; helm 98a6fc5a; asdf 5398d89; bash-it f29a195; direnv 3bb35d3; ohmyzsh 27506acc; acme.sh afa84fc2 -- read 2026-12-23"
+source = "Commits pyenv 68918e69, a944da76; dokku 3ca6245b0; helm 98a6fc5a; asdf 5398d89; bash-it f29a195; direnv 3bb35d3; ohmyzsh 27506acc -- read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Eight projects had fixed it. The BusyBox results ran on 1.37.0. No BSD or macOS tool was run: those are from the commits."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Seven projects had fixed it. The BusyBox results ran on 1.37.0. No BSD or macOS tool was run: those are from the commits."
 +++
 
 macOS has the BSD tools and Alpine has BusyBox. The names are the same and the options are not.
@@ -22,8 +22,9 @@ BusyBox 1.37:  grep -P           invalid option -- 'P'
 ```
 
 * **Prefer the form that POSIX has**: `head -n 1`, `sed` to a new file and then `mv`, `awk` for `grep -P`.
-* **`sed -i` cannot be written one way for both.** GNU takes `-i`, BSD takes `-i ''`, and each misreads the
-  other's.
+* **Write `sed -i.bak`, with the ending attached, and delete the copy.** GNU and BusyBox take it, and
+  grafana's Makefile uses it for macOS too. With no copy there is no common form: GNU takes `-i`, BSD takes
+  `-i ''`, and each misreads the other's.
 * **Use six or more `X` in `mktemp`**, and no `-p`. Write the folder into the template.
 * **Test for the ability, not for the system**: run the option once on a known input and read the result. A
   Mac can have GNU tools, and Linux can have BusyBox.

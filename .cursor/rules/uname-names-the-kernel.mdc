@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Choose a download by what the system's programs are, not by `uname -m` [R:uname-names-the-kernel]
 
-> Written down from Commits nvm 779a34e; rustup bd08d35a, 303c6f99; uv 8998568ef -- read 2026-12-23.
+> Written down from Commits nvm 779a34e; rustup bd08d35a; Homebrew install 3811bc4; containerd 89de113de, for the same mistake with `/proc/cpuinfo` -- read 2026-12-23.
 
 `uname -m` answers for the kernel. The programs on the disk can be of another kind.
 
@@ -29,4 +29,4 @@ Failure-mode check: **what would this script install in a 32-bit container on a 
 
 Tools with one name and several authors are `[R:a-tool-has-many-authors]`.
 
-<!-- relearn:generated v0.1.0 sha256=8a8d5a116a61c45f211a53b9877a4acf1f6473780baffb2457933c3bce83f81a rules=R:uname-names-the-kernel -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=6bb4a620442c8c7a50ccac3fea1716707313e4a00c7306243fc4b66553d33b7b rules=R:uname-names-the-kernel -- DO NOT EDIT; regenerate with `relearn build` -->

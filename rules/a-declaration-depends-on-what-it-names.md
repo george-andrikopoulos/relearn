@@ -5,9 +5,9 @@ error_class = "Publishing `.d.ts` files that import from a package listed only i
 home = { kind = "domain", name = "typescript" }
 created = "2026-12-23"
 origin = "codified"
-source = "Commits socket.io 07cbe151; vite 57916a476; material-ui 135d00a409; polaris ef4d6da91; vue core 11c2ad4a; astro 70b0246d4 (message only); hono eb9c1126; nest 40adeb15f; solid fb4e637a; TanStack query be3746f06 -- read 2026-12-23"
+source = "Commits socket.io 07cbe151; vite 57916a476; material-ui 135d00a409; polaris ef4d6da91; vue core 11c2ad4a; hono eb9c1126; nest 40adeb15f; solid fb4e637a; TanStack query be3746f06 -- read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Ten projects had fixed it. The commits of material-ui and vue say that the entry moves back into dependencies: it had been right once."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Nine projects had fixed it. The commits of material-ui and vue say that the entry moves back into dependencies: it had been right once."
 +++
 
 A declaration file is code for the user's compiler. What it imports must be installed on the user's machine.

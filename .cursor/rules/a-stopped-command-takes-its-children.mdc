@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Stop a command by stopping its whole process group [R:a-stopped-command-takes-its-children]
 
-> Written down from Commits block/goose 5be3f8d3d, b39762a1d; openai-agents-python 53cf9661; gemini-cli 5e2f62e77, 128e3567c; mcp-atlassian f73d8d4; litellm 99824533ff; rust-sdk 64995cc, for the child nobody waited for -- read 2026-12-23.
+> Written down from Commits block/goose 5be3f8d3d; openai-agents-python 53cf9661; gemini-cli 5e2f62e77; litellm 99824533ff; rust-sdk 64995cc; mcp-atlassian f73d8d4, for the closed standard input -- read 2026-12-23.
 
 A tool that runs a command starts a shell, and the shell starts the program. Killing the shell stops the one
 part that did no work.
@@ -20,6 +20,8 @@ os.killpg(p.pid, signal.SIGKILL);  p.wait()                                     
 ```
 
 * **Start each command in its own group, and signal the group.** On Windows, put it in a job object.
+* **A child that calls `setsid` leaves the group**, and it ran on after the example's second form. A container
+  or a control group holds it too.
 * **Ask first, then insist**: SIGTERM, a short wait, SIGKILL.
 * **Wait for the process after killing it**, or it stays as a zombie until you exit.
 * **Treat a closed standard input as the order to stop**, in a server that a client starts. When the client
@@ -31,4 +33,4 @@ Failure-mode check: **after I cancel this command, what does the process list sh
 
 The limit on time itself is in `[R:subprocess-run-checks-its-exit]`.
 
-<!-- relearn:generated v0.1.0 sha256=b82e4aa234066525042bb529284e403cb53651632d57c2909e836b3510048c8d rules=R:a-stopped-command-takes-its-children -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=4326a0f7a0fbe7c62af1d84b75a2d4469cebc7a1796b520dac6b17c74c688e6f rules=R:a-stopped-command-takes-its-children -- DO NOT EDIT; regenerate with `relearn build` -->

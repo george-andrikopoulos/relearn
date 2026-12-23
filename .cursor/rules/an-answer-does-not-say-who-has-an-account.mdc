@@ -21,7 +21,9 @@ return ok && users.has(name);                      // 113 ms, and 111 ms for a r
 ```
 
 * **Do the slow work in both cases**, with the same cost settings. When the settings are raised, the
-  stand-in must follow.
+  stand-in must follow. An account whose hash still has the old cost is told apart until its next sign-in:
+  29 ms against 117.
+* **Count failed attempts for a name that does not exist as well**, or the lock-out tells.
 * **Find the other early returns**: an empty password, a disabled account, an account that signs in
   elsewhere.
 * **Answer a reset the same for everybody**: "if there is an account, we have sent a mail". Send the mail
@@ -35,4 +37,4 @@ Failure-mode check: **can I tell the two cases apart with a stopwatch?**
 The error text is `[R:an-error-answer-hides-the-cause]`. The comparison is
 `[R:a-secret-is-compared-in-constant-time]`.
 
-<!-- relearn:generated v0.1.0 sha256=f24bc3341ddb01bfc2a84426b54133850aeb3f8cb527f7a37ee74194bf166e8e rules=R:an-answer-does-not-say-who-has-an-account -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=a4ef4b186a9705188ff9dda3544f3dba77236ba5f8bf569bb9e92bac65d56be2 rules=R:an-answer-does-not-say-who-has-an-account -- DO NOT EDIT; regenerate with `relearn build` -->

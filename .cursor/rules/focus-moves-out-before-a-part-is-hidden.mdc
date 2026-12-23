@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Move the focus out before you hide a part, and undo the hiding once [R:focus-moves-out-before-a-part-is-hidden]
 
-> Written down from Commits carbon 3579befd4; focus-trap b6ea4b5; base-ui 9dd3b0d48; angular components a4e2b32cf; floating-ui c9f19ece; react-spectrum c4c32e755; zag 44445ae6b; headlessui 07c9f1f (message only) -- read 2026-12-23.
+> Written down from Commits carbon 3579befd4; focus-trap b6ea4b5; base-ui 9dd3b0d48; angular components a4e2b32cf; floating-ui c9f19ece; react-spectrum c4c32e755; zag 44445ae6b; headlessui 07c9f1f -- read 2026-12-23.
 
 A dialog makes the page behind it unreachable. The order of the steps decides where the user is afterwards.
 
@@ -38,4 +38,4 @@ element because its descendant retained focus`.
 
 Failure-mode check: **at the moment this part is hidden, where is the focus, and who takes the mark off?**
 
-<!-- relearn:generated v0.1.0 sha256=e9873d42f11b56547955a70ffcd0bba718907631cb461c1b6aeb4221cac4f3a8 rules=R:focus-moves-out-before-a-part-is-hidden -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=a182d885427a233c76f907094e428576c65c06586b3e3c6135a3dc750bcb1feb rules=R:focus-moves-out-before-a-part-is-hidden -- DO NOT EDIT; regenerate with `relearn build` -->

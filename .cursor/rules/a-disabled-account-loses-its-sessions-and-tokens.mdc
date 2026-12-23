@@ -23,6 +23,9 @@ token found all three. This one found the third only.
   list of sessions to delete misses the one created meanwhile.
 * **Set `valid_from` to now** when the password, the second factor or the e-mail address changes, and when
   the user asks to sign out everywhere.
+* **Mind the clock's step.** With times in whole seconds, a session made in the same second as the change
+  passed the query. A counter on the account, copied into each session and compared with `=`, has no such gap.
+* **Test the session's own end too.** The query above leaves it out.
 * **Count every credential the account can hold**: sessions, refresh tokens, OAuth grants, API keys, SSH
   keys, "remember this device" tokens. Two projects ended the sessions and forgot one of the others.
 * **A token that is checked without the database lives until it expires.** Keep it to minutes, and check the
@@ -37,4 +40,4 @@ Failure-mode check: **an hour after I disable this account, which of its credent
 When to disable is `[R:a-grant-ends-when-its-reason-ends]`. The new identifier is
 `[R:a-sign-in-starts-a-new-session]`.
 
-<!-- relearn:generated v0.1.0 sha256=4a96c0ba9066ac862aa18a067c04b3aefa552a2c3c71f7075ea0f95854dac83a rules=R:a-disabled-account-loses-its-sessions-and-tokens -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=3650f6c023d542170b9791b8d25c4ca78839575da9c8c9dfea0dd4e378dae19a rules=R:a-disabled-account-loses-its-sessions-and-tokens -- DO NOT EDIT; regenerate with `relearn build` -->

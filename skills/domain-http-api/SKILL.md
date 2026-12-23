@@ -233,7 +233,7 @@ The same for a user name is in `[R:authorization-is-per-object-and-fails-closed]
 
 ## Delete a client's copy of every header your proxy sets, in every spelling [R:a-proxy-removes-the-headers-it-sets]
 
-> Written down from Commits traefik 61b5bc4a, 51f6b043, b386964a, 108a5264; caddy 09630fa5, 947087ca, 25b3eab6; authentik 2c34c1efb, e9347e88e; oauth2-proxy 14fd934; haproxy 8e581c25e -- read 2026-12-23.
+> Written down from Commits traefik 61b5bc4a, 51f6b043, b386964a, 108a5264; caddy 09630fa5, 947087ca; authentik e9347e88e; oauth2-proxy 14fd934; haproxy 8e581c25e -- read 2026-12-23.
 
 The service behind the proxy trusts `X-Remote-User`. So it matters who else can write it.
 
@@ -484,7 +484,7 @@ compile and answer?**
 
 ## Limit the bytes that come out of the decompressor, not only those that go in [R:a-size-limit-counts-the-unpacked-bytes]
 
-> Written down from Commits undici 7aac7f12; grpc-go 761e655b; tonic c1e6206; vector 3162ed1a2; urllib3 24d7b67; jose 67541aa; gitea 4f1f6d777; okhttp 84a028d8 -- read 2026-12-23.
+> Written down from Commits undici 7aac7f12; grpc-go 761e655b; tonic c1e6206; vector 3162ed1a2; urllib3 24d7b67; gitea 4f1f6d777; okhttp 84a028d8 -- read 2026-12-23.
 
 Two hundred million zero bytes are 194,421 bytes of gzip. A limit on the request sees the second number.
 
@@ -610,7 +610,9 @@ no Content-Type, and HTML in the body                               the script r
 ```
 
 * **Send all three with each upload**: a `Content-Security-Policy` with `sandbox`, `X-Content-Type-Options:
-  nosniff`, and a `Content-Type` from your own list. Each stops something that the others do not.
+  nosniff`, and a `Content-Type` from your own list. Each stops something that the others do not. The policy
+  on a file did not stop a page from loading it with `<script src>`: only a type that is not a script's,
+  together with `nosniff`, did.
 * **Send `Content-Disposition: attachment`** for whatever need not be shown.
 * **Serve uploads from another domain** where you can, one that has no cookies.
 * **Change an image to PNG or JPEG** where the picture is all you want. An SVG cleaner has to be right about
@@ -647,4 +649,4 @@ let app = routes
 Failure-mode check, for each route: **what is the most that one request may cost, and which line says
 so?**
 
-<!-- relearn:generated v0.1.0 sha256=1938c8d9f27b295de7d3d4f47a938d14fab41f3cf47bfa93065a8b1339b3e839 rules=R:a-credential-stays-with-its-origin,R:a-cross-origin-grant-names-its-origins,R:a-forwarded-address-is-a-claim,R:a-get-changes-nothing,R:a-handler-stops-when-its-client-leaves,R:a-list-comes-in-pages,R:a-local-server-checks-host-and-origin,R:a-path-has-one-form-before-it-is-judged,R:a-proxy-removes-the-headers-it-sets,R:a-request-is-parsed-before-the-handler,R:a-retried-request-acts-once,R:a-return-address-is-parsed-before-it-is-followed,R:a-server-checks-the-address-it-connects-to,R:a-server-finishes-what-it-accepted,R:a-shared-cache-keys-on-all-that-shaped-the-answer,R:a-signed-in-user-is-a-type,R:a-size-limit-counts-the-unpacked-bytes,R:a-status-says-who-must-act,R:an-answer-is-not-the-database-row,R:an-error-answer-hides-the-cause,R:an-uploaded-file-is-not-a-page-of-yours,R:every-request-has-a-limit -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=7877b1b24ec972eb36d4e5463973e299a15851ddc033e487a3ea604ec0a8d4ea rules=R:a-credential-stays-with-its-origin,R:a-cross-origin-grant-names-its-origins,R:a-forwarded-address-is-a-claim,R:a-get-changes-nothing,R:a-handler-stops-when-its-client-leaves,R:a-list-comes-in-pages,R:a-local-server-checks-host-and-origin,R:a-path-has-one-form-before-it-is-judged,R:a-proxy-removes-the-headers-it-sets,R:a-request-is-parsed-before-the-handler,R:a-retried-request-acts-once,R:a-return-address-is-parsed-before-it-is-followed,R:a-server-checks-the-address-it-connects-to,R:a-server-finishes-what-it-accepted,R:a-shared-cache-keys-on-all-that-shaped-the-answer,R:a-signed-in-user-is-a-type,R:a-size-limit-counts-the-unpacked-bytes,R:a-status-says-who-must-act,R:an-answer-is-not-the-database-row,R:an-error-answer-hides-the-cause,R:an-uploaded-file-is-not-a-page-of-yours,R:every-request-has-a-limit -- DO NOT EDIT; regenerate with `relearn build` -->

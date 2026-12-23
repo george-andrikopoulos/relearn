@@ -20,7 +20,9 @@ no Content-Type, and HTML in the body                               the script r
 ```
 
 * **Send all three with each upload**: a `Content-Security-Policy` with `sandbox`, `X-Content-Type-Options:
-  nosniff`, and a `Content-Type` from your own list. Each stops something that the others do not.
+  nosniff`, and a `Content-Type` from your own list. Each stops something that the others do not. The policy
+  on a file did not stop a page from loading it with `<script src>`: only a type that is not a script's,
+  together with `nosniff`, did.
 * **Send `Content-Disposition: attachment`** for whatever need not be shown.
 * **Serve uploads from another domain** where you can, one that has no cookies.
 * **Change an image to PNG or JPEG** where the picture is all you want. An SVG cleaner has to be right about
@@ -32,4 +34,4 @@ no Content-Type, and HTML in the body                               the script r
 
 Failure-mode check: **if I upload an SVG with a script and open its address, whose cookie does it have?**
 
-<!-- relearn:generated v0.1.0 sha256=34521fb20ce904b541d6fd1314deb0406964afaa03b9ef6de3495e50706e1280 rules=R:an-uploaded-file-is-not-a-page-of-yours -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=71dfbe9ba40d440b3070519c45f0143e62988c39ee0b6736d59b2e6ca5878da4 rules=R:an-uploaded-file-is-not-a-page-of-yours -- DO NOT EDIT; regenerate with `relearn build` -->

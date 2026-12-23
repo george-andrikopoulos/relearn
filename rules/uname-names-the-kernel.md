@@ -5,9 +5,9 @@ error_class = "Taking the architecture of a download from `uname -m` alone, whic
 home = { kind = "domain", name = "shell" }
 created = "2026-12-23"
 origin = "codified"
-source = "Commits nvm 779a34e; rustup bd08d35a, 303c6f99; uv 8998568ef -- read 2026-12-23"
+source = "Commits nvm 779a34e; rustup bd08d35a; Homebrew install 3811bc4; containerd 89de113de, for the same mistake with `/proc/cpuinfo` -- read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Three projects had fixed it. The example ran on x86-64 Linux; the ARM and macOS cases are from the commits."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Three projects had fixed it: nvm, rustup and Homebrew's installer. The example ran on x86-64 Linux; the ARM and macOS cases are from the commits."
 +++
 
 `uname -m` answers for the kernel. The programs on the disk can be of another kind.

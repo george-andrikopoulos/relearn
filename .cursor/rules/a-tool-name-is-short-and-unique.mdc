@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Make a tool's name fit the API's limit without losing what tells it apart [R:a-tool-name-is-short-and-unique]
 
-> Written down from Commits gemini-cli fe049c286; cline 5a9c637e3; pydantic-ai 475e6c171; github-mcp-server b5e3348; openai-agents-python 9f4292e5, read in part; codex 1e489adad0, read in part -- read 2026-12-23.
+> Written down from Commits gemini-cli fe049c286; cline 5a9c637e3; pydantic-ai 475e6c171; github-mcp-server b5e3348; openai-agents-python 9f4292e5; codex 1e489adad0 -- read 2026-12-23.
 
 The author of a server does not know which prefix a client puts in front of the name. The client does not
 know how long the names are.
@@ -15,12 +15,14 @@ know how long the names are.
 def short(server, tool, limit=64):
     full = f"{server}__{tool}"
     safe = re.sub(r"[^A-Za-z0-9_-]", "_", full)
-    if safe == full and len(full) <= limit:
-        return full
-    return f"{safe[:limit - 9]}_{hashlib.sha256(full.encode()).hexdigest()[:8]}"
+    if safe == full and len(full) <= limit and full.split("__") == [server, tool]:
+        return full                              # no other pair gives this text
+    pair = json.dumps([server, tool])
+    return f"{safe[:limit - 9]}_{hashlib.sha256(pair.encode()).hexdigest()[:8]}"
 ```
 
-The two long names below came out different, and the one that was measured had 64 characters.
+The two long names below came out different, with 64 characters. Joined without the `split` test, `a__b` with
+`c` and `a` with `b__c` were one name (`[R:a-key-marks-where-each-part-ends]`).
 
 * **When a name must be changed, add a short hash of the whole name.** Two names of 75 and 74 letters became
   one when cut at 64. `a.b` and `a_b` became one when the dot was replaced.
@@ -35,4 +37,4 @@ Failure-mode check: **which two of my tools have the same first 64 characters on
 
 A database cuts names the same way: `[R:a-long-name-is-cut-without-an-error]`.
 
-<!-- relearn:generated v0.1.0 sha256=260edec9a5452ac53f5866bbf047e59a8c7253fb8eac6c690e56665a5d54c492 rules=R:a-tool-name-is-short-and-unique -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=247283db746350767c8095f90999292ca94ad3da34777f45adbeac0fde2a4bba rules=R:a-tool-name-is-short-and-unique -- DO NOT EDIT; regenerate with `relearn build` -->

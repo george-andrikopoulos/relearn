@@ -22,6 +22,8 @@ re.sub("abc|abcdef", "***", "abcdef")    # ***def, when both are secrets
 * **Keep the secret out of the output first.** The mask is for what you missed.
 * **Register each form that the program can print**: as it is, JSON-escaped, URL-encoded, Base64, and each
   line of one with several lines.
+* **Register `user:password` in Base64 as a whole.** The Base64 of the password alone was inside it for the
+  user `ab`, and not for `a` or `abc`.
 * **Sort by length, longest first**, so a secret that begins another leaves no tail.
 * **Compare field names without regard to case**, and by the names each service uses. `Authorization`,
   `authorization` and a `sig=` in a URL are three spellings.
@@ -51,7 +53,11 @@ json.dumps(asdict(db))               # TypeError: Object of type Secret is not J
   for that name finds each place that reads it.
 * **Close every way to print**: the string form, the debug form, and serialising. `field(repr=False)` closes
   the first two, and `json.dumps(asdict(..))` still printed the password.
-* **Check nested printing.** Go's `%+v` prints the fields of a struct, `{Host:db Password:s3cret}`.
+* **Check nested printing.** Go's `%+v` prints the fields of a struct, `{Host:db Password:s3cret}`. It calls
+  `String` on an exported field only: with a field named `password` the hiding type printed `s3cret` too.
+  Export the field, or keep a pointer to the text inside the type.
+* **In Go, write `GoString` for `%#v` and `MarshalText` for JSON** beside `String`. JSON printed the secret
+  without the last one.
 * **In Rust, write `Debug` by hand** or use the `secrecy` crate. A derived one prints everything.
 * **Make the type where the value enters**, when the configuration is read.
 * **Test it**: print the whole configuration and search the result for a known value.
@@ -82,7 +88,9 @@ EOF
 * **In a script, use the tool's file or input option**, or its variable: `PGPASSFILE`, `curl --config -`.
 * **A shell's built-in `printf` starts no process**, so `printf %s "$TOKEN" | tool` shows nothing. A
   separate program such as `sed` with the secret in its arguments does.
-* **Create the file closed to others**, with `umask 077` before it is written.
+* **Create the file closed to others**, with `umask 077` before it is written. A file that is already there
+  keeps its mode, so remove it first.
+* **Escape `"` and `\` in a value for `curl --config`.** The token `a"b` arrived as `a`.
 * **Prefer a file to the environment for a long-running service.** Children inherit the environment, and
   crash reports print it.
 
@@ -108,6 +116,8 @@ The page needs to know that a password is set. It does not need the password.
   on it.
 * **Cover the other ways out**: the event stream, the audit log, the export, and secrets inside a map of
   headers.
+* **A backup that must restore the system is the exception.** It holds the secret, so give it a permission of
+  its own and encrypt it. Minio leaves its export whole on purpose.
 
 Failure-mode check: **which response, event or export would contain this value if I searched them all for
 it?**
@@ -116,7 +126,7 @@ The general form is `[R:an-answer-is-not-the-database-row]`.
 
 ## Remove the password from a URL before it is logged or put in an error [R:a-url-can-hold-a-password]
 
-> Written down from Commits uv f0f6418cc; celery 30649dbd; dbmate 11c251b, 7f13893; gitleaks 7a6183d; moby 9a7298a3e6; mattermost dacac2e3e; gitea 03fce8f3d; pip 9eccfae10; litellm 1ac9cb2a1d -- read 2026-12-23.
+> Written down from Commits uv f0f6418cc; celery 30649dbd; dbmate 11c251b, 7f13893; gitleaks 7a6183d; mattermost dacac2e3e; gitea 03fce8f3d; pip 9eccfae10; litellm 1ac9cb2a1d -- read 2026-12-23.
 
 A URL looks like an address, and people log addresses. This kind carries its own key.
 
@@ -131,6 +141,8 @@ fmt.Println(err)                                      // parse "postgres://app:s
 * **Parse the URL and rebuild it without the secret.** A pattern is fooled: `://[^:]+:[^@]+@` on the
   password `p@ss` left `ss` in the log.
 * **Deal with the query as well.** `Redacted` left `token=abc`. A signed URL has its signature there.
+* **Drop the user name too.** A token often stands in its place: `Redacted` printed `https://TOKEN@git.example`
+  whole.
 * **When it does not parse, print none of it.** The parse error quotes the text, and an odd character in a
   password is one reason for that error.
 * **Do not pass on a driver's or an HTTP client's error unread.** Go's client hides the password in its
@@ -331,4 +343,4 @@ Exception:  gh repo create my-tool --public --source . # allow:public-repo: the 
 
 Failure-mode check, at creation: **did I choose this visibility, or accept it?**
 
-<!-- relearn:generated v0.1.0 sha256=17dd1c9fdea1da148b99bb45f9f21cd681089d429e54082a91df656555896dd3 rules=R:a-mask-knows-one-spelling,R:a-secret-is-a-type-that-will-not-print,R:a-secret-is-not-an-argument,R:a-stored-secret-is-never-read-back,R:a-url-can-hold-a-password,R:employer-identity-not-in-public-artefacts,R:names-travel-with-the-quote,R:no-tool-attribution-in-public-artefacts,R:report-the-hit-not-the-match,R:repository-private-by-default -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=6e70d4779c5e71b791e6f501bc33b23a9489d9f900b9954385e2d8addd12ad54 rules=R:a-mask-knows-one-spelling,R:a-secret-is-a-type-that-will-not-print,R:a-secret-is-not-an-argument,R:a-stored-secret-is-never-read-back,R:a-url-can-hold-a-password,R:employer-identity-not-in-public-artefacts,R:names-travel-with-the-quote,R:no-tool-attribution-in-public-artefacts,R:report-the-hit-not-the-match,R:repository-private-by-default -- DO NOT EDIT; regenerate with `relearn build` -->

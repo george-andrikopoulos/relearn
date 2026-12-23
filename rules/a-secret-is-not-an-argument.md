@@ -28,7 +28,9 @@ EOF
 * **In a script, use the tool's file or input option**, or its variable: `PGPASSFILE`, `curl --config -`.
 * **A shell's built-in `printf` starts no process**, so `printf %s "$TOKEN" | tool` shows nothing. A
   separate program such as `sed` with the secret in its arguments does.
-* **Create the file closed to others**, with `umask 077` before it is written.
+* **Create the file closed to others**, with `umask 077` before it is written. A file that is already there
+  keeps its mode, so remove it first.
+* **Escape `"` and `\` in a value for `curl --config`.** The token `a"b` arrived as `a`.
 * **Prefer a file to the environment for a long-running service.** Children inherit the environment, and
   crash reports print it.
 

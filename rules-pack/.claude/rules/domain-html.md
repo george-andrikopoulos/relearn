@@ -40,7 +40,7 @@ Failure-mode check: **unplug the mouse. Can everything still be reached, seen an
 
 ## Use start and end, not left and right [R:a-layout-follows-the-text-direction]
 
-> Written down from Commits bootstrap 6258ed42f, a221626eb; material-ui 4d3b1b0eeb; base-ui 8db1aa95e; zag 4cdd554b8; ariakit 1bfcecc8; carbon 1821bd5c7 -- read 2026-12-23.
+> Written down from Commits bootstrap 6258ed42f, a221626eb; base-ui 8db1aa95e; zag 4cdd554b8; ariakit 1bfcecc8; carbon 1821bd5c7 -- read 2026-12-23.
 
 With `dir="rtl"` text and flex rows turn round by themselves. `left` and `right` do not.
 
@@ -325,7 +325,7 @@ Failure-mode check: **press Tab from top to bottom. Is it clear at every moment 
 
 ## Move the focus out before you hide a part, and undo the hiding once [R:focus-moves-out-before-a-part-is-hidden]
 
-> Written down from Commits carbon 3579befd4; focus-trap b6ea4b5; base-ui 9dd3b0d48; angular components a4e2b32cf; floating-ui c9f19ece; react-spectrum c4c32e755; zag 44445ae6b; headlessui 07c9f1f (message only) -- read 2026-12-23.
+> Written down from Commits carbon 3579befd4; focus-trap b6ea4b5; base-ui 9dd3b0d48; angular components a4e2b32cf; floating-ui c9f19ece; react-spectrum c4c32e755; zag 44445ae6b; headlessui 07c9f1f -- read 2026-12-23.
 
 A dialog makes the page behind it unreachable. The order of the steps decides where the user is afterwards.
 
@@ -402,4 +402,4 @@ With layers, the order in the first line decides, and the selector's weight coun
 
 Failure-mode check, for each new rule: **what must the next person write to override this?**
 
-<!-- relearn:generated v0.1.0 sha256=2e24ca5ac024fc051cee5c7b072f75aba8a8e535834c55e5a36f849f0d884b11 rules=R:a-control-is-a-native-element,R:a-layout-follows-the-text-direction,R:a-layout-holds-at-320-pixels,R:a-page-follows-the-readers-settings,R:a-page-starts-with-five-lines,R:a-page-states-what-it-may-load,R:a-table-holds-data-and-names-its-headers,R:an-id-names-one-element-that-exists,R:an-image-says-what-it-is-for,R:colour-is-never-the-only-signal,R:every-field-has-a-label,R:focus-is-seen-and-comes-back,R:focus-moves-out-before-a-part-is-hidden,R:headings-and-landmarks-are-the-outline,R:specificity-stays-flat-with-layers -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=59d853cf4c2b4419cd2d6bc54c0a0ae1fec3b21f41fdab4d149962b9d676f645 rules=R:a-control-is-a-native-element,R:a-layout-follows-the-text-direction,R:a-layout-holds-at-320-pixels,R:a-page-follows-the-readers-settings,R:a-page-starts-with-five-lines,R:a-page-states-what-it-may-load,R:a-table-holds-data-and-names-its-headers,R:an-id-names-one-element-that-exists,R:an-image-says-what-it-is-for,R:colour-is-never-the-only-signal,R:every-field-has-a-label,R:focus-is-seen-and-comes-back,R:focus-moves-out-before-a-part-is-hidden,R:headings-and-landmarks-are-the-outline,R:specificity-stays-flat-with-layers -- DO NOT EDIT; regenerate with `relearn build` -->

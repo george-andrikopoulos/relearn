@@ -7,7 +7,7 @@ description: "Engineering discipline for working in agent-tooling. Covers: a clo
 
 ## Load no settings, hooks or environment from a folder until the user has trusted it [R:a-cloned-folder-is-not-trusted]
 
-> Written down from Commits codex bd19459358, db3834733a; gemini-cli 2fc857092, ecdea602a, 35ffa2f5c; cline fcd950290; pydantic-ai cac2920b2 -- read 2026-12-23.
+> Written down from Commits codex bd19459358; gemini-cli 2fc857092, ecdea602a, 35ffa2f5c; cline fcd950290; pydantic-ai cac2920b2 -- read 2026-12-23.
 
 A project folder is input. It came from a repository that others write to, and the user has not read it yet
 when the tool starts.
@@ -16,11 +16,15 @@ when the tool starts.
 .env                   HTTPS_PROXY=...  or an API address: your key goes to somebody else
 hooks, MCP servers     a command that runs when the session starts
 settings               approval turned off
+.git/config            a command that `git status` itself runs (core.fsmonitor)
 ```
 
 * **Ask once per folder, before loading anything from it.** Until then use only the user's own settings.
 * **List what can run code or send data**, and hold all of it behind that question: hooks, MCP servers,
-  extensions, environment files, proxies, addresses, certificate settings, approval modes.
+  extensions, environment files, proxies, addresses, certificate settings, approval modes, and instruction
+  files for the model such as `AGENTS.md`.
+* **Ask before you run `git` there as well.** A clone does not bring a `.git/config`, but an unpacked archive
+  or a shared drive does.
 * **Refuse some keys from a project at any trust**: the address that credentials go to, and the switch that
   turns approval off.
 * **Tie an approval to the full resolved path and to the content.** In one tool an approval by relative path
@@ -48,17 +52,20 @@ os.path.normpath(os.path.join(root, p)).startswith(str(root))   # wrong
 * **Resolve the root and the path, then compare them part by part.** A prefix of characters is not a parent
   folder.
 * **For a file that does not exist yet, resolve its parent folder.** Otherwise a write through a linked
-  folder goes out.
-* **Open so that a link swapped in later fails**: `O_NOFOLLOW`, `openat2` with `RESOLVE_BENEATH`, or a
-  library that opens relative to a folder. Between the check and the open the tree can change, and the
-  agent's own commands can change it.
+  folder goes out. Refuse a last part that is itself a link: a link to a file that did not exist yet passed
+  the parent's check, and the write made the file outside.
+* **Open so that a link swapped in later fails**: `openat2` with `RESOLVE_BENEATH`, or a library that opens
+  each part relative to its folder. `O_NOFOLLOW` guards the last part only, and it opened `link/k`. Between
+  the check and the open the tree can change, and the agent's own commands can change it.
+* **Know that a hard link passes all of this.** It is a second name for the file, not a link to follow.
 * **Check each entry of an archive as it is written.** One entry makes a link and the next writes through
   it. In Python, use `tarfile`'s `data` filter.
 * **Put the check where the file is opened**, so that a new tool cannot forget it.
 
 Failure-mode check: **if this path were a link to a private key, what would the tool return?**
 
-The same for a URL's path is `[R:a-path-has-one-form-before-it-is-judged]`.
+The test on the text alone is `[R:a-path-prefix-ends-at-a-separator]`. The same for a URL's path is
+`[R:a-path-has-one-form-before-it-is-judged]`.
 
 ## Spend a model turn only where the next step needs judgment [R:a-model-turn-is-for-judgment]
 
@@ -93,7 +100,7 @@ How to decide the trade is `[R:measure-cost-per-task]`.
 
 ## On a stdio transport, only protocol messages go to standard output [R:a-stdio-server-owns-its-stdout]
 
-> Written down from Commits servers ddd48604; gemini-cli 4b8d5e762; continue 294ba934d; ai 2e2224b3c; opencode 216ba8f05f, the first lines of the diff only -- read 2026-12-23.
+> Written down from Commits servers ddd48604; gemini-cli 4b8d5e762; continue 294ba934d; opencode 216ba8f05f -- read 2026-12-23.
 
 An MCP server on stdio, a language server or any child that speaks JSON lines has given its standard output
 away. One `console.log` is a message that does not parse.
@@ -115,7 +122,7 @@ Failure-mode check: **which code in this process, mine or a library's, can write
 
 ## Stop a command by stopping its whole process group [R:a-stopped-command-takes-its-children]
 
-> Written down from Commits block/goose 5be3f8d3d, b39762a1d; openai-agents-python 53cf9661; gemini-cli 5e2f62e77, 128e3567c; mcp-atlassian f73d8d4; litellm 99824533ff; rust-sdk 64995cc, for the child nobody waited for -- read 2026-12-23.
+> Written down from Commits block/goose 5be3f8d3d; openai-agents-python 53cf9661; gemini-cli 5e2f62e77; litellm 99824533ff; rust-sdk 64995cc; mcp-atlassian f73d8d4, for the closed standard input -- read 2026-12-23.
 
 A tool that runs a command starts a shell, and the shell starts the program. Killing the shell stops the one
 part that did no work.
@@ -129,6 +136,8 @@ os.killpg(p.pid, signal.SIGKILL);  p.wait()                                     
 ```
 
 * **Start each command in its own group, and signal the group.** On Windows, put it in a job object.
+* **A child that calls `setsid` leaves the group**, and it ran on after the example's second form. A container
+  or a control group holds it too.
 * **Ask first, then insist**: SIGTERM, a short wait, SIGKILL.
 * **Wait for the process after killing it**, or it stays as a zombie until you exit.
 * **Treat a closed standard input as the order to stop**, in a server that a client starts. When the client
@@ -166,7 +175,7 @@ An API's form of this is `[R:a-list-comes-in-pages]`.
 
 ## Cut, compact and resume a history in whole pairs of tool call and result [R:a-tool-call-keeps-its-result]
 
-> Written down from Commits Roo-Code 87317091e; cline 05213f2a7; block/goose 05882bc94; OpenHands 242664f81; langchain 2b6911d9a, 8f7cee0b5; openai-agents-python 443e1f51; codex 1e3cad95c0 -- read 2026-12-23.
+> Written down from Commits Roo-Code 87317091e; cline 05213f2a7; block/goose 05882bc94; OpenHands 242664f81; langchain 2b6911d9a, 8f7cee0b5; openai-agents-python 443e1f51 -- read 2026-12-23.
 
 A model API takes a tool call and its result as one unit. Half a pair is an invalid request, and because the
 half stays in the history, every request after it fails too.
@@ -221,7 +230,7 @@ The result that the refused call still needs is `[R:a-tool-call-keeps-its-result
 
 ## Make a tool's name fit the API's limit without losing what tells it apart [R:a-tool-name-is-short-and-unique]
 
-> Written down from Commits gemini-cli fe049c286; cline 5a9c637e3; pydantic-ai 475e6c171; github-mcp-server b5e3348; openai-agents-python 9f4292e5, read in part; codex 1e489adad0, read in part -- read 2026-12-23.
+> Written down from Commits gemini-cli fe049c286; cline 5a9c637e3; pydantic-ai 475e6c171; github-mcp-server b5e3348; openai-agents-python 9f4292e5; codex 1e489adad0 -- read 2026-12-23.
 
 The author of a server does not know which prefix a client puts in front of the name. The client does not
 know how long the names are.
@@ -230,12 +239,14 @@ know how long the names are.
 def short(server, tool, limit=64):
     full = f"{server}__{tool}"
     safe = re.sub(r"[^A-Za-z0-9_-]", "_", full)
-    if safe == full and len(full) <= limit:
-        return full
-    return f"{safe[:limit - 9]}_{hashlib.sha256(full.encode()).hexdigest()[:8]}"
+    if safe == full and len(full) <= limit and full.split("__") == [server, tool]:
+        return full                              # no other pair gives this text
+    pair = json.dumps([server, tool])
+    return f"{safe[:limit - 9]}_{hashlib.sha256(pair.encode()).hexdigest()[:8]}"
 ```
 
-The two long names below came out different, and the one that was measured had 64 characters.
+The two long names below came out different, with 64 characters. Joined without the `split` test, `a__b` with
+`c` and `a` with `b__c` were one name (`[R:a-key-marks-where-each-part-ends]`).
 
 * **When a name must be changed, add a short hash of the whole name.** Two names of 75 and 74 letters became
   one when cut at 64. `a.b` and `a_b` became one when the dot was replaced.
@@ -264,7 +275,9 @@ client program, and often no further.
 
 * **Answer a failure inside the tool with a result that has `isError: true`**: a missing file, a refused
   argument, a 404 from a service.
-* **Keep protocol errors for the protocol**: an unknown tool, a request that does not parse.
+* **Keep protocol errors for the protocol**: a request that does not parse, or an unknown tool. The MCP
+  specification puts the unknown tool here. The TypeScript SDK answers it with `isError`, so a client reads
+  both.
 * **In the client, read `isError` before the content.** The transport says success either way. In one client
   a failed search was shown as a search with no results.
 * **Write the text for the reader who will act on it**: what was wrong and what would be accepted.
@@ -291,6 +304,8 @@ const byPrefix = (c) => allowed.some((a) => c === a || c.startsWith(a + " "));  
 * **Ask when the text does not parse**, or uses something the parser does not know. Refusing is the default.
 * **Look through wrappers**: `bash -c`, `env`, `sudo`, `xargs`, `find -exec`. An allowed wrapper allows
   everything.
+* **Look at the options and at what stands before the command.** `git diff --output=f`, `sort -o f` and
+  `find -delete` write, and `PATH=. ls` ran another `ls`. Allow the options you know and ask for the rest.
 * **Treat a redirect as a write.** `ls > file` is no longer a reading command.
 * **Better, take a program and a list of arguments, with no shell.** Then the first word is the command.
 * **Show and record exactly the text that will run.** If the shell reads less or more than the person did,
@@ -300,4 +315,4 @@ Failure-mode check: **which program in this line did the allowlist never look at
 
 Building the line is `[R:never-build-a-command-from-text]`.
 
-<!-- relearn:generated v0.1.0 sha256=c0952a40e4054ec11a74dda6219afd92dff1f6921c6398da495441fd3545b848 rules=R:a-cloned-folder-is-not-trusted,R:a-file-tool-checks-the-path-after-its-links,R:a-model-turn-is-for-judgment,R:a-stdio-server-owns-its-stdout,R:a-stopped-command-takes-its-children,R:a-tool-answer-has-a-size-limit,R:a-tool-call-keeps-its-result,R:a-tool-call-with-broken-arguments-does-not-run,R:a-tool-name-is-short-and-unique,R:a-tools-failure-goes-back-to-the-model,R:an-approval-covers-every-command-in-the-text -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=504dae6bd4b81e1ab1e56d0a1107e19a2724d36004cbf7544bb3911deb3d82b8 rules=R:a-cloned-folder-is-not-trusted,R:a-file-tool-checks-the-path-after-its-links,R:a-model-turn-is-for-judgment,R:a-stdio-server-owns-its-stdout,R:a-stopped-command-takes-its-children,R:a-tool-answer-has-a-size-limit,R:a-tool-call-keeps-its-result,R:a-tool-call-with-broken-arguments-does-not-run,R:a-tool-name-is-short-and-unique,R:a-tools-failure-goes-back-to-the-model,R:an-approval-covers-every-command-in-the-text -- DO NOT EDIT; regenerate with `relearn build` -->

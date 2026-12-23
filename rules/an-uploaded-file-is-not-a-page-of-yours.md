@@ -7,7 +7,7 @@ created = "2026-12-23"
 origin = "codified"
 source = "Commits discourse 772f611f49; casdoor 4e2f98c0; cal.com 821bd37b3; authentik 418998199; gitea 682632157 -- read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Five projects had fixed it. The table was made in Chrome."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Four projects had fixed it, and gitea had set `nosniff` on every answer. The table was made in Chrome."
 +++
 
 An SVG image is a document, and it may contain a script. Opened by its address, it runs with the origin that
@@ -22,7 +22,9 @@ no Content-Type, and HTML in the body                               the script r
 ```
 
 * **Send all three with each upload**: a `Content-Security-Policy` with `sandbox`, `X-Content-Type-Options:
-  nosniff`, and a `Content-Type` from your own list. Each stops something that the others do not.
+  nosniff`, and a `Content-Type` from your own list. Each stops something that the others do not. The policy
+  on a file did not stop a page from loading it with `<script src>`: only a type that is not a script's,
+  together with `nosniff`, did.
 * **Send `Content-Disposition: attachment`** for whatever need not be shown.
 * **Serve uploads from another domain** where you can, one that has no cookies.
 * **Change an image to PNG or JPEG** where the picture is all you want. An SVG cleaner has to be right about

@@ -5,9 +5,9 @@ error_class = "Joining a server's name and a tool's name and cutting the result 
 home = { kind = "domain", name = "agent-tooling" }
 created = "2026-12-23"
 origin = "codified"
-source = "Commits gemini-cli fe049c286; cline 5a9c637e3; pydantic-ai 475e6c171; github-mcp-server b5e3348; openai-agents-python 9f4292e5, read in part; codex 1e489adad0, read in part -- read 2026-12-23"
+source = "Commits gemini-cli fe049c286; cline 5a9c637e3; pydantic-ai 475e6c171; github-mcp-server b5e3348; openai-agents-python 9f4292e5; codex 1e489adad0 -- read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Four projects had fixed it, and two more diffs were read in part. The example ran on Python 3.14."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Six projects had fixed it. An earlier form of the example gave `a__b` with `c` and `a` with `b__c` the same name; this one gave 3,844 pairs made of `a` and `_` 3,844 names. The example ran on Python 3.14."
 +++
 
 The author of a server does not know which prefix a client puts in front of the name. The client does not
@@ -17,12 +17,14 @@ know how long the names are.
 def short(server, tool, limit=64):
     full = f"{server}__{tool}"
     safe = re.sub(r"[^A-Za-z0-9_-]", "_", full)
-    if safe == full and len(full) <= limit:
-        return full
-    return f"{safe[:limit - 9]}_{hashlib.sha256(full.encode()).hexdigest()[:8]}"
+    if safe == full and len(full) <= limit and full.split("__") == [server, tool]:
+        return full                              # no other pair gives this text
+    pair = json.dumps([server, tool])
+    return f"{safe[:limit - 9]}_{hashlib.sha256(pair.encode()).hexdigest()[:8]}"
 ```
 
-The two long names below came out different, and the one that was measured had 64 characters.
+The two long names below came out different, with 64 characters. Joined without the `split` test, `a__b` with
+`c` and `a` with `b__c` were one name (`[R:a-key-marks-where-each-part-ends]`).
 
 * **When a name must be changed, add a short hash of the whole name.** Two names of 75 and 74 letters became
   one when cut at 64. `a.b` and `a_b` became one when the dot was replaced.

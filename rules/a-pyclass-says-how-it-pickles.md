@@ -6,9 +6,9 @@ home = { kind = "domain", name = "pyo3" }
 applies_to = ["rust", "python"]
 created = "2026-12-23"
 origin = "codified"
-source = "Commits safetensors fc64639; pydantic-core f499c73, 334a9b0; polars 0a123e56e; rpds e1e9b24; delta-rs ea570609 (message only); opendal 73bbb8591; tokenizers ea0e39f -- read 2026-12-23"
+source = "Commits safetensors fc64639; pydantic-core f499c73; polars 0a123e56e; rpds e1e9b24; delta-rs ea570609; opendal 73bbb8591; tokenizers ea0e39f -- read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Seven projects had fixed it. In safetensors only the module path of the exception was wrong."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Six projects had fixed it, and tokenizers had repaired a pickle that gave a wrong copy. In safetensors only the module path of the exception was wrong."
 +++
 
 A `#[pyclass]` cannot be pickled or copied until you say how, and it calls itself `builtins.Name` until you

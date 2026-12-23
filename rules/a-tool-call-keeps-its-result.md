@@ -5,9 +5,9 @@ error_class = "Shortening, compacting or resuming a conversation at any message,
 home = { kind = "domain", name = "agent-tooling" }
 created = "2026-12-23"
 origin = "codified"
-source = "Commits Roo-Code 87317091e; cline 05213f2a7; block/goose 05882bc94; OpenHands 242664f81; langchain 2b6911d9a, 8f7cee0b5; openai-agents-python 443e1f51; codex 1e3cad95c0 -- read 2026-12-23"
+source = "Commits Roo-Code 87317091e; cline 05213f2a7; block/goose 05882bc94; OpenHands 242664f81; langchain 2b6911d9a, 8f7cee0b5; openai-agents-python 443e1f51 -- read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Seven projects had fixed it. The example ran on Python 3.14; no model API was called."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Six projects had fixed it. The example ran on Python 3.14; no model API was called."
 +++
 
 A model API takes a tool call and its result as one unit. Half a pair is an invalid request, and because the

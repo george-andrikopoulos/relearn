@@ -7,7 +7,7 @@ created = "2026-12-23"
 origin = "codified"
 source = "Commits argo-cd 20ed703e0; authentik 7329df298, 5ebcd8342; zitadel 1494f91f8; grafana a3a7916597; gitea 688d4a1f7, c43eb7c33; vaultwarden 448e6ac, f1ff613; mastodon 844870273, 5fb1c3e93; better-auth 67743ed6e; immich 382481735 -- read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Nine projects had fixed it, four of them twice. The query ran on SQLite 3.50.4."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Eight projects had fixed it, three of them twice: authentik, vaultwarden and mastodon. Gitea's second commit is the sign-in that enabled the account again, and better-auth made the end of the sessions and the new password one step. The query ran on SQLite 3.50.4."
 +++
 
 Sign-in checks the account. Every later request checks the session, and the session was made before the
@@ -25,6 +25,9 @@ token found all three. This one found the third only.
   list of sessions to delete misses the one created meanwhile.
 * **Set `valid_from` to now** when the password, the second factor or the e-mail address changes, and when
   the user asks to sign out everywhere.
+* **Mind the clock's step.** With times in whole seconds, a session made in the same second as the change
+  passed the query. A counter on the account, copied into each session and compared with `=`, has no such gap.
+* **Test the session's own end too.** The query above leaves it out.
 * **Count every credential the account can hold**: sessions, refresh tokens, OAuth grants, API keys, SSH
   keys, "remember this device" tokens. Two projects ended the sessions and forgot one of the others.
 * **A token that is checked without the database lives until it expires.** Keep it to minutes, and check the

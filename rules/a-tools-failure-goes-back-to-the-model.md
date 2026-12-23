@@ -7,7 +7,7 @@ created = "2026-12-23"
 origin = "codified"
 source = "Commits typescript-sdk 7387c44b; github-mcp-server 272d160; mcp-go f6460bfe; OpenHands f8faa28bb; ai e63004b42; opencode 31a291bd03 -- read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Six projects had fixed it: four where the tool answers, two where the answer is read. No example was run: the fault is in what two programs say to each other, and each commit shows it."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Five projects had fixed it: three where the tool answers, two where the answer is read. The commit of mcp-go changes an example program only. No example was run: the fault is in what two programs say to each other, and each commit shows it."
 +++
 
 A model can try again with a corrected argument, if it is told what was wrong. A protocol error goes to the
@@ -20,7 +20,9 @@ client program, and often no further.
 
 * **Answer a failure inside the tool with a result that has `isError: true`**: a missing file, a refused
   argument, a 404 from a service.
-* **Keep protocol errors for the protocol**: an unknown tool, a request that does not parse.
+* **Keep protocol errors for the protocol**: a request that does not parse, or an unknown tool. The MCP
+  specification puts the unknown tool here. The TypeScript SDK answers it with `isError`, so a client reads
+  both.
 * **In the client, read `isError` before the content.** The transport says success either way. In one client
   a failed search was shown as a search with no results.
 * **Write the text for the reader who will act on it**: what was wrong and what would be accepted.

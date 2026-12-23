@@ -18,7 +18,9 @@ client program, and often no further.
 
 * **Answer a failure inside the tool with a result that has `isError: true`**: a missing file, a refused
   argument, a 404 from a service.
-* **Keep protocol errors for the protocol**: an unknown tool, a request that does not parse.
+* **Keep protocol errors for the protocol**: a request that does not parse, or an unknown tool. The MCP
+  specification puts the unknown tool here. The TypeScript SDK answers it with `isError`, so a client reads
+  both.
 * **In the client, read `isError` before the content.** The transport says success either way. In one client
   a failed search was shown as a search with no results.
 * **Write the text for the reader who will act on it**: what was wrong and what would be accepted.
@@ -28,4 +30,4 @@ Failure-mode check: **if this tool fails, which words does the model see?**
 
 For people the same split is in `[R:an-error-answer-hides-the-cause]`.
 
-<!-- relearn:generated v0.1.0 sha256=5cd5915089a4ba73375062d774484535b3e7684407eb4f6c5b88e543881fe258 rules=R:a-tools-failure-goes-back-to-the-model -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=36aecef50b5ca6ed2683473a1f1434e53c5bb1d03ef55d59af0459cafc1842ec rules=R:a-tools-failure-goes-back-to-the-model -- DO NOT EDIT; regenerate with `relearn build` -->

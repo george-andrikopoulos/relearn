@@ -5,9 +5,9 @@ error_class = "Killing only the process that was started when a command is cance
 home = { kind = "domain", name = "agent-tooling" }
 created = "2026-12-23"
 origin = "codified"
-source = "Commits block/goose 5be3f8d3d, b39762a1d; openai-agents-python 53cf9661; gemini-cli 5e2f62e77, 128e3567c; mcp-atlassian f73d8d4; litellm 99824533ff; rust-sdk 64995cc, for the child nobody waited for -- read 2026-12-23"
+source = "Commits block/goose 5be3f8d3d; openai-agents-python 53cf9661; gemini-cli 5e2f62e77; litellm 99824533ff; rust-sdk 64995cc; mcp-atlassian f73d8d4, for the closed standard input -- read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Six projects had fixed it. The example ran on Linux with Python 3."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Five projects had fixed it. A sixth, mcp-atlassian, had a server that did not end when its client did. The example ran on Linux with Python 3."
 +++
 
 A tool that runs a command starts a shell, and the shell starts the program. Killing the shell stops the one
@@ -22,6 +22,8 @@ os.killpg(p.pid, signal.SIGKILL);  p.wait()                                     
 ```
 
 * **Start each command in its own group, and signal the group.** On Windows, put it in a job object.
+* **A child that calls `setsid` leaves the group**, and it ran on after the example's second form. A container
+  or a control group holds it too.
 * **Ask first, then insist**: SIGTERM, a short wait, SIGKILL.
 * **Wait for the process after killing it**, or it stays as a zombie until you exit.
 * **Treat a closed standard input as the order to stop**, in a server that a client starts. When the client

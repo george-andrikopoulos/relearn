@@ -5,9 +5,9 @@ error_class = "Placing things with `left`, `right` and `margin-left`, or mapping
 home = { kind = "domain", name = "html" }
 created = "2026-12-23"
 origin = "codified"
-source = "Commits bootstrap 6258ed42f, a221626eb; material-ui 4d3b1b0eeb; base-ui 8db1aa95e; zag 4cdd554b8; ariakit 1bfcecc8; carbon 1821bd5c7 -- read 2026-12-23"
+source = "Commits bootstrap 6258ed42f, a221626eb; base-ui 8db1aa95e; zag 4cdd554b8; ariakit 1bfcecc8; carbon 1821bd5c7 -- read 2026-12-23"
 status = { kind = "active" }
-incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Six projects had fixed it, three of them in the arrow keys, where no style sheet helps."
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Five projects had fixed it, four of them in the arrow keys, where no style sheet helps."
 +++
 
 With `dir="rtl"` text and flex rows turn round by themselves. `left` and `right` do not.
