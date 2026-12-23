@@ -22,8 +22,9 @@ HAS_A.test("a");   // true again
 As a validator, it refuses every second valid input. A test that calls it once passes.
 
 * **To ask whether a string matches, leave `g` off.** It has no use there.
-* **To find every match, use `s.matchAll(re)`**, which works on a copy of the pattern, or
-  `s.replaceAll`. Both need the `g`, and neither leaves state behind.
+* **To find every match, use `s.matchAll(re)`** or `s.replaceAll`. Both need the `g`, and neither leaves
+  state behind. `matchAll` copies the pattern *with* its `lastIndex`, so it misses matches if a `test`
+  had moved it. Give it a pattern of its own.
 * **A loop over `exec` creates its pattern inside the function** that loops, and never leaves the
   loop early with a shared one.
 * **In a replacement string, `$` is special**: `$&` is the match and `$1` a group. Where the

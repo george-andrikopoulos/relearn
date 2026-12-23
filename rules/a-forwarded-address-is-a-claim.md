@@ -5,6 +5,7 @@ error_class = "Reading the client's address, scheme or host from `X-Forwarded-Fo
 home = { kind = "domain", name = "http-api" }
 created = "2026-12-21"
 origin = "codified"
+source = "Commits hono 41adbf5 -- read 2026-12-23, for what was added that day"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the HTTP API set. Any client can send the header, so its value proves nothing by itself."
 +++
@@ -15,7 +16,8 @@ nothing, and defeats an allowlist that believes it.
 * **Trust it only if the connection itself comes from your proxy.** Compare the peer's address with a
   configured list, and ignore the header otherwise.
 * **Count from the right.** Each proxy appends the address that it saw, so with one trusted proxy the
-  last entry is true and everything before it is a claim. The first entry is the easiest to forge.
+  last entry is true and everything before it is a claim. The first entry is the easiest to forge. Hono
+  took the first one behind an AWS load balancer, which appends.
 * **Have the proxy overwrite the header, not append**, where it is the only one, and make sure that
   the service cannot be reached around it.
 * **Make the two different types**: `PeerAddr` from the socket, `ClientAddr` from a function that has

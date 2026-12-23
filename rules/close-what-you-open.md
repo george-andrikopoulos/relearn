@@ -5,7 +5,7 @@ error_class = "Releasing a resource on the happy path only -- a close after the 
 home = { kind = "domain", name = "java" }
 created = "2026-09-19"
 origin = "codified"
-source = "Commits netty 9dde43000; kafka 412363e818 -- read 2026-12-23, for what was added that day"
+source = "Commits netty 9dde43000; kafka 412363e818 -- read 2026-12-23, for what was added that day; corrected 2026-12-23 on JDK 25, from commit elasticsearch edd388ef635"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-09-19 with the rest of the Java set. The reason it is a rule and not a style note is the second half of the error class: a hand-written finally block does not merely risk a leak, it can *replace the diagnosis*, so the incident that leaked is also the incident nobody can read."
 +++
@@ -27,7 +27,7 @@ query that failed first. Try-with-resources instead **suppresses** the close fai
 attaches it to the original, so both survive and the cause is the one you wanted. A leak
 costs you a handle; a lost cause costs you the investigation.
 
-Three cases where the construct does not apply and the discipline still does:
+Cases where the construct does not apply and the discipline still does:
 
 * **A resource whose lifetime is a field**, not a block — a pool, a client, an executor.
   The owning object becomes `AutoCloseable` and the discipline moves up a level; the thing
@@ -35,11 +35,16 @@ Three cases where the construct does not apply and the discipline still does:
 * **A resource you hand on.** Until the new owner has it, it is yours: if the constructor that should
   take it throws, close it. Netty lost an accepted socket that way (9dde43000), and Kafka a remote
   stream whose `finally` tested the wrong condition (412363e818).
-* **An `ExecutorService`** is not closed by `shutdown()` alone. `shutdown()` then
-  `awaitTermination()` then `shutdownNow()` is the sequence, and skipping it leaves
-  non-daemon threads holding the JVM up.
-* **A `Stream` over a file** (`Files.lines`, `Files.walk`) holds a handle and must be
-  closed. It is the one stream that leaks, and it looks exactly like the ones that do not.
+* **An `ExecutorService`** is `AutoCloseable` since JDK 19: `close()` stops new tasks and waits for the
+  running ones, without a limit. Where the wait needs one, `shutdown()` then `awaitTermination()` then
+  `shutdownNow()` is the sequence. With none of them, idle non-daemon threads hold the JVM up; `shutdown()`
+  alone lets it exit, and waits for nobody.
+* **Two resources, two variables.** In `try (var w = new Wrapper(new FileInputStream(f)))` nobody closes the
+  file if the wrapper's constructor throws.
+* **A constructor that has opened something and then fails** closes it itself: the caller has no object to
+  close. Elasticsearch leaked an index store this way (edd388ef635).
+* **A `Stream` over a file** (`Files.lines`, `list`, `walk`, `find`) holds a handle and must be
+  closed. It looks exactly like the ones that need no closing. Error Prone's `StreamResourceLeak` finds it.
 
 Do not reach for a finalizer or `Cleaner` as the primary mechanism. They run at an
 unspecified time or never, and they exist to catch the case where the discipline already

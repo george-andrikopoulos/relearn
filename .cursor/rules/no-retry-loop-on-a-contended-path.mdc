@@ -8,7 +8,7 @@ alwaysApply: false
 
 > Written for the rust and java audiences.
 
-> Written down from Dmitry Vyukov, Intrusive MPSC node-based queue, 1024cores (sites.google.com/site/1024cores).
+> Written down from Dmitry Vyukov, Intrusive MPSC node-based queue, 1024cores (sites.google.com/site/1024cores); corrected 2026-12-23 on JDK 25, from a run of both pushes at 1 to 16 threads on x86.
 
 On a path many writers contend for, prefer a structure whose writer side is a single
 unconditional atomic operation over one that retries until it wins.
@@ -56,9 +56,11 @@ loop {
   algorithm's listed disadvantage, not a subtlety of it. A structure described by the guarantee of
   its best-served role gets adopted for the role it serves worst.
 * **Report every producer-side latency with the producer count it was taken at.** This
-  measurement trap is what makes this a rule rather than a preference. A retry loop's mean is
-  almost unaffected by contention, because most attempts succeed first time. What moves is the
-  tail, and it moves superlinearly. A benchmark at two producers and a production deployment at
+  measurement trap is what makes this a rule rather than a preference. At two producers a retry loop's mean
+  looks fine, because most attempts succeed first time. The tail moves first and moves faster, and then the
+  mean goes too. Pushing without a pause on JDK 25 took 1.1 attempts at 2 threads, 2.3 at 8 and 5.1 at 16,
+  with a worst case of 113. The mean was then 7 times that of the exchange, and the 99th percentile 20
+  times. A benchmark at two producers and a production deployment at
   thirty-two are not the same experiment. A load test at a low producer count cannot see it.
 
 Failure-mode check, before adopting any lock-free structure on a contended path: **how many times
@@ -71,4 +73,4 @@ practice, not many", the path is unbounded and nothing holds it.
   producer path is a property of the algorithm. It does not survive being wrapped in something
   that allocates or takes a lock.
 
-<!-- relearn:generated v0.1.0 sha256=b9f6dbb671a80f8f9c20782ec9dd1f1a96258780df750516ee87bd8c46fd76f8 rules=R:no-retry-loop-on-a-contended-path -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=8a900c752986d1a8f4c9b54ea16e3a277662c6bfb17cbacf239fd8768a6e1adc rules=R:no-retry-loop-on-a-contended-path -- DO NOT EDIT; regenerate with `relearn build` -->

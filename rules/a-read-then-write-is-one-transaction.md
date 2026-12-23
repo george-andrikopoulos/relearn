@@ -5,7 +5,7 @@ error_class = "Reading a balance, a stock count or a free slot, deciding in the 
 home = { kind = "domain", name = "sql" }
 created = "2026-12-21"
 origin = "codified"
-source = "PostgreSQL 19 documentation, Transaction Isolation -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21"
+source = "PostgreSQL 19 documentation, Transaction Isolation -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0 and MySQL 9.7.4, 2026-12-23"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the SQL set. Reproduced on SQLite: two connections read 100, one took 30 and the other 50, and the balance ended at 50 where 20 was right. No error was raised."
 +++
@@ -22,6 +22,8 @@ In order of preference:
 
 * **`BEGIN` alone is not enough.** PostgreSQL's default is Read Committed, where each statement sees the
   latest commit, so the check can be stale by the write.
+* **A higher level is not the same promise everywhere.** PostgreSQL at Repeatable Read refuses the second
+  write with 40001. MySQL at Repeatable Read, its default, accepts it, and the first is lost.
 * **`SELECT ... FOR UPDATE` locks rows that exist.** For "no booking overlaps this one" there is nothing to
   lock, and it needs a constraint or SERIALIZABLE.
 * **Never call another service inside the transaction.** It holds the lock for as long as they take.

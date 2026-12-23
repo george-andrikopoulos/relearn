@@ -5,7 +5,7 @@ error_class = "Declaring the event or map value struct separately in the BPF pro
 home = { kind = "domain", name = "ebpf" }
 created = "2026-12-21"
 origin = "codified"
-source = "aya-rs/aya-template at main: the {{project-name}}-common crate (#![no_std], #[repr(C)], unsafe impl aya::Pod behind the user feature) shared by the -ebpf and user crates -- read 2026-12-21. Not built: the BPF target needs bpf-linker, absent on this machine; extended from commits bcc d3b8def9, c2d8f9b4; tetragon d86c94244, read 2026-12-23"
+source = "aya-rs/aya-template at main: the {{project-name}}-common crate (#![no_std], #[repr(C)], unsafe impl aya::Pod behind the user feature) shared by the -ebpf and user crates -- read 2026-12-21. Not built: the BPF target needs bpf-linker, absent on this machine; extended from commits bcc d3b8def9, c2d8f9b4; tetragon d86c94244, read 2026-12-23; the padding claims run in virtual machines on kernels 5.10, 5.15, 6.1, 6.6, 6.12 and 7.0, 2026-12-23"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the eBPF set. aya's own template splits a project into three crates: the BPF program, the user-space loader and a common crate holding the types both use. A ring buffer or map hands user space bytes, and nothing checks them against the type the reader casts them to."
 +++
@@ -34,6 +34,9 @@ unsafe impl aya::Pod for ExecEvent {}
 * **Use fixed-width fields only.** A `long` is 64 bits in BPF and can be 32 bits in user space.
 * **Write padding as named fields, and zero them in the program.** A padding byte left unwritten
   sends kernel stack contents to user space.
+* **Do not wait for the verifier to find a hole.** Up to 6.1 it refused a record with unwritten padding
+  (`invalid indirect read from stack`). From 6.6 it accepts one from a privileged loader, and on 7.0 the
+  padding held bytes of a kernel address.
 * **Start with `struct ... val = {};` and read text with `bpf_probe_read_kernel_str`.** The plain helper
   copies the full length, past the end of a short string. Two bcc tools sent kernel pointers to user
   space this way, one for each reason.

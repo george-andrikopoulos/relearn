@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Every task and thread has an owner that holds a reference and awaits its outcome [R:every-task-has-an-owner]
 
+> Written down from Commits tornado bffed1aa; redis-py 56b254e; uvicorn 83303ff -- read 2026-12-23, for what was added that day.
+
 A task nobody holds is a task nobody can cancel, wait for, or hear fail. The event loop keeps
 only weak references to tasks, so a task whose result is not saved can disappear
 mid-execution; and an exception in a task is delivered only to whoever awaits it.
@@ -35,9 +37,11 @@ async with asyncio.TaskGroup() as tg:     # 3.11+
   collected, rather than `Thread(...).start()` and a hope. A future's exception is raised only
   by `result()`; a future nobody collects fails silently.
 
-ruff's `RUF006` flags a `create_task` whose result is discarded.
+ruff's `RUF006` flags a `create_task` whose result is discarded, and one bound to a name that is never
+used. It does not see `loop.create_task`, a thread or an executor future. mypy's
+`unused-awaitable` finds the dropped task by its type, so also through a helper that returns one.
 
 Failure-mode check, for every task or thread started: **who awaits this, who cancels it on
 shutdown, and where does its exception go?**
 
-<!-- relearn:generated v0.1.0 sha256=225ac50f02ad9c9c719ffee5d13234d6831bec3185bdf092770708b8cb8fa3e9 rules=R:every-task-has-an-owner -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=398d4c2c8e723af62b698775066a04fac678f816ac7a184db194a8c74b13af27 rules=R:every-task-has-an-owner -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -1,6 +1,6 @@
 ---
 name: domain-shell
-description: "Engineering discipline for working in shell. Covers: a command in a loop eats its input; a declaration hides its commands exit; a destructive path is proved non empty; a failed cd stops the script; a filename can be anything; a function returns its last commands status; a loop over nothing is not a pass; a piped loop runs in a subshell; a pipeline reports its last command; a process substitution loses its exit; a redirect empties its target first; a test operator is not arithmetic; an unmatched glob is its own text; cleanup lives in an exit trap; errexit is off inside a condition; never build a command from text; quote every expansion; shell stays small and checked; the shebang names the shell it needs"
+description: "Engineering discipline for working in shell. Covers: a command in a loop eats its input; a declaration hides its commands exit; a destructive path is proved non empty; a failed cd stops the script; a filename can be anything; a function returns its last commands status; a lock is taken in one step; a loop over nothing is not a pass; a piped loop runs in a subshell; a pipeline reports its last command; a process substitution loses its exit; a redirect empties its target first; a sourced file runs in the callers shell; a temporary path is private; a test operator is not arithmetic; a tools output depends on the locale; a value in a pattern is a pattern; a value is printed with printf; an unmatched glob is its own text; cleanup lives in an exit trap; curl calls an error page a success; errexit is off inside a condition; never build a command from text; quote every expansion; shell stays small and checked; the shebang names the shell it needs"
 ---
 
 # domain: shell rules
@@ -156,6 +156,36 @@ status?**
 `[R:a-declaration-hides-its-commands-exit]` and `[R:a-pipeline-reports-its-last-command]` lose the status on
 one line. This loses it across lines.
 
+## Runs of one script overlap: take the lock with a single command that fails for the later run [R:a-lock-is-taken-in-one-step]
+
+> Written down from Commits bats-core e5b6e1b; nvm 67ac28d; pi-hole 165dde9c; dokku 9df45f6a6; pyenv cf6f3c32, for the stale lock -- read 2026-12-23.
+
+Cron starts a second run while the first is slow. Two terminals open together.
+
+```bash
+[ -e "$lock" ] || touch "$lock"          # five runs at once: five winners
+
+exec 9>"$lock"                           # Linux: the kernel holds it
+flock -n 9 || { echo "already running" >&2; exit 1; }
+
+mkdir "$lock" 2>/dev/null || exit 1      # anywhere: made by exactly one
+trap 'rmdir -- "$lock"' EXIT
+```
+
+* **Use `flock` where it exists.** The lock goes when the last holder of the descriptor ends, also after
+  `kill -9`, so there is no old lock to judge.
+* **Close it for what you leave running**: `daemon 9>&- &`. A background child inherits the descriptor and keeps
+  the lock after the script is gone.
+* **`mkdir`, or `set -o noclobber` with `>`, is one step.** A test followed by `touch` is two.
+* **A lock made of a file outlives a crash.** Give it an age or an owner. To take over an old one, rename it
+  first, since only one rename succeeds, and then look at its age again.
+* **After waiting for a lock, look again at whether the work is still needed**
+  (`[R:a-check-before-the-lock-is-made-again-inside]`).
+* **Do not wait for ever**: `flock -w 60`.
+* **Test it** by starting ten at once and counting the winners.
+
+Failure-mode check: **if cron starts this twice in one second, what do the two runs share?**
+
 ## A script that checks things fails when it found nothing to check, or a tool it needs is missing [R:a-loop-over-nothing-is-not-a-pass]
 
 > Written down from relearn scripts/check.sh, which exits 2 for a missing jq; bash(1) 5.2, Shell Function Definitions and exit -- read, and the examples run on bash 5.2.21, 2026-12-21.
@@ -186,9 +216,10 @@ Failure-mode check: **if every path in this script were wrong, what would it exi
 
 ## A loop at the end of a pipe runs in a subshell: its variables and its `exit` stay there [R:a-piped-loop-runs-in-a-subshell]
 
-> Written down from bash(1) 5.2, Pipelines and shopt lastpipe; ShellCheck SC2030 and SC2031; Google Shell Style Guide, Pipes to While -- read, and the examples run on bash 5.2.21, 2026-12-21.
+> Written down from bash(1) 5.2, Pipelines and shopt lastpipe; ShellCheck SC2030 and SC2031; Google Shell Style Guide, Pipes to While -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run on bash 5.2 and 3.2.57, dash 0.5.12, zsh 5.9.3 and busybox 1.36.1, 2026-12-23.
 
-Each command in a pipeline runs in its own subshell. Nothing it sets comes back.
+In bash, dash and busybox each command in a pipeline runs in its own subshell. Nothing it sets comes back.
+zsh runs the last one in the script itself, so there the variable survives and `exit` ends the script.
 
 ```bash
 failed=0
@@ -210,7 +241,7 @@ Failure-mode check: **is anything set inside this loop read after `done`?**
 
 ## A pipeline's status is its last command's, and `pipefail` has a trap of its own [R:a-pipeline-reports-its-last-command]
 
-> Written down from bash(1) 5.2, Pipelines and SIGPIPE; ShellCheck SC2312 -- read, and the examples run on bash 5.2.21, 2026-12-21.
+> Written down from bash(1) 5.2, Pipelines and SIGPIPE; ShellCheck SC2312 -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run on zsh 5.9.3, 2026-12-23.
 
 `a | b` exits with the status of `b`. The global rule about checks is
 `[R:verdict-survives-the-channel]`; this is how to write the pipeline.
@@ -229,14 +260,15 @@ if grep -q x <<<"$out"; then ...           # and then the question
 ```
 
 * **When each stage matters, read `PIPESTATUS`** on the very next line, copied whole:
-  `st=("${PIPESTATUS[@]}")`. Any command in between replaces it.
+  `st=("${PIPESTATUS[@]}")`. Any command in between replaces it. In zsh
+  that name is empty: the array is `pipestatus`.
 * **Do not answer 141 with `|| true`.** That hides the producer's real failures as well.
 
 Failure-mode check: **if the first command of this pipeline failed, which line would notice?**
 
 ## The command inside `<(...)` can fail and nothing sees it: capture it, or `wait` for it [R:a-process-substitution-loses-its-exit]
 
-> Written down from bash(1) 5.2, Process Substitution; ShellCheck SC2312 (optional check) -- read, and the examples run on bash 5.2.21, 2026-12-21.
+> Written down from bash(1) 5.2, Process Substitution; ShellCheck SC2312 (optional check) -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run on bash 3.2.57, zsh 5.9.3 and ShellCheck 0.11.0, 2026-12-23.
 
 This is the other side of `[R:a-piped-loop-runs-in-a-subshell]`: the usual fix for the lost variable
 loses the status.
@@ -255,6 +287,8 @@ while read -r t; do ...; done < <(find_targets)
 wait $! || exit                  # find_targets' own status
 ```
 
+  Before 4.4, and in zsh, that `wait` gives 127 even when all went well. ShellCheck reports the line with
+  SC2312 all the same, so disable it there with the reason.
   It must be the next command, since `$!` is only the most recent one. With two substitutions on a line,
   as in `diff <(a) <(b)`, write the first to a temporary file.
 * **`diff <(a) <(b)` of two failures is `diff` of two empty inputs**, which is "no difference". A
@@ -288,9 +322,69 @@ sort "$file" > "$tmp" && mv -- "$tmp" "$file" || { rm -f -- "$tmp"; exit 1; }
 
 Failure-mode check: **if this is killed halfway, what is in the file?**
 
+## A file that others `source` runs under their options, aliases and `IFS`, and must leave them as it found them [R:a-sourced-file-runs-in-the-callers-shell]
+
+> Written down from Commits rbenv a5a1c4d; pyenv 1a6eb80b; asdf b7dd291; fzf 4603d54, 1ecfa38, 56100f0; bash-it a336f99; oh-my-bash 098e3ff; nvm b1b3a00, c5ed25a; ohmyzsh 9a67e3b3, 303ae797; direnv fc7d7d1 -- read 2026-12-23.
+
+A prompt, a completion, a version manager and a `lib.sh` are not programs. They are lines typed into somebody
+else's shell.
+
+```bash
+[ -n "$NVM_DIR" ]            # under the caller's set -u: unbound variable
+ls | grep -c x               # their alias or function called grep, not the program
+echo "$v" > "$tmp"           # refused under their noclobber, when mktemp has made the file
+
+[ -n "${NVM_DIR-}" ]
+command ls | command grep -c x
+printf '%s\n' "$v" >| "$tmp"
+```
+
+* **Give every variable you do not own a default**: `${NAME-}`.
+* **Call programs through `command`.** `\grep` steps past an alias and still runs a function of that name. In
+  zsh, use `builtin cd`: there `command cd` looks for a program.
+* **Never write `set -e`, `IFS=`, `shopt` or `cd` at the top level** of such a file. The caller keeps them, and
+  their shell closes at the next command that fails.
+* **Declare `local` for every name in a function**, `IFS` too: `local IFS=:`.
+* **Where you need your own options, give the function a subshell for a body**: `f() ( set +eu; IFS=; ... )`.
+  Nothing it sets comes back, so print the result.
+* **Better: keep the sourced part to the few lines that must change the shell**, and put the rest in a script
+  that it runs.
+* **Test it loaded into a hostile shell**: `set -euf -o noclobber; IFS=:; alias grep='grep --color=always'`.
+
+Failure-mode check: **what does this line do under `set -u`, and what is different in the caller afterwards?**
+
+An `EXIT` trap that a function sets is the caller's as well: `[R:cleanup-lives-in-an-exit-trap]`.
+
+## A path another user can guess is not a temporary file: use `mktemp`, and rename into place [R:a-temporary-path-is-private]
+
+> Written down from Commits fzf dd60c50, cbc11e4, f7392a8; nvm cb7b66c, f39a6cb; pi-hole c1062f43; dkms 6bd8875 -- read 2026-12-23.
+
+```bash
+t=/tmp/build.$$;  gen > "$t"             # a link there first, and gen writes through it
+
+work=$(mktemp -d) || exit                # mode 700, a name nobody knew
+trap 'rm -rf -- "${work:?}"' EXIT
+gen > "$work/out" && mv -- "$work/out" "$dest/"
+```
+
+* **One `mktemp -d` for each run**, and every other name inside it. That also ends the clash between two runs.
+* **`$$` is not a secret.** Process numbers are small and visible.
+* **Check that it worked.** With `t=$(mktemp)` and no check, a full disk leaves `t` empty.
+* **Testing for a link and then writing is two steps.** Write the new file elsewhere and rename it. A rename
+  replaces a link and does not follow it.
+* **As root, do not write into a folder that a service owns.** Its account can swap the file. Do that step as
+  the service's user.
+* **For an atomic rename, make it in the target's folder**: `mktemp "$dest/.new.XXXXXX"`.
+* **`mktemp` gives mode 600.** Set the mode you want before the move.
+* **Always write the template with six X** and no suffix. BSD, GNU and busybox agree on little more.
+
+Failure-mode check: **who else can create this name before the script does?**
+
+Removing it again is `[R:cleanup-lives-in-an-exit-trap]`.
+
 ## `[ a > b ]` writes a file, `((n++))` can fail, and `08` is not a number [R:a-test-operator-is-not-arithmetic]
 
-> Written down from ShellCheck SC2071 and SC2080; bash(1) 5.2, CONDITIONAL EXPRESSIONS and ARITHMETIC EVALUATION -- read, and the examples run on bash 5.2.21, 2026-12-21.
+> Written down from ShellCheck SC2071 and SC2080; bash(1) 5.2, CONDITIONAL EXPRESSIONS and ARITHMETIC EVALUATION -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run on dash 0.5.12, 2026-12-23.
 
 | You wrote | What it does | Write |
 |---|---|---|
@@ -303,12 +397,91 @@ Failure-mode check: **if this is killed halfway, what is in the file?**
   under `set -e`.
 * **`010` is worse than `08`**, because it is accepted and means 8. Months, days and version parts come
   zero-padded.
+* **`10#` is not in `sh`.** dash refuses it. There take the zero off first: `${x#0}`.
 * **There are no fractions.** `$((1/2))` is 0. Do money and ratios elsewhere, in whole units
   (`[R:money-is-not-a-float]`).
 * **Check that a value is a number before comparing it.** `[ "$x" -gt 9 ]` on an empty value prints an
   error and is false, so a guard written that way lets it through.
 
 Failure-mode check: **is this comparing numbers or text, and what is its status when the answer is zero?**
+
+## Set `LC_ALL=C` on a command whose output, order or character classes the script depends on [R:a-tools-output-depends-on-the-locale]
+
+> Written down from Commits acme.sh 534a1714; testssl.sh da436e7; bats-core 3d638a9, befdb35; nvm 93da659; dkms 808ff52; pyenv d51999ad; ohmyzsh 146461f7 -- read 2026-12-23.
+
+```bash
+date +'%a %b'                       # Thu Dec, or Do Dez in German
+printf 'b\nA\na\nB\n' | sort        # A B a b under C, a A b B in en_US.UTF-8
+printf '%.1f' 1.5                   # 1.5: invalid number in German
+case I in [a-z]) echo yes; esac     # yes in bash 3.2 under en_US.UTF-8
+
+LC_ALL=C date +'%a %b'
+```
+
+* **`LC_ALL=C`, not `LANG=C`.** `LC_ALL` in the user's environment beats `LANG`. acme.sh sent German dates with
+  `LANG=C` in front of the command.
+* **Set it on the one command**, not for the whole script. In `C` the text `é` has two characters, and messages
+  for the user lose their language.
+* **Prefer output made for programs** to a translated sentence: an exit status, `--porcelain`, `-z`, `date +%s`.
+* **`sort`, `comm`, `join` and `uniq` in one pipeline need one order.** `comm` over a list that was sorted in
+  another locale gives wrong lines.
+* **`[[:lower:]]`, not `[a-z]`**, in a pattern that guards something. macOS has bash 3.2.
+* **Run the tests once under another language**: `LC_ALL=de_DE.UTF-8`, and `tr_TR.UTF-8` if you change case.
+
+Failure-mode check: **what does this command print on a machine set to German?**
+
+A `git` or `stat` that differs between systems is `[R:the-shebang-names-the-shell-it-needs]`.
+
+## A variable inside a `sed`, `grep` or `[[ =~ ]]` pattern is read as a pattern: match it literally [R:a-value-in-a-pattern-is-a-pattern]
+
+> Written down from Commits nvm 03f74a8, ed2de88; acme.sh 4756183e; pi-hole a3e32d9a, 70f2b26c; git c5fdd6e33 -- read 2026-12-23.
+
+```bash
+grep "v20.1.1" list                    # also finds v20.111.1
+grep -xF -- "v20.1.1" list             # the line that is exactly this
+
+sed "s/1/$v/" f                        # v=a&b gives a1b; v=a/b and v='a\1b' are errors
+new=$v awk '/^X=/ { print "X=" ENVIRON["new"]; next } { print }' f
+```
+
+* **`grep -F` for a value**, with `-x` when it is the whole line, and `--` before it.
+* **Compare in the shell where you can**: `[ "$a" = "$b" ]`, or `case $line in "$key"=*)` with the value quoted.
+* **Quote the variable inside `[[ ]]` and `${ }`**: `[[ $x == "$v" ]]`, `[[ $x =~ "$v" ]]`, `${path#"$dir"}`.
+  Without the quotes it is a pattern. ShellCheck reports the last one (SC2295).
+* **Do not build a `sed` replacement from a value.** `&`, the backslash, the delimiter and a newline all count.
+  Pass the value to `awk` through the environment. `awk -v v="$x"` reads backslashes.
+* **Do not guard a rewrite with hope.** Write to a new file and move it only when the command succeeded
+  (`[R:a-redirect-empties-its-target-first]`).
+* **Test with a value that holds `. * [ & / \` and a space.**
+
+Failure-mode check: **if this value were `.*`, or `a/b&c`, what would the line match or write?**
+
+The same mistake with a whole command is `[R:never-build-a-command-from-text]`, and in SQL
+`[R:a-value-is-bound-never-spliced]`.
+
+## Print a value with `printf '%s\n'`: `echo` reads some of them as options or escapes [R:a-value-is-printed-with-printf]
+
+> Written down from Commits acme.sh 3288c35c, 4756183e; dehydrated 4aa48d3; dkms adc1c43; ohmyzsh a7f4e499; nvm f7280d1; testssl.sh 37dbe14 -- read 2026-12-23.
+
+| `v` holds | `echo "$v"` in bash | in dash, zsh | `printf '%s\n' "$v"` |
+|---|---|---|---|
+| `a\nb` | `a\nb` | two lines | `a\nb` |
+| `-n` | nothing | nothing | `-n` |
+
+* **`printf '%s\n' "$v"` for any value**: JSON, a path, a password, a line of a file you are rewriting.
+  `echo "literal words"` is fine.
+* **Never put the value in the format.** `printf "$v"` with `100%d` prints `1000`. ShellCheck reports that one
+  (SC2059).
+* **`echo -e` and `echo -n` are not in every shell**, and under `sh` some print the `-e`. Write the escapes
+  in the format of `printf`.
+* **bash can be switched**: under `shopt -s xpg_echo` it reads the escapes too.
+* **Test under dash.** On a developer's bash the bug does not show.
+* **A secret still leaks if `printf` is a program.** In mksh and OpenBSD's `sh` it is not built in, so the value
+  stands in the process list. nvm uses `print` there.
+
+Failure-mode check: **what is printed when this value is `-n`, and when it holds `\n`?**
+
+ShellCheck does not report `echo "$v"` under a bash first line. Splitting is `[R:quote-every-expansion]`.
 
 ## A pattern that matches nothing is passed on as itself: decide what no files means [R:an-unmatched-glob-is-its-own-text]
 
@@ -361,9 +534,38 @@ trap 'rm -rf -- "${work:?}"' EXIT
 
 Failure-mode check: **if line three fails, what is left behind?**
 
+## `curl` exits 0 on a 404: use `--fail`, and never run or install what arrived half-way [R:curl-calls-an-error-page-a-success]
+
+> Written down from Commits nvm 11370fe, cac4c8d; bash-it 7a83c56; dehydrated 2d6cb75 -- read 2026-12-23.
+
+| Command | On a 404 | When the line drops |
+|---|---|---|
+| `curl -s url -o f` | status 0, `f` is the error page | status 18, `f` is a part |
+| `curl -sf url -o f` | status 22, no file | status 18, `f` is a part |
+| `curl -sf url \| sh` | `sh` runs nothing, status 0 | **runs the part**, status 0 |
+
+```bash
+curl -fsSL --retry 3 --max-time 60 -o "$work/x" "$url" || exit
+echo "$sha256  $work/x" | sha256sum -c - || exit
+mv -- "$work/x" "$dest"
+```
+
+* **`-f` always**, and `-S` beside `-s` so that the reason is still printed. `--fail-with-body` keeps the
+  server's text when you need it.
+* **Download to a temporary name, check, then rename.** nvm had written straight over the installed files, and
+  a dropped line left half a program and the message that all was well.
+* **Compare a checksum that came another way** than the file did.
+* **`wget` fails on a 404 and leaves an empty file** under `-O`.
+* **If people will pipe your installer into a shell, put it all in a function** and call that on the last line.
+* **Give it a limit**: with no `--max-time` it can wait for hours.
+
+Failure-mode check: **if the server sends a login page with this name, what does the script do with it?**
+
+The status lost in the pipe is `[R:a-pipeline-reports-its-last-command]`.
+
 ## `set -e` is off inside anything whose status is tested, all the way down [R:errexit-is-off-inside-a-condition]
 
-> Written down from bash(1) 5.2, SHELL BUILTIN COMMANDS, set -e, and shopt inherit_errexit; ShellCheck SC2310 (optional check) -- read, and the examples run on bash 5.2.21, 2026-12-21.
+> Written down from bash(1) 5.2, SHELL BUILTIN COMMANDS, set -e, and shopt inherit_errexit; ShellCheck SC2310 (optional check) -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run on bash 5.2 and 3.2.57, dash 0.5.12, zsh 5.9.3 and busybox 1.36.1, 2026-12-23.
 
 `set -e` is a backstop, not error handling. It is ignored in the test of an `if`, `while` or
 `until`, before `&&` or `||`, after `!`, and in every command of a pipeline but the last. Inside a
@@ -379,8 +581,9 @@ deploy || echo "failed"      # build fails, upload runs anyway
   however the function is called.
 * **To test a function, run it plainly and test its result afterwards**, or make it a script of its
   own: `if bash deploy.sh` runs under that script's own `set -e`.
-* **Command substitution does not inherit it.** `x=$(false; echo still ran)` runs on. Bash 4.4 and
-  later stop there with `shopt -s inherit_errexit`.
+* **In bash a command substitution does not inherit it.** `x=$(false; echo still ran)` runs on. Bash 4.4 and
+  later stop there with `shopt -s inherit_errexit`. dash and zsh stop by themselves, and busybox `sh` runs on
+  with no such option, so the same script behaves in two ways.
 * **In a script that reports several failures, leave `set -e` off.** Record each status and exit
   non-zero at the end. Say so at the top of the file, so nobody adds it.
 
@@ -417,7 +620,7 @@ Failure-mode check: **who can choose this value, and how many shells will read i
 
 ## Quote every expansion, and keep a list in an array, never in a string [R:quote-every-expansion]
 
-> Written down from bash(1) 5.2, Word Splitting and Pathname Expansion; ShellCheck SC2086 and SC2068; Google Shell Style Guide, Arrays -- read, and the examples run on bash 5.2.21, 2026-12-21.
+> Written down from bash(1) 5.2, Word Splitting and Pathname Expansion; ShellCheck SC2086 and SC2068; Google Shell Style Guide, Arrays -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run on bash 3.2.57 and commits direnv f57cba6, 5dc605c, 2026-12-23.
 
 An unquoted expansion is a request to split and glob. It is almost never the request you meant.
 
@@ -434,13 +637,15 @@ opts=(--name "my file"); cmd "${opts[@]}"     # two arguments, as written
 
 * **Read lines into an array** with `mapfile -t files < <(cmd)`, not `files=($(cmd))`, and mind what
   that does to the status (`[R:a-process-substitution-loses-its-exit]`).
+* **Before bash 4.4 an empty array is an error under `set -u`**, on macOS for example. There write
+  `${a[@]+"${a[@]}"}`. direnv had to (f57cba6, 5dc605c).
 * **Splitting on purpose is rare enough to mark**: a `# shellcheck disable=SC2086` with its reason.
 
 Failure-mode check: **what does this line do if the value holds a space, a `*`, or nothing?**
 
 ## Shell is for short glue: ShellCheck every script, and rewrite one that has grown logic [R:shell-stays-small-and-checked]
 
-> Written down from Google Shell Style Guide, When to use Shell; ShellCheck 0.9.0, run over one bad example of each rule in this set -- read, and the examples run on bash 5.2.21, 2026-12-21.
+> Written down from Google Shell Style Guide, When to use Shell; ShellCheck 0.9.0, run over one bad example of each rule in this set -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run of ShellCheck 0.11.0, 2026-12-23.
 
 * **Run `shellcheck` on every script, in the same gate as the other linters.** Turn on the two optional
   checks that matter, in `.shellcheckrc`:
@@ -450,6 +655,8 @@ enable=check-set-e-suppressed
 enable=check-extra-masked-returns
 ```
 
+* **Never write `shell=bash` in `.shellcheckrc`.** It is believed before the first line of the script, so a
+  bashism in a `#!/bin/sh` file is no longer reported.
 * **Suppress one line at a time, with a reason**: `# shellcheck disable=SC2086 # split on purpose`.
 * **A clean run is not a correct script.** It does not see `eval`, a missing tool, an empty folder, a
   loop that ran zero times, or `pipefail` turning a `grep -q` match into a failure.
@@ -481,4 +688,4 @@ Failure-mode check: **could a colleague say what this script does if its fifth c
 
 Failure-mode check: **which program will run this file on each machine it is meant for?**
 
-<!-- relearn:generated v0.1.0 sha256=a56debc2facaee3dd10ab8d99f9d20f62c9d2bf274d5b30867d50aa12d2d9880 rules=R:a-command-in-a-loop-eats-its-input,R:a-declaration-hides-its-commands-exit,R:a-destructive-path-is-proved-non-empty,R:a-failed-cd-stops-the-script,R:a-filename-can-be-anything,R:a-function-returns-its-last-commands-status,R:a-loop-over-nothing-is-not-a-pass,R:a-piped-loop-runs-in-a-subshell,R:a-pipeline-reports-its-last-command,R:a-process-substitution-loses-its-exit,R:a-redirect-empties-its-target-first,R:a-test-operator-is-not-arithmetic,R:an-unmatched-glob-is-its-own-text,R:cleanup-lives-in-an-exit-trap,R:errexit-is-off-inside-a-condition,R:never-build-a-command-from-text,R:quote-every-expansion,R:shell-stays-small-and-checked,R:the-shebang-names-the-shell-it-needs -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=b3a19b339312c2c82ccd767cad0275c1544d1891cd5850e6c608a71c4929f818 rules=R:a-command-in-a-loop-eats-its-input,R:a-declaration-hides-its-commands-exit,R:a-destructive-path-is-proved-non-empty,R:a-failed-cd-stops-the-script,R:a-filename-can-be-anything,R:a-function-returns-its-last-commands-status,R:a-lock-is-taken-in-one-step,R:a-loop-over-nothing-is-not-a-pass,R:a-piped-loop-runs-in-a-subshell,R:a-pipeline-reports-its-last-command,R:a-process-substitution-loses-its-exit,R:a-redirect-empties-its-target-first,R:a-sourced-file-runs-in-the-callers-shell,R:a-temporary-path-is-private,R:a-test-operator-is-not-arithmetic,R:a-tools-output-depends-on-the-locale,R:a-value-in-a-pattern-is-a-pattern,R:a-value-is-printed-with-printf,R:an-unmatched-glob-is-its-own-text,R:cleanup-lives-in-an-exit-trap,R:curl-calls-an-error-page-a-success,R:errexit-is-off-inside-a-condition,R:never-build-a-command-from-text,R:quote-every-expansion,R:shell-stays-small-and-checked,R:the-shebang-names-the-shell-it-needs -- DO NOT EDIT; regenerate with `relearn build` -->

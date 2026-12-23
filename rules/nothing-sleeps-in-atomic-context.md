@@ -5,7 +5,7 @@ error_class = "Calling a function that may sleep, such as kmalloc with GFP_KERNE
 home = { kind = "domain", name = "kernel-module" }
 created = "2026-12-21"
 origin = "codified"
-source = "Linux Documentation/kernel-hacking/locking.rst (Unreliable Guide To Locking), at docs.kernel.org; include/linux/kernel.h and lib/Kconfig.debug in Ubuntu linux-headers-6.8.0-155-generic -- read, and the build below run with gcc 13.3.0 under WSL, nothing loaded, 2026-12-21"
+source = "Linux Documentation/kernel-hacking/locking.rst (Unreliable Guide To Locking), at docs.kernel.org; include/linux/kernel.h and lib/Kconfig.debug in Ubuntu linux-headers-6.8.0-155-generic -- read, and the build below run with gcc 13.3.0 under WSL, nothing loaded, 2026-12-21; reproduced on a 7.0.14 debug kernel in a virtual machine, 2026-12-23"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the kernel-module set. A module that holds a spinlock across kmalloc(GFP_KERNEL), mutex_lock, msleep and copy_to_user built against 6.8.0-155-generic with W=1 and no warning at all. That kernel's .config has CONFIG_DEBUG_ATOMIC_SLEEP unset, and its kernel.h then defines might_sleep() as might_resched() alone, so the check that names the bug is compiled out."
 +++
@@ -37,6 +37,8 @@ $ make -C linux-headers-6.8.0-155-generic M=$PWD W=1 modules    # exit 0, no war
 * **Use a mutex for a section that must sleep**, and take it only from process context.
 * **Call `might_sleep()` at the top of a function that may sleep.** On a debug kernel it reports
   every caller in atomic context, even on the runs where nothing actually blocked.
+* **Run `smatch -p=kernel` and the kernel's `call_kern.cocci`.** smatch found an `msleep` under a spinlock, and
+  the script a `GFP_KERNEL` one call below. Neither found all of our cases, so keep the debug kernel.
 * **Treat `vmalloc`, `msleep`, `wait_event` and `schedule` as sleeping.** Each of them can
   block, and so can any function that calls one of them.
 

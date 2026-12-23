@@ -6,13 +6,17 @@ alwaysApply: false
 
 # vet, staticcheck, errcheck and the race detector run in the gate: `go build` passing proves little [R:the-go-compiler-is-not-the-whole-checker]
 
+> Written down from Commits tools 749de1fc7 -- read 2026-12-23, for what was added that day.
+
 Go's compiler is deliberately small. It refuses an import or a local that nothing uses, and
 very little else; the checks that catch real defects live in separate tools, and none runs unless the gate
 runs it.
 
 * **`go vet ./...`** — printf verbs against their arguments, copied locks (`copylocks`), a
   `context.CancelFunc` never called (`lostcancel`), unreachable code, struct tags that do not
-  parse.
+  parse, `wg.Add` inside the new goroutine (`waitgroup`). `nilness` and `shadow` are not part of it: enable
+  them under `govet` in golangci-lint. From Go 1.28 it also reports a `bufio.Scanner` or `sql.Rows` loop
+  whose `Err` nobody reads (`[R:a-loop-that-ends-is-asked-why]`).
 * **`staticcheck`** and **`errcheck`** — through `golangci-lint`, whose defaults include both.
   Commit the configuration (`.golangci.yml`) so every machine and CI run the same set, and add
   the analyzers this set names: `exhaustive`, `gochecksumtype`, `bodyclose`, `noctx`,
@@ -32,4 +36,4 @@ This is `[R:guarantee-needs-a-reader]` for a toolchain that ships its readers se
 Failure-mode check: **if I ignore an error or race on a map now, which command in the gate
 fails?**
 
-<!-- relearn:generated v0.1.0 sha256=ff7be8c11d077eae38dc9d605582d4a8dc3a422fb0a37f0da3d210638e2023f2 rules=R:the-go-compiler-is-not-the-whole-checker -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=75e6afa8d303c10653f40fa8cdccca5c5af5ea8250301c14c89253a6d2ff6ae0 rules=R:the-go-compiler-is-not-the-whole-checker -- DO NOT EDIT; regenerate with `relearn build` -->

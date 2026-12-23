@@ -1,6 +1,6 @@
 ---
 name: domain-sql
-description: "Engineering discipline for working in sql. Covers: a column type is a hint unless strict; a constraint admits null; a foreign key is checked only if switched on; a join multiplies before it sums; a migration is tested on old data; a migration runs whole or not at all; a read then write is one transaction; a schema change takes a lock; a table rebuild can delete the children; a value is bound never spliced; a write checks how many rows it changed; a write transaction says so at the start; an aggregate over nothing is null; an index is used only if the plan says so; an outer join is undone by where; not in with a null matches nothing; replace is a delete; rows have no order unless asked"
+description: "Engineering discipline for working in sql. Covers: a column type is a hint unless strict; a constraint admits null; a foreign key is checked only if switched on; a join multiplies before it sums; a migration is tested on old data; a migration runs whole or not at all; a read then write is one transaction; a schema change takes a lock; a statement has a limit on its parameters; a table rebuild can delete the children; a value is bound never spliced; a write checks how many rows it changed; a write transaction says so at the start; an aggregate over nothing is null; an index is used only if the plan says so; an outer join is undone by where; not in with a null matches nothing; postgres text refuses the nul; replace is a delete; rows are locked in one order; rows have no order unless asked"
 ---
 
 # domain: sql rules
@@ -32,7 +32,7 @@ Failure-mode check: **what stops a string being stored in this number column?**
 
 ## `CHECK` and `UNIQUE` let null through: say `NOT NULL` as well [R:a-constraint-admits-null]
 
-> Written down from PostgreSQL 19 documentation, Constraints; SQLite documentation, table constraints -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+> Written down from PostgreSQL 19 documentation, Constraints; SQLite documentation, table constraints -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on SQLite 3.55.0, PostgreSQL 19.0 and MySQL 9.7.4, 2026-12-23.
 
 * **Write `NOT NULL` first, then the check.** `amount INTEGER NOT NULL CHECK (amount > 0)`.
 * **For "one live row per user", use a partial unique index**, which says exactly that:
@@ -41,6 +41,9 @@ Failure-mode check: **what stops a string being stored in this number column?**
 CREATE UNIQUE INDEX one_live_booking ON booking (shift_id) WHERE cancelled_at IS NULL;
 ```
 
+* **In SQLite a `PRIMARY KEY` admits null too**, any number of times, unless it is `INTEGER`, or the table is
+  `STRICT` or `WITHOUT ROWID`. MySQL has no partial index: use a unique index on an expression that is null
+  for the rows to leave out.
 * **To count nulls as equal**, PostgreSQL 15 and later take `UNIQUE NULLS NOT DISTINCT`. Elsewhere put a
   unique index on an expression that replaces the null.
 * **A foreign key with a null is not checked either.** If the parent is required, say `NOT NULL`.
@@ -54,7 +57,7 @@ Failure-mode check: **which insert proves that this constraint refuses anything?
 
 ## SQLite ignores foreign keys unless each connection switches them on [R:a-foreign-key-is-checked-only-if-switched-on]
 
-> Written down from SQLite Foreign Key Support, sections 2 and 3 -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+> Written down from SQLite Foreign Key Support, sections 2 and 3 -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0 and MySQL 9.7.4, 2026-12-23.
 
 * **One function opens every connection**, runs `PRAGMA foreign_keys = ON`, **reads it back**, and refuses
   to continue if it is not 1. A pragma that a build does not know is ignored in silence.
@@ -65,14 +68,16 @@ Failure-mode check: **which insert proves that this constraint refuses anything?
   already; switching the pragma on does not look for them.
 * **Test it through the program's own way of opening the database** by inserting an orphan and expecting a
   refusal (`[R:verify-through-production-path]`).
-* **Other databases always enforce them**, except where a load has disabled triggers or a constraint is
-  `NOT VALID`.
+* **Other databases have switches too.** MySQL takes `SET foreign_key_checks = 0` for a session, and a MyISAM
+  table accepts the clause and ignores it. PostgreSQL skips the check under
+  `session_replication_role = replica` and, from 18, for a constraint made `NOT ENFORCED`. `NOT VALID` does
+  check every new row, and leaves the old ones.
 
 Failure-mode check: **which connections to this file did not go through that function?**
 
 ## Joining one row to two lists multiplies them: aggregate each side before joining [R:a-join-multiplies-before-it-sums]
 
-> Written down from PostgreSQL 19 documentation, Table Expressions, Joined Tables -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+> Written down from PostgreSQL 19 documentation, Table Expressions, Joined Tables -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0, 2026-12-23.
 
 ```sql
 -- each item once per note
@@ -86,6 +91,8 @@ LEFT JOIN (SELECT order_id, count(*)    AS notes FROM note GROUP BY order_id) n 
 
 * **Know how many rows each join gives per row on its left.** At most one: fine. Many, once: fine if that
   is what is being counted. Many, twice: wrong.
+* **In the second form an order with no items has a null total**, not 0. Say `coalesce(i.total, 0)`
+  (`[R:an-aggregate-over-nothing-is-null]`).
 * **`SELECT DISTINCT` and `sum(DISTINCT x)` are not repairs.** The second drops two items that honestly
   cost the same.
 * **To ask only whether a related row exists, use `EXISTS`**, which cannot multiply anything.
@@ -96,7 +103,7 @@ Failure-mode check: **for one parent row, how many rows leave this join?**
 
 ## Test a migration on a database that already has rows, from the version before [R:a-migration-is-tested-on-old-data]
 
-> Written down from SQLite ALTER TABLE, ADD COLUMN; relearn rule R:seeded-data-needs-a-migration -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+> Written down from SQLite ALTER TABLE, ADD COLUMN; relearn rule R:seeded-data-needs-a-migration -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on MySQL 9.7.4, 2026-12-23.
 
 * **Keep a database file, or a dump, of each released version**, with awkward rows in it: nulls, duplicates,
   the longest text, a deleted parent. The test opens it with the new program and checks the **rows**, not
@@ -105,6 +112,8 @@ Failure-mode check: **for one parent row, how many rows leave this join?**
 * **Adding a required column is three steps**: add it nullable or with a default that is true, fill it in,
   then require it. A default of 0 or an empty string that means "unknown" is a sentinel
   (`[R:no-sentinel-values]`).
+* **MySQL does not even refuse.** `ADD COLUMN x TEXT NOT NULL` on a table with rows fills in empty text, or 0
+  for a number, and reports success.
 * **Before a new unique index or check, query for the rows that break it**, and decide what happens to them
   in the migration, not in the error handler.
 * **New seed rows need a migration of their own**, and must not bring back what a user deleted.
@@ -116,7 +125,7 @@ Failure-mode check: **which databases has this migration been run on, and what w
 
 ## A migration and its version number commit together, and a shipped one never changes [R:a-migration-runs-whole-or-not-at-all]
 
-> Written down from SQLite Transaction; PostgreSQL 19 documentation, CREATE INDEX; SQLite PRAGMA user_version -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+> Written down from SQLite Transaction; PostgreSQL 19 documentation, CREATE INDEX; SQLite PRAGMA user_version -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0 and commit discourse 6820622467, 2026-12-23.
 
 * **One transaction holds the changes and the new version.** SQLite and PostgreSQL can both roll back
   schema changes. MySQL commits at each one, so there keep one change to a migration.
@@ -129,13 +138,15 @@ Failure-mode check: **which databases has this migration been run on, and what w
 * **Two copies starting together must not both migrate.** Take the write lock, then read the version again.
 * **Take a backup first, and try restoring it once.** A down-migration cannot bring back a dropped column.
 * **What cannot run in a transaction gets a migration of its own**, written so it can be run again:
-  PostgreSQL's `CREATE INDEX CONCURRENTLY`, which can leave an invalid index behind.
+  PostgreSQL's `CREATE INDEX CONCURRENTLY`, which can leave an invalid index behind. Start with
+  `DROP INDEX CONCURRENTLY IF EXISTS`. `IF NOT EXISTS` is not that: it accepts the invalid index and the
+  migration is recorded as done.
 
 Failure-mode check: **if the power fails at the third statement, what does the next start do?**
 
 ## A decision and the write it leads to belong in one transaction, or in one statement [R:a-read-then-write-is-one-transaction]
 
-> Written down from PostgreSQL 19 documentation, Transaction Isolation -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+> Written down from PostgreSQL 19 documentation, Transaction Isolation -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0 and MySQL 9.7.4, 2026-12-23.
 
 In order of preference:
 
@@ -149,6 +160,8 @@ In order of preference:
 
 * **`BEGIN` alone is not enough.** PostgreSQL's default is Read Committed, where each statement sees the
   latest commit, so the check can be stale by the write.
+* **A higher level is not the same promise everywhere.** PostgreSQL at Repeatable Read refuses the second
+  write with 40001. MySQL at Repeatable Read, its default, accepts it, and the first is lost.
 * **`SELECT ... FOR UPDATE` locks rows that exist.** For "no booking overlaps this one" there is nothing to
   lock, and it needs a constraint or SERIALIZABLE.
 * **Never call another service inside the transaction.** It holds the lock for as long as they take.
@@ -157,7 +170,7 @@ Failure-mode check: **if two requests run this line by line in step, what is the
 
 ## On a live PostgreSQL table, know which lock a change takes, and set a `lock_timeout` [R:a-schema-change-takes-a-lock]
 
-> Written down from PostgreSQL 19 documentation, ALTER TABLE, CREATE INDEX and Explicit Locking -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+> Written down from PostgreSQL 19 documentation, ALTER TABLE, CREATE INDEX and Explicit Locking -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0 and commits discourse 6820622467; strong_migrations 422c28d, 2026-12-23.
 
 * **`ALTER TABLE` takes `ACCESS EXCLUSIVE` unless its documentation says otherwise.** That stops reads
   too. Many forms hold it for a moment only, but it still has to **get** the lock, and everyone who arrives
@@ -165,22 +178,60 @@ Failure-mode check: **if two requests run this line by line in step, what is the
 * **`SET lock_timeout = '3s'`** before the change, and try again later if it fails. This turns an outage into
   a failed migration.
 * **Indexes: `CREATE INDEX CONCURRENTLY`.** The plain form blocks writes until it is done. The concurrent
-  one cannot run in a transaction, and if it fails it leaves an invalid index to drop.
+  one cannot run in a transaction, and it waits for older transactions to end.
+* **`lock_timeout` is wrong for that one.** The wait counts as a lock, so the timeout stops the build and
+  leaves an invalid index, which slows writes and serves no query. Set it to 0 there. Then drop the index
+  before each new try: `CREATE INDEX CONCURRENTLY IF NOT EXISTS` finds the invalid one and reports success.
+  Discourse now demands the drop (6820622467).
 * **Constraints in two steps**: `ADD CONSTRAINT ... NOT VALID` skips the scan and checks new rows, then
-  `VALIDATE CONSTRAINT` scans under a lock that lets reads and writes go on.
+  `VALIDATE CONSTRAINT` scans under a lock that lets reads and writes go on. In between, any update of an old
+  row that breaks a check fails, even of another column. From 18 this works for `NOT NULL` as well.
+* **A foreign key locks both tables** against writes, the parent too.
 * **A column with a constant default does not rewrite the table.** One computed for each row, such as
-  `gen_random_uuid()` or `clock_timestamp()`, does. So does a change of type, mostly.
+  `gen_random_uuid()` or `clock_timestamp()`, does. So do an identity or `serial` column, a `STORED` generated
+  one, and a change of type, except to a longer `varchar` or to `text`.
 * **Do not mix a lock and a backfill** in one transaction. The lock is held until the last row.
 * **SQLite is simpler and stricter**: one writer, and a change waits for it like any other write.
 
 Failure-mode check: **what can other sessions not do while this runs, and for how long?**
 
-## Rebuilding a SQLite table with foreign keys on deletes its child rows: switch them off first [R:a-table-rebuild-can-delete-the-children]
+## A list bound one parameter per item has a limit: send an array, or send it in parts [R:a-statement-has-a-limit-on-its-parameters]
 
-> Written down from SQLite ALTER TABLE, section 7, Making Other Kinds Of Table Schema Changes; SQLite Foreign Key Support, section 5 -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+> Written down from Commits gitea c6e1a45dd; immich e26229809; keycloak a27346ad57; paperless-ngx e35452bee; django 1b823b8f18, 211b631427; rails 795c0f8205, 029d05fb43; sqlx 29549b14; SQLite Limits -- read 2026-12-23.
 
-SQLite can add, rename and drop a column in place. For a type, a constraint or `STRICT`, the table is
-rebuilt. SQLite documents the order, and it matters:
+| Database | Most parameters in one statement |
+|---|---|
+| PostgreSQL, MySQL | 65,535 |
+| SQLite | 32,766 by default, 999 before 3.32. Each build can differ |
+| SQL Server | 2,100 |
+| Oracle | 65,535; 1,000 items in one `IN` list |
+
+```sql
+SELECT id FROM item WHERE id = ANY ($1);                        -- PostgreSQL: one array
+INSERT INTO item (id, v) SELECT * FROM unnest($1::int[], $2::int[]);
+SELECT id FROM item WHERE id IN (SELECT value FROM json_each(?1));   -- SQLite: one JSON text
+```
+
+* **An insert multiplies**: 40,000 rows of two columns are 80,000 parameters.
+* **Where there is no array, send parts of a fixed size.** Put them in one transaction if they must all happen
+  or none. Merge the results yourself: `ORDER BY`, `LIMIT` and `count` hold for one part only.
+* **`NOT IN` cannot be cut into parts.** Each part returns what the others exclude. Use a temporary table.
+* **Ask first why the program holds the list.** Ids that came from a query belong in a join. paperless-ngx sent
+  the id of every document to exclude nothing.
+* **Decide what an empty list means** before you build the text.
+* **Test with more items than the limit**, on the database you use in production.
+
+Failure-mode check: **how long is this list for the largest customer, and what is the limit here?**
+
+Binding itself is `[R:a-value-is-bound-never-spliced]`.
+
+## Rebuilding a SQLite table with foreign keys on can delete its child rows: switch them off first [R:a-table-rebuild-can-delete-the-children]
+
+> Written down from SQLite ALTER TABLE, section 7, Making Other Kinds Of Table Schema Changes; SQLite Foreign Key Support, section 5 -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from SQLite ALTER TABLE and a run on SQLite 3.55.0, 2026-12-23.
+
+SQLite can add, rename and drop a column in place, and from 3.53 also set or drop `NOT NULL` and add or drop
+a `CHECK`. For a type, `UNIQUE`, a foreign key or `STRICT`, the table is rebuilt. SQLite documents the
+order, and it matters:
 
 ```sql
 PRAGMA foreign_keys = OFF;          -- outside the transaction, or it does nothing
@@ -195,6 +246,9 @@ COMMIT;
 PRAGMA foreign_keys = ON;           -- and read it back
 ```
 
+* **What the `DROP` does follows `ON DELETE`.** With `CASCADE` the children are deleted, and with `SET NULL`
+  they lose their parent, both with no error. With neither, the drop is refused, and a script that goes on
+  after the error commits a half-made change.
 * **Make the new table, then rename it to the old name.** Renaming the old one out of the way first
   repoints the other tables' references at it (reproduced).
 * **Name the columns in the copy.** `SELECT *` depends on their order.
@@ -251,7 +305,7 @@ Failure-mode check: **what does the caller see if this matched no row, and if it
 
 ## In SQLite begin a writing transaction with `BEGIN IMMEDIATE`, and expect to retry [R:a-write-transaction-says-so-at-the-start]
 
-> Written down from SQLite Transaction, DEFERRED and IMMEDIATE; SQLite Result Codes, SQLITE_BUSY_SNAPSHOT; PostgreSQL 19 documentation, Transaction Isolation -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; extended from commits gitea a7d313ab9; immich dc3d6eeec, read 2026-12-23.
+> Written down from SQLite Transaction, DEFERRED and IMMEDIATE; SQLite Result Codes, SQLITE_BUSY_SNAPSHOT; PostgreSQL 19 documentation, Transaction Isolation -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; extended from commits gitea a7d313ab9; immich dc3d6eeec, read 2026-12-23; corrected from a run on PostgreSQL 19.0, 2026-12-23.
 
 * **`BEGIN IMMEDIATE` whenever the transaction may write.** It takes the write lock first, so the timeout
   applies there and the reads are current. In rusqlite, `TransactionBehavior::Immediate`; many drivers
@@ -262,7 +316,8 @@ Failure-mode check: **what does the caller see if this matched no row, and if it
 * **Do slow work before `BEGIN`**: receive the upload, hash it, store the file. Gitea stored attachments
   inside the transaction, and one slow client held the write lock for everyone.
 * **End the transaction when its owner dies.** A backup that failed in immich left `pg_dump` idle in a
-  transaction, and its table locks stayed.
+  transaction, and its table locks stayed. PostgreSQL ends such a session for you with
+  `idle_in_transaction_session_timeout`.
 * **A retry repeats the whole transaction**, reads included, from the beginning, a bounded number of times.
   Repeating only the failed statement keeps the old decision.
 * **PostgreSQL has the same duty** at Repeatable Read and SERIALIZABLE: SQLSTATE 40001 means run it again.
@@ -290,7 +345,7 @@ Failure-mode check: **what does this return on the first day, before there is an
 
 ## Read the query plan: a function, a wrong leading column or a `LIKE` leaves the index unused [R:an-index-is-used-only-if-the-plan-says-so]
 
-> Written down from SQLite EXPLAIN QUERY PLAN; SQLite Foreign Key Support, section 3; PostgreSQL 19 documentation, Constraints, Foreign Keys -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+> Written down from SQLite EXPLAIN QUERY PLAN; SQLite Foreign Key Support, section 3; PostgreSQL 19 documentation, Constraints, Foreign Keys -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0, SQLite 3.55.0 and MySQL 9.7.4, and the PostgreSQL 18 release notes, 2026-12-23.
 
 ```sql
 WHERE date(at) = '2026-01-01'                         -- SCAN
@@ -299,10 +354,13 @@ WHERE at >= '2026-01-01' AND at < '2026-01-02'        -- SEARCH ... USING INDEX
 
 * **Leave the column bare** and move the work to the other side. If you must filter on `lower(email)`,
   index that expression.
-* **An index on `(a, b)` serves `a`, and `a` with `b`.** It does not serve `b` alone. Put the columns tested
-  with `=` first, then the range.
-* **Index every foreign key's child column.** Neither SQLite nor PostgreSQL does it for you, and each delete
-  of a parent scans the child table without it.
+* **An index on `(a, b)` serves `a`, and `a` with `b`.** Do not count on it for
+  `b` alone. PostgreSQL from 18, and SQLite once `ANALYZE` has run, can skip through it when `a` has few
+  different values (5 in a test on PostgreSQL); with many the table is scanned. Put the columns
+  tested with `=` first, then the range.
+* **Index every foreign key's child column.** Neither SQLite nor PostgreSQL does it for you (MySQL
+  does), and each delete of a parent scans the child table without it: on PostgreSQL, 100 deletes over
+  300,000 child rows took 2.9 s without the index and 2 ms with it.
 * **Look at the plan on data of a real size.** `EXPLAIN QUERY PLAN` in SQLite; `EXPLAIN (ANALYZE, BUFFERS)` in
   PostgreSQL, which **runs** the statement, so wrap a write in a transaction and roll it back.
 * **A scan of a small table is correct.** Do not force an index there.
@@ -358,9 +416,35 @@ WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id);
 
 Failure-mode check: **what does this filter do with a row where the column is null?**
 
+## PostgreSQL cannot store the character U+0000 in text: remove it or refuse it where the text arrives [R:postgres-text-refuses-the-nul]
+
+> Written down from Commits synapse 0bcae8ad5, f78b68a96, 4325be1a5; mattermost c47f72640; paperless-ngx d2f710222; keycloak df9c635b35; metabase 091c4a68d8; sequelize 7cb7394e; rails 89e6f85413 -- read 2026-12-23.
+
+The character is legal in JSON, in Rust, Java, Python and JavaScript strings, and in UTF-8.
+
+| Stored where | `a`, NUL, `b` |
+|---|---|
+| PostgreSQL `text` | refused |
+| PostgreSQL `jsonb` | refused, 22P05 |
+| PostgreSQL `json` | **accepted, and `->>` fails later** |
+| PostgreSQL `bytea`, MySQL `text` | stored |
+| SQLite `TEXT` | stored, and `length()` says 1 |
+
+* **Decide in one place, where the text enters**, and use a type for the result. Synapse checked each field and
+  had missed one.
+* **Look at the decoded text, not the JSON.** There it is written `\u0000`, in object keys too.
+* **Refuse it in a name or an identifier.** Remove it from a document, a log or an error text, where the rest
+  is worth keeping.
+* **Clean it before you compare, hash or check for duplicates**, or two different inputs become one.
+* **One bad row must not stop a queue.** Store the failure in a form that cannot fail for the same reason.
+* **Limit by bytes where the column counts bytes.** Such errors arrive together with texts that are too long.
+* **Put a NUL in the test data** of everything that stores a user's text.
+
+Failure-mode check: **what happens to a request whose text holds `\u0000`, and to the next one?**
+
 ## `INSERT OR REPLACE` deletes the old row first: use `ON CONFLICT DO UPDATE` [R:replace-is-a-delete]
 
-> Written down from SQLite ON CONFLICT clause; SQLite UPSERT -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+> Written down from SQLite ON CONFLICT clause; SQLite UPSERT -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on MySQL 9.7.4, 2026-12-23.
 
 ```sql
 INSERT INTO setting (key, value) VALUES (?1, ?2)
@@ -370,6 +454,8 @@ ON CONFLICT (key) DO UPDATE SET value = excluded.value;
 * **Name the conflict target.** Then only that clash is an update, and a clash on any other unique column is
   still an error. `REPLACE` deletes every row it clashes with, so one insert
   can remove several.
+* **MySQL's `ON DUPLICATE KEY UPDATE` has no target.** A clash on any unique key updates that row, which may
+  not be the one you meant.
 * **Delete triggers do not run** for those deletes unless `recursive_triggers` is on, so an audit trigger
   misses them.
 * **`INSERT OR IGNORE` hides more than duplicates.** It also skips a row that breaks `NOT NULL` or `CHECK`.
@@ -380,9 +466,36 @@ ON CONFLICT (key) DO UPDATE SET value = excluded.value;
 
 Failure-mode check: **what happens to the columns and the child rows that this statement does not mention?**
 
+## Transactions that change the same rows take them in the same order, or one is killed [R:rows-are-locked-in-one-order]
+
+> Written down from Commits mattermost b70f1d859; keycloak 2a95d0abfa; metabase 420f9f0092; discourse dd4650d609; mastodon 1a22eff1e; coolify d9ab3d1e8 -- read 2026-12-23.
+
+```sql
+-- session A: rows 1, 2        session B: rows 2, 1        one ends with 40P01
+SELECT id FROM item WHERE id = ANY ($1) ORDER BY id FOR UPDATE;   -- first, in both
+UPDATE item SET v = v + 1 WHERE id = ANY ($1);
+```
+
+* **Sort by the key before the loop**, or lock all the rows with one ordered `SELECT ... FOR UPDATE`. One
+  `UPDATE` over many rows promises no order.
+* **Order the tables too.** Write down which comes first, for example the parent before the child.
+* **Take the strong lock at once.** Two sessions that read with `FOR SHARE` and then update the same row block
+  each other (reproduced). Use `FOR UPDATE` for a row you will write.
+* **Touch only the rows that change**, and do what can wait after the commit: counters, statistics, the
+  search index. Discourse and Mastodon moved such an update out of the transaction.
+* **MySQL also locks the gap where a missing row would be**, at its default level. Look the rows up first and
+  delete by primary key, or use Read Committed. SQL that is safe on PostgreSQL can deadlock there.
+* **Still run it again.** 40P01, and 1213 in MySQL, mean the whole transaction is gone
+  (`[R:a-write-transaction-says-so-at-the-start]`).
+* **Test with two sessions and the ids reversed.**
+
+Failure-mode check: **who else writes these rows, and in which order do they reach them?**
+
+A lock outside the database counts as well: paperless-ngx held a file lock and a row lock in two orders.
+
 ## Without `ORDER BY` on a unique key, any order and any page can come back [R:rows-have-no-order-unless-asked]
 
-> Written down from PostgreSQL 19 documentation, Sorting Rows, and LIMIT and OFFSET -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+> Written down from PostgreSQL 19 documentation, Sorting Rows, and LIMIT and OFFSET -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0, 2026-12-23.
 
 * **End every `ORDER BY` with a unique column**: `ORDER BY created_at DESC, id DESC`. Any `LIMIT`,
   `OFFSET` or "first row" needs it.
@@ -395,6 +508,7 @@ WHERE (created_at, id) < (?1, ?2)
 ORDER BY created_at DESC, id DESC LIMIT 50;
 ```
 
+* **The page key is `NOT NULL`.** A row whose `created_at` is null compares as unknown and is on no page.
 * **An `ORDER BY` in a subquery or a view does not order the outer query.**
 * **"The latest row per group" needs a rule for ties**: `row_number() OVER (PARTITION BY g ORDER BY at DESC,
   id DESC)`, then keep 1.
@@ -403,4 +517,4 @@ ORDER BY created_at DESC, id DESC LIMIT 50;
 
 Failure-mode check: **if two rows tie here, which one comes first, and who decided that?**
 
-<!-- relearn:generated v0.1.0 sha256=eec715cbab6fdd78bdba553bbc5587e6010dbeeb2a0d5beeb2d9479dbc504472 rules=R:a-column-type-is-a-hint-unless-strict,R:a-constraint-admits-null,R:a-foreign-key-is-checked-only-if-switched-on,R:a-join-multiplies-before-it-sums,R:a-migration-is-tested-on-old-data,R:a-migration-runs-whole-or-not-at-all,R:a-read-then-write-is-one-transaction,R:a-schema-change-takes-a-lock,R:a-table-rebuild-can-delete-the-children,R:a-value-is-bound-never-spliced,R:a-write-checks-how-many-rows-it-changed,R:a-write-transaction-says-so-at-the-start,R:an-aggregate-over-nothing-is-null,R:an-index-is-used-only-if-the-plan-says-so,R:an-outer-join-is-undone-by-where,R:not-in-with-a-null-matches-nothing,R:replace-is-a-delete,R:rows-have-no-order-unless-asked -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=aabc3eabb85947e452c324c9ff4cef5e6fae425c3e7816dfaadc7fc44d2da048 rules=R:a-column-type-is-a-hint-unless-strict,R:a-constraint-admits-null,R:a-foreign-key-is-checked-only-if-switched-on,R:a-join-multiplies-before-it-sums,R:a-migration-is-tested-on-old-data,R:a-migration-runs-whole-or-not-at-all,R:a-read-then-write-is-one-transaction,R:a-schema-change-takes-a-lock,R:a-statement-has-a-limit-on-its-parameters,R:a-table-rebuild-can-delete-the-children,R:a-value-is-bound-never-spliced,R:a-write-checks-how-many-rows-it-changed,R:a-write-transaction-says-so-at-the-start,R:an-aggregate-over-nothing-is-null,R:an-index-is-used-only-if-the-plan-says-so,R:an-outer-join-is-undone-by-where,R:not-in-with-a-null-matches-nothing,R:postgres-text-refuses-the-nul,R:replace-is-a-delete,R:rows-are-locked-in-one-order,R:rows-have-no-order-unless-asked -- DO NOT EDIT; regenerate with `relearn build` -->

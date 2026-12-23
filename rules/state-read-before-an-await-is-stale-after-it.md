@@ -21,7 +21,8 @@ async function pay(n) {
 ```
 
 * **Read, decide and write with no `await` between them.** `balance -= n` after the `await` is right.
-  `balance = balance - await cost()` is not: the left operand is read before the wait.
+  `balance = balance - await cost()` is not: the left operand is read before the wait. Nor is
+  `balance -= await cost()`, for the same reason. ESLint's `require-atomic-updates` reports both.
 * **Only the latest request may update the screen.** A search box that sends one request for each key
   shows whichever answer comes last. Abort the previous request, or compare a sequence number before
   using the answer.

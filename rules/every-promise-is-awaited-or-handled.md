@@ -26,6 +26,8 @@ try { save(item); } catch { /* never runs: the rejection happens later */ }
 * **`forEach` and most event APIs ignore a returned promise.** Use `for … of` with `await` for
   sequential work, `Promise.all` over `map` for concurrent work, and `Promise.allSettled` when
   every outcome is wanted — its results are values to check, not exceptions.
+* **A test awaits its assertion.** Since version 5, `fc.assert` of fast-check always returns a promise. A
+  test of a false law that did not await it was shown as passed.
 * **Bound the concurrency.** `Promise.all` over ten thousand items starts ten thousand requests
   at once; use a limiter (`[R:a-queue-without-a-bound-has-no-overload-behaviour]`).
 * **Cancellation is passed, not implied**: an `AbortSignal` threaded through to `fetch` and

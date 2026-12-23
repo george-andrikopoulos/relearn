@@ -13,6 +13,8 @@ setTimeout(renew, 30 * 24 * 60 * 60 * 1000);   // 30 days: over the limit, so it
 The delay is a signed 32-bit number of milliseconds, so the longest is 2,147,483,647, about 24.8 days.
 Node prints a warning and uses 1. A monthly renewal then runs in a tight loop.
 
+* **The same limit holds for `AbortSignal.timeout`** and for `setTimeout` from `node:timers/promises`. A
+  request with a limit of 30 days is aborted at once.
 * **Do not keep a long schedule in memory.** Store the due time, and look every few minutes for what is
   due. That also survives a restart, which a timer does not.
 * **A delay is the earliest time, not the time.** The callback waits for whatever is running
@@ -33,4 +35,4 @@ Here `setTimeout` comes from `node:timers/promises`, and rejects when the signal
 Failure-mode check, for each timer: **can the delay pass 24 days, and what happens if the work outlasts
 it?**
 
-<!-- relearn:generated v0.1.0 sha256=a8d3642954e2d502db9027df5ee4cc633a7ff07c1cbfe3e98d51dc47096ec9a7 rules=R:a-delay-is-a-minimum-and-has-a-ceiling -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=c265e4bc4585a54781a2d7eac51f16e2d2ee752e874d1b2ae9771cc0531aee1d rules=R:a-delay-is-a-minimum-and-has-a-ceiling -- DO NOT EDIT; regenerate with `relearn build` -->

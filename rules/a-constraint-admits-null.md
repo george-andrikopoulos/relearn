@@ -5,7 +5,7 @@ error_class = "Trusting `CHECK (amount > 0)` to refuse a missing amount, or `UNI
 home = { kind = "domain", name = "sql" }
 created = "2026-12-21"
 origin = "codified"
-source = "PostgreSQL 19 documentation, Constraints; SQLite documentation, table constraints -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21"
+source = "PostgreSQL 19 documentation, Constraints; SQLite documentation, table constraints -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on SQLite 3.55.0, PostgreSQL 19.0 and MySQL 9.7.4, 2026-12-23"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the SQL set. Reproduced on SQLite: null went into a column with `CHECK (x > 0)`, and the pair (1, null) went twice into a table unique on both columns."
 +++
@@ -17,6 +17,9 @@ incident = "Codification-dated, not single-incident: written 2026-12-21 with the
 CREATE UNIQUE INDEX one_live_booking ON booking (shift_id) WHERE cancelled_at IS NULL;
 ```
 
+* **In SQLite a `PRIMARY KEY` admits null too**, any number of times, unless it is `INTEGER`, or the table is
+  `STRICT` or `WITHOUT ROWID`. MySQL has no partial index: use a unique index on an expression that is null
+  for the rows to leave out.
 * **To count nulls as equal**, PostgreSQL 15 and later take `UNIQUE NULLS NOT DISTINCT`. Elsewhere put a
   unique index on an expression that replaces the null.
 * **A foreign key with a null is not checked either.** If the parent is required, say `NOT NULL`.

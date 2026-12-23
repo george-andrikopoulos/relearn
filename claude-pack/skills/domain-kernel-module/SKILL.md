@@ -144,7 +144,7 @@ Testing through the target's own load path is `[R:verify-through-production-path
 
 ## Test a module on a kernel built with lockdep, the atomic-sleep check and KASAN, because a distribution kernel has none of them [R:a-module-is-tested-on-a-debug-kernel]
 
-> Written down from Linux Documentation/dev-tools/kunit/start.rst at docs.kernel.org; lib/Kconfig.debug and the .config of Ubuntu linux-headers-6.8.0-155-generic; /proc/config.gz of WSL 6.6.114.1-microsoft-standard-WSL2 -- read 2026-12-21; no debug kernel was built and no module was loaded.
+> Written down from Linux Documentation/dev-tools/kunit/start.rst at docs.kernel.org; lib/Kconfig.debug and the .config of Ubuntu linux-headers-6.8.0-155-generic; /proc/config.gz of WSL 6.6.114.1-microsoft-standard-WSL2 -- read 2026-12-21; run 2026-12-23 on a 7.0.14 kernel built with these options and on Ubuntu 7.0.0-56, in virtual machines: the first reported each mistake, the second none.
 
 The checkers that find kernel bugs cost speed, so distribution kernels leave them out. A module
 that passes its tests there was never checked for what they find.
@@ -170,6 +170,8 @@ $ grep -E '^# CONFIG_(PROVE_LOCKING|DEBUG_ATOMIC_SLEEP|KASAN|KUNIT) ' \
   They need no hardware.
 * **Treat any lockdep or KASAN report as a failure**, even when the test passed. The checker
   reports a bug that has not yet happened.
+* **Boot again after a lockdep report.** Lockdep turns itself off after the first one, so later runs in the
+  same boot are clean for no reason. Run each test in its own boot.
 * **Check `/proc/sys/kernel/tainted` after each run.** A taint the run caused is a finding.
 
 Failure-mode check: **which checker in the kernel this test ran on could have reported the bug, and was it compiled in?**
@@ -178,7 +180,7 @@ The same argument for unsafe Rust, where the checker is Miri, is `[R:unsafe-code
 
 ## Take a lock shared with an interrupt or a softirq with the variant that disables that context [R:a-spinlock-disables-every-context-that-takes-it]
 
-> Written down from Linux Documentation/kernel-hacking/locking.rst (Unreliable Guide To Locking), Locking Between User Context and Softirqs, Hard IRQ Context, and the minimum-requirements table, at docs.kernel.org -- read 2026-12-21; nothing loaded, the deadlock was not reproduced; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21.
+> Written down from Linux Documentation/kernel-hacking/locking.rst (Unreliable Guide To Locking), Locking Between User Context and Softirqs, Hard IRQ Context, and the minimum-requirements table, at docs.kernel.org -- read 2026-12-21; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21; each wrong form reported by lockdep, and the _bh and irqsave forms clean, on a 7.0.14 debug kernel in a virtual machine, 2026-12-23.
 
 A spinlock does not stop the CPU from being interrupted. If the interrupt handler takes the lock
 its own CPU already holds, it spins, and the holder never runs again to release it.
@@ -210,6 +212,9 @@ spin_unlock_irqrestore(&dev->lock, flags);
   entered. `spin_unlock_irq` turns them on whatever they were before.
 * **Hold a spinlock for a few lines and across no call** you have not read. The locking guide
   says five lines, with accessors such as `readb()` the only calls.
+* **Say which lock guards which field, with `__guarded_by(&lock)`**, and build the file with clang 22 on a 7.0
+  tree (`CONTEXT_ANALYSIS_name.o := y`). An access without the lock and a return that keeps it are then
+  compile errors under `-Werror`. It does not know about interrupts: lockdep does.
 * **Take two locks in one documented order everywhere.** Lockdep reports an order that is
   reversed anywhere, even when the deadlock has never happened.
 
@@ -219,7 +224,7 @@ What may not be called under any spinlock is `[R:nothing-sleeps-in-atomic-contex
 
 ## Zero a whole struct with memset before filling the fields that are copied to user space [R:a-struct-for-user-space-is-zeroed-first]
 
-> Written down from The .config of Ubuntu linux-headers-6.8.0-155-generic and /proc/config.gz of WSL 6.6.114.1-microsoft-standard-WSL2 -- read, and the program below run as userspace C built with gcc 13.3.0 under WSL, 2026-12-21; extended from commits rtw88 caa6a79, read 2026-12-23.
+> Written down from The .config of Ubuntu linux-headers-6.8.0-155-generic and /proc/config.gz of WSL 6.6.114.1-microsoft-standard-WSL2 -- read, and the program below run as userspace C built with gcc 13.3.0 under WSL, 2026-12-21; extended from commits rtw88 caa6a79, read 2026-12-23; the copies run in a module on a 7.0.14 debug kernel in a virtual machine, gcc 15.2.0, 2026-12-23.
 
 The compiler need not write a struct's padding. Whether old bytes leak depends on the optimiser
 and on the kernel's configuration, so a test that sees zeros proves nothing.
@@ -243,6 +248,11 @@ memset first:     01000000000000000200000000000000
 * **`memset` the struct to zero, then set its fields**, before any `copy_to_user`, `put_user` of
   a struct, netlink message or file read. A designated initialiser zeroes the members it does not
   name, and gcc 13.3.0 at -O0 left the padding unwritten.
+* **Do not count on the compiler flag.** The 7.0 kernel builds with `-fzero-init-padding-bits=all` where the
+  compiler has it (gcc 15). That covers an initialiser. Field by field, a 7.0 module still sent seven bytes
+  of a kernel address: `013b68028088ffff`.
+* **Run `smatch -p=kernel`.** It names the hole: `check that 'r' doesn't leak information (struct has a
+  hole after 'kind')`.
 * **Zero a buffer allocated for user space**: `kzalloc`, never `kmalloc` and a partial fill.
 * **Copy back only the bytes you wrote.** A fixed-size copy of a buffer filled to `n` bytes sends
   what lay beyond `n`.
@@ -260,7 +270,7 @@ The same hole on the Rust side is `[R:memory-is-written-before-it-is-read]`.
 
 ## Copy user memory in once with copy_from_user, and return -EFAULT when any byte was not copied [R:a-user-pointer-is-copied-once-and-checked]
 
-> Written down from include/linux/uaccess.h and include/linux/compiler_types.h (where, for sparse, __user is noderef and address_space(__user)) in Ubuntu linux-headers-6.8.0-155-generic; Linux Documentation/kernel-hacking/locking.rst and Documentation/dev-tools/sparse.rst at docs.kernel.org -- read 2026-12-21; sparse was not installed, so `make C=1` was not run, and nothing was loaded; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21.
+> Written down from include/linux/uaccess.h and include/linux/compiler_types.h (where, for sparse, __user is noderef and address_space(__user)) in Ubuntu linux-headers-6.8.0-155-generic; Linux Documentation/kernel-hacking/locking.rst and Documentation/dev-tools/sparse.rst at docs.kernel.org -- read 2026-12-21; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21; run on a 7.0.14 debug kernel in a virtual machine, with sparse built from git and smatch, 2026-12-23.
 
 `copy_from_user` returns how many bytes it could not copy. A handler that returns that number
 reports a partial copy to user space as a positive success.
@@ -287,7 +297,10 @@ static long demo_ioctl(struct file *f, unsigned int cmd, unsigned long arg)
 * **Copy outside any spinlock.** A user copy can fault a page in, and that can sleep
   (`[R:nothing-sleeps-in-atomic-context]`).
 * **Mark every user pointer `__user` and run `make C=1`.** Sparse then reports a user pointer
-  used as a kernel one. The compiler alone does not.
+  used as a kernel one. The compiler alone does not. A cast from the `unsigned long` of an ioctl hides it:
+  `*(u32 *)arg` gave no report, so cast to a `__user` type first.
+* **Read the build log for `sparse is not available or not up to date`.** The 7.0 tree refused the sparse 0.6.4
+  that Ubuntu ships, checked nothing, and the build ended with status 0.
 * **Size the copy from the kernel type**, `sizeof(req)`, never from a length the user passed.
 
 Failure-mode check, for each user pointer: **between the copy and the last use, can user space change the value this code checked?**
@@ -296,7 +309,7 @@ Checking the kernel copy and nothing else is `[R:parse-dont-validate]` at the us
 
 ## Size an allocation from a count with kmalloc_array, kvmalloc_array or struct_size, never with open multiplication [R:an-allocation-from-a-count-uses-the-checked-helpers]
 
-> Written down from Linux Documentation/process/deprecated.rst, open-coded arithmetic in allocator arguments, and Documentation/core-api/dma-api-howto.rst, at docs.kernel.org; include/linux/slab.h and include/linux/overflow.h in Ubuntu linux-headers-6.8.0-155-generic -- read, and the arithmetic below run as a userspace program built with gcc 13.3.0 under WSL, 2026-12-21.
+> Written down from Linux Documentation/process/deprecated.rst, open-coded arithmetic in allocator arguments, and Documentation/core-api/dma-api-howto.rst, at docs.kernel.org; include/linux/slab.h and include/linux/overflow.h in Ubuntu linux-headers-6.8.0-155-generic -- read, and the arithmetic below run as a userspace program built with gcc 13.3.0 under WSL, 2026-12-21; both allocations made in a module on a 7.0.14 debug kernel in a virtual machine, 2026-12-23.
 
 A product of two 32-bit values wraps silently. The allocation then succeeds at a size the code
 never meant, and a loop bounded by the count overruns it.
@@ -307,13 +320,16 @@ buf = kmalloc(count * elem, GFP_KERNEL);          /* count * elem == 16: 16 byte
 buf = kmalloc_array(count, elem, GFP_KERNEL);     /* size_t: 17179869200, no wrap */
 ```
 
-The two products were computed by a userspace program. Neither allocation was made in a kernel.
+On a 7.0.14 debug kernel the first form got 16 bytes, and the loop that filled it gave a KASAN
+out-of-bounds report. The second form returned `NULL`.
 
 * **Use `kmalloc_array(n, size, gfp)` or `kcalloc`** for an array. Each returns `NULL` when the
   product overflows.
 * **Use `struct_size(p, member, count)`** for a structure ending in a flexible array, and
   `array_size(a, b)` where you need the number itself. Both saturate at `SIZE_MAX` on overflow,
   so the allocation fails instead of shrinking.
+* **On a 7.0 tree use `kmalloc_objs(*p, n, gfp)` and `kmalloc_flex(*p, member, n, gfp)`.** They take the size
+  from the pointer's own type, so a wrong element size cannot be written. `deprecated.rst` asks for them.
 * **Use `kvmalloc_array` for an array that can be large.** It falls back to `vmalloc` when no
   contiguous run of pages is free. Free it with `kvfree`. Never pass its memory to
   `dma_map_single`: a `vmalloc` buffer is contiguous only in virtual addresses.
@@ -328,7 +344,7 @@ The Rust side of a size computed from foreign numbers is `[R:a-returned-length-i
 
 ## Test a pointer from a function that returns ERR_PTR with IS_ERR, and read that function's failure convention first [R:an-error-pointer-is-tested-with-is-err]
 
-> Written down from include/linux/err.h in Ubuntu linux-headers-6.8.0-155-generic -- read, and its macros copied into a userspace program built with gcc 13.3.0 under WSL and run, 2026-12-21; nothing was loaded; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21.
+> Written down from include/linux/err.h in Ubuntu linux-headers-6.8.0-155-generic -- read, and its macros copied into a userspace program built with gcc 13.3.0 under WSL and run, 2026-12-21; nothing was loaded; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21; a duplicate debugfs_create_dir returned 0xffffffffffffffef on a 7.0.14 kernel in a virtual machine, 2026-12-23.
 
 An error pointer is not `NULL`. It is the errno, negated, cast to an address in the last 4095
 bytes of the address space. A `NULL` test passes it on as a valid pointer.
@@ -354,6 +370,8 @@ if (IS_ERR(cls))                /* the test this function needs */
 * **Store the pointer only after the test.** A field holding an error pointer is a fault for
   whatever reads it later, such as the exit function.
 * **Write your own functions to one convention**, and say which in the kernel-doc `Return:` line.
+* **The kernel's own script covers one direction.** `scripts/coccinelle/null/eno.cocci` reports `IS_ERR` on a
+  `kmalloc` result. For a `NULL` test on `class_create` write a rule with your own list of functions.
 * **Convert an error pointer with `ERR_CAST`** when passing it on as another pointer type.
 
 Failure-mode check, for each returned pointer: **what does this function return when it fails, and does the test on the next line catch that value?**
@@ -396,7 +414,7 @@ That a tutorial is an inherited claim about the world is `[R:check-the-claim-you
 
 ## Module exit stops and waits for every timer, work item, thread and RCU callback before freeing what they use [R:exit-waits-for-everything-init-started]
 
-> Written down from Linux Documentation/RCU/rcubarrier.rst and Documentation/driver-api/basics.rst (the timer_delete_sync and timer_shutdown_sync kernel-doc) at docs.kernel.org; include/linux/timer.h and include/linux/fs.h in Ubuntu linux-headers-6.8.0-155-generic -- read 2026-12-21; nothing loaded or unloaded, the race was not reproduced; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21.
+> Written down from Linux Documentation/RCU/rcubarrier.rst and Documentation/driver-api/basics.rst (the timer_delete_sync and timer_shutdown_sync kernel-doc) at docs.kernel.org; include/linux/timer.h and include/linux/fs.h in Ubuntu linux-headers-6.8.0-155-generic -- read 2026-12-21; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21; reproduced on a 7.0.14 debug kernel in a virtual machine, 2026-12-23: a timer deleted without waiting gave a KASAN use-after-free, a missing rcu_barrier an oops and a panic, and both waiting forms were clean.
 
 Unloading frees the module's code and data at once. Anything that can still call into it, later, on
 another CPU, crashes the kernel when it does.
@@ -436,7 +454,7 @@ A Tokio service has the same shape of problem: `[R:shutdown-waits-for-what-was-s
 
 ## Module init undoes, in reverse order, every step that succeeded before the one that failed [R:init-unwinds-in-reverse-what-it-did]
 
-> Written down from Linux Documentation/process/coding-style.rst, section 7 Centralized exiting of functions, at docs.kernel.org -- read 2026-12-21; nothing loaded, the failure was not reproduced; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21; extended from commits rtw88 4247a89, 88014fe, 7678cdd, read 2026-12-23.
+> Written down from Linux Documentation/process/coding-style.rst, section 7 Centralized exiting of functions, at docs.kernel.org -- read 2026-12-21; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21; extended from commits rtw88 4247a89, 88014fe, 7678cdd, read 2026-12-23; reproduced on a 7.0.14 kernel in a virtual machine, 2026-12-23: without the unwind the second insmod failed with File exists.
 
 When init fails, the kernel frees the module without calling its exit function. Every step that
 succeeded before the failure must be undone by init itself.
@@ -490,7 +508,7 @@ The Rust form of this, where `Drop` undoes each step, is `[R:a-handle-closes-its
 
 ## Call nothing that may sleep while holding a spinlock, in an interrupt, or inside an RCU read section [R:nothing-sleeps-in-atomic-context]
 
-> Written down from Linux Documentation/kernel-hacking/locking.rst (Unreliable Guide To Locking), at docs.kernel.org; include/linux/kernel.h and lib/Kconfig.debug in Ubuntu linux-headers-6.8.0-155-generic -- read, and the build below run with gcc 13.3.0 under WSL, nothing loaded, 2026-12-21.
+> Written down from Linux Documentation/kernel-hacking/locking.rst (Unreliable Guide To Locking), at docs.kernel.org; include/linux/kernel.h and lib/Kconfig.debug in Ubuntu linux-headers-6.8.0-155-generic -- read, and the build below run with gcc 13.3.0 under WSL, nothing loaded, 2026-12-21; reproduced on a 7.0.14 debug kernel in a virtual machine, 2026-12-23.
 
 The compiler and modpost do not know which context a function runs in. Only a kernel built with
 `CONFIG_DEBUG_ATOMIC_SLEEP` reports the call, and only when the line runs.
@@ -519,6 +537,8 @@ $ make -C linux-headers-6.8.0-155-generic M=$PWD W=1 modules    # exit 0, no war
 * **Use a mutex for a section that must sleep**, and take it only from process context.
 * **Call `might_sleep()` at the top of a function that may sleep.** On a debug kernel it reports
   every caller in atomic context, even on the runs where nothing actually blocked.
+* **Run `smatch -p=kernel` and the kernel's `call_kern.cocci`.** smatch found an `msleep` under a spinlock, and
+  the script a `GFP_KERNEL` one call below. Neither found all of our cases, so keep the debug kernel.
 * **Treat `vmalloc`, `msleep`, `wait_event` and `schedule` as sleeping.** Each of them can
   block, and so can any function that calls one of them.
 
@@ -528,4 +548,4 @@ The choice of lock for each context is `[R:a-spinlock-disables-every-context-tha
 
 The kernel that reports this class is `[R:a-module-is-tested-on-a-debug-kernel]`.
 
-<!-- relearn:generated v0.1.0 sha256=fd16e3ad7684cc31e0423f7582bbfeb445ca8f26929fb4cb5607d439bdea1f26 rules=R:a-gpl-only-symbol-needs-a-gpl-module,R:a-message-on-a-hot-path-is-rate-limited,R:a-module-is-built-by-its-target-kernels-tree,R:a-module-is-signed-for-the-kernel-that-enforces-it,R:a-module-is-tested-on-a-debug-kernel,R:a-spinlock-disables-every-context-that-takes-it,R:a-struct-for-user-space-is-zeroed-first,R:a-user-pointer-is-copied-once-and-checked,R:an-allocation-from-a-count-uses-the-checked-helpers,R:an-error-pointer-is-tested-with-is-err,R:an-in-kernel-api-is-checked-per-release,R:exit-waits-for-everything-init-started,R:init-unwinds-in-reverse-what-it-did,R:nothing-sleeps-in-atomic-context -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=64fa94b1391c22224b4d6143cc7e4368420097a3372e3e2c6a4e3142c5a17f16 rules=R:a-gpl-only-symbol-needs-a-gpl-module,R:a-message-on-a-hot-path-is-rate-limited,R:a-module-is-built-by-its-target-kernels-tree,R:a-module-is-signed-for-the-kernel-that-enforces-it,R:a-module-is-tested-on-a-debug-kernel,R:a-spinlock-disables-every-context-that-takes-it,R:a-struct-for-user-space-is-zeroed-first,R:a-user-pointer-is-copied-once-and-checked,R:an-allocation-from-a-count-uses-the-checked-helpers,R:an-error-pointer-is-tested-with-is-err,R:an-in-kernel-api-is-checked-per-release,R:exit-waits-for-everything-init-started,R:init-unwinds-in-reverse-what-it-did,R:nothing-sleeps-in-atomic-context -- DO NOT EDIT; regenerate with `relearn build` -->

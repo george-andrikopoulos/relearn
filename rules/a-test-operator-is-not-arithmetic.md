@@ -5,7 +5,7 @@ error_class = "Comparing numbers with `>` inside `[ ]`, which creates a file and
 home = { kind = "domain", name = "shell" }
 created = "2026-12-21"
 origin = "codified"
-source = "ShellCheck SC2071 and SC2080; bash(1) 5.2, CONDITIONAL EXPRESSIONS and ARITHMETIC EVALUATION -- read, and the examples run on bash 5.2.21, 2026-12-21"
+source = "ShellCheck SC2071 and SC2080; bash(1) 5.2, CONDITIONAL EXPRESSIONS and ARITHMETIC EVALUATION -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run on dash 0.5.12, 2026-12-23"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the shell set. All four reproduced: the file was created, `[[ 10 > 9 ]]` was false, `n=0; ((n++))` ended a `set -e` script with status 1, and `$((08+1))` was an error."
 +++
@@ -21,6 +21,7 @@ incident = "Codification-dated, not single-incident: written 2026-12-21 with the
   under `set -e`.
 * **`010` is worse than `08`**, because it is accepted and means 8. Months, days and version parts come
   zero-padded.
+* **`10#` is not in `sh`.** dash refuses it. There take the zero off first: `${x#0}`.
 * **There are no fractions.** `$((1/2))` is 0. Do money and ratios elsewhere, in whole units
   (`[R:money-is-not-a-float]`).
 * **Check that a value is a number before comparing it.** `[ "$x" -gt 9 ]` on an empty value prints an

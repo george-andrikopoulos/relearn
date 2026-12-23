@@ -5,7 +5,7 @@ error_class = "Taking a spinlock with plain spin_lock in process context when an
 home = { kind = "domain", name = "kernel-module" }
 created = "2026-12-21"
 origin = "codified"
-source = "Linux Documentation/kernel-hacking/locking.rst (Unreliable Guide To Locking), Locking Between User Context and Softirqs, Hard IRQ Context, and the minimum-requirements table, at docs.kernel.org -- read 2026-12-21; nothing loaded, the deadlock was not reproduced; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21"
+source = "Linux Documentation/kernel-hacking/locking.rst (Unreliable Guide To Locking), Locking Between User Context and Softirqs, Hard IRQ Context, and the minimum-requirements table, at docs.kernel.org -- read 2026-12-21; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21; each wrong form reported by lockdep, and the _bh and irqsave forms clean, on a 7.0.14 debug kernel in a virtual machine, 2026-12-23"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the kernel-module set. Taken from the kernel's locking guide: a lock shared with a hard interrupt needs spin_lock_irqsave or spin_lock_irq, one shared with a softirq, tasklet or timer needs spin_lock_bh, and process context alone takes a mutex."
 +++
@@ -40,6 +40,9 @@ spin_unlock_irqrestore(&dev->lock, flags);
   entered. `spin_unlock_irq` turns them on whatever they were before.
 * **Hold a spinlock for a few lines and across no call** you have not read. The locking guide
   says five lines, with accessors such as `readb()` the only calls.
+* **Say which lock guards which field, with `__guarded_by(&lock)`**, and build the file with clang 22 on a 7.0
+  tree (`CONTEXT_ANALYSIS_name.o := y`). An access without the lock and a return that keeps it are then
+  compile errors under `-Werror`. It does not know about interrupts: lockdep does.
 * **Take two locks in one documented order everywhere.** Lockdep reports an order that is
   reversed anywhere, even when the deadlock has never happened.
 

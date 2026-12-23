@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Module exit stops and waits for every timer, work item, thread and RCU callback before freeing what they use [R:exit-waits-for-everything-init-started]
 
-> Written down from Linux Documentation/RCU/rcubarrier.rst and Documentation/driver-api/basics.rst (the timer_delete_sync and timer_shutdown_sync kernel-doc) at docs.kernel.org; include/linux/timer.h and include/linux/fs.h in Ubuntu linux-headers-6.8.0-155-generic -- read 2026-12-21; nothing loaded or unloaded, the race was not reproduced; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21.
+> Written down from Linux Documentation/RCU/rcubarrier.rst and Documentation/driver-api/basics.rst (the timer_delete_sync and timer_shutdown_sync kernel-doc) at docs.kernel.org; include/linux/timer.h and include/linux/fs.h in Ubuntu linux-headers-6.8.0-155-generic -- read 2026-12-21; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21; reproduced on a 7.0.14 debug kernel in a virtual machine, 2026-12-23: a timer deleted without waiting gave a KASAN use-after-free, a missing rcu_barrier an oops and a panic, and both waiting forms were clean.
 
 Unloading frees the module's code and data at once. Anything that can still call into it, later, on
 another CPU, crashes the kernel when it does.
@@ -44,4 +44,4 @@ Failure-mode check, for each callback the module registers: **after exit returns
 
 A Tokio service has the same shape of problem: `[R:shutdown-waits-for-what-was-started]`.
 
-<!-- relearn:generated v0.1.0 sha256=c8c517447bfeaf92bb7ebd0b7ae475f35dd92002943bdfa943e92c84c7a7607a rules=R:exit-waits-for-everything-init-started -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=a15ec626c37bb2ebd9e29b9e9114ed33e5e3709ea1de83de8affcbac3f7bccca rules=R:exit-waits-for-everything-init-started -- DO NOT EDIT; regenerate with `relearn build` -->

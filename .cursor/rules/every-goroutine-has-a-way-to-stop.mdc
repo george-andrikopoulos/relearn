@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Every goroutine has an owner that waits for it and a signal that stops it [R:every-goroutine-has-a-way-to-stop]
 
+> Written down from Commits vault 3ba802d8d; minio 472c2d82; VictoriaMetrics 2655c02d5; etcd 625333c8b -- read 2026-12-23, for what was added that day.
+
 `go f()` returns nothing: no handle to wait on, no way to cancel, no error. Everything a
 goroutine needs to finish cleanly has to be given to it.
 
@@ -23,6 +25,9 @@ if err := g.Wait(); err != nil { ... }            // waits for all; first error 
 * **A signal stops it.** Every loop and every blocking send or receive also selects on
   `ctx.Done()` (`[R:a-context-is-passed-and-honoured]`). A goroutine blocked on a channel nobody
   will ever read is leaked for the life of the process.
+* **Call `wg.Add` before the `go` statement**, or use `wg.Go`. Inside the goroutine it can run after `Wait`,
+  which then returns early. After shutdown has begun, `Add` must not run at all: check a closed flag and call
+  `Add` under one lock. Vault, minio, etcd and VictoriaMetrics each repaired one of the two.
 * **A goroutine never waits for itself.** A worker that calls the `Stop` which waits for that worker
   never returns. NATS did this on one error path (0ec3ef3a). The worker reports the failure and
   returns, and its owner does the stopping.
@@ -41,4 +46,4 @@ if err := g.Wait(); err != nil { ... }            // waits for all; first error 
 Failure-mode check, for every `go` statement: **who waits for this goroutine, and what makes it
 return if the caller has gone?**
 
-<!-- relearn:generated v0.1.0 sha256=d171820a4aa5ea8392eab4dc4ea5daa00c356022c5223936cc6f1ec653de8229 rules=R:every-goroutine-has-a-way-to-stop -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=aacca90df66da71b16aada1b17e226bc068f3bd82f8bd6a6bc78497048df1833 rules=R:every-goroutine-has-a-way-to-stop -- DO NOT EDIT; regenerate with `relearn build` -->

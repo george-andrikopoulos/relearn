@@ -5,7 +5,7 @@ error_class = "Storing a waker only when none is stored, or returning `Pending` 
 home = { kind = "domain", name = "tokio" }
 created = "2026-12-23"
 origin = "codified"
-source = "Commits quinn 933efede, cdd79406, 8fe66c31; hyper 743a3ba0; sqlx c0ec9c0b, ea37ec4a; tokio 471d65de -- read 2026-12-23"
+source = "Commits quinn 933efede, cdd79406, 8fe66c31; hyper 743a3ba0; sqlx c0ec9c0b, ea37ec4a; tokio 471d65de -- read 2026-12-23; extended from commits h2 4549c4f, 30998f2; wasmtime b6eef2233; polars ab2624867; qdrant 138ce731b; vector 308d2469b, read 2026-12-23"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Four of the six Rust projects had fixed it. With tokio 1.55, a future polled once and then moved into a spawned task was never woken when it kept its first waker, and was woken when it kept the latest."
 +++
@@ -30,6 +30,11 @@ fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<()> {
 * **Replace the waker on every `Pending`.** `clone_from` skips the work when it is the same one.
 * **Check the condition and store the waker under one lock.** Between a check and a later store, the
   event can happen and wake nobody.
+* **The same holds for `Notify`.** Create `notified()` first, then check the condition, then wait.
+  `notify_waiters` wakes only the futures that exist already. In wasmtime a
+  reader of stdin waited for ever until both were put under one lock (b6eef2233).
+* **Where several sides wait, wake each of them.** h2 had three wakers for one stream, and a reset woke two
+  (30998f2).
 * **For each `Pending`, name what will wake it.** Return it only if an inner `poll` in this call
   returned `Pending`, or if you stored the waker. If you stop early with work left, call
   `cx.waker().wake_by_ref()` first.

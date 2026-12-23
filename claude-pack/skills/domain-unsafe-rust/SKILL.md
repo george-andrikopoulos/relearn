@@ -1,11 +1,13 @@
 ---
 name: domain-unsafe-rust
-description: "Engineering discipline for working in unsafe-rust. Covers: a c string outlives its pointer; a foreign type states its layout; a handle closes itself; a last error is read at once; a panic stops at a foreign caller; a reference promises more than a pointer; a returned length is checked against the buffer; an unsafe block states its proof; memory is written before it is read; send and sync are claims; unsafe code runs under miri; unsafe stays behind a safe type"
+description: "Engineering discipline for working in unsafe-rust. Covers: a c string outlives its pointer; a callers code can panic half way; a foreign type states its layout; a handle closes itself; a last error is read at once; a panic stops at a foreign caller; a reference promises more than a pointer; a returned length is checked against the buffer; an unsafe block states its proof; memory is written before it is read; send and sync are claims; unsafe code runs under miri; unsafe stays behind a safe type"
 ---
 
 # domain: unsafe-rust rules
 
 ## Keep the owner of a string or buffer in a variable for as long as foreign code uses its pointer [R:a-c-string-outlives-its-pointer]
+
+> Written down from Commits git2-rs 262be4b, c01c276; rust-openssl ca248739, cc268677 -- read 2026-12-23, for what was added that day; the lint run with rustc 1.100.1.
 
 ```rust
 let name = CString::new(name).map_err(|_| OpenError::NulInName)?;   // lives until the end of the scope
@@ -13,6 +15,11 @@ let name = CString::new(name).map_err(|_| OpenError::NulInName)?;   // lives unt
 let handle = unsafe { open_device(name.as_ptr()) };
 ```
 
+* **The pointer lives to the end of the statement.** Used as an argument in that same statement it is valid.
+  Stored with `let p = CString::new(t)?.as_ptr();` it dangles, and rustc says so
+  (`dangling_pointers_from_temporaries`).
+* **"No text" may come back as null.** `CStr::from_ptr(null())` is undefined behaviour, so the wrapper returns
+  `Option`. git2-rs and rust-openssl each had to add the test.
 * **A pointer keeps nothing alive.** The same holds for `Vec::as_ptr` and `Box`. A vector that grows also
   moves, which leaves earlier pointers dangling.
 * **A `&str` has no NUL at its end.** Use `CString`, or a literal: `c"text"`.
@@ -28,6 +35,47 @@ let handle = unsafe { open_device(name.as_ptr()) };
 
 Failure-mode check, for each `.as_ptr()`: **which variable owns this memory, and on which line does it
 end?**
+
+## Leave a value valid before each call into code you did not write, because that code can panic [R:a-callers-code-can-panic-half-way]
+
+> Written down from Commits hashbrown 1fa1dcc; rust-smallvec 04093b5, 1f40252, 26b2490; tokio a82bdeeb, 203a0797; rayon 9bb8a6d; raft-engine 8c3e663 -- read 2026-12-23. The two functions below were run under Miri, nightly 1.103.0 of 2026-12-18.
+
+`T: Clone` lets the caller put any code in the middle of yours. If it panics, your destructor runs at
+once, and it believes whatever `len` says at that moment.
+
+```rust
+unsafe { v.set_len(src.len()) };                    // a promise not yet kept
+for (i, e) in src.iter().enumerate() {
+    unsafe { p.add(i).write(e.clone()) };           // panics at the second element
+}
+
+for (i, e) in src.iter().enumerate() {
+    let e = e.clone();                              // the caller's code runs first
+    unsafe { v.as_mut_ptr().add(i).write(e) };
+    unsafe { v.set_len(i + 1) };                    // true at every moment
+}
+```
+
+```text
+first form:   error: Undefined Behavior: reading memory at alloc40668[0x8..0x10], but memory is uninitialized
+second form:  test clone_panics_guarded ... ok
+```
+
+* **List the calls that run the caller's code**: `clone`, `drop`, `eq`, `hash`, `cmp`, `next`, a closure, a
+  `Waker`. `reserve` can panic as well, and smallvec had to repair that case.
+* **Finish the change on your side first, or do not start it.** Make the call, then change the state.
+* **Raise the length after each write, and lower it before you move elements out.** A leak after a panic
+  is safe. A second drop is not.
+* **Where the state must be wrong for a while, put the repair in a guard with a `Drop`.** The destructor
+  runs on both ways out. tokio and rayon use one.
+* **Test with a type that panics on the n-th call, for every n, under Miri.** The guard in hashbrown was
+  wrong for the first element only.
+
+Failure-mode check, for each call to a generic method or a closure: **if this line panics, what does the
+destructor find?**
+
+Lock state after a panic outside unsafe code is a question for the lock. Running Miri is
+`[R:unsafe-code-runs-under-miri]`.
 
 ## A type shared with foreign code states its layout, and accepts every value the other side can send [R:a-foreign-type-states-its-layout]
 
@@ -143,6 +191,8 @@ receive then?**
 
 ## Make a reference only when all its promises hold; until then stay with raw pointers [R:a-reference-promises-more-than-a-pointer]
 
+> Written down from Commits git2-rs 24344d7, 09269c6; libbpf-rs ac0ead9, c570d58; nix c98b13e -- read 2026-12-23, for what was added that day; the trybuild case run with rustc 1.100.1.
+
 A `&T` promises that the address is aligned and not null, that a valid `T` is there, and that nobody
 changes it while the reference lives. A `&mut T` promises that nobody else even looks. The optimiser
 relies on all of this, whether or not you read anything.
@@ -165,11 +215,18 @@ relies on all of this, whether or not you read anything.
 * **A slice needs a valid pointer even when it is empty.** `slice::from_raw_parts(null(), 0)` is
   undefined behaviour, and C often passes exactly that, so test for null first.
 * **A lifetime made from a raw pointer is invented.** Tie it to something real in the signature, or the
-  compiler accepts any.
+  compiler accepts any. `fn name<'a>(&self) -> &'a CStr` hands out a `'static` string from a value about to be
+  dropped. Three binding crates had shipped this; the repair is `&self -> &CStr`.
+* **Tie it to the value that can free the memory, not to a longer one.** In libbpf-rs the name was tied to the
+  object. Another method on the map could free it first (c570d58).
+* **Hold that with a test that must not compile.** Write the wrong use in a file for `trybuild`, and expect
+  `E0597`. No lint reports an invented lifetime.
 
 Failure-mode check, for each `&*pointer`: **who else can write here while this reference lives?**
 
 ## Check a length returned by foreign code against the buffer, in the right unit, before using it [R:a-returned-length-is-checked-against-the-buffer]
+
+> Written down from Commits rust-openssl 1d109020, 5af6895c; rustix c9ad9d3 -- read 2026-12-23, for what was added that day.
 
 ```rust
 loop {
@@ -191,6 +248,9 @@ loop {
   it wrote.
 * **Slice with bounds checks**, `&buffer[..n]`, and never with `get_unchecked` or `from_raw_parts` on a
   number from outside. A wrong length is then a panic and not a leak of memory.
+* **A length that a callback returns is also from outside**, even if the callback is safe Rust. rust-openssl
+  passed it on to C, which read past the buffer and sent the bytes to the peer. Compare it with the length of
+  the slice you handed out.
 * **Convert lengths with `try_from`**, and compute sizes with `checked_mul`.
 * **Give the pair to one function**: a slice in the signature makes a pointer with the wrong length
   impossible to pass.
@@ -322,4 +382,4 @@ Whoever can change those facts can cause undefined behaviour from safe code.
 Failure-mode check, for each type that uses `unsafe`: **can I cause undefined behaviour from outside
 this module without writing `unsafe`?**
 
-<!-- relearn:generated v0.1.0 sha256=7bc3b5ce2a04988d18894caaff51ee0f3d4b931301936ed5098a85fb460f2230 rules=R:a-c-string-outlives-its-pointer,R:a-foreign-type-states-its-layout,R:a-handle-closes-itself,R:a-last-error-is-read-at-once,R:a-panic-stops-at-a-foreign-caller,R:a-reference-promises-more-than-a-pointer,R:a-returned-length-is-checked-against-the-buffer,R:an-unsafe-block-states-its-proof,R:memory-is-written-before-it-is-read,R:send-and-sync-are-claims,R:unsafe-code-runs-under-miri,R:unsafe-stays-behind-a-safe-type -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=aa5508ce5ec6149cdf71791103446a5562c3c3cf13ca4b31d25befaa6b6520b7 rules=R:a-c-string-outlives-its-pointer,R:a-callers-code-can-panic-half-way,R:a-foreign-type-states-its-layout,R:a-handle-closes-itself,R:a-last-error-is-read-at-once,R:a-panic-stops-at-a-foreign-caller,R:a-reference-promises-more-than-a-pointer,R:a-returned-length-is-checked-against-the-buffer,R:an-unsafe-block-states-its-proof,R:memory-is-written-before-it-is-read,R:send-and-sync-are-claims,R:unsafe-code-runs-under-miri,R:unsafe-stays-behind-a-safe-type -- DO NOT EDIT; regenerate with `relearn build` -->

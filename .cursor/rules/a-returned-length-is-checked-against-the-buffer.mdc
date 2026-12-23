@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Check a length returned by foreign code against the buffer, in the right unit, before using it [R:a-returned-length-is-checked-against-the-buffer]
 
+> Written down from Commits rust-openssl 1d109020, 5af6895c; rustix c9ad9d3 -- read 2026-12-23, for what was added that day.
+
 ```rust
 loop {
     let capacity = u32::try_from(buffer.len())?;
@@ -26,6 +28,9 @@ loop {
   it wrote.
 * **Slice with bounds checks**, `&buffer[..n]`, and never with `get_unchecked` or `from_raw_parts` on a
   number from outside. A wrong length is then a panic and not a leak of memory.
+* **A length that a callback returns is also from outside**, even if the callback is safe Rust. rust-openssl
+  passed it on to C, which read past the buffer and sent the bytes to the peer. Compare it with the length of
+  the slice you handed out.
 * **Convert lengths with `try_from`**, and compute sizes with `checked_mul`.
 * **Give the pair to one function**: a slice in the signature makes a pointer with the wrong length
   impossible to pass.
@@ -33,4 +38,4 @@ loop {
 Failure-mode check, for each returned length: **if this number were the largest possible, what would the
 next line do?**
 
-<!-- relearn:generated v0.1.0 sha256=4d7dff506780e4e978755d9f3b7d5af2106db47c4a7b5eb565d1941e1a424852 rules=R:a-returned-length-is-checked-against-the-buffer -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=269788ddff3c2206c9b4b74c2328edb5d43854322ddc63026d512289f89c69d3 rules=R:a-returned-length-is-checked-against-the-buffer -- DO NOT EDIT; regenerate with `relearn build` -->

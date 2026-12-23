@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Without `ORDER BY` on a unique key, any order and any page can come back [R:rows-have-no-order-unless-asked]
 
-> Written down from PostgreSQL 19 documentation, Sorting Rows, and LIMIT and OFFSET -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+> Written down from PostgreSQL 19 documentation, Sorting Rows, and LIMIT and OFFSET -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0, 2026-12-23.
 
 * **End every `ORDER BY` with a unique column**: `ORDER BY created_at DESC, id DESC`. Any `LIMIT`,
   `OFFSET` or "first row" needs it.
@@ -19,6 +19,7 @@ WHERE (created_at, id) < (?1, ?2)
 ORDER BY created_at DESC, id DESC LIMIT 50;
 ```
 
+* **The page key is `NOT NULL`.** A row whose `created_at` is null compares as unknown and is on no page.
 * **An `ORDER BY` in a subquery or a view does not order the outer query.**
 * **"The latest row per group" needs a rule for ties**: `row_number() OVER (PARTITION BY g ORDER BY at DESC,
   id DESC)`, then keep 1.
@@ -27,4 +28,4 @@ ORDER BY created_at DESC, id DESC LIMIT 50;
 
 Failure-mode check: **if two rows tie here, which one comes first, and who decided that?**
 
-<!-- relearn:generated v0.1.0 sha256=d03eaba412eb5bf172d78bdeb45622c79729d0cbee91bfc5468ea611efc4a01b rules=R:rows-have-no-order-unless-asked -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=07e7e45e9d19b50ebe55278117e488939d8a4414675fd2fb6d52f25d380bcfd8 rules=R:rows-have-no-order-unless-asked -- DO NOT EDIT; regenerate with `relearn build` -->

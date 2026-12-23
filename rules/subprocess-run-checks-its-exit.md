@@ -5,6 +5,7 @@ error_class = "Calling `subprocess.run`, `call` or `Popen` without `check=True` 
 home = { kind = "domain", name = "python" }
 created = "2026-12-12"
 origin = "codified"
+source = "Commits poetry e92de61e -- read 2026-12-23, for what was added that day"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Python set. The global layer already carries a rule about a verdict lost between a check and the decision; `subprocess.run` loses it by default, because a failure is reported by returning normally. That makes it a language rule, not only an instance of the global one: the safe call is the longer one."
 +++
@@ -36,8 +37,10 @@ out = subprocess.run(cmd, check=True, capture_output=True,
   which is whichever interpreter `PATH` finds first; for any other tool, `shutil.which` makes
   the resolution explicit and testable.
 
-ruff's `PLW1510` (`subprocess.run` without `check`) and `S602`/`S603` (a shell, and untrusted
-input) hold the mechanical half.
+ruff's `PLW1510` (`subprocess.run` without `check`) and `S602`, `S604`, `S605` (a shell, `os.system`
+included) hold the mechanical half. `PLW1510` looks at `run` only: a `subprocess.call` or a `Popen.wait()`
+whose status nobody reads passes. Use `run` or `check_call`. `S603` reports every call whose arguments
+are not literals, so it marks a place to read, not a mistake.
 
 Failure-mode check, for every external command: **if this exits non-zero, which line notices —
 and what does a filename with a space do to it?**

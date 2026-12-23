@@ -8,20 +8,24 @@ alwaysApply: false
 
 > Written for the rust and java audiences.
 
-> Written down from The Java safepoint-bias literature (Nitsan Wakart, Psy-Lob-Saw); async-profiler's rationale for AsyncGetCallTrace over JVMTI stack walks.
+> Written down from The Java safepoint-bias literature (Nitsan Wakart, Psy-Lob-Saw); async-profiler's rationale for AsyncGetCallTrace over JVMTI stack walks; corrected 2026-12-23 on JDK 25, from a run of one counted loop under four collectors.
 
 A sampling profiler does not interrupt a thread wherever it likes. It stops it where stopping is
 legal. On a managed runtime that means a safepoint: a poll the JIT inserted at a method return, or
 at a back-edge it could not prove bounded.
 
 ```java
-for (int i = 0; i < n; i++) sum += a[i];   // counted int loop: may hold no safepoint poll
+for (int i = 0; i < n; i++) sum += a[i];   // counted int loop: no safepoint poll under Parallel or Serial GC
 ```
 
-A counted `int` loop is exactly the shape the JIT proves bounded. So it may contain no safepoint
-poll at all, and a thread spinning inside one cannot be sampled while it is there. The sampler
-waits and the thread leaves the loop. The sampler takes its sample at the next legal point, and
-attributes the time to whatever runs next.
+A counted `int` loop is exactly the shape the JIT proves bounded. Whether it holds a poll depends on the
+collector. G1, ZGC and Shenandoah turn on `UseCountedLoopSafepoints` and stop about every 1000 turns.
+Parallel and Serial do not, and a small container gets Serial by default. There a thread inside the loop
+cannot be sampled. The sampler waits until it leaves, and attributes the time to whatever runs next.
+
+On JDK 25, `Thread.getStackTrace` looked 200 times at a thread that spent all its time in one 60 ms loop.
+Under G1 it named the loop 200 times. Under Parallel it named the caller 200 times, and each look waited
+67 ms.
 
 The result is not a blurred picture. It is a picture of a different program. The method consuming
 most of the wall clock can appear nowhere in its own profile, while the small method after it
@@ -40,6 +44,9 @@ appears to dominate.
 * **On the JVM, a sampler built on `AsyncGetCallTrace` (async-profiler) samples from a signal
   handler.** It takes its sample there rather than at a safepoint, which is the whole reason it exists.
   Hardware PMU sampling via `perf` with a JIT symbol map is the same argument one layer down.
+* **JFR samples outside safepoints as well.** It found the same loop under both collectors, and it is in
+  the JDK.
+* **Print the flag before you argue about it**: `java -XX:+PrintFlagsFinal -version`, with your own options.
 * **Treat any profiler that walks stacks through JVMTI or `Thread.getStackTrace` as
   safepoint-biased by construction.** That includes most IDE-bundled and APM profilers. It is not
   useless. It answers a different question than the one being asked of it.
@@ -58,4 +65,4 @@ where measuring is not sufficient, because the measurement itself carries the as
 `[R:no-coordinated-omission]` is the sibling in this domain. There the instrument fails to take
 samples during the events that matter; here it fails to take them in the code that matters.
 
-<!-- relearn:generated v0.1.0 sha256=d6c0e349928d9d16064a42fa0dcfd2d661b5823d6b7ab7cde6da4f2629b3e3a3 rules=R:profiler-samples-where-it-can-stop -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=13949a727cd781f0ccab1f72d46825ab55eb986041d77dabc27ed0d93c38a4c8 rules=R:profiler-samples-where-it-can-stop -- DO NOT EDIT; regenerate with `relearn build` -->

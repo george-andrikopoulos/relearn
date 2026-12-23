@@ -5,6 +5,7 @@ error_class = "Treating a view as an independent collection -- `Arrays.asList`, 
 home = { kind = "domain", name = "java" }
 created = "2026-09-19"
 origin = "codified"
+source = "Corrected 2026-12-23 on JDK 25, from each factory method named here"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-09-19 with the rest of the Java set. It is in the set because the type system actively hides the distinction: a view and a copy are both `List<T>`, the difference is in a factory method's documentation, and the failure arrives as an exception from a line that looks like every other line."
 +++
@@ -28,6 +29,7 @@ of surprising:
   and the original still works, so it defends against the caller and not against you. It
   is not a defensive copy, which is why `[R:no-reference-to-internals-escapes]` reaches for
   `List.copyOf` instead.
+* **`List.copyOf(l)`** is the copy. It refuses a `null` element with a `NullPointerException`.
 * **`Stream.toList()`** is unmodifiable; **`collect(Collectors.toList())`** gives no such
   guarantee and may or may not be. Do not rely on either being mutable.
 
@@ -36,8 +38,9 @@ independent, the view when sharing is the intent and the lifetime is short. A vi
 in a field is the shape to look at hardest: it outlives the expression that made it, and
 the backing collection can change under it at any point afterwards.
 
-The same distinction governs iteration. Modifying a collection while iterating it throws
-`ConcurrentModificationException` even single-threaded, because the iterator is a view too
+The same distinction governs iteration. Modifying a collection while iterating it usually throws
+`ConcurrentModificationException` even single-threaded, because the iterator is a view too. Not
+always: remove the last but one element of an `ArrayList` and the loop ends early, without a word
 — use `removeIf`, or iterate a copy, or collect the removals and apply them after.
 
 Failure-mode check, for any collection received or returned: **if somebody writes to this,

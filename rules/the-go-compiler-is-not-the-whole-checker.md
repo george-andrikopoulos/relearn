@@ -5,6 +5,7 @@ error_class = "Treating a clean `go build` as a checked program, when the compil
 home = { kind = "domain", name = "go" }
 created = "2026-12-12"
 origin = "codified"
+source = "Commits tools 749de1fc7 -- read 2026-12-23, for what was added that day"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 when `domain-go` was created, the same day as the Python, PyO3 and TypeScript homes. `go` had been in `emit::domain_globs` from the start, so a home would attach on reading any `.go` file, and the corpus held nothing for it. This rule leads because most of the set names an analyzer as its control, and an analyzer that is not in the gate is advice to whoever remembers to run it."
 +++
@@ -15,7 +16,9 @@ runs it.
 
 * **`go vet ./...`** — printf verbs against their arguments, copied locks (`copylocks`), a
   `context.CancelFunc` never called (`lostcancel`), unreachable code, struct tags that do not
-  parse.
+  parse, `wg.Add` inside the new goroutine (`waitgroup`). `nilness` and `shadow` are not part of it: enable
+  them under `govet` in golangci-lint. From Go 1.28 it also reports a `bufio.Scanner` or `sql.Rows` loop
+  whose `Err` nobody reads (`[R:a-loop-that-ends-is-asked-why]`).
 * **`staticcheck`** and **`errcheck`** — through `golangci-lint`, whose defaults include both.
   Commit the configuration (`.golangci.yml`) so every machine and CI run the same set, and add
   the analyzers this set names: `exhaustive`, `gochecksumtype`, `bodyclose`, `noctx`,

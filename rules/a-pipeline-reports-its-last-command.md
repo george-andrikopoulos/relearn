@@ -5,7 +5,7 @@ error_class = "Reading the status of `build | tee log` or `producer | filter` as
 home = { kind = "domain", name = "shell" }
 created = "2026-12-21"
 origin = "codified"
-source = "bash(1) 5.2, Pipelines and SIGPIPE; ShellCheck SC2312 -- read, and the examples run on bash 5.2.21, 2026-12-21"
+source = "bash(1) 5.2, Pipelines and SIGPIPE; ShellCheck SC2312 -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run on zsh 5.9.3, 2026-12-23"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the shell set. Both halves were reproduced: `false | tail -1` exits 0, and with pipefail on, `seq 1 1000000 | grep -q 1` took the not-found branch with statuses 141 and 0."
 +++
@@ -27,7 +27,8 @@ if grep -q x <<<"$out"; then ...           # and then the question
 ```
 
 * **When each stage matters, read `PIPESTATUS`** on the very next line, copied whole:
-  `st=("${PIPESTATUS[@]}")`. Any command in between replaces it.
+  `st=("${PIPESTATUS[@]}")`. Any command in between replaces it. In zsh
+  that name is empty: the array is `pipestatus`.
 * **Do not answer 141 with `|| true`.** That hides the producer's real failures as well.
 
 Failure-mode check: **if the first command of this pipeline failed, which line would notice?**

@@ -5,6 +5,7 @@ error_class = "Opening a file, socket, lock, database connection or temporary di
 home = { kind = "domain", name = "python" }
 created = "2026-12-12"
 origin = "codified"
+source = "Commits psycopg b5361932 -- read 2026-12-23, for what was added that day"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Python set. It needs its own rule beside the Java one because CPython's reference counting makes the missing `with` work almost every time -- the file is closed the moment its last name goes -- so the leak arrives only through a traceback, a cycle or another interpreter, which is to say under the conditions that are hardest to reproduce."
 +++
@@ -35,7 +36,13 @@ Three cases where a plain `with` is not enough and the discipline still applies:
   generator is exhausted, closed or collected, so a consumer that stops early leaves the
   resource open until then. Close the generator explicitly (`contextlib.closing`), or
   move the resource's `with` out so it encloses the whole iteration instead of living inside
-  the generator. Async generators and `async with` carry the same hazard.
+  the generator. An async generator is closed even later:
+  `[R:close-an-async-generator-with-aclosing]`.
+
+ruff's `SIM115` flags an `open` outside `with`, but not a socket, a `TemporaryDirectory` or
+`lock.acquire()`. `ResourceWarning` finds the first two in a test run, if pytest has
+`filterwarnings = ["error"]`.
+`-W error::ResourceWarning` alone prints the warning and passes.
 
 Failure-mode check, for every resource: **if the next line raises, which construct releases
 this?** If the answer is the garbage collector, nothing does on a schedule anyone controls.

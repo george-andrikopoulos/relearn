@@ -9,9 +9,10 @@ alwaysApply: false
 > Written for the rust and python audiences.
 
 `[R:parse-dont-validate]` has its perimeter at the `#[pyfunction]` signature. PyO3 converts
-each argument with `FromPyObject` before the body runs and raises `TypeError` naming the
-argument when conversion fails, so a signature written in precise types is a parser the caller
-meets first. The body finishes the job by turning those values into domain types, once.
+each argument with `FromPyObject` before the body runs and raises `TypeError` when conversion fails,
+with the argument's name in the exception's notes (0.30: `while processing 'port'`),
+so a signature written in precise types is a parser the caller meets first. The body finishes the job by
+turning those values into domain types, once.
 
 ```rust
 #[pyfunction]
@@ -41,4 +42,4 @@ fn schedule(name: &str, port: Option<u16>) -> PyResult<u64> {
 Failure-mode check: **where is the first line that refuses an ill-typed or out-of-range
 argument — and does the core crate depend on `pyo3`?**
 
-<!-- relearn:generated v0.1.0 sha256=f22a5a2faff52bc4b39a603bdf6e6bf37e1b14675f67b5ad87ac873fc3758a02 rules=R:parse-python-input-at-the-pyo3-boundary -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=06cb89b54c39ec97888cdf11dcf4807350a2cb10dcd7f7e5fe96fc56f5d27a77 rules=R:parse-python-input-at-the-pyo3-boundary -- DO NOT EDIT; regenerate with `relearn build` -->

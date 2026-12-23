@@ -88,4 +88,4 @@ warning was right.
 * `[R:must-use-on-consequential-returns]` governs `let _ = f();` on a call, which discards a
   return value. This rule is about a local you already hold.
 * `[R:guarantee-needs-a-reader]` relies on the compiler to catch unread bindings. `let _ =` is the
-  one spelling the compiler cannot see.
+  one spelling it does not warn about. `clippy::let_underscore_untyped` (off by default) does.

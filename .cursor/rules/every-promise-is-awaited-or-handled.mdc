@@ -23,6 +23,8 @@ try { save(item); } catch { /* never runs: the rejection happens later */ }
 * **`forEach` and most event APIs ignore a returned promise.** Use `for … of` with `await` for
   sequential work, `Promise.all` over `map` for concurrent work, and `Promise.allSettled` when
   every outcome is wanted — its results are values to check, not exceptions.
+* **A test awaits its assertion.** Since version 5, `fc.assert` of fast-check always returns a promise. A
+  test of a false law that did not await it was shown as passed.
 * **Bound the concurrency.** `Promise.all` over ten thousand items starts ten thousand requests
   at once; use a limiter (`[R:a-queue-without-a-bound-has-no-overload-behaviour]`).
 * **Cancellation is passed, not implied**: an `AbortSignal` threaded through to `fetch` and
@@ -35,4 +37,4 @@ void callback or a condition is expected). Turn both on, and fail the gate on th
 Failure-mode check, for every call that returns a promise: **who waits for this, and where does
 its rejection go?**
 
-<!-- relearn:generated v0.1.0 sha256=8fcf9e0633fe5f337121205a5c2e25e1c9a0790c30559e25dbc8f60c5ed1da56 rules=R:every-promise-is-awaited-or-handled -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=3987a2369d69e1ce15f56f52b2cf189e0e9b5a6a82aec0cb64943e848d16084f rules=R:every-promise-is-awaited-or-handled -- DO NOT EDIT; regenerate with `relearn build` -->

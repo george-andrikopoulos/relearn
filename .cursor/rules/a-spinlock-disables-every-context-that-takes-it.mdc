@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Take a lock shared with an interrupt or a softirq with the variant that disables that context [R:a-spinlock-disables-every-context-that-takes-it]
 
-> Written down from Linux Documentation/kernel-hacking/locking.rst (Unreliable Guide To Locking), Locking Between User Context and Softirqs, Hard IRQ Context, and the minimum-requirements table, at docs.kernel.org -- read 2026-12-21; nothing loaded, the deadlock was not reproduced; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21.
+> Written down from Linux Documentation/kernel-hacking/locking.rst (Unreliable Guide To Locking), Locking Between User Context and Softirqs, Hard IRQ Context, and the minimum-requirements table, at docs.kernel.org -- read 2026-12-21; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21; each wrong form reported by lockdep, and the _bh and irqsave forms clean, on a 7.0.14 debug kernel in a virtual machine, 2026-12-23.
 
 A spinlock does not stop the CPU from being interrupted. If the interrupt handler takes the lock
 its own CPU already holds, it spins, and the holder never runs again to release it.
@@ -38,6 +38,9 @@ spin_unlock_irqrestore(&dev->lock, flags);
   entered. `spin_unlock_irq` turns them on whatever they were before.
 * **Hold a spinlock for a few lines and across no call** you have not read. The locking guide
   says five lines, with accessors such as `readb()` the only calls.
+* **Say which lock guards which field, with `__guarded_by(&lock)`**, and build the file with clang 22 on a 7.0
+  tree (`CONTEXT_ANALYSIS_name.o := y`). An access without the lock and a return that keeps it are then
+  compile errors under `-Werror`. It does not know about interrupts: lockdep does.
 * **Take two locks in one documented order everywhere.** Lockdep reports an order that is
   reversed anywhere, even when the deadlock has never happened.
 
@@ -45,4 +48,4 @@ Failure-mode check, for each lock: **which contexts take it, and does every one 
 
 What may not be called under any spinlock is `[R:nothing-sleeps-in-atomic-context]`.
 
-<!-- relearn:generated v0.1.0 sha256=31575c104498b581d47e83db59a83cb065a157ca763dc142100f442308afc42e rules=R:a-spinlock-disables-every-context-that-takes-it -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=e3157e0ced186c76bb1f988ae6c38c35c55d20ff8a0e289388c96c83301be6e8 rules=R:a-spinlock-disables-every-context-that-takes-it -- DO NOT EDIT; regenerate with `relearn build` -->

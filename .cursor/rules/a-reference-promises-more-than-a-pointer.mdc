@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Make a reference only when all its promises hold; until then stay with raw pointers [R:a-reference-promises-more-than-a-pointer]
 
+> Written down from Commits git2-rs 24344d7, 09269c6; libbpf-rs ac0ead9, c570d58; nix c98b13e -- read 2026-12-23, for what was added that day; the trybuild case run with rustc 1.100.1.
+
 A `&T` promises that the address is aligned and not null, that a valid `T` is there, and that nobody
 changes it while the reference lives. A `&mut T` promises that nobody else even looks. The optimiser
 relies on all of this, whether or not you read anything.
@@ -28,8 +30,13 @@ relies on all of this, whether or not you read anything.
 * **A slice needs a valid pointer even when it is empty.** `slice::from_raw_parts(null(), 0)` is
   undefined behaviour, and C often passes exactly that, so test for null first.
 * **A lifetime made from a raw pointer is invented.** Tie it to something real in the signature, or the
-  compiler accepts any.
+  compiler accepts any. `fn name<'a>(&self) -> &'a CStr` hands out a `'static` string from a value about to be
+  dropped. Three binding crates had shipped this; the repair is `&self -> &CStr`.
+* **Tie it to the value that can free the memory, not to a longer one.** In libbpf-rs the name was tied to the
+  object. Another method on the map could free it first (c570d58).
+* **Hold that with a test that must not compile.** Write the wrong use in a file for `trybuild`, and expect
+  `E0597`. No lint reports an invented lifetime.
 
 Failure-mode check, for each `&*pointer`: **who else can write here while this reference lives?**
 
-<!-- relearn:generated v0.1.0 sha256=411a11a6fa199ef2364f3cdd012488016e202695dcee6aebe2b629522536b458 rules=R:a-reference-promises-more-than-a-pointer -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=e8ec338b9fb9cca4a90f765d16571b8d0917de4571d21f23b8bf1319960a564b rules=R:a-reference-promises-more-than-a-pointer -- DO NOT EDIT; regenerate with `relearn build` -->

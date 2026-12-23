@@ -331,6 +331,7 @@ Before writing an incident, ask: **which repository's detector covers the file I
 - `docs/must-load-placement.md` — a dated snapshot: rules expensive to miss whose home loads on request or on read, with a recommendation each.
 - `docs/graduation-review-2026-11-02.md` — a dated decision sheet: every drafted detector, gate and ADOPT-EXISTING proposal with its fixture and real-code evidence and a recommendation, for George to answer per row.
 - `docs/field-evidence-2026-12-23.md` — a dated snapshot: rules checked against other projects' bug fixes, by commit.
+- `docs/control-proposals-2026-12-23.md` — a dated snapshot: the strongest control found for each rule, for George to decide on.
 - `docs/control-triage.md` — a dated snapshot binning every `active` rule by the control that could hold it (MECHANICAL, TYPE, EVAL, JUDGMENT), with the detectors drafted from it. A snapshot states its own numbers; nothing else quotes them.
 - `docs/session-start-poke.md` — the `SessionStart` hook snippet for the poke, **deliberately not installed**: anything under `~/.claude` edits the layer loaded into every session on the machine, and no gate in this repository could see it.
 - `ARCHITECTURE.md` — modules, data flow, the decisions log.

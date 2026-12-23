@@ -76,15 +76,17 @@ rt.block_on(async_main()) // allow:block-on
   `// allow:block-on`.
 * **Once inside async, stay inside.** Use async I/O, not a synchronous file or socket read.
 * **Use an async-aware lock wherever a guard must survive an `await`.** A `std::sync::Mutex`
-  guard held across an `await` is the same mistake, and nothing flags it as blocking. It holds a
+  guard held across an `await` is the same mistake. `clippy::await_holding_lock` reports it by default,
+  and `tokio::spawn` refuses the future, because the guard is not `Send`. It holds a
   lock while the task is descheduled. The contending task then blocks its own worker thread, and
   the failure presents as a deadlock rather than as a lock.
 * **Move work that genuinely blocks to `spawn_blocking`, and await its handle.** CPU-bound compute
   and a synchronous third-party client are such work.
 
-Nested `block_on` on a current-thread runtime does not degrade: it deadlocks outright. That is the
-honest failure. The multi-threaded case hides the same mistake behind a thread count, until load
-removes the hiding place.
+Tokio's own `block_on` panics inside a task: "Cannot start a runtime from within a runtime". That is the
+honest failure. `futures::executor::block_on` has no such check. It stops the worker, and when no other
+worker is free to run what it waits for, it waits for ever. So one with many threads hides the mistake
+until load removes the hiding place.
 
 Failure-mode check: **between two awaits in this async code, what can block the thread it runs
 on?**

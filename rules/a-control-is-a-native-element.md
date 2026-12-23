@@ -5,7 +5,7 @@ error_class = "Putting a click handler on a `<div>` or `<span>`, or adding `role
 home = { kind = "domain", name = "html" }
 created = "2026-12-21"
 origin = "codified"
-source = "Commits govuk-frontend 904cbcd03; base-ui 01ba3f56, 63be369c -- read 2026-12-23, for what was added that day"
+source = "Commits govuk-frontend 904cbcd03; base-ui 01ba3f56, 63be369c -- read 2026-12-23, for what was added that day; extended from commits next.js 7d4d709587, 1a3f950777; react-router 97c02f1c; react-spectrum 3ee3fd8dd; directus a7c16ca97, read 2026-12-23"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the HTML and CSS set. In Edge 159 a `<div>` with a click handler could not take focus, one with `role=\"button\"` and `tabindex` did not react to Enter, and a `<button>` with no type submitted its form."
 +++
@@ -20,6 +20,9 @@ look in high-contrast mode. `role="button"` brings only the announcement, which 
 
 * **A button acts and a link goes.** If it can be opened in a new tab, it is an `<a href>`. A link with no
   `href`, or with `href="#"`, is a button in disguise.
+* **A script that handles a link leaves the other clicks alone.** Return early if `ctrlKey`, `metaKey`,
+  `shiftKey` or `altKey` is set, if `button` is not 0, or if the link has a `target`. Otherwise Ctrl+click
+  opens no new tab. Next.js, React Router, React Spectrum and Directus each had to add a part of this.
 * **Write the type on every button.** Inside a form the default is `submit`, so "Cancel" saves.
 * **Use what the browser has**: `<details>` to unfold, `<dialog>` for a dialog, `<select>`, and
   `<input type="date">`. Each is hard to rebuild completely.

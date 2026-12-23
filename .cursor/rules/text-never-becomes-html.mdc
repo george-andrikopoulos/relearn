@@ -28,6 +28,8 @@ row.append(cell);
   as `\u003c`.
 * **Add a Content Security Policy** that refuses inline script. It is the second barrier, for the use
   that was missed.
+* **Better, let the browser refuse the string.** With the policy `require-trusted-types-for 'script'`,
+  `innerHTML`, `insertAdjacentHTML` and `document.write` throw a `TypeError` when they are given text.
 * **Check a message's sender.** A `message` handler compares `event.origin` with the one it expects
   before reading the data.
 
@@ -36,4 +38,4 @@ It is `[R:a-value-is-bound-never-spliced]` for a page instead of a query.
 Failure-mode check, for each place that text reaches the page: **what happens if it is
 `<img src=x onerror=alert(1)>`?**
 
-<!-- relearn:generated v0.1.0 sha256=11b6b79f370a0532336704f37aa1bdca199acad92e681394e75cad1cd6f0f884 rules=R:text-never-becomes-html -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=4374ce99792417857fa9bfccbb527e549ab3b794cfb1a898c4cc98020c98f712 rules=R:text-never-becomes-html -- DO NOT EDIT; regenerate with `relearn build` -->

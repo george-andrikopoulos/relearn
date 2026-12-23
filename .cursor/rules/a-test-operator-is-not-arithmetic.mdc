@@ -6,7 +6,7 @@ alwaysApply: false
 
 # `[ a > b ]` writes a file, `((n++))` can fail, and `08` is not a number [R:a-test-operator-is-not-arithmetic]
 
-> Written down from ShellCheck SC2071 and SC2080; bash(1) 5.2, CONDITIONAL EXPRESSIONS and ARITHMETIC EVALUATION -- read, and the examples run on bash 5.2.21, 2026-12-21.
+> Written down from ShellCheck SC2071 and SC2080; bash(1) 5.2, CONDITIONAL EXPRESSIONS and ARITHMETIC EVALUATION -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run on dash 0.5.12, 2026-12-23.
 
 | You wrote | What it does | Write |
 |---|---|---|
@@ -19,6 +19,7 @@ alwaysApply: false
   under `set -e`.
 * **`010` is worse than `08`**, because it is accepted and means 8. Months, days and version parts come
   zero-padded.
+* **`10#` is not in `sh`.** dash refuses it. There take the zero off first: `${x#0}`.
 * **There are no fractions.** `$((1/2))` is 0. Do money and ratios elsewhere, in whole units
   (`[R:money-is-not-a-float]`).
 * **Check that a value is a number before comparing it.** `[ "$x" -gt 9 ]` on an empty value prints an
@@ -26,4 +27,4 @@ alwaysApply: false
 
 Failure-mode check: **is this comparing numbers or text, and what is its status when the answer is zero?**
 
-<!-- relearn:generated v0.1.0 sha256=103d1c0381f7af0c2c5aa80263a3512d3f44dc9e6f69066d9ded400687a6125b rules=R:a-test-operator-is-not-arithmetic -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=dbf7ad20857f2d30fc0e0681b56a17f85d64eaf3d5210160c1a5989cd5363c72 rules=R:a-test-operator-is-not-arithmetic -- DO NOT EDIT; regenerate with `relearn build` -->

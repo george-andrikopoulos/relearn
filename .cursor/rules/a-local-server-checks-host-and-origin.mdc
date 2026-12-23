@@ -1,0 +1,38 @@
+---
+description: A server on localhost checks Host and Origin, because every web page can reach it (Running a development server, a debug port or a tool on localhost with no check of Host and Origin, so that any page open in the browser reads its data or gives it commands)
+globs: 
+alwaysApply: false
+---
+
+# A server on localhost checks Host and Origin, because every web page can reach it [R:a-local-server-checks-host-and-origin]
+
+> Written down from Commits vite bd896fb5f; next.js 7985900ab7; playwright 40d39ac89; nushell 9149ea5ed -- read 2026-12-23.
+
+"It only listens on 127.0.0.1" keeps other machines out. The browser is on this machine, and it runs the
+code of every site you visit.
+
+```js
+const HOSTS = new Set(["localhost:5173", "127.0.0.1:5173"]);
+const ORIGINS = new Set([...HOSTS].map((h) => `http://${h}`));
+const own = (req) => HOSTS.has(req.headers.host)
+  && (req.headers.origin === undefined || ORIGINS.has(req.headers.origin));
+
+server.on("request", (req, res) => { if (!own(req)) { res.writeHead(403).end(); return; } serve(req, res); });
+server.on("upgrade", (req, socket) => { if (!own(req)) { socket.destroy(); return; } accept(req, socket); });
+```
+
+* **Check `Origin` on a WebSocket.** The same-origin policy does not cover it: without the check, a page on
+  another site connected and received the messages.
+* **Check `Host` on every request.** A site can point its own name at 127.0.0.1 after the page has loaded.
+  The browser then sees one origin and lets the page read all. The `Host` header still has that name.
+* **Compare whole values**, with the port, against a short list.
+* **Never answer `Access-Control-Allow-Origin: *`** from a tool that reads files or runs commands.
+* **Ask for a token as well where the server can act**: a random one made at start, in the address that
+  the tool prints. A program that is not a browser can send any header.
+* **Bind to 127.0.0.1**, and make `0.0.0.0` a thing that the user has to ask for.
+
+Failure-mode check: **if a page on another site opens a socket to this port, what does it get?**
+
+What a grant to another site means is `[R:a-cross-origin-grant-names-its-origins]`.
+
+<!-- relearn:generated v0.1.0 sha256=8f8aebca750707ac2a106a04f077cb9e839ae545a52b7322a2e89736d4241310 rules=R:a-local-server-checks-host-and-origin -- DO NOT EDIT; regenerate with `relearn build` -->

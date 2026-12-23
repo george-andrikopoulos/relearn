@@ -1,11 +1,13 @@
 ---
 name: domain-go
-description: "Engineering discipline for working in go. Covers: a context is passed and honoured; a failed step releases what came before; a nil pointer in an interface is not nil; a panic stays inside its package; a pooled buffer is not yours after put; a slice shares its backing array; a zero value is a state; an announced length is a claim; an http call has a timeout and closes its body; an integer conversion wraps silently; an iota constant is not a closed set; decoded json is not validated; defer runs when the function returns; every error is checked and wrapped; every goroutine has a way to stop; only the sender closes a channel; shared state is locked or owned; the go compiler is not the whole checker; the go directive decides loop semantics"
+description: "Engineering discipline for working in go. Covers: a context is passed and honoured; a failed step releases what came before; a loop that ends is asked why; a nil pointer in an interface is not nil; a panic stays inside its package; a pooled buffer is not yours after put; a second try needs a new body; a slice shares its backing array; a wrapped writer keeps its abilities; a zero value is a state; an announced length is a claim; an error answer ends the handler; an http call has a timeout and closes its body; an integer conversion wraps silently; an iota constant is not a closed set; decoded json is not validated; defer runs when the function returns; every error is checked and wrapped; every goroutine has a way to stop; only the sender closes a channel; shared state is locked or owned; the go compiler is not the whole checker; the go directive decides loop semantics"
 ---
 
 # domain: go rules
 
 ## A context is the first parameter of every call that can block, is never stored, and is honoured [R:a-context-is-passed-and-honoured]
+
+> Written down from Commits argo-cd 773bd3ecb; tailscale f29f127a; thanos 9b5f1fe5; containerd 0bc9f7b54, b550526cc; minio b1c849be -- read 2026-12-23, for what was added that day.
 
 A `context.Context` carries a deadline and a cancellation signal down a call chain. It works
 only if every function on the way passes it on and every blocking call watches it.
@@ -31,6 +33,10 @@ func (s *Store) Load(ctx context.Context, id UserID) (User, error) {
   `context.WithTimeout(context.WithoutCancel(ctx), cleanupLimit)`. containerd's garbage collector
   had the first half only. One call that never returned held its lock for four and a half hours
   (a9d5caf7f).
+* **Work that others will use does not take one caller's context.** That is a shared fetch, a cache fill, an
+  unlock, or a connection that lives on after the handler. When the first caller leaves, all the others
+  get `context canceled`. Argo CD cancelled a git fetch that several requests waited for, and minio could not
+  release a lock. Give such work `WithoutCancel` and a limit of its own.
 * **Never store a context in a struct** — the `context` package documentation says so — because
   a stored context outlives the call it described.
 * **Always call the cancel function**, usually by `defer cancel()`; `go vet`'s `lostcancel`
@@ -88,6 +94,41 @@ who can still close it?**
 `[R:defer-runs-when-the-function-returns]` is the case where the function keeps the thing to itself.
 `[R:init-unwinds-in-reverse-what-it-did]` is the kernel-module form.
 
+## After a Scan or Next loop, ask for its error [R:a-loop-that-ends-is-asked-why]
+
+> Written down from Commits minikube 5dd0f26cd; cockroach 3941342566; istio 650bdccf; containerd 6e638ad27; moby 745ed9686b; gitea 0e183d81f, c453d09c3; cilium e5400d7b42; pgx 5048785; tools 85bb37444, 749de1fc7 -- read 2026-12-23.
+
+`Scan` and `Next` return `false` for two reasons: the data ended, or something broke. Only `Err` knows
+which.
+
+```go
+s := bufio.NewScanner(r)
+s.Buffer(nil, 1<<20)                       // the longest line you accept: the default is 64 KB
+for s.Scan() {
+    use(s.Text())
+}
+if err := s.Err(); err != nil {            // after the loop, not in it
+    return fmt.Errorf("read rules: %w", err)
+}
+```
+
+On Go 1.27.5, three lines with 70,000 bytes in the second gave a loop of one turn and no message. `Err` said
+`bufio.Scanner: token too long`.
+
+* **Call `Err` after the loop.** `Scan` is true only while nothing is wrong, so inside the loop there is
+  nothing to see. moby and containerd had it there.
+* **Set the line limit yourself**, or read with `bufio.Reader`, when a stranger or a tool writes the lines.
+* **Do the same for `sql.Rows`**: `rows.Err()` after `rows.Next()`. A connection that drops half way ends the
+  loop early.
+* **When the loop checks something, treat an error as a refusal.** The part you did not read is not approved.
+* **Let a tool find it.** `rowserrcheck` in golangci-lint covers `sql.Rows`. For the scanner, run the
+  `scannererr` analyzer from `golang.org/x/tools`. Go 1.28 puts it and `sqlrowserr` in `go vet`. Go 1.27 does
+  not have them.
+
+Failure-mode check, for each loop over input: **if the source breaks in the middle, which line finds out?**
+
+A reader cut off by `io.LimitReader` ends with no error at all: `[R:decoded-json-is-not-validated]`.
+
 ## An interface holding a nil pointer is not nil: return a literal nil, never a typed one [R:a-nil-pointer-in-an-interface-is-not-nil]
 
 An interface value is a (type, value) pair. It equals `nil` only when both halves are empty. A
@@ -115,8 +156,9 @@ func check() error {
 * **A nil check on an interface does not check what it holds.** Where nil pointers can arrive,
   the method must handle a nil receiver or the constructor must refuse them.
 
-`nilness` (in `go vet`'s extended set) and staticcheck's `SA4023` report comparisons that can
-never be true for this reason.
+staticcheck's `SA4023` reports a comparison that can have only one answer for this reason, also through a
+function that never returns a real nil. `nilness` reports it within one function. It is not in `go vet`:
+enable it under `govet` in golangci-lint.
 
 Failure-mode check, for every function returning an interface: **on the success path, is the
 value returned the literal `nil`?**
@@ -182,6 +224,36 @@ Failure-mode check: **after this `Put`, which slice, goroutine or caller can sti
 Why a slice still reaches it is `[R:a-slice-shares-its-backing-array]`. In Rust the borrow checker refuses
 this.
 
+## Rebuild the request body before each retry [R:a-second-try-needs-a-new-body]
+
+> Written down from Commits rclone 9dfc34699, 4af0c1d90; cockroach 7ade4de6cb; tidb e2d3047ca, d6ef1c722; caddy a5e7c6e2, d52d0971; traefik 3f044c48; go b69f50faef -- read 2026-12-23.
+
+A body is a reader, and a reader is used up. The first attempt reads it to the end.
+
+```go
+body := strings.NewReader("order 8")
+for range 2 {
+    req, _ := http.NewRequest("POST", url, body)
+    client.Do(req)                               // the server received "order 8", then ""
+}
+```
+
+Both calls returned no error on Go 1.27.5. When the same `*http.Request` was sent again on a new connection,
+it failed with `http: ContentLength=7 with Body length 0`. On a kept connection it worked, because the
+transport called `GetBody` itself. So a test against a local server may not find this.
+
+* **Build the request inside the loop**, from bytes or from a function that opens the source again.
+* **Or ask for a new body before each try**: `req.Body, err = req.GetBody()`. `http.NewRequest` sets `GetBody`
+  only for `*bytes.Reader`, `*bytes.Buffer` and `*strings.Reader`. For another reader it is nil: set it.
+* **In a proxy, decide before the first byte.** To retry, you must keep the body, and that needs a limit. If
+  it is too large to keep, do not retry.
+* **Close the answer of the failed attempt**, or its connection is lost.
+* **Test it with a server that closes the connection after the first request**, and compare what it received.
+
+Failure-mode check, for each retry: **who read this body before, and what puts it back to the start?**
+
+Whether the request may be sent twice at all is `[R:a-retried-request-acts-once]`.
+
 ## A slice is a view onto a shared array: `append` may or may not copy, so clone when ownership changes [R:a-slice-shares-its-backing-array]
 
 A slice is a pointer, a length and a capacity over an underlying array. Slicing shares the
@@ -217,7 +289,42 @@ b = append(b, 99)   // capacity remains: writes a[2]; a changes too
 Failure-mode check, for every slice that crosses a function boundary or is appended to: **who
 else holds this backing array, and would they see this write?**
 
+## Give a wrapped ResponseWriter an Unwrap method [R:a-wrapped-writer-keeps-its-abilities]
+
+> Written down from Commits traefik 98720726; tailscale 523b626a; gin d75fcd4; mattermost 07d63e7f8 -- read 2026-12-23.
+
+An embedded interface passes on only its own methods. `http.ResponseWriter` has three, and `Flush` and
+`Hijack` are not among them.
+
+```go
+type recorder struct {
+    http.ResponseWriter
+    code int
+}
+func (r *recorder) WriteHeader(code int) { r.code = code; r.ResponseWriter.WriteHeader(code) }
+func (r *recorder) Unwrap() http.ResponseWriter { return r.ResponseWriter }   // this line
+
+err := http.NewResponseController(w).Flush()   // not: w.(http.Flusher)
+```
+
+On Go 1.27.5 the server's own writer was an `http.Flusher`, and the wrapper was not. The controller returned
+`feature not supported` without `Unwrap`, and worked with it.
+
+* **Write `Unwrap` in every wrapper.** `http.ResponseController` follows it to the writer that can do the work.
+* **Call the controller in the handler, and check its error.** A type assertion does not look through
+  `Unwrap`: it gave `false` for both wrappers.
+* **Add a real `Flush` only where an older library asserts for it.** Do not claim a method that the inner
+  writer does not have: a caller that sees it will use it.
+* **Start `code` at 200.** A handler that only writes never calls `WriteHeader` on the wrapper, and the log
+  then shows 0.
+* **Test the whole chain**: send one flushed line through the real middleware, and read it before the handler
+  ends.
+
+Failure-mode check, for each wrapper: **what could the inner value do that this one cannot?**
+
 ## Every type's zero value is either valid or unreachable: a domain value is a defined type built by its constructor [R:a-zero-value-is-a-state]
+
+> Written down from Commits hugo 6f42cfbc; minio 0ba8c0a1; VictoriaMetrics de9481208; nats-server c9098475 -- read 2026-12-23, for what was added that day.
 
 In Go every variable starts at its type's zero value, and any package can write `T{}` for an
 exported struct. So each type either makes its zero value useful — `sync.Mutex`,
@@ -245,6 +352,10 @@ func (u UserID) String() string { return u.v }
   not "no time".
 * **Make the zero value safe where you can**: methods that work on a nil map field by
   allocating lazily, or document that only the constructor's result is valid.
+* **A nil map can be read and not written.** `m[k] = v` panics with "assignment to entry in nil map". So a map
+  field is made in the constructor, and a decoded or optional map is checked before the first write. hugo,
+  minio, VictoriaMetrics and NATS each shipped this. In NATS the map was nil because an earlier error had been
+  dropped.
 * **Compare times with `Equal`**, not `==`, which also compares location and monotonic reading.
 
 Failure-mode check, for every exported type: **what does `T{}` mean, and can a caller pass one
@@ -283,7 +394,49 @@ Failure-mode check: **what is the most memory that ten bytes from outside can ma
 The arithmetic is `[R:an-integer-conversion-wraps-silently]`. The Rust form is
 `[R:bytes-from-outside-never-reach-a-panic]`.
 
+## Return right after you write an error answer [R:an-error-answer-ends-the-handler]
+
+> Written down from Commits VictoriaMetrics fe022ed79; vault 512398206, 6c9d585fe; prometheus c20c88e0d, 68d0d3eee; caddy c35ba558; syncthing 4dfb9d7c; gitea b6f15c794; mattermost d2a9819b2, 9d06c9de9; go e64f7ef03f -- read 2026-12-23.
+
+`http.Error` writes the answer. It does not leave the handler.
+
+```go
+func remove(w http.ResponseWriter, r *http.Request) {
+    id := r.URL.Query().Get("id")
+    if id == "" {
+        http.Error(w, "id is required", http.StatusBadRequest)   // no return
+    }
+    deleteUser(id)
+    json.NewEncoder(w).Encode(map[string]string{"status": "deleted"})
+}
+```
+
+On Go 1.27.5 the client got status 400, and the body held both `id is required` and
+`{"status":"deleted"}`. The delete had run. The compiler and `go vet` said nothing.
+
+* **Let handlers return an error, and write it in one place.** Nobody can then write an error and go on:
+
+```go
+type Handler func(w http.ResponseWriter, r *http.Request) error
+
+func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+    if err := h(w, r); err != nil { writeError(w, err) }   // the only http.Error in the program
+}
+```
+
+* **Turn on `errcheck`**, which golangci-lint does by default. If such a handler calls `badRequest("id")`
+  and forgets the `return`, the lost error is reported.
+* **Forbid `http.Error` elsewhere** with `forbidigo`, once the program has that one place.
+* **The same holds for a helper that sets a field**, such as mattermost's `c.Err`. Setting it stops nothing.
+* **Test the refusal by its effect**: assert that the work did not happen, not only that the status is 400.
+
+Failure-mode check, for each line that writes an error: **what is the next line that runs?**
+
+An error that is lost, not answered twice, is `[R:every-error-is-checked-and-wrapped]`.
+
 ## An HTTP client has a timeout, a response body is always closed, and the status code is checked [R:an-http-call-has-a-timeout-and-closes-its-body]
+
+> Written down from Commits go 1179cfc9b4 -- read 2026-12-23, for what was added that day.
 
 ```go
 var client = &http.Client{Timeout: 10 * time.Second}   // one client, reused
@@ -301,8 +454,10 @@ if resp.StatusCode != http.StatusOK {
 * **No default client.** `http.Get`, `http.Post` and `http.DefaultClient` have no timeout.
   Build one `http.Client` with `Timeout`, reuse it (it pools connections), and pass a context
   for per-call deadlines (`[R:a-context-is-passed-and-honoured]`).
-* **Close every body**, on every path where `err == nil` — including error statuses. To reuse
-  the connection, read the body to the end before closing (`io.Copy(io.Discard, resp.Body)`).
+* **Close every body**, on every path where `err == nil` — including error statuses.
+  A connection is used again only when its body was read to the end. On Go 1.27 `Close` reads a rest of
+  up to 256 KB by itself (1179cfc9b4). Read it yourself (`io.Copy(io.Discard, resp.Body)`) where the rest
+  can be larger, or where the program is built with an older Go.
   `bodyclose` in golangci-lint reports a body never closed.
 * **A status code is not an error.** `client.Do` returns `err == nil` for a 404 or a 503; check
   the status before decoding, and bound what you read (`io.LimitReader`).
@@ -385,6 +540,8 @@ does not handle it?**
 
 ## A struct `encoding/json` filled in is not a validated value: missing fields are zero, and unknown ones are ignored [R:decoded-json-is-not-validated]
 
+> Written down from Commits gvisor ed38782b2; VictoriaMetrics baa1c24b3; gitea a25081f38 -- read 2026-12-23, for what was added that day.
+
 `encoding/json` fills in whatever it recognises and leaves everything else alone. A nil error
 means the JSON parsed; it does not mean the value is complete or correct.
 
@@ -406,6 +563,11 @@ req, err := in.parse()               // required fields, ranges, domain types
 * **Numbers into `any` become `float64`**, which loses integers above 2^53
   (`[R:a-number-is-not-an-integer]`); use `dec.UseNumber()`, or decode into typed fields.
   Money never passes through a float (`[R:money-is-not-a-float]`).
+* **`omitempty` leaves out a real zero.** `0`, `false` and `""` vanish from the output, and the reader cannot
+  tell them from "not set". Use it only where zero means nothing, or on a pointer. `json:"omitempty"`
+  without the comma gives the field the name `omitempty`, and `go vet` does not object.
+* **`Decode` reads one value and stops.** `{"a":1}{"a":2}` is no error. Call `dec.Token()` after it and expect
+  `io.EOF`. Of two equal keys the last one wins, also with no error.
 * **Bound the input** with `io.LimitReader` or `http.MaxBytesReader`.
 * **Wire structs and domain types are separate**: the struct mirrors the JSON; a `parse` method
   turns it into types that cannot hold the invalid states
@@ -461,6 +623,8 @@ about it?**
 
 ## Every error is checked, wrapped with `%w` and context, and matched with errors.Is or errors.As [R:every-error-is-checked-and-wrapped]
 
+> Written down from Commits cockroach 2c0f584e05; temporal de1164621; consul 11e7a0d54; minio dc888659; cilium 34c3f3aaf2; vault 912a9e06d -- read 2026-12-23, for what was added that day.
+
 ```go
 cfg, err := os.ReadFile(path)
 if err != nil {
@@ -469,8 +633,11 @@ if err != nil {
 ```
 
 * **Check every error.** `_ = f.Close()` and a call whose error result is never assigned are
-  both a decision to lose a failure; `errcheck` reports them. Where ignoring is genuinely right,
-  say why on that line.
+  both a decision to lose a failure. `errcheck` reports the second. It reports `_ =` only with
+  `check-blank: true`, which is off by default. Where ignoring is genuinely right, say why on that line.
+* **Assign to the `err` that is returned.** `:=` in an inner block or a closure makes a second `err`, and the
+  outer one stays `nil`. In cockroach a `sync.Once` lost a failed installation this way. Declare the other
+  results first and use `=`. `govet`'s `shadow` reports it. It is off by default.
 * **Wrap with context, using `%w`.** The message adds what this layer knows — the path, the ID,
   the operation — and `%w` keeps the original inside it. `%v` flattens it to text, and every
   `errors.Is` above that point stops matching.
@@ -491,6 +658,8 @@ the log line say which input, at which layer, caused it?**
 
 ## Every goroutine has an owner that waits for it and a signal that stops it [R:every-goroutine-has-a-way-to-stop]
 
+> Written down from Commits vault 3ba802d8d; minio 472c2d82; VictoriaMetrics 2655c02d5; etcd 625333c8b -- read 2026-12-23, for what was added that day.
+
 `go f()` returns nothing: no handle to wait on, no way to cancel, no error. Everything a
 goroutine needs to finish cleanly has to be given to it.
 
@@ -508,6 +677,9 @@ if err := g.Wait(); err != nil { ... }            // waits for all; first error 
 * **A signal stops it.** Every loop and every blocking send or receive also selects on
   `ctx.Done()` (`[R:a-context-is-passed-and-honoured]`). A goroutine blocked on a channel nobody
   will ever read is leaked for the life of the process.
+* **Call `wg.Add` before the `go` statement**, or use `wg.Go`. Inside the goroutine it can run after `Wait`,
+  which then returns early. After shutdown has begun, `Add` must not run at all: check a closed flag and call
+  `Add` under one lock. Vault, minio, etcd and VictoriaMetrics each repaired one of the two.
 * **A goroutine never waits for itself.** A worker that calls the `Stop` which waits for that worker
   never returns. NATS did this on one error path (0ec3ef3a). The worker reports the failure and
   returns, and its owner does the stopping.
@@ -599,13 +771,17 @@ what orders their accesses?**
 
 ## vet, staticcheck, errcheck and the race detector run in the gate: `go build` passing proves little [R:the-go-compiler-is-not-the-whole-checker]
 
+> Written down from Commits tools 749de1fc7 -- read 2026-12-23, for what was added that day.
+
 Go's compiler is deliberately small. It refuses an import or a local that nothing uses, and
 very little else; the checks that catch real defects live in separate tools, and none runs unless the gate
 runs it.
 
 * **`go vet ./...`** — printf verbs against their arguments, copied locks (`copylocks`), a
   `context.CancelFunc` never called (`lostcancel`), unreachable code, struct tags that do not
-  parse.
+  parse, `wg.Add` inside the new goroutine (`waitgroup`). `nilness` and `shadow` are not part of it: enable
+  them under `govet` in golangci-lint. From Go 1.28 it also reports a `bufio.Scanner` or `sql.Rows` loop
+  whose `Err` nobody reads (`[R:a-loop-that-ends-is-asked-why]`).
 * **`staticcheck`** and **`errcheck`** — through `golangci-lint`, whose defaults include both.
   Commit the configuration (`.golangci.yml`) so every machine and CI run the same set, and add
   the analyzers this set names: `exhaustive`, `gochecksumtype`, `bodyclose`, `noctx`,
@@ -655,4 +831,4 @@ directive to fix it.
 Failure-mode check, for every closure created in a loop: **which `go` version does this
 module's go.mod declare?**
 
-<!-- relearn:generated v0.1.0 sha256=86659d3aa68ef79c182872388f37fa6b0f421c0bd0a15c23bfe395bcc28d6216 rules=R:a-context-is-passed-and-honoured,R:a-failed-step-releases-what-came-before,R:a-nil-pointer-in-an-interface-is-not-nil,R:a-panic-stays-inside-its-package,R:a-pooled-buffer-is-not-yours-after-put,R:a-slice-shares-its-backing-array,R:a-zero-value-is-a-state,R:an-announced-length-is-a-claim,R:an-http-call-has-a-timeout-and-closes-its-body,R:an-integer-conversion-wraps-silently,R:an-iota-constant-is-not-a-closed-set,R:decoded-json-is-not-validated,R:defer-runs-when-the-function-returns,R:every-error-is-checked-and-wrapped,R:every-goroutine-has-a-way-to-stop,R:only-the-sender-closes-a-channel,R:shared-state-is-locked-or-owned,R:the-go-compiler-is-not-the-whole-checker,R:the-go-directive-decides-loop-semantics -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=4aec286da9515bd062fa73c25a19f0fd8efef7480c86dc2637f75f0cd81d75b8 rules=R:a-context-is-passed-and-honoured,R:a-failed-step-releases-what-came-before,R:a-loop-that-ends-is-asked-why,R:a-nil-pointer-in-an-interface-is-not-nil,R:a-panic-stays-inside-its-package,R:a-pooled-buffer-is-not-yours-after-put,R:a-second-try-needs-a-new-body,R:a-slice-shares-its-backing-array,R:a-wrapped-writer-keeps-its-abilities,R:a-zero-value-is-a-state,R:an-announced-length-is-a-claim,R:an-error-answer-ends-the-handler,R:an-http-call-has-a-timeout-and-closes-its-body,R:an-integer-conversion-wraps-silently,R:an-iota-constant-is-not-a-closed-set,R:decoded-json-is-not-validated,R:defer-runs-when-the-function-returns,R:every-error-is-checked-and-wrapped,R:every-goroutine-has-a-way-to-stop,R:only-the-sender-closes-a-channel,R:shared-state-is-locked-or-owned,R:the-go-compiler-is-not-the-whole-checker,R:the-go-directive-decides-loop-semantics -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -5,7 +5,7 @@ error_class = "Issuing a static credential -- an API key, a personal access toke
 home = { kind = "domain", name = "iam" }
 created = "2026-12-12"
 origin = "codified"
-source = "NIST SP 800-57 Part 1, Recommendation for Key Management (cryptoperiods); OWASP Secrets Management Cheat Sheet"
+source = "NIST SP 800-57 Part 1, Recommendation for Key Management (cryptoperiods); OWASP Secrets Management Cheat Sheet; extended from commits vaultwarden f1ff613; casdoor dc906f06; kratos e6af6db3; supabase auth cf74a14; cal.com 613e9f078, read 2026-12-23"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the IAM set. A credential that has never been rotated is one whose rotation has never been tested, and the first attempt then happens during an incident, under pressure, against a dependency map nobody wrote down -- which is why leaked keys stay valid for days after they are found."
 +++
@@ -28,6 +28,11 @@ on push, with push protection where the host offers it.
 Tokens issued to people follow the same shape: access tokens short (minutes), refresh tokens
 rotated on use and revocable server-side, and sessions ended on logout and on any password or
 authenticator change.
+
+* **End everything that the old password had opened**: other sessions, refresh tokens, "remember this
+  device" for the second factor, and reset links that are still in a mailbox. The same holds when the email
+  address changes. Vaultwarden, Casdoor, Kratos, Supabase Auth and Cal.com had each left one alive.
+* **A new reset link ends the older ones.**
 
 Failure-mode check: **if this credential leaked an hour ago, who would be paged, and how long until
 it stops working?**

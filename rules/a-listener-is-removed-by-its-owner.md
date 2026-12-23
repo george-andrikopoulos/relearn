@@ -5,6 +5,7 @@ error_class = "Adding event listeners, intervals, observers or subscriptions wit
 home = { kind = "domain", name = "javascript" }
 created = "2026-12-21"
 origin = "codified"
+source = "Commits undici 313f4e01; got 3cc40b5, 602b179; react-router 19e1f0f2; trpc d10c84f7 -- read 2026-12-23, for what was added that day"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the JavaScript set. On Node 24, `removeEventListener` with an equal but separate function left the first one attached, and aborting a signal removed the two added with it."
 +++
@@ -25,6 +26,10 @@ scope.abort();                                    // removes both
 
 * **Give each owner one `AbortController`**, and pass its signal to every `addEventListener` and
   `fetch`. Ending the owner is then one call, and a new listener cannot be forgotten.
+* **A short task on a long-lived signal removes its listener when it ends**, also when it succeeds. Each
+  request otherwise leaves one on the signal of the whole program. undici, got, React Router and tRPC had
+  this leak.
+* **Node's `emitter.on` ignores a `{ signal }`** and says nothing. `events.on` and `events.once` take one.
 * **Where there is no signal, keep the handle**: the same function for `removeEventListener`, the id
   for `clearInterval`, the observer for `disconnect()`.
 * **Return the clean-up from the set-up**, as an effect in a UI framework does, so that the two are

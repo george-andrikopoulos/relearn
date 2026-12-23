@@ -5,7 +5,7 @@ error_class = "Warming a JIT-compiled hot path on ordinary input alone, so an un
 home = { kind = "domain", name = "java" }
 created = "2026-09-18"
 origin = "codified"
-source = "Aleksey Shipilev, \"JVM Anatomy Quarks\", on profile pollution, inlining and deoptimisation; HotSpot's uncommon-trap mechanism"
+source = "Aleksey Shipilev, \"JVM Anatomy Quarks\", on profile pollution, inlining and deoptimisation; HotSpot's uncommon-trap mechanism; corrected 2026-12-23 on JDK 25, from one run of a path warmed with and without the unusual input"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-09-18 from a review of low-latency practice, and rehomed 2026-09-19 when the Java homing was examined. It was first written as low-latency doctrine carrying `applies_to = [\"java\"]`, on the reasoning that the error class is about a speculating runtime rather than a language's design discipline. That was wrong twice over. The test that settles it is whether the error class requires a latency requirement to exist or requires the JVM to exist: deoptimisation costs throughput as readily as latency and is invisible without a JIT, so the JIT is constitutive and the deadline is not. And the audience tag was doing no work the home does not already do -- `applies_to` decides whether a rule is emitted under a filter, never where it lands, so tagging a rule `java` creates no Java layer and never can. The practical difference is the whole point: `low-latency` is not a language, gets no globs, and is `OnRequest`, where `domain-java` attaches on reading any `.java` file."
 +++
@@ -38,8 +38,10 @@ worst latency lands on its least ordinary event, which is generally the event th
 * **Treat a lambda or a dynamic call site added to a hot path as a new profile**, to be earned again.
 * **Leave JFR on to record deoptimisations.** They are silent by default: nothing is logged, no metric
   moves, and the only trace is a latency outlier that looks like a collection pause or a scheduling
-  delay. `-XX:+PrintCompilation` and `-XX:+TraceDeoptimization` also say what happened, at more
-  overhead.
+  delay. `-XX:+PrintCompilation` also says what happened, at more overhead. So does
+  `-XX:+UnlockDiagnosticVMOptions -XX:+TraceDeoptimization`; without the first flag the JVM does not start.
+* **Expect the first unusual input to cost a thousand times the usual one.** A path of 100 ns took 178 µs on
+  its first negative number. Warmed with both kinds it took 2 µs.
 
 Failure-mode check: **what has the JIT assumed about this path, and what happens the first time one of
 those assumptions is false?** If nobody knows what was assumed, that is the finding. The assumptions

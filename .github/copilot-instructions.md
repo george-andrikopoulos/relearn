@@ -1430,7 +1430,7 @@ Failure-mode check, at creation: **did I choose this visibility, or accept it?**
 
 ## A bounds check counts only on the register the access uses [R:a-bounds-check-is-on-the-register-it-guards]
 
-> Written down from libbpf src/bpf_helpers.h, the comment on barrier_var, at master; Linux kernel documentation, BPF > eBPF verifier (register value tracking) -- read 2026-12-21. Not compiled or loaded on this machine.
+> Written down from libbpf src/bpf_helpers.h, the comment on barrier_var, at master; Linux kernel documentation, BPF > eBPF verifier (register value tracking) -- read 2026-12-21; compiled with clang 18 to 22 at -mcpu v2, v3 and v4 and loaded in virtual machines on kernels 5.10, 5.15, 6.1, 6.6, 6.12 and 7.0, 2026-12-23, which corrected the place of the barrier; extended from commits tetragon 7faff8272; falcosecurity/libs 00916225, read 2026-12-23.
 
 The verifier tracks bounds per register, not per C variable. The compiler is free to check one copy
 of a value and index with another, or to check the 32-bit value and index with its 64-bit
@@ -1438,19 +1438,25 @@ extension. The C is correct, but the verifier sees no bound on the register the 
 
 ```c
 __u32 i = e->slot;                /* from the event: unbounded */
+barrier_var(i);                   /* the compiler can no longer widen or split i after this */
 if (i >= MAX_SLOTS)
         return 0;
-barrier_var(i);                   /* the checked value is the one used below */
 struct slot *s = &slots[i];
 ```
 
 * **Check the bound immediately before the access, on the same variable.** Code between the two
   gives the compiler room to split them.
-* **Put `barrier_var(v)` between the check and the use** when the verifier still reports the
-  bound lost. It makes the compiler treat `v` as changed, so the check applies to the value used.
-* **Use a 64-bit type for an index.** Mixing widths is the case the libbpf comment names.
+* **Put `barrier_var(v)` before the check**, when the verifier still reports the bound lost. After the check
+  it does harm to a 32-bit value: the compiler must widen `v` again, and the two shifts that do so lose
+  the bound. With `-mcpu=v2`, the default of clang 18 and 19, all six kernels tried refused that form
+  (`unbounded memory access`). With the barrier first, all six accepted it.
+* **Use a 64-bit type for an index.** Mixing widths is the case the libbpf comment names. The barrier then
+  works in either place.
+* **Name `-mcpu` in the build.** The default is v3 from clang 20, and the same source gives other code.
 * **Mask with `& (N - 1)` where `N` is a power of two.** A mask bounds the value in the same
   instruction that produces it.
+* **Where the compiler drops your mask, write it in inline assembly**, on the line before the access. It had
+  proved the mask useless from facts the verifier does not have. Tetragon had to do this (7faff8272).
 * **Re-run the load after every clang upgrade**, because the same source can compile differently.
 
 Failure-mode check: **is the bounds check on the very register the access uses, or on a copy the
@@ -1460,7 +1466,7 @@ How to find which register lost its bound is `[R:a-verifier-rejection-is-read-at
 
 ## A BPF loader holds CAP_BPF and the one capability its program type needs, never root [R:a-bpf-loader-holds-cap-bpf-not-root]
 
-> Written down from Linux kernel kernel/bpf/syscall.c at master (bpf_token_capable checks for CAP_BPF, CAP_NET_ADMIN on networking program types, CAP_PERFMON on tracing types); include/uapi/linux/capability.h; LWN 965141, BPF token merged in the 6.9 merge window after the 6.8 attempt was reverted -- read 2026-12-21. The sysctl, the config and the capability numbers were read on this machine; no capability was granted.
+> Written down from Linux kernel kernel/bpf/syscall.c at master (bpf_token_capable checks for CAP_BPF, CAP_NET_ADMIN on networking program types, CAP_PERFMON on tracing types); include/uapi/linux/capability.h; LWN 965141, BPF token merged in the 6.9 merge window after the 6.8 attempt was reverted -- read 2026-12-21. The sysctl, the config and the capability numbers were read on this machine; no capability was granted; run as uid 1000 in virtual machines on kernels 6.1 and 7.0, 2026-12-23; extended from commits beyla 1d150a30, read 2026-12-23.
 
 Since 5.8, loading a BPF program needs `CAP_BPF`, plus `CAP_PERFMON` for tracing or `CAP_NET_ADMIN`
 for networking. Root grants those and everything else. A tracing program can read any kernel memory,
@@ -1475,6 +1481,9 @@ CapabilityBoundingSet=CAP_BPF CAP_PERFMON
 
 * **Grant `CAP_BPF` with `CAP_PERFMON` for tracing, or with `CAP_NET_ADMIN` for networking.** Grant
   neither `CAP_SYS_ADMIN` nor root.
+* **Give the loader read access to tracefs if it attaches to `tracepoint/...`.** The attach reads the event's
+  id from a file there, and the default is root only. `raw_tp`, `tp_btf`, fentry and kprobe attached
+  with the two capabilities alone.
 * **Treat that grant as read access to all kernel memory.** `bpf_probe_read_kernel` reads any
   address, so review the loader as you would a root process.
 * **Grant nothing to a container that it can use on the host.** BPF has no namespace: a program
@@ -1549,7 +1558,7 @@ The general form is `[R:verify-through-production-path]`, and the same argument 
 
 ## A record that crosses between a BPF program and user space is defined once, for both sides [R:a-bpf-record-is-defined-once]
 
-> Written down from aya-rs/aya-template at main: the {{project-name}}-common crate (#![no_std], #[repr(C)], unsafe impl aya::Pod behind the user feature) shared by the -ebpf and user crates -- read 2026-12-21. Not built: the BPF target needs bpf-linker, absent on this machine; extended from commits bcc d3b8def9, c2d8f9b4; tetragon d86c94244, read 2026-12-23.
+> Written down from aya-rs/aya-template at main: the {{project-name}}-common crate (#![no_std], #[repr(C)], unsafe impl aya::Pod behind the user feature) shared by the -ebpf and user crates -- read 2026-12-21. Not built: the BPF target needs bpf-linker, absent on this machine; extended from commits bcc d3b8def9, c2d8f9b4; tetragon d86c94244, read 2026-12-23; the padding claims run in virtual machines on kernels 5.10, 5.15, 6.1, 6.6, 6.12 and 7.0, 2026-12-23.
 
 The kernel hands user space a byte array, and nothing checks it against the struct the reader uses.
 Two copies of one struct can drift with no build error, and the reader then decodes garbage.
@@ -1575,6 +1584,9 @@ unsafe impl aya::Pod for ExecEvent {}
 * **Use fixed-width fields only.** A `long` is 64 bits in BPF and can be 32 bits in user space.
 * **Write padding as named fields, and zero them in the program.** A padding byte left unwritten
   sends kernel stack contents to user space.
+* **Do not wait for the verifier to find a hole.** Up to 6.1 it refused a record with unwritten padding
+  (`invalid indirect read from stack`). From 6.6 it accepts one from a privileged loader, and on 7.0 the
+  padding held bytes of a kernel address.
 * **Start with `struct ... val = {};` and read text with `bpf_probe_read_kernel_str`.** The plain helper
   copies the full length, past the end of a short string. Two bcc tools sent kernel pointers to user
   space this way, one for each reason.
@@ -1735,7 +1747,7 @@ That the load is tried on those kernels is `[R:a-bpf-program-loads-on-every-kern
 
 ## A kprobe attaches to a symbol the compiler chose, so prefer a tracepoint or fentry, and check the target [R:a-kprobe-names-a-symbol-the-compiler-chose]
 
-> Written down from Linux kernel documentation, Trace > Kernel Probes (Kprobes) and BPF > BPF Type Format (BTF); /proc/kallsyms and /sys/kernel/btf/vmlinux of the running kernel -- read and counted 2026-12-21. Nothing was attached.
+> Written down from Linux kernel documentation, Trace > Kernel Probes (Kprobes) and BPF > BPF Type Format (BTF); /proc/kallsyms and /sys/kernel/btf/vmlinux of the running kernel -- read and counted 2026-12-21. On kernel 6.1 in a virtual machine a kprobe on a bare name with only an .isra.0 form failed with No such file or directory, and one on the suffixed name attached, 2026-12-23.
 
 A kprobe names a symbol, and the compiler decides the symbols. It can rename a function with a
 `.isra.0` or `.constprop.0` suffix, inline it into some callers, or drop it. A tracepoint is placed
@@ -1763,6 +1775,45 @@ Failure-mode check: **if the compiler inlines this function into one more caller
 arriving, and what would tell you?**
 
 Its cost on a hot path is `[R:a-probe-runs-on-the-core-it-traces]`.
+
+## A per-CPU map keeps other CPUs out, and does not keep out another program on the same CPU [R:a-per-cpu-buffer-has-one-user-at-a-time]
+
+> Written down from Commits falcosecurity/libs 4bbd7852, a3b62311, c8036ab2; tetragon 75469da95, 3653256d4; tracee 35bd8c1b; opentelemetry-ebpf-profiler 83655bb; kernel/trace/bpf_trace.c in the 7.0 source -- read 2026-12-23. Reproduced the same day in virtual machines on kernels 6.1, 6.6, 6.12 and 7.0.0-56 with clang 21.1.8.
+
+A program too big for its 512-byte stack builds its event in a per-CPU map. That is safe from the other
+CPUs. A task switch or an interrupt can still start another program on this CPU, and it gets the same slot.
+
+```c
+struct buf *b = bpf_map_lookup_elem(&scratch, &zero);   /* PERCPU_ARRAY, shared by two programs */
+b->tid = tid;
+/* ... a long build; another program may run here ... */
+if (b->tid != tid)                                      /* it did: the record is now a mixture */
+        __sync_fetch_and_add(&torn, 1);
+```
+
+```text
+two fentry programs, four threads on one CPU, a build made long on purpose, kernel 7.0.0-56:
+default (lazy) preemption   10005 runs     41 records overwritten   1265 per-CPU increments lost
+preempt=full                 6682 runs    455 records overwritten   3272 per-CPU increments lost
+the same with one program: 0 overwritten, but 100405 runs skipped by the kernel's recursion guard
+```
+
+* **Give each program its own scratch map**, unless its hooks run with preemption off and no interrupt
+  uses the buffer. fentry, fexit and LSM programs stop only migration to another CPU. In the same test two
+  kprobes and two syscall raw tracepoints did not collide.
+* **Claim the buffer, and test the claim before you send.** Write an owner id first. If it changed, drop the
+  record and count it (`[R:a-dropped-event-is-counted]`). Falco does this.
+* **Take a free slot from a small pool, or key a hash map by thread, CPU and interrupt level**, when a
+  dropped event is not acceptable. The thread id alone is not enough: every idle task has pid 0.
+* **Claim with one atomic instruction.** A read followed by a write lets two programs take one slot.
+* **Use `__sync_fetch_and_add` on a per-CPU counter too**, if two programs or an interrupt add to it.
+* **Read `recursion_misses` in `bpftool prog show`.** The kernel does not start a tracing program that is
+  already running on this CPU. That event is lost, and no counter of yours sees it.
+
+Failure-mode check: **if this program stops half way and another one runs on this CPU, which bytes of its
+record are still its own?**
+
+A counter shared between CPUs is `[R:a-shared-bpf-counter-is-per-cpu-or-atomic]`.
 
 ## A tracing program runs on the core where its event fires, so an isolated core pays for it [R:a-probe-runs-on-the-core-it-traces]
 
@@ -1799,7 +1850,7 @@ path is already `[R:no-syscall-on-a-bounded-path]`. A probe makes it cost more.
 
 ## A counter that every CPU writes is per-CPU, or updated atomically [R:a-shared-bpf-counter-is-per-cpu-or-atomic]
 
-> Written down from Linux kernel documentation, BPF > BPF_MAP_TYPE_ARRAY and BPF_MAP_TYPE_PERCPU_ARRAY, Usage > Concurrency and Examples > Userspace -- read 2026-12-21. The CPU masks were read on this machine; nothing was loaded.
+> Written down from Linux kernel documentation, BPF > BPF_MAP_TYPE_ARRAY and BPF_MAP_TYPE_PERCPU_ARRAY, Usage > Concurrency and Examples > Userspace -- read 2026-12-21. The CPU masks were read on this machine; nothing was loaded; run in virtual machines on kernels 6.1 and 7.0, 2026-12-23: four threads made 4,000,000 plain increments and the count read 3,024,610 on 7.0; the atomic and the per-CPU form were exact.
 
 The same program runs on every CPU at once. A shared map value is one memory location, and `*n +=
 1` is a load and a store, so two CPUs that interleave lose an increment.
@@ -1813,12 +1864,15 @@ if (n)
 /* PERCPU_ARRAY: one slot per CPU, summed in user space */
 ```
 
-* **Count hot events in a per-CPU map.** Each CPU writes its own slot, so there is no lost update
-  and no line bouncing between cores.
+* **Count hot events in a per-CPU map.** Each CPU writes its own slot, so no other CPU can
+  lose an update of yours, and no line bounces between cores. Another program on the same CPU still can:
+  `[R:a-per-cpu-buffer-has-one-user-at-a-time]`.
 * **Use `__sync_fetch_and_add` for a shared value** that must stay a single number. Every CPU
   then contends for that one cache line.
 * **Read a per-CPU value with a buffer for every possible CPU, not every online one.** Size it
   with `libbpf_num_possible_cpus()`. Each element is aligned to 8 bytes.
+* **Look up with `bpf_map__lookup_elem`, which takes the size of your buffer.** With a buffer for the online
+  CPUs only, it returned -22. `bpf_map_lookup_elem` has no size to check and writes past the end.
 * **Test on a host where `possible` and `online` differ**, such as a VM with hotplug slots. Where
   they match, a buffer sized by online CPUs passes the test.
 * **Sum the slots in user space, and read the sum as approximate.** The slots are not read at one
@@ -1892,6 +1946,8 @@ The commonest cause found this way is `[R:a-bounds-check-is-on-the-register-it-g
 
 ## A context is the first parameter of every call that can block, is never stored, and is honoured [R:a-context-is-passed-and-honoured]
 
+> Written down from Commits argo-cd 773bd3ecb; tailscale f29f127a; thanos 9b5f1fe5; containerd 0bc9f7b54, b550526cc; minio b1c849be -- read 2026-12-23, for what was added that day.
+
 A `context.Context` carries a deadline and a cancellation signal down a call chain. It works
 only if every function on the way passes it on and every blocking call watches it.
 
@@ -1916,6 +1972,10 @@ func (s *Store) Load(ctx context.Context, id UserID) (User, error) {
   `context.WithTimeout(context.WithoutCancel(ctx), cleanupLimit)`. containerd's garbage collector
   had the first half only. One call that never returned held its lock for four and a half hours
   (a9d5caf7f).
+* **Work that others will use does not take one caller's context.** That is a shared fetch, a cache fill, an
+  unlock, or a connection that lives on after the handler. When the first caller leaves, all the others
+  get `context canceled`. Argo CD cancelled a git fetch that several requests waited for, and minio could not
+  release a lock. Give such work `WithoutCancel` and a limit of its own.
 * **Never store a context in a struct** — the `context` package documentation says so — because
   a stored context outlives the call it described.
 * **Always call the cancel function**, usually by `defer cancel()`; `go vet`'s `lostcancel`
@@ -1973,6 +2033,41 @@ who can still close it?**
 `[R:defer-runs-when-the-function-returns]` is the case where the function keeps the thing to itself.
 `[R:init-unwinds-in-reverse-what-it-did]` is the kernel-module form.
 
+## After a Scan or Next loop, ask for its error [R:a-loop-that-ends-is-asked-why]
+
+> Written down from Commits minikube 5dd0f26cd; cockroach 3941342566; istio 650bdccf; containerd 6e638ad27; moby 745ed9686b; gitea 0e183d81f, c453d09c3; cilium e5400d7b42; pgx 5048785; tools 85bb37444, 749de1fc7 -- read 2026-12-23.
+
+`Scan` and `Next` return `false` for two reasons: the data ended, or something broke. Only `Err` knows
+which.
+
+```go
+s := bufio.NewScanner(r)
+s.Buffer(nil, 1<<20)                       // the longest line you accept: the default is 64 KB
+for s.Scan() {
+    use(s.Text())
+}
+if err := s.Err(); err != nil {            // after the loop, not in it
+    return fmt.Errorf("read rules: %w", err)
+}
+```
+
+On Go 1.27.5, three lines with 70,000 bytes in the second gave a loop of one turn and no message. `Err` said
+`bufio.Scanner: token too long`.
+
+* **Call `Err` after the loop.** `Scan` is true only while nothing is wrong, so inside the loop there is
+  nothing to see. moby and containerd had it there.
+* **Set the line limit yourself**, or read with `bufio.Reader`, when a stranger or a tool writes the lines.
+* **Do the same for `sql.Rows`**: `rows.Err()` after `rows.Next()`. A connection that drops half way ends the
+  loop early.
+* **When the loop checks something, treat an error as a refusal.** The part you did not read is not approved.
+* **Let a tool find it.** `rowserrcheck` in golangci-lint covers `sql.Rows`. For the scanner, run the
+  `scannererr` analyzer from `golang.org/x/tools`. Go 1.28 puts it and `sqlrowserr` in `go vet`. Go 1.27 does
+  not have them.
+
+Failure-mode check, for each loop over input: **if the source breaks in the middle, which line finds out?**
+
+A reader cut off by `io.LimitReader` ends with no error at all: `[R:decoded-json-is-not-validated]`.
+
 ## An interface holding a nil pointer is not nil: return a literal nil, never a typed one [R:a-nil-pointer-in-an-interface-is-not-nil]
 
 An interface value is a (type, value) pair. It equals `nil` only when both halves are empty. A
@@ -2000,8 +2095,9 @@ func check() error {
 * **A nil check on an interface does not check what it holds.** Where nil pointers can arrive,
   the method must handle a nil receiver or the constructor must refuse them.
 
-`nilness` (in `go vet`'s extended set) and staticcheck's `SA4023` report comparisons that can
-never be true for this reason.
+staticcheck's `SA4023` reports a comparison that can have only one answer for this reason, also through a
+function that never returns a real nil. `nilness` reports it within one function. It is not in `go vet`:
+enable it under `govet` in golangci-lint.
 
 Failure-mode check, for every function returning an interface: **on the success path, is the
 value returned the literal `nil`?**
@@ -2067,6 +2163,36 @@ Failure-mode check: **after this `Put`, which slice, goroutine or caller can sti
 Why a slice still reaches it is `[R:a-slice-shares-its-backing-array]`. In Rust the borrow checker refuses
 this.
 
+## Rebuild the request body before each retry [R:a-second-try-needs-a-new-body]
+
+> Written down from Commits rclone 9dfc34699, 4af0c1d90; cockroach 7ade4de6cb; tidb e2d3047ca, d6ef1c722; caddy a5e7c6e2, d52d0971; traefik 3f044c48; go b69f50faef -- read 2026-12-23.
+
+A body is a reader, and a reader is used up. The first attempt reads it to the end.
+
+```go
+body := strings.NewReader("order 8")
+for range 2 {
+    req, _ := http.NewRequest("POST", url, body)
+    client.Do(req)                               // the server received "order 8", then ""
+}
+```
+
+Both calls returned no error on Go 1.27.5. When the same `*http.Request` was sent again on a new connection,
+it failed with `http: ContentLength=7 with Body length 0`. On a kept connection it worked, because the
+transport called `GetBody` itself. So a test against a local server may not find this.
+
+* **Build the request inside the loop**, from bytes or from a function that opens the source again.
+* **Or ask for a new body before each try**: `req.Body, err = req.GetBody()`. `http.NewRequest` sets `GetBody`
+  only for `*bytes.Reader`, `*bytes.Buffer` and `*strings.Reader`. For another reader it is nil: set it.
+* **In a proxy, decide before the first byte.** To retry, you must keep the body, and that needs a limit. If
+  it is too large to keep, do not retry.
+* **Close the answer of the failed attempt**, or its connection is lost.
+* **Test it with a server that closes the connection after the first request**, and compare what it received.
+
+Failure-mode check, for each retry: **who read this body before, and what puts it back to the start?**
+
+Whether the request may be sent twice at all is `[R:a-retried-request-acts-once]`.
+
 ## A slice is a view onto a shared array: `append` may or may not copy, so clone when ownership changes [R:a-slice-shares-its-backing-array]
 
 A slice is a pointer, a length and a capacity over an underlying array. Slicing shares the
@@ -2102,7 +2228,42 @@ b = append(b, 99)   // capacity remains: writes a[2]; a changes too
 Failure-mode check, for every slice that crosses a function boundary or is appended to: **who
 else holds this backing array, and would they see this write?**
 
+## Give a wrapped ResponseWriter an Unwrap method [R:a-wrapped-writer-keeps-its-abilities]
+
+> Written down from Commits traefik 98720726; tailscale 523b626a; gin d75fcd4; mattermost 07d63e7f8 -- read 2026-12-23.
+
+An embedded interface passes on only its own methods. `http.ResponseWriter` has three, and `Flush` and
+`Hijack` are not among them.
+
+```go
+type recorder struct {
+    http.ResponseWriter
+    code int
+}
+func (r *recorder) WriteHeader(code int) { r.code = code; r.ResponseWriter.WriteHeader(code) }
+func (r *recorder) Unwrap() http.ResponseWriter { return r.ResponseWriter }   // this line
+
+err := http.NewResponseController(w).Flush()   // not: w.(http.Flusher)
+```
+
+On Go 1.27.5 the server's own writer was an `http.Flusher`, and the wrapper was not. The controller returned
+`feature not supported` without `Unwrap`, and worked with it.
+
+* **Write `Unwrap` in every wrapper.** `http.ResponseController` follows it to the writer that can do the work.
+* **Call the controller in the handler, and check its error.** A type assertion does not look through
+  `Unwrap`: it gave `false` for both wrappers.
+* **Add a real `Flush` only where an older library asserts for it.** Do not claim a method that the inner
+  writer does not have: a caller that sees it will use it.
+* **Start `code` at 200.** A handler that only writes never calls `WriteHeader` on the wrapper, and the log
+  then shows 0.
+* **Test the whole chain**: send one flushed line through the real middleware, and read it before the handler
+  ends.
+
+Failure-mode check, for each wrapper: **what could the inner value do that this one cannot?**
+
 ## Every type's zero value is either valid or unreachable: a domain value is a defined type built by its constructor [R:a-zero-value-is-a-state]
+
+> Written down from Commits hugo 6f42cfbc; minio 0ba8c0a1; VictoriaMetrics de9481208; nats-server c9098475 -- read 2026-12-23, for what was added that day.
 
 In Go every variable starts at its type's zero value, and any package can write `T{}` for an
 exported struct. So each type either makes its zero value useful — `sync.Mutex`,
@@ -2130,6 +2291,10 @@ func (u UserID) String() string { return u.v }
   not "no time".
 * **Make the zero value safe where you can**: methods that work on a nil map field by
   allocating lazily, or document that only the constructor's result is valid.
+* **A nil map can be read and not written.** `m[k] = v` panics with "assignment to entry in nil map". So a map
+  field is made in the constructor, and a decoded or optional map is checked before the first write. hugo,
+  minio, VictoriaMetrics and NATS each shipped this. In NATS the map was nil because an earlier error had been
+  dropped.
 * **Compare times with `Equal`**, not `==`, which also compares location and monotonic reading.
 
 Failure-mode check, for every exported type: **what does `T{}` mean, and can a caller pass one
@@ -2168,7 +2333,49 @@ Failure-mode check: **what is the most memory that ten bytes from outside can ma
 The arithmetic is `[R:an-integer-conversion-wraps-silently]`. The Rust form is
 `[R:bytes-from-outside-never-reach-a-panic]`.
 
+## Return right after you write an error answer [R:an-error-answer-ends-the-handler]
+
+> Written down from Commits VictoriaMetrics fe022ed79; vault 512398206, 6c9d585fe; prometheus c20c88e0d, 68d0d3eee; caddy c35ba558; syncthing 4dfb9d7c; gitea b6f15c794; mattermost d2a9819b2, 9d06c9de9; go e64f7ef03f -- read 2026-12-23.
+
+`http.Error` writes the answer. It does not leave the handler.
+
+```go
+func remove(w http.ResponseWriter, r *http.Request) {
+    id := r.URL.Query().Get("id")
+    if id == "" {
+        http.Error(w, "id is required", http.StatusBadRequest)   // no return
+    }
+    deleteUser(id)
+    json.NewEncoder(w).Encode(map[string]string{"status": "deleted"})
+}
+```
+
+On Go 1.27.5 the client got status 400, and the body held both `id is required` and
+`{"status":"deleted"}`. The delete had run. The compiler and `go vet` said nothing.
+
+* **Let handlers return an error, and write it in one place.** Nobody can then write an error and go on:
+
+```go
+type Handler func(w http.ResponseWriter, r *http.Request) error
+
+func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+    if err := h(w, r); err != nil { writeError(w, err) }   // the only http.Error in the program
+}
+```
+
+* **Turn on `errcheck`**, which golangci-lint does by default. If such a handler calls `badRequest("id")`
+  and forgets the `return`, the lost error is reported.
+* **Forbid `http.Error` elsewhere** with `forbidigo`, once the program has that one place.
+* **The same holds for a helper that sets a field**, such as mattermost's `c.Err`. Setting it stops nothing.
+* **Test the refusal by its effect**: assert that the work did not happen, not only that the status is 400.
+
+Failure-mode check, for each line that writes an error: **what is the next line that runs?**
+
+An error that is lost, not answered twice, is `[R:every-error-is-checked-and-wrapped]`.
+
 ## An HTTP client has a timeout, a response body is always closed, and the status code is checked [R:an-http-call-has-a-timeout-and-closes-its-body]
+
+> Written down from Commits go 1179cfc9b4 -- read 2026-12-23, for what was added that day.
 
 ```go
 var client = &http.Client{Timeout: 10 * time.Second}   // one client, reused
@@ -2186,8 +2393,10 @@ if resp.StatusCode != http.StatusOK {
 * **No default client.** `http.Get`, `http.Post` and `http.DefaultClient` have no timeout.
   Build one `http.Client` with `Timeout`, reuse it (it pools connections), and pass a context
   for per-call deadlines (`[R:a-context-is-passed-and-honoured]`).
-* **Close every body**, on every path where `err == nil` — including error statuses. To reuse
-  the connection, read the body to the end before closing (`io.Copy(io.Discard, resp.Body)`).
+* **Close every body**, on every path where `err == nil` — including error statuses.
+  A connection is used again only when its body was read to the end. On Go 1.27 `Close` reads a rest of
+  up to 256 KB by itself (1179cfc9b4). Read it yourself (`io.Copy(io.Discard, resp.Body)`) where the rest
+  can be larger, or where the program is built with an older Go.
   `bodyclose` in golangci-lint reports a body never closed.
 * **A status code is not an error.** `client.Do` returns `err == nil` for a 404 or a 503; check
   the status before decoding, and bound what you read (`io.LimitReader`).
@@ -2270,6 +2479,8 @@ does not handle it?**
 
 ## A struct `encoding/json` filled in is not a validated value: missing fields are zero, and unknown ones are ignored [R:decoded-json-is-not-validated]
 
+> Written down from Commits gvisor ed38782b2; VictoriaMetrics baa1c24b3; gitea a25081f38 -- read 2026-12-23, for what was added that day.
+
 `encoding/json` fills in whatever it recognises and leaves everything else alone. A nil error
 means the JSON parsed; it does not mean the value is complete or correct.
 
@@ -2291,6 +2502,11 @@ req, err := in.parse()               // required fields, ranges, domain types
 * **Numbers into `any` become `float64`**, which loses integers above 2^53
   (`[R:a-number-is-not-an-integer]`); use `dec.UseNumber()`, or decode into typed fields.
   Money never passes through a float (`[R:money-is-not-a-float]`).
+* **`omitempty` leaves out a real zero.** `0`, `false` and `""` vanish from the output, and the reader cannot
+  tell them from "not set". Use it only where zero means nothing, or on a pointer. `json:"omitempty"`
+  without the comma gives the field the name `omitempty`, and `go vet` does not object.
+* **`Decode` reads one value and stops.** `{"a":1}{"a":2}` is no error. Call `dec.Token()` after it and expect
+  `io.EOF`. Of two equal keys the last one wins, also with no error.
 * **Bound the input** with `io.LimitReader` or `http.MaxBytesReader`.
 * **Wire structs and domain types are separate**: the struct mirrors the JSON; a `parse` method
   turns it into types that cannot hold the invalid states
@@ -2346,6 +2562,8 @@ about it?**
 
 ## Every error is checked, wrapped with `%w` and context, and matched with errors.Is or errors.As [R:every-error-is-checked-and-wrapped]
 
+> Written down from Commits cockroach 2c0f584e05; temporal de1164621; consul 11e7a0d54; minio dc888659; cilium 34c3f3aaf2; vault 912a9e06d -- read 2026-12-23, for what was added that day.
+
 ```go
 cfg, err := os.ReadFile(path)
 if err != nil {
@@ -2354,8 +2572,11 @@ if err != nil {
 ```
 
 * **Check every error.** `_ = f.Close()` and a call whose error result is never assigned are
-  both a decision to lose a failure; `errcheck` reports them. Where ignoring is genuinely right,
-  say why on that line.
+  both a decision to lose a failure. `errcheck` reports the second. It reports `_ =` only with
+  `check-blank: true`, which is off by default. Where ignoring is genuinely right, say why on that line.
+* **Assign to the `err` that is returned.** `:=` in an inner block or a closure makes a second `err`, and the
+  outer one stays `nil`. In cockroach a `sync.Once` lost a failed installation this way. Declare the other
+  results first and use `=`. `govet`'s `shadow` reports it. It is off by default.
 * **Wrap with context, using `%w`.** The message adds what this layer knows — the path, the ID,
   the operation — and `%w` keeps the original inside it. `%v` flattens it to text, and every
   `errors.Is` above that point stops matching.
@@ -2376,6 +2597,8 @@ the log line say which input, at which layer, caused it?**
 
 ## Every goroutine has an owner that waits for it and a signal that stops it [R:every-goroutine-has-a-way-to-stop]
 
+> Written down from Commits vault 3ba802d8d; minio 472c2d82; VictoriaMetrics 2655c02d5; etcd 625333c8b -- read 2026-12-23, for what was added that day.
+
 `go f()` returns nothing: no handle to wait on, no way to cancel, no error. Everything a
 goroutine needs to finish cleanly has to be given to it.
 
@@ -2393,6 +2616,9 @@ if err := g.Wait(); err != nil { ... }            // waits for all; first error 
 * **A signal stops it.** Every loop and every blocking send or receive also selects on
   `ctx.Done()` (`[R:a-context-is-passed-and-honoured]`). A goroutine blocked on a channel nobody
   will ever read is leaked for the life of the process.
+* **Call `wg.Add` before the `go` statement**, or use `wg.Go`. Inside the goroutine it can run after `Wait`,
+  which then returns early. After shutdown has begun, `Add` must not run at all: check a closed flag and call
+  `Add` under one lock. Vault, minio, etcd and VictoriaMetrics each repaired one of the two.
 * **A goroutine never waits for itself.** A worker that calls the `Stop` which waits for that worker
   never returns. NATS did this on one error path (0ec3ef3a). The worker reports the failure and
   returns, and its owner does the stopping.
@@ -2484,13 +2710,17 @@ what orders their accesses?**
 
 ## vet, staticcheck, errcheck and the race detector run in the gate: `go build` passing proves little [R:the-go-compiler-is-not-the-whole-checker]
 
+> Written down from Commits tools 749de1fc7 -- read 2026-12-23, for what was added that day.
+
 Go's compiler is deliberately small. It refuses an import or a local that nothing uses, and
 very little else; the checks that catch real defects live in separate tools, and none runs unless the gate
 runs it.
 
 * **`go vet ./...`** — printf verbs against their arguments, copied locks (`copylocks`), a
   `context.CancelFunc` never called (`lostcancel`), unreachable code, struct tags that do not
-  parse.
+  parse, `wg.Add` inside the new goroutine (`waitgroup`). `nilness` and `shadow` are not part of it: enable
+  them under `govet` in golangci-lint. From Go 1.28 it also reports a `bufio.Scanner` or `sql.Rows` loop
+  whose `Err` nobody reads (`[R:a-loop-that-ends-is-asked-why]`).
 * **`staticcheck`** and **`errcheck`** — through `golangci-lint`, whose defaults include both.
   Commit the configuration (`.golangci.yml`) so every machine and CI run the same set, and add
   the analyzers this set names: `exhaustive`, `gochecksumtype`, `bodyclose`, `noctx`,
@@ -2542,7 +2772,7 @@ module's go.mod declare?**
 
 ## What can be clicked is a button, a link or an input, never a div with a handler [R:a-control-is-a-native-element]
 
-> Written down from Commits govuk-frontend 904cbcd03; base-ui 01ba3f56, 63be369c -- read 2026-12-23, for what was added that day.
+> Written down from Commits govuk-frontend 904cbcd03; base-ui 01ba3f56, 63be369c -- read 2026-12-23, for what was added that day; extended from commits next.js 7d4d709587, 1a3f950777; react-router 97c02f1c; react-spectrum 3ee3fd8dd; directus a7c16ca97, read 2026-12-23.
 
 ```html
 <button type="button" class="quiet">Cancel</button>   <!-- does something here -->
@@ -2554,6 +2784,9 @@ look in high-contrast mode. `role="button"` brings only the announcement, which 
 
 * **A button acts and a link goes.** If it can be opened in a new tab, it is an `<a href>`. A link with no
   `href`, or with `href="#"`, is a button in disguise.
+* **A script that handles a link leaves the other clicks alone.** Return early if `ctrlKey`, `metaKey`,
+  `shiftKey` or `altKey` is set, if `button` is not 0, or if the link has a `target`. Otherwise Ctrl+click
+  opens no new tab. Next.js, React Router, React Spectrum and Directus each had to add a part of this.
 * **Write the type on every button.** Inside a form the default is `submit`, so "Cancel" saves.
 * **Use what the browser has**: `<details>` to unfold, `<dialog>` for a dialog, `<select>`, and
   `<input type="date">`. Each is hard to rebuild completely.
@@ -2700,6 +2933,34 @@ Failure-mode check: **if an attacker could add one tag to this page, what would 
 Failure-mode check, for one cell in the middle: **read alone, does it still say which row and column it
 belongs to?**
 
+## An id names one element, and every reference to it finds that element [R:an-id-names-one-element-that-exists]
+
+> Written down from Commits base-ui d6ffbb02e; radix primitives c5cb4274, 4fcd7a77, 63eab8e4, e6d30467; material-ui 0221d1785; govuk-frontend acdaa1f1b; gitea 4ea8f33ae; bootstrap b0cc69c62 -- read 2026-12-23.
+
+A reference by `id` is a pointer. HTML reports neither a second target nor a missing one.
+
+```html
+<label for="email">Work</label>    <input id="email">
+<label for="email">Private</label> <input id="email">   <!-- a click on "Private" goes to the first -->
+
+<input id="phone" aria-describedby="phone-error">        <!-- no such element: nothing is read out -->
+```
+
+* **Make the `id` from something unique**: the record's key, or the framework's own function, such as
+  `useId` in React. A component that writes `id="email"` can be used only once in a page.
+* **Render the reference and its target together.** When the error text goes away, the `aria-describedby`
+  goes too.
+* **Set `aria-controls` and `aria-labelledby` only while the target is in the page.** A closed dialog that is
+  not rendered has no `id` to point to. Radix and Base UI both had this one.
+* **Copying a template copies its `id`s.** Give each copy new ones.
+* **An `id` does not cross a shadow root.** Keep the label and the field on one side.
+* **Check it with a tool.** `html-validate` has `no-dup-id` and `no-missing-references`. axe has
+  `aria-valid-attr-value`, and it sees what a script has rendered.
+
+Failure-mode check: **if this component is in the page twice, whose label is it?**
+
+Names for fields are `[R:every-field-has-a-label]`.
+
 ## Every image has an alt text for its purpose, or an empty one, and states its size [R:an-image-says-what-it-is-for]
 
 ```html
@@ -2838,24 +3099,30 @@ Failure-mode check, for each new rule: **what must the next person write to over
 
 > Written down from Commits undici 874a2794, 56c83883; reqwest 03db63a; go 6783377295; aiohttp 8b10afd4, 420599a8; urllib3 adb358f, 01cd60b -- in JavaScript, Rust, Go and Python -- read 2026-12-23.
 
-A client that follows redirects sends your headers to an address that a server chose. Good clients
-remove the credentials they know. They do not know yours.
+A client that follows redirects sends your headers to an address that a server chose. Most clients
+remove `Authorization` and `Cookie`. None of these removes a header with a name of your own.
 
-| Header, on a redirect to another origin | Node 24 `fetch` |
-|---|---|
-| `Authorization`, `Cookie` | removed |
-| `X-Api-Key`, or any name of your own | **sent** |
+What the second server received, after a redirect to another port of the same host:
+
+| Client | `Authorization`, `Cookie` | `X-Api-Key` |
+|---|---|---|
+| Node 24 `fetch`, undici 8, axios 1.23, got 16, reqwest 0.13, curl 8.18 | removed | **sent** |
+| requests 2.34, urllib3 2.8, aiohttp 3.14, httpx 0.29 when told to follow | removed | **sent** |
+| Go 1.27 `net/http`, Python 3.14 `urllib.request`, node-fetch 3.3 | **sent** | **sent** |
 
 * **Turn redirects off for calls that carry a secret.** An API seldom needs them: `redirect: 'manual'`,
   `CheckRedirect` with `http.ErrUseLastResponse`, `Policy::none()`, `allow_redirects=False`. Treat a
   3xx as an answer to look at.
 * **If you must follow, compare the origin: scheme, host and port.** The same host on another port, or
-  `http` after `https`, is another origin. aiohttp and reqwest had each missed one of them.
+  `http` after `https`, is another origin. aiohttp and reqwest had each missed one of them. Go compares
+  the host name only, and lets a subdomain count as the same.
 * **Once removed, keep it removed.** Go brought the header back at the second redirect in a chain.
 * **Prefer `Authorization` to a header of your own**, since clients know to remove it.
+* **Name your own headers where the client lets you**: `stripHeadersOnCrossOriginRedirect` in undici's
+  redirect interceptor, `sensitiveHeaders` in axios. `set_sensitive` in reqwest only hides a value from logs.
 * **Compare names without regard to case**, and in every form in which headers can be given.
-* **Remember what is not a header**: a key in the URL, a client certificate, the proxy's password, the
-  body of a 307 or 308.
+* **Remember what is not a header**: a key in the URL, a client certificate, the proxy's password. After a
+  307 or 308 the body is sent again, to the new origin too.
 * **Test with two local servers on two ports**, and print what the second one received.
 
 Failure-mode check: **if this server answered with a redirect to a host of its choice, which secret
@@ -2887,13 +3154,16 @@ read as my users?**
 
 ## Headers such as X-Forwarded-For are claims, believed only when your own proxy wrote them [R:a-forwarded-address-is-a-claim]
 
+> Written down from Commits hono 41adbf5 -- read 2026-12-23, for what was added that day.
+
 A header is text from whoever is at the other end. `X-Forwarded-For: 127.0.0.1` costs an attacker
 nothing, and defeats an allowlist that believes it.
 
 * **Trust it only if the connection itself comes from your proxy.** Compare the peer's address with a
   configured list, and ignore the header otherwise.
 * **Count from the right.** Each proxy appends the address that it saw, so with one trusted proxy the
-  last entry is true and everything before it is a claim. The first entry is the easiest to forge.
+  last entry is true and everything before it is a claim. The first entry is the easiest to forge. Hono
+  took the first one behind an AWS load balancer, which appends.
 * **Have the proxy overwrite the header, not append**, where it is the only one, and make sure that
   the service cannot be reached around it.
 * **Make the two different types**: `PeerAddr` from the socket, `ClientAddr` from a function that has
@@ -2981,6 +3251,69 @@ everything takes the first page for everything, and reports nothing.
 Failure-mode check, for each list: **with a million rows, what does this request read, and what does
 it send?**
 
+## A server on localhost checks Host and Origin, because every web page can reach it [R:a-local-server-checks-host-and-origin]
+
+> Written down from Commits vite bd896fb5f; next.js 7985900ab7; playwright 40d39ac89; nushell 9149ea5ed -- read 2026-12-23.
+
+"It only listens on 127.0.0.1" keeps other machines out. The browser is on this machine, and it runs the
+code of every site you visit.
+
+```js
+const HOSTS = new Set(["localhost:5173", "127.0.0.1:5173"]);
+const ORIGINS = new Set([...HOSTS].map((h) => `http://${h}`));
+const own = (req) => HOSTS.has(req.headers.host)
+  && (req.headers.origin === undefined || ORIGINS.has(req.headers.origin));
+
+server.on("request", (req, res) => { if (!own(req)) { res.writeHead(403).end(); return; } serve(req, res); });
+server.on("upgrade", (req, socket) => { if (!own(req)) { socket.destroy(); return; } accept(req, socket); });
+```
+
+* **Check `Origin` on a WebSocket.** The same-origin policy does not cover it: without the check, a page on
+  another site connected and received the messages.
+* **Check `Host` on every request.** A site can point its own name at 127.0.0.1 after the page has loaded.
+  The browser then sees one origin and lets the page read all. The `Host` header still has that name.
+* **Compare whole values**, with the port, against a short list.
+* **Never answer `Access-Control-Allow-Origin: *`** from a tool that reads files or runs commands.
+* **Ask for a token as well where the server can act**: a random one made at start, in the address that
+  the tool prints. A program that is not a browser can send any header.
+* **Bind to 127.0.0.1**, and make `0.0.0.0` a thing that the user has to ask for.
+
+Failure-mode check: **if a page on another site opens a socket to this port, what does it get?**
+
+What a grant to another site means is `[R:a-cross-origin-grant-names-its-origins]`.
+
+## Judge the path that the router will use, not the text that arrived [R:a-path-has-one-form-before-it-is-judged]
+
+> Written down from Commits caddy 4ec5a5c3, 7bf1b905; astro bf9e6f9c1, 492e95f87, f38dec76a; vault e1c728322; consul d9206fc7e, 17874a546; keycloak 725d8aec32, 372cbab5c3; authelia 664d65d7f; vite 813ddd615; fasthttp 634ef44; authentik a751bc2b9 -- read 2026-12-23.
+
+One path has many spellings. If the check reads one and the router another, the difference is a way in.
+
+```js
+app.use((req, res, next) => (req.path.startsWith("/admin") ? requireAdmin(req, res, next) : next()));
+app.get("/admin", handler);          // Express 5: GET /ADMIN is routed here, without the check
+
+app.get("/admin", requireAdmin, handler);   // the check belongs to the route, and cannot miss it
+```
+
+Fastify 5 is exact about capitals and decodes the path: a check on `req.url` let `/%61dmin` pass.
+
+* **Attach the check to the route**, or to the router that holds the protected ones. Then the matched
+  route decides, and no text is compared.
+* **Where one check must see all requests, ask the framework for the matched route**, such as
+  `request.routeOptions.url` in Fastify, and refuse a request that matched none.
+* **Bring the path to one form once, and pass that form on**: decode one time, resolve `.` and `..`, join
+  double slashes. Decoding again further in gives `%252e` a second chance.
+* **Refuse what has no good reason**: an encoded slash, a backslash, a zero byte, a path that still
+  contains `..`.
+* **A proxy and the service behind it are two readers.** A rule in the proxy for `/admin` protects only
+  the spellings that the proxy knows, so the service checks again.
+* **A file path is resolved and then compared** with the root that it must stay in, after links.
+* **Test each rule with the other spellings**: `/ADMIN`, `/%61dmin`, `//admin`, `/x/../admin`, `/admin/`.
+
+Failure-mode check: **do the check and the router read the same value, or two spellings of it?**
+
+The same for a user name is in `[R:authorization-is-per-object-and-fails-closed]`.
+
 ## A request becomes a domain type before the handler runs, and unknown fields are refused [R:a-request-is-parsed-before-the-handler]
 
 ```rust
@@ -3032,6 +3365,78 @@ twice, and whoever does not retry may not have acted at all. Only the server can
 Failure-mode check, for each request that changes something: **the answer was lost and the client sent
 it again: how many are there now?**
 
+## A return address is parsed, compared by origin and sent back whole [R:a-return-address-is-parsed-before-it-is-followed]
+
+> Written down from Commits gitea 9aaaf980f, 801843b01; oauth2-proxy ee5662e, 289a6cc; react-router c291048f; express 0867302d, 0b746953; authelia 42581dfe9; grafana be022d4239; casdoor 29897dda -- read 2026-12-23.
+
+`/login?next=/orders` is safe only while the value stays on your site. A browser reads an address more
+freely than your check does.
+
+```js
+const looksLocal = (s) => s.startsWith("/") && !s.startsWith("//");
+looksLocal("/\\evil.example");      // true, and a browser goes to https://evil.example/
+looksLocal("/\t/evil.example");     // true, and so does this one: tabs and newlines are removed
+
+function safeReturn(base, given) {
+  if (!URL.canParse(given, base)) return new URL("/", base).href;
+  const to = new URL(given, base);
+  return to.origin === base.origin ? to.href : new URL("/", base).href;
+}
+```
+
+* **Parse with the rules that the browser uses**, the WHATWG URL standard, against your own address.
+  Compare the whole origin.
+* **Send the parsed `href`, never the text you were given** and never only its path. The path of
+  `/.//evil.example` is `//evil.example`, which is another site.
+* **Do not repair the check with one more prefix.** oauth2-proxy, gitea and Express each came back to
+  theirs for another spelling.
+* **Refuse every scheme but `https:` and `http:`.** The origin comparison does it, since the origin of
+  `javascript:` is `null`.
+* **Take `base` from the configuration**, not from the `Host` header.
+* **For a fixed set of places, accept a name and not an address**: `next=orders`.
+* **Give the result a type** that only this function makes, and let `redirect` accept nothing else.
+
+Failure-mode check: **if `next` is a slash, a backslash and another host, where does the browser go?**
+
+The exact match that OAuth needs is `[R:an-oauth-client-uses-pkce-and-exact-redirects]`. The address in
+`Host` is `[R:a-forwarded-address-is-a-claim]`.
+
+## Before a server fetches an address from a user, check the address it connects to [R:a-server-checks-the-address-it-connects-to]
+
+> Written down from Commits gitea f69e15afe, 97078b96c, 9e84deb96; mattermost 5d787969c; cal.com ad791f8ea; better-auth e64ff720f, 9247cb852; casdoor 128e73b6, 5734a7ed; directus 3c7f0e799 -- read 2026-12-23.
+
+A webhook, a picture by address, a feed or an import makes your server a client. From where it stands it
+can reach `localhost`, the private network and the cloud's metadata service.
+
+A list of forbidden host names (`localhost`, `127.0.0.1`) let all of these reach the machine itself:
+
+```text
+http://localhost./            a dot at the end
+http://[::ffff:127.0.0.1]/    IPv4 written as IPv6
+http://[::]/                  the unspecified address
+http://localtest.me/          a public name that resolves to 127.0.0.1
+```
+
+* **Check the IP address at the moment of connecting**, in the resolver hook of the HTTP client: the
+  `lookup` option in Node, `Dialer.Control` in Go. A check before the request can get another answer from
+  DNS than the request does.
+* **Check a literal address as well.** Node does not call `lookup` for `http://127.0.0.1/`, so the hook alone
+  lets it through.
+* **Refuse by range, and in both families**: loopback, private, link-local, shared (100.64.0.0/10),
+  multicast and unspecified. Use a library type for it, such as `net.BlockList`, which also reads the
+  IPv4 address inside an IPv6 one.
+* **Check every redirect**, or follow none. A check that runs at each connection does it by itself.
+* **Where the partners are known, allow those and refuse the rest.** That list is short and stays true.
+* **Give this client nothing of yours**: no cookies, no internal headers, a short limit for time and size.
+* **Do not send the answer or the error back in full.** The difference between "refused" and "timed out"
+  is a map of your network.
+* **Put a firewall behind it.** A service that fetches for users needs no route to the metadata address.
+
+Failure-mode check: **if this name resolves to 127.0.0.1, or redirects there, which line refuses it?**
+
+Credentials on a redirect are `[R:a-credential-stays-with-its-origin]`. Limits are
+`[R:every-request-has-a-limit]`.
+
 ## A server that is told to stop stops accepting, finishes what it has, and gives up after a limit [R:a-server-finishes-what-it-accepted]
 
 ```rust
@@ -3061,7 +3466,7 @@ millisecond before the signal?**
 
 ## A shared cache keys on everything that shaped the answer, and never stores one that is personal [R:a-shared-cache-keys-on-all-that-shaped-the-answer]
 
-> Written down from Commits undici cb75bbb3, 26c42c25, 270a8639; django 6e365f8d01, c0b7e5e4e4; netty f4081c5e9; deno 74ddcdd4e -- two of them with CVE numbers -- read 2026-12-23.
+> Written down from Commits undici cb75bbb3, 26c42c25, 270a8639; django 6e365f8d01, c0b7e5e4e4; netty f4081c5e9; deno 74ddcdd4e -- two of them with CVE numbers -- read 2026-12-23; extended from commits hono 568c2ec; directus 9b82d1284; next.js 7bb8889792, read 2026-12-23.
 
 A cache answers the question "is this the same request?" with a key. Whatever changed the answer and is
 not in the key makes two different requests look the same.
@@ -3073,9 +3478,15 @@ Vary: Origin, Accept-Encoding         shared: these headers changed the answer
 
 * **Mark a personal answer `private` or `no-store`** at the place that knows who is signed in. Make it the
   default for every route behind a login.
+* **Do not count on the cache to see that a request was personal.** No cache keys on `Cookie` by itself.
+  With `max-age=60` and no `private`, nginx 1.28 and undici 8 gave Alice's page to Bob. For a request with
+  `Authorization`, nginx did the same, although RFC 9111 forbids it.
 * **Never store an answer that sets a cookie**, in a shared cache, whatever its other headers say.
 * **Name in `Vary` each request header that you read** to build the answer: `Origin`, `Accept-Language`,
   `Accept-Encoding`. Do it on every branch. Netty had left it out on one of three.
+* **Do not build a stored answer from a header that is not in the key.** One request with a false
+  `X-Forwarded-Host` then puts its link in everyone's page.
+* **In a server process, undici's cache of type `private` is shared** by all the users you fetch for.
 * **In a cache of your own, list the inputs and put each in the key**: method, host, path, query, user or
   tenant, language, version. A missing header and an empty one are two values.
 * **Join the parts so that they cannot run together.** `"a" + "bc"` and `"ab" + "c"` are one key. Use a
@@ -3228,7 +3639,7 @@ so?**
 
 ## Every credential that cannot be federated expires, has a named owner, and can be revoked without an outage [R:a-credential-expires-and-has-an-owner]
 
-> Written down from NIST SP 800-57 Part 1, Recommendation for Key Management (cryptoperiods); OWASP Secrets Management Cheat Sheet.
+> Written down from NIST SP 800-57 Part 1, Recommendation for Key Management (cryptoperiods); OWASP Secrets Management Cheat Sheet; extended from commits vaultwarden f1ff613; casdoor dc906f06; kratos e6af6db3; supabase auth cf74a14; cal.com 613e9f078, read 2026-12-23.
 
 Federation (`R:a-workload-holds-no-stored-key`) removes most stored secrets. What remains is a
 liability with three required attributes, and a credential missing any one of them is unmanaged.
@@ -3248,6 +3659,11 @@ on push, with push protection where the host offers it.
 Tokens issued to people follow the same shape: access tokens short (minutes), refresh tokens
 rotated on use and revocable server-side, and sessions ended on logout and on any password or
 authenticator change.
+
+* **End everything that the old password had opened**: other sessions, refresh tokens, "remember this
+  device" for the second factor, and reset links that are still in a mailbox. The same holds when the email
+  address changes. Vaultwarden, Casdoor, Kratos, Supabase Auth and Cal.com had each left one alive.
+* **A new reset link ends the older ones.**
 
 Failure-mode check: **if this credential leaked an hour ago, who would be paged, and how long until
 it stops working?**
@@ -3351,7 +3767,7 @@ its job never does?**
 
 ## Spend a one-time code in the same step that accepts it [R:a-one-time-code-is-spent-in-one-step]
 
-> Written down from Commits keycloak 11c147887a (CVE-2026-118030), 641c549949; dex da93fee; gitea f3bdcc58a, a5a323ccc; authelia 5d3e7a018 -- read 2026-12-23.
+> Written down from Commits keycloak 11c147887a (CVE-2026-118030), 641c549949; dex da93fee; gitea f3bdcc58a, a5a323ccc; authelia 5d3e7a018 -- read 2026-12-23; extended from commits supabase auth bdbf01e; node-oidc-provider 9fec9d67, 5f95881a; better-auth 54c1b693c, read 2026-12-23.
 
 A one-time password, an authorization code, a device code, a reset link and an invitation are all good for
 one use. The proof of that use is a write, and only one request may win it.
@@ -3364,14 +3780,18 @@ DELETE FROM codes WHERE code_hash = ? AND expires_at > ? RETURNING user_id;
 
 * **Let one conditional write decide**: a `DELETE ... RETURNING`, an `UPDATE ... WHERE used_at IS NULL`,
   or a compare-and-swap of the counter. Count the rows, and refuse on zero.
+* **Choose `UPDATE` where a second use must be recognised.** After a `DELETE` a used code and an invented
+  one look the same. Keep the row until it expires, and the second use can end what the first one gave.
 * **Issue the session after that write**, never before it or beside it.
 * **Record the last accepted step of a time-based code.** It stays valid for its whole window, usually 30
-  seconds and often more, so without a record it can be used again.
+  seconds and often more, so without a record it can be used again. Keep a record of used proofs as long as
+  the proof is accepted, clock allowance included. node-oidc-provider and better-auth kept it too short.
 * **Bring the code to one form before both checks.** In gitea a space around a used code made it look new.
 * **Treat a second use as a signal.** For a refresh token, end the whole family (RFC 9700 4.14.2), and
   allow a short grace period for a client that asked twice.
 * **Store a hash of the code**, with an expiry that is checked in the same statement.
-* **Test it with two requests at once.** Exactly one may succeed.
+* **Test it with many requests at once.** Exactly one may succeed. In SQLite, eight threads with one code:
+  read-then-write accepted it more than once in 200 rounds of 200, and each single statement above never.
 
 Failure-mode check: **if this request arrived twice in the same millisecond, which line refuses the
 second?**
@@ -3429,6 +3849,72 @@ thing. A shared identity breaks all three together.
 
 Failure-mode check: **for the last privileged action in this log, can I name the one person or the
 one deployment that took it?**
+
+## Compare a secret with a function that takes the same time for every wrong answer [R:a-secret-is-compared-in-constant-time]
+
+> Written down from Commits casdoor 5b3bc2b9; better-auth ed7b6c9ac; authelia c310049fa; authentik b32f33b6f, 28a07c7eb; oauth2-proxy ad57a93; mattermost 414fadb35; grafana 053868f593; jose 96b2d47; keycloak ecb3abbf3f; hono 91def7ca; node-oidc-provider 7d964caa -- read 2026-12-23.
+
+`==` stops at the first character that differs. A caller who can ask many times can learn from the time.
+
+```js
+import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+const KEY = randomBytes(32);
+const mac = (s) => createHmac("sha256", KEY).update(s).digest();
+const same = (given, expected) => timingSafeEqual(mac(given), mac(expected));
+```
+
+* **Use the library's function**: `timingSafeEqual` in Node, `hmac.compare_digest` in Python,
+  `subtle.ConstantTimeCompare` in Go, `MessageDigest.isEqual` in Java, the `subtle` crate in Rust.
+* **Hash both sides first.** Node's function throws when the lengths differ, and an error for a wrong
+  length is an answer of its own. Go's returns at once.
+* **Do not pad to an equal length by hand.** With a buffer sized by `string.length`, "éa" was equal to "éb".
+  Count bytes, or let the hash do it.
+* **Better, never compare.** Store the hash of a token and look it up by that hash. For a MAC or a password,
+  call the library's `verify`.
+* **Give an unknown user the same work.** If a missing account skips the password hash, the time says who is
+  registered. Hash against a fixed dummy.
+* **Give a secret a type without equality.** In Rust, a `Secret` with no `PartialEq` makes `a == b` a compile
+  error (E0369), and one method `matches` does the right thing.
+
+Failure-mode check: **for each `==` with a secret on one side: who may call it, and how often?**
+
+Storing only the hash is also in `[R:a-one-time-code-is-spent-in-one-step]`.
+
+## A sign-in starts a new session, with a new identifier [R:a-sign-in-starts-a-new-session]
+
+> Written down from Commits passport 7e9b9cf, a77271f; gitea bcc13f388, 97d5ec2ae; grafana 1e5778174c; authelia 3816aa4df, bf517e6bd -- read 2026-12-23.
+
+The identifier in the cookie is the key to the session. If it was there before the sign-in, someone else
+may know it: from a shared computer, a sister site that can set cookies, or a link.
+
+```js
+app.post("/login", async (req, res, next) => {
+  const user = await verify(req.body);
+  if (!user) return res.sendStatus(401);
+  req.session.regenerate((err) => {            // a new identifier; the old one is dead
+    if (err) return next(err);
+    req.session.userId = user.id;
+    res.redirect(303, "/");
+  });
+});
+```
+
+Without `regenerate`, the cookie planted before the sign-in answered as the user. With it, as nobody.
+
+* **Make a new identifier at every rise in rights**: the password, the second factor, the switch to an
+  administrator. Authelia did it for the first factor and later for the second.
+* **Delete the old session in the store.** A new cookie alone leaves the old key working.
+* **Carry over by name what must survive**, such as a basket. Copying the whole object copies what an
+  attacker put there.
+* **Accept only identifiers that you made.** An unknown one gets a new session, not one under that name.
+* **End the session at sign-out in the store too**, not only in the browser.
+* **Name the cookie with `__Host-`**, and set `Secure`, `HttpOnly` and `SameSite`. No sister site can then set
+  it.
+* **Test it**: take a cookie, sign in with it, and use the old value again. It must be nobody.
+
+Failure-mode check: **if I knew this browser's cookie an hour before the sign-in, what can I do now?**
+
+What else ends a session is `[R:a-credential-expires-and-has-an-owner]`.
 
 ## A bearer token is verified -- signature under a pinned algorithm, issuer, audience and time -- before any claim in it is read [R:a-token-is-verified-not-decoded]
 
@@ -3536,6 +4022,41 @@ not un-leak it.
 Failure-mode check: **if this workload's whole configuration were published tomorrow, what in it
 would still authenticate?**
 
+## Know a user by issuer and subject, never by an email address [R:an-email-address-is-not-an-identity]
+
+> Written down from Commits casdoor 7c6e5206, 1a406376, d929e6a2; cal.com 9ae238175; zitadel 2ad5cf14, dbbab754; supabase auth deb6d9e; vaultwarden 8835ccb, 1c89e17; kratos 8e29b68a; grafana b1fc0861f1 -- read 2026-12-23.
+
+An email address is a way to reach someone. It changes, it is given to another person later, and some
+providers report one that nobody has checked.
+
+```sql
+CREATE TABLE identities (
+  issuer  TEXT NOT NULL,
+  subject TEXT NOT NULL,
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  PRIMARY KEY (issuer, subject)
+);
+```
+
+* **Find the user by `iss` and `sub` together.** One provider's `sub` means nothing at another.
+* **Do not link by a matching address.** Let the user sign in the old way first, with the second factor if
+  the account has one, and add the new identity from there.
+* **If you must link by address, ask two things**: is `email_verified` true, and may this provider speak
+  for this domain? A company's own provider may, for its own domain only.
+* **Refuse when the answer is missing.** An absent `email_verified` is not a yes.
+* **Compare the `sub` of the userinfo answer with the `sub` of the ID token**, and drop the answer if they
+  differ. Vaultwarden's library could do it, and was not told what to expect.
+* **Search inside one tenant.** Zitadel linked across organisations.
+* **When an address changes, it is unverified again**, and the reset links sent to the old one stop working.
+* **An address that is taken but unverified** proves nothing about who took it. Whoever registers it first
+  must not keep their password when the owner arrives.
+
+Failure-mode check: **if I register my victim's address at a provider that never checks it, whose account
+do I open?**
+
+One account for each person is `[R:a-principal-is-one-human-or-one-workload]`. The token itself is
+`[R:a-token-is-verified-not-decoded]`.
+
 ## An IAM change -- a role, a policy, a trust, a grant -- is made in version-controlled code, reviewed for what it grants, linted, and reconciled against what is live [R:an-iam-change-is-reviewed-as-code]
 
 > Written down from AWS IAM Access Analyzer, policy validation and custom policy checks; Google Cloud, Policy Intelligence and organisation policy constraints; the Open Policy Agent and Cedar policy languages.
@@ -3597,7 +4118,7 @@ stops them redeeming it?**
 
 ## Authorization is decided per request, per object, in one place, and anything it cannot answer is a deny [R:authorization-is-per-object-and-fails-closed]
 
-> Written down from OWASP API Security Top 10 (2023), API1 Broken Object Level Authorization and API5 Broken Function Level Authorization; OWASP Authorization Cheat Sheet; extended from commits keycloak f2326fc9f4, 6619484c65, f115df863f; authentik 5a185bbb5; gitea a5a323ccc; authelia b8985b57b, b6d1d60ba, read 2026-12-23.
+> Written down from OWASP API Security Top 10 (2023), API1 Broken Object Level Authorization and API5 Broken Function Level Authorization; OWASP Authorization Cheat Sheet; extended from commits keycloak f2326fc9f4, 6619484c65, f115df863f; authentik 5a185bbb5; gitea a5a323ccc; authelia b8985b57b, b6d1d60ba, read 2026-12-23; extended from commits supabase auth b6878c2; next-auth d008b9b7, read 2026-12-23.
 
 Knowing who the caller is answers nothing about what they may do. Every request that reaches a
 resource asks a second question -- may *this* principal perform *this* action on *this* object --
@@ -3619,6 +4140,10 @@ and the default answer is no.
   claim: each one is a deny. Model the outcome as `Allow | Deny(reason)`, matched exhaustively --
   never a boolean that an exception path leaves `true`
   (`R:make-illegal-states-unrepresentable`).
+* **A token outlives a ban.** Look at the account's state as well as the signature, on each request or at
+  least at each refresh. Supabase Auth had answered banned users for as long as their token lived.
+* **An error object is not a user.** NextAuth returned one where a session was expected, and a check for
+  "something is there" let it pass.
 * **The caller's identity comes from the verified token** (`R:a-token-is-verified-not-decoded`),
   never from a request field. A `user_id` or `tenant_id` in the body is an input to check, not a
   principal.
@@ -3710,9 +4235,226 @@ you ask for.
 Failure-mode check: **if an administrator's laptop were compromised right now, what could the
 attacker do without triggering an approval or an alert?**
 
+## Sort what comes out of a hash map before anyone sees the order [R:a-hash-map-has-no-order]
+
+> Written down from Commits terraform 48aa56a3; helm 6df8eb3b; tools fe90550fe; client-go d54b530c; vault 1bf1ea212; temporal 0223ca6fd; gvisor 439868ff1; swc b13eb4c811, 62f7f655a9; meilisearch 9eaf048a0; nomad be2262eb2; deno f7e4aa3d9 -- read 2026-12-23.
+
+Go and Rust change the order on purpose. A test with one entry never shows it.
+
+```go
+for name := range handlers { fmt.Fprintln(out, name) }                               // a new order each time
+for _, name := range slices.Sorted(maps.Keys(handlers)) { fmt.Fprintln(out, name) }  // one order
+```
+
+A map of four keys gave four orders in 100 walks on Go 1.27.5. In Rust 1.96, 100 `HashMap`s with the same
+five keys gave 69.
+
+* **Sort where the order gets out**: a file, a list for a person, a hash, a signature, a cache key, a message.
+* **In Rust, use `BTreeMap` for such data**, or `IndexMap` to keep the order of insertion. The type then says
+  that the order counts, and nobody can forget to sort.
+* **Never take "the first match" from a map.** If two entries fit, name the rule that decides, and give equals
+  a second key.
+* **Two machines that must reach the same state may not walk a map.** nomad has a semgrep rule for this in
+  its replicated state.
+* **A sum of floats depends on the order too.** So does which error is reported first.
+* **Test with ten entries, and run it 20 times**: `go test -count=20`.
+
+Failure-mode check, for each loop over a map: **if the order were reversed, what would a person or another
+program see?**
+
+Rows from a database have the same property: `[R:rows-have-no-order-unless-asked]`. Which order to choose is
+`[R:order-by-explicit-rank]`.
+
+## Limit how deep input may nest before you follow it [R:nested-input-has-a-depth-limit]
+
+> Written down from Commits ripgrep 48242a7; helix 475345df; deno 6a9963a96; just bfceb8f; qdrant e99c1f009; meilisearch 1ad880002; nushell 00469de93; polars a51beee6d; wezterm 29d01fc8; go-redis 2366014; vault eedc2b742; go 6a6d115f9a -- read 2026-12-23.
+
+A stack that is used up is not an error you can catch in Go or Rust. The process ends, with every other
+request in it.
+
+```rust
+fn value(input: &mut Input, depth: u32) -> Result<Value, Error> {
+    let depth = depth.checked_sub(1).ok_or(Error::TooDeep { limit: MAX_DEPTH })?;
+    match input.peek()? { b'[' => list(input, depth), _ => scalar(input) }
+}
+```
+
+A small reader without the limit, given 5,000,000 `[` in a debug build on Rust 1.96, printed
+`has overflowed its stack` and ended. `serde_json` answered `recursion limit exceeded` at column 128. Go's
+`encoding/json` refused 20,000 levels with `exceeded max depth`.
+
+* **Pass the remaining depth as an argument**, and return an error at zero. The limit goes in one named
+  constant.
+* **Choose the limit from the stack you run on.** A debug build and a worker thread have less room.
+  meilisearch had a limit and had to lower it when its parser grew.
+* **Data that points to other data can point back.** Keep the set of visited nodes.
+* **Look at everything that walks the tree**: the printer, the comparison, the copy. In Rust a long chain of
+  `Box`es can use up the stack in its own `Drop`.
+* **Say "too deep" in the error.** polars reported a syntax error for a query that was only deep.
+* **Test at the limit, one past it, and at 100,000**, on the smallest stack you support.
+
+Failure-mode check, for each function that calls itself: **who decides how often, and what stops them?**
+
+A length from outside is `[R:an-announced-length-is-a-claim]`.
+
+## Text for a machine is made with Locale.ROOT [R:a-case-change-names-its-locale]
+
+> Written down from Commits kafka c9e355086b, 9d71489ff0; netty b9eaceaf6, e6d7cf793; pgjdbc c4b21e4c; jetty.project 145e4bee71, cbe543c77e; quarkus 45840fb8c9; junit5 347e3119d; neo4j f96ac2f0144; tomcat 5d651e4949; jedis 81caef76; grpc-java 0e45e0404; micrometer 0e6575627 -- read 2026-12-23.
+
+The short forms use the locale of the computer they run on. Your test computer hides it.
+
+```java
+Method.valueOf("info".toUpperCase());              // tr-TR: no enum constant, the I has a dot
+Method.valueOf("info".toUpperCase(Locale.ROOT));   // INFO everywhere
+
+String.format("i=%d", 4096);                       // ar-EG: i= and four Arabic digits
+"i=" + 4096;                                       // i=4096 everywhere
+```
+
+* **Give `toLowerCase` and `toUpperCase` a locale each time.** `Locale.ROOT` for keywords, headers, enum
+  names, file extensions and map keys. The user's own locale for text that a person reads.
+* **Compare with `equalsIgnoreCase`** where you only compare. It does not use a locale.
+* **`String.format` and `formatted` change numbers too.** `%d` takes the digits of the locale and `%.1f` its
+  decimal sign: `1,5` in German. `%s` and `%x` do not.
+* **`DecimalFormat` takes `DecimalFormatSymbols.getInstance(Locale.ROOT)`** when a program reads the result.
+* **Let the build find it**: Error Prone `StringCaseLocaleUsage` for the case change and `DefaultLocale` for
+  the formats. Neither is on by default at error level.
+* **Run the tests once with `-Duser.language=tr -Duser.country=TR`**, and once with `ar` and `EG`.
+
+Failure-mode check: **who reads this text next, a person or a program?**
+
+The same mistake with character sets is `[R:open-names-its-encoding]`.
+
+## The function you give computeIfAbsent does not touch the map [R:a-map-function-leaves-the-map-alone]
+
+> Written down from Commits spring-framework f5d36aa47a; trino 8a6390c245; pulsar 344905f136; junit5 61d2d52c8; elasticsearch b154c843065 -- read 2026-12-23.
+
+`ConcurrentHashMap` runs your function while it holds the lock on that part of the table.
+
+```java
+Long fib(int n) { return n < 2 ? n : memo.computeIfAbsent(n, k -> fib(k - 1) + fib(k - 2)); }
+// ConcurrentHashMap: IllegalStateException: Recursive update.  HashMap: ConcurrentModificationException
+
+Long fib(int n) {
+    if (n < 2) return (long) n;
+    Long known = memo.get(n);
+    if (known != null) return known;
+    long v = fib(n - 1) + fib(n - 2);      // worked out first, outside the map
+    memo.putIfAbsent(n, v);
+    return v;
+}
+```
+
+* **Work the value out first, then call `putIfAbsent`**, where doing the work twice does no harm.
+* **Where the work may run only once, store a future.** Put a new `CompletableFuture` with `putIfAbsent`; the
+  thread that won completes it, outside the map. The same key asked for again inside its own load still
+  waits for itself.
+* **It fails only for some keys.** Two keys clash when they share a bin, so a test with other names passes.
+* **Two threads can stop each other.** One computes key 1 and asks for 2, the other computes 2 and asks for
+  1. Both stood still, with no exception.
+* **A slow function blocks other keys.** A `put` of a different key waited the full 500 ms of a load.
+* **A callback on a future that is already complete runs at once**, inside your function. A cleanup that
+  removes the key then fails unseen, and the failed future stays in the map. Pulsar moved its cleanup to
+  `exceptionallyAsync`.
+* **Keep to the value.** `map.merge(k, 1, Integer::sum)` and `computeIfAbsent(k, x -> new ArrayList<>())` are
+  what these methods are for.
+
+Failure-mode check: **does this function, or anything it calls, reach the same map or wait for a thread?**
+
+The general rule is `[R:only-your-own-code-runs-under-a-lock]`.
+
+## A permit, a lock or a pool slot is given back once, on every path out [R:a-permit-is-given-back-once-on-every-path]
+
+> Written down from Commits spring-framework 14579b7848; resilience4j 2f3d998c; redisson c1b02f29e; netty 430fdff6b, 21dd89eb6, da4c183d9; pulsar 5be997af1b; pgjdbc b5080e76; tomcat babbe9deb1, eb0a043e66; trino 414730194e; kafka 446b071a2e, 2cf3c3ad9b; elasticsearch e4bc1f8e93e; vert.x 802eb446c; jetty.project 5b0427f9cc; logging-log4j2 6c9418ff4; caffeine 21e94dd1 -- read 2026-12-23.
+
+A leaked permit makes no noise. The service loses one slot for each failure, and stops at the last one.
+
+```java
+sem.acquire();
+pool.execute(() -> { try { work(); } finally { sem.release(); } });   // refused: 0 of 1 left, for ever
+
+sem.acquire();                       // outside the try: if it throws, there is nothing to give back
+try {
+    work();
+} finally {
+    sem.release();
+}
+```
+
+* **Put the acquire directly before the `try`**, with nothing between them. Inside the `try`, an interrupted
+  `acquire()` still runs the `finally`, and a semaphore of one then holds two. With a lock the `unlock()`
+  throws `IllegalMonitorStateException`, and the caller never sees the interrupt.
+* **Until the task has started, the permit is yours.** `execute` can refuse, and `Thread.start` can throw
+  `OutOfMemoryError`. Catch `Throwable` there, give the permit back, and throw it on.
+* **Give it back once.** If the executor runs the task in the caller, the task and your `catch` both release.
+  Put the permit in an object whose `close()` works once.
+* **Release in `whenComplete` or `doFinally`**, not in `thenApply` or `doAfterTerminate`. A failure skips the
+  first, a cancel the second. Attach it to the source: if somebody cancels the future that `whenComplete`
+  returned, the release never runs.
+* **Code you were given can throw**: a predicate, a listener, a ticker. Resilience4j and Caffeine each lost
+  a slot there.
+* **Decide once whether you took it.** Tomcat asked the configuration at `lock()` and again at `unlock()`,
+  and somebody changed it in between.
+* **Test it**: refuse the task, throw from the callback, cancel the wait, and assert `availablePermits()`.
+
+```java
+public final class Permit implements AutoCloseable {
+    private final Semaphore from;
+    private final AtomicBoolean open = new AtomicBoolean(true);
+    private Permit(Semaphore from) { this.from = from; }
+    @MustBeClosed public static Permit take(Semaphore s) throws InterruptedException {
+        s.acquire();
+        return new Permit(s);
+    }
+    @Override public void close() { if (open.compareAndSet(true, false)) from.release(); }
+}
+```
+
+With `try (Permit p = Permit.take(sem))` the compiler writes the release, and Error Prone's `MustBeClosed`
+refuses a `take` outside a `try`.
+
+Failure-mode check: **if the next line throws, or never runs, who gives this back?**
+
+For streams and connections see `[R:close-what-you-open]`; for the interrupted wait,
+`[R:an-interrupt-is-passed-on]`. The Go cousin is `[R:a-failed-step-releases-what-came-before]`.
+
+## A repeating task that throws once never runs again [R:a-repeating-task-catches-its-own-errors]
+
+> Written down from Commits kafka 6145974fef; micrometer 175cc7b58; jedis 6e5a3934; resilience4j bdae34ae; jetty.project c07bab8a05 -- read 2026-12-23.
+
+The executor keeps the exception in the `ScheduledFuture` and cancels the rest. Nobody reads that future.
+
+```java
+timer.scheduleAtFixedRate(this::push, 0, 10, SECONDS);   // throws on run 3: 3 runs, no log line
+
+timer.scheduleAtFixedRate(() -> {
+    try {
+        push();
+    } catch (Throwable t) {
+        log.error("push failed, next try in 10 s", t);
+    }
+}, 0, 10, SECONDS);
+```
+
+* **Catch inside the task, around all of it.** Log the failure and return: the next run is the retry.
+* **Catch `Throwable` here.** An `Error` ends the schedule as well, and `catch (Exception e)` misses it. This
+  is the outer edge of a thread, the one place where so wide a catch is right.
+* **Do not use `java.util.Timer`.** One task that throws ends its thread, and with it every other task. The
+  next `schedule` call fails with "Timer already cancelled".
+* **A listener that the task calls is part of the task.** In Jedis the listener threw, not the check.
+* **Report the last success, not only the errors.** A number that stops moving is what a dead task looks like.
+* **`submit()` hides an exception in the same way.** Use `execute()` if you will not read the future. Error
+  Prone's `FutureReturnValueIgnored` finds both.
+* **Test it**: throw on the second run, and assert a third.
+
+Failure-mode check: **after this task fails once, what makes it run again?**
+
+For a worker that others wait for see `[R:a-worker-that-stops-tells-its-waiters]`; for the narrow catch
+everywhere else, `[R:exceptions-name-what-failed]`.
+
 ## A path optimised on yesterday's inputs deoptimises when today's arrive [R:a-speculated-path-deoptimises-when-the-input-changes]
 
-> Written down from Aleksey Shipilev, "JVM Anatomy Quarks", on profile pollution, inlining and deoptimisation; HotSpot's uncommon-trap mechanism.
+> Written down from Aleksey Shipilev, "JVM Anatomy Quarks", on profile pollution, inlining and deoptimisation; HotSpot's uncommon-trap mechanism; corrected 2026-12-23 on JDK 25, from one run of a path warmed with and without the unusual input.
 
 A JIT does not compile your code. It compiles a bet about your code, and the bet is settled at the
 moment it stops being true.
@@ -3742,8 +4484,10 @@ worst latency lands on its least ordinary event, which is generally the event th
 * **Treat a lambda or a dynamic call site added to a hot path as a new profile**, to be earned again.
 * **Leave JFR on to record deoptimisations.** They are silent by default: nothing is logged, no metric
   moves, and the only trace is a latency outlier that looks like a collection pause or a scheduling
-  delay. `-XX:+PrintCompilation` and `-XX:+TraceDeoptimization` also say what happened, at more
-  overhead.
+  delay. `-XX:+PrintCompilation` also says what happened, at more overhead. So does
+  `-XX:+UnlockDiagnosticVMOptions -XX:+TraceDeoptimization`; without the first flag the JVM does not start.
+* **Expect the first unusual input to cost a thousand times the usual one.** A path of 100 ns took 178 µs on
+  its first negative number. Warmed with both kinds it took 2 µs.
 
 Failure-mode check: **what has the JIT assumed about this path, and what happens the first time one of
 those assumptions is false?** If nobody knows what was assumed, that is the finding. The assumptions
@@ -3752,6 +4496,8 @@ are readable, and reading them is the work.
 Matching the warm-up to the traffic is `[R:a-measurement-matches-the-regime-it-reports]`.
 
 ## A collection view is a window onto someone else's data [R:a-view-is-not-a-copy]
+
+> Written down from Corrected 2026-12-23 on JDK 25, from each factory method named here.
 
 Know whether you are holding data or a window onto data. The static type is `List<T>`
 either way and will never tell you.
@@ -3772,6 +4518,7 @@ of surprising:
   and the original still works, so it defends against the caller and not against you. It
   is not a defensive copy, which is why `[R:no-reference-to-internals-escapes]` reaches for
   `List.copyOf` instead.
+* **`List.copyOf(l)`** is the copy. It refuses a `null` element with a `NullPointerException`.
 * **`Stream.toList()`** is unmodifiable; **`collect(Collectors.toList())`** gives no such
   guarantee and may or may not be. Do not rely on either being mutable.
 
@@ -3780,8 +4527,9 @@ independent, the view when sharing is the intent and the lifetime is short. A vi
 in a field is the shape to look at hardest: it outlives the expression that made it, and
 the backing collection can change under it at any point afterwards.
 
-The same distinction governs iteration. Modifying a collection while iterating it throws
-`ConcurrentModificationException` even single-threaded, because the iterator is a view too
+The same distinction governs iteration. Modifying a collection while iterating it usually throws
+`ConcurrentModificationException` even single-threaded, because the iterator is a view too. Not
+always: remove the last but one element of an `ArrayList` and the loop ends early, without a word
 — use `removeIf`, or iterate a copy, or collect the removals and apply them after.
 
 Failure-mode check, for any collection received or returned: **if somebody writes to this,
@@ -3789,6 +4537,8 @@ what else changes?** If you cannot answer without opening the factory method's J
 copy it.
 
 ## A wrapper type costs an object until escape analysis removes it [R:a-wrapper-type-is-not-free-here]
+
+> Written down from Corrected 2026-12-23 on JDK 25, from an allocation count of five shapes.
 
 Give domain concepts their own types here too — an `OrderId` that cannot be passed where
 an `AccountId` belongs is worth as much in Java as anywhere. But do not carry over the
@@ -3810,9 +4560,12 @@ So the discipline splits by where the value lives:
   anyway.
 * **Inside a hot loop, in a large array, or in a per-message structure**, measure before
   assuming the wrapper vanished. This is `[R:verify-the-abstraction-compiled-away]`
-  arriving in a language where the optimiser's decision is dynamic: `-XX:+PrintInlining`,
-  a JFR allocation profile, or an escape-analysis dump says what actually happened, and
-  the answer can differ between runs of the same binary.
+  arriving in a language where the optimiser's decision is dynamic. Ask
+  `ThreadMXBean.getCurrentThreadAllocatedBytes()` before and after, or a JFR allocation profile, and
+  `-XX:+UnlockDiagnosticVMOptions -XX:+PrintInlining` for the reason. The escape-analysis printout
+  exists only in a debug build of the JVM. The answer can differ between runs of the same binary.
+  On JDK 25 a wrapper used and dropped cost 0 bytes, one stored in a field 24, and one in an
+  `OrderId[]` 28 against 8 in a `long[]`.
 * **Where it does not vanish and the budget is real**, keep the primitive and put the
   safety somewhere that costs nothing — a named parameter, a builder, a static factory
   whose signature cannot be called wrongly.
@@ -3826,9 +4579,52 @@ Failure-mode check, before wrapping a primitive on a path with a budget: **does 
 object still exist after the JIT has finished, and what told me?** "It is just a wrapper"
 is the Rust answer, and it is the one that does not transfer.
 
+## When you catch an interrupt, throw it on or set the flag again [R:an-interrupt-is-passed-on]
+
+> Written down from Commits netty 7ba7da0f0; caffeine 9aee1dfb, c6bbcd0d; guava 8f0350a21; spring-framework 7565c51dc5, 66125a569e; kafka f51696cdbe, 1fd9dd5805; redisson 2644b2b57, c1b02f29e, f96b1e409; agrona 853c1dbd; elasticsearch b93625360f7, 4e553c2eae7; tomcat 208f0e537a, d9cb0b0635 -- read 2026-12-23.
+
+Throwing `InterruptedException` clears the thread's flag. If you catch it and go on, nobody above you can
+see that the thread was asked to stop.
+
+```java
+try {
+    item = queue.take();
+} catch (InterruptedException e) {
+    Thread.currentThread().interrupt();   // the flag is back for the caller
+    return Optional.empty();              // and this method stops
+}
+```
+
+* **Declare `throws InterruptedException`** if you can. Restore the flag where the signature does not allow
+  that.
+* **`catch (Exception e)` and `catch (Throwable t)` catch it too.** Guava, Caffeine and Spring had missed
+  it there. Test for it before you log.
+* **Do not go round a loop again with the flag set.** The next blocking call throws at once: 28,000 turns in
+  100 ms. Tomcat's pool never closed that way. Leave the loop, or remember the interrupt and restore the flag
+  after it.
+* **`LockSupport.park()` returns on an interrupt without an exception**, and at once every time after that,
+  because the flag stays set. Check the condition and the flag.
+* **Never interrupt a thread that reads a shared `FileChannel`.** The interrupt closes the channel for every
+  reader. Elasticsearch did it with `shutdownNow()`; `shutdown()` lets the read finish.
+* **Undo what you took.** After an interrupted wait, ask whether the permit, the lock or the renewal timer
+  may still arrive, and give it back if it does (`[R:a-permit-is-given-back-once-on-every-path]`).
+* **Cleanup that blocks fails under a set flag.** Kafka's `close()` gave up after one poll, and
+  `ExecutorService.close()` interrupts the tasks it was to wait for. Clear the flag, close, then restore it.
+* **A callback from outside can throw it unchecked**, from Kotlin or a sneaky throw. Guard the call.
+* **`cancel(true)` on a `CompletableFuture` interrupts nobody.** The task runs on. The `Future` that
+  `ExecutorService.submit` returns does interrupt it.
+* **Test with `Thread.currentThread().interrupt()` before the call**, and assert the flag after it.
+
+Failure-mode check: **after this catch block, how does the code above learn that it must stop?**
+
+Error Prone's `InterruptedExceptionSwallowed` finds the wide catch and says nothing about an empty
+`catch (InterruptedException e)`. Which exceptions to catch is `[R:exceptions-name-what-failed]`. The Rust
+and Python cousins are `[R:a-dropped-future-stops-at-its-await]` and
+`[R:a-cancelled-await-leaves-shared-state-whole]`.
+
 ## A resource is closed by the construct that opened it, on every path [R:close-what-you-open]
 
-> Written down from Commits netty 9dde43000; kafka 412363e818 -- read 2026-12-23, for what was added that day.
+> Written down from Commits netty 9dde43000; kafka 412363e818 -- read 2026-12-23, for what was added that day; corrected 2026-12-23 on JDK 25, from commit elasticsearch edd388ef635.
 
 Open a resource in a `try`-with-resources header and nowhere else. The construct closes on
 every exit, in reverse order, and — the part a hand-written `finally` cannot do — it keeps
@@ -3847,7 +4643,7 @@ query that failed first. Try-with-resources instead **suppresses** the close fai
 attaches it to the original, so both survive and the cause is the one you wanted. A leak
 costs you a handle; a lost cause costs you the investigation.
 
-Three cases where the construct does not apply and the discipline still does:
+Cases where the construct does not apply and the discipline still does:
 
 * **A resource whose lifetime is a field**, not a block — a pool, a client, an executor.
   The owning object becomes `AutoCloseable` and the discipline moves up a level; the thing
@@ -3855,11 +4651,16 @@ Three cases where the construct does not apply and the discipline still does:
 * **A resource you hand on.** Until the new owner has it, it is yours: if the constructor that should
   take it throws, close it. Netty lost an accepted socket that way (9dde43000), and Kafka a remote
   stream whose `finally` tested the wrong condition (412363e818).
-* **An `ExecutorService`** is not closed by `shutdown()` alone. `shutdown()` then
-  `awaitTermination()` then `shutdownNow()` is the sequence, and skipping it leaves
-  non-daemon threads holding the JVM up.
-* **A `Stream` over a file** (`Files.lines`, `Files.walk`) holds a handle and must be
-  closed. It is the one stream that leaks, and it looks exactly like the ones that do not.
+* **An `ExecutorService`** is `AutoCloseable` since JDK 19: `close()` stops new tasks and waits for the
+  running ones, without a limit. Where the wait needs one, `shutdown()` then `awaitTermination()` then
+  `shutdownNow()` is the sequence. With none of them, idle non-daemon threads hold the JVM up; `shutdown()`
+  alone lets it exit, and waits for nobody.
+* **Two resources, two variables.** In `try (var w = new Wrapper(new FileInputStream(f)))` nobody closes the
+  file if the wrapper's constructor throws.
+* **A constructor that has opened something and then fails** closes it itself: the caller has no object to
+  close. Elasticsearch leaked an index store this way (edd388ef635).
+* **A `Stream` over a file** (`Files.lines`, `list`, `walk`, `find`) holds a handle and must be
+  closed. It looks exactly like the ones that need no closing. Error Prone's `StreamResourceLeak` finds it.
 
 Do not reach for a finalizer or `Cleaner` as the primary mechanism. They run at an
 unspecified time or never, and they exist to catch the case where the discipline already
@@ -3869,6 +4670,8 @@ Failure-mode check, for every resource: **which construct closes this if the nex
 throws?** If the answer is a `close()` call further down the method, nothing does.
 
 ## A class is final, or its inheritance is designed and documented [R:design-for-inheritance-or-forbid-it]
+
+> Written down from Corrected 2026-12-23 on JDK 25, from JEP 513, and an override called from a constructor.
 
 Make the class `final` unless you have designed for a subclass, and if you have, say
 exactly what a subclass may override and what it must not.
@@ -3883,7 +4686,10 @@ public contract and nothing else.
 The constructor case is worse than fragile, it is broken from the start. A constructor
 that calls an overridable method runs the subclass's override **before the subclass's own
 fields are assigned**, so the override sees `null` and `0` in fields it declared `final`
-and initialised. Nothing warns. This is the same publication hazard
+and initialised. (A constant such as `final int n = 5` is copied in by the compiler and hides
+the bug in a test.) By default nothing warns; `javac -Xlint:this-escape` does, for a public class
+that others can extend. Since JDK 25 the subclass may assign its fields before `super()`, and then
+the override sees them. This is the same publication hazard
 `[R:no-reference-to-internals-escapes]` names as `this` escaping, reached by a route that
 looks like ordinary method dispatch — and `[R:publish-safely-or-not-at-all]` is why it
 matters even when there is only one thread.
@@ -3907,15 +4713,49 @@ Failure-mode check, for every non-final class: **which of my methods call each o
 would a subclass overriding one of them still be correct after I reorder them?** If that
 cannot be answered, the class was extensible by accident.
 
+## Measure elapsed time with System.nanoTime(), and compare by subtracting [R:elapsed-time-is-a-nanotime-difference]
+
+> Written down from Commits kafka dedacd06e4; netty 985656314; tomcat 4e27e0086f, 363edc980c; jetty.project c34483e52b; flink 3c789bf937; elasticsearch ea7df12e5ea; grpc-java bd87b3f73 -- read 2026-12-23.
+
+The wall clock is set, corrected and stopped with the virtual machine. `nanoTime` only counts.
+
+```java
+long start = System.nanoTime();
+work();
+Duration took = Duration.ofNanos(System.nanoTime() - start);
+
+if (System.nanoTime() - deadline >= 0) { ... }   // right
+if (System.nanoTime() >= deadline) { ... }       // wrong once the counter has wrapped
+```
+
+* **Use `nanoTime` for timeouts, retries, rates and measurements.** `currentTimeMillis` and `Instant.now()`
+  say when something happened, for a log or a person.
+* **Subtract first, then compare with zero.** The value starts anywhere, also below zero, and may wrap.
+  With a start 5 below `Long.MAX_VALUE`, `a < b` is false for a `b` 10 later, and `a - b < 0` is true.
+* **0 is an ordinary value of it.** Do not use it for "not started".
+* **Never store it or send it.** It means nothing in another process.
+* **Expect a difference of 0.** The clock of the machine may be coarse. Do not divide by it unchecked.
+* **For time that must survive a restart, store the wall-clock instant**, and accept that it may jump.
+* **Pass the clock in** as a `LongSupplier`, and a test needs no `sleep`.
+
+Failure-mode check: **if the clock were set back one hour now, what would this code do?**
+
+Python and JavaScript say the same in `[R:a-datetime-carries-its-zone]` and
+`[R:a-date-string-says-its-zone]`. No sentinel value: `[R:no-sentinel-values]`.
+
 ## equals and hashCode are one decision, and a mutable key breaks both [R:equality-is-one-contract]
+
+> Written down from Corrected 2026-12-23 on JDK 25, from commits lucene fadd63e0eb, pulsar f56ae72565.
 
 Decide equality once, implement both halves in the same change, and derive them from
 fields that cannot change while the object is reachable from a collection.
 
 The contract is mechanical: equal objects must have equal hash codes. Break it and a
 `HashMap` looks in the wrong bucket, so `get` returns null for a key it contains and
-`remove` cannot find an entry to remove -- a leak whose size grows with traffic. Nothing
-detects this. The collection is behaving exactly as specified; the specification was
+`remove` cannot find an entry to remove -- a leak whose size grows with traffic. At run time
+nothing detects this. The compiler can: `javac -Xlint:overrides` reports `equals` without
+`hashCode`, and `-Werror` makes it a stop.
+The collection is behaving exactly as specified; the specification was
 handed an object that lied.
 
 The mutable-key half is the one that survives review, because the class is correct when
@@ -3926,6 +4766,10 @@ immutable, or it is not used as a key.** A `record` gives you both halves genera
 the components and final fields by construction, which is why it is the default shape for
 a value type and why hand-writing these two methods should feel like a decision rather
 than boilerplate.
+
+**A record is only as good as its components.** Two records with equal `byte[]` components are not
+equal, because arrays compare by identity. A record with a list in it is lost from its set as soon
+as the list grows.
 
 Two more that follow from the same contract and are worth stating because each has its
 own way of going wrong:
@@ -3998,6 +4842,8 @@ thought of?** If the answer is "the same thing", the caught type is too wide.
 
 ## Comparing boxed numbers with == works until the value exceeds 127 [R:identity-is-not-equality-for-boxes]
 
+> Written down from Corrected 2026-12-23 on JDK 25, from the comparisons named here.
+
 `==` on a reference asks whether these are the same object. On a boxed number or a string
 that is almost never the question, and the language will not stop you asking it.
 
@@ -4024,6 +4870,8 @@ So:
 * **Use `equals`** — or `Objects.equals(a, b)`, which also handles a null on either side
   and is the right default at a boundary where either may be absent
   (`[R:null-is-not-a-value]`).
+* **Keep both sides one type.** `Objects.equals(1L, 1)` is false: a `Long` never equals an `Integer`. It
+  compiles without a word. Error Prone's `EqualsIncompatibleType` finds it.
 * **Use primitives where the value cannot be absent.** `int` rather than `Integer` removes
   the question entirely, along with the allocation and the possible
   `NullPointerException` on unboxing. A boxed type in a field or a signature should be
@@ -4125,6 +4973,8 @@ you cannot stop `null` existing, only stop it meaning something.
 
 ## An object handed to another thread is published safely, or it arrives half-built [R:publish-safely-or-not-at-all]
 
+> Written down from Corrected 2026-12-23 on JDK 25, from JLS 25 section 17.4.5; commits tomcat f8e17ffa5a, elasticsearch fe3228a99ab.
+
 Handing a reference to another thread is not the same as handing it the object. Name the
 edge that makes the fields visible, or the reader may see the reference before the
 contents.
@@ -4149,21 +4999,27 @@ The mechanisms that establish the edge, cheapest first:
 * **A lock**, an `AtomicReference`, a `ConcurrentHashMap`, or a `BlockingQueue` — each
   carries the edge as part of its contract. This is why handing an object through a proper
   queue is safe and handing it through a plain field is not.
+* **Starting the thread.** Everything the starter wrote before `Thread.start()` is visible to the new
+  thread, and everything the thread wrote is visible after `join()`. A task given to an executor sees what
+  was written before the submit. A write *after* the start has no such edge.
 * **`VarHandle`** where the ordering must be stated precisely rather than taken at
   `volatile`'s strength.
 
 What does **not** establish it: a `synchronized` block the reader does not also enter, a
-`HashMap` shared between threads, a field that merely happens to be assigned before the
-thread starts but is not final, and "it works every time we run it" — which is
+`HashMap` shared between threads, a plain field assigned "long before" a thread that is already
+running reads it, and "it works every time we run it" — which is
 `[R:verify-ordering-on-the-weakest-target]` arriving in Java, since x86 hides most of this
-and aarch64 does not.
+and aarch64 does not. Most, not all: with two plain fields, jcstress on x86 saw the flag
+without the data 37,740 times in 104 million runs. Run jcstress, not a loop of your own.
 
 Failure-mode check, for every object crossing a thread boundary: **what happens-before
 edge makes its fields visible, and can I name it?** If the answer is that the reference is
-assigned before the reader starts, that is an argument about time, and the JMM makes no
+assigned earlier than the reader looks, that is an argument about time, and the JMM makes no
 promises about time.
 
 ## A closed set of alternatives is a sealed hierarchy, matched exhaustively [R:seal-the-alternatives]
+
+> Written down from Corrected 2026-12-23 on JDK 25, from the same switches compiled before and after a case was added.
 
 When the set of cases is fixed, say so in the type and let the compiler find every place
 that must decide.
@@ -4200,9 +5056,12 @@ Two disciplines follow:
 * **Never write `default` over a sealed type**, and do not add one to silence a warning.
   It converts a compile error into a runtime branch, which is the whole guarantee,
   discarded for a line. Where a genuine catch-all is needed, name the remaining cases.
-* **An `enum` is the degenerate case and gets the same treatment.** Java checks
-  exhaustiveness on a switch expression over an enum with no default, so the same
-  compile-time report is available and a `default` throws it away.
+* **An `enum` is the degenerate case and gets the same treatment**, in a switch *expression*. A switch
+  *statement* over an enum compiles with a case missing and does nothing for it, in the arrow form too.
+  Use the expression, or add `case null`, which makes the compiler check the statement. Error Prone's
+  `MissingCasesInEnumSwitch` finds the rest.
+* **Recompile every user of the type.** A switch compiled before the new case was added throws
+  `MatchException` at run time.
 
 Failure-mode check, for any type with a set of alternatives: **what happens when somebody
 adds a case tomorrow, and where does the compiler tell them what to update?** If nothing
@@ -4214,15 +5073,21 @@ private supertrait rather than a `permits` clause.
 
 ## Implementing Serializable adds a constructor that checks nothing [R:serializable-is-a-second-constructor]
 
+> Written down from Corrected 2026-12-23 on JDK 25, from the Java Object Serialization Specification on records.
+
 `implements Serializable` is not a marker. It is a second, invisible, public constructor
 that takes a byte array and performs no validation.
 
-Deserialization does not call your constructor. It allocates the object and writes the
+For a class, deserialization does not call your constructor. It allocates the object and writes the
 fields directly from the stream, so every check the constructor makes — the non-null, the
 range, the "these two fields must agree" — is skipped, and an attacker or a corrupted file
 produces an instance the class's own author believes cannot exist. That is
 `[R:private-fields-only]` and `[R:parse-dont-validate]` defeated by a language feature
 rather than by anyone's code: the perimeter was built, and this walks around it.
+
+**A record is the exception.** Its canonical constructor runs on every read, so a stream with
+`lo` above `hi` fails with `InvalidObjectException`, where the same class read back happily with
+its check never called. That closes the invariant hole and neither of the two below.
 
 Two consequences beyond the invariant:
 
@@ -4241,7 +5106,8 @@ codec you wrote — so the reconstruction runs through a constructor and the per
 holds. The serialization format is then a decision with a version, rather than a shadow of
 the class's private fields.
 
-Where it cannot be avoided, the obligations are real and none of them is optional: a
+Where it cannot be avoided, make the type a record.
+For a class, the obligations are real and none of them is optional: a
 `readObject` that validates exactly what the constructor validates, `readResolve` for a
 type that must be a singleton — an enum is `Serializable` correctly and for free, which is
 one more reason to prefer one — and a declared `serialVersionUID` so the break is at least
@@ -4412,6 +5278,8 @@ setTimeout(renew, 30 * 24 * 60 * 60 * 1000);   // 30 days: over the limit, so it
 The delay is a signed 32-bit number of milliseconds, so the longest is 2,147,483,647, about 24.8 days.
 Node prints a warning and uses 1. A monthly renewal then runs in a tight loop.
 
+* **The same limit holds for `AbortSignal.timeout`** and for `setTimeout` from `node:timers/promises`. A
+  request with a limit of 30 days is aborted at once.
 * **Do not keep a long schedule in memory.** Store the due time, and look every few minutes for what is
   due. That also survives a restart, which a timer does not.
 * **A delay is the earliest time, not the time.** The callback waits for whatever is running
@@ -4504,8 +5372,9 @@ HAS_A.test("a");   // true again
 As a validator, it refuses every second valid input. A test that calls it once passes.
 
 * **To ask whether a string matches, leave `g` off.** It has no use there.
-* **To find every match, use `s.matchAll(re)`**, which works on a copy of the pattern, or
-  `s.replaceAll`. Both need the `g`, and neither leaves state behind.
+* **To find every match, use `s.matchAll(re)`** or `s.replaceAll`. Both need the `g`, and neither leaves
+  state behind. `matchAll` copies the pattern *with* its `lastIndex`, so it misses matches if a `test`
+  had moved it. Give it a pattern of its own.
 * **A loop over `exec` creates its pattern inside the function** that loops, and never leaves the
   loop early with a shared one.
 * **In a replacement string, `$` is special**: `$&` is the match and `$1` a group. Where the
@@ -4514,7 +5383,40 @@ As a validator, it refuses every second valid input. A test that calls it once p
 Failure-mode check, for each pattern in a constant: **does it have `g` or `y`, and does any caller
 use `test` or `exec`?**
 
+## A key press can belong to the input method, so look at the composition before you act on it [R:a-key-press-may-belong-to-the-input-method]
+
+> Written down from Commits radix primitives ed3b0237; gitea ef529de0a, 58cd8244b; headlessui b98e642, dce2a1a; strapi b1e42fb746; material-ui 860fc72ef, c3d630917 -- read 2026-12-23.
+
+A person who writes Japanese, Chinese or Korean types sounds, and presses Enter to pick the word. Your
+`keydown` handler sees that Enter too.
+
+```js
+input.addEventListener("keydown", (e) => {
+  if (e.isComposing || e.keyCode === 229) return;   // the input method's key, not ours
+  if (e.key === "Enter") send();
+});
+```
+
+In Edge 159 the Enter that picks a word arrives with `isComposing: true` and `keyCode: 229`. The next one,
+which means "send", has `false` and `13`.
+
+* **Return early while a composition is open**, before you look at the key. It holds for Enter, Escape,
+  Tab and the arrows, which move in the list of words.
+* **Check both properties.** Safari sends the key after the composition has ended, so `isComposing` is
+  already false and only the 229 is left. The Radix commit records it.
+* **In React, read `event.nativeEvent.isComposing`.** The event that React passes has no such field.
+* **Put it in one function**, `isOwnKey(event)`, and use it in every handler on a text field: the search
+  box, the tag input, the chat and the dialog that closes on Escape.
+* **Prefer a `<form>` with a `submit` handler** to a handler for Enter. The browser then decides.
+* **Test it**: dispatch a `KeyboardEvent` with `{ key: "Enter", isComposing: true }` and expect nothing.
+
+Failure-mode check: **if this Enter picks a word in a Japanese keyboard, what does my handler do?**
+
+What a native control already does for you is `[R:a-control-is-a-native-element]`.
+
 ## Whatever adds a listener, timer or subscription also removes it, through one AbortSignal [R:a-listener-is-removed-by-its-owner]
+
+> Written down from Commits undici 313f4e01; got 3cc40b5, 602b179; react-router 19e1f0f2; trpc d10c84f7 -- read 2026-12-23, for what was added that day.
 
 A listener is a reference from a long-lived object to your function, and from it to everything the
 function uses. A component that listens on `window` and goes away without removing its listener is
@@ -4532,6 +5434,10 @@ scope.abort();                                    // removes both
 
 * **Give each owner one `AbortController`**, and pass its signal to every `addEventListener` and
   `fetch`. Ending the owner is then one call, and a new listener cannot be forgotten.
+* **A short task on a long-lived signal removes its listener when it ends**, also when it succeeds. Each
+  request otherwise leaves one on the signal of the whole program. undici, got, React Router and tRPC had
+  this leak.
+* **Node's `emitter.on` ignores a `{ signal }`** and says nothing. `events.on` and `events.once` take one.
 * **Where there is no signal, keep the handle**: the same function for `removeEventListener`, the id
   for `clearInterval`, the observer for `disconnect()`.
 * **Return the clean-up from the set-up**, as an effect in a UI framework does, so that the two are
@@ -4613,8 +5519,10 @@ JSON.parse('{"id": 9007199254740993}').id   // 9007199254740992: a different ID
 * **64-bit integers from outside are strings or `bigint`.** Ask the API or driver for string
   IDs (most can emit them), keep identifiers as branded strings
   (`[R:brand-a-domain-identifier]`), and use `bigint` where arithmetic on large integers is
-  genuine. `JSON.parse` has no bigint mode, so a field that may exceed 2^53 must arrive as a
-  string.
+  genuine.
+* **Where the sender will not change, read the digits.** The function you pass to `JSON.parse` gets the
+  original text as `context.source`, and `JSON.rawJSON` writes it back. It works in Node 24:
+  `JSON.parse(s, (k, v, c) => (k === "id" ? c.source : v))`. A plain `JSON.parse` has already rounded.
 * **Money is never a `number`**: `[R:money-is-not-a-float]` holds here with no exception —
   integer minor units within the safe range, or a decimal library.
 * **Strings become numbers through one function that refuses garbage.** `Number("")` and
@@ -4764,15 +5672,18 @@ own dependencies.
 * **CI and production run `npm ci`.** It installs exactly the lockfile and fails if `package.json`
   disagrees. Commit the lockfile, and read its diff: a one-line change can bring fifty packages.
 * **Turn install scripts off** with `ignore-scripts=true` in the project's `.npmrc`, and rebuild by name
-  the few that need theirs. It also stops your own `pre` and `post` scripts, so call those openly.
+  the few that need theirs. It also stops your own `pre` and `post` scripts, so call those openly. npm 12
+  blocks the scripts of dependencies by itself. npm 11 only warns, and with `strict-allow-scripts=true` it
+  refuses. Both read the list `allowScripts` in `package.json`.
 * **`npx NAME` fetches from the registry whatever has that name.** With TypeScript missing, `npx tsc`
-  offers a package called `tsc` that is not the compiler. Install the tool as a dev dependency and use
+  offers an old package called `tsc`, not the one you use. Install the tool as a dev dependency and use
   `npx --no-install`.
 * **Check the name before adding it.** A package that an assistant suggests may not exist, or someone
   may have registered the name because assistants suggest it. Open its page and repository first.
 * **Give the install step no secrets.** A publishing token or cloud key belongs only to the step that
   uses it (`[R:a-grant-is-derived-from-use]`).
 * **Wait some days before taking a new release.** Most hijacked versions are found and removed quickly.
+  `min-release-age=7` in `.npmrc` makes npm choose only versions that are at least seven days old.
 * **Price it first** (`[R:price-every-dependency]`): the runtime already has `fetch`, `crypto.randomUUID`,
   `structuredClone`, a test runner and argument parsing.
 
@@ -4798,6 +5709,8 @@ try { save(item); } catch { /* never runs: the rejection happens later */ }
 * **`forEach` and most event APIs ignore a returned promise.** Use `for … of` with `await` for
   sequential work, `Promise.all` over `map` for concurrent work, and `Promise.allSettled` when
   every outcome is wanted — its results are values to check, not exceptions.
+* **A test awaits its assertion.** Since version 5, `fc.assert` of fast-check always returns a promise. A
+  test of a false law that did not await it was shown as passed.
 * **Bound the concurrency.** `Promise.all` over ten thousand items starts ten thousand requests
   at once; use a limiter (`[R:a-queue-without-a-bound-has-no-overload-behaviour]`).
 * **Cancellation is passed, not implied**: an `AbortSignal` threaded through to `fetch` and
@@ -4967,7 +5880,8 @@ async function pay(n) {
 ```
 
 * **Read, decide and write with no `await` between them.** `balance -= n` after the `await` is right.
-  `balance = balance - await cost()` is not: the left operand is read before the wait.
+  `balance = balance - await cost()` is not: the left operand is read before the wait. Nor is
+  `balance -= await cost()`, for the same reason. ESLint's `require-atomic-updates` reports both.
 * **Only the latest request may update the screen.** A search box that sends one request for each key
   shows whichever answer comes last. Abort the previous request, or compare a sequence number before
   using the answer.
@@ -5010,6 +5924,8 @@ row.append(cell);
   as `\u003c`.
 * **Add a Content Security Policy** that refuses inline script. It is the second barrier, for the use
   that was missed.
+* **Better, let the browser refuse the string.** With the policy `require-trusted-types-for 'script'`,
+  `innerHTML`, `insertAdjacentHTML` and `document.write` throw a `TypeError` when they are given text.
 * **Check a message's sender.** A `message` handler compares `event.origin` with the one it expects
   before reading the data.
 
@@ -5157,7 +6073,7 @@ Testing through the target's own load path is `[R:verify-through-production-path
 
 ## Test a module on a kernel built with lockdep, the atomic-sleep check and KASAN, because a distribution kernel has none of them [R:a-module-is-tested-on-a-debug-kernel]
 
-> Written down from Linux Documentation/dev-tools/kunit/start.rst at docs.kernel.org; lib/Kconfig.debug and the .config of Ubuntu linux-headers-6.8.0-155-generic; /proc/config.gz of WSL 6.6.114.1-microsoft-standard-WSL2 -- read 2026-12-21; no debug kernel was built and no module was loaded.
+> Written down from Linux Documentation/dev-tools/kunit/start.rst at docs.kernel.org; lib/Kconfig.debug and the .config of Ubuntu linux-headers-6.8.0-155-generic; /proc/config.gz of WSL 6.6.114.1-microsoft-standard-WSL2 -- read 2026-12-21; run 2026-12-23 on a 7.0.14 kernel built with these options and on Ubuntu 7.0.0-56, in virtual machines: the first reported each mistake, the second none.
 
 The checkers that find kernel bugs cost speed, so distribution kernels leave them out. A module
 that passes its tests there was never checked for what they find.
@@ -5183,6 +6099,8 @@ $ grep -E '^# CONFIG_(PROVE_LOCKING|DEBUG_ATOMIC_SLEEP|KASAN|KUNIT) ' \
   They need no hardware.
 * **Treat any lockdep or KASAN report as a failure**, even when the test passed. The checker
   reports a bug that has not yet happened.
+* **Boot again after a lockdep report.** Lockdep turns itself off after the first one, so later runs in the
+  same boot are clean for no reason. Run each test in its own boot.
 * **Check `/proc/sys/kernel/tainted` after each run.** A taint the run caused is a finding.
 
 Failure-mode check: **which checker in the kernel this test ran on could have reported the bug, and was it compiled in?**
@@ -5191,7 +6109,7 @@ The same argument for unsafe Rust, where the checker is Miri, is `[R:unsafe-code
 
 ## Take a lock shared with an interrupt or a softirq with the variant that disables that context [R:a-spinlock-disables-every-context-that-takes-it]
 
-> Written down from Linux Documentation/kernel-hacking/locking.rst (Unreliable Guide To Locking), Locking Between User Context and Softirqs, Hard IRQ Context, and the minimum-requirements table, at docs.kernel.org -- read 2026-12-21; nothing loaded, the deadlock was not reproduced; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21.
+> Written down from Linux Documentation/kernel-hacking/locking.rst (Unreliable Guide To Locking), Locking Between User Context and Softirqs, Hard IRQ Context, and the minimum-requirements table, at docs.kernel.org -- read 2026-12-21; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21; each wrong form reported by lockdep, and the _bh and irqsave forms clean, on a 7.0.14 debug kernel in a virtual machine, 2026-12-23.
 
 A spinlock does not stop the CPU from being interrupted. If the interrupt handler takes the lock
 its own CPU already holds, it spins, and the holder never runs again to release it.
@@ -5223,6 +6141,9 @@ spin_unlock_irqrestore(&dev->lock, flags);
   entered. `spin_unlock_irq` turns them on whatever they were before.
 * **Hold a spinlock for a few lines and across no call** you have not read. The locking guide
   says five lines, with accessors such as `readb()` the only calls.
+* **Say which lock guards which field, with `__guarded_by(&lock)`**, and build the file with clang 22 on a 7.0
+  tree (`CONTEXT_ANALYSIS_name.o := y`). An access without the lock and a return that keeps it are then
+  compile errors under `-Werror`. It does not know about interrupts: lockdep does.
 * **Take two locks in one documented order everywhere.** Lockdep reports an order that is
   reversed anywhere, even when the deadlock has never happened.
 
@@ -5232,7 +6153,7 @@ What may not be called under any spinlock is `[R:nothing-sleeps-in-atomic-contex
 
 ## Zero a whole struct with memset before filling the fields that are copied to user space [R:a-struct-for-user-space-is-zeroed-first]
 
-> Written down from The .config of Ubuntu linux-headers-6.8.0-155-generic and /proc/config.gz of WSL 6.6.114.1-microsoft-standard-WSL2 -- read, and the program below run as userspace C built with gcc 13.3.0 under WSL, 2026-12-21; extended from commits rtw88 caa6a79, read 2026-12-23.
+> Written down from The .config of Ubuntu linux-headers-6.8.0-155-generic and /proc/config.gz of WSL 6.6.114.1-microsoft-standard-WSL2 -- read, and the program below run as userspace C built with gcc 13.3.0 under WSL, 2026-12-21; extended from commits rtw88 caa6a79, read 2026-12-23; the copies run in a module on a 7.0.14 debug kernel in a virtual machine, gcc 15.2.0, 2026-12-23.
 
 The compiler need not write a struct's padding. Whether old bytes leak depends on the optimiser
 and on the kernel's configuration, so a test that sees zeros proves nothing.
@@ -5256,6 +6177,11 @@ memset first:     01000000000000000200000000000000
 * **`memset` the struct to zero, then set its fields**, before any `copy_to_user`, `put_user` of
   a struct, netlink message or file read. A designated initialiser zeroes the members it does not
   name, and gcc 13.3.0 at -O0 left the padding unwritten.
+* **Do not count on the compiler flag.** The 7.0 kernel builds with `-fzero-init-padding-bits=all` where the
+  compiler has it (gcc 15). That covers an initialiser. Field by field, a 7.0 module still sent seven bytes
+  of a kernel address: `013b68028088ffff`.
+* **Run `smatch -p=kernel`.** It names the hole: `check that 'r' doesn't leak information (struct has a
+  hole after 'kind')`.
 * **Zero a buffer allocated for user space**: `kzalloc`, never `kmalloc` and a partial fill.
 * **Copy back only the bytes you wrote.** A fixed-size copy of a buffer filled to `n` bytes sends
   what lay beyond `n`.
@@ -5273,7 +6199,7 @@ The same hole on the Rust side is `[R:memory-is-written-before-it-is-read]`.
 
 ## Copy user memory in once with copy_from_user, and return -EFAULT when any byte was not copied [R:a-user-pointer-is-copied-once-and-checked]
 
-> Written down from include/linux/uaccess.h and include/linux/compiler_types.h (where, for sparse, __user is noderef and address_space(__user)) in Ubuntu linux-headers-6.8.0-155-generic; Linux Documentation/kernel-hacking/locking.rst and Documentation/dev-tools/sparse.rst at docs.kernel.org -- read 2026-12-21; sparse was not installed, so `make C=1` was not run, and nothing was loaded; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21.
+> Written down from include/linux/uaccess.h and include/linux/compiler_types.h (where, for sparse, __user is noderef and address_space(__user)) in Ubuntu linux-headers-6.8.0-155-generic; Linux Documentation/kernel-hacking/locking.rst and Documentation/dev-tools/sparse.rst at docs.kernel.org -- read 2026-12-21; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21; run on a 7.0.14 debug kernel in a virtual machine, with sparse built from git and smatch, 2026-12-23.
 
 `copy_from_user` returns how many bytes it could not copy. A handler that returns that number
 reports a partial copy to user space as a positive success.
@@ -5300,7 +6226,10 @@ static long demo_ioctl(struct file *f, unsigned int cmd, unsigned long arg)
 * **Copy outside any spinlock.** A user copy can fault a page in, and that can sleep
   (`[R:nothing-sleeps-in-atomic-context]`).
 * **Mark every user pointer `__user` and run `make C=1`.** Sparse then reports a user pointer
-  used as a kernel one. The compiler alone does not.
+  used as a kernel one. The compiler alone does not. A cast from the `unsigned long` of an ioctl hides it:
+  `*(u32 *)arg` gave no report, so cast to a `__user` type first.
+* **Read the build log for `sparse is not available or not up to date`.** The 7.0 tree refused the sparse 0.6.4
+  that Ubuntu ships, checked nothing, and the build ended with status 0.
 * **Size the copy from the kernel type**, `sizeof(req)`, never from a length the user passed.
 
 Failure-mode check, for each user pointer: **between the copy and the last use, can user space change the value this code checked?**
@@ -5309,7 +6238,7 @@ Checking the kernel copy and nothing else is `[R:parse-dont-validate]` at the us
 
 ## Size an allocation from a count with kmalloc_array, kvmalloc_array or struct_size, never with open multiplication [R:an-allocation-from-a-count-uses-the-checked-helpers]
 
-> Written down from Linux Documentation/process/deprecated.rst, open-coded arithmetic in allocator arguments, and Documentation/core-api/dma-api-howto.rst, at docs.kernel.org; include/linux/slab.h and include/linux/overflow.h in Ubuntu linux-headers-6.8.0-155-generic -- read, and the arithmetic below run as a userspace program built with gcc 13.3.0 under WSL, 2026-12-21.
+> Written down from Linux Documentation/process/deprecated.rst, open-coded arithmetic in allocator arguments, and Documentation/core-api/dma-api-howto.rst, at docs.kernel.org; include/linux/slab.h and include/linux/overflow.h in Ubuntu linux-headers-6.8.0-155-generic -- read, and the arithmetic below run as a userspace program built with gcc 13.3.0 under WSL, 2026-12-21; both allocations made in a module on a 7.0.14 debug kernel in a virtual machine, 2026-12-23.
 
 A product of two 32-bit values wraps silently. The allocation then succeeds at a size the code
 never meant, and a loop bounded by the count overruns it.
@@ -5320,13 +6249,16 @@ buf = kmalloc(count * elem, GFP_KERNEL);          /* count * elem == 16: 16 byte
 buf = kmalloc_array(count, elem, GFP_KERNEL);     /* size_t: 17179869200, no wrap */
 ```
 
-The two products were computed by a userspace program. Neither allocation was made in a kernel.
+On a 7.0.14 debug kernel the first form got 16 bytes, and the loop that filled it gave a KASAN
+out-of-bounds report. The second form returned `NULL`.
 
 * **Use `kmalloc_array(n, size, gfp)` or `kcalloc`** for an array. Each returns `NULL` when the
   product overflows.
 * **Use `struct_size(p, member, count)`** for a structure ending in a flexible array, and
   `array_size(a, b)` where you need the number itself. Both saturate at `SIZE_MAX` on overflow,
   so the allocation fails instead of shrinking.
+* **On a 7.0 tree use `kmalloc_objs(*p, n, gfp)` and `kmalloc_flex(*p, member, n, gfp)`.** They take the size
+  from the pointer's own type, so a wrong element size cannot be written. `deprecated.rst` asks for them.
 * **Use `kvmalloc_array` for an array that can be large.** It falls back to `vmalloc` when no
   contiguous run of pages is free. Free it with `kvfree`. Never pass its memory to
   `dma_map_single`: a `vmalloc` buffer is contiguous only in virtual addresses.
@@ -5341,7 +6273,7 @@ The Rust side of a size computed from foreign numbers is `[R:a-returned-length-i
 
 ## Test a pointer from a function that returns ERR_PTR with IS_ERR, and read that function's failure convention first [R:an-error-pointer-is-tested-with-is-err]
 
-> Written down from include/linux/err.h in Ubuntu linux-headers-6.8.0-155-generic -- read, and its macros copied into a userspace program built with gcc 13.3.0 under WSL and run, 2026-12-21; nothing was loaded; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21.
+> Written down from include/linux/err.h in Ubuntu linux-headers-6.8.0-155-generic -- read, and its macros copied into a userspace program built with gcc 13.3.0 under WSL and run, 2026-12-21; nothing was loaded; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21; a duplicate debugfs_create_dir returned 0xffffffffffffffef on a 7.0.14 kernel in a virtual machine, 2026-12-23.
 
 An error pointer is not `NULL`. It is the errno, negated, cast to an address in the last 4095
 bytes of the address space. A `NULL` test passes it on as a valid pointer.
@@ -5367,6 +6299,8 @@ if (IS_ERR(cls))                /* the test this function needs */
 * **Store the pointer only after the test.** A field holding an error pointer is a fault for
   whatever reads it later, such as the exit function.
 * **Write your own functions to one convention**, and say which in the kernel-doc `Return:` line.
+* **The kernel's own script covers one direction.** `scripts/coccinelle/null/eno.cocci` reports `IS_ERR` on a
+  `kmalloc` result. For a `NULL` test on `class_create` write a rule with your own list of functions.
 * **Convert an error pointer with `ERR_CAST`** when passing it on as another pointer type.
 
 Failure-mode check, for each returned pointer: **what does this function return when it fails, and does the test on the next line catch that value?**
@@ -5409,7 +6343,7 @@ That a tutorial is an inherited claim about the world is `[R:check-the-claim-you
 
 ## Module exit stops and waits for every timer, work item, thread and RCU callback before freeing what they use [R:exit-waits-for-everything-init-started]
 
-> Written down from Linux Documentation/RCU/rcubarrier.rst and Documentation/driver-api/basics.rst (the timer_delete_sync and timer_shutdown_sync kernel-doc) at docs.kernel.org; include/linux/timer.h and include/linux/fs.h in Ubuntu linux-headers-6.8.0-155-generic -- read 2026-12-21; nothing loaded or unloaded, the race was not reproduced; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21.
+> Written down from Linux Documentation/RCU/rcubarrier.rst and Documentation/driver-api/basics.rst (the timer_delete_sync and timer_shutdown_sync kernel-doc) at docs.kernel.org; include/linux/timer.h and include/linux/fs.h in Ubuntu linux-headers-6.8.0-155-generic -- read 2026-12-21; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21; reproduced on a 7.0.14 debug kernel in a virtual machine, 2026-12-23: a timer deleted without waiting gave a KASAN use-after-free, a missing rcu_barrier an oops and a panic, and both waiting forms were clean.
 
 Unloading frees the module's code and data at once. Anything that can still call into it, later, on
 another CPU, crashes the kernel when it does.
@@ -5449,7 +6383,7 @@ A Tokio service has the same shape of problem: `[R:shutdown-waits-for-what-was-s
 
 ## Module init undoes, in reverse order, every step that succeeded before the one that failed [R:init-unwinds-in-reverse-what-it-did]
 
-> Written down from Linux Documentation/process/coding-style.rst, section 7 Centralized exiting of functions, at docs.kernel.org -- read 2026-12-21; nothing loaded, the failure was not reproduced; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21; extended from commits rtw88 4247a89, 88014fe, 7678cdd, read 2026-12-23.
+> Written down from Linux Documentation/process/coding-style.rst, section 7 Centralized exiting of functions, at docs.kernel.org -- read 2026-12-21; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21; extended from commits rtw88 4247a89, 88014fe, 7678cdd, read 2026-12-23; reproduced on a 7.0.14 kernel in a virtual machine, 2026-12-23: without the unwind the second insmod failed with File exists.
 
 When init fails, the kernel frees the module without calling its exit function. Every step that
 succeeded before the failure must be undone by init itself.
@@ -5503,7 +6437,7 @@ The Rust form of this, where `Drop` undoes each step, is `[R:a-handle-closes-its
 
 ## Call nothing that may sleep while holding a spinlock, in an interrupt, or inside an RCU read section [R:nothing-sleeps-in-atomic-context]
 
-> Written down from Linux Documentation/kernel-hacking/locking.rst (Unreliable Guide To Locking), at docs.kernel.org; include/linux/kernel.h and lib/Kconfig.debug in Ubuntu linux-headers-6.8.0-155-generic -- read, and the build below run with gcc 13.3.0 under WSL, nothing loaded, 2026-12-21.
+> Written down from Linux Documentation/kernel-hacking/locking.rst (Unreliable Guide To Locking), at docs.kernel.org; include/linux/kernel.h and lib/Kconfig.debug in Ubuntu linux-headers-6.8.0-155-generic -- read, and the build below run with gcc 13.3.0 under WSL, nothing loaded, 2026-12-21; reproduced on a 7.0.14 debug kernel in a virtual machine, 2026-12-23.
 
 The compiler and modpost do not know which context a function runs in. Only a kernel built with
 `CONFIG_DEBUG_ATOMIC_SLEEP` reports the call, and only when the line runs.
@@ -5532,6 +6466,8 @@ $ make -C linux-headers-6.8.0-155-generic M=$PWD W=1 modules    # exit 0, no war
 * **Use a mutex for a section that must sleep**, and take it only from process context.
 * **Call `might_sleep()` at the top of a function that may sleep.** On a debug kernel it reports
   every caller in atomic context, even on the runs where nothing actually blocked.
+* **Run `smatch -p=kernel` and the kernel's `call_kern.cocci`.** smatch found an `msleep` under a spinlock, and
+  the script a `GFP_KERNEL` one call below. Neither found all of our cases, so keep the debug kernel.
 * **Treat `vmalloc`, `msleep`, `wait_event` and `schedule` as sleeping.** Each of them can
   block, and so can any function that calls one of them.
 
@@ -5963,7 +6899,7 @@ different fix.
 
 > Written for the rust and java audiences.
 
-> Written down from Ulrich Drepper, "What Every Programmer Should Know About Memory" (2007), §3.3 on cache coherency and §6.4 on multi-threaded optimisation; extended from commits disruptor bd5d7d8; tokio 5260a867, 38d1bcd9; aeron 5199e94d3, read 2026-12-23.
+> Written down from Ulrich Drepper, "What Every Programmer Should Know About Memory" (2007), §3.3 on cache coherency and §6.4 on multi-threaded optimisation; extended from commits disruptor bd5d7d8; tokio 5260a867, 38d1bcd9; aeron 5199e94d3, read 2026-12-23; extended from commits dpdk 1aa79b747b, a7ba9d0489, 0b765b4335; crossbeam 0f81a69, 4bb27db; ovs 15ba075d3, read 2026-12-23; measured with rustc 1.100.1 on a Ryzen 9 5950X, 2026-12-23.
 
 Coherence is maintained per line, not per variable: 64 bytes on x86-64 and most ARM, 128 on
 some Apple parts. Two independent counters declared next to each other occupy one line. A write
@@ -5975,7 +6911,7 @@ review. The code is correct, the design is correct, and the layout is the defect
 ```rust
 struct RingShared { head: AtomicUsize, tail: AtomicUsize } // adjacent: one line
 
-#[repr(align(64))]
+#[repr(align(128))]                                        // see below for 64 or 128
 struct Line(AtomicUsize);
 struct RingPadded { head: Line, tail: Line }               // separated
 ```
@@ -5991,9 +6927,15 @@ struct RingPadded { head: Line, tail: Line }               // separated
   id; a lock placed immediately before the data it protects; a flag beside the buffer it guards;
   any struct where a hot mutable field sits next to a hot read-only one. In that last case the
   readers are invalidated by every write, even though they never write.
-* **Separate what different cores write.** In Rust, put `#[repr(align(64))]` on the field's
-  wrapper type. In C, pad either side. On the JVM, use `@Contended`. It does nothing unless
-  `-XX:-RestrictContended` is set; miss that detail and the fix is a comment.
+* **Separate what different cores write.** In Rust, put `#[repr(align(128))]` on the field's
+  wrapper type, or use `crossbeam_utils::CachePadded`.
+  In C, pad either side. On the JVM, use `@Contended`. It does nothing unless
+  `-XX:-RestrictContended` is set; miss that detail and the fix is a comment. To compile it you also need
+  `--add-exports java.base/jdk.internal.vm.annotation=ALL-UNNAMED`.
+* **Choose 64 or 128 for the machine, and measure.** Some processors fetch the next line as well, so two
+  lines side by side still disturb each other. crossbeam aligns to 128 on x86-64 and aarch64, and DPDK adds
+  a guard line after each per-core block. On a Ryzen 9 5950X two threads needed 1.64 ns for each write on
+  one line, 0.51 at 64 bytes apart and 0.39 at 128. On another pair of cores 64 and 128 were equal.
 * **Do not trust hand-written padding fields on the JVM.** Since JDK 15 it may place other fields between
   them. The Disruptor had to change its own (bd5d7d8). Measure with JOL.
 * **Then verify the separation survived.** An allocator that returns a less-aligned block can
@@ -6011,7 +6953,7 @@ that line?** If the answer needs a diagram of the struct, draw it. That diagram 
 
 > Written for the rust and java audiences.
 
-> Written down from Dmitry Vyukov, Intrusive MPSC node-based queue, 1024cores (sites.google.com/site/1024cores).
+> Written down from Dmitry Vyukov, Intrusive MPSC node-based queue, 1024cores (sites.google.com/site/1024cores); corrected 2026-12-23 on JDK 25, from a run of both pushes at 1 to 16 threads on x86.
 
 On a path many writers contend for, prefer a structure whose writer side is a single
 unconditional atomic operation over one that retries until it wins.
@@ -6059,9 +7001,11 @@ loop {
   algorithm's listed disadvantage, not a subtlety of it. A structure described by the guarantee of
   its best-served role gets adopted for the role it serves worst.
 * **Report every producer-side latency with the producer count it was taken at.** This
-  measurement trap is what makes this a rule rather than a preference. A retry loop's mean is
-  almost unaffected by contention, because most attempts succeed first time. What moves is the
-  tail, and it moves superlinearly. A benchmark at two producers and a production deployment at
+  measurement trap is what makes this a rule rather than a preference. At two producers a retry loop's mean
+  looks fine, because most attempts succeed first time. The tail moves first and moves faster, and then the
+  mean goes too. Pushing without a pause on JDK 25 took 1.1 attempts at 2 threads, 2.3 at 8 and 5.1 at 16,
+  with a worst case of 113. The mean was then 7 times that of the exchange, and the 99th percentile 20
+  times. A benchmark at two producers and a production deployment at
   thirty-two are not the same experiment. A load test at a low producer count cannot see it.
 
 Failure-mode check, before adopting any lock-free structure on a contended path: **how many times
@@ -6193,20 +7137,24 @@ The clock is the one that will be wrong.
 
 > Written for the rust and java audiences.
 
-> Written down from The Java safepoint-bias literature (Nitsan Wakart, Psy-Lob-Saw); async-profiler's rationale for AsyncGetCallTrace over JVMTI stack walks.
+> Written down from The Java safepoint-bias literature (Nitsan Wakart, Psy-Lob-Saw); async-profiler's rationale for AsyncGetCallTrace over JVMTI stack walks; corrected 2026-12-23 on JDK 25, from a run of one counted loop under four collectors.
 
 A sampling profiler does not interrupt a thread wherever it likes. It stops it where stopping is
 legal. On a managed runtime that means a safepoint: a poll the JIT inserted at a method return, or
 at a back-edge it could not prove bounded.
 
 ```java
-for (int i = 0; i < n; i++) sum += a[i];   // counted int loop: may hold no safepoint poll
+for (int i = 0; i < n; i++) sum += a[i];   // counted int loop: no safepoint poll under Parallel or Serial GC
 ```
 
-A counted `int` loop is exactly the shape the JIT proves bounded. So it may contain no safepoint
-poll at all, and a thread spinning inside one cannot be sampled while it is there. The sampler
-waits and the thread leaves the loop. The sampler takes its sample at the next legal point, and
-attributes the time to whatever runs next.
+A counted `int` loop is exactly the shape the JIT proves bounded. Whether it holds a poll depends on the
+collector. G1, ZGC and Shenandoah turn on `UseCountedLoopSafepoints` and stop about every 1000 turns.
+Parallel and Serial do not, and a small container gets Serial by default. There a thread inside the loop
+cannot be sampled. The sampler waits until it leaves, and attributes the time to whatever runs next.
+
+On JDK 25, `Thread.getStackTrace` looked 200 times at a thread that spent all its time in one 60 ms loop.
+Under G1 it named the loop 200 times. Under Parallel it named the caller 200 times, and each look waited
+67 ms.
 
 The result is not a blurred picture. It is a picture of a different program. The method consuming
 most of the wall clock can appear nowhere in its own profile, while the small method after it
@@ -6225,6 +7173,9 @@ appears to dominate.
 * **On the JVM, a sampler built on `AsyncGetCallTrace` (async-profiler) samples from a signal
   handler.** It takes its sample there rather than at a safepoint, which is the whole reason it exists.
   Hardware PMU sampling via `perf` with a JIT symbol map is the same argument one layer down.
+* **JFR samples outside safepoints as well.** It found the same loop under both collectors, and it is in
+  the JDK.
+* **Print the flag before you argue about it**: `java -XX:+PrintFlagsFinal -version`, with your own options.
 * **Treat any profiler that walks stacks through JVMTI or `Thread.getStackTrace` as
   safepoint-biased by construction.** That includes most IDE-bundled and APM profilers. It is not
   useless. It answers a different question than the one being asked of it.
@@ -6327,7 +7278,7 @@ states, and collapsing them into one null is exactly the sentinel that rule forb
 
 > Written for the rust and java audiences.
 
-> Written down from Commits crossbeam b66094e; mimalloc 5c2ca7d2, 98d2fcea, 1d7e5875; tokio d4fb4bb9 -- read 2026-12-23, for what was added that day.
+> Written down from Commits crossbeam b66094e; mimalloc 5c2ca7d2, 98d2fcea, 1d7e5875; tokio d4fb4bb9 -- read 2026-12-23, for what was added that day; extended from commits dpdk cd02f9c247; tokio-uring 13f7409, read 2026-12-23; loom 0.7.3 failed the relaxed form of the example and passed the release form, 2026-12-23.
 
 State the weakest memory model the binary will run under, and verify the ordering there, not on
 the machine the code was written on.
@@ -6372,6 +7323,9 @@ ready.store(true, Release);   // pairs with the Acquire load of `ready` in pop()
 * **Suspect every plain read of a flag that means "the pointer is ready"**, in debug and statistics code
   too. ThreadSanitizer found a missing release in crossbeam, and mimalloc repaired three such reads in
   one week, none of them on the fast path.
+* **A branch does not order two reads.** "Read the index, compare it, then read the data" lets the data be read
+  first on aarch64. The index needs an acquire. DPDK had this in its receive path (cd02f9c247), and the
+  repair adds no instruction on x86.
 * **Run the model checker or the race detector rather than the program.** Use `loom` in Rust,
   `jcstress` on the JVM, TSAN under the C++ model. These explore the orderings the hardware is
   permitted to produce, rather than the one it happened to produce.
@@ -6771,6 +7725,10 @@ fn parse_port(s: &str) -> PyResult<u16> {
   error path and hides it; fix the code that panicked. And if the profile sets
   `panic = "abort"`, there is no `PanicException` at all: the interpreter process dies.
 
+* **Let clippy hold it in the binding crate**: deny `unwrap_used`, `expect_used`, `panic`,
+  `indexing_slicing` and `arithmetic_side_effects`. A panic inside a crate you call stays possible. A
+  property test that passes arbitrary values and catches only `Exception` finds that one.
+
 Failure-mode check, for every exposed function: **which argument values make this panic, and
 what does a Python `except Exception` around the call see?**
 
@@ -6784,7 +7742,8 @@ Python can hold any number of references to a `#[pyclass]` instance, so PyO3 can
 exclusivity at compile time. It checks borrows at runtime, "using a scheme very similar to
 `std::cell::RefCell<T>`": a `&mut self` method holds an exclusive borrow for its duration, and
 any other borrow of the same object meanwhile fails. Python sees
-`RuntimeError: Already borrowed`; on some paths PyO3 panics instead.
+`RuntimeError: Already mutably borrowed` when it reads, and `Already borrowed` when it calls another
+`&mut self` method; on some paths PyO3 panics instead.
 
 ```rust
 #[pymethods]
@@ -6792,7 +7751,7 @@ impl Pipeline {
     fn run(&mut self, py: Python<'_>, on_step: Py<PyAny>) -> PyResult<()> {
         for step in &mut self.steps {
             step.advance();
-            on_step.call0(py)?;   // the callback reads pipeline.status: Already borrowed
+            on_step.call0(py)?;   // callback reads pipeline.status: Already mutably borrowed
         }
         Ok(())
     }
@@ -6812,7 +7771,8 @@ impl Pipeline {
 * **Free-threaded Python makes the conflict reachable from plain threads.** PyO3's
   free-threading guide warns of more opportunities to trigger these errors without a GIL; since
   0.23 a `#[pyclass]` must be `Sync`, and a mutable one shared across threads needs explicit
-  locking.
+  locking. Four threads that called one short `&mut self` method 800,000 times got no error on 3.14, and
+  31,889 on 3.14t. With the GIL it still happens if the method detaches while it holds the borrow.
 
 Failure-mode check, for every `&mut self` method and `PyRefMut`: **what Python code can run
 while this borrow is held, and can that code reach this object?**
@@ -6972,7 +7932,12 @@ The interpreter is a lock in a lock hierarchy, and the remedy is ordering:
   interpreter and the lock are then never held together, and the order question disappears.
 
 A free-threaded build removes the GIL but not attachment, and PyO3's free-threading guide gives
-the same tools for the same cycle.
+the same tools for the same cycle. There a wait inside the initialiser is harmless, and a garbage
+collection is not: it stops every attached thread first. On 3.14t two threads hung for ever in a
+`OnceLock` whose initialiser called `gc.collect()`.
+
+clippy holds this rule in the binding crate: list `std::sync::Mutex::lock`, `OnceLock::get_or_init` and
+`Once::call_once` under `disallowed-methods` in `clippy.toml`, and `LazyLock` under `disallowed-types`.
 
 Failure-mode check, for every lock or lazy initialiser reachable from an exposed function:
 **can the code holding it reach a Python call, and is anyone attached while waiting for it?**
@@ -6982,9 +7947,10 @@ Failure-mode check, for every lock or lazy initialiser reachable from an exposed
 > Written for the rust and python audiences.
 
 `[R:parse-dont-validate]` has its perimeter at the `#[pyfunction]` signature. PyO3 converts
-each argument with `FromPyObject` before the body runs and raises `TypeError` naming the
-argument when conversion fails, so a signature written in precise types is a parser the caller
-meets first. The body finishes the job by turning those values into domain types, once.
+each argument with `FromPyObject` before the body runs and raises `TypeError` when conversion fails,
+with the argument's name in the exception's notes (0.30: `while processing 'port'`),
+so a signature written in precise types is a parser the caller meets first. The body finishes the job by
+turning those values into domain types, once.
 
 ```rust
 #[pyfunction]
@@ -7020,8 +7986,9 @@ argument — and does the core crate depend on `pyo3`?**
 
 > Written down from PyO3 user guide, Features (experimental-inspect), https://pyo3.rs/main/features.html -- read 2026-12-12.
 
-A type checker cannot read a shared library. Without a stub, every name in `mylib` has the type
-`Any`, and an `Any` turns checking off for everything that flows from it
+A type checker cannot read a shared library. Without a stub, mypy reports the import once
+(`import-untyped`), and pyright reports each name as unknown. The usual answer is to silence that, and
+then every name in `mylib` is `Any`, which turns checking off for everything that flows from it
 (`[R:a-type-hint-is-checked-or-it-is-a-comment]`). The Rust signatures are precise and the
 Python side receives none of that precision.
 
@@ -7032,10 +7999,12 @@ Python side receives none of that precision.
   `PyResult<T>` return is `T`, with the exceptions named in the docstring because Python's types
   do not carry them; a `#[pyclass(frozen)]`'s attributes are read-only properties.
 * **A hand-written stub is a second copy of the interface, and copies drift.** Hold it to the
-  module mechanically: `python -m mypy.stubtest mylib` imports the built module and reports
-  every stub entry that disagrees with what it actually exposes — run it in the gate after the
-  build. PyO3's `experimental-inspect` feature embeds introspection data from which the
-  `pyo3-introspection` crate can generate stubs; the guide calls it a first step, so treat a
+  module mechanically: `python -m mypy.stubtest mylib` imports the built module and reports a name
+  that is missing on either side and a parameter whose name or default differs. Run it in the gate after
+  the build. **It does not compare types**, because the module does not state them: a stub that said
+  `(s: int) -> list[str]` for a function from `str` to `u16` passed. Only a test that calls each function
+  with the types in its stub finds that. PyO3's `experimental-inspect` feature embeds introspection data
+  from which the `pyo3-introspection` crate can generate stubs; the guide calls it a first step, so treat a
   generated stub as a draft that `stubtest` still checks.
 * **Type-check the extension's Python tests strictly**, so the stubs are exercised by real
   calls as well as compared with the module.
@@ -7077,9 +8046,39 @@ Python loads.
 Failure-mode check: **which line of PyO3-generated code did my tests execute — and did they
 import the module the way a user will?**
 
+## Do not put lru_cache on a method: the cache holds every instance [R:a-cached-method-keeps-its-instance]
+
+> Written down from Commits pytest 614f5394b; poetry dba8df11; pip 24f460085; django c88b304cc2 -- read 2026-12-23.
+
+There is one cache, on the function, and `self` is part of each key. So the cache owns the instance.
+
+```python
+class Report:
+    @lru_cache(maxsize=128)
+    def total(self, column):       # after `del report` and a collection, the report is still alive
+        return sum(row[column] for row in self.rows)
+
+    @cached_property
+    def total_of_first(self):      # stored on the instance, and freed with it
+        return sum(row[0] for row in self.rows)
+```
+
+* **For a value without arguments, use `functools.cached_property`.**
+* **For a method with arguments, make the cache in `__init__`**: `self.total = lru_cache(128)(self._total)`.
+  It dies with the instance, though only the cyclic collector frees that pair.
+* **Or cache a module-level function** that takes the values it needs, not `self`.
+* **`maxsize` is shared by all instances.** With `maxsize=2` and three objects in turn, each call missed.
+* **`self` is compared with `==`.** Two equal instances share one answer, even if other fields differ.
+* **Return something nobody can change.** Every caller gets the same object (`[R:a-copy-is-one-level-deep]`).
+* **Check the length of a key from outside before the cached call**, not in it. `maxsize` counts entries,
+  not bytes.
+* **Turn on ruff's `B019`.** It finds `lru_cache` and `cache` on a method.
+
+Failure-mode check: **when the last user of this object lets it go, what still holds it?**
+
 ## Cancellation can arrive at any await: leave shared state whole at each one [R:a-cancelled-await-leaves-shared-state-whole]
 
-> Written down from Commits aiohttp 5c75e63b, 9df7b2bc, 2f710a99, dea24897; cpython a3ea5d29f5, 49c43f7de0; celery 93b5ba0f; redis-py 30bd3cf, be1af1d -- read 2026-12-23.
+> Written down from Commits aiohttp 5c75e63b, 9df7b2bc, 2f710a99, dea24897; cpython a3ea5d29f5, 49c43f7de0; celery 93b5ba0f; redis-py 30bd3cf, be1af1d -- read 2026-12-23; extended from commits redis-py 334cb3b; anyio 031412d, c7b992c; websockets 0ae899c, 8516801; psycopg bf06859d, 534e0cba, read 2026-12-23.
 
 `task.cancel()`, a timeout and a failed sibling in a `TaskGroup` all raise `CancelledError` at the `await`
 where the task is waiting. The code after it does not run.
@@ -7093,21 +8092,26 @@ async def send(self, data):
 
 * **Between two changes that belong together, do not `await`.** Compute first, then change everything
   at once.
-* **If the steps cannot be split, run them in a task of their own** and wait with `asyncio.shield`.
-  Keep a reference to that task (`[R:every-task-has-an-owner]`), and wait for it again after a
-  cancel before the next caller starts.
+* **If the steps cannot be split, run them in a task of their own, which also takes the lock**, and wait
+  for it with `asyncio.shield`. The caller can go away, and the lock stays held until the work is done.
+  Keep a reference to that task (`[R:every-task-has-an-owner]`). If the caller holds the lock instead, the
+  cancel releases it while the shielded work still runs.
 * **If you cannot finish, mark the object as broken** and close it. A connection whose state is unknown
   must not go back to the pool.
-* **Cleanup awaits too, so it can be cancelled as well.** Take the reference off the object first, then
-  release under `asyncio.shield`. In redis-py a cancelled `aclose()` left the connection counted as in use
-  for ever.
+* **Cleanup awaits too, so it can be cancelled as well.** Under `asyncio.shield`, take the reference off
+  the object first, then release. Without a shield, take it off only after the release succeeded. In
+  redis-py a cancelled `aclose()` left the connection counted as in use for ever, and a cancelled
+  `Lock.release()` had forgotten its token while the lock was still held on the server.
+* **A task cancelled before its first step runs nothing at all**, not even its `finally`. What must be
+  released has to be owned by somebody else until the task has started.
 * **Give each waiter its own future.** When several tasks await one bare future, cancelling one task
   cancels it for all.
 * **Undo in `finally` or `except BaseException`, then `raise`.** `except Exception` does not see
   `CancelledError`. Swallowing it breaks `timeout` and `TaskGroup`.
 * **Report a cancelled job as cancelled.** Celery returned the success shape for a killed task, and the
   message was lost.
-* **Test it**: cancel at each `await` in turn, then use the object again.
+* **Test it**: cancel at each `await` in turn, then use the object again. `Task.cancel()` at the n-th
+  suspension, on a fresh object for each n, does this in about thirty lines.
 
 Failure-mode check, for each `await` in a method that changes `self`: **if it raised here, could the next
 caller still use this object?**
@@ -7115,6 +8119,8 @@ caller still use this object?**
 The Rust form is `[R:a-dropped-future-stops-at-its-await]`.
 
 ## A closure captures a variable, not its value at the time it was made [R:a-closure-binds-the-name-not-the-value]
+
+> Written down from Commits airflow af0a3770a6; poetry 113f9fa9 -- read 2026-12-23, for what was added that day.
 
 Python closures are late-binding: a nested function looks its free variables up **when it
 is called**, in the enclosing scope — and after the loop, the loop variable in that scope
@@ -7148,6 +8154,8 @@ bind it now.
 
 ## Assignment shares and a copy is shallow: decide which one you mean [R:a-copy-is-one-level-deep]
 
+> Written down from Commits tornado 1c0b97a4; aiohttp 35c979be; redis-py 6edf0f8, 273f032 -- read 2026-12-23, for what was added that day.
+
 Assignment never copies in Python; it binds another name to the same object. Every copy the
 standard library offers by default — slicing, `list(x)`, `x.copy()`, `dict(x)`,
 `copy.copy` — is **shallow**: a new outer container holding the same inner objects.
@@ -7160,6 +8168,9 @@ base = {"limits": {"max": 10}}
 cfg = base.copy()
 cfg["limits"]["max"] = 99  # base["limits"]["max"] is now 99 too
 ```
+
+The type checker holds the first of these: annotate a parameter as `Sequence` or `Mapping`, and
+`xs.sort()` or `cfg["a"] = 1` in the body is an error. Nothing finds `[[0] * n] * m`.
 
 Three disciplines, in order of preference:
 
@@ -7205,20 +8216,27 @@ async def poll() -> None:
 
 Measure rather than infer: asyncio's debug mode (`PYTHONASYNCIODEBUG=1`) logs every callback
 that holds the loop for longer than 100 ms, and ruff's `ASYNC` family flags the known blocking
-calls inside `async def`.
+calls inside `async def`. It does not see a blocking call one function further down, a synchronous
+database or Redis client, or a long computation.
 
 The second half is quieter still. `fetch(url)` without `await`, where `fetch` is
 `async def`, returns a coroutine object and executes no line of its body. The only signal is
 `RuntimeWarning: coroutine 'fetch' was never awaited`, printed when the object is collected —
-after the fact and easy to lose in a log. Make it a failure in tests
-(`-W error::RuntimeWarning`), and let the checker catch the rest: pyright reports an unused
-coroutine by default (`reportUnusedCoroutine`), and mypy does with its `unused-awaitable`
-error code enabled.
+after the fact and easy to lose in a log. Let the type checker catch it: mypy (`unused-coroutine`) and
+pyright (`reportUnusedCoroutine`) both report it by default. mypy's `unused-awaitable`, which you
+must enable, adds a dropped task or future.
+
+**In tests, `-W error::RuntimeWarning` alone does not fail anything.** The warning comes while the object
+is being destroyed, where an exception cannot be raised: Python prints it and exits 0, and pytest
+passes. Set pytest's `filterwarnings = ["error"]`, which also turns its
+`PytestUnraisableExceptionWarning` into a failure.
 
 Failure-mode check, for every call inside a coroutine: **does this suspend, or does it hold
 the loop until it returns — and is its result awaited?**
 
 ## An instant is an aware datetime in UTC, and naive datetimes never meet aware ones [R:a-datetime-carries-its-zone]
+
+> Written down from Commits celery ee90bed1, 2fa4aa28; airflow ae17954591, b2d1d8183d; redis-py 4ed8aba; tornado 88664396 -- read 2026-12-23, for what was added that day.
 
 A naive `datetime` carries no time zone: it is a wall-clock reading with no statement of whose
 wall. Python interprets it as **local time** wherever an interpretation is needed —
@@ -7239,20 +8257,30 @@ holding UTC digits, which every later operation assumes is local; both are depre
 * **Convert to a zone at the edge** — for display, or for a rule that is genuinely local, such
   as an opening time in a named city — with `zoneinfo.ZoneInfo` (3.9+). Do arithmetic in UTC:
   "one day later" across a daylight-saving change is 23 or 25 hours of local time, and which
-  of the two was meant is a decision, not an accident of the representation.
+  of the two was meant is a decision, not an accident of the representation. Python itself adds and
+  subtracts wall-clock time when both values have the same `ZoneInfo`, so across that change the
+  difference is an hour off the time that passed.
+* **Ship the `tzdata` package** with a program that uses `ZoneInfo`. Windows has no zone database, and
+  `ZoneInfo("Europe/London")` raises `ZoneInfoNotFoundError` there.
+* **Run one test with `TZ` set to a zone that has an offset.** On a UTC machine, and in Britain in
+  winter, `utcnow().timestamp()` is right. In New York it was wrong by 18,000 seconds.
 * **Parse at the boundary into an aware value, or refuse.** A timestamp string with no offset
   is ambiguous; decide its zone once, attach it, and reject naive values past that point.
   Mixing the two kinds fails only where they meet — `<` raises `TypeError` — and that is often
-  a branch tests never reach.
+  a branch tests never reach. `==` does not even fail: a naive and an aware value are never equal.
 * **Durations are measured with `time.monotonic()`**, never by subtracting wall-clock
   readings, which jump when the clock is corrected.
 
-ruff's `DTZ` family flags each call that produces a naive datetime.
+ruff's `DTZ` family flags `now()`, `utcnow()`, `fromtimestamp()`, `strptime()`, a constructor without
+`tzinfo` and `date.today()`. It says nothing about `fromisoformat()` on a string without an offset,
+`combine()` or `.replace(tzinfo=None)`, so the check at the boundary stays yours.
 
 Failure-mode check, for every datetime: **which zone is this in, and where does the value
 itself say so?** If only a variable name or a comment says so, the value does not.
 
 ## A default argument is evaluated once, so it is never a mutable object or a call [R:a-default-argument-is-evaluated-once]
+
+> Written down from Commits cpython 5a15e73789; starlette f934a65 -- read 2026-12-23, for what was added that day.
 
 A default value is evaluated **once, when the `def` statement executes**, and stored on the
 function. Every call that omits the argument receives that same object, so state leaks between
@@ -7282,8 +8310,9 @@ def add_tag(tag: str, tags: list[str] | None = None) -> list[str]:
   the import time. `def f(cfg=load_config())` reads the configuration once, at import, before
   anything could have set it up. A default is a constant; if it is not a constant, it is not a
   default.
-* **In a dataclass, write `field(default_factory=list)`.** Dataclasses refuse a bare list, dict or
-  set default for exactly this reason.
+* **In a dataclass, write `field(default_factory=list)`.** Dataclasses refuse a default that cannot be
+  hashed, such as a list, for exactly this reason. They accept an instance of an ordinary class,
+  `cfg: Config = Config()`, and every object then shares it. ruff's `RUF009` finds that one.
 * **Turn on ruff's `B006` and `B008`.** They catch a mutable default and a call in a default, at the
   definition. A linter holds this; attention does not.
 
@@ -7293,6 +8322,83 @@ and is that what I meant?**
 `None` here is not a sentinel in the `[R:no-sentinel-values]` sense: `| None` puts the absent case in
 the type, and the type checker makes the body handle it. The truthiness half is
 `[R:truthiness-is-not-presence]`.
+
+## A forked child inherits locks and sockets but no threads: rebuild them, or do not fork [R:a-forked-child-has-locks-and-no-threads]
+
+> Written down from Commits redis-py 92371c8, e33e622; celery ef3237d2, 8ef663e8; trio a5bb531f; cpython 3a7df632c9; tornado 2535c7aa -- read 2026-12-23.
+
+`fork` copies the memory and the file descriptors, and only the thread that called it.
+
+```python
+lock = threading.Lock()              # another thread holds it at the moment of the fork
+if os.fork() == 0:
+    lock.acquire()                   # waits for ever: its owner does not exist in this process
+
+def fresh_lock():
+    global lock
+    lock = threading.Lock()
+
+os.register_at_fork(after_in_child=fresh_lock)
+```
+
+* **Do not fork a process that has threads.** Name the start method:
+  `multiprocessing.get_context("spawn")` or `"forkserver"`. On Linux the default was `fork` until 3.13 and
+  is `forkserver` since 3.14, so the same program behaves differently on the two.
+* **Open connections and start threads after the fork**, in the worker's own start hook. Two processes on
+  one socket each get a part of the replies.
+* **Do not open them at import.** Tornado built an SSL context at import, and on macOS that started threads.
+* **A library that keeps a pool, a lock or an idle thread resets it** with `os.register_at_fork`, or
+  compares `os.getpid()` before each use.
+* **Throw away in the child what describes the parent's connection**: a cache, a counter, a pending reply.
+* **Refuse such a fork with an audit hook**: `sys.addaudithook`, and raise on the event `os.fork` when
+  `threading.active_count() > 1`. It stops the fork before it happens, also inside `multiprocessing`.
+* **Do not count on `-W error`.** Since 3.12 such a fork gives a `DeprecationWarning`. Turned into an error,
+  it was raised on 3.15 only. On 3.12 and 3.14 it was dropped, and the fork went ahead in silence.
+
+Failure-mode check: **at the moment of the fork, which locks can another thread hold, and which sockets are
+open?**
+
+A lock that a thread waits for is `[R:the-gil-is-not-a-lock]`.
+
+## Do not keep an exception after you have handled it: it holds every local on its traceback [R:a-kept-exception-keeps-its-frames]
+
+> Written down from Commits redis-py 547efc3, 0fb05c7; aiohttp dfbf782b, 9d4e1161, af56a675; celery 4c7443d1; starlette 1a01a02 -- read 2026-12-23; extended from commits anyio f94ec6b, 163f10c, 7e13c49; pytest 4637f7cc2; cpython 13bea17666; trio 257e5ba7; psycopg b5361932, read 2026-12-23.
+
+An exception holds its traceback, the traceback holds the frames, and a frame holds its local variables. If
+one of those variables is the exception, that is a cycle, and only the cyclic collector can free it.
+
+```python
+error = None
+for node in nodes:
+    try:
+        reply = node.ask()
+        error = None           # answered: let the earlier error go
+        break
+    except ConnectionError as e:
+        error = e              # `as e` is deleted at the end of the block; this name is not
+if error is not None:
+    try:
+        raise error
+    finally:
+        del error              # the frame no longer refers to its own exception
+```
+
+* **Keep text, not the exception**, if you only want to report it: `traceback.format_exception(e)`,
+  or `traceback.TracebackException.from_exception(e)`, which keeps no frame.
+* **Clear the name on every way out**, also on the path where a later attempt succeeded.
+* **Never raise one shared instance**, such as a constant `NOT_FOUND = HTTPException(404)`. Its traceback
+  gets longer with each request: after 100 raises it had 200 entries and kept all 100 frames. Raise a new
+  one each time.
+* **A queue, a future or a connection that stores an error clears it on close.**
+* **Drop it with `e.__traceback__ = None`** when the object must live on. Do the same for `e.__cause__` and
+  `e.__context__`: each has a traceback of its own, and it still holds its frames.
+* **Do not answer with `gc.collect()`.** The frames also hold sockets and request bodies until then.
+* **Test it**: `gc.disable()`, cause the error, and check with a `weakref` that a local of that frame is
+  gone.
+
+Failure-mode check: **after this error is handled, which name still points at it?**
+
+Which exceptions to catch is `[R:catch-only-what-you-can-handle]`.
 
 ## A closed set of states is an Enum or a Literal, and every branch over it ends in assert_never [R:a-match-ends-in-assert-never]
 
@@ -7321,7 +8427,8 @@ type-checks. Add a member to `Activation` and every `match` that does not handle
 Java's sealed switch give (`[R:seal-the-alternatives]`). At runtime it raises, so a value that
 slips past the checker fails loudly instead of taking an arbitrary branch; it is a function
 call, not an `assert` statement, so `-O` does not remove it. Pyright can also report a
-non-exhaustive `match` directly, with `reportMatchNotExhaustive`.
+non-exhaustive `match` directly, with `reportMatchNotExhaustive`, and mypy with
+`enable_error_code = ["exhaustive-match"]`. Neither is on under `mypy --strict` or in pyright's default.
 
 * **`Enum` for states the program owns; `Literal["a", "b"]` for a closed set of strings at a
   boundary** — a JSON field, a CLI choice — which narrows the same way and costs nothing at
@@ -7340,6 +8447,36 @@ discovered in production.
 
 Failure-mode check: **if a member is added tomorrow, which functions fail to type-check — and
 are they all of the ones that branch on it?**
+
+## A function that wants several strings refuses a single string [R:a-string-is-a-list-of-letters]
+
+> Written down from Commits airflow b528a94154, 154e3c8cdf, 906ce986e9, 24d41b8909; django 84d7c93feb, f19284b85a; redis-py 0f3a2eb -- read 2026-12-23.
+
+A `str` is a `Sequence[str]`. Its items are its letters. The type checker agrees, so nobody complains.
+
+```python
+def load(fields: Sequence[str]) -> set[str]:
+    return set(fields)
+
+load("chat_id")       # {'c', 'h', 'a', 't', '_', 'i', 'd'}, and mypy --strict is satisfied
+load(("chat_id"))     # the same: without the comma it is not a tuple
+
+def load(fields: list[str] | tuple[str, ...]) -> set[str]: ...    # now both calls are type errors
+```
+
+* **Write the parameter as `list[str] | tuple[str, ...]`**, or `Collection[Field]` with a type of your own
+  for the item. `Sequence[str]` and `Iterable[str]` both accept a bare string.
+* **At a boundary, refuse it by name**: `if isinstance(fields, str): raise TypeError(...)`. Settings, URL
+  parameters and class attributes are not type-checked.
+* **Refuse, or wrap it as `[fields]`, but do it once, where the value comes in.** Airflow wrapped one of two
+  such settings, and the other one was read letter by letter.
+* **Never write `list(value)` on something that may be one string.** `list("ConnectionError")` is fifteen
+  letters. redis-py put them in an `except`.
+* **Most dangerous in an allow-list**, a list of extensions or a list of recipients.
+
+Failure-mode check: **what does this function do if somebody forgets the brackets?**
+
+The checker that holds the first point is `[R:a-type-hint-is-checked-or-it-is-a-comment]`.
 
 ## A type annotation is enforced by a strict checker in the gate, or it is a comment [R:a-type-hint-is-checked-or-it-is-a-comment]
 
@@ -7401,6 +8538,8 @@ class Port:
   compiled out under `-O` and `PYTHONOPTIMIZE`, so validation written as `assert` holds in
   development and disappears in the deployment that matters. An `assert` states what the
   code believes is already true; it is not a check on input. ruff's `S101` finds them.
+* **Frozen is one level deep.** A `list` field in a frozen class can still be changed, and it makes the
+  instance unhashable. Use `tuple` and `frozenset` for the fields.
 * **Equality and hashing are one decision.** Defining `__eq__` in a class silently sets
   `__hash__` to `None`, and a non-frozen `@dataclass` does the same, so instances become
   unhashable. Frozen with `eq=True` generates a consistent `__hash__`. Do not reach for
@@ -7420,6 +8559,8 @@ Failure-mode check, for every domain value: **where is the one place an invalid 
 refused, and does that place survive `python -O`?**
 
 ## A resource is acquired in a with statement, never left for the garbage collector to close [R:a-with-block-owns-the-resource]
+
+> Written down from Commits psycopg b5361932 -- read 2026-12-23, for what was added that day.
 
 Acquire every resource in a `with` header. The context manager's `__exit__` runs on every
 exit — return, exception, `break` — and that is the only release Python promises promptly.
@@ -7447,12 +8588,60 @@ Three cases where a plain `with` is not enough and the discipline still applies:
   generator is exhausted, closed or collected, so a consumer that stops early leaves the
   resource open until then. Close the generator explicitly (`contextlib.closing`), or
   move the resource's `with` out so it encloses the whole iteration instead of living inside
-  the generator. Async generators and `async with` carry the same hazard.
+  the generator. An async generator is closed even later:
+  `[R:close-an-async-generator-with-aclosing]`.
+
+ruff's `SIM115` flags an `open` outside `with`, but not a socket, a `TemporaryDirectory` or
+`lock.acquire()`. `ResourceWarning` finds the first two in a test run, if pytest has
+`filterwarnings = ["error"]`.
+`-W error::ResourceWarning` alone prints the warning and passes.
 
 Failure-mode check, for every resource: **if the next line raises, which construct releases
 this?** If the answer is the garbage collector, nothing does on a schedule anyone controls.
 
+## An exception with its own constructor passes the same arguments to super().__init__ [R:an-exception-survives-pickling]
+
+> Written down from Commits tornado 4fd1d483; airflow ab45296093; requests 3ff3ff21; sqlalchemy 2f4abe24d; urllib3 74bdf08, 97edbfa; paramiko 30f6f98, e1d09fe; aiohttp dd9db9a0; pydantic 03c7e0fb -- read 2026-12-23.
+
+`pickle` rebuilds an exception by calling the class with `self.args`, and `args` is what
+`super().__init__` was given.
+
+```python
+class QuotaExceeded(Exception):
+    def __init__(self, user, limit):
+        super().__init__(f"{user} is over {limit}")   # args has one item, __init__ wants two
+        self.user, self.limit = user, limit
+
+class QuotaExceeded(Exception):
+    def __init__(self, user, limit):
+        super().__init__(user, limit)                 # the same arguments, in the same order
+        self.user, self.limit = user, limit
+
+    def __str__(self):
+        return f"{self.user} is over {self.limit}"
+```
+
+Raised in a worker, the first one gives the parent `BrokenProcessPool`, and every later job on that pool
+fails too. With `multiprocessing.Pool` the parent waits for ever. The real error is only on stderr.
+
+* **Pass every constructor argument on, and build the text in `__str__`.**
+* **Take them by position.** A keyword-only parameter (`*, port`) cannot be filled from `args`.
+* **With one parameter the mistake is silent**: the message is put into the message, `port out of range:
+  port out of range: 7`.
+* **If the signature must stay, write `__reduce__`**, and do it on the base class, for subclasses too.
+* **This holds without a pool in sight.** A cache or a debugging tool pickles exceptions too, and
+  `copy.copy(e)` fails with the same `TypeError`.
+* **Turn on `B042` of flake8-bugbear.** ruff 0.17 does not have it.
+* **Test it**: for each exception class, compare `pickle.loads(pickle.dumps(e))` with `e`: type, `str` and
+  `vars`.
+
+Failure-mode check: **does `type(e)(*e.args)` build the same exception?**
+
+What an exception must carry is `[R:catch-only-what-you-can-handle]`.
+
 ## An iterator yields its items once, and a second pass silently sees nothing [R:an-iterator-is-consumed-once]
+
+> Written down from Commits sqlalchemy a1a59d3a0 -- read 2026-12-23, for what was added that day.
 
 An *iterable* can be iterated many times; an *iterator* once. A `list` is an iterable. A
 generator, `map`, `filter`, `zip`, `enumerate`, `reversed`, a `csv.reader` and an open file
@@ -7485,6 +8674,8 @@ this iterated, and what does the second pass see?**
 
 ## Catch the exception you can handle, keep its cause, and never swallow the rest [R:catch-only-what-you-can-handle]
 
+> Written down from Commits anyio 003e5d6; celery 9258b0bb; psycopg bf06859d, 534e0cba; cpython 59cba59b15 -- read 2026-12-23, for what was added that day.
+
 A handler is a claim: **I know what this failure means and what to do instead.**
 
 * **Catch exactly the exceptions for which that claim is true**, around the smallest block that can
@@ -7506,8 +8697,12 @@ A handler is a claim: **I know what this failure means and what to do instead.**
   cause on purpose, at a public boundary.
 * **Raise a type that names the failure**, not a bare `Exception` or `ValueError` whose message is the
   only description. A package defines one base exception and a subclass per condition a caller can act
-  on, with the values as attributes (`PortOutOfRange(port=70000)`), so a handler matches on type and
-  reads fields instead of parsing a message.
+  on, with the values as attributes, so a handler matches on type and reads fields instead of parsing a
+  message. Pass the values to `super().__init__` by position, `PortOutOfRange(70000)`: a keyword-only
+  parameter breaks a process pool (`[R:an-exception-survives-pickling]`).
+* **Look up first, call afterwards.** `try: obj.send(x)` with `except AttributeError` also catches an
+  `AttributeError` from inside `send`. Get the method inside the `try` and call it after. anyio and Celery
+  each hid a real bug this way.
 * **Turn on ruff's `E722`, `BLE001`, `S110` and `B904`.** They catch a bare `except`, a blind `except
   Exception`, `try`-`except`-`pass`, and a raise without `from` inside `except`.
 
@@ -7516,7 +8711,53 @@ block included, and what does the program do instead for each?**
 
 Naming the failure is `[R:exceptions-name-what-failed]` in Java and `[R:errors-name-what-failed]` in Rust.
 
+## Leaving an async for early does not close the generator: hold it in aclosing [R:close-an-async-generator-with-aclosing]
+
+> Written down from Commits django 9e06baf2e4; starlette ff5b4df; redis-py 4058635; psycopg b5361932 -- read 2026-12-23.
+
+`async for` never calls `aclose()`. When you leave the loop early, the event loop closes the generator
+later, in a task of its own.
+
+```python
+async def rows(conn):
+    try:
+        for row in ("a", "b"):
+            yield row
+    finally:
+        await release(conn)
+
+async for row in rows(conn):                  # `return` here: the caller goes on,
+    return row                                # and release() has not run yet
+
+async with aclosing(rows(conn)) as it:        # contextlib, Python 3.10
+    async for row in it:
+        return row                            # release() has finished before the caller goes on
+```
+
+* **Put `aclosing` around every async generator you do not read to the end.** An exception in the loop body
+  is also an early exit.
+* **Do the same at each level.** Closing an outer generator does not close the one it reads with a plain
+  `async for`. That one is again closed later.
+* **Give the generator to the caller as a context manager** (`@asynccontextmanager`) where it owns a
+  connection. Then nobody can forget.
+* **Do not `yield` inside `asyncio.timeout()` or a `TaskGroup` in a generator.** The timeout cancels the
+  consumer's own `await`, which ends in `CancelledError`, not `TimeoutError`. A `TaskGroup` ends with an
+  error even under `aclosing`. ruff reports both as `ASYNC119`, which needs `preview = true`.
+* **If the source may be any async iterable, test for `aclose` first**, as Django's `maybe_aclosing` does.
+* **Annotate the return as `AsyncGenerator`**, not `AsyncIterator`: only the first has `aclose`, so a type
+  checker accepts it in `aclosing`.
+* **A plain generator with a `finally` needs `contextlib.closing`** if an exception can leave the loop. The
+  traceback keeps the generator alive.
+* **Test it**: leave the loop after the first item, and assert on the next line that the resource is back.
+
+Failure-mode check: **if this loop ends after its first item, which line closes the generator?**
+
+The general form is `[R:a-with-block-owns-the-resource]`. Why the traceback holds it is
+`[R:a-kept-exception-keeps-its-frames]`.
+
 ## Every task and thread has an owner that holds a reference and awaits its outcome [R:every-task-has-an-owner]
+
+> Written down from Commits tornado bffed1aa; redis-py 56b254e; uvicorn 83303ff -- read 2026-12-23, for what was added that day.
 
 A task nobody holds is a task nobody can cancel, wait for, or hear fail. The event loop keeps
 only weak references to tasks, so a task whose result is not saved can disappear
@@ -7547,12 +8788,16 @@ async with asyncio.TaskGroup() as tg:     # 3.11+
   collected, rather than `Thread(...).start()` and a hope. A future's exception is raised only
   by `result()`; a future nobody collects fails silently.
 
-ruff's `RUF006` flags a `create_task` whose result is discarded.
+ruff's `RUF006` flags a `create_task` whose result is discarded, and one bound to a name that is never
+used. It does not see `loop.create_task`, a thread or an executor future. mypy's
+`unused-awaitable` finds the dropped task by its type, so also through a helper that returns one.
 
 Failure-mode check, for every task or thread started: **who awaits this, who cancels it on
 shutdown, and where does its exception go?**
 
 ## Every text read and write names its encoding [R:open-names-its-encoding]
+
+> Written down from Commits black eedfc38; flask 33145c36; pip dc9efc856 -- read 2026-12-23, for what was added that day.
 
 Text I/O without an `encoding` argument uses the locale's preferred encoding. On Linux and
 macOS that is almost always UTF-8, which is why the omission passes every test on a Mac and
@@ -7577,10 +8822,14 @@ corrupting the file it was only asked to read.
   reads it with or without one.
 
 PEP 597 (3.10) added `EncodingWarning`, enabled with `-X warn_default_encoding`, which reports
-every call that relies on the default; turn it on in the test run. ruff's `PLW1514` flags
-`open` without `encoding`. PEP 686 makes UTF-8 mode the default in a later version — which
-will change the default, not the principle: an argument whose meaning changes with the
-interpreter version is one to write down.
+every call that relies on the default, `subprocess` with `text=True` included; turn it on in the test
+run. ruff's `PLW1514` flags `open`, `Path.read_text`, `TextIOWrapper` and `NamedTemporaryFile` without
+`encoding`. It is a preview rule: without `preview = true` ruff prints a warning, checks nothing and
+exits 0. It does not look at `subprocess`.
+
+Python 3.15 made UTF-8 the default (PEP 686). On the same Windows machine, the same line read `é` as two
+wrong characters on 3.14 and as `é` on 3.15. An argument whose meaning changes with the interpreter
+version is one to write down.
 
 This is `[R:xplat-fixtures]` at the level of an API call: the bug lives exactly where the
 platforms differ, and a suite that runs on one platform cannot see it.
@@ -7589,6 +8838,8 @@ Failure-mode check, for every text read or write: **what does this line do on a 
 machine with a cp1252 locale, given a file containing one non-ASCII character?**
 
 ## A subprocess is run from an argument list, and its exit status is checked [R:subprocess-run-checks-its-exit]
+
+> Written down from Commits poetry e92de61e -- read 2026-12-23, for what was added that day.
 
 `subprocess.run` reports a failure by **returning**. Without `check=True` a non-zero exit
 status is a field on the result that nobody reads, and the program carries on with empty
@@ -7617,8 +8868,10 @@ out = subprocess.run(cmd, check=True, capture_output=True,
   which is whichever interpreter `PATH` finds first; for any other tool, `shutil.which` makes
   the resolution explicit and testable.
 
-ruff's `PLW1510` (`subprocess.run` without `check`) and `S602`/`S603` (a shell, and untrusted
-input) hold the mechanical half.
+ruff's `PLW1510` (`subprocess.run` without `check`) and `S602`, `S604`, `S605` (a shell, `os.system`
+included) hold the mechanical half. `PLW1510` looks at `run` only: a `subprocess.call` or a `Popen.wait()`
+whose status nobody reads passes. Use `run` or `check_call`. `S603` reports every call whose arguments
+are not literals, so it marks a place to read, not a mistake.
 
 Failure-mode check, for every external command: **if this exits non-zero, which line notices —
 and what does a filename with a space do to it?**
@@ -7626,12 +8879,12 @@ and what does a filename with a space do to it?**
 ## The GIL serialises bytecode, not your invariants: shared state still needs a lock [R:the-gil-is-not-a-lock]
 
 The GIL guarantees that one thread executes Python bytecode at a time. It does not guarantee
-that **your** operation runs without another thread's in the middle of it: the interpreter
-may switch threads between any two bytecodes, and almost nothing worth protecting is one
-bytecode.
+that **your** operation runs without another thread's in the middle of it. Since 3.10, CPython
+switches threads at calls and at the jump back of a loop, so any call between the read and the
+write is a place to lose an update.
 
 ```python
-counter += 1                  # load, add, store: a switch can land between them
+total = total + price(item)   # read, call, write: another thread can run during the call
 if key not in cache:          # check
     cache[key] = build(key)   # act: two threads both build, and one result is lost
 ```
@@ -7649,9 +8902,13 @@ if key not in cache:          # check
   into code that releases the GIL, such as NumPy or a native extension. Measure before
   claiming a speed-up: a threaded CPU-bound version can be slower than the serial one, from
   contention on the GIL itself.
+* **A passing test proves nothing on a build with the GIL.** Eight threads that each ran
+  `counter += 1` 300,000 times lost nothing on 3.12, 3.14 and 3.15, and a million updates on 3.14t.
+  With a call in the middle, the first three lost between 77,000 and 308,000.
+  Run the threaded tests on a free-threaded build.
 
 The free-threaded build (PEP 703, `python3.13t` onwards) has no GIL. Code that was correct
-only because of it — the unlocked counter that never happened to lose an update — becomes
+only because of it — the unlocked counter that never lost an update — becomes
 visibly wrong there. Write as if the GIL did not exist, and the question has one answer on
 both builds.
 
@@ -7659,6 +8916,8 @@ Failure-mode check, for every piece of state two threads can reach: **which lock
 whole invariant, and what happens if the switch comes between these two lines?**
 
 ## Test for None with `is None`, never by truthiness, and use `is` for nothing but singletons [R:truthiness-is-not-presence]
+
+> Written down from Commits celery 1ea3d4f6; poetry 1c61afe3, e6f1ded9; redis-py 5294559; airflow 37ab48778c; pandas 52f50f0578 -- read 2026-12-23, for what was added that day.
 
 Truthiness answers **is this empty or zero?**, and Python lets it stand in for **is this
 present?** Those are the same question only when no empty or zero value is legitimate —
@@ -7677,9 +8936,15 @@ def ship(qty: int | None = None) -> None:
 * **`x or default` is a falsiness fallback, not a `None` fallback.** Write
   `default if x is None else x`.
 
+Settings suffer most, because zero and `False` are what a careful user writes. Celery polled for ever on
+`timeout=0`, Poetry ignored `verify=False`, Airflow ignored `retries=0`, and redis-py dropped a search
+radius of zero. No linter finds this. A property test does: for every value of the type, what the caller gave
+is what is used.
+
 `is` compares identity. Use it for singletons — `None`, `Ellipsis`, `NotImplemented` — and
-for enum members, and for nothing else. `x is 256` is true on CPython and `x is 257` may not
-be, because small integers are cached; string identity depends on interning. The answer
+for enum members, and for nothing else. `x is 256` is true on CPython and `x is 257` was
+false up to 3.14 and true on 3.15, because small integers are cached and the
+cache grew; string identity depends on interning. The answer
 changes with the value and the implementation, which is the worst kind of correct in
 testing — `[R:identity-is-not-equality-for-boxes]` is the same hazard in Java. ruff's
 `F632` flags `is` against a literal, and the interpreter itself warns since 3.8.
@@ -7891,7 +9156,7 @@ wrong, and who repairs it?**
 
 ## A Rattle type must be consumed unless it is `Drop` or `Copy`: derive it on plain data, withhold it on an obligation [R:a-value-is-linear-until-it-is-drop]
 
-> Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), rattle/docs/GUIDE.md (Types are linear unless they implement Drop) and rattle/docs/REFERENCE.md (A type is linear unless it has Drop) -- read 2026-12-21.
+> Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), rattle/docs/GUIDE.md (Types are linear unless they implement Drop) and rattle/docs/REFERENCE.md (A type is linear unless it has Drop) -- read 2026-12-21; corrected from a run of the compiler at that commit, still the newest, 2026-12-23.
 
 Rust lets any value go out of scope. Plain Rattle does not: a type is **linear** by default and must
 be consumed exactly once.
@@ -7905,7 +9170,8 @@ be consumed exactly once.
 * **Bound what generic code drops**: `T: Drop`, `impl Fn(u8) + Drop`, `Box<dyn Shape + Drop>`.
 * **Consume by naming every field** in a pattern. Every arm of a `match` must take the linear part,
   an impossible arm included: `Some(_rest) => unreachable!()`, not `Some(_)`.
-* **Take linear items with `while let`**; a `for` loop drops its iterator.
+* **Take linear items with `while let`**; a `for` loop drops its iterator. The emptied collection is linear
+  too: end with `xs.destroy_empty()`, or take it as `&mut`. Without that the function is refused.
 * **A linear value cannot live across an `await`**, because the future may be dropped there.
 * **A type with a linear field cannot be `Drop`**, so the choice propagates outward. Decide it at
   the innermost type.
@@ -8178,6 +9444,74 @@ observed from this build, not from the original toolchain's test run.
 Failure-mode check: **which test ran the same input through `rustc` and through Rattle and compared
 the answers?**
 
+## Do not canonicalize a path that you will show, store or hand on [R:a-canonical-path-is-for-comparing]
+
+> Written down from Commits starship 1a8aa96b; alacritty 7dc4062; wezterm 57b10ac0; bevy 920e77bc3, 9bcaad7b4; zed a51d23c93, 356954103; cargo d82b59696; nushell e925073e7, 5e7b65051; ruff 3d4b0559f; deno d5355821c; helix d04288e0 -- read 2026-12-23.
+
+```rust
+let here = std::env::current_dir()?;               // C:\work
+here.canonicalize()?;                              // \\?\C:\work
+here.canonicalize()?.starts_with(&here);           // false
+Path::new("not/yet").canonicalize();               // Err(NotFound)
+std::path::absolute("not/yet")?;                   // C:\work\not\yet
+```
+
+Run on Rust 1.96 on Windows.
+
+* **To make a path absolute, use `std::path::absolute`** (Rust 1.79). It does not touch the disk, keeps links,
+  and works before the file exists. On Unix it keeps `..` as it is.
+* **Canonicalize to answer one question: is this the same file?** Do it to both sides, at the moment of the
+  comparison, and throw the result away.
+* **Keep the path as the user wrote it** for messages, for a configuration file, and for the programs you
+  start. Many tools cannot use the `\\?\` form. The `dunce` crate removes it where that is safe.
+* **A link is often there on purpose.** A program that looks at the name or the folder it was started from
+  finds another one after the link is followed.
+* **A check against a root folder needs the canonical form of both**, or a link leads out of it. The file can
+  also change between the check and the use.
+* **Forbid `Path::canonicalize` and `fs::canonicalize`** in `clippy.toml`, and allow it in the one function that
+  compares.
+* **Test with a link to the folder**, and on Windows.
+
+Failure-mode check, for each `canonicalize`: **is the result compared with another canonical path and then
+dropped, or does it go somewhere?**
+
+The test side of this is `[R:xplat-fixtures]`.
+
+## End quietly when the reader of your output has gone [R:a-closed-pipe-is-a-normal-end]
+
+> Written down from Commits clap 329fe4a2; helix 8702aaae; ruff 96e7f3f96, 90dc7438e; just d900192; bat a9b112b; fd 2ea23c0; hyperfine c0b3834; vector f2f39c0f9; deno da3c9ec69; rustup a91bc758 -- read 2026-12-23.
+
+`println!` panics when the write fails. Rust programs ignore SIGPIPE, so a closed pipe does not end them as it
+ends a C program. They see the error.
+
+```rust
+fn run() -> io::Result<()> {
+    let mut out = BufWriter::new(io::stdout().lock());
+    for row in rows() { writeln!(out, "{row}")?; }
+    out.flush()                                              // an error at the end is an error too
+}
+fn main() -> io::Result<()> {
+    match run() {
+        Err(e) if e.kind() == io::ErrorKind::BrokenPipe => Ok(()),
+        other => other,
+    }
+}
+```
+
+With `| head -1` on Rust 1.96, a loop of `println!` panicked with `failed printing to stdout` and exit code
+101. The program above printed one row and exited with 0.
+
+* **Write results to a locked, buffered writer, and return its errors.** `println!` takes the lock and
+  flushes on every line.
+* **Handle `BrokenPipe` in one place, in `main`.** Other write errors, such as a full disk, still fail.
+* **Call `flush` yourself.** When a `BufWriter` is dropped, it ignores the error.
+* **Check the side paths**: `--help`, a list of themes, a second command, a progress bar. bat and ruff each
+  had to fix one of those in a commit of its own.
+* **Turn on `clippy::print_stdout`** in a command line tool, so that a new `println!` is a decision.
+* **Test it**: start the program, read one line, close the pipe, and check the exit code.
+
+Failure-mode check: **what does this program print, and what does it exit with, under `| head -1`?**
+
 ## A comparator gives one consistent order, or the sort may panic [R:a-comparator-is-a-total-order]
 
 > Written down from Commits hickory-dns dbbd8be3; vector 582fd3cfd; nushell 12f7273ab -- read 2026-12-23.
@@ -8208,6 +9542,113 @@ and "less" once?**
 
 Rust and not only Rust: Java's sort throws "Comparison method violates its general contract!" for the same
 reason. The type that keeps NaN out is `[R:parse-dont-validate]`.
+
+## Write every path in a macro so that it holds in a stranger's file [R:a-macro-names-its-paths-in-full]
+
+> Written down from Commits serde b60e4092, 1e36ef55; sea-orm cbbd63e5, 13d383e4; indexmap c067355; bevy 4b525ebb6; tokio b4c3246d, 97d06ae1; polars 4c0d857a5; rust-libp2p 93ff335c; clap 6dc8353f; wasmtime 8da3de675 -- read 2026-12-23.
+
+Local variables in `macro_rules!` are kept apart from the caller's. Names of types, functions, traits and
+crates are not: they mean whatever they mean in the caller's file.
+
+```rust
+#[doc(hidden)] pub mod __private { pub use futures_core; }   // the caller need not depend on it
+
+#[macro_export]
+macro_rules! first_ready {
+    ($stream:expr) => {{
+        fn assert_stream<S: $crate::__private::futures_core::Stream>(_: &S) {}
+        let stream = $stream;
+        assert_stream(&stream);
+        ::core::result::Result::Ok::<_, $crate::Error>(stream)
+    }};
+}
+```
+
+Three short forms failed in another crate on Rust 1.96: `Ok` (E0107, the caller had an enum with that
+variant), `futures_core::Stream` (E0433) and a bare `helper()` (E0425).
+
+* **Start each path with `$crate::` or `::core::`.** `crate::` is a mistake that `clippy::crate_in_macro_def`
+  reports.
+* **Reach a dependency through your own crate**, by a hidden `pub use`. The caller may not have it, or may have
+  another version.
+* **Call trait methods as functions**: `::core::clone::Clone::clone(&x)`. The caller may not have the trait in
+  scope, or may have a method of that name.
+* **In a derive macro every name can collide.** Use `Span::mixed_site()`, or names such as `__field0`, for your
+  variables. A field of the user's struct can have any name.
+* **Keep one test file that is hostile**: `#![no_implicit_prelude]`, an enum called `Result`, an empty
+  `mod std`. Compile it with `trybuild` as a case that must pass.
+
+Failure-mode check, for each name in the output: **if the caller's file has something else with this name,
+which one is used?**
+
+## Keep a path, an argument and a variable from the system as OsStr [R:a-path-is-not-a-string]
+
+> Written down from Commits fd 6c9e743, d6b1d16; uv f385b7aa2; deno 49a1c401e; cargo 87fdf7660; rustup 7fac19df, ae1ca03c; qdrant 1abe3927e; helix 23907a06; nushell 3fa2e1679; vector 2485565b3; starship 5ee09aa4 -- read 2026-12-23.
+
+The system promises bytes on Unix and 16-bit units on Windows. It does not promise text.
+
+```rust
+for (key, value) in std::env::vars() { }       // panics if ANY variable is not Unicode
+for (key, value) in std::env::vars_os() { }    // gives them all
+
+cmd.arg(path);                                 // takes any AsRef<OsStr>: no conversion
+cmd.arg(path.to_str().unwrap());               // panics for one user in ten thousand
+```
+
+Run on Rust 1.96 on Windows. Two different names that are not Unicode became the same text under
+`to_string_lossy`. A path built from it opens another file, or none.
+
+* **Take `&Path`, and pass `&Path` on.** `Command::arg`, `fs` and a `PathBuf` argument in `clap` need no
+  `String`.
+* **Use `args_os`, `vars_os` and `var_os`.** `env::args()` panics on such an argument as well.
+* **Use `path.display()` only for people.** Never parse it, hash it, or use it as a key.
+* **Where text is really needed, such as JSON, return an error that names the path** with `{path:?}`, or use an
+  encoding that can be reversed.
+* **For output that another program reads, write the bytes**, with a zero byte between names.
+* **Skip the bad entry and not the whole list.** nushell first dropped all of `PATH` for one bad folder, and
+  then could not find `cmd.exe`.
+* **Forbid the short forms** in `clippy.toml` with `disallowed-methods`: `Path::to_str`,
+  `Path::to_string_lossy`, `env::args`, `env::vars`.
+* **Test with one bad name**: `OsStr::from_bytes(b"a\xff")` on Unix, `OsString::from_wide(&[0x61, 0xD800])` on
+  Windows.
+
+Failure-mode check, for each path that becomes text: **who reads it, a person or a program?**
+
+## End a RefCell borrow before you call anything that can come back [R:a-refcell-borrow-ends-before-other-code-runs]
+
+> Written down from Commits zed 78f5d7446, a658e1d3b; bevy cc4398e17; deno 20a89d46c; actix-web f6ff056b; wezterm 900bab10; cargo 3f2ece7a9, 628ae1d7e; meilisearch 0a21d9bfb -- read 2026-12-23.
+
+```rust
+for f in cell.borrow().iter() { f(&cell); }          // f calls cell.borrow_mut(): panic
+
+let handlers = cell.borrow().clone();                 // copied out, and the borrow has ended
+for f in &handlers { f(&cell); }
+```
+
+The hidden form is a temporary. On Rust 1.96 this panicked, because the borrow in the head of a `match` lives
+to the end of the last arm:
+
+```rust
+match cell.borrow_mut().take() { Some(_) => { cell.borrow_mut().replace(2); } None => {} }
+
+let taken = cell.borrow_mut().take();                 // the borrow ends at this semicolon
+if taken.is_some() { cell.borrow_mut().replace(2); }
+```
+
+* **Take the value out, end the borrow, then act.** `take()`, `replace()` and a clone of an `Rc` are short.
+* **Use a `Cell` for small `Copy` values.** It never lends anything, so it cannot panic.
+* **Count the operating system as a caller.** Showing a window or moving the focus can run your handler
+  before the call returns.
+* **Hide the cell in a type whose methods return values**, never a `Ref`, and never run a caller's closure.
+* **`clippy::await_holding_refcell_ref` is on by default** and finds the `.await` case only.
+  `clippy::significant_drop_in_scrutinee` reports the `match` form for a `Mutex` and not for a `RefCell`, and
+  `clippy::single_match` offers an `if let` that panics as well. No lint covers the rest.
+* **`try_borrow_mut` does not repair this.** It turns the panic into a lost update, unless you put the work in
+  a queue.
+
+Failure-mode check, for each `borrow`: **which code that I did not write runs before it ends?**
+
+With threads the same shape is a deadlock and not a panic: `[R:a-lock-is-hidden-behind-sync-methods]`.
 
 ## Before editing SQL, an HTTP handler or unsafe code in a Rust file, open the rule set for it [R:a-rust-file-holds-more-than-rust]
 
@@ -8268,6 +9709,38 @@ Failure-mode check, for each index into a string: **who computed this number, an
 In JavaScript the same mistake gives a broken character and no error:
 `[R:a-string-is-counted-in-code-units]`.
 
+## Subtract unsigned numbers with a method that says what happens below zero [R:an-unsigned-subtraction-checks-first]
+
+> Written down from Commits diesel 3b235e08; helix 28780c87, 10f07d7e; bat 26899e3; axum 816407a; quinn b699e5c8, ec7987f8; tokio ebf61b45; sqlx 5d3787ef; zed e052127e1; nushell 31a60c7cd; h2 0189722; polars 219ba8ff7; vector bd9b87700; nextest 5721906b; rust-libp2p a753ab0a -- read 2026-12-23.
+
+```rust
+let left = width - used;                   // debug: panic; release: 18446744073709551612
+let left = width.saturating_sub(used);     // nothing left is a normal case
+let start = len.checked_sub(suffix).ok_or(Error::Range { len, suffix })?;   // it is an error
+```
+
+The first line was run on Rust 1.96 with 1 and 5. The debug build stopped with `attempt to subtract with
+overflow`, and the release build printed the number above.
+
+* **Choose by meaning.** `saturating_sub` where zero is the right answer, `checked_sub` where it is an error,
+  `abs_diff` for a distance.
+* **Look first at the empty case**: `len - 1`, `rows - 1`, `index - 1` on the first line. Use `last()`,
+  `split_last()` or `checked_sub(1)`.
+* **Do not hide a wrong count.** If a counter must never go below zero, `saturating_sub` covers the bug. Find
+  the second decrement, or the one that came too early.
+* **`Instant - Duration` panics**, in release as well. Use `checked_sub`.
+* **Set `overflow-checks = true` under `[profile.release]`** unless a measurement says no. A panic with a line
+  number is better than a wrong number.
+* **Turn on `clippy::arithmetic_side_effects` and `clippy::unchecked_time_subtraction`.** Both are off by
+  default. The first reports bare `-` and `+` everywhere, so begin with the crates that read outside data.
+* **Give a width or a balance its own type** without `Sub`, and one method, `left_after`. A bare `-` then does
+  not compile (E0369).
+
+Failure-mode check, for each minus: **what if the right side is larger by one?**
+
+For input from outside, see `[R:bytes-from-outside-never-reach-a-panic]`. Go wraps with no panic in any build:
+`[R:an-integer-conversion-wraps-silently]`.
+
 ## Async is async all the way down [R:async-all-the-way]
 
 > Partly enforced by hook:no-block-on-in-async; every other way a runtime thread is blocked inside async -- synchronous file and network I/O, a std::sync lock held across an await, a long CPU section never handed to spawn_blocking -- and any Rust file outside a `src/` tree is held by this instruction alone.
@@ -8291,15 +9764,17 @@ rt.block_on(async_main()) // allow:block-on
   `// allow:block-on`.
 * **Once inside async, stay inside.** Use async I/O, not a synchronous file or socket read.
 * **Use an async-aware lock wherever a guard must survive an `await`.** A `std::sync::Mutex`
-  guard held across an `await` is the same mistake, and nothing flags it as blocking. It holds a
+  guard held across an `await` is the same mistake. `clippy::await_holding_lock` reports it by default,
+  and `tokio::spawn` refuses the future, because the guard is not `Send`. It holds a
   lock while the task is descheduled. The contending task then blocks its own worker thread, and
   the failure presents as a deadlock rather than as a lock.
 * **Move work that genuinely blocks to `spawn_blocking`, and await its handle.** CPU-bound compute
   and a synchronous third-party client are such work.
 
-Nested `block_on` on a current-thread runtime does not degrade: it deadlocks outright. That is the
-honest failure. The multi-threaded case hides the same mistake behind a thread count, until load
-removes the hiding place.
+Tokio's own `block_on` panics inside a task: "Cannot start a runtime from within a runtime". That is the
+honest failure. `futures::executor::block_on` has no such check. It stops the worker, and when no other
+worker is free to run what it waits for, it waits for ever. So one with many threads hides the mistake
+until load removes the hiding place.
 
 Failure-mode check: **between two awaits in this async code, what can block the thread it runs
 on?**
@@ -8390,6 +9865,38 @@ of the implementation writes itself, and many wrong implementations stop compili
 
 Failure-mode check: **which of these guarantees could move up a layer?** When reviewing, ask this
 first, before "does it pass".
+
+## Build each crate and each feature on its own in the gate [R:each-feature-builds-alone]
+
+> Written down from Commits diesel 43fb47bb; sea-orm 68cad629; swc b70c5f8ade; rustup 41e26d9e; quinn 48ed425d, f28cb3d8; nushell 9d3157963; polars b807825c5; tokio 52cd2400; ruff 28b5a868d; rustls 37cf551f, 121d813c; wasmtime bc06450a0; reqwest 0bfa526; serde 99bc52f6 -- read 2026-12-23.
+
+Cargo builds each dependency once, with every feature that anyone in the build asked for.
+
+```toml
+# a/Cargo.toml: uses tokio::net::TcpListener, and forgot "net"
+tokio = { version = "1", features = ["time"] }
+# b/Cargo.toml, in the same workspace
+tokio = { version = "1", features = ["net", "io-util"] }
+```
+
+```console
+$ cargo check --workspace          # passes: b switched "net" on for a
+$ cargo check -p a                 # error[E0425]: cannot find type `TcpListener` in module `tokio::net`
+$ cargo hack check --each-feature --no-dev-deps --keep-going
+```
+
+Run on Rust 1.96. The last command found this crate, and also a feature in `b` that did not compile.
+
+* **Run `cargo hack check --each-feature --no-dev-deps` in the gate.** It checks each crate alone, with no
+  features, and with each one by itself. `--no-dev-deps` matters: a test dependency switches features on too.
+* **Use `--feature-powerset --depth 2`** where features touch each other. It costs much more time.
+* **A feature only adds.** Someone else can switch it on for you, so two features that exclude each other
+  will meet. Use a function, a type or a `cfg` for a choice.
+* **Put the `cfg` on a module and not on ten items.** Then nothing outside it can use half of it.
+* **Make `unexpected_cfgs` an error.** The compiler then reports `feature = "exrta"`, which would otherwise be
+  code that is never built.
+
+Failure-mode check: **does this crate still build for someone who has only it, with the default features off?**
 
 ## Error enums carry the values that identify the failure [R:errors-name-what-failed]
 
@@ -8617,7 +10124,7 @@ warning was right.
 * `[R:must-use-on-consequential-returns]` governs `let _ = f();` on a call, which discards a
   return value. This rule is about a local you already hold.
 * `[R:guarantee-needs-a-reader]` relies on the compiler to catch unread bindings. `let _ =` is the
-  one spelling the compiler cannot see.
+  one spelling it does not warn about. `clippy::let_underscore_untyped` (off by default) does.
 
 ## No unwrap() in production code [R:no-unwrap-in-production]
 
@@ -9236,6 +10743,36 @@ status?**
 `[R:a-declaration-hides-its-commands-exit]` and `[R:a-pipeline-reports-its-last-command]` lose the status on
 one line. This loses it across lines.
 
+## Runs of one script overlap: take the lock with a single command that fails for the later run [R:a-lock-is-taken-in-one-step]
+
+> Written down from Commits bats-core e5b6e1b; nvm 67ac28d; pi-hole 165dde9c; dokku 9df45f6a6; pyenv cf6f3c32, for the stale lock -- read 2026-12-23.
+
+Cron starts a second run while the first is slow. Two terminals open together.
+
+```bash
+[ -e "$lock" ] || touch "$lock"          # five runs at once: five winners
+
+exec 9>"$lock"                           # Linux: the kernel holds it
+flock -n 9 || { echo "already running" >&2; exit 1; }
+
+mkdir "$lock" 2>/dev/null || exit 1      # anywhere: made by exactly one
+trap 'rmdir -- "$lock"' EXIT
+```
+
+* **Use `flock` where it exists.** The lock goes when the last holder of the descriptor ends, also after
+  `kill -9`, so there is no old lock to judge.
+* **Close it for what you leave running**: `daemon 9>&- &`. A background child inherits the descriptor and keeps
+  the lock after the script is gone.
+* **`mkdir`, or `set -o noclobber` with `>`, is one step.** A test followed by `touch` is two.
+* **A lock made of a file outlives a crash.** Give it an age or an owner. To take over an old one, rename it
+  first, since only one rename succeeds, and then look at its age again.
+* **After waiting for a lock, look again at whether the work is still needed**
+  (`[R:a-check-before-the-lock-is-made-again-inside]`).
+* **Do not wait for ever**: `flock -w 60`.
+* **Test it** by starting ten at once and counting the winners.
+
+Failure-mode check: **if cron starts this twice in one second, what do the two runs share?**
+
 ## A script that checks things fails when it found nothing to check, or a tool it needs is missing [R:a-loop-over-nothing-is-not-a-pass]
 
 > Written down from relearn scripts/check.sh, which exits 2 for a missing jq; bash(1) 5.2, Shell Function Definitions and exit -- read, and the examples run on bash 5.2.21, 2026-12-21.
@@ -9266,9 +10803,10 @@ Failure-mode check: **if every path in this script were wrong, what would it exi
 
 ## A loop at the end of a pipe runs in a subshell: its variables and its `exit` stay there [R:a-piped-loop-runs-in-a-subshell]
 
-> Written down from bash(1) 5.2, Pipelines and shopt lastpipe; ShellCheck SC2030 and SC2031; Google Shell Style Guide, Pipes to While -- read, and the examples run on bash 5.2.21, 2026-12-21.
+> Written down from bash(1) 5.2, Pipelines and shopt lastpipe; ShellCheck SC2030 and SC2031; Google Shell Style Guide, Pipes to While -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run on bash 5.2 and 3.2.57, dash 0.5.12, zsh 5.9.3 and busybox 1.36.1, 2026-12-23.
 
-Each command in a pipeline runs in its own subshell. Nothing it sets comes back.
+In bash, dash and busybox each command in a pipeline runs in its own subshell. Nothing it sets comes back.
+zsh runs the last one in the script itself, so there the variable survives and `exit` ends the script.
 
 ```bash
 failed=0
@@ -9290,7 +10828,7 @@ Failure-mode check: **is anything set inside this loop read after `done`?**
 
 ## A pipeline's status is its last command's, and `pipefail` has a trap of its own [R:a-pipeline-reports-its-last-command]
 
-> Written down from bash(1) 5.2, Pipelines and SIGPIPE; ShellCheck SC2312 -- read, and the examples run on bash 5.2.21, 2026-12-21.
+> Written down from bash(1) 5.2, Pipelines and SIGPIPE; ShellCheck SC2312 -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run on zsh 5.9.3, 2026-12-23.
 
 `a | b` exits with the status of `b`. The global rule about checks is
 `[R:verdict-survives-the-channel]`; this is how to write the pipeline.
@@ -9309,14 +10847,15 @@ if grep -q x <<<"$out"; then ...           # and then the question
 ```
 
 * **When each stage matters, read `PIPESTATUS`** on the very next line, copied whole:
-  `st=("${PIPESTATUS[@]}")`. Any command in between replaces it.
+  `st=("${PIPESTATUS[@]}")`. Any command in between replaces it. In zsh
+  that name is empty: the array is `pipestatus`.
 * **Do not answer 141 with `|| true`.** That hides the producer's real failures as well.
 
 Failure-mode check: **if the first command of this pipeline failed, which line would notice?**
 
 ## The command inside `<(...)` can fail and nothing sees it: capture it, or `wait` for it [R:a-process-substitution-loses-its-exit]
 
-> Written down from bash(1) 5.2, Process Substitution; ShellCheck SC2312 (optional check) -- read, and the examples run on bash 5.2.21, 2026-12-21.
+> Written down from bash(1) 5.2, Process Substitution; ShellCheck SC2312 (optional check) -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run on bash 3.2.57, zsh 5.9.3 and ShellCheck 0.11.0, 2026-12-23.
 
 This is the other side of `[R:a-piped-loop-runs-in-a-subshell]`: the usual fix for the lost variable
 loses the status.
@@ -9335,6 +10874,8 @@ while read -r t; do ...; done < <(find_targets)
 wait $! || exit                  # find_targets' own status
 ```
 
+  Before 4.4, and in zsh, that `wait` gives 127 even when all went well. ShellCheck reports the line with
+  SC2312 all the same, so disable it there with the reason.
   It must be the next command, since `$!` is only the most recent one. With two substitutions on a line,
   as in `diff <(a) <(b)`, write the first to a temporary file.
 * **`diff <(a) <(b)` of two failures is `diff` of two empty inputs**, which is "no difference". A
@@ -9368,9 +10909,69 @@ sort "$file" > "$tmp" && mv -- "$tmp" "$file" || { rm -f -- "$tmp"; exit 1; }
 
 Failure-mode check: **if this is killed halfway, what is in the file?**
 
+## A file that others `source` runs under their options, aliases and `IFS`, and must leave them as it found them [R:a-sourced-file-runs-in-the-callers-shell]
+
+> Written down from Commits rbenv a5a1c4d; pyenv 1a6eb80b; asdf b7dd291; fzf 4603d54, 1ecfa38, 56100f0; bash-it a336f99; oh-my-bash 098e3ff; nvm b1b3a00, c5ed25a; ohmyzsh 9a67e3b3, 303ae797; direnv fc7d7d1 -- read 2026-12-23.
+
+A prompt, a completion, a version manager and a `lib.sh` are not programs. They are lines typed into somebody
+else's shell.
+
+```bash
+[ -n "$NVM_DIR" ]            # under the caller's set -u: unbound variable
+ls | grep -c x               # their alias or function called grep, not the program
+echo "$v" > "$tmp"           # refused under their noclobber, when mktemp has made the file
+
+[ -n "${NVM_DIR-}" ]
+command ls | command grep -c x
+printf '%s\n' "$v" >| "$tmp"
+```
+
+* **Give every variable you do not own a default**: `${NAME-}`.
+* **Call programs through `command`.** `\grep` steps past an alias and still runs a function of that name. In
+  zsh, use `builtin cd`: there `command cd` looks for a program.
+* **Never write `set -e`, `IFS=`, `shopt` or `cd` at the top level** of such a file. The caller keeps them, and
+  their shell closes at the next command that fails.
+* **Declare `local` for every name in a function**, `IFS` too: `local IFS=:`.
+* **Where you need your own options, give the function a subshell for a body**: `f() ( set +eu; IFS=; ... )`.
+  Nothing it sets comes back, so print the result.
+* **Better: keep the sourced part to the few lines that must change the shell**, and put the rest in a script
+  that it runs.
+* **Test it loaded into a hostile shell**: `set -euf -o noclobber; IFS=:; alias grep='grep --color=always'`.
+
+Failure-mode check: **what does this line do under `set -u`, and what is different in the caller afterwards?**
+
+An `EXIT` trap that a function sets is the caller's as well: `[R:cleanup-lives-in-an-exit-trap]`.
+
+## A path another user can guess is not a temporary file: use `mktemp`, and rename into place [R:a-temporary-path-is-private]
+
+> Written down from Commits fzf dd60c50, cbc11e4, f7392a8; nvm cb7b66c, f39a6cb; pi-hole c1062f43; dkms 6bd8875 -- read 2026-12-23.
+
+```bash
+t=/tmp/build.$$;  gen > "$t"             # a link there first, and gen writes through it
+
+work=$(mktemp -d) || exit                # mode 700, a name nobody knew
+trap 'rm -rf -- "${work:?}"' EXIT
+gen > "$work/out" && mv -- "$work/out" "$dest/"
+```
+
+* **One `mktemp -d` for each run**, and every other name inside it. That also ends the clash between two runs.
+* **`$$` is not a secret.** Process numbers are small and visible.
+* **Check that it worked.** With `t=$(mktemp)` and no check, a full disk leaves `t` empty.
+* **Testing for a link and then writing is two steps.** Write the new file elsewhere and rename it. A rename
+  replaces a link and does not follow it.
+* **As root, do not write into a folder that a service owns.** Its account can swap the file. Do that step as
+  the service's user.
+* **For an atomic rename, make it in the target's folder**: `mktemp "$dest/.new.XXXXXX"`.
+* **`mktemp` gives mode 600.** Set the mode you want before the move.
+* **Always write the template with six X** and no suffix. BSD, GNU and busybox agree on little more.
+
+Failure-mode check: **who else can create this name before the script does?**
+
+Removing it again is `[R:cleanup-lives-in-an-exit-trap]`.
+
 ## `[ a > b ]` writes a file, `((n++))` can fail, and `08` is not a number [R:a-test-operator-is-not-arithmetic]
 
-> Written down from ShellCheck SC2071 and SC2080; bash(1) 5.2, CONDITIONAL EXPRESSIONS and ARITHMETIC EVALUATION -- read, and the examples run on bash 5.2.21, 2026-12-21.
+> Written down from ShellCheck SC2071 and SC2080; bash(1) 5.2, CONDITIONAL EXPRESSIONS and ARITHMETIC EVALUATION -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run on dash 0.5.12, 2026-12-23.
 
 | You wrote | What it does | Write |
 |---|---|---|
@@ -9383,12 +10984,91 @@ Failure-mode check: **if this is killed halfway, what is in the file?**
   under `set -e`.
 * **`010` is worse than `08`**, because it is accepted and means 8. Months, days and version parts come
   zero-padded.
+* **`10#` is not in `sh`.** dash refuses it. There take the zero off first: `${x#0}`.
 * **There are no fractions.** `$((1/2))` is 0. Do money and ratios elsewhere, in whole units
   (`[R:money-is-not-a-float]`).
 * **Check that a value is a number before comparing it.** `[ "$x" -gt 9 ]` on an empty value prints an
   error and is false, so a guard written that way lets it through.
 
 Failure-mode check: **is this comparing numbers or text, and what is its status when the answer is zero?**
+
+## Set `LC_ALL=C` on a command whose output, order or character classes the script depends on [R:a-tools-output-depends-on-the-locale]
+
+> Written down from Commits acme.sh 534a1714; testssl.sh da436e7; bats-core 3d638a9, befdb35; nvm 93da659; dkms 808ff52; pyenv d51999ad; ohmyzsh 146461f7 -- read 2026-12-23.
+
+```bash
+date +'%a %b'                       # Thu Dec, or Do Dez in German
+printf 'b\nA\na\nB\n' | sort        # A B a b under C, a A b B in en_US.UTF-8
+printf '%.1f' 1.5                   # 1.5: invalid number in German
+case I in [a-z]) echo yes; esac     # yes in bash 3.2 under en_US.UTF-8
+
+LC_ALL=C date +'%a %b'
+```
+
+* **`LC_ALL=C`, not `LANG=C`.** `LC_ALL` in the user's environment beats `LANG`. acme.sh sent German dates with
+  `LANG=C` in front of the command.
+* **Set it on the one command**, not for the whole script. In `C` the text `é` has two characters, and messages
+  for the user lose their language.
+* **Prefer output made for programs** to a translated sentence: an exit status, `--porcelain`, `-z`, `date +%s`.
+* **`sort`, `comm`, `join` and `uniq` in one pipeline need one order.** `comm` over a list that was sorted in
+  another locale gives wrong lines.
+* **`[[:lower:]]`, not `[a-z]`**, in a pattern that guards something. macOS has bash 3.2.
+* **Run the tests once under another language**: `LC_ALL=de_DE.UTF-8`, and `tr_TR.UTF-8` if you change case.
+
+Failure-mode check: **what does this command print on a machine set to German?**
+
+A `git` or `stat` that differs between systems is `[R:the-shebang-names-the-shell-it-needs]`.
+
+## A variable inside a `sed`, `grep` or `[[ =~ ]]` pattern is read as a pattern: match it literally [R:a-value-in-a-pattern-is-a-pattern]
+
+> Written down from Commits nvm 03f74a8, ed2de88; acme.sh 4756183e; pi-hole a3e32d9a, 70f2b26c; git c5fdd6e33 -- read 2026-12-23.
+
+```bash
+grep "v20.1.1" list                    # also finds v20.111.1
+grep -xF -- "v20.1.1" list             # the line that is exactly this
+
+sed "s/1/$v/" f                        # v=a&b gives a1b; v=a/b and v='a\1b' are errors
+new=$v awk '/^X=/ { print "X=" ENVIRON["new"]; next } { print }' f
+```
+
+* **`grep -F` for a value**, with `-x` when it is the whole line, and `--` before it.
+* **Compare in the shell where you can**: `[ "$a" = "$b" ]`, or `case $line in "$key"=*)` with the value quoted.
+* **Quote the variable inside `[[ ]]` and `${ }`**: `[[ $x == "$v" ]]`, `[[ $x =~ "$v" ]]`, `${path#"$dir"}`.
+  Without the quotes it is a pattern. ShellCheck reports the last one (SC2295).
+* **Do not build a `sed` replacement from a value.** `&`, the backslash, the delimiter and a newline all count.
+  Pass the value to `awk` through the environment. `awk -v v="$x"` reads backslashes.
+* **Do not guard a rewrite with hope.** Write to a new file and move it only when the command succeeded
+  (`[R:a-redirect-empties-its-target-first]`).
+* **Test with a value that holds `. * [ & / \` and a space.**
+
+Failure-mode check: **if this value were `.*`, or `a/b&c`, what would the line match or write?**
+
+The same mistake with a whole command is `[R:never-build-a-command-from-text]`, and in SQL
+`[R:a-value-is-bound-never-spliced]`.
+
+## Print a value with `printf '%s\n'`: `echo` reads some of them as options or escapes [R:a-value-is-printed-with-printf]
+
+> Written down from Commits acme.sh 3288c35c, 4756183e; dehydrated 4aa48d3; dkms adc1c43; ohmyzsh a7f4e499; nvm f7280d1; testssl.sh 37dbe14 -- read 2026-12-23.
+
+| `v` holds | `echo "$v"` in bash | in dash, zsh | `printf '%s\n' "$v"` |
+|---|---|---|---|
+| `a\nb` | `a\nb` | two lines | `a\nb` |
+| `-n` | nothing | nothing | `-n` |
+
+* **`printf '%s\n' "$v"` for any value**: JSON, a path, a password, a line of a file you are rewriting.
+  `echo "literal words"` is fine.
+* **Never put the value in the format.** `printf "$v"` with `100%d` prints `1000`. ShellCheck reports that one
+  (SC2059).
+* **`echo -e` and `echo -n` are not in every shell**, and under `sh` some print the `-e`. Write the escapes
+  in the format of `printf`.
+* **bash can be switched**: under `shopt -s xpg_echo` it reads the escapes too.
+* **Test under dash.** On a developer's bash the bug does not show.
+* **A secret still leaks if `printf` is a program.** In mksh and OpenBSD's `sh` it is not built in, so the value
+  stands in the process list. nvm uses `print` there.
+
+Failure-mode check: **what is printed when this value is `-n`, and when it holds `\n`?**
+
+ShellCheck does not report `echo "$v"` under a bash first line. Splitting is `[R:quote-every-expansion]`.
 
 ## A pattern that matches nothing is passed on as itself: decide what no files means [R:an-unmatched-glob-is-its-own-text]
 
@@ -9441,9 +11121,38 @@ trap 'rm -rf -- "${work:?}"' EXIT
 
 Failure-mode check: **if line three fails, what is left behind?**
 
+## `curl` exits 0 on a 404: use `--fail`, and never run or install what arrived half-way [R:curl-calls-an-error-page-a-success]
+
+> Written down from Commits nvm 11370fe, cac4c8d; bash-it 7a83c56; dehydrated 2d6cb75 -- read 2026-12-23.
+
+| Command | On a 404 | When the line drops |
+|---|---|---|
+| `curl -s url -o f` | status 0, `f` is the error page | status 18, `f` is a part |
+| `curl -sf url -o f` | status 22, no file | status 18, `f` is a part |
+| `curl -sf url \| sh` | `sh` runs nothing, status 0 | **runs the part**, status 0 |
+
+```bash
+curl -fsSL --retry 3 --max-time 60 -o "$work/x" "$url" || exit
+echo "$sha256  $work/x" | sha256sum -c - || exit
+mv -- "$work/x" "$dest"
+```
+
+* **`-f` always**, and `-S` beside `-s` so that the reason is still printed. `--fail-with-body` keeps the
+  server's text when you need it.
+* **Download to a temporary name, check, then rename.** nvm had written straight over the installed files, and
+  a dropped line left half a program and the message that all was well.
+* **Compare a checksum that came another way** than the file did.
+* **`wget` fails on a 404 and leaves an empty file** under `-O`.
+* **If people will pipe your installer into a shell, put it all in a function** and call that on the last line.
+* **Give it a limit**: with no `--max-time` it can wait for hours.
+
+Failure-mode check: **if the server sends a login page with this name, what does the script do with it?**
+
+The status lost in the pipe is `[R:a-pipeline-reports-its-last-command]`.
+
 ## `set -e` is off inside anything whose status is tested, all the way down [R:errexit-is-off-inside-a-condition]
 
-> Written down from bash(1) 5.2, SHELL BUILTIN COMMANDS, set -e, and shopt inherit_errexit; ShellCheck SC2310 (optional check) -- read, and the examples run on bash 5.2.21, 2026-12-21.
+> Written down from bash(1) 5.2, SHELL BUILTIN COMMANDS, set -e, and shopt inherit_errexit; ShellCheck SC2310 (optional check) -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run on bash 5.2 and 3.2.57, dash 0.5.12, zsh 5.9.3 and busybox 1.36.1, 2026-12-23.
 
 `set -e` is a backstop, not error handling. It is ignored in the test of an `if`, `while` or
 `until`, before `&&` or `||`, after `!`, and in every command of a pipeline but the last. Inside a
@@ -9459,8 +11168,9 @@ deploy || echo "failed"      # build fails, upload runs anyway
   however the function is called.
 * **To test a function, run it plainly and test its result afterwards**, or make it a script of its
   own: `if bash deploy.sh` runs under that script's own `set -e`.
-* **Command substitution does not inherit it.** `x=$(false; echo still ran)` runs on. Bash 4.4 and
-  later stop there with `shopt -s inherit_errexit`.
+* **In bash a command substitution does not inherit it.** `x=$(false; echo still ran)` runs on. Bash 4.4 and
+  later stop there with `shopt -s inherit_errexit`. dash and zsh stop by themselves, and busybox `sh` runs on
+  with no such option, so the same script behaves in two ways.
 * **In a script that reports several failures, leave `set -e` off.** Record each status and exit
   non-zero at the end. Say so at the top of the file, so nobody adds it.
 
@@ -9497,7 +11207,7 @@ Failure-mode check: **who can choose this value, and how many shells will read i
 
 ## Quote every expansion, and keep a list in an array, never in a string [R:quote-every-expansion]
 
-> Written down from bash(1) 5.2, Word Splitting and Pathname Expansion; ShellCheck SC2086 and SC2068; Google Shell Style Guide, Arrays -- read, and the examples run on bash 5.2.21, 2026-12-21.
+> Written down from bash(1) 5.2, Word Splitting and Pathname Expansion; ShellCheck SC2086 and SC2068; Google Shell Style Guide, Arrays -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run on bash 3.2.57 and commits direnv f57cba6, 5dc605c, 2026-12-23.
 
 An unquoted expansion is a request to split and glob. It is almost never the request you meant.
 
@@ -9514,13 +11224,15 @@ opts=(--name "my file"); cmd "${opts[@]}"     # two arguments, as written
 
 * **Read lines into an array** with `mapfile -t files < <(cmd)`, not `files=($(cmd))`, and mind what
   that does to the status (`[R:a-process-substitution-loses-its-exit]`).
+* **Before bash 4.4 an empty array is an error under `set -u`**, on macOS for example. There write
+  `${a[@]+"${a[@]}"}`. direnv had to (f57cba6, 5dc605c).
 * **Splitting on purpose is rare enough to mark**: a `# shellcheck disable=SC2086` with its reason.
 
 Failure-mode check: **what does this line do if the value holds a space, a `*`, or nothing?**
 
 ## Shell is for short glue: ShellCheck every script, and rewrite one that has grown logic [R:shell-stays-small-and-checked]
 
-> Written down from Google Shell Style Guide, When to use Shell; ShellCheck 0.9.0, run over one bad example of each rule in this set -- read, and the examples run on bash 5.2.21, 2026-12-21.
+> Written down from Google Shell Style Guide, When to use Shell; ShellCheck 0.9.0, run over one bad example of each rule in this set -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run of ShellCheck 0.11.0, 2026-12-23.
 
 * **Run `shellcheck` on every script, in the same gate as the other linters.** Turn on the two optional
   checks that matter, in `.shellcheckrc`:
@@ -9530,6 +11242,8 @@ enable=check-set-e-suppressed
 enable=check-extra-masked-returns
 ```
 
+* **Never write `shell=bash` in `.shellcheckrc`.** It is believed before the first line of the script, so a
+  bashism in a `#!/bin/sh` file is no longer reported.
 * **Suppress one line at a time, with a reason**: `# shellcheck disable=SC2086 # split on purpose`.
 * **A clean run is not a correct script.** It does not see `eval`, a missing tool, an empty folder, a
   loop that ran zero times, or `pipefail` turning a `grep -q` match into a failure.
@@ -9588,7 +11302,7 @@ Failure-mode check: **what stops a string being stored in this number column?**
 
 ## `CHECK` and `UNIQUE` let null through: say `NOT NULL` as well [R:a-constraint-admits-null]
 
-> Written down from PostgreSQL 19 documentation, Constraints; SQLite documentation, table constraints -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+> Written down from PostgreSQL 19 documentation, Constraints; SQLite documentation, table constraints -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on SQLite 3.55.0, PostgreSQL 19.0 and MySQL 9.7.4, 2026-12-23.
 
 * **Write `NOT NULL` first, then the check.** `amount INTEGER NOT NULL CHECK (amount > 0)`.
 * **For "one live row per user", use a partial unique index**, which says exactly that:
@@ -9597,6 +11311,9 @@ Failure-mode check: **what stops a string being stored in this number column?**
 CREATE UNIQUE INDEX one_live_booking ON booking (shift_id) WHERE cancelled_at IS NULL;
 ```
 
+* **In SQLite a `PRIMARY KEY` admits null too**, any number of times, unless it is `INTEGER`, or the table is
+  `STRICT` or `WITHOUT ROWID`. MySQL has no partial index: use a unique index on an expression that is null
+  for the rows to leave out.
 * **To count nulls as equal**, PostgreSQL 15 and later take `UNIQUE NULLS NOT DISTINCT`. Elsewhere put a
   unique index on an expression that replaces the null.
 * **A foreign key with a null is not checked either.** If the parent is required, say `NOT NULL`.
@@ -9610,7 +11327,7 @@ Failure-mode check: **which insert proves that this constraint refuses anything?
 
 ## SQLite ignores foreign keys unless each connection switches them on [R:a-foreign-key-is-checked-only-if-switched-on]
 
-> Written down from SQLite Foreign Key Support, sections 2 and 3 -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+> Written down from SQLite Foreign Key Support, sections 2 and 3 -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0 and MySQL 9.7.4, 2026-12-23.
 
 * **One function opens every connection**, runs `PRAGMA foreign_keys = ON`, **reads it back**, and refuses
   to continue if it is not 1. A pragma that a build does not know is ignored in silence.
@@ -9621,14 +11338,16 @@ Failure-mode check: **which insert proves that this constraint refuses anything?
   already; switching the pragma on does not look for them.
 * **Test it through the program's own way of opening the database** by inserting an orphan and expecting a
   refusal (`[R:verify-through-production-path]`).
-* **Other databases always enforce them**, except where a load has disabled triggers or a constraint is
-  `NOT VALID`.
+* **Other databases have switches too.** MySQL takes `SET foreign_key_checks = 0` for a session, and a MyISAM
+  table accepts the clause and ignores it. PostgreSQL skips the check under
+  `session_replication_role = replica` and, from 18, for a constraint made `NOT ENFORCED`. `NOT VALID` does
+  check every new row, and leaves the old ones.
 
 Failure-mode check: **which connections to this file did not go through that function?**
 
 ## Joining one row to two lists multiplies them: aggregate each side before joining [R:a-join-multiplies-before-it-sums]
 
-> Written down from PostgreSQL 19 documentation, Table Expressions, Joined Tables -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+> Written down from PostgreSQL 19 documentation, Table Expressions, Joined Tables -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0, 2026-12-23.
 
 ```sql
 -- each item once per note
@@ -9642,6 +11361,8 @@ LEFT JOIN (SELECT order_id, count(*)    AS notes FROM note GROUP BY order_id) n 
 
 * **Know how many rows each join gives per row on its left.** At most one: fine. Many, once: fine if that
   is what is being counted. Many, twice: wrong.
+* **In the second form an order with no items has a null total**, not 0. Say `coalesce(i.total, 0)`
+  (`[R:an-aggregate-over-nothing-is-null]`).
 * **`SELECT DISTINCT` and `sum(DISTINCT x)` are not repairs.** The second drops two items that honestly
   cost the same.
 * **To ask only whether a related row exists, use `EXISTS`**, which cannot multiply anything.
@@ -9652,7 +11373,7 @@ Failure-mode check: **for one parent row, how many rows leave this join?**
 
 ## Test a migration on a database that already has rows, from the version before [R:a-migration-is-tested-on-old-data]
 
-> Written down from SQLite ALTER TABLE, ADD COLUMN; relearn rule R:seeded-data-needs-a-migration -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+> Written down from SQLite ALTER TABLE, ADD COLUMN; relearn rule R:seeded-data-needs-a-migration -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on MySQL 9.7.4, 2026-12-23.
 
 * **Keep a database file, or a dump, of each released version**, with awkward rows in it: nulls, duplicates,
   the longest text, a deleted parent. The test opens it with the new program and checks the **rows**, not
@@ -9661,6 +11382,8 @@ Failure-mode check: **for one parent row, how many rows leave this join?**
 * **Adding a required column is three steps**: add it nullable or with a default that is true, fill it in,
   then require it. A default of 0 or an empty string that means "unknown" is a sentinel
   (`[R:no-sentinel-values]`).
+* **MySQL does not even refuse.** `ADD COLUMN x TEXT NOT NULL` on a table with rows fills in empty text, or 0
+  for a number, and reports success.
 * **Before a new unique index or check, query for the rows that break it**, and decide what happens to them
   in the migration, not in the error handler.
 * **New seed rows need a migration of their own**, and must not bring back what a user deleted.
@@ -9672,7 +11395,7 @@ Failure-mode check: **which databases has this migration been run on, and what w
 
 ## A migration and its version number commit together, and a shipped one never changes [R:a-migration-runs-whole-or-not-at-all]
 
-> Written down from SQLite Transaction; PostgreSQL 19 documentation, CREATE INDEX; SQLite PRAGMA user_version -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+> Written down from SQLite Transaction; PostgreSQL 19 documentation, CREATE INDEX; SQLite PRAGMA user_version -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0 and commit discourse 6820622467, 2026-12-23.
 
 * **One transaction holds the changes and the new version.** SQLite and PostgreSQL can both roll back
   schema changes. MySQL commits at each one, so there keep one change to a migration.
@@ -9685,13 +11408,15 @@ Failure-mode check: **which databases has this migration been run on, and what w
 * **Two copies starting together must not both migrate.** Take the write lock, then read the version again.
 * **Take a backup first, and try restoring it once.** A down-migration cannot bring back a dropped column.
 * **What cannot run in a transaction gets a migration of its own**, written so it can be run again:
-  PostgreSQL's `CREATE INDEX CONCURRENTLY`, which can leave an invalid index behind.
+  PostgreSQL's `CREATE INDEX CONCURRENTLY`, which can leave an invalid index behind. Start with
+  `DROP INDEX CONCURRENTLY IF EXISTS`. `IF NOT EXISTS` is not that: it accepts the invalid index and the
+  migration is recorded as done.
 
 Failure-mode check: **if the power fails at the third statement, what does the next start do?**
 
 ## A decision and the write it leads to belong in one transaction, or in one statement [R:a-read-then-write-is-one-transaction]
 
-> Written down from PostgreSQL 19 documentation, Transaction Isolation -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+> Written down from PostgreSQL 19 documentation, Transaction Isolation -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0 and MySQL 9.7.4, 2026-12-23.
 
 In order of preference:
 
@@ -9705,6 +11430,8 @@ In order of preference:
 
 * **`BEGIN` alone is not enough.** PostgreSQL's default is Read Committed, where each statement sees the
   latest commit, so the check can be stale by the write.
+* **A higher level is not the same promise everywhere.** PostgreSQL at Repeatable Read refuses the second
+  write with 40001. MySQL at Repeatable Read, its default, accepts it, and the first is lost.
 * **`SELECT ... FOR UPDATE` locks rows that exist.** For "no booking overlaps this one" there is nothing to
   lock, and it needs a constraint or SERIALIZABLE.
 * **Never call another service inside the transaction.** It holds the lock for as long as they take.
@@ -9713,7 +11440,7 @@ Failure-mode check: **if two requests run this line by line in step, what is the
 
 ## On a live PostgreSQL table, know which lock a change takes, and set a `lock_timeout` [R:a-schema-change-takes-a-lock]
 
-> Written down from PostgreSQL 19 documentation, ALTER TABLE, CREATE INDEX and Explicit Locking -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+> Written down from PostgreSQL 19 documentation, ALTER TABLE, CREATE INDEX and Explicit Locking -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0 and commits discourse 6820622467; strong_migrations 422c28d, 2026-12-23.
 
 * **`ALTER TABLE` takes `ACCESS EXCLUSIVE` unless its documentation says otherwise.** That stops reads
   too. Many forms hold it for a moment only, but it still has to **get** the lock, and everyone who arrives
@@ -9721,22 +11448,60 @@ Failure-mode check: **if two requests run this line by line in step, what is the
 * **`SET lock_timeout = '3s'`** before the change, and try again later if it fails. This turns an outage into
   a failed migration.
 * **Indexes: `CREATE INDEX CONCURRENTLY`.** The plain form blocks writes until it is done. The concurrent
-  one cannot run in a transaction, and if it fails it leaves an invalid index to drop.
+  one cannot run in a transaction, and it waits for older transactions to end.
+* **`lock_timeout` is wrong for that one.** The wait counts as a lock, so the timeout stops the build and
+  leaves an invalid index, which slows writes and serves no query. Set it to 0 there. Then drop the index
+  before each new try: `CREATE INDEX CONCURRENTLY IF NOT EXISTS` finds the invalid one and reports success.
+  Discourse now demands the drop (6820622467).
 * **Constraints in two steps**: `ADD CONSTRAINT ... NOT VALID` skips the scan and checks new rows, then
-  `VALIDATE CONSTRAINT` scans under a lock that lets reads and writes go on.
+  `VALIDATE CONSTRAINT` scans under a lock that lets reads and writes go on. In between, any update of an old
+  row that breaks a check fails, even of another column. From 18 this works for `NOT NULL` as well.
+* **A foreign key locks both tables** against writes, the parent too.
 * **A column with a constant default does not rewrite the table.** One computed for each row, such as
-  `gen_random_uuid()` or `clock_timestamp()`, does. So does a change of type, mostly.
+  `gen_random_uuid()` or `clock_timestamp()`, does. So do an identity or `serial` column, a `STORED` generated
+  one, and a change of type, except to a longer `varchar` or to `text`.
 * **Do not mix a lock and a backfill** in one transaction. The lock is held until the last row.
 * **SQLite is simpler and stricter**: one writer, and a change waits for it like any other write.
 
 Failure-mode check: **what can other sessions not do while this runs, and for how long?**
 
-## Rebuilding a SQLite table with foreign keys on deletes its child rows: switch them off first [R:a-table-rebuild-can-delete-the-children]
+## A list bound one parameter per item has a limit: send an array, or send it in parts [R:a-statement-has-a-limit-on-its-parameters]
 
-> Written down from SQLite ALTER TABLE, section 7, Making Other Kinds Of Table Schema Changes; SQLite Foreign Key Support, section 5 -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+> Written down from Commits gitea c6e1a45dd; immich e26229809; keycloak a27346ad57; paperless-ngx e35452bee; django 1b823b8f18, 211b631427; rails 795c0f8205, 029d05fb43; sqlx 29549b14; SQLite Limits -- read 2026-12-23.
 
-SQLite can add, rename and drop a column in place. For a type, a constraint or `STRICT`, the table is
-rebuilt. SQLite documents the order, and it matters:
+| Database | Most parameters in one statement |
+|---|---|
+| PostgreSQL, MySQL | 65,535 |
+| SQLite | 32,766 by default, 999 before 3.32. Each build can differ |
+| SQL Server | 2,100 |
+| Oracle | 65,535; 1,000 items in one `IN` list |
+
+```sql
+SELECT id FROM item WHERE id = ANY ($1);                        -- PostgreSQL: one array
+INSERT INTO item (id, v) SELECT * FROM unnest($1::int[], $2::int[]);
+SELECT id FROM item WHERE id IN (SELECT value FROM json_each(?1));   -- SQLite: one JSON text
+```
+
+* **An insert multiplies**: 40,000 rows of two columns are 80,000 parameters.
+* **Where there is no array, send parts of a fixed size.** Put them in one transaction if they must all happen
+  or none. Merge the results yourself: `ORDER BY`, `LIMIT` and `count` hold for one part only.
+* **`NOT IN` cannot be cut into parts.** Each part returns what the others exclude. Use a temporary table.
+* **Ask first why the program holds the list.** Ids that came from a query belong in a join. paperless-ngx sent
+  the id of every document to exclude nothing.
+* **Decide what an empty list means** before you build the text.
+* **Test with more items than the limit**, on the database you use in production.
+
+Failure-mode check: **how long is this list for the largest customer, and what is the limit here?**
+
+Binding itself is `[R:a-value-is-bound-never-spliced]`.
+
+## Rebuilding a SQLite table with foreign keys on can delete its child rows: switch them off first [R:a-table-rebuild-can-delete-the-children]
+
+> Written down from SQLite ALTER TABLE, section 7, Making Other Kinds Of Table Schema Changes; SQLite Foreign Key Support, section 5 -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from SQLite ALTER TABLE and a run on SQLite 3.55.0, 2026-12-23.
+
+SQLite can add, rename and drop a column in place, and from 3.53 also set or drop `NOT NULL` and add or drop
+a `CHECK`. For a type, `UNIQUE`, a foreign key or `STRICT`, the table is rebuilt. SQLite documents the
+order, and it matters:
 
 ```sql
 PRAGMA foreign_keys = OFF;          -- outside the transaction, or it does nothing
@@ -9751,6 +11516,9 @@ COMMIT;
 PRAGMA foreign_keys = ON;           -- and read it back
 ```
 
+* **What the `DROP` does follows `ON DELETE`.** With `CASCADE` the children are deleted, and with `SET NULL`
+  they lose their parent, both with no error. With neither, the drop is refused, and a script that goes on
+  after the error commits a half-made change.
 * **Make the new table, then rename it to the old name.** Renaming the old one out of the way first
   repoints the other tables' references at it (reproduced).
 * **Name the columns in the copy.** `SELECT *` depends on their order.
@@ -9807,7 +11575,7 @@ Failure-mode check: **what does the caller see if this matched no row, and if it
 
 ## In SQLite begin a writing transaction with `BEGIN IMMEDIATE`, and expect to retry [R:a-write-transaction-says-so-at-the-start]
 
-> Written down from SQLite Transaction, DEFERRED and IMMEDIATE; SQLite Result Codes, SQLITE_BUSY_SNAPSHOT; PostgreSQL 19 documentation, Transaction Isolation -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; extended from commits gitea a7d313ab9; immich dc3d6eeec, read 2026-12-23.
+> Written down from SQLite Transaction, DEFERRED and IMMEDIATE; SQLite Result Codes, SQLITE_BUSY_SNAPSHOT; PostgreSQL 19 documentation, Transaction Isolation -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; extended from commits gitea a7d313ab9; immich dc3d6eeec, read 2026-12-23; corrected from a run on PostgreSQL 19.0, 2026-12-23.
 
 * **`BEGIN IMMEDIATE` whenever the transaction may write.** It takes the write lock first, so the timeout
   applies there and the reads are current. In rusqlite, `TransactionBehavior::Immediate`; many drivers
@@ -9818,7 +11586,8 @@ Failure-mode check: **what does the caller see if this matched no row, and if it
 * **Do slow work before `BEGIN`**: receive the upload, hash it, store the file. Gitea stored attachments
   inside the transaction, and one slow client held the write lock for everyone.
 * **End the transaction when its owner dies.** A backup that failed in immich left `pg_dump` idle in a
-  transaction, and its table locks stayed.
+  transaction, and its table locks stayed. PostgreSQL ends such a session for you with
+  `idle_in_transaction_session_timeout`.
 * **A retry repeats the whole transaction**, reads included, from the beginning, a bounded number of times.
   Repeating only the failed statement keeps the old decision.
 * **PostgreSQL has the same duty** at Repeatable Read and SERIALIZABLE: SQLSTATE 40001 means run it again.
@@ -9846,7 +11615,7 @@ Failure-mode check: **what does this return on the first day, before there is an
 
 ## Read the query plan: a function, a wrong leading column or a `LIKE` leaves the index unused [R:an-index-is-used-only-if-the-plan-says-so]
 
-> Written down from SQLite EXPLAIN QUERY PLAN; SQLite Foreign Key Support, section 3; PostgreSQL 19 documentation, Constraints, Foreign Keys -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+> Written down from SQLite EXPLAIN QUERY PLAN; SQLite Foreign Key Support, section 3; PostgreSQL 19 documentation, Constraints, Foreign Keys -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0, SQLite 3.55.0 and MySQL 9.7.4, and the PostgreSQL 18 release notes, 2026-12-23.
 
 ```sql
 WHERE date(at) = '2026-01-01'                         -- SCAN
@@ -9855,10 +11624,13 @@ WHERE at >= '2026-01-01' AND at < '2026-01-02'        -- SEARCH ... USING INDEX
 
 * **Leave the column bare** and move the work to the other side. If you must filter on `lower(email)`,
   index that expression.
-* **An index on `(a, b)` serves `a`, and `a` with `b`.** It does not serve `b` alone. Put the columns tested
-  with `=` first, then the range.
-* **Index every foreign key's child column.** Neither SQLite nor PostgreSQL does it for you, and each delete
-  of a parent scans the child table without it.
+* **An index on `(a, b)` serves `a`, and `a` with `b`.** Do not count on it for
+  `b` alone. PostgreSQL from 18, and SQLite once `ANALYZE` has run, can skip through it when `a` has few
+  different values (5 in a test on PostgreSQL); with many the table is scanned. Put the columns
+  tested with `=` first, then the range.
+* **Index every foreign key's child column.** Neither SQLite nor PostgreSQL does it for you (MySQL
+  does), and each delete of a parent scans the child table without it: on PostgreSQL, 100 deletes over
+  300,000 child rows took 2.9 s without the index and 2 ms with it.
 * **Look at the plan on data of a real size.** `EXPLAIN QUERY PLAN` in SQLite; `EXPLAIN (ANALYZE, BUFFERS)` in
   PostgreSQL, which **runs** the statement, so wrap a write in a transaction and roll it back.
 * **A scan of a small table is correct.** Do not force an index there.
@@ -9914,9 +11686,35 @@ WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id);
 
 Failure-mode check: **what does this filter do with a row where the column is null?**
 
+## PostgreSQL cannot store the character U+0000 in text: remove it or refuse it where the text arrives [R:postgres-text-refuses-the-nul]
+
+> Written down from Commits synapse 0bcae8ad5, f78b68a96, 4325be1a5; mattermost c47f72640; paperless-ngx d2f710222; keycloak df9c635b35; metabase 091c4a68d8; sequelize 7cb7394e; rails 89e6f85413 -- read 2026-12-23.
+
+The character is legal in JSON, in Rust, Java, Python and JavaScript strings, and in UTF-8.
+
+| Stored where | `a`, NUL, `b` |
+|---|---|
+| PostgreSQL `text` | refused |
+| PostgreSQL `jsonb` | refused, 22P05 |
+| PostgreSQL `json` | **accepted, and `->>` fails later** |
+| PostgreSQL `bytea`, MySQL `text` | stored |
+| SQLite `TEXT` | stored, and `length()` says 1 |
+
+* **Decide in one place, where the text enters**, and use a type for the result. Synapse checked each field and
+  had missed one.
+* **Look at the decoded text, not the JSON.** There it is written `\u0000`, in object keys too.
+* **Refuse it in a name or an identifier.** Remove it from a document, a log or an error text, where the rest
+  is worth keeping.
+* **Clean it before you compare, hash or check for duplicates**, or two different inputs become one.
+* **One bad row must not stop a queue.** Store the failure in a form that cannot fail for the same reason.
+* **Limit by bytes where the column counts bytes.** Such errors arrive together with texts that are too long.
+* **Put a NUL in the test data** of everything that stores a user's text.
+
+Failure-mode check: **what happens to a request whose text holds `\u0000`, and to the next one?**
+
 ## `INSERT OR REPLACE` deletes the old row first: use `ON CONFLICT DO UPDATE` [R:replace-is-a-delete]
 
-> Written down from SQLite ON CONFLICT clause; SQLite UPSERT -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+> Written down from SQLite ON CONFLICT clause; SQLite UPSERT -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on MySQL 9.7.4, 2026-12-23.
 
 ```sql
 INSERT INTO setting (key, value) VALUES (?1, ?2)
@@ -9926,6 +11724,8 @@ ON CONFLICT (key) DO UPDATE SET value = excluded.value;
 * **Name the conflict target.** Then only that clash is an update, and a clash on any other unique column is
   still an error. `REPLACE` deletes every row it clashes with, so one insert
   can remove several.
+* **MySQL's `ON DUPLICATE KEY UPDATE` has no target.** A clash on any unique key updates that row, which may
+  not be the one you meant.
 * **Delete triggers do not run** for those deletes unless `recursive_triggers` is on, so an audit trigger
   misses them.
 * **`INSERT OR IGNORE` hides more than duplicates.** It also skips a row that breaks `NOT NULL` or `CHECK`.
@@ -9936,9 +11736,36 @@ ON CONFLICT (key) DO UPDATE SET value = excluded.value;
 
 Failure-mode check: **what happens to the columns and the child rows that this statement does not mention?**
 
+## Transactions that change the same rows take them in the same order, or one is killed [R:rows-are-locked-in-one-order]
+
+> Written down from Commits mattermost b70f1d859; keycloak 2a95d0abfa; metabase 420f9f0092; discourse dd4650d609; mastodon 1a22eff1e; coolify d9ab3d1e8 -- read 2026-12-23.
+
+```sql
+-- session A: rows 1, 2        session B: rows 2, 1        one ends with 40P01
+SELECT id FROM item WHERE id = ANY ($1) ORDER BY id FOR UPDATE;   -- first, in both
+UPDATE item SET v = v + 1 WHERE id = ANY ($1);
+```
+
+* **Sort by the key before the loop**, or lock all the rows with one ordered `SELECT ... FOR UPDATE`. One
+  `UPDATE` over many rows promises no order.
+* **Order the tables too.** Write down which comes first, for example the parent before the child.
+* **Take the strong lock at once.** Two sessions that read with `FOR SHARE` and then update the same row block
+  each other (reproduced). Use `FOR UPDATE` for a row you will write.
+* **Touch only the rows that change**, and do what can wait after the commit: counters, statistics, the
+  search index. Discourse and Mastodon moved such an update out of the transaction.
+* **MySQL also locks the gap where a missing row would be**, at its default level. Look the rows up first and
+  delete by primary key, or use Read Committed. SQL that is safe on PostgreSQL can deadlock there.
+* **Still run it again.** 40P01, and 1213 in MySQL, mean the whole transaction is gone
+  (`[R:a-write-transaction-says-so-at-the-start]`).
+* **Test with two sessions and the ids reversed.**
+
+Failure-mode check: **who else writes these rows, and in which order do they reach them?**
+
+A lock outside the database counts as well: paperless-ngx held a file lock and a row lock in two orders.
+
 ## Without `ORDER BY` on a unique key, any order and any page can come back [R:rows-have-no-order-unless-asked]
 
-> Written down from PostgreSQL 19 documentation, Sorting Rows, and LIMIT and OFFSET -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+> Written down from PostgreSQL 19 documentation, Sorting Rows, and LIMIT and OFFSET -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0, 2026-12-23.
 
 * **End every `ORDER BY` with a unique column**: `ORDER BY created_at DESC, id DESC`. Any `LIMIT`,
   `OFFSET` or "first row" needs it.
@@ -9951,6 +11778,7 @@ WHERE (created_at, id) < (?1, ?2)
 ORDER BY created_at DESC, id DESC LIMIT 50;
 ```
 
+* **The page key is `NOT NULL`.** A row whose `created_at` is null compares as unknown and is on no page.
 * **An `ORDER BY` in a subquery or a view does not order the outer query.**
 * **"The latest row per group" needs a rule for ties**: `row_number() OVER (PARTITION BY g ORDER BY at DESC,
   id DESC)`, then keep 1.
@@ -9960,6 +11788,8 @@ ORDER BY created_at DESC, id DESC LIMIT 50;
 Failure-mode check: **if two rows tie here, which one comes first, and who decided that?**
 
 ## A future can be dropped at any await, so whatever must finish together never spans one [R:a-dropped-future-stops-at-its-await]
+
+> Written down from Commits neon 517a3d0d; helix 385a6b5a; jsonrpsee 5c65daf; qdrant 4fce0037f; sqlx f38c739f; moka 3cb2529 -- read 2026-12-23, for what was added that day.
 
 Cancelling in async Rust is dropping. `select!` drops the branches that lost, `timeout` drops what was
 too slow, and `abort` drops the task. The code stops at the `.await` it was waiting in: nothing after
@@ -9986,6 +11816,11 @@ tokio::select! {
 * **Record what must be undone before the `.await` that does it.** If `Drop` undoes only what a
   counter or a flag says was done, and the code sets that flag after the reply, a future dropped in
   between undoes nothing.
+* **If one task works for a group, its end must not strand the group.** In neon the first caller took the whole
+  batch and was then cancelled, and the others waited for an answer that nobody was making. Give the batch
+  to a task of its own, or let `Drop` put the rest back.
+* **Test every stopping point**: poll a fresh future once, twice, three times and so on, drop it each time,
+  and check the state.
 * **A database transaction rolls back when dropped, if the driver recorded that it began.** sqlx for
   PostgreSQL raised its depth after the reply to `BEGIN`. A future dropped while it waited put a
   connection with an open transaction back in the pool (f1e94ec3, fixed in 0.9.1). Calls to other
@@ -10094,7 +11929,7 @@ Failure-mode check, for each lock: **can a caller of this type hold the guard wh
 
 ## A hand-written poll stores the waker of its latest call, and takes it back when the future is dropped [R:a-poll-keeps-the-latest-waker]
 
-> Written down from Commits quinn 933efede, cdd79406, 8fe66c31; hyper 743a3ba0; sqlx c0ec9c0b, ea37ec4a; tokio 471d65de -- read 2026-12-23.
+> Written down from Commits quinn 933efede, cdd79406, 8fe66c31; hyper 743a3ba0; sqlx c0ec9c0b, ea37ec4a; tokio 471d65de -- read 2026-12-23; extended from commits h2 4549c4f, 30998f2; wasmtime b6eef2233; polars ab2624867; qdrant 138ce731b; vector 308d2469b, read 2026-12-23.
 
 A future that returns `Pending` must have arranged for someone to wake it. The waker belongs to the
 task that polled last, and a future can move between tasks, so an earlier waker wakes the wrong one.
@@ -10116,6 +11951,11 @@ fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<()> {
 * **Replace the waker on every `Pending`.** `clone_from` skips the work when it is the same one.
 * **Check the condition and store the waker under one lock.** Between a check and a later store, the
   event can happen and wake nobody.
+* **The same holds for `Notify`.** Create `notified()` first, then check the condition, then wait.
+  `notify_waiters` wakes only the futures that exist already. In wasmtime a
+  reader of stdin waited for ever until both were put under one lock (b6eef2233).
+* **Where several sides wait, wake each of them.** h2 had three wakers for one stream, and a reset woke two
+  (30998f2).
 * **For each `Pending`, name what will wake it.** Return it only if an inner `poll` in this call
   returned `Pending`, or if you stored the waker. If you stop early with work left, call
   `cx.waker().wake_by_ref()` first.
@@ -10359,11 +12199,15 @@ bundles and runs.
 * **`tsc --noEmit` runs in the gate**, over the whole project, and fails the build —
   alongside the bundler, not instead of it. An editor's diagnostics are advice to whoever has
   the file open.
-* **`"strict": true`, plus two flags `strict` does not include**: `noUncheckedIndexedAccess`
+* **`"strict": true`, plus two flags that it does not include**: `noUncheckedIndexedAccess`
   (an array element or record lookup is `T | undefined`, which is what it is at runtime) and
   `exactOptionalPropertyTypes` (an optional property may be absent, not set to `undefined`).
   Without `strictNullChecks` every type silently includes `null` and `undefined`, and most of
   the other rules in this set hold nothing.
+* **Write `strict` down.** It is on by default since TypeScript 6 and was off in 5, so without it the same
+  file is checked in one place and not in the other.
+* **Keep TypeScript 6 beside 7 for the type-aware lints.** typescript-eslint 8.77 stops with an error on
+  TypeScript 7. Oxlint with `--type-aware` runs without it.
 * **Suppressions are counted.** `// @ts-ignore` silences whatever error is on the next line,
   including one introduced later; `// @ts-expect-error` fails once the error it expects is
   gone, so it cannot outlive its reason. Use the second, with the reason beside it, and lint
@@ -10550,12 +12394,19 @@ through them?**
 
 ## Keep the owner of a string or buffer in a variable for as long as foreign code uses its pointer [R:a-c-string-outlives-its-pointer]
 
+> Written down from Commits git2-rs 262be4b, c01c276; rust-openssl ca248739, cc268677 -- read 2026-12-23, for what was added that day; the lint run with rustc 1.100.1.
+
 ```rust
 let name = CString::new(name).map_err(|_| OpenError::NulInName)?;   // lives until the end of the scope
 // SAFETY: `name` ends in a NUL and outlives the call, which does not keep the pointer.
 let handle = unsafe { open_device(name.as_ptr()) };
 ```
 
+* **The pointer lives to the end of the statement.** Used as an argument in that same statement it is valid.
+  Stored with `let p = CString::new(t)?.as_ptr();` it dangles, and rustc says so
+  (`dangling_pointers_from_temporaries`).
+* **"No text" may come back as null.** `CStr::from_ptr(null())` is undefined behaviour, so the wrapper returns
+  `Option`. git2-rs and rust-openssl each had to add the test.
 * **A pointer keeps nothing alive.** The same holds for `Vec::as_ptr` and `Box`. A vector that grows also
   moves, which leaves earlier pointers dangling.
 * **A `&str` has no NUL at its end.** Use `CString`, or a literal: `c"text"`.
@@ -10571,6 +12422,47 @@ let handle = unsafe { open_device(name.as_ptr()) };
 
 Failure-mode check, for each `.as_ptr()`: **which variable owns this memory, and on which line does it
 end?**
+
+## Leave a value valid before each call into code you did not write, because that code can panic [R:a-callers-code-can-panic-half-way]
+
+> Written down from Commits hashbrown 1fa1dcc; rust-smallvec 04093b5, 1f40252, 26b2490; tokio a82bdeeb, 203a0797; rayon 9bb8a6d; raft-engine 8c3e663 -- read 2026-12-23. The two functions below were run under Miri, nightly 1.103.0 of 2026-12-18.
+
+`T: Clone` lets the caller put any code in the middle of yours. If it panics, your destructor runs at
+once, and it believes whatever `len` says at that moment.
+
+```rust
+unsafe { v.set_len(src.len()) };                    // a promise not yet kept
+for (i, e) in src.iter().enumerate() {
+    unsafe { p.add(i).write(e.clone()) };           // panics at the second element
+}
+
+for (i, e) in src.iter().enumerate() {
+    let e = e.clone();                              // the caller's code runs first
+    unsafe { v.as_mut_ptr().add(i).write(e) };
+    unsafe { v.set_len(i + 1) };                    // true at every moment
+}
+```
+
+```text
+first form:   error: Undefined Behavior: reading memory at alloc40668[0x8..0x10], but memory is uninitialized
+second form:  test clone_panics_guarded ... ok
+```
+
+* **List the calls that run the caller's code**: `clone`, `drop`, `eq`, `hash`, `cmp`, `next`, a closure, a
+  `Waker`. `reserve` can panic as well, and smallvec had to repair that case.
+* **Finish the change on your side first, or do not start it.** Make the call, then change the state.
+* **Raise the length after each write, and lower it before you move elements out.** A leak after a panic
+  is safe. A second drop is not.
+* **Where the state must be wrong for a while, put the repair in a guard with a `Drop`.** The destructor
+  runs on both ways out. tokio and rayon use one.
+* **Test with a type that panics on the n-th call, for every n, under Miri.** The guard in hashbrown was
+  wrong for the first element only.
+
+Failure-mode check, for each call to a generic method or a closure: **if this line panics, what does the
+destructor find?**
+
+Lock state after a panic outside unsafe code is a question for the lock. Running Miri is
+`[R:unsafe-code-runs-under-miri]`.
 
 ## A type shared with foreign code states its layout, and accepts every value the other side can send [R:a-foreign-type-states-its-layout]
 
@@ -10686,6 +12578,8 @@ receive then?**
 
 ## Make a reference only when all its promises hold; until then stay with raw pointers [R:a-reference-promises-more-than-a-pointer]
 
+> Written down from Commits git2-rs 24344d7, 09269c6; libbpf-rs ac0ead9, c570d58; nix c98b13e -- read 2026-12-23, for what was added that day; the trybuild case run with rustc 1.100.1.
+
 A `&T` promises that the address is aligned and not null, that a valid `T` is there, and that nobody
 changes it while the reference lives. A `&mut T` promises that nobody else even looks. The optimiser
 relies on all of this, whether or not you read anything.
@@ -10708,11 +12602,18 @@ relies on all of this, whether or not you read anything.
 * **A slice needs a valid pointer even when it is empty.** `slice::from_raw_parts(null(), 0)` is
   undefined behaviour, and C often passes exactly that, so test for null first.
 * **A lifetime made from a raw pointer is invented.** Tie it to something real in the signature, or the
-  compiler accepts any.
+  compiler accepts any. `fn name<'a>(&self) -> &'a CStr` hands out a `'static` string from a value about to be
+  dropped. Three binding crates had shipped this; the repair is `&self -> &CStr`.
+* **Tie it to the value that can free the memory, not to a longer one.** In libbpf-rs the name was tied to the
+  object. Another method on the map could free it first (c570d58).
+* **Hold that with a test that must not compile.** Write the wrong use in a file for `trybuild`, and expect
+  `E0597`. No lint reports an invented lifetime.
 
 Failure-mode check, for each `&*pointer`: **who else can write here while this reference lives?**
 
 ## Check a length returned by foreign code against the buffer, in the right unit, before using it [R:a-returned-length-is-checked-against-the-buffer]
+
+> Written down from Commits rust-openssl 1d109020, 5af6895c; rustix c9ad9d3 -- read 2026-12-23, for what was added that day.
 
 ```rust
 loop {
@@ -10734,6 +12635,9 @@ loop {
   it wrote.
 * **Slice with bounds checks**, `&buffer[..n]`, and never with `get_unchecked` or `from_raw_parts` on a
   number from outside. A wrong length is then a panic and not a leak of memory.
+* **A length that a callback returns is also from outside**, even if the callback is safe Rust. rust-openssl
+  passed it on to C, which read past the buffer and sent the bytes to the peer. Compare it with the length of
+  the slice you handed out.
 * **Convert lengths with `try_from`**, and compute sizes with `checked_mul`.
 * **Give the pair to one function**: a slice in the signature makes a pointer with the wrong length
   impossible to pass.
@@ -11060,4 +12964,4 @@ Failure-mode check: **what did this correct change quietly stop tracking?**
 (Clause recovered 2026-09-27. It survived only in the rules ledger's 2026-07-22 entry, in neither rule
 home, until the 2026-08-16 audit found it and the port to this corpus did not carry it.)
 
-<!-- relearn:generated v0.1.0 sha256=69334b74e2ccee444ea5cb3b9fe35756e962746973609c785eab6adc08792d80 rules=R:a-wait-is-capped-before-it-grows,R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact,R:a-model-turn-is-for-judgment,R:employer-identity-not-in-public-artefacts,R:names-travel-with-the-quote,R:no-tool-attribution-in-public-artefacts,R:report-the-hit-not-the-match,R:repository-private-by-default,R:a-bounds-check-is-on-the-register-it-guards,R:a-bpf-loader-holds-cap-bpf-not-root,R:a-bpf-program-lives-as-long-as-its-last-reference,R:a-bpf-program-loads-on-every-kernel-it-ships-to,R:a-bpf-record-is-defined-once,R:a-dropped-event-is-counted,R:a-full-map-refuses-the-update,R:a-kernel-field-is-read-through-core,R:a-kfunc-is-probed-on-the-running-kernel,R:a-kprobe-names-a-symbol-the-compiler-chose,R:a-probe-runs-on-the-core-it-traces,R:a-shared-bpf-counter-is-per-cpu-or-atomic,R:a-skeleton-is-configured-before-load,R:a-verifier-rejection-is-read-at-its-instruction,R:a-context-is-passed-and-honoured,R:a-failed-step-releases-what-came-before,R:a-nil-pointer-in-an-interface-is-not-nil,R:a-panic-stays-inside-its-package,R:a-pooled-buffer-is-not-yours-after-put,R:a-slice-shares-its-backing-array,R:a-zero-value-is-a-state,R:an-announced-length-is-a-claim,R:an-http-call-has-a-timeout-and-closes-its-body,R:an-integer-conversion-wraps-silently,R:an-iota-constant-is-not-a-closed-set,R:decoded-json-is-not-validated,R:defer-runs-when-the-function-returns,R:every-error-is-checked-and-wrapped,R:every-goroutine-has-a-way-to-stop,R:only-the-sender-closes-a-channel,R:shared-state-is-locked-or-owned,R:the-go-compiler-is-not-the-whole-checker,R:the-go-directive-decides-loop-semantics,R:a-control-is-a-native-element,R:a-layout-holds-at-320-pixels,R:a-page-follows-the-readers-settings,R:a-page-starts-with-five-lines,R:a-page-states-what-it-may-load,R:a-table-holds-data-and-names-its-headers,R:an-image-says-what-it-is-for,R:colour-is-never-the-only-signal,R:every-field-has-a-label,R:focus-is-seen-and-comes-back,R:headings-and-landmarks-are-the-outline,R:specificity-stays-flat-with-layers,R:a-credential-stays-with-its-origin,R:a-cross-origin-grant-names-its-origins,R:a-forwarded-address-is-a-claim,R:a-get-changes-nothing,R:a-handler-stops-when-its-client-leaves,R:a-list-comes-in-pages,R:a-request-is-parsed-before-the-handler,R:a-retried-request-acts-once,R:a-server-finishes-what-it-accepted,R:a-shared-cache-keys-on-all-that-shaped-the-answer,R:a-signed-in-user-is-a-type,R:a-status-says-who-must-act,R:an-answer-is-not-the-database-row,R:an-error-answer-hides-the-cause,R:every-request-has-a-limit,R:a-credential-expires-and-has-an-owner,R:a-federated-trust-pins-the-subject,R:a-grant-ends-when-its-reason-ends,R:a-grant-is-derived-from-use,R:a-one-time-code-is-spent-in-one-step,R:a-passkey-is-two-factors-only-with-uv,R:a-principal-is-one-human-or-one-workload,R:a-token-is-verified-not-decoded,R:a-webauthn-ceremony-is-verified-server-side,R:a-workload-holds-no-stored-key,R:an-iam-change-is-reviewed-as-code,R:an-oauth-client-uses-pkce-and-exact-redirects,R:authorization-is-per-object-and-fails-closed,R:phishing-resistant-means-origin-bound,R:recovery-is-the-weakest-authenticator,R:standing-privilege-is-elevation-that-expires,R:a-speculated-path-deoptimises-when-the-input-changes,R:a-view-is-not-a-copy,R:a-wrapper-type-is-not-free-here,R:close-what-you-open,R:design-for-inheritance-or-forbid-it,R:equality-is-one-contract,R:exceptions-name-what-failed,R:identity-is-not-equality-for-boxes,R:no-reference-to-internals-escapes,R:null-is-not-a-value,R:publish-safely-or-not-at-all,R:seal-the-alternatives,R:serializable-is-a-second-constructor,R:a-binding-is-const-and-never-var,R:a-callback-receives-more-than-you-named,R:a-callback-you-were-given-can-throw,R:a-caught-value-is-unknown,R:a-date-string-says-its-zone,R:a-delay-is-a-minimum-and-has-a-ceiling,R:a-dictionary-is-a-map,R:a-fetch-resolves-on-an-error-status,R:a-global-regex-keeps-its-place,R:a-listener-is-removed-by-its-owner,R:a-long-task-blocks-every-other,R:a-method-passed-is-unbound,R:a-number-is-not-an-integer,R:a-regex-can-take-exponential-time,R:a-string-is-counted-in-code-units,R:an-array-is-walked-with-for-of,R:an-error-event-needs-a-listener,R:an-import-cycle-reads-a-name-too-early,R:an-install-runs-other-peoples-code,R:every-promise-is-awaited-or-handled,R:json-drops-what-it-cannot-say,R:nullish-is-not-falsy,R:plain-javascript-can-be-type-checked,R:readonly-is-a-compile-time-promise,R:sort-takes-a-comparator,R:state-read-before-an-await-is-stale-after-it,R:text-never-becomes-html,R:a-gpl-only-symbol-needs-a-gpl-module,R:a-message-on-a-hot-path-is-rate-limited,R:a-module-is-built-by-its-target-kernels-tree,R:a-module-is-signed-for-the-kernel-that-enforces-it,R:a-module-is-tested-on-a-debug-kernel,R:a-spinlock-disables-every-context-that-takes-it,R:a-struct-for-user-space-is-zeroed-first,R:a-user-pointer-is-copied-once-and-checked,R:an-allocation-from-a-count-uses-the-checked-helpers,R:an-error-pointer-is-tested-with-is-err,R:an-in-kernel-api-is-checked-per-release,R:exit-waits-for-everything-init-started,R:init-unwinds-in-reverse-what-it-did,R:nothing-sleeps-in-atomic-context,R:a-measurement-matches-the-regime-it-reports,R:a-queue-without-a-bound-has-no-overload-behaviour,R:a-structure-keeps-the-regime-it-was-proved-under,R:allocated-is-not-resident,R:answer-the-requirement-at-its-layer,R:attack-the-design-in-a-second-pass,R:no-allocation-on-the-hot-path,R:no-coordinated-omission,R:no-false-sharing-on-a-hot-line,R:no-retry-loop-on-a-contended-path,R:no-stall-inside-a-publication-window,R:no-syscall-on-a-bounded-path,R:profiler-samples-where-it-can-stop,R:transient-state-is-not-a-terminal-state,R:verify-ordering-on-the-weakest-target,R:claude-md-recreates-the-project,R:decisions-log-records-rejected-alternatives,R:definition-of-done-every-change,R:features-ledger-names-its-artefact,R:five-files-no-more,R:a-condition-comes-before-its-instruction,R:a-requirement-says-must,R:an-example-carries-the-claim,R:one-idea-per-sentence,R:say-what-to-do,R:the-action-comes-before-the-reason,R:the-verb-names-the-action,R:a-boundary-crossing-is-not-free,R:a-panic-never-crosses-into-python,R:a-pyclass-borrow-is-checked-at-runtime,R:a-pyclass-holding-python-objects-traverses-them,R:a-rust-error-maps-to-a-python-exception-type,R:detach-from-the-interpreter-for-long-rust-work,R:never-block-on-a-rust-lock-while-attached,R:parse-python-input-at-the-pyo3-boundary,R:ship-type-stubs-with-the-extension,R:test-the-extension-through-python,R:a-cancelled-await-leaves-shared-state-whole,R:a-closure-binds-the-name-not-the-value,R:a-copy-is-one-level-deep,R:a-coroutine-never-blocks-the-loop,R:a-datetime-carries-its-zone,R:a-default-argument-is-evaluated-once,R:a-match-ends-in-assert-never,R:a-type-hint-is-checked-or-it-is-a-comment,R:a-value-type-is-frozen-and-validated,R:a-with-block-owns-the-resource,R:an-iterator-is-consumed-once,R:catch-only-what-you-can-handle,R:every-task-has-an-owner,R:open-names-its-encoding,R:subprocess-run-checks-its-exit,R:the-gil-is-not-a-lock,R:truthiness-is-not-presence,R:a-clause-is-antt-not-rust,R:a-fact-crosses-a-call-only-if-stated,R:a-foreign-contract-is-an-axiom,R:a-name-in-a-clause-pattern-binds,R:a-proof-never-weakens-the-claim,R:a-rattle-name-is-copied-not-guessed,R:a-rattle-panic-runs-no-destructor,R:a-value-is-linear-until-it-is-drop,R:a-verdict-bounds-no-stack-or-time,R:a-verdict-is-of-the-sources-it-read,R:an-operator-is-an-obligation-not-a-check,R:break-the-body-to-test-the-contract,R:only-a-program-build-gives-a-verdict,R:proved-safe-is-not-proved-correct,R:rattle-is-a-research-preview,R:settle-the-design-before-proving,R:the-rust-dialect-is-not-rust,R:a-comparator-is-a-total-order,R:a-rust-file-holds-more-than-rust,R:a-string-is-cut-at-a-char-boundary,R:async-all-the-way,R:borrow-in-signatures,R:bytes-from-outside-never-reach-a-panic,R:design-types-first,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures,R:a-check-before-the-lock-is-made-again-inside,R:a-file-is-on-disk-before-its-name-points-to-it,R:a-state-is-recorded-before-it-is-announced,R:a-worker-that-stops-tells-its-waiters,R:an-argument-is-read-not-edited,R:only-your-own-code-runs-under-a-lock,R:a-command-in-a-loop-eats-its-input,R:a-declaration-hides-its-commands-exit,R:a-destructive-path-is-proved-non-empty,R:a-failed-cd-stops-the-script,R:a-filename-can-be-anything,R:a-function-returns-its-last-commands-status,R:a-loop-over-nothing-is-not-a-pass,R:a-piped-loop-runs-in-a-subshell,R:a-pipeline-reports-its-last-command,R:a-process-substitution-loses-its-exit,R:a-redirect-empties-its-target-first,R:a-test-operator-is-not-arithmetic,R:an-unmatched-glob-is-its-own-text,R:cleanup-lives-in-an-exit-trap,R:errexit-is-off-inside-a-condition,R:never-build-a-command-from-text,R:quote-every-expansion,R:shell-stays-small-and-checked,R:the-shebang-names-the-shell-it-needs,R:a-column-type-is-a-hint-unless-strict,R:a-constraint-admits-null,R:a-foreign-key-is-checked-only-if-switched-on,R:a-join-multiplies-before-it-sums,R:a-migration-is-tested-on-old-data,R:a-migration-runs-whole-or-not-at-all,R:a-read-then-write-is-one-transaction,R:a-schema-change-takes-a-lock,R:a-table-rebuild-can-delete-the-children,R:a-value-is-bound-never-spliced,R:a-write-checks-how-many-rows-it-changed,R:a-write-transaction-says-so-at-the-start,R:an-aggregate-over-nothing-is-null,R:an-index-is-used-only-if-the-plan-says-so,R:an-outer-join-is-undone-by-where,R:not-in-with-a-null-matches-nothing,R:replace-is-a-delete,R:rows-have-no-order-unless-asked,R:a-dropped-future-stops-at-its-await,R:a-fan-out-has-a-limit,R:a-lagging-receiver-is-not-a-closed-one,R:a-lock-is-hidden-behind-sync-methods,R:a-poll-keeps-the-latest-waker,R:a-spawned-task-has-an-owner,R:a-spawned-task-loses-its-context,R:a-timer-in-a-select-loop-starts-again,R:an-interval-catches-up-in-a-burst,R:async-tests-run-on-paused-time,R:blocking-work-cannot-be-cancelled,R:every-outside-wait-has-a-deadline,R:shutdown-waits-for-what-was-started,R:a-bundler-strips-types-it-never-checks,R:a-discriminated-union-ends-in-never,R:a-response-is-unknown-until-parsed,R:any-as-and-bang-switch-the-checker-off,R:brand-a-domain-identifier,R:test-the-javascript-you-ship,R:a-c-string-outlives-its-pointer,R:a-foreign-type-states-its-layout,R:a-handle-closes-itself,R:a-last-error-is-read-at-once,R:a-panic-stops-at-a-foreign-caller,R:a-reference-promises-more-than-a-pointer,R:a-returned-length-is-checked-against-the-buffer,R:an-unsafe-block-states-its-proof,R:memory-is-written-before-it-is-read,R:send-and-sync-are-claims,R:unsafe-code-runs-under-miri,R:unsafe-stays-behind-a-safe-type,R:role-is-an-edge-property,R:seeded-data-needs-a-migration,R:verify-the-glyph-exists,R:a-rule-is-example-actions-and-check,R:generate-guards-unversioned,R:order-by-explicit-rank,R:no-secrets-in-config-repo,R:verify-tracked-after-move -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=880af90f812e4f086a25b82436b577ae441a84e3768a04fb10658dae114e6ee7 rules=R:a-wait-is-capped-before-it-grows,R:add-only-what-was-asked,R:an-ambiguous-write-target-is-a-question,R:anchor-outside-the-checked-partys-reach,R:case-collision,R:check-the-claim-you-inherit,R:delegate-a-fan-out,R:detector-excludes-own-definitions,R:diff-against-the-known-good-state,R:doc-currency,R:evidence-must-discriminate,R:guarantee-needs-a-reader,R:make-illegal-states-unrepresentable,R:measure-cost-per-task,R:measure-the-claim-not-a-subset,R:money-is-not-a-float,R:no-sentinel-values,R:no-silent-spend,R:no-stale-push-over-fresh,R:no-weak-model-for-judgment,R:one-home-per-rule,R:pin-eol-for-executable-text,R:prefer-by-construction,R:price-every-dependency,R:reconcile-wiring-at-start,R:repair-the-lying-artefact,R:review-against-contract-not-plan,R:revision-integrity,R:search-before-you-build,R:signal-needs-a-consequence,R:source-practice-from-its-artefact,R:verdict-survives-the-channel,R:verify-through-production-path,R:wired-artifact,R:a-model-turn-is-for-judgment,R:employer-identity-not-in-public-artefacts,R:names-travel-with-the-quote,R:no-tool-attribution-in-public-artefacts,R:report-the-hit-not-the-match,R:repository-private-by-default,R:a-bounds-check-is-on-the-register-it-guards,R:a-bpf-loader-holds-cap-bpf-not-root,R:a-bpf-program-lives-as-long-as-its-last-reference,R:a-bpf-program-loads-on-every-kernel-it-ships-to,R:a-bpf-record-is-defined-once,R:a-dropped-event-is-counted,R:a-full-map-refuses-the-update,R:a-kernel-field-is-read-through-core,R:a-kfunc-is-probed-on-the-running-kernel,R:a-kprobe-names-a-symbol-the-compiler-chose,R:a-per-cpu-buffer-has-one-user-at-a-time,R:a-probe-runs-on-the-core-it-traces,R:a-shared-bpf-counter-is-per-cpu-or-atomic,R:a-skeleton-is-configured-before-load,R:a-verifier-rejection-is-read-at-its-instruction,R:a-context-is-passed-and-honoured,R:a-failed-step-releases-what-came-before,R:a-loop-that-ends-is-asked-why,R:a-nil-pointer-in-an-interface-is-not-nil,R:a-panic-stays-inside-its-package,R:a-pooled-buffer-is-not-yours-after-put,R:a-second-try-needs-a-new-body,R:a-slice-shares-its-backing-array,R:a-wrapped-writer-keeps-its-abilities,R:a-zero-value-is-a-state,R:an-announced-length-is-a-claim,R:an-error-answer-ends-the-handler,R:an-http-call-has-a-timeout-and-closes-its-body,R:an-integer-conversion-wraps-silently,R:an-iota-constant-is-not-a-closed-set,R:decoded-json-is-not-validated,R:defer-runs-when-the-function-returns,R:every-error-is-checked-and-wrapped,R:every-goroutine-has-a-way-to-stop,R:only-the-sender-closes-a-channel,R:shared-state-is-locked-or-owned,R:the-go-compiler-is-not-the-whole-checker,R:the-go-directive-decides-loop-semantics,R:a-control-is-a-native-element,R:a-layout-holds-at-320-pixels,R:a-page-follows-the-readers-settings,R:a-page-starts-with-five-lines,R:a-page-states-what-it-may-load,R:a-table-holds-data-and-names-its-headers,R:an-id-names-one-element-that-exists,R:an-image-says-what-it-is-for,R:colour-is-never-the-only-signal,R:every-field-has-a-label,R:focus-is-seen-and-comes-back,R:headings-and-landmarks-are-the-outline,R:specificity-stays-flat-with-layers,R:a-credential-stays-with-its-origin,R:a-cross-origin-grant-names-its-origins,R:a-forwarded-address-is-a-claim,R:a-get-changes-nothing,R:a-handler-stops-when-its-client-leaves,R:a-list-comes-in-pages,R:a-local-server-checks-host-and-origin,R:a-path-has-one-form-before-it-is-judged,R:a-request-is-parsed-before-the-handler,R:a-retried-request-acts-once,R:a-return-address-is-parsed-before-it-is-followed,R:a-server-checks-the-address-it-connects-to,R:a-server-finishes-what-it-accepted,R:a-shared-cache-keys-on-all-that-shaped-the-answer,R:a-signed-in-user-is-a-type,R:a-status-says-who-must-act,R:an-answer-is-not-the-database-row,R:an-error-answer-hides-the-cause,R:every-request-has-a-limit,R:a-credential-expires-and-has-an-owner,R:a-federated-trust-pins-the-subject,R:a-grant-ends-when-its-reason-ends,R:a-grant-is-derived-from-use,R:a-one-time-code-is-spent-in-one-step,R:a-passkey-is-two-factors-only-with-uv,R:a-principal-is-one-human-or-one-workload,R:a-secret-is-compared-in-constant-time,R:a-sign-in-starts-a-new-session,R:a-token-is-verified-not-decoded,R:a-webauthn-ceremony-is-verified-server-side,R:a-workload-holds-no-stored-key,R:an-email-address-is-not-an-identity,R:an-iam-change-is-reviewed-as-code,R:an-oauth-client-uses-pkce-and-exact-redirects,R:authorization-is-per-object-and-fails-closed,R:phishing-resistant-means-origin-bound,R:recovery-is-the-weakest-authenticator,R:standing-privilege-is-elevation-that-expires,R:a-hash-map-has-no-order,R:nested-input-has-a-depth-limit,R:a-case-change-names-its-locale,R:a-map-function-leaves-the-map-alone,R:a-permit-is-given-back-once-on-every-path,R:a-repeating-task-catches-its-own-errors,R:a-speculated-path-deoptimises-when-the-input-changes,R:a-view-is-not-a-copy,R:a-wrapper-type-is-not-free-here,R:an-interrupt-is-passed-on,R:close-what-you-open,R:design-for-inheritance-or-forbid-it,R:elapsed-time-is-a-nanotime-difference,R:equality-is-one-contract,R:exceptions-name-what-failed,R:identity-is-not-equality-for-boxes,R:no-reference-to-internals-escapes,R:null-is-not-a-value,R:publish-safely-or-not-at-all,R:seal-the-alternatives,R:serializable-is-a-second-constructor,R:a-binding-is-const-and-never-var,R:a-callback-receives-more-than-you-named,R:a-callback-you-were-given-can-throw,R:a-caught-value-is-unknown,R:a-date-string-says-its-zone,R:a-delay-is-a-minimum-and-has-a-ceiling,R:a-dictionary-is-a-map,R:a-fetch-resolves-on-an-error-status,R:a-global-regex-keeps-its-place,R:a-key-press-may-belong-to-the-input-method,R:a-listener-is-removed-by-its-owner,R:a-long-task-blocks-every-other,R:a-method-passed-is-unbound,R:a-number-is-not-an-integer,R:a-regex-can-take-exponential-time,R:a-string-is-counted-in-code-units,R:an-array-is-walked-with-for-of,R:an-error-event-needs-a-listener,R:an-import-cycle-reads-a-name-too-early,R:an-install-runs-other-peoples-code,R:every-promise-is-awaited-or-handled,R:json-drops-what-it-cannot-say,R:nullish-is-not-falsy,R:plain-javascript-can-be-type-checked,R:readonly-is-a-compile-time-promise,R:sort-takes-a-comparator,R:state-read-before-an-await-is-stale-after-it,R:text-never-becomes-html,R:a-gpl-only-symbol-needs-a-gpl-module,R:a-message-on-a-hot-path-is-rate-limited,R:a-module-is-built-by-its-target-kernels-tree,R:a-module-is-signed-for-the-kernel-that-enforces-it,R:a-module-is-tested-on-a-debug-kernel,R:a-spinlock-disables-every-context-that-takes-it,R:a-struct-for-user-space-is-zeroed-first,R:a-user-pointer-is-copied-once-and-checked,R:an-allocation-from-a-count-uses-the-checked-helpers,R:an-error-pointer-is-tested-with-is-err,R:an-in-kernel-api-is-checked-per-release,R:exit-waits-for-everything-init-started,R:init-unwinds-in-reverse-what-it-did,R:nothing-sleeps-in-atomic-context,R:a-measurement-matches-the-regime-it-reports,R:a-queue-without-a-bound-has-no-overload-behaviour,R:a-structure-keeps-the-regime-it-was-proved-under,R:allocated-is-not-resident,R:answer-the-requirement-at-its-layer,R:attack-the-design-in-a-second-pass,R:no-allocation-on-the-hot-path,R:no-coordinated-omission,R:no-false-sharing-on-a-hot-line,R:no-retry-loop-on-a-contended-path,R:no-stall-inside-a-publication-window,R:no-syscall-on-a-bounded-path,R:profiler-samples-where-it-can-stop,R:transient-state-is-not-a-terminal-state,R:verify-ordering-on-the-weakest-target,R:claude-md-recreates-the-project,R:decisions-log-records-rejected-alternatives,R:definition-of-done-every-change,R:features-ledger-names-its-artefact,R:five-files-no-more,R:a-condition-comes-before-its-instruction,R:a-requirement-says-must,R:an-example-carries-the-claim,R:one-idea-per-sentence,R:say-what-to-do,R:the-action-comes-before-the-reason,R:the-verb-names-the-action,R:a-boundary-crossing-is-not-free,R:a-panic-never-crosses-into-python,R:a-pyclass-borrow-is-checked-at-runtime,R:a-pyclass-holding-python-objects-traverses-them,R:a-rust-error-maps-to-a-python-exception-type,R:detach-from-the-interpreter-for-long-rust-work,R:never-block-on-a-rust-lock-while-attached,R:parse-python-input-at-the-pyo3-boundary,R:ship-type-stubs-with-the-extension,R:test-the-extension-through-python,R:a-cached-method-keeps-its-instance,R:a-cancelled-await-leaves-shared-state-whole,R:a-closure-binds-the-name-not-the-value,R:a-copy-is-one-level-deep,R:a-coroutine-never-blocks-the-loop,R:a-datetime-carries-its-zone,R:a-default-argument-is-evaluated-once,R:a-forked-child-has-locks-and-no-threads,R:a-kept-exception-keeps-its-frames,R:a-match-ends-in-assert-never,R:a-string-is-a-list-of-letters,R:a-type-hint-is-checked-or-it-is-a-comment,R:a-value-type-is-frozen-and-validated,R:a-with-block-owns-the-resource,R:an-exception-survives-pickling,R:an-iterator-is-consumed-once,R:catch-only-what-you-can-handle,R:close-an-async-generator-with-aclosing,R:every-task-has-an-owner,R:open-names-its-encoding,R:subprocess-run-checks-its-exit,R:the-gil-is-not-a-lock,R:truthiness-is-not-presence,R:a-clause-is-antt-not-rust,R:a-fact-crosses-a-call-only-if-stated,R:a-foreign-contract-is-an-axiom,R:a-name-in-a-clause-pattern-binds,R:a-proof-never-weakens-the-claim,R:a-rattle-name-is-copied-not-guessed,R:a-rattle-panic-runs-no-destructor,R:a-value-is-linear-until-it-is-drop,R:a-verdict-bounds-no-stack-or-time,R:a-verdict-is-of-the-sources-it-read,R:an-operator-is-an-obligation-not-a-check,R:break-the-body-to-test-the-contract,R:only-a-program-build-gives-a-verdict,R:proved-safe-is-not-proved-correct,R:rattle-is-a-research-preview,R:settle-the-design-before-proving,R:the-rust-dialect-is-not-rust,R:a-canonical-path-is-for-comparing,R:a-closed-pipe-is-a-normal-end,R:a-comparator-is-a-total-order,R:a-macro-names-its-paths-in-full,R:a-path-is-not-a-string,R:a-refcell-borrow-ends-before-other-code-runs,R:a-rust-file-holds-more-than-rust,R:a-string-is-cut-at-a-char-boundary,R:an-unsigned-subtraction-checks-first,R:async-all-the-way,R:borrow-in-signatures,R:bytes-from-outside-never-reach-a-panic,R:design-types-first,R:each-feature-builds-alone,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures,R:a-check-before-the-lock-is-made-again-inside,R:a-file-is-on-disk-before-its-name-points-to-it,R:a-state-is-recorded-before-it-is-announced,R:a-worker-that-stops-tells-its-waiters,R:an-argument-is-read-not-edited,R:only-your-own-code-runs-under-a-lock,R:a-command-in-a-loop-eats-its-input,R:a-declaration-hides-its-commands-exit,R:a-destructive-path-is-proved-non-empty,R:a-failed-cd-stops-the-script,R:a-filename-can-be-anything,R:a-function-returns-its-last-commands-status,R:a-lock-is-taken-in-one-step,R:a-loop-over-nothing-is-not-a-pass,R:a-piped-loop-runs-in-a-subshell,R:a-pipeline-reports-its-last-command,R:a-process-substitution-loses-its-exit,R:a-redirect-empties-its-target-first,R:a-sourced-file-runs-in-the-callers-shell,R:a-temporary-path-is-private,R:a-test-operator-is-not-arithmetic,R:a-tools-output-depends-on-the-locale,R:a-value-in-a-pattern-is-a-pattern,R:a-value-is-printed-with-printf,R:an-unmatched-glob-is-its-own-text,R:cleanup-lives-in-an-exit-trap,R:curl-calls-an-error-page-a-success,R:errexit-is-off-inside-a-condition,R:never-build-a-command-from-text,R:quote-every-expansion,R:shell-stays-small-and-checked,R:the-shebang-names-the-shell-it-needs,R:a-column-type-is-a-hint-unless-strict,R:a-constraint-admits-null,R:a-foreign-key-is-checked-only-if-switched-on,R:a-join-multiplies-before-it-sums,R:a-migration-is-tested-on-old-data,R:a-migration-runs-whole-or-not-at-all,R:a-read-then-write-is-one-transaction,R:a-schema-change-takes-a-lock,R:a-statement-has-a-limit-on-its-parameters,R:a-table-rebuild-can-delete-the-children,R:a-value-is-bound-never-spliced,R:a-write-checks-how-many-rows-it-changed,R:a-write-transaction-says-so-at-the-start,R:an-aggregate-over-nothing-is-null,R:an-index-is-used-only-if-the-plan-says-so,R:an-outer-join-is-undone-by-where,R:not-in-with-a-null-matches-nothing,R:postgres-text-refuses-the-nul,R:replace-is-a-delete,R:rows-are-locked-in-one-order,R:rows-have-no-order-unless-asked,R:a-dropped-future-stops-at-its-await,R:a-fan-out-has-a-limit,R:a-lagging-receiver-is-not-a-closed-one,R:a-lock-is-hidden-behind-sync-methods,R:a-poll-keeps-the-latest-waker,R:a-spawned-task-has-an-owner,R:a-spawned-task-loses-its-context,R:a-timer-in-a-select-loop-starts-again,R:an-interval-catches-up-in-a-burst,R:async-tests-run-on-paused-time,R:blocking-work-cannot-be-cancelled,R:every-outside-wait-has-a-deadline,R:shutdown-waits-for-what-was-started,R:a-bundler-strips-types-it-never-checks,R:a-discriminated-union-ends-in-never,R:a-response-is-unknown-until-parsed,R:any-as-and-bang-switch-the-checker-off,R:brand-a-domain-identifier,R:test-the-javascript-you-ship,R:a-c-string-outlives-its-pointer,R:a-callers-code-can-panic-half-way,R:a-foreign-type-states-its-layout,R:a-handle-closes-itself,R:a-last-error-is-read-at-once,R:a-panic-stops-at-a-foreign-caller,R:a-reference-promises-more-than-a-pointer,R:a-returned-length-is-checked-against-the-buffer,R:an-unsafe-block-states-its-proof,R:memory-is-written-before-it-is-read,R:send-and-sync-are-claims,R:unsafe-code-runs-under-miri,R:unsafe-stays-behind-a-safe-type,R:role-is-an-edge-property,R:seeded-data-needs-a-migration,R:verify-the-glyph-exists,R:a-rule-is-example-actions-and-check,R:generate-guards-unversioned,R:order-by-explicit-rank,R:no-secrets-in-config-repo,R:verify-tracked-after-move -- DO NOT EDIT; regenerate with `relearn build` -->

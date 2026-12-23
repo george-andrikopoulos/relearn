@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A resource is acquired in a with statement, never left for the garbage collector to close [R:a-with-block-owns-the-resource]
 
+> Written down from Commits psycopg b5361932 -- read 2026-12-23, for what was added that day.
+
 Acquire every resource in a `with` header. The context manager's `__exit__` runs on every
 exit — return, exception, `break` — and that is the only release Python promises promptly.
 
@@ -32,9 +34,15 @@ Three cases where a plain `with` is not enough and the discipline still applies:
   generator is exhausted, closed or collected, so a consumer that stops early leaves the
   resource open until then. Close the generator explicitly (`contextlib.closing`), or
   move the resource's `with` out so it encloses the whole iteration instead of living inside
-  the generator. Async generators and `async with` carry the same hazard.
+  the generator. An async generator is closed even later:
+  `[R:close-an-async-generator-with-aclosing]`.
+
+ruff's `SIM115` flags an `open` outside `with`, but not a socket, a `TemporaryDirectory` or
+`lock.acquire()`. `ResourceWarning` finds the first two in a test run, if pytest has
+`filterwarnings = ["error"]`.
+`-W error::ResourceWarning` alone prints the warning and passes.
 
 Failure-mode check, for every resource: **if the next line raises, which construct releases
 this?** If the answer is the garbage collector, nothing does on a schedule anyone controls.
 
-<!-- relearn:generated v0.1.0 sha256=a7839c5d9adc21ad5a15b8941c25c512c2e91f7ab92209ebc3ee9233ad957d76 rules=R:a-with-block-owns-the-resource -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=4fd4ec385591f083acbaf5d72d28f3652f6c672c8e725637c918bfa5c495a6ed rules=R:a-with-block-owns-the-resource -- DO NOT EDIT; regenerate with `relearn build` -->

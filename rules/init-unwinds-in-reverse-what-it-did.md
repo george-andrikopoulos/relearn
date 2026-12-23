@@ -5,7 +5,7 @@ error_class = "Returning an error from module init after some registrations have
 home = { kind = "domain", name = "kernel-module" }
 created = "2026-12-21"
 origin = "codified"
-source = "Linux Documentation/process/coding-style.rst, section 7 Centralized exiting of functions, at docs.kernel.org -- read 2026-12-21; nothing loaded, the failure was not reproduced; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21; extended from commits rtw88 4247a89, 88014fe, 7678cdd, read 2026-12-23"
+source = "Linux Documentation/process/coding-style.rst, section 7 Centralized exiting of functions, at docs.kernel.org -- read 2026-12-21; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21; extended from commits rtw88 4247a89, 88014fe, 7678cdd, read 2026-12-23; reproduced on a 7.0.14 kernel in a virtual machine, 2026-12-23: without the unwind the second insmod failed with File exists"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the kernel-module set. When init returns an error the module is freed at once and exit never runs, so whatever init registered before the failure is left pointing at freed code. Taken from the kernel's coding style, which names the one err bug: a single error label that frees on paths where the object was never allocated."
 +++

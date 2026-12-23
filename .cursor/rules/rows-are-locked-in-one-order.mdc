@@ -1,0 +1,34 @@
+---
+description: Transactions that change the same rows take them in the same order, or one is killed (Updating rows in the order a map, a request or a user gave them, or reading a row with a shared lock and then writing it, so that two transactions each hold what the other needs and the database ends one of them)
+globs: **/*.sql
+alwaysApply: false
+---
+
+# Transactions that change the same rows take them in the same order, or one is killed [R:rows-are-locked-in-one-order]
+
+> Written down from Commits mattermost b70f1d859; keycloak 2a95d0abfa; metabase 420f9f0092; discourse dd4650d609; mastodon 1a22eff1e; coolify d9ab3d1e8 -- read 2026-12-23.
+
+```sql
+-- session A: rows 1, 2        session B: rows 2, 1        one ends with 40P01
+SELECT id FROM item WHERE id = ANY ($1) ORDER BY id FOR UPDATE;   -- first, in both
+UPDATE item SET v = v + 1 WHERE id = ANY ($1);
+```
+
+* **Sort by the key before the loop**, or lock all the rows with one ordered `SELECT ... FOR UPDATE`. One
+  `UPDATE` over many rows promises no order.
+* **Order the tables too.** Write down which comes first, for example the parent before the child.
+* **Take the strong lock at once.** Two sessions that read with `FOR SHARE` and then update the same row block
+  each other (reproduced). Use `FOR UPDATE` for a row you will write.
+* **Touch only the rows that change**, and do what can wait after the commit: counters, statistics, the
+  search index. Discourse and Mastodon moved such an update out of the transaction.
+* **MySQL also locks the gap where a missing row would be**, at its default level. Look the rows up first and
+  delete by primary key, or use Read Committed. SQL that is safe on PostgreSQL can deadlock there.
+* **Still run it again.** 40P01, and 1213 in MySQL, mean the whole transaction is gone
+  (`[R:a-write-transaction-says-so-at-the-start]`).
+* **Test with two sessions and the ids reversed.**
+
+Failure-mode check: **who else writes these rows, and in which order do they reach them?**
+
+A lock outside the database counts as well: paperless-ngx held a file lock and a row lock in two orders.
+
+<!-- relearn:generated v0.1.0 sha256=5e1772c9e2cd2b8f37c14d8da8c882e49ec981d18dcb0d8a28dcde6567c028fb rules=R:rows-are-locked-in-one-order -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -5,6 +5,7 @@ error_class = "Using `==` on boxed primitives or on strings, so the comparison t
 home = { kind = "domain", name = "java" }
 created = "2026-09-19"
 origin = "codified"
+source = "Corrected 2026-12-23 on JDK 25, from the comparisons named here"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-09-19 with the rest of the Java set, and homed here because the error class cannot exist without Java's boxing and its integer cache -- the language is constitutive, which is the test that settles a home in this corpus. What it shares with the measurement rules in the latency domain is a property rather than a home: the defect is not rare in testing, it is *absent* from testing, because every fixture uses a small number and every small number is cached."
 
@@ -76,6 +77,8 @@ So:
 * **Use `equals`** — or `Objects.equals(a, b)`, which also handles a null on either side
   and is the right default at a boundary where either may be absent
   (`[R:null-is-not-a-value]`).
+* **Keep both sides one type.** `Objects.equals(1L, 1)` is false: a `Long` never equals an `Integer`. It
+  compiles without a word. Error Prone's `EqualsIncompatibleType` finds it.
 * **Use primitives where the value cannot be absent.** `int` rather than `Integer` removes
   the question entirely, along with the allocation and the possible
   `NullPointerException` on unboxing. A boxed type in a field or a signature should be

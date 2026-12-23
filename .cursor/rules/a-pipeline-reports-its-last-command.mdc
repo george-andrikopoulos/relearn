@@ -6,7 +6,7 @@ alwaysApply: false
 
 # A pipeline's status is its last command's, and `pipefail` has a trap of its own [R:a-pipeline-reports-its-last-command]
 
-> Written down from bash(1) 5.2, Pipelines and SIGPIPE; ShellCheck SC2312 -- read, and the examples run on bash 5.2.21, 2026-12-21.
+> Written down from bash(1) 5.2, Pipelines and SIGPIPE; ShellCheck SC2312 -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run on zsh 5.9.3, 2026-12-23.
 
 `a | b` exits with the status of `b`. The global rule about checks is
 `[R:verdict-survives-the-channel]`; this is how to write the pipeline.
@@ -25,9 +25,10 @@ if grep -q x <<<"$out"; then ...           # and then the question
 ```
 
 * **When each stage matters, read `PIPESTATUS`** on the very next line, copied whole:
-  `st=("${PIPESTATUS[@]}")`. Any command in between replaces it.
+  `st=("${PIPESTATUS[@]}")`. Any command in between replaces it. In zsh
+  that name is empty: the array is `pipestatus`.
 * **Do not answer 141 with `|| true`.** That hides the producer's real failures as well.
 
 Failure-mode check: **if the first command of this pipeline failed, which line would notice?**
 
-<!-- relearn:generated v0.1.0 sha256=64426d6b378ba2409a3e37d5e9ab5fb7e47d365ef0a652903aa638d74e20054d rules=R:a-pipeline-reports-its-last-command -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=7bf3a6d85a61b60ec23596cdfc93daf325d4b29788470dcfd0dd638a0d34bac2 rules=R:a-pipeline-reports-its-last-command -- DO NOT EDIT; regenerate with `relearn build` -->

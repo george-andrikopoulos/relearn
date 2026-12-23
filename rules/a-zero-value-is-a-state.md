@@ -5,6 +5,7 @@ error_class = "Exporting a struct whose zero value is invalid -- an empty ID, a 
 home = { kind = "domain", name = "go" }
 created = "2026-12-12"
 origin = "codified"
+source = "Commits hugo 6f42cfbc; minio 0ba8c0a1; VictoriaMetrics de9481208; nats-server c9098475 -- read 2026-12-23, for what was added that day"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Go set. Go gives every type a zero value and lets any package construct an exported struct literal, so a constructor is a convention rather than a gate unless the type is designed to make it one; the zero value is the state every new type is in before anyone thinks about it."
 +++
@@ -35,6 +36,10 @@ func (u UserID) String() string { return u.v }
   not "no time".
 * **Make the zero value safe where you can**: methods that work on a nil map field by
   allocating lazily, or document that only the constructor's result is valid.
+* **A nil map can be read and not written.** `m[k] = v` panics with "assignment to entry in nil map". So a map
+  field is made in the constructor, and a decoded or optional map is checked before the first write. hugo,
+  minio, VictoriaMetrics and NATS each shipped this. In NATS the map was nil because an earlier error had been
+  dropped.
 * **Compare times with `Equal`**, not `==`, which also compares location and monotonic reading.
 
 Failure-mode check, for every exported type: **what does `T{}` mean, and can a caller pass one

@@ -6,13 +6,17 @@ alwaysApply: false
 
 # equals and hashCode are one decision, and a mutable key breaks both [R:equality-is-one-contract]
 
+> Written down from Corrected 2026-12-23 on JDK 25, from commits lucene fadd63e0eb, pulsar f56ae72565.
+
 Decide equality once, implement both halves in the same change, and derive them from
 fields that cannot change while the object is reachable from a collection.
 
 The contract is mechanical: equal objects must have equal hash codes. Break it and a
 `HashMap` looks in the wrong bucket, so `get` returns null for a key it contains and
-`remove` cannot find an entry to remove -- a leak whose size grows with traffic. Nothing
-detects this. The collection is behaving exactly as specified; the specification was
+`remove` cannot find an entry to remove -- a leak whose size grows with traffic. At run time
+nothing detects this. The compiler can: `javac -Xlint:overrides` reports `equals` without
+`hashCode`, and `-Werror` makes it a stop.
+The collection is behaving exactly as specified; the specification was
 handed an object that lied.
 
 The mutable-key half is the one that survives review, because the class is correct when
@@ -23,6 +27,10 @@ immutable, or it is not used as a key.** A `record` gives you both halves genera
 the components and final fields by construction, which is why it is the default shape for
 a value type and why hand-writing these two methods should feel like a decision rather
 than boilerplate.
+
+**A record is only as good as its components.** Two records with equal `byte[]` components are not
+equal, because arrays compare by identity. A record with a list in it is lost from its set as soon
+as the list grows.
 
 Two more that follow from the same contract and are worth stating because each has its
 own way of going wrong:
@@ -43,4 +51,4 @@ This is `[R:make-illegal-states-unrepresentable]` where the language will not he
 cannot stop you writing an inconsistent contract, so the remedy is to generate it
 (`record`) rather than to write it carefully.
 
-<!-- relearn:generated v0.1.0 sha256=dce410900c7ad06f7346050329380d4a3d9f999e985a5ff1d72feecae1b25ff7 rules=R:equality-is-one-contract -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=51dbfd999a87e4a72e9d0e58cfd69676532f43d000bdc7c5732a246f8f48e91c rules=R:equality-is-one-contract -- DO NOT EDIT; regenerate with `relearn build` -->

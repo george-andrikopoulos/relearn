@@ -1,7 +1,7 @@
 +++
 tag = "R:the-gil-is-not-a-lock"
 title = "The GIL serialises bytecode, not your invariants: shared state still needs a lock"
-error_class = "Treating the global interpreter lock as making threaded code safe -- so a read-modify-write such as `counter += 1`, a check-then-act on a dict, or an update spanning two fields interleaves with another thread and loses updates -- or adding threads to speed up CPU-bound pure-Python work, which the GIL runs one bytecode stream at a time; and on a free-threaded build the remaining accidental safety disappears too"
+error_class = "Treating the global interpreter lock as making threaded code safe -- so a read-modify-write such as `total = total + f(x)`, a check-then-act on a dict, or an update spanning two fields interleaves with another thread and loses updates -- or adding threads to speed up CPU-bound pure-Python work, which the GIL runs one bytecode stream at a time; and on a free-threaded build the remaining accidental safety disappears too"
 home = { kind = "domain", name = "python" }
 created = "2026-12-12"
 origin = "codified"
@@ -10,12 +10,12 @@ incident = "Codification-dated, not single-incident: written 2026-12-12 with the
 +++
 
 The GIL guarantees that one thread executes Python bytecode at a time. It does not guarantee
-that **your** operation runs without another thread's in the middle of it: the interpreter
-may switch threads between any two bytecodes, and almost nothing worth protecting is one
-bytecode.
+that **your** operation runs without another thread's in the middle of it. Since 3.10, CPython
+switches threads at calls and at the jump back of a loop, so any call between the read and the
+write is a place to lose an update.
 
 ```python
-counter += 1                  # load, add, store: a switch can land between them
+total = total + price(item)   # read, call, write: another thread can run during the call
 if key not in cache:          # check
     cache[key] = build(key)   # act: two threads both build, and one result is lost
 ```
@@ -33,9 +33,13 @@ if key not in cache:          # check
   into code that releases the GIL, such as NumPy or a native extension. Measure before
   claiming a speed-up: a threaded CPU-bound version can be slower than the serial one, from
   contention on the GIL itself.
+* **A passing test proves nothing on a build with the GIL.** Eight threads that each ran
+  `counter += 1` 300,000 times lost nothing on 3.12, 3.14 and 3.15, and a million updates on 3.14t.
+  With a call in the middle, the first three lost between 77,000 and 308,000.
+  Run the threaded tests on a free-threaded build.
 
 The free-threaded build (PEP 703, `python3.13t` onwards) has no GIL. Code that was correct
-only because of it — the unlocked counter that never happened to lose an update — becomes
+only because of it — the unlocked counter that never lost an update — becomes
 visibly wrong there. Write as if the GIL did not exist, and the question has one answer on
 both builds.
 

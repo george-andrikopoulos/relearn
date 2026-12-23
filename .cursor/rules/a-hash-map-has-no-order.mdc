@@ -1,0 +1,37 @@
+---
+description: Sort what comes out of a hash map before anyone sees the order (Walking a hash map to write a file, choose a winner, build a key or compare a result, so that the output changes from run to run and a choice between equals falls differently each time)
+globs: 
+alwaysApply: false
+---
+
+# Sort what comes out of a hash map before anyone sees the order [R:a-hash-map-has-no-order]
+
+> Written down from Commits terraform 48aa56a3; helm 6df8eb3b; tools fe90550fe; client-go d54b530c; vault 1bf1ea212; temporal 0223ca6fd; gvisor 439868ff1; swc b13eb4c811, 62f7f655a9; meilisearch 9eaf048a0; nomad be2262eb2; deno f7e4aa3d9 -- read 2026-12-23.
+
+Go and Rust change the order on purpose. A test with one entry never shows it.
+
+```go
+for name := range handlers { fmt.Fprintln(out, name) }                               // a new order each time
+for _, name := range slices.Sorted(maps.Keys(handlers)) { fmt.Fprintln(out, name) }  // one order
+```
+
+A map of four keys gave four orders in 100 walks on Go 1.27.5. In Rust 1.96, 100 `HashMap`s with the same
+five keys gave 69.
+
+* **Sort where the order gets out**: a file, a list for a person, a hash, a signature, a cache key, a message.
+* **In Rust, use `BTreeMap` for such data**, or `IndexMap` to keep the order of insertion. The type then says
+  that the order counts, and nobody can forget to sort.
+* **Never take "the first match" from a map.** If two entries fit, name the rule that decides, and give equals
+  a second key.
+* **Two machines that must reach the same state may not walk a map.** nomad has a semgrep rule for this in
+  its replicated state.
+* **A sum of floats depends on the order too.** So does which error is reported first.
+* **Test with ten entries, and run it 20 times**: `go test -count=20`.
+
+Failure-mode check, for each loop over a map: **if the order were reversed, what would a person or another
+program see?**
+
+Rows from a database have the same property: `[R:rows-have-no-order-unless-asked]`. Which order to choose is
+`[R:order-by-explicit-rank]`.
+
+<!-- relearn:generated v0.1.0 sha256=f7b9dcbd364545e5c55d0b9aadbfefa2d57075bb6ff840849b38efc45a3777a7 rules=R:a-hash-map-has-no-order -- DO NOT EDIT; regenerate with `relearn build` -->

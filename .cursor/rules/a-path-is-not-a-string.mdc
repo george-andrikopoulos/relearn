@@ -1,0 +1,40 @@
+---
+description: Keep a path, an argument and a variable from the system as OsStr (Turning a file name, an argument or an environment variable into a String with unwrap or to_string_lossy, so that one name that is not Unicode ends the program or makes it act on a different file)
+globs: **/*.rs
+alwaysApply: false
+---
+
+# Keep a path, an argument and a variable from the system as OsStr [R:a-path-is-not-a-string]
+
+> Written down from Commits fd 6c9e743, d6b1d16; uv f385b7aa2; deno 49a1c401e; cargo 87fdf7660; rustup 7fac19df, ae1ca03c; qdrant 1abe3927e; helix 23907a06; nushell 3fa2e1679; vector 2485565b3; starship 5ee09aa4 -- read 2026-12-23.
+
+The system promises bytes on Unix and 16-bit units on Windows. It does not promise text.
+
+```rust
+for (key, value) in std::env::vars() { }       // panics if ANY variable is not Unicode
+for (key, value) in std::env::vars_os() { }    // gives them all
+
+cmd.arg(path);                                 // takes any AsRef<OsStr>: no conversion
+cmd.arg(path.to_str().unwrap());               // panics for one user in ten thousand
+```
+
+Run on Rust 1.96 on Windows. Two different names that are not Unicode became the same text under
+`to_string_lossy`. A path built from it opens another file, or none.
+
+* **Take `&Path`, and pass `&Path` on.** `Command::arg`, `fs` and a `PathBuf` argument in `clap` need no
+  `String`.
+* **Use `args_os`, `vars_os` and `var_os`.** `env::args()` panics on such an argument as well.
+* **Use `path.display()` only for people.** Never parse it, hash it, or use it as a key.
+* **Where text is really needed, such as JSON, return an error that names the path** with `{path:?}`, or use an
+  encoding that can be reversed.
+* **For output that another program reads, write the bytes**, with a zero byte between names.
+* **Skip the bad entry and not the whole list.** nushell first dropped all of `PATH` for one bad folder, and
+  then could not find `cmd.exe`.
+* **Forbid the short forms** in `clippy.toml` with `disallowed-methods`: `Path::to_str`,
+  `Path::to_string_lossy`, `env::args`, `env::vars`.
+* **Test with one bad name**: `OsStr::from_bytes(b"a\xff")` on Unix, `OsString::from_wide(&[0x61, 0xD800])` on
+  Windows.
+
+Failure-mode check, for each path that becomes text: **who reads it, a person or a program?**
+
+<!-- relearn:generated v0.1.0 sha256=8922dfcf58af8bb78a74f2545baf9ddd06922082975d7725b1e74c039bff0bec rules=R:a-path-is-not-a-string -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -33,7 +33,12 @@ The interpreter is a lock in a lock hierarchy, and the remedy is ordering:
   interpreter and the lock are then never held together, and the order question disappears.
 
 A free-threaded build removes the GIL but not attachment, and PyO3's free-threading guide gives
-the same tools for the same cycle.
+the same tools for the same cycle. There a wait inside the initialiser is harmless, and a garbage
+collection is not: it stops every attached thread first. On 3.14t two threads hung for ever in a
+`OnceLock` whose initialiser called `gc.collect()`.
+
+clippy holds this rule in the binding crate: list `std::sync::Mutex::lock`, `OnceLock::get_or_init` and
+`Once::call_once` under `disallowed-methods` in `clippy.toml`, and `LazyLock` under `disallowed-types`.
 
 Failure-mode check, for every lock or lazy initialiser reachable from an exposed function:
 **can the code holding it reach a Python call, and is anyone attached while waiting for it?**

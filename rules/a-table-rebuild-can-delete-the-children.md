@@ -1,17 +1,18 @@
 +++
 tag = "R:a-table-rebuild-can-delete-the-children"
-title = "Rebuilding a SQLite table with foreign keys on deletes its child rows: switch them off first"
+title = "Rebuilding a SQLite table with foreign keys on can delete its child rows: switch them off first"
 error_class = "Changing a SQLite column by copying to a new table, dropping the old and renaming, with foreign keys enforced -- the drop deletes every parent row first, and `ON DELETE CASCADE` empties the child tables, in a migration that succeeds"
 home = { kind = "domain", name = "sql" }
 created = "2026-12-21"
 origin = "codified"
-source = "SQLite ALTER TABLE, section 7, Making Other Kinds Of Table Schema Changes; SQLite Foreign Key Support, section 5 -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21"
+source = "SQLite ALTER TABLE, section 7, Making Other Kinds Of Table Schema Changes; SQLite Foreign Key Support, section 5 -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from SQLite ALTER TABLE and a run on SQLite 3.55.0, 2026-12-23"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the SQL set. Reproduced on SQLite 3.45.1: a create, copy, drop and rename inside a transaction with foreign keys on kept the parent row and left the child table empty. No error was raised."
 +++
 
-SQLite can add, rename and drop a column in place. For a type, a constraint or `STRICT`, the table is
-rebuilt. SQLite documents the order, and it matters:
+SQLite can add, rename and drop a column in place, and from 3.53 also set or drop `NOT NULL` and add or drop
+a `CHECK`. For a type, `UNIQUE`, a foreign key or `STRICT`, the table is rebuilt. SQLite documents the
+order, and it matters:
 
 ```sql
 PRAGMA foreign_keys = OFF;          -- outside the transaction, or it does nothing
@@ -26,6 +27,9 @@ COMMIT;
 PRAGMA foreign_keys = ON;           -- and read it back
 ```
 
+* **What the `DROP` does follows `ON DELETE`.** With `CASCADE` the children are deleted, and with `SET NULL`
+  they lose their parent, both with no error. With neither, the drop is refused, and a script that goes on
+  after the error commits a half-made change.
 * **Make the new table, then rename it to the old name.** Renaming the old one out of the way first
   repoints the other tables' references at it (reproduced).
 * **Name the columns in the copy.** `SELECT *` depends on their order.

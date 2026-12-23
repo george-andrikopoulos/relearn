@@ -5,6 +5,7 @@ error_class = "Carrying a Rust habit into Java unexamined -- wrapping every doma
 home = { kind = "domain", name = "java" }
 created = "2026-09-19"
 origin = "codified"
+source = "Corrected 2026-12-23 on JDK 25, from an allocation count of five shapes"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-09-19 with the rest of the Java set, and it exists because the corpus itself creates the hazard. `[R:newtype-liberally]` is stated for Rust with the argument that a newtype is ordinarily zero-cost -- which is true there and is not true here, and a reader holding both disciplines needs the difference stated rather than inferred."
 +++
@@ -29,9 +30,12 @@ So the discipline splits by where the value lives:
   anyway.
 * **Inside a hot loop, in a large array, or in a per-message structure**, measure before
   assuming the wrapper vanished. This is `[R:verify-the-abstraction-compiled-away]`
-  arriving in a language where the optimiser's decision is dynamic: `-XX:+PrintInlining`,
-  a JFR allocation profile, or an escape-analysis dump says what actually happened, and
-  the answer can differ between runs of the same binary.
+  arriving in a language where the optimiser's decision is dynamic. Ask
+  `ThreadMXBean.getCurrentThreadAllocatedBytes()` before and after, or a JFR allocation profile, and
+  `-XX:+UnlockDiagnosticVMOptions -XX:+PrintInlining` for the reason. The escape-analysis printout
+  exists only in a debug build of the JVM. The answer can differ between runs of the same binary.
+  On JDK 25 a wrapper used and dropped cost 0 bytes, one stored in a field 24, and one in an
+  `OrderId[]` 28 against 8 in a `long[]`.
 * **Where it does not vanish and the budget is real**, keep the primitive and put the
   safety somewhere that costs nothing — a named parameter, a builder, a static factory
   whose signature cannot be called wrongly.

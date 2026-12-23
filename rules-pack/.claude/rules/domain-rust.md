@@ -5,6 +5,74 @@ paths:
 
 # Rules for domain: rust
 
+## Do not canonicalize a path that you will show, store or hand on [R:a-canonical-path-is-for-comparing]
+
+> Written down from Commits starship 1a8aa96b; alacritty 7dc4062; wezterm 57b10ac0; bevy 920e77bc3, 9bcaad7b4; zed a51d23c93, 356954103; cargo d82b59696; nushell e925073e7, 5e7b65051; ruff 3d4b0559f; deno d5355821c; helix d04288e0 -- read 2026-12-23.
+
+```rust
+let here = std::env::current_dir()?;               // C:\work
+here.canonicalize()?;                              // \\?\C:\work
+here.canonicalize()?.starts_with(&here);           // false
+Path::new("not/yet").canonicalize();               // Err(NotFound)
+std::path::absolute("not/yet")?;                   // C:\work\not\yet
+```
+
+Run on Rust 1.96 on Windows.
+
+* **To make a path absolute, use `std::path::absolute`** (Rust 1.79). It does not touch the disk, keeps links,
+  and works before the file exists. On Unix it keeps `..` as it is.
+* **Canonicalize to answer one question: is this the same file?** Do it to both sides, at the moment of the
+  comparison, and throw the result away.
+* **Keep the path as the user wrote it** for messages, for a configuration file, and for the programs you
+  start. Many tools cannot use the `\\?\` form. The `dunce` crate removes it where that is safe.
+* **A link is often there on purpose.** A program that looks at the name or the folder it was started from
+  finds another one after the link is followed.
+* **A check against a root folder needs the canonical form of both**, or a link leads out of it. The file can
+  also change between the check and the use.
+* **Forbid `Path::canonicalize` and `fs::canonicalize`** in `clippy.toml`, and allow it in the one function that
+  compares.
+* **Test with a link to the folder**, and on Windows.
+
+Failure-mode check, for each `canonicalize`: **is the result compared with another canonical path and then
+dropped, or does it go somewhere?**
+
+The test side of this is `[R:xplat-fixtures]`.
+
+## End quietly when the reader of your output has gone [R:a-closed-pipe-is-a-normal-end]
+
+> Written down from Commits clap 329fe4a2; helix 8702aaae; ruff 96e7f3f96, 90dc7438e; just d900192; bat a9b112b; fd 2ea23c0; hyperfine c0b3834; vector f2f39c0f9; deno da3c9ec69; rustup a91bc758 -- read 2026-12-23.
+
+`println!` panics when the write fails. Rust programs ignore SIGPIPE, so a closed pipe does not end them as it
+ends a C program. They see the error.
+
+```rust
+fn run() -> io::Result<()> {
+    let mut out = BufWriter::new(io::stdout().lock());
+    for row in rows() { writeln!(out, "{row}")?; }
+    out.flush()                                              // an error at the end is an error too
+}
+fn main() -> io::Result<()> {
+    match run() {
+        Err(e) if e.kind() == io::ErrorKind::BrokenPipe => Ok(()),
+        other => other,
+    }
+}
+```
+
+With `| head -1` on Rust 1.96, a loop of `println!` panicked with `failed printing to stdout` and exit code
+101. The program above printed one row and exited with 0.
+
+* **Write results to a locked, buffered writer, and return its errors.** `println!` takes the lock and
+  flushes on every line.
+* **Handle `BrokenPipe` in one place, in `main`.** Other write errors, such as a full disk, still fail.
+* **Call `flush` yourself.** When a `BufWriter` is dropped, it ignores the error.
+* **Check the side paths**: `--help`, a list of themes, a second command, a progress bar. bat and ruff each
+  had to fix one of those in a commit of its own.
+* **Turn on `clippy::print_stdout`** in a command line tool, so that a new `println!` is a decision.
+* **Test it**: start the program, read one line, close the pipe, and check the exit code.
+
+Failure-mode check: **what does this program print, and what does it exit with, under `| head -1`?**
+
 ## A comparator gives one consistent order, or the sort may panic [R:a-comparator-is-a-total-order]
 
 > Written down from Commits hickory-dns dbbd8be3; vector 582fd3cfd; nushell 12f7273ab -- read 2026-12-23.
@@ -35,6 +103,113 @@ and "less" once?**
 
 Rust and not only Rust: Java's sort throws "Comparison method violates its general contract!" for the same
 reason. The type that keeps NaN out is `[R:parse-dont-validate]`.
+
+## Write every path in a macro so that it holds in a stranger's file [R:a-macro-names-its-paths-in-full]
+
+> Written down from Commits serde b60e4092, 1e36ef55; sea-orm cbbd63e5, 13d383e4; indexmap c067355; bevy 4b525ebb6; tokio b4c3246d, 97d06ae1; polars 4c0d857a5; rust-libp2p 93ff335c; clap 6dc8353f; wasmtime 8da3de675 -- read 2026-12-23.
+
+Local variables in `macro_rules!` are kept apart from the caller's. Names of types, functions, traits and
+crates are not: they mean whatever they mean in the caller's file.
+
+```rust
+#[doc(hidden)] pub mod __private { pub use futures_core; }   // the caller need not depend on it
+
+#[macro_export]
+macro_rules! first_ready {
+    ($stream:expr) => {{
+        fn assert_stream<S: $crate::__private::futures_core::Stream>(_: &S) {}
+        let stream = $stream;
+        assert_stream(&stream);
+        ::core::result::Result::Ok::<_, $crate::Error>(stream)
+    }};
+}
+```
+
+Three short forms failed in another crate on Rust 1.96: `Ok` (E0107, the caller had an enum with that
+variant), `futures_core::Stream` (E0433) and a bare `helper()` (E0425).
+
+* **Start each path with `$crate::` or `::core::`.** `crate::` is a mistake that `clippy::crate_in_macro_def`
+  reports.
+* **Reach a dependency through your own crate**, by a hidden `pub use`. The caller may not have it, or may have
+  another version.
+* **Call trait methods as functions**: `::core::clone::Clone::clone(&x)`. The caller may not have the trait in
+  scope, or may have a method of that name.
+* **In a derive macro every name can collide.** Use `Span::mixed_site()`, or names such as `__field0`, for your
+  variables. A field of the user's struct can have any name.
+* **Keep one test file that is hostile**: `#![no_implicit_prelude]`, an enum called `Result`, an empty
+  `mod std`. Compile it with `trybuild` as a case that must pass.
+
+Failure-mode check, for each name in the output: **if the caller's file has something else with this name,
+which one is used?**
+
+## Keep a path, an argument and a variable from the system as OsStr [R:a-path-is-not-a-string]
+
+> Written down from Commits fd 6c9e743, d6b1d16; uv f385b7aa2; deno 49a1c401e; cargo 87fdf7660; rustup 7fac19df, ae1ca03c; qdrant 1abe3927e; helix 23907a06; nushell 3fa2e1679; vector 2485565b3; starship 5ee09aa4 -- read 2026-12-23.
+
+The system promises bytes on Unix and 16-bit units on Windows. It does not promise text.
+
+```rust
+for (key, value) in std::env::vars() { }       // panics if ANY variable is not Unicode
+for (key, value) in std::env::vars_os() { }    // gives them all
+
+cmd.arg(path);                                 // takes any AsRef<OsStr>: no conversion
+cmd.arg(path.to_str().unwrap());               // panics for one user in ten thousand
+```
+
+Run on Rust 1.96 on Windows. Two different names that are not Unicode became the same text under
+`to_string_lossy`. A path built from it opens another file, or none.
+
+* **Take `&Path`, and pass `&Path` on.** `Command::arg`, `fs` and a `PathBuf` argument in `clap` need no
+  `String`.
+* **Use `args_os`, `vars_os` and `var_os`.** `env::args()` panics on such an argument as well.
+* **Use `path.display()` only for people.** Never parse it, hash it, or use it as a key.
+* **Where text is really needed, such as JSON, return an error that names the path** with `{path:?}`, or use an
+  encoding that can be reversed.
+* **For output that another program reads, write the bytes**, with a zero byte between names.
+* **Skip the bad entry and not the whole list.** nushell first dropped all of `PATH` for one bad folder, and
+  then could not find `cmd.exe`.
+* **Forbid the short forms** in `clippy.toml` with `disallowed-methods`: `Path::to_str`,
+  `Path::to_string_lossy`, `env::args`, `env::vars`.
+* **Test with one bad name**: `OsStr::from_bytes(b"a\xff")` on Unix, `OsString::from_wide(&[0x61, 0xD800])` on
+  Windows.
+
+Failure-mode check, for each path that becomes text: **who reads it, a person or a program?**
+
+## End a RefCell borrow before you call anything that can come back [R:a-refcell-borrow-ends-before-other-code-runs]
+
+> Written down from Commits zed 78f5d7446, a658e1d3b; bevy cc4398e17; deno 20a89d46c; actix-web f6ff056b; wezterm 900bab10; cargo 3f2ece7a9, 628ae1d7e; meilisearch 0a21d9bfb -- read 2026-12-23.
+
+```rust
+for f in cell.borrow().iter() { f(&cell); }          // f calls cell.borrow_mut(): panic
+
+let handlers = cell.borrow().clone();                 // copied out, and the borrow has ended
+for f in &handlers { f(&cell); }
+```
+
+The hidden form is a temporary. On Rust 1.96 this panicked, because the borrow in the head of a `match` lives
+to the end of the last arm:
+
+```rust
+match cell.borrow_mut().take() { Some(_) => { cell.borrow_mut().replace(2); } None => {} }
+
+let taken = cell.borrow_mut().take();                 // the borrow ends at this semicolon
+if taken.is_some() { cell.borrow_mut().replace(2); }
+```
+
+* **Take the value out, end the borrow, then act.** `take()`, `replace()` and a clone of an `Rc` are short.
+* **Use a `Cell` for small `Copy` values.** It never lends anything, so it cannot panic.
+* **Count the operating system as a caller.** Showing a window or moving the focus can run your handler
+  before the call returns.
+* **Hide the cell in a type whose methods return values**, never a `Ref`, and never run a caller's closure.
+* **`clippy::await_holding_refcell_ref` is on by default** and finds the `.await` case only.
+  `clippy::significant_drop_in_scrutinee` reports the `match` form for a `Mutex` and not for a `RefCell`, and
+  `clippy::single_match` offers an `if let` that panics as well. No lint covers the rest.
+* **`try_borrow_mut` does not repair this.** It turns the panic into a lost update, unless you put the work in
+  a queue.
+
+Failure-mode check, for each `borrow`: **which code that I did not write runs before it ends?**
+
+With threads the same shape is a deadlock and not a panic: `[R:a-lock-is-hidden-behind-sync-methods]`.
 
 ## Before editing SQL, an HTTP handler or unsafe code in a Rust file, open the rule set for it [R:a-rust-file-holds-more-than-rust]
 
@@ -95,6 +270,38 @@ Failure-mode check, for each index into a string: **who computed this number, an
 In JavaScript the same mistake gives a broken character and no error:
 `[R:a-string-is-counted-in-code-units]`.
 
+## Subtract unsigned numbers with a method that says what happens below zero [R:an-unsigned-subtraction-checks-first]
+
+> Written down from Commits diesel 3b235e08; helix 28780c87, 10f07d7e; bat 26899e3; axum 816407a; quinn b699e5c8, ec7987f8; tokio ebf61b45; sqlx 5d3787ef; zed e052127e1; nushell 31a60c7cd; h2 0189722; polars 219ba8ff7; vector bd9b87700; nextest 5721906b; rust-libp2p a753ab0a -- read 2026-12-23.
+
+```rust
+let left = width - used;                   // debug: panic; release: 18446744073709551612
+let left = width.saturating_sub(used);     // nothing left is a normal case
+let start = len.checked_sub(suffix).ok_or(Error::Range { len, suffix })?;   // it is an error
+```
+
+The first line was run on Rust 1.96 with 1 and 5. The debug build stopped with `attempt to subtract with
+overflow`, and the release build printed the number above.
+
+* **Choose by meaning.** `saturating_sub` where zero is the right answer, `checked_sub` where it is an error,
+  `abs_diff` for a distance.
+* **Look first at the empty case**: `len - 1`, `rows - 1`, `index - 1` on the first line. Use `last()`,
+  `split_last()` or `checked_sub(1)`.
+* **Do not hide a wrong count.** If a counter must never go below zero, `saturating_sub` covers the bug. Find
+  the second decrement, or the one that came too early.
+* **`Instant - Duration` panics**, in release as well. Use `checked_sub`.
+* **Set `overflow-checks = true` under `[profile.release]`** unless a measurement says no. A panic with a line
+  number is better than a wrong number.
+* **Turn on `clippy::arithmetic_side_effects` and `clippy::unchecked_time_subtraction`.** Both are off by
+  default. The first reports bare `-` and `+` everywhere, so begin with the crates that read outside data.
+* **Give a width or a balance its own type** without `Sub`, and one method, `left_after`. A bare `-` then does
+  not compile (E0369).
+
+Failure-mode check, for each minus: **what if the right side is larger by one?**
+
+For input from outside, see `[R:bytes-from-outside-never-reach-a-panic]`. Go wraps with no panic in any build:
+`[R:an-integer-conversion-wraps-silently]`.
+
 ## Async is async all the way down [R:async-all-the-way]
 
 > Partly enforced by hook:no-block-on-in-async; every other way a runtime thread is blocked inside async -- synchronous file and network I/O, a std::sync lock held across an await, a long CPU section never handed to spawn_blocking -- and any Rust file outside a `src/` tree is held by this instruction alone.
@@ -118,15 +325,17 @@ rt.block_on(async_main()) // allow:block-on
   `// allow:block-on`.
 * **Once inside async, stay inside.** Use async I/O, not a synchronous file or socket read.
 * **Use an async-aware lock wherever a guard must survive an `await`.** A `std::sync::Mutex`
-  guard held across an `await` is the same mistake, and nothing flags it as blocking. It holds a
+  guard held across an `await` is the same mistake. `clippy::await_holding_lock` reports it by default,
+  and `tokio::spawn` refuses the future, because the guard is not `Send`. It holds a
   lock while the task is descheduled. The contending task then blocks its own worker thread, and
   the failure presents as a deadlock rather than as a lock.
 * **Move work that genuinely blocks to `spawn_blocking`, and await its handle.** CPU-bound compute
   and a synchronous third-party client are such work.
 
-Nested `block_on` on a current-thread runtime does not degrade: it deadlocks outright. That is the
-honest failure. The multi-threaded case hides the same mistake behind a thread count, until load
-removes the hiding place.
+Tokio's own `block_on` panics inside a task: "Cannot start a runtime from within a runtime". That is the
+honest failure. `futures::executor::block_on` has no such check. It stops the worker, and when no other
+worker is free to run what it waits for, it waits for ever. So one with many threads hides the mistake
+until load removes the hiding place.
 
 Failure-mode check: **between two awaits in this async code, what can block the thread it runs
 on?**
@@ -217,6 +426,38 @@ of the implementation writes itself, and many wrong implementations stop compili
 
 Failure-mode check: **which of these guarantees could move up a layer?** When reviewing, ask this
 first, before "does it pass".
+
+## Build each crate and each feature on its own in the gate [R:each-feature-builds-alone]
+
+> Written down from Commits diesel 43fb47bb; sea-orm 68cad629; swc b70c5f8ade; rustup 41e26d9e; quinn 48ed425d, f28cb3d8; nushell 9d3157963; polars b807825c5; tokio 52cd2400; ruff 28b5a868d; rustls 37cf551f, 121d813c; wasmtime bc06450a0; reqwest 0bfa526; serde 99bc52f6 -- read 2026-12-23.
+
+Cargo builds each dependency once, with every feature that anyone in the build asked for.
+
+```toml
+# a/Cargo.toml: uses tokio::net::TcpListener, and forgot "net"
+tokio = { version = "1", features = ["time"] }
+# b/Cargo.toml, in the same workspace
+tokio = { version = "1", features = ["net", "io-util"] }
+```
+
+```console
+$ cargo check --workspace          # passes: b switched "net" on for a
+$ cargo check -p a                 # error[E0425]: cannot find type `TcpListener` in module `tokio::net`
+$ cargo hack check --each-feature --no-dev-deps --keep-going
+```
+
+Run on Rust 1.96. The last command found this crate, and also a feature in `b` that did not compile.
+
+* **Run `cargo hack check --each-feature --no-dev-deps` in the gate.** It checks each crate alone, with no
+  features, and with each one by itself. `--no-dev-deps` matters: a test dependency switches features on too.
+* **Use `--feature-powerset --depth 2`** where features touch each other. It costs much more time.
+* **A feature only adds.** Someone else can switch it on for you, so two features that exclude each other
+  will meet. Use a function, a type or a `cfg` for a choice.
+* **Put the `cfg` on a module and not on ten items.** Then nothing outside it can use half of it.
+* **Make `unexpected_cfgs` an error.** The compiler then reports `feature = "exrta"`, which would otherwise be
+  code that is never built.
+
+Failure-mode check: **does this crate still build for someone who has only it, with the default features off?**
 
 ## Error enums carry the values that identify the failure [R:errors-name-what-failed]
 
@@ -444,7 +685,7 @@ warning was right.
 * `[R:must-use-on-consequential-returns]` governs `let _ = f();` on a call, which discards a
   return value. This rule is about a local you already hold.
 * `[R:guarantee-needs-a-reader]` relies on the compiler to catch unread bindings. `let _ =` is the
-  one spelling the compiler cannot see.
+  one spelling it does not warn about. `clippy::let_underscore_untyped` (off by default) does.
 
 ## No unwrap() in production code [R:no-unwrap-in-production]
 
@@ -722,4 +963,4 @@ This rule is the in-flight half of a pair:
   in `.gitattributes`.
 * A repository can satisfy either and fail the other.
 
-<!-- relearn:generated v0.1.0 sha256=c3677da51755cf514e55a15799b3e79198f630ae146753711a59a9ff68f850c1 rules=R:a-comparator-is-a-total-order,R:a-rust-file-holds-more-than-rust,R:a-string-is-cut-at-a-char-boundary,R:async-all-the-way,R:borrow-in-signatures,R:bytes-from-outside-never-reach-a-panic,R:design-types-first,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=112156c3441f3db9ee795eb3c9cf68845dcc8dc2f1896621c70b9eed23a0d9b8 rules=R:a-canonical-path-is-for-comparing,R:a-closed-pipe-is-a-normal-end,R:a-comparator-is-a-total-order,R:a-macro-names-its-paths-in-full,R:a-path-is-not-a-string,R:a-refcell-borrow-ends-before-other-code-runs,R:a-rust-file-holds-more-than-rust,R:a-string-is-cut-at-a-char-boundary,R:an-unsigned-subtraction-checks-first,R:async-all-the-way,R:borrow-in-signatures,R:bytes-from-outside-never-reach-a-panic,R:design-types-first,R:each-feature-builds-alone,R:errors-name-what-failed,R:justify-every-clone,R:module-visibility-is-deliberate,R:must-use-on-consequential-returns,R:newtype-liberally,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-unwrap-in-production,R:parse-dont-validate,R:parse-wide-then-range-check,R:private-fields-only,R:seal-closed-trait-sets,R:typestate-builder-for-required-fields,R:typestate-for-protocols,R:verify-the-abstraction-compiled-away,R:xplat-fixtures -- DO NOT EDIT; regenerate with `relearn build` -->

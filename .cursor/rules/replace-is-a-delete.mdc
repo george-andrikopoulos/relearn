@@ -6,7 +6,7 @@ alwaysApply: false
 
 # `INSERT OR REPLACE` deletes the old row first: use `ON CONFLICT DO UPDATE` [R:replace-is-a-delete]
 
-> Written down from SQLite ON CONFLICT clause; SQLite UPSERT -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+> Written down from SQLite ON CONFLICT clause; SQLite UPSERT -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on MySQL 9.7.4, 2026-12-23.
 
 ```sql
 INSERT INTO setting (key, value) VALUES (?1, ?2)
@@ -16,6 +16,8 @@ ON CONFLICT (key) DO UPDATE SET value = excluded.value;
 * **Name the conflict target.** Then only that clash is an update, and a clash on any other unique column is
   still an error. `REPLACE` deletes every row it clashes with, so one insert
   can remove several.
+* **MySQL's `ON DUPLICATE KEY UPDATE` has no target.** A clash on any unique key updates that row, which may
+  not be the one you meant.
 * **Delete triggers do not run** for those deletes unless `recursive_triggers` is on, so an audit trigger
   misses them.
 * **`INSERT OR IGNORE` hides more than duplicates.** It also skips a row that breaks `NOT NULL` or `CHECK`.
@@ -26,4 +28,4 @@ ON CONFLICT (key) DO UPDATE SET value = excluded.value;
 
 Failure-mode check: **what happens to the columns and the child rows that this statement does not mention?**
 
-<!-- relearn:generated v0.1.0 sha256=8712cfa6201ba63deca68fb4b3f795d9234e1a2583e96926320cb87e1bbc6bc7 rules=R:replace-is-a-delete -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=1fda6bf043329a3c4d0c2dedfa91ccdc115c86438790ed8b0267a8d03c0fba34 rules=R:replace-is-a-delete -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -14,7 +14,8 @@ Python can hold any number of references to a `#[pyclass]` instance, so PyO3 can
 exclusivity at compile time. It checks borrows at runtime, "using a scheme very similar to
 `std::cell::RefCell<T>`": a `&mut self` method holds an exclusive borrow for its duration, and
 any other borrow of the same object meanwhile fails. Python sees
-`RuntimeError: Already borrowed`; on some paths PyO3 panics instead.
+`RuntimeError: Already mutably borrowed` when it reads, and `Already borrowed` when it calls another
+`&mut self` method; on some paths PyO3 panics instead.
 
 ```rust
 #[pymethods]
@@ -22,7 +23,7 @@ impl Pipeline {
     fn run(&mut self, py: Python<'_>, on_step: Py<PyAny>) -> PyResult<()> {
         for step in &mut self.steps {
             step.advance();
-            on_step.call0(py)?;   // the callback reads pipeline.status: Already borrowed
+            on_step.call0(py)?;   // callback reads pipeline.status: Already mutably borrowed
         }
         Ok(())
     }
@@ -42,9 +43,10 @@ impl Pipeline {
 * **Free-threaded Python makes the conflict reachable from plain threads.** PyO3's
   free-threading guide warns of more opportunities to trigger these errors without a GIL; since
   0.23 a `#[pyclass]` must be `Sync`, and a mutable one shared across threads needs explicit
-  locking.
+  locking. Four threads that called one short `&mut self` method 800,000 times got no error on 3.14, and
+  31,889 on 3.14t. With the GIL it still happens if the method detaches while it holds the borrow.
 
 Failure-mode check, for every `&mut self` method and `PyRefMut`: **what Python code can run
 while this borrow is held, and can that code reach this object?**
 
-<!-- relearn:generated v0.1.0 sha256=8891c8e3bc6e2eb97da1c6a1b1e3716fa24d2fae5a00eed53f2402a427d26876 rules=R:a-pyclass-borrow-is-checked-at-runtime -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=0a7bf88b24149a860c310b50ad71d5c83a85dc416d8499a6106435927b6d70c1 rules=R:a-pyclass-borrow-is-checked-at-runtime -- DO NOT EDIT; regenerate with `relearn build` -->

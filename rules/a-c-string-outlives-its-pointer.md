@@ -1,10 +1,11 @@
 +++
 tag = "R:a-c-string-outlives-its-pointer"
 title = "Keep the owner of a string or buffer in a variable for as long as foreign code uses its pointer"
-error_class = "Writing `CString::new(text)?.as_ptr()` in one expression, which frees the string at the end of the statement and leaves the pointer dangling, or passing a Rust `&str` to code that expects a terminating NUL"
+error_class = "Storing the pointer from `CString::new(text)?.as_ptr()`, whose string is freed at the end of that statement, so that the pointer dangles, or passing a Rust `&str` to code that expects a terminating NUL"
 home = { kind = "domain", name = "unsafe-rust" }
 created = "2026-12-21"
 origin = "codified"
+source = "Commits git2-rs 262be4b, c01c276; rust-openssl ca248739, cc268677 -- read 2026-12-23, for what was added that day; the lint run with rustc 1.100.1"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the unsafe Rust set. With Rust 1.96 the compiler warned that the temporary `CString` was dropped at the end of the statement, and `CString::new(\"a\\0b\")` returned an error."
 +++
@@ -15,6 +16,11 @@ let name = CString::new(name).map_err(|_| OpenError::NulInName)?;   // lives unt
 let handle = unsafe { open_device(name.as_ptr()) };
 ```
 
+* **The pointer lives to the end of the statement.** Used as an argument in that same statement it is valid.
+  Stored with `let p = CString::new(t)?.as_ptr();` it dangles, and rustc says so
+  (`dangling_pointers_from_temporaries`).
+* **"No text" may come back as null.** `CStr::from_ptr(null())` is undefined behaviour, so the wrapper returns
+  `Option`. git2-rs and rust-openssl each had to add the test.
 * **A pointer keeps nothing alive.** The same holds for `Vec::as_ptr` and `Box`. A vector that grows also
   moves, which leaves earlier pointers dangling.
 * **A `&str` has no NUL at its end.** Use `CString`, or a literal: `c"text"`.

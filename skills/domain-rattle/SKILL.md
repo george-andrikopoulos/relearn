@@ -206,7 +206,7 @@ wrong, and who repairs it?**
 
 ## A Rattle type must be consumed unless it is `Drop` or `Copy`: derive it on plain data, withhold it on an obligation [R:a-value-is-linear-until-it-is-drop]
 
-> Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), rattle/docs/GUIDE.md (Types are linear unless they implement Drop) and rattle/docs/REFERENCE.md (A type is linear unless it has Drop) -- read 2026-12-21.
+> Written down from anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), rattle/docs/GUIDE.md (Types are linear unless they implement Drop) and rattle/docs/REFERENCE.md (A type is linear unless it has Drop) -- read 2026-12-21; corrected from a run of the compiler at that commit, still the newest, 2026-12-23.
 
 Rust lets any value go out of scope. Plain Rattle does not: a type is **linear** by default and must
 be consumed exactly once.
@@ -220,7 +220,8 @@ be consumed exactly once.
 * **Bound what generic code drops**: `T: Drop`, `impl Fn(u8) + Drop`, `Box<dyn Shape + Drop>`.
 * **Consume by naming every field** in a pattern. Every arm of a `match` must take the linear part,
   an impossible arm included: `Some(_rest) => unreachable!()`, not `Some(_)`.
-* **Take linear items with `while let`**; a `for` loop drops its iterator.
+* **Take linear items with `while let`**; a `for` loop drops its iterator. The emptied collection is linear
+  too: end with `xs.destroy_empty()`, or take it as `&mut`. Without that the function is refused.
 * **A linear value cannot live across an `await`**, because the future may be dropped there.
 * **A type with a linear field cannot be `Drop`**, so the choice propagates outward. Decide it at
   the innermost type.
@@ -493,4 +494,4 @@ observed from this build, not from the original toolchain's test run.
 Failure-mode check: **which test ran the same input through `rustc` and through Rattle and compared
 the answers?**
 
-<!-- relearn:generated v0.1.0 sha256=d7055e41c5e6d3787cf8bc34d0d9d1a65e475882604539889a0dc9b82970cafa rules=R:a-clause-is-antt-not-rust,R:a-fact-crosses-a-call-only-if-stated,R:a-foreign-contract-is-an-axiom,R:a-name-in-a-clause-pattern-binds,R:a-proof-never-weakens-the-claim,R:a-rattle-name-is-copied-not-guessed,R:a-rattle-panic-runs-no-destructor,R:a-value-is-linear-until-it-is-drop,R:a-verdict-bounds-no-stack-or-time,R:a-verdict-is-of-the-sources-it-read,R:an-operator-is-an-obligation-not-a-check,R:break-the-body-to-test-the-contract,R:only-a-program-build-gives-a-verdict,R:proved-safe-is-not-proved-correct,R:rattle-is-a-research-preview,R:settle-the-design-before-proving,R:the-rust-dialect-is-not-rust -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=7adba4dcb0250a3b499d975ab568e1480e2567ff82f2129c587f2b4212679cdb rules=R:a-clause-is-antt-not-rust,R:a-fact-crosses-a-call-only-if-stated,R:a-foreign-contract-is-an-axiom,R:a-name-in-a-clause-pattern-binds,R:a-proof-never-weakens-the-claim,R:a-rattle-name-is-copied-not-guessed,R:a-rattle-panic-runs-no-destructor,R:a-value-is-linear-until-it-is-drop,R:a-verdict-bounds-no-stack-or-time,R:a-verdict-is-of-the-sources-it-read,R:an-operator-is-an-obligation-not-a-check,R:break-the-body-to-test-the-contract,R:only-a-program-build-gives-a-verdict,R:proved-safe-is-not-proved-correct,R:rattle-is-a-research-preview,R:settle-the-design-before-proving,R:the-rust-dialect-is-not-rust -- DO NOT EDIT; regenerate with `relearn build` -->

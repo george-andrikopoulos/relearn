@@ -1,0 +1,36 @@
+---
+description: `curl` exits 0 on a 404: use `--fail`, and never run or install what arrived half-way (Downloading with `curl -s url` and testing its exit status, so the HTML of an error page is saved, parsed or run as if it were the file, or piping a download into a shell that runs the part that came before the line dropped)
+globs: **/*.sh,**/*.bash
+alwaysApply: false
+---
+
+# `curl` exits 0 on a 404: use `--fail`, and never run or install what arrived half-way [R:curl-calls-an-error-page-a-success]
+
+> Written down from Commits nvm 11370fe, cac4c8d; bash-it 7a83c56; dehydrated 2d6cb75 -- read 2026-12-23.
+
+| Command | On a 404 | When the line drops |
+|---|---|---|
+| `curl -s url -o f` | status 0, `f` is the error page | status 18, `f` is a part |
+| `curl -sf url -o f` | status 22, no file | status 18, `f` is a part |
+| `curl -sf url \| sh` | `sh` runs nothing, status 0 | **runs the part**, status 0 |
+
+```bash
+curl -fsSL --retry 3 --max-time 60 -o "$work/x" "$url" || exit
+echo "$sha256  $work/x" | sha256sum -c - || exit
+mv -- "$work/x" "$dest"
+```
+
+* **`-f` always**, and `-S` beside `-s` so that the reason is still printed. `--fail-with-body` keeps the
+  server's text when you need it.
+* **Download to a temporary name, check, then rename.** nvm had written straight over the installed files, and
+  a dropped line left half a program and the message that all was well.
+* **Compare a checksum that came another way** than the file did.
+* **`wget` fails on a 404 and leaves an empty file** under `-O`.
+* **If people will pipe your installer into a shell, put it all in a function** and call that on the last line.
+* **Give it a limit**: with no `--max-time` it can wait for hours.
+
+Failure-mode check: **if the server sends a login page with this name, what does the script do with it?**
+
+The status lost in the pipe is `[R:a-pipeline-reports-its-last-command]`.
+
+<!-- relearn:generated v0.1.0 sha256=b8109987ee864601117a1c122242d4aa78401382799dc28f2b4c1677d314c2fe rules=R:curl-calls-an-error-page-a-success -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -5,7 +5,7 @@ error_class = "Running a migration file statement by statement with no transacti
 home = { kind = "domain", name = "sql" }
 created = "2026-12-21"
 origin = "codified"
-source = "SQLite Transaction; PostgreSQL 19 documentation, CREATE INDEX; SQLite PRAGMA user_version -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21"
+source = "SQLite Transaction; PostgreSQL 19 documentation, CREATE INDEX; SQLite PRAGMA user_version -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0 and commit discourse 6820622467, 2026-12-23"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the SQL set. Reproduced on SQLite: a script of three statements that failed on its second left the first table behind. The same script between BEGIN and COMMIT, rolled back, left nothing."
 +++
@@ -21,6 +21,8 @@ incident = "Codification-dated, not single-incident: written 2026-12-21 with the
 * **Two copies starting together must not both migrate.** Take the write lock, then read the version again.
 * **Take a backup first, and try restoring it once.** A down-migration cannot bring back a dropped column.
 * **What cannot run in a transaction gets a migration of its own**, written so it can be run again:
-  PostgreSQL's `CREATE INDEX CONCURRENTLY`, which can leave an invalid index behind.
+  PostgreSQL's `CREATE INDEX CONCURRENTLY`, which can leave an invalid index behind. Start with
+  `DROP INDEX CONCURRENTLY IF EXISTS`. `IF NOT EXISTS` is not that: it accepts the invalid index and the
+  migration is recorded as done.
 
 Failure-mode check: **if the power fails at the third statement, what does the next start do?**

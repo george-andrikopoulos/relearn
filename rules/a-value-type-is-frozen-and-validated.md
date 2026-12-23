@@ -33,6 +33,8 @@ class Port:
   compiled out under `-O` and `PYTHONOPTIMIZE`, so validation written as `assert` holds in
   development and disappears in the deployment that matters. An `assert` states what the
   code believes is already true; it is not a check on input. ruff's `S101` finds them.
+* **Frozen is one level deep.** A `list` field in a frozen class can still be changed, and it makes the
+  instance unhashable. Use `tuple` and `frozenset` for the fields.
 * **Equality and hashing are one decision.** Defining `__eq__` in a class silently sets
   `__hash__` to `None`, and a non-frozen `@dataclass` does the same, so instances become
   unhashable. Frozen with `eq=True` generates a consistent `__hash__`. Do not reach for

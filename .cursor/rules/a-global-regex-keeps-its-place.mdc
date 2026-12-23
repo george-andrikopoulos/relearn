@@ -19,8 +19,9 @@ HAS_A.test("a");   // true again
 As a validator, it refuses every second valid input. A test that calls it once passes.
 
 * **To ask whether a string matches, leave `g` off.** It has no use there.
-* **To find every match, use `s.matchAll(re)`**, which works on a copy of the pattern, or
-  `s.replaceAll`. Both need the `g`, and neither leaves state behind.
+* **To find every match, use `s.matchAll(re)`** or `s.replaceAll`. Both need the `g`, and neither leaves
+  state behind. `matchAll` copies the pattern *with* its `lastIndex`, so it misses matches if a `test`
+  had moved it. Give it a pattern of its own.
 * **A loop over `exec` creates its pattern inside the function** that loops, and never leaves the
   loop early with a shared one.
 * **In a replacement string, `$` is special**: `$&` is the match and `$1` a group. Where the
@@ -29,4 +30,4 @@ As a validator, it refuses every second valid input. A test that calls it once p
 Failure-mode check, for each pattern in a constant: **does it have `g` or `y`, and does any caller
 use `test` or `exec`?**
 
-<!-- relearn:generated v0.1.0 sha256=e8de70bdbebb46806e863f0bb8e2f96c663a398c53a57ca4c9222e7fdd1c9fa5 rules=R:a-global-regex-keeps-its-place -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=d4f07caa842a0a2ed9d0f264d49fece8f471eb5beab83e58af882b05c88fb56c rules=R:a-global-regex-keeps-its-place -- DO NOT EDIT; regenerate with `relearn build` -->

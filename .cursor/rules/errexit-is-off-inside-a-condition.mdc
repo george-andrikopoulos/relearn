@@ -6,7 +6,7 @@ alwaysApply: false
 
 # `set -e` is off inside anything whose status is tested, all the way down [R:errexit-is-off-inside-a-condition]
 
-> Written down from bash(1) 5.2, SHELL BUILTIN COMMANDS, set -e, and shopt inherit_errexit; ShellCheck SC2310 (optional check) -- read, and the examples run on bash 5.2.21, 2026-12-21.
+> Written down from bash(1) 5.2, SHELL BUILTIN COMMANDS, set -e, and shopt inherit_errexit; ShellCheck SC2310 (optional check) -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run on bash 5.2 and 3.2.57, dash 0.5.12, zsh 5.9.3 and busybox 1.36.1, 2026-12-23.
 
 `set -e` is a backstop, not error handling. It is ignored in the test of an `if`, `while` or
 `until`, before `&&` or `||`, after `!`, and in every command of a pipeline but the last. Inside a
@@ -22,8 +22,9 @@ deploy || echo "failed"      # build fails, upload runs anyway
   however the function is called.
 * **To test a function, run it plainly and test its result afterwards**, or make it a script of its
   own: `if bash deploy.sh` runs under that script's own `set -e`.
-* **Command substitution does not inherit it.** `x=$(false; echo still ran)` runs on. Bash 4.4 and
-  later stop there with `shopt -s inherit_errexit`.
+* **In bash a command substitution does not inherit it.** `x=$(false; echo still ran)` runs on. Bash 4.4 and
+  later stop there with `shopt -s inherit_errexit`. dash and zsh stop by themselves, and busybox `sh` runs on
+  with no such option, so the same script behaves in two ways.
 * **In a script that reports several failures, leave `set -e` off.** Record each status and exit
   non-zero at the end. Say so at the top of the file, so nobody adds it.
 
@@ -31,4 +32,4 @@ ShellCheck reports this only with `enable=check-set-e-suppressed`.
 
 Failure-mode check: **is anything on the call path testing this function's status?**
 
-<!-- relearn:generated v0.1.0 sha256=c44b54bcef41f37979b38425812fc36ccb8d1cf47941a42f93ab1758fa35e66e rules=R:errexit-is-off-inside-a-condition -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=baef6f44baae40e5715e60fd373fef70934d9dcaabc1b954216d2ec335e88922 rules=R:errexit-is-off-inside-a-condition -- DO NOT EDIT; regenerate with `relearn build` -->

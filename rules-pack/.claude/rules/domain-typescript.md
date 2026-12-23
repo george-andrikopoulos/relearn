@@ -16,11 +16,15 @@ bundles and runs.
 * **`tsc --noEmit` runs in the gate**, over the whole project, and fails the build —
   alongside the bundler, not instead of it. An editor's diagnostics are advice to whoever has
   the file open.
-* **`"strict": true`, plus two flags `strict` does not include**: `noUncheckedIndexedAccess`
+* **`"strict": true`, plus two flags that it does not include**: `noUncheckedIndexedAccess`
   (an array element or record lookup is `T | undefined`, which is what it is at runtime) and
   `exactOptionalPropertyTypes` (an optional property may be absent, not set to `undefined`).
   Without `strictNullChecks` every type silently includes `null` and `undefined`, and most of
   the other rules in this set hold nothing.
+* **Write `strict` down.** It is on by default since TypeScript 6 and was off in 5, so without it the same
+  file is checked in one place and not in the other.
+* **Keep TypeScript 6 beside 7 for the type-aware lints.** typescript-eslint 8.77 stops with an error on
+  TypeScript 7. Oxlint with `--type-aware` runs without it.
 * **Suppressions are counted.** `// @ts-ignore` silences whatever error is on the next line,
   including one introduced later; `// @ts-expect-error` fails once the error it expects is
   gone, so it cannot outlive its reason. Use the second, with the reason beside it, and lint
@@ -205,4 +209,4 @@ So:
 Failure-mode check: **which file and which resolver does production load — and did any test go
 through them?**
 
-<!-- relearn:generated v0.1.0 sha256=fea29ebd04c2ee27e6906bcb5c427c75c4087c97164fe7879f6093843435508f rules=R:a-bundler-strips-types-it-never-checks,R:a-discriminated-union-ends-in-never,R:a-response-is-unknown-until-parsed,R:any-as-and-bang-switch-the-checker-off,R:brand-a-domain-identifier,R:test-the-javascript-you-ship -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=6767a9f4e6433a199cc87cd50fa71b35b9018000306172acffebcc6d761fddba rules=R:a-bundler-strips-types-it-never-checks,R:a-discriminated-union-ends-in-never,R:a-response-is-unknown-until-parsed,R:any-as-and-bang-switch-the-checker-off,R:brand-a-domain-identifier,R:test-the-javascript-you-ship -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -132,8 +132,12 @@ their provenance is, rather than being copied here.
 - [x] **Go, tokio, Rust and unsafe Rust**: four corrected, six extended, four new (`docs/field-evidence-2026-12-23.md`).
 - [x] **The other homes, and Go and Rust again**, by the same method over 128 more projects: 16 new, 17 extended,
   corpus 330 → 346, and the home `shared-state`.
-- [ ] **Run the examples that were only read**: the Python rule first (needs a Python), then the eBPF and
-  kernel-module additions on a Linux machine.
+- [x] **Run the examples that were only read**, in every home: 46 new, 100 edited, corpus 346 → 392, and the home
+  `input-output`. What still did not run is under the third pass in the same document.
+- [ ] **Answer `docs/control-proposals-2026-12-23.md`**: which stronger controls to adopt, and where. George's call.
+- [ ] **The `serializable-is-a-second-constructor` detector treats a record like a class**, and a record's
+  constructor does run. Narrow it, with a record as a clean fixture.
+- [ ] **Run the weak-ordering and false-sharing claims on a real aarch64 machine.**
 - [ ] **`NOTHING YET — exposed`: the per-layer table and the "All N are included" lines in
   `copilot-pack/README.md`** are written by hand, and no test reads them. They were stale after the first pass.
 - [ ] **`NOTHING YET — exposed`: nothing re-reads a cited commit**, or measures whether a corrected rule changes what a model writes. A `[probe]` on `a-context-is-passed-and-honoured` is the first candidate, because its old text gave the wrong advice.

@@ -6,6 +6,8 @@ alwaysApply: false
 
 # An HTTP client has a timeout, a response body is always closed, and the status code is checked [R:an-http-call-has-a-timeout-and-closes-its-body]
 
+> Written down from Commits go 1179cfc9b4 -- read 2026-12-23, for what was added that day.
+
 ```go
 var client = &http.Client{Timeout: 10 * time.Second}   // one client, reused
 
@@ -22,8 +24,10 @@ if resp.StatusCode != http.StatusOK {
 * **No default client.** `http.Get`, `http.Post` and `http.DefaultClient` have no timeout.
   Build one `http.Client` with `Timeout`, reuse it (it pools connections), and pass a context
   for per-call deadlines (`[R:a-context-is-passed-and-honoured]`).
-* **Close every body**, on every path where `err == nil` — including error statuses. To reuse
-  the connection, read the body to the end before closing (`io.Copy(io.Discard, resp.Body)`).
+* **Close every body**, on every path where `err == nil` — including error statuses.
+  A connection is used again only when its body was read to the end. On Go 1.27 `Close` reads a rest of
+  up to 256 KB by itself (1179cfc9b4). Read it yourself (`io.Copy(io.Discard, resp.Body)`) where the rest
+  can be larger, or where the program is built with an older Go.
   `bodyclose` in golangci-lint reports a body never closed.
 * **A status code is not an error.** `client.Do` returns `err == nil` for a 404 or a 503; check
   the status before decoding, and bound what you read (`io.LimitReader`).
@@ -35,4 +39,4 @@ if resp.StatusCode != http.StatusOK {
 Failure-mode check, for every request: **if the peer never answers, how long does this wait, and
 does the connection come back to the pool?**
 
-<!-- relearn:generated v0.1.0 sha256=94d45ce850408ec1045f43ad4b6a8a56006854d8bbe9836b300b7f05731d2322 rules=R:an-http-call-has-a-timeout-and-closes-its-body -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=9e160f806cc51095bb399ba734b17bb29416e7e3d170237d1ed06706a29042c4 rules=R:an-http-call-has-a-timeout-and-closes-its-body -- DO NOT EDIT; regenerate with `relearn build` -->

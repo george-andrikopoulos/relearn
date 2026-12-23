@@ -5,6 +5,7 @@ error_class = "Giving a parameter a mutable default, or one computed by a call, 
 home = { kind = "domain", name = "python" }
 created = "2026-12-12"
 origin = "codified"
+source = "Commits cpython 5a15e73789; starlette f934a65 -- read 2026-12-23, for what was added that day"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 when `domain-python` was created. The corpus carried a Rust and a Java discipline and nothing for Python, although `python` had been in `emit::domain_globs` from the start -- a Python home would have attached on reading any `.py` file, and there was nothing to attach. This rule leads the set because its failure passes every test that calls the function once: the second call is the one that is wrong."
 +++
@@ -37,8 +38,9 @@ def add_tag(tag: str, tags: list[str] | None = None) -> list[str]:
   the import time. `def f(cfg=load_config())` reads the configuration once, at import, before
   anything could have set it up. A default is a constant; if it is not a constant, it is not a
   default.
-* **In a dataclass, write `field(default_factory=list)`.** Dataclasses refuse a bare list, dict or
-  set default for exactly this reason.
+* **In a dataclass, write `field(default_factory=list)`.** Dataclasses refuse a default that cannot be
+  hashed, such as a list, for exactly this reason. They accept an instance of an ordinary class,
+  `cfg: Config = Config()`, and every object then shares it. ruff's `RUF009` finds that one.
 * **Turn on ruff's `B006` and `B008`.** They catch a mutable default and a call in a default, at the
   definition. A linter holds this; attention does not.
 

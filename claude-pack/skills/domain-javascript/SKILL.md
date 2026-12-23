@@ -1,6 +1,6 @@
 ---
 name: domain-javascript
-description: "Engineering discipline for working in javascript. Covers: a binding is const and never var; a callback receives more than you named; a callback you were given can throw; a caught value is unknown; a date string says its zone; a delay is a minimum and has a ceiling; a dictionary is a map; a fetch resolves on an error status; a global regex keeps its place; a listener is removed by its owner; a long task blocks every other; a method passed is unbound; a number is not an integer; a regex can take exponential time; a string is counted in code units; an array is walked with for of; an error event needs a listener; an import cycle reads a name too early; an install runs other peoples code; every promise is awaited or handled; json drops what it cannot say; nullish is not falsy; plain javascript can be type checked; readonly is a compile time promise; sort takes a comparator; state read before an await is stale after it; text never becomes html"
+description: "Engineering discipline for working in javascript. Covers: a binding is const and never var; a callback receives more than you named; a callback you were given can throw; a caught value is unknown; a date string says its zone; a delay is a minimum and has a ceiling; a dictionary is a map; a fetch resolves on an error status; a global regex keeps its place; a key press may belong to the input method; a listener is removed by its owner; a long task blocks every other; a method passed is unbound; a number is not an integer; a regex can take exponential time; a string is counted in code units; an array is walked with for of; an error event needs a listener; an import cycle reads a name too early; an install runs other peoples code; every promise is awaited or handled; json drops what it cannot say; nullish is not falsy; plain javascript can be type checked; readonly is a compile time promise; sort takes a comparator; state read before an await is stale after it; text never becomes html"
 ---
 
 # domain: javascript rules
@@ -166,6 +166,8 @@ setTimeout(renew, 30 * 24 * 60 * 60 * 1000);   // 30 days: over the limit, so it
 The delay is a signed 32-bit number of milliseconds, so the longest is 2,147,483,647, about 24.8 days.
 Node prints a warning and uses 1. A monthly renewal then runs in a tight loop.
 
+* **The same limit holds for `AbortSignal.timeout`** and for `setTimeout` from `node:timers/promises`. A
+  request with a limit of 30 days is aborted at once.
 * **Do not keep a long schedule in memory.** Store the due time, and look every few minutes for what is
   due. That also survives a restart, which a timer does not.
 * **A delay is the earliest time, not the time.** The callback waits for whatever is running
@@ -258,8 +260,9 @@ HAS_A.test("a");   // true again
 As a validator, it refuses every second valid input. A test that calls it once passes.
 
 * **To ask whether a string matches, leave `g` off.** It has no use there.
-* **To find every match, use `s.matchAll(re)`**, which works on a copy of the pattern, or
-  `s.replaceAll`. Both need the `g`, and neither leaves state behind.
+* **To find every match, use `s.matchAll(re)`** or `s.replaceAll`. Both need the `g`, and neither leaves
+  state behind. `matchAll` copies the pattern *with* its `lastIndex`, so it misses matches if a `test`
+  had moved it. Give it a pattern of its own.
 * **A loop over `exec` creates its pattern inside the function** that loops, and never leaves the
   loop early with a shared one.
 * **In a replacement string, `$` is special**: `$&` is the match and `$1` a group. Where the
@@ -268,7 +271,40 @@ As a validator, it refuses every second valid input. A test that calls it once p
 Failure-mode check, for each pattern in a constant: **does it have `g` or `y`, and does any caller
 use `test` or `exec`?**
 
+## A key press can belong to the input method, so look at the composition before you act on it [R:a-key-press-may-belong-to-the-input-method]
+
+> Written down from Commits radix primitives ed3b0237; gitea ef529de0a, 58cd8244b; headlessui b98e642, dce2a1a; strapi b1e42fb746; material-ui 860fc72ef, c3d630917 -- read 2026-12-23.
+
+A person who writes Japanese, Chinese or Korean types sounds, and presses Enter to pick the word. Your
+`keydown` handler sees that Enter too.
+
+```js
+input.addEventListener("keydown", (e) => {
+  if (e.isComposing || e.keyCode === 229) return;   // the input method's key, not ours
+  if (e.key === "Enter") send();
+});
+```
+
+In Edge 159 the Enter that picks a word arrives with `isComposing: true` and `keyCode: 229`. The next one,
+which means "send", has `false` and `13`.
+
+* **Return early while a composition is open**, before you look at the key. It holds for Enter, Escape,
+  Tab and the arrows, which move in the list of words.
+* **Check both properties.** Safari sends the key after the composition has ended, so `isComposing` is
+  already false and only the 229 is left. The Radix commit records it.
+* **In React, read `event.nativeEvent.isComposing`.** The event that React passes has no such field.
+* **Put it in one function**, `isOwnKey(event)`, and use it in every handler on a text field: the search
+  box, the tag input, the chat and the dialog that closes on Escape.
+* **Prefer a `<form>` with a `submit` handler** to a handler for Enter. The browser then decides.
+* **Test it**: dispatch a `KeyboardEvent` with `{ key: "Enter", isComposing: true }` and expect nothing.
+
+Failure-mode check: **if this Enter picks a word in a Japanese keyboard, what does my handler do?**
+
+What a native control already does for you is `[R:a-control-is-a-native-element]`.
+
 ## Whatever adds a listener, timer or subscription also removes it, through one AbortSignal [R:a-listener-is-removed-by-its-owner]
+
+> Written down from Commits undici 313f4e01; got 3cc40b5, 602b179; react-router 19e1f0f2; trpc d10c84f7 -- read 2026-12-23, for what was added that day.
 
 A listener is a reference from a long-lived object to your function, and from it to everything the
 function uses. A component that listens on `window` and goes away without removing its listener is
@@ -286,6 +322,10 @@ scope.abort();                                    // removes both
 
 * **Give each owner one `AbortController`**, and pass its signal to every `addEventListener` and
   `fetch`. Ending the owner is then one call, and a new listener cannot be forgotten.
+* **A short task on a long-lived signal removes its listener when it ends**, also when it succeeds. Each
+  request otherwise leaves one on the signal of the whole program. undici, got, React Router and tRPC had
+  this leak.
+* **Node's `emitter.on` ignores a `{ signal }`** and says nothing. `events.on` and `events.once` take one.
 * **Where there is no signal, keep the handle**: the same function for `removeEventListener`, the id
   for `clearInterval`, the observer for `disconnect()`.
 * **Return the clean-up from the set-up**, as an effect in a UI framework does, so that the two are
@@ -367,8 +407,10 @@ JSON.parse('{"id": 9007199254740993}').id   // 9007199254740992: a different ID
 * **64-bit integers from outside are strings or `bigint`.** Ask the API or driver for string
   IDs (most can emit them), keep identifiers as branded strings
   (`[R:brand-a-domain-identifier]`), and use `bigint` where arithmetic on large integers is
-  genuine. `JSON.parse` has no bigint mode, so a field that may exceed 2^53 must arrive as a
-  string.
+  genuine.
+* **Where the sender will not change, read the digits.** The function you pass to `JSON.parse` gets the
+  original text as `context.source`, and `JSON.rawJSON` writes it back. It works in Node 24:
+  `JSON.parse(s, (k, v, c) => (k === "id" ? c.source : v))`. A plain `JSON.parse` has already rounded.
 * **Money is never a `number`**: `[R:money-is-not-a-float]` holds here with no exception —
   integer minor units within the safe range, or a decimal library.
 * **Strings become numbers through one function that refuses garbage.** `Number("")` and
@@ -518,15 +560,18 @@ own dependencies.
 * **CI and production run `npm ci`.** It installs exactly the lockfile and fails if `package.json`
   disagrees. Commit the lockfile, and read its diff: a one-line change can bring fifty packages.
 * **Turn install scripts off** with `ignore-scripts=true` in the project's `.npmrc`, and rebuild by name
-  the few that need theirs. It also stops your own `pre` and `post` scripts, so call those openly.
+  the few that need theirs. It also stops your own `pre` and `post` scripts, so call those openly. npm 12
+  blocks the scripts of dependencies by itself. npm 11 only warns, and with `strict-allow-scripts=true` it
+  refuses. Both read the list `allowScripts` in `package.json`.
 * **`npx NAME` fetches from the registry whatever has that name.** With TypeScript missing, `npx tsc`
-  offers a package called `tsc` that is not the compiler. Install the tool as a dev dependency and use
+  offers an old package called `tsc`, not the one you use. Install the tool as a dev dependency and use
   `npx --no-install`.
 * **Check the name before adding it.** A package that an assistant suggests may not exist, or someone
   may have registered the name because assistants suggest it. Open its page and repository first.
 * **Give the install step no secrets.** A publishing token or cloud key belongs only to the step that
   uses it (`[R:a-grant-is-derived-from-use]`).
 * **Wait some days before taking a new release.** Most hijacked versions are found and removed quickly.
+  `min-release-age=7` in `.npmrc` makes npm choose only versions that are at least seven days old.
 * **Price it first** (`[R:price-every-dependency]`): the runtime already has `fetch`, `crypto.randomUUID`,
   `structuredClone`, a test runner and argument parsing.
 
@@ -552,6 +597,8 @@ try { save(item); } catch { /* never runs: the rejection happens later */ }
 * **`forEach` and most event APIs ignore a returned promise.** Use `for … of` with `await` for
   sequential work, `Promise.all` over `map` for concurrent work, and `Promise.allSettled` when
   every outcome is wanted — its results are values to check, not exceptions.
+* **A test awaits its assertion.** Since version 5, `fc.assert` of fast-check always returns a promise. A
+  test of a false law that did not await it was shown as passed.
 * **Bound the concurrency.** `Promise.all` over ten thousand items starts ten thousand requests
   at once; use a limiter (`[R:a-queue-without-a-bound-has-no-overload-behaviour]`).
 * **Cancellation is passed, not implied**: an `AbortSignal` threaded through to `fetch` and
@@ -721,7 +768,8 @@ async function pay(n) {
 ```
 
 * **Read, decide and write with no `await` between them.** `balance -= n` after the `await` is right.
-  `balance = balance - await cost()` is not: the left operand is read before the wait.
+  `balance = balance - await cost()` is not: the left operand is read before the wait. Nor is
+  `balance -= await cost()`, for the same reason. ESLint's `require-atomic-updates` reports both.
 * **Only the latest request may update the screen.** A search box that sends one request for each key
   shows whichever answer comes last. Abort the previous request, or compare a sequence number before
   using the answer.
@@ -764,6 +812,8 @@ row.append(cell);
   as `\u003c`.
 * **Add a Content Security Policy** that refuses inline script. It is the second barrier, for the use
   that was missed.
+* **Better, let the browser refuse the string.** With the policy `require-trusted-types-for 'script'`,
+  `innerHTML`, `insertAdjacentHTML` and `document.write` throw a `TypeError` when they are given text.
 * **Check a message's sender.** A `message` handler compares `event.origin` with the one it expects
   before reading the data.
 
@@ -772,4 +822,4 @@ It is `[R:a-value-is-bound-never-spliced]` for a page instead of a query.
 Failure-mode check, for each place that text reaches the page: **what happens if it is
 `<img src=x onerror=alert(1)>`?**
 
-<!-- relearn:generated v0.1.0 sha256=09223af2d73c0b071e5d67be2526c0a0d8ad3cc923eb5d732d3e85a7e9bc84a4 rules=R:a-binding-is-const-and-never-var,R:a-callback-receives-more-than-you-named,R:a-callback-you-were-given-can-throw,R:a-caught-value-is-unknown,R:a-date-string-says-its-zone,R:a-delay-is-a-minimum-and-has-a-ceiling,R:a-dictionary-is-a-map,R:a-fetch-resolves-on-an-error-status,R:a-global-regex-keeps-its-place,R:a-listener-is-removed-by-its-owner,R:a-long-task-blocks-every-other,R:a-method-passed-is-unbound,R:a-number-is-not-an-integer,R:a-regex-can-take-exponential-time,R:a-string-is-counted-in-code-units,R:an-array-is-walked-with-for-of,R:an-error-event-needs-a-listener,R:an-import-cycle-reads-a-name-too-early,R:an-install-runs-other-peoples-code,R:every-promise-is-awaited-or-handled,R:json-drops-what-it-cannot-say,R:nullish-is-not-falsy,R:plain-javascript-can-be-type-checked,R:readonly-is-a-compile-time-promise,R:sort-takes-a-comparator,R:state-read-before-an-await-is-stale-after-it,R:text-never-becomes-html -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=38a66bb141b8e57f6ced826f53540ecec3f23f548c8197bba6a95e574291753e rules=R:a-binding-is-const-and-never-var,R:a-callback-receives-more-than-you-named,R:a-callback-you-were-given-can-throw,R:a-caught-value-is-unknown,R:a-date-string-says-its-zone,R:a-delay-is-a-minimum-and-has-a-ceiling,R:a-dictionary-is-a-map,R:a-fetch-resolves-on-an-error-status,R:a-global-regex-keeps-its-place,R:a-key-press-may-belong-to-the-input-method,R:a-listener-is-removed-by-its-owner,R:a-long-task-blocks-every-other,R:a-method-passed-is-unbound,R:a-number-is-not-an-integer,R:a-regex-can-take-exponential-time,R:a-string-is-counted-in-code-units,R:an-array-is-walked-with-for-of,R:an-error-event-needs-a-listener,R:an-import-cycle-reads-a-name-too-early,R:an-install-runs-other-peoples-code,R:every-promise-is-awaited-or-handled,R:json-drops-what-it-cannot-say,R:nullish-is-not-falsy,R:plain-javascript-can-be-type-checked,R:readonly-is-a-compile-time-promise,R:sort-takes-a-comparator,R:state-read-before-an-await-is-stale-after-it,R:text-never-becomes-html -- DO NOT EDIT; regenerate with `relearn build` -->

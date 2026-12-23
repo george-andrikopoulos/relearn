@@ -11,9 +11,10 @@ incident = "Codification-dated, not single-incident: written 2026-12-12 with the
 +++
 
 `[R:parse-dont-validate]` has its perimeter at the `#[pyfunction]` signature. PyO3 converts
-each argument with `FromPyObject` before the body runs and raises `TypeError` naming the
-argument when conversion fails, so a signature written in precise types is a parser the caller
-meets first. The body finishes the job by turning those values into domain types, once.
+each argument with `FromPyObject` before the body runs and raises `TypeError` when conversion fails,
+with the argument's name in the exception's notes (0.30: `while processing 'port'`),
+so a signature written in precise types is a parser the caller meets first. The body finishes the job by
+turning those values into domain types, once.
 
 ```rust
 #[pyfunction]

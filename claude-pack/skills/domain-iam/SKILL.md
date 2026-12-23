@@ -1,13 +1,13 @@
 ---
 name: domain-iam
-description: "Engineering discipline for working in iam. Covers: a credential expires and has an owner; a federated trust pins the subject; a grant ends when its reason ends; a grant is derived from use; a one time code is spent in one step; a passkey is two factors only with uv; a principal is one human or one workload; a token is verified not decoded; a webauthn ceremony is verified server side; a workload holds no stored key; an iam change is reviewed as code; an oauth client uses pkce and exact redirects; authorization is per object and fails closed; phishing resistant means origin bound; recovery is the weakest authenticator; standing privilege is elevation that expires"
+description: "Engineering discipline for working in iam. Covers: a credential expires and has an owner; a federated trust pins the subject; a grant ends when its reason ends; a grant is derived from use; a one time code is spent in one step; a passkey is two factors only with uv; a principal is one human or one workload; a secret is compared in constant time; a sign in starts a new session; a token is verified not decoded; a webauthn ceremony is verified server side; a workload holds no stored key; an email address is not an identity; an iam change is reviewed as code; an oauth client uses pkce and exact redirects; authorization is per object and fails closed; phishing resistant means origin bound; recovery is the weakest authenticator; standing privilege is elevation that expires"
 ---
 
 # domain: iam rules
 
 ## Every credential that cannot be federated expires, has a named owner, and can be revoked without an outage [R:a-credential-expires-and-has-an-owner]
 
-> Written down from NIST SP 800-57 Part 1, Recommendation for Key Management (cryptoperiods); OWASP Secrets Management Cheat Sheet.
+> Written down from NIST SP 800-57 Part 1, Recommendation for Key Management (cryptoperiods); OWASP Secrets Management Cheat Sheet; extended from commits vaultwarden f1ff613; casdoor dc906f06; kratos e6af6db3; supabase auth cf74a14; cal.com 613e9f078, read 2026-12-23.
 
 Federation (`R:a-workload-holds-no-stored-key`) removes most stored secrets. What remains is a
 liability with three required attributes, and a credential missing any one of them is unmanaged.
@@ -27,6 +27,11 @@ on push, with push protection where the host offers it.
 Tokens issued to people follow the same shape: access tokens short (minutes), refresh tokens
 rotated on use and revocable server-side, and sessions ended on logout and on any password or
 authenticator change.
+
+* **End everything that the old password had opened**: other sessions, refresh tokens, "remember this
+  device" for the second factor, and reset links that are still in a mailbox. The same holds when the email
+  address changes. Vaultwarden, Casdoor, Kratos, Supabase Auth and Cal.com had each left one alive.
+* **A new reset link ends the older ones.**
 
 Failure-mode check: **if this credential leaked an hour ago, who would be paged, and how long until
 it stops working?**
@@ -130,7 +135,7 @@ its job never does?**
 
 ## Spend a one-time code in the same step that accepts it [R:a-one-time-code-is-spent-in-one-step]
 
-> Written down from Commits keycloak 11c147887a (CVE-2026-118030), 641c549949; dex da93fee; gitea f3bdcc58a, a5a323ccc; authelia 5d3e7a018 -- read 2026-12-23.
+> Written down from Commits keycloak 11c147887a (CVE-2026-118030), 641c549949; dex da93fee; gitea f3bdcc58a, a5a323ccc; authelia 5d3e7a018 -- read 2026-12-23; extended from commits supabase auth bdbf01e; node-oidc-provider 9fec9d67, 5f95881a; better-auth 54c1b693c, read 2026-12-23.
 
 A one-time password, an authorization code, a device code, a reset link and an invitation are all good for
 one use. The proof of that use is a write, and only one request may win it.
@@ -143,14 +148,18 @@ DELETE FROM codes WHERE code_hash = ? AND expires_at > ? RETURNING user_id;
 
 * **Let one conditional write decide**: a `DELETE ... RETURNING`, an `UPDATE ... WHERE used_at IS NULL`,
   or a compare-and-swap of the counter. Count the rows, and refuse on zero.
+* **Choose `UPDATE` where a second use must be recognised.** After a `DELETE` a used code and an invented
+  one look the same. Keep the row until it expires, and the second use can end what the first one gave.
 * **Issue the session after that write**, never before it or beside it.
 * **Record the last accepted step of a time-based code.** It stays valid for its whole window, usually 30
-  seconds and often more, so without a record it can be used again.
+  seconds and often more, so without a record it can be used again. Keep a record of used proofs as long as
+  the proof is accepted, clock allowance included. node-oidc-provider and better-auth kept it too short.
 * **Bring the code to one form before both checks.** In gitea a space around a used code made it look new.
 * **Treat a second use as a signal.** For a refresh token, end the whole family (RFC 9700 4.14.2), and
   allow a short grace period for a client that asked twice.
 * **Store a hash of the code**, with an expiry that is checked in the same statement.
-* **Test it with two requests at once.** Exactly one may succeed.
+* **Test it with many requests at once.** Exactly one may succeed. In SQLite, eight threads with one code:
+  read-then-write accepted it more than once in 200 rounds of 200, and each single statement above never.
 
 Failure-mode check: **if this request arrived twice in the same millisecond, which line refuses the
 second?**
@@ -208,6 +217,72 @@ thing. A shared identity breaks all three together.
 
 Failure-mode check: **for the last privileged action in this log, can I name the one person or the
 one deployment that took it?**
+
+## Compare a secret with a function that takes the same time for every wrong answer [R:a-secret-is-compared-in-constant-time]
+
+> Written down from Commits casdoor 5b3bc2b9; better-auth ed7b6c9ac; authelia c310049fa; authentik b32f33b6f, 28a07c7eb; oauth2-proxy ad57a93; mattermost 414fadb35; grafana 053868f593; jose 96b2d47; keycloak ecb3abbf3f; hono 91def7ca; node-oidc-provider 7d964caa -- read 2026-12-23.
+
+`==` stops at the first character that differs. A caller who can ask many times can learn from the time.
+
+```js
+import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+const KEY = randomBytes(32);
+const mac = (s) => createHmac("sha256", KEY).update(s).digest();
+const same = (given, expected) => timingSafeEqual(mac(given), mac(expected));
+```
+
+* **Use the library's function**: `timingSafeEqual` in Node, `hmac.compare_digest` in Python,
+  `subtle.ConstantTimeCompare` in Go, `MessageDigest.isEqual` in Java, the `subtle` crate in Rust.
+* **Hash both sides first.** Node's function throws when the lengths differ, and an error for a wrong
+  length is an answer of its own. Go's returns at once.
+* **Do not pad to an equal length by hand.** With a buffer sized by `string.length`, "éa" was equal to "éb".
+  Count bytes, or let the hash do it.
+* **Better, never compare.** Store the hash of a token and look it up by that hash. For a MAC or a password,
+  call the library's `verify`.
+* **Give an unknown user the same work.** If a missing account skips the password hash, the time says who is
+  registered. Hash against a fixed dummy.
+* **Give a secret a type without equality.** In Rust, a `Secret` with no `PartialEq` makes `a == b` a compile
+  error (E0369), and one method `matches` does the right thing.
+
+Failure-mode check: **for each `==` with a secret on one side: who may call it, and how often?**
+
+Storing only the hash is also in `[R:a-one-time-code-is-spent-in-one-step]`.
+
+## A sign-in starts a new session, with a new identifier [R:a-sign-in-starts-a-new-session]
+
+> Written down from Commits passport 7e9b9cf, a77271f; gitea bcc13f388, 97d5ec2ae; grafana 1e5778174c; authelia 3816aa4df, bf517e6bd -- read 2026-12-23.
+
+The identifier in the cookie is the key to the session. If it was there before the sign-in, someone else
+may know it: from a shared computer, a sister site that can set cookies, or a link.
+
+```js
+app.post("/login", async (req, res, next) => {
+  const user = await verify(req.body);
+  if (!user) return res.sendStatus(401);
+  req.session.regenerate((err) => {            // a new identifier; the old one is dead
+    if (err) return next(err);
+    req.session.userId = user.id;
+    res.redirect(303, "/");
+  });
+});
+```
+
+Without `regenerate`, the cookie planted before the sign-in answered as the user. With it, as nobody.
+
+* **Make a new identifier at every rise in rights**: the password, the second factor, the switch to an
+  administrator. Authelia did it for the first factor and later for the second.
+* **Delete the old session in the store.** A new cookie alone leaves the old key working.
+* **Carry over by name what must survive**, such as a basket. Copying the whole object copies what an
+  attacker put there.
+* **Accept only identifiers that you made.** An unknown one gets a new session, not one under that name.
+* **End the session at sign-out in the store too**, not only in the browser.
+* **Name the cookie with `__Host-`**, and set `Secure`, `HttpOnly` and `SameSite`. No sister site can then set
+  it.
+* **Test it**: take a cookie, sign in with it, and use the old value again. It must be nobody.
+
+Failure-mode check: **if I knew this browser's cookie an hour before the sign-in, what can I do now?**
+
+What else ends a session is `[R:a-credential-expires-and-has-an-owner]`.
 
 ## A bearer token is verified -- signature under a pinned algorithm, issuer, audience and time -- before any claim in it is read [R:a-token-is-verified-not-decoded]
 
@@ -315,6 +390,41 @@ not un-leak it.
 Failure-mode check: **if this workload's whole configuration were published tomorrow, what in it
 would still authenticate?**
 
+## Know a user by issuer and subject, never by an email address [R:an-email-address-is-not-an-identity]
+
+> Written down from Commits casdoor 7c6e5206, 1a406376, d929e6a2; cal.com 9ae238175; zitadel 2ad5cf14, dbbab754; supabase auth deb6d9e; vaultwarden 8835ccb, 1c89e17; kratos 8e29b68a; grafana b1fc0861f1 -- read 2026-12-23.
+
+An email address is a way to reach someone. It changes, it is given to another person later, and some
+providers report one that nobody has checked.
+
+```sql
+CREATE TABLE identities (
+  issuer  TEXT NOT NULL,
+  subject TEXT NOT NULL,
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  PRIMARY KEY (issuer, subject)
+);
+```
+
+* **Find the user by `iss` and `sub` together.** One provider's `sub` means nothing at another.
+* **Do not link by a matching address.** Let the user sign in the old way first, with the second factor if
+  the account has one, and add the new identity from there.
+* **If you must link by address, ask two things**: is `email_verified` true, and may this provider speak
+  for this domain? A company's own provider may, for its own domain only.
+* **Refuse when the answer is missing.** An absent `email_verified` is not a yes.
+* **Compare the `sub` of the userinfo answer with the `sub` of the ID token**, and drop the answer if they
+  differ. Vaultwarden's library could do it, and was not told what to expect.
+* **Search inside one tenant.** Zitadel linked across organisations.
+* **When an address changes, it is unverified again**, and the reset links sent to the old one stop working.
+* **An address that is taken but unverified** proves nothing about who took it. Whoever registers it first
+  must not keep their password when the owner arrives.
+
+Failure-mode check: **if I register my victim's address at a provider that never checks it, whose account
+do I open?**
+
+One account for each person is `[R:a-principal-is-one-human-or-one-workload]`. The token itself is
+`[R:a-token-is-verified-not-decoded]`.
+
 ## An IAM change -- a role, a policy, a trust, a grant -- is made in version-controlled code, reviewed for what it grants, linted, and reconciled against what is live [R:an-iam-change-is-reviewed-as-code]
 
 > Written down from AWS IAM Access Analyzer, policy validation and custom policy checks; Google Cloud, Policy Intelligence and organisation policy constraints; the Open Policy Agent and Cedar policy languages.
@@ -376,7 +486,7 @@ stops them redeeming it?**
 
 ## Authorization is decided per request, per object, in one place, and anything it cannot answer is a deny [R:authorization-is-per-object-and-fails-closed]
 
-> Written down from OWASP API Security Top 10 (2023), API1 Broken Object Level Authorization and API5 Broken Function Level Authorization; OWASP Authorization Cheat Sheet; extended from commits keycloak f2326fc9f4, 6619484c65, f115df863f; authentik 5a185bbb5; gitea a5a323ccc; authelia b8985b57b, b6d1d60ba, read 2026-12-23.
+> Written down from OWASP API Security Top 10 (2023), API1 Broken Object Level Authorization and API5 Broken Function Level Authorization; OWASP Authorization Cheat Sheet; extended from commits keycloak f2326fc9f4, 6619484c65, f115df863f; authentik 5a185bbb5; gitea a5a323ccc; authelia b8985b57b, b6d1d60ba, read 2026-12-23; extended from commits supabase auth b6878c2; next-auth d008b9b7, read 2026-12-23.
 
 Knowing who the caller is answers nothing about what they may do. Every request that reaches a
 resource asks a second question -- may *this* principal perform *this* action on *this* object --
@@ -398,6 +508,10 @@ and the default answer is no.
   claim: each one is a deny. Model the outcome as `Allow | Deny(reason)`, matched exhaustively --
   never a boolean that an exception path leaves `true`
   (`R:make-illegal-states-unrepresentable`).
+* **A token outlives a ban.** Look at the account's state as well as the signature, on each request or at
+  least at each refresh. Supabase Auth had answered banned users for as long as their token lived.
+* **An error object is not a user.** NextAuth returned one where a session was expected, and a check for
+  "something is there" let it pass.
 * **The caller's identity comes from the verified token** (`R:a-token-is-verified-not-decoded`),
   never from a request field. A `user_id` or `tenant_id` in the body is an input to check, not a
   principal.
@@ -489,4 +603,4 @@ you ask for.
 Failure-mode check: **if an administrator's laptop were compromised right now, what could the
 attacker do without triggering an approval or an alert?**
 
-<!-- relearn:generated v0.1.0 sha256=c7ed7e5eabb42e2f20d535b94e225d093b1aebef181a8b1d5bbe9d4663118828 rules=R:a-credential-expires-and-has-an-owner,R:a-federated-trust-pins-the-subject,R:a-grant-ends-when-its-reason-ends,R:a-grant-is-derived-from-use,R:a-one-time-code-is-spent-in-one-step,R:a-passkey-is-two-factors-only-with-uv,R:a-principal-is-one-human-or-one-workload,R:a-token-is-verified-not-decoded,R:a-webauthn-ceremony-is-verified-server-side,R:a-workload-holds-no-stored-key,R:an-iam-change-is-reviewed-as-code,R:an-oauth-client-uses-pkce-and-exact-redirects,R:authorization-is-per-object-and-fails-closed,R:phishing-resistant-means-origin-bound,R:recovery-is-the-weakest-authenticator,R:standing-privilege-is-elevation-that-expires -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=40770ad5ee0d98496575875be3ef2c34272fefc0193cf647dd05928cf1937c85 rules=R:a-credential-expires-and-has-an-owner,R:a-federated-trust-pins-the-subject,R:a-grant-ends-when-its-reason-ends,R:a-grant-is-derived-from-use,R:a-one-time-code-is-spent-in-one-step,R:a-passkey-is-two-factors-only-with-uv,R:a-principal-is-one-human-or-one-workload,R:a-secret-is-compared-in-constant-time,R:a-sign-in-starts-a-new-session,R:a-token-is-verified-not-decoded,R:a-webauthn-ceremony-is-verified-server-side,R:a-workload-holds-no-stored-key,R:an-email-address-is-not-an-identity,R:an-iam-change-is-reviewed-as-code,R:an-oauth-client-uses-pkce-and-exact-redirects,R:authorization-is-per-object-and-fails-closed,R:phishing-resistant-means-origin-bound,R:recovery-is-the-weakest-authenticator,R:standing-privilege-is-elevation-that-expires -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -5,6 +5,7 @@ error_class = "Modelling a fixed set of cases as an open interface, a type field
 home = { kind = "domain", name = "java" }
 created = "2026-09-19"
 origin = "codified"
+source = "Corrected 2026-12-23 on JDK 25, from the same switches compiled before and after a case was added"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-09-19 with the rest of the Java set, and it is the language's version of a defect this repository has already paid for twice -- the 2026-09-16 sweep found nine decisions over four enums taken by `matches!` at a call site, five of which would have answered permissively for a variant nobody had added yet. Java's `default:` arm is the same hole with different syntax and, until sealed types, no alternative."
 +++
@@ -44,9 +45,12 @@ Two disciplines follow:
 * **Never write `default` over a sealed type**, and do not add one to silence a warning.
   It converts a compile error into a runtime branch, which is the whole guarantee,
   discarded for a line. Where a genuine catch-all is needed, name the remaining cases.
-* **An `enum` is the degenerate case and gets the same treatment.** Java checks
-  exhaustiveness on a switch expression over an enum with no default, so the same
-  compile-time report is available and a `default` throws it away.
+* **An `enum` is the degenerate case and gets the same treatment**, in a switch *expression*. A switch
+  *statement* over an enum compiles with a case missing and does nothing for it, in the arrow form too.
+  Use the expression, or add `case null`, which makes the compiler check the statement. Error Prone's
+  `MissingCasesInEnumSwitch` finds the rest.
+* **Recompile every user of the type.** A switch compiled before the new case was added throws
+  `MatchException` at run time.
 
 Failure-mode check, for any type with a set of alternatives: **what happens when somebody
 adds a case tomorrow, and where does the compiler tell them what to update?** If nothing

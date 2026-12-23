@@ -1,6 +1,6 @@
 ---
 name: domain-http-api
-description: "Engineering discipline for working in http-api. Covers: a credential stays with its origin; a cross origin grant names its origins; a forwarded address is a claim; a get changes nothing; a handler stops when its client leaves; a list comes in pages; a request is parsed before the handler; a retried request acts once; a server finishes what it accepted; a shared cache keys on all that shaped the answer; a signed in user is a type; a status says who must act; an answer is not the database row; an error answer hides the cause; every request has a limit"
+description: "Engineering discipline for working in http-api. Covers: a credential stays with its origin; a cross origin grant names its origins; a forwarded address is a claim; a get changes nothing; a handler stops when its client leaves; a list comes in pages; a local server checks host and origin; a path has one form before it is judged; a request is parsed before the handler; a retried request acts once; a return address is parsed before it is followed; a server checks the address it connects to; a server finishes what it accepted; a shared cache keys on all that shaped the answer; a signed in user is a type; a status says who must act; an answer is not the database row; an error answer hides the cause; every request has a limit"
 ---
 
 # domain: http-api rules
@@ -9,24 +9,30 @@ description: "Engineering discipline for working in http-api. Covers: a credenti
 
 > Written down from Commits undici 874a2794, 56c83883; reqwest 03db63a; go 6783377295; aiohttp 8b10afd4, 420599a8; urllib3 adb358f, 01cd60b -- in JavaScript, Rust, Go and Python -- read 2026-12-23.
 
-A client that follows redirects sends your headers to an address that a server chose. Good clients
-remove the credentials they know. They do not know yours.
+A client that follows redirects sends your headers to an address that a server chose. Most clients
+remove `Authorization` and `Cookie`. None of these removes a header with a name of your own.
 
-| Header, on a redirect to another origin | Node 24 `fetch` |
-|---|---|
-| `Authorization`, `Cookie` | removed |
-| `X-Api-Key`, or any name of your own | **sent** |
+What the second server received, after a redirect to another port of the same host:
+
+| Client | `Authorization`, `Cookie` | `X-Api-Key` |
+|---|---|---|
+| Node 24 `fetch`, undici 8, axios 1.23, got 16, reqwest 0.13, curl 8.18 | removed | **sent** |
+| requests 2.34, urllib3 2.8, aiohttp 3.14, httpx 0.29 when told to follow | removed | **sent** |
+| Go 1.27 `net/http`, Python 3.14 `urllib.request`, node-fetch 3.3 | **sent** | **sent** |
 
 * **Turn redirects off for calls that carry a secret.** An API seldom needs them: `redirect: 'manual'`,
   `CheckRedirect` with `http.ErrUseLastResponse`, `Policy::none()`, `allow_redirects=False`. Treat a
   3xx as an answer to look at.
 * **If you must follow, compare the origin: scheme, host and port.** The same host on another port, or
-  `http` after `https`, is another origin. aiohttp and reqwest had each missed one of them.
+  `http` after `https`, is another origin. aiohttp and reqwest had each missed one of them. Go compares
+  the host name only, and lets a subdomain count as the same.
 * **Once removed, keep it removed.** Go brought the header back at the second redirect in a chain.
 * **Prefer `Authorization` to a header of your own**, since clients know to remove it.
+* **Name your own headers where the client lets you**: `stripHeadersOnCrossOriginRedirect` in undici's
+  redirect interceptor, `sensitiveHeaders` in axios. `set_sensitive` in reqwest only hides a value from logs.
 * **Compare names without regard to case**, and in every form in which headers can be given.
-* **Remember what is not a header**: a key in the URL, a client certificate, the proxy's password, the
-  body of a 307 or 308.
+* **Remember what is not a header**: a key in the URL, a client certificate, the proxy's password. After a
+  307 or 308 the body is sent again, to the new origin too.
 * **Test with two local servers on two ports**, and print what the second one received.
 
 Failure-mode check: **if this server answered with a redirect to a host of its choice, which secret
@@ -58,13 +64,16 @@ read as my users?**
 
 ## Headers such as X-Forwarded-For are claims, believed only when your own proxy wrote them [R:a-forwarded-address-is-a-claim]
 
+> Written down from Commits hono 41adbf5 -- read 2026-12-23, for what was added that day.
+
 A header is text from whoever is at the other end. `X-Forwarded-For: 127.0.0.1` costs an attacker
 nothing, and defeats an allowlist that believes it.
 
 * **Trust it only if the connection itself comes from your proxy.** Compare the peer's address with a
   configured list, and ignore the header otherwise.
 * **Count from the right.** Each proxy appends the address that it saw, so with one trusted proxy the
-  last entry is true and everything before it is a claim. The first entry is the easiest to forge.
+  last entry is true and everything before it is a claim. The first entry is the easiest to forge. Hono
+  took the first one behind an AWS load balancer, which appends.
 * **Have the proxy overwrite the header, not append**, where it is the only one, and make sure that
   the service cannot be reached around it.
 * **Make the two different types**: `PeerAddr` from the socket, `ClientAddr` from a function that has
@@ -152,6 +161,69 @@ everything takes the first page for everything, and reports nothing.
 Failure-mode check, for each list: **with a million rows, what does this request read, and what does
 it send?**
 
+## A server on localhost checks Host and Origin, because every web page can reach it [R:a-local-server-checks-host-and-origin]
+
+> Written down from Commits vite bd896fb5f; next.js 7985900ab7; playwright 40d39ac89; nushell 9149ea5ed -- read 2026-12-23.
+
+"It only listens on 127.0.0.1" keeps other machines out. The browser is on this machine, and it runs the
+code of every site you visit.
+
+```js
+const HOSTS = new Set(["localhost:5173", "127.0.0.1:5173"]);
+const ORIGINS = new Set([...HOSTS].map((h) => `http://${h}`));
+const own = (req) => HOSTS.has(req.headers.host)
+  && (req.headers.origin === undefined || ORIGINS.has(req.headers.origin));
+
+server.on("request", (req, res) => { if (!own(req)) { res.writeHead(403).end(); return; } serve(req, res); });
+server.on("upgrade", (req, socket) => { if (!own(req)) { socket.destroy(); return; } accept(req, socket); });
+```
+
+* **Check `Origin` on a WebSocket.** The same-origin policy does not cover it: without the check, a page on
+  another site connected and received the messages.
+* **Check `Host` on every request.** A site can point its own name at 127.0.0.1 after the page has loaded.
+  The browser then sees one origin and lets the page read all. The `Host` header still has that name.
+* **Compare whole values**, with the port, against a short list.
+* **Never answer `Access-Control-Allow-Origin: *`** from a tool that reads files or runs commands.
+* **Ask for a token as well where the server can act**: a random one made at start, in the address that
+  the tool prints. A program that is not a browser can send any header.
+* **Bind to 127.0.0.1**, and make `0.0.0.0` a thing that the user has to ask for.
+
+Failure-mode check: **if a page on another site opens a socket to this port, what does it get?**
+
+What a grant to another site means is `[R:a-cross-origin-grant-names-its-origins]`.
+
+## Judge the path that the router will use, not the text that arrived [R:a-path-has-one-form-before-it-is-judged]
+
+> Written down from Commits caddy 4ec5a5c3, 7bf1b905; astro bf9e6f9c1, 492e95f87, f38dec76a; vault e1c728322; consul d9206fc7e, 17874a546; keycloak 725d8aec32, 372cbab5c3; authelia 664d65d7f; vite 813ddd615; fasthttp 634ef44; authentik a751bc2b9 -- read 2026-12-23.
+
+One path has many spellings. If the check reads one and the router another, the difference is a way in.
+
+```js
+app.use((req, res, next) => (req.path.startsWith("/admin") ? requireAdmin(req, res, next) : next()));
+app.get("/admin", handler);          // Express 5: GET /ADMIN is routed here, without the check
+
+app.get("/admin", requireAdmin, handler);   // the check belongs to the route, and cannot miss it
+```
+
+Fastify 5 is exact about capitals and decodes the path: a check on `req.url` let `/%61dmin` pass.
+
+* **Attach the check to the route**, or to the router that holds the protected ones. Then the matched
+  route decides, and no text is compared.
+* **Where one check must see all requests, ask the framework for the matched route**, such as
+  `request.routeOptions.url` in Fastify, and refuse a request that matched none.
+* **Bring the path to one form once, and pass that form on**: decode one time, resolve `.` and `..`, join
+  double slashes. Decoding again further in gives `%252e` a second chance.
+* **Refuse what has no good reason**: an encoded slash, a backslash, a zero byte, a path that still
+  contains `..`.
+* **A proxy and the service behind it are two readers.** A rule in the proxy for `/admin` protects only
+  the spellings that the proxy knows, so the service checks again.
+* **A file path is resolved and then compared** with the root that it must stay in, after links.
+* **Test each rule with the other spellings**: `/ADMIN`, `/%61dmin`, `//admin`, `/x/../admin`, `/admin/`.
+
+Failure-mode check: **do the check and the router read the same value, or two spellings of it?**
+
+The same for a user name is in `[R:authorization-is-per-object-and-fails-closed]`.
+
 ## A request becomes a domain type before the handler runs, and unknown fields are refused [R:a-request-is-parsed-before-the-handler]
 
 ```rust
@@ -203,6 +275,78 @@ twice, and whoever does not retry may not have acted at all. Only the server can
 Failure-mode check, for each request that changes something: **the answer was lost and the client sent
 it again: how many are there now?**
 
+## A return address is parsed, compared by origin and sent back whole [R:a-return-address-is-parsed-before-it-is-followed]
+
+> Written down from Commits gitea 9aaaf980f, 801843b01; oauth2-proxy ee5662e, 289a6cc; react-router c291048f; express 0867302d, 0b746953; authelia 42581dfe9; grafana be022d4239; casdoor 29897dda -- read 2026-12-23.
+
+`/login?next=/orders` is safe only while the value stays on your site. A browser reads an address more
+freely than your check does.
+
+```js
+const looksLocal = (s) => s.startsWith("/") && !s.startsWith("//");
+looksLocal("/\\evil.example");      // true, and a browser goes to https://evil.example/
+looksLocal("/\t/evil.example");     // true, and so does this one: tabs and newlines are removed
+
+function safeReturn(base, given) {
+  if (!URL.canParse(given, base)) return new URL("/", base).href;
+  const to = new URL(given, base);
+  return to.origin === base.origin ? to.href : new URL("/", base).href;
+}
+```
+
+* **Parse with the rules that the browser uses**, the WHATWG URL standard, against your own address.
+  Compare the whole origin.
+* **Send the parsed `href`, never the text you were given** and never only its path. The path of
+  `/.//evil.example` is `//evil.example`, which is another site.
+* **Do not repair the check with one more prefix.** oauth2-proxy, gitea and Express each came back to
+  theirs for another spelling.
+* **Refuse every scheme but `https:` and `http:`.** The origin comparison does it, since the origin of
+  `javascript:` is `null`.
+* **Take `base` from the configuration**, not from the `Host` header.
+* **For a fixed set of places, accept a name and not an address**: `next=orders`.
+* **Give the result a type** that only this function makes, and let `redirect` accept nothing else.
+
+Failure-mode check: **if `next` is a slash, a backslash and another host, where does the browser go?**
+
+The exact match that OAuth needs is `[R:an-oauth-client-uses-pkce-and-exact-redirects]`. The address in
+`Host` is `[R:a-forwarded-address-is-a-claim]`.
+
+## Before a server fetches an address from a user, check the address it connects to [R:a-server-checks-the-address-it-connects-to]
+
+> Written down from Commits gitea f69e15afe, 97078b96c, 9e84deb96; mattermost 5d787969c; cal.com ad791f8ea; better-auth e64ff720f, 9247cb852; casdoor 128e73b6, 5734a7ed; directus 3c7f0e799 -- read 2026-12-23.
+
+A webhook, a picture by address, a feed or an import makes your server a client. From where it stands it
+can reach `localhost`, the private network and the cloud's metadata service.
+
+A list of forbidden host names (`localhost`, `127.0.0.1`) let all of these reach the machine itself:
+
+```text
+http://localhost./            a dot at the end
+http://[::ffff:127.0.0.1]/    IPv4 written as IPv6
+http://[::]/                  the unspecified address
+http://localtest.me/          a public name that resolves to 127.0.0.1
+```
+
+* **Check the IP address at the moment of connecting**, in the resolver hook of the HTTP client: the
+  `lookup` option in Node, `Dialer.Control` in Go. A check before the request can get another answer from
+  DNS than the request does.
+* **Check a literal address as well.** Node does not call `lookup` for `http://127.0.0.1/`, so the hook alone
+  lets it through.
+* **Refuse by range, and in both families**: loopback, private, link-local, shared (100.64.0.0/10),
+  multicast and unspecified. Use a library type for it, such as `net.BlockList`, which also reads the
+  IPv4 address inside an IPv6 one.
+* **Check every redirect**, or follow none. A check that runs at each connection does it by itself.
+* **Where the partners are known, allow those and refuse the rest.** That list is short and stays true.
+* **Give this client nothing of yours**: no cookies, no internal headers, a short limit for time and size.
+* **Do not send the answer or the error back in full.** The difference between "refused" and "timed out"
+  is a map of your network.
+* **Put a firewall behind it.** A service that fetches for users needs no route to the metadata address.
+
+Failure-mode check: **if this name resolves to 127.0.0.1, or redirects there, which line refuses it?**
+
+Credentials on a redirect are `[R:a-credential-stays-with-its-origin]`. Limits are
+`[R:every-request-has-a-limit]`.
+
 ## A server that is told to stop stops accepting, finishes what it has, and gives up after a limit [R:a-server-finishes-what-it-accepted]
 
 ```rust
@@ -232,7 +376,7 @@ millisecond before the signal?**
 
 ## A shared cache keys on everything that shaped the answer, and never stores one that is personal [R:a-shared-cache-keys-on-all-that-shaped-the-answer]
 
-> Written down from Commits undici cb75bbb3, 26c42c25, 270a8639; django 6e365f8d01, c0b7e5e4e4; netty f4081c5e9; deno 74ddcdd4e -- two of them with CVE numbers -- read 2026-12-23.
+> Written down from Commits undici cb75bbb3, 26c42c25, 270a8639; django 6e365f8d01, c0b7e5e4e4; netty f4081c5e9; deno 74ddcdd4e -- two of them with CVE numbers -- read 2026-12-23; extended from commits hono 568c2ec; directus 9b82d1284; next.js 7bb8889792, read 2026-12-23.
 
 A cache answers the question "is this the same request?" with a key. Whatever changed the answer and is
 not in the key makes two different requests look the same.
@@ -244,9 +388,15 @@ Vary: Origin, Accept-Encoding         shared: these headers changed the answer
 
 * **Mark a personal answer `private` or `no-store`** at the place that knows who is signed in. Make it the
   default for every route behind a login.
+* **Do not count on the cache to see that a request was personal.** No cache keys on `Cookie` by itself.
+  With `max-age=60` and no `private`, nginx 1.28 and undici 8 gave Alice's page to Bob. For a request with
+  `Authorization`, nginx did the same, although RFC 9111 forbids it.
 * **Never store an answer that sets a cookie**, in a shared cache, whatever its other headers say.
 * **Name in `Vary` each request header that you read** to build the answer: `Origin`, `Accept-Language`,
   `Accept-Encoding`. Do it on every branch. Netty had left it out on one of three.
+* **Do not build a stored answer from a header that is not in the key.** One request with a false
+  `X-Forwarded-Host` then puts its link in everyone's page.
+* **In a server process, undici's cache of type `private` is shared** by all the users you fetch for.
 * **In a cache of your own, list the inputs and put each in the key**: method, host, path, query, user or
   tenant, language, version. A missing header and an empty one are two values.
 * **Join the parts so that they cannot run together.** `"a" + "bc"` and `"ab" + "c"` are one key. Use a
@@ -397,4 +547,4 @@ let app = routes
 Failure-mode check, for each route: **what is the most that one request may cost, and which line says
 so?**
 
-<!-- relearn:generated v0.1.0 sha256=b5feb46d1e4421bb590c5abad1bd76f91591818875b313d162c4f95329cd5366 rules=R:a-credential-stays-with-its-origin,R:a-cross-origin-grant-names-its-origins,R:a-forwarded-address-is-a-claim,R:a-get-changes-nothing,R:a-handler-stops-when-its-client-leaves,R:a-list-comes-in-pages,R:a-request-is-parsed-before-the-handler,R:a-retried-request-acts-once,R:a-server-finishes-what-it-accepted,R:a-shared-cache-keys-on-all-that-shaped-the-answer,R:a-signed-in-user-is-a-type,R:a-status-says-who-must-act,R:an-answer-is-not-the-database-row,R:an-error-answer-hides-the-cause,R:every-request-has-a-limit -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=0baaa7249ed24b631584e719aa3bb1625255aa58d4c35773de77dc0f5dd3fd06 rules=R:a-credential-stays-with-its-origin,R:a-cross-origin-grant-names-its-origins,R:a-forwarded-address-is-a-claim,R:a-get-changes-nothing,R:a-handler-stops-when-its-client-leaves,R:a-list-comes-in-pages,R:a-local-server-checks-host-and-origin,R:a-path-has-one-form-before-it-is-judged,R:a-request-is-parsed-before-the-handler,R:a-retried-request-acts-once,R:a-return-address-is-parsed-before-it-is-followed,R:a-server-checks-the-address-it-connects-to,R:a-server-finishes-what-it-accepted,R:a-shared-cache-keys-on-all-that-shaped-the-answer,R:a-signed-in-user-is-a-type,R:a-status-says-who-must-act,R:an-answer-is-not-the-database-row,R:an-error-answer-hides-the-cause,R:every-request-has-a-limit -- DO NOT EDIT; regenerate with `relearn build` -->

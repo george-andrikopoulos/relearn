@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A context is the first parameter of every call that can block, is never stored, and is honoured [R:a-context-is-passed-and-honoured]
 
+> Written down from Commits argo-cd 773bd3ecb; tailscale f29f127a; thanos 9b5f1fe5; containerd 0bc9f7b54, b550526cc; minio b1c849be -- read 2026-12-23, for what was added that day.
+
 A `context.Context` carries a deadline and a cancellation signal down a call chain. It works
 only if every function on the way passes it on and every blocking call watches it.
 
@@ -30,6 +32,10 @@ func (s *Store) Load(ctx context.Context, id UserID) (User, error) {
   `context.WithTimeout(context.WithoutCancel(ctx), cleanupLimit)`. containerd's garbage collector
   had the first half only. One call that never returned held its lock for four and a half hours
   (a9d5caf7f).
+* **Work that others will use does not take one caller's context.** That is a shared fetch, a cache fill, an
+  unlock, or a connection that lives on after the handler. When the first caller leaves, all the others
+  get `context canceled`. Argo CD cancelled a git fetch that several requests waited for, and minio could not
+  release a lock. Give such work `WithoutCancel` and a limit of its own.
 * **Never store a context in a struct** — the `context` package documentation says so — because
   a stored context outlives the call it described.
 * **Always call the cancel function**, usually by `defer cancel()`; `go vet`'s `lostcancel`
@@ -45,4 +51,4 @@ request built without one.
 Failure-mode check: **if the caller cancels now, which line in this call chain notices, and how
 soon?**
 
-<!-- relearn:generated v0.1.0 sha256=c91d81cadc50cef66046689c02233e838b39fe6e9181c7f47ce8dde972571df8 rules=R:a-context-is-passed-and-honoured -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=408373fe9cda1f988bdb554348b1810ea2db6cf03fa70515dabaf9c859395ca6 rules=R:a-context-is-passed-and-honoured -- DO NOT EDIT; regenerate with `relearn build` -->

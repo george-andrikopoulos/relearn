@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Comparing boxed numbers with == works until the value exceeds 127 [R:identity-is-not-equality-for-boxes]
 
+> Written down from Corrected 2026-12-23 on JDK 25, from the comparisons named here.
+
 `==` on a reference asks whether these are the same object. On a boxed number or a string
 that is almost never the question, and the language will not stop you asking it.
 
@@ -32,6 +34,8 @@ So:
 * **Use `equals`** — or `Objects.equals(a, b)`, which also handles a null on either side
   and is the right default at a boundary where either may be absent
   (`[R:null-is-not-a-value]`).
+* **Keep both sides one type.** `Objects.equals(1L, 1)` is false: a `Long` never equals an `Integer`. It
+  compiles without a word. Error Prone's `EqualsIncompatibleType` finds it.
 * **Use primitives where the value cannot be absent.** `int` rather than `Integer` removes
   the question entirely, along with the allocation and the possible
   `NullPointerException` on unboxing. A boxed type in a field or a signature should be
@@ -46,4 +50,4 @@ Failure-mode check, at every `==` between two references: **is this asking about
 If the answer is that it is asking whether the values are the same, it is the wrong
 operator and it will pass the tests.
 
-<!-- relearn:generated v0.1.0 sha256=9fc4ee7d866f1584c506b82712b65687296ebc31dbbd4562b42cf71a5a56d10a rules=R:identity-is-not-equality-for-boxes -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=3a842558105bfb31d98986ecad5684143c08ae393c049ed4bed28638897e6ec7 rules=R:identity-is-not-equality-for-boxes -- DO NOT EDIT; regenerate with `relearn build` -->

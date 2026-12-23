@@ -9,7 +9,7 @@ paths:
 
 ## What can be clicked is a button, a link or an input, never a div with a handler [R:a-control-is-a-native-element]
 
-> Written down from Commits govuk-frontend 904cbcd03; base-ui 01ba3f56, 63be369c -- read 2026-12-23, for what was added that day.
+> Written down from Commits govuk-frontend 904cbcd03; base-ui 01ba3f56, 63be369c -- read 2026-12-23, for what was added that day; extended from commits next.js 7d4d709587, 1a3f950777; react-router 97c02f1c; react-spectrum 3ee3fd8dd; directus a7c16ca97, read 2026-12-23.
 
 ```html
 <button type="button" class="quiet">Cancel</button>   <!-- does something here -->
@@ -21,6 +21,9 @@ look in high-contrast mode. `role="button"` brings only the announcement, which 
 
 * **A button acts and a link goes.** If it can be opened in a new tab, it is an `<a href>`. A link with no
   `href`, or with `href="#"`, is a button in disguise.
+* **A script that handles a link leaves the other clicks alone.** Return early if `ctrlKey`, `metaKey`,
+  `shiftKey` or `altKey` is set, if `button` is not 0, or if the link has a `target`. Otherwise Ctrl+click
+  opens no new tab. Next.js, React Router, React Spectrum and Directus each had to add a part of this.
 * **Write the type on every button.** Inside a form the default is `submit`, so "Cancel" saves.
 * **Use what the browser has**: `<details>` to unfold, `<dialog>` for a dialog, `<select>`, and
   `<input type="date">`. Each is hard to rebuild completely.
@@ -167,6 +170,34 @@ Failure-mode check: **if an attacker could add one tag to this page, what would 
 Failure-mode check, for one cell in the middle: **read alone, does it still say which row and column it
 belongs to?**
 
+## An id names one element, and every reference to it finds that element [R:an-id-names-one-element-that-exists]
+
+> Written down from Commits base-ui d6ffbb02e; radix primitives c5cb4274, 4fcd7a77, 63eab8e4, e6d30467; material-ui 0221d1785; govuk-frontend acdaa1f1b; gitea 4ea8f33ae; bootstrap b0cc69c62 -- read 2026-12-23.
+
+A reference by `id` is a pointer. HTML reports neither a second target nor a missing one.
+
+```html
+<label for="email">Work</label>    <input id="email">
+<label for="email">Private</label> <input id="email">   <!-- a click on "Private" goes to the first -->
+
+<input id="phone" aria-describedby="phone-error">        <!-- no such element: nothing is read out -->
+```
+
+* **Make the `id` from something unique**: the record's key, or the framework's own function, such as
+  `useId` in React. A component that writes `id="email"` can be used only once in a page.
+* **Render the reference and its target together.** When the error text goes away, the `aria-describedby`
+  goes too.
+* **Set `aria-controls` and `aria-labelledby` only while the target is in the page.** A closed dialog that is
+  not rendered has no `id` to point to. Radix and Base UI both had this one.
+* **Copying a template copies its `id`s.** Give each copy new ones.
+* **An `id` does not cross a shadow root.** Keep the label and the field on one side.
+* **Check it with a tool.** `html-validate` has `no-dup-id` and `no-missing-references`. axe has
+  `aria-valid-attr-value`, and it sees what a script has rendered.
+
+Failure-mode check: **if this component is in the page twice, whose label is it?**
+
+Names for fields are `[R:every-field-has-a-label]`.
+
 ## Every image has an alt text for its purpose, or an empty one, and states its size [R:an-image-says-what-it-is-for]
 
 ```html
@@ -301,4 +332,4 @@ With layers, the order in the first line decides, and the selector's weight coun
 
 Failure-mode check, for each new rule: **what must the next person write to override this?**
 
-<!-- relearn:generated v0.1.0 sha256=1ff7429321076c233df581bd6a595ecb6f7cbbe636367932122681fdab0d9487 rules=R:a-control-is-a-native-element,R:a-layout-holds-at-320-pixels,R:a-page-follows-the-readers-settings,R:a-page-starts-with-five-lines,R:a-page-states-what-it-may-load,R:a-table-holds-data-and-names-its-headers,R:an-image-says-what-it-is-for,R:colour-is-never-the-only-signal,R:every-field-has-a-label,R:focus-is-seen-and-comes-back,R:headings-and-landmarks-are-the-outline,R:specificity-stays-flat-with-layers -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=1bc77bd78d7463d34d2b396e79ce0afb0e72134756df8702a58c5a7975b1cd97 rules=R:a-control-is-a-native-element,R:a-layout-holds-at-320-pixels,R:a-page-follows-the-readers-settings,R:a-page-starts-with-five-lines,R:a-page-states-what-it-may-load,R:a-table-holds-data-and-names-its-headers,R:an-id-names-one-element-that-exists,R:an-image-says-what-it-is-for,R:colour-is-never-the-only-signal,R:every-field-has-a-label,R:focus-is-seen-and-comes-back,R:headings-and-landmarks-are-the-outline,R:specificity-stays-flat-with-layers -- DO NOT EDIT; regenerate with `relearn build` -->

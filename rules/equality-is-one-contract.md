@@ -5,6 +5,7 @@ error_class = "Overriding `equals` without `hashCode`, or deriving either from a
 home = { kind = "domain", name = "java" }
 created = "2026-09-19"
 origin = "codified"
+source = "Corrected 2026-12-23 on JDK 25, from commits lucene fadd63e0eb, pulsar f56ae72565"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-09-19 with the rest of the Java set. It earns a rule rather than a style note because the failure is silent in the specific way this corpus keeps naming: nothing throws, nothing logs, and the collection reports an answer that is wrong rather than an error that is right."
 +++
@@ -14,8 +15,10 @@ fields that cannot change while the object is reachable from a collection.
 
 The contract is mechanical: equal objects must have equal hash codes. Break it and a
 `HashMap` looks in the wrong bucket, so `get` returns null for a key it contains and
-`remove` cannot find an entry to remove -- a leak whose size grows with traffic. Nothing
-detects this. The collection is behaving exactly as specified; the specification was
+`remove` cannot find an entry to remove -- a leak whose size grows with traffic. At run time
+nothing detects this. The compiler can: `javac -Xlint:overrides` reports `equals` without
+`hashCode`, and `-Werror` makes it a stop.
+The collection is behaving exactly as specified; the specification was
 handed an object that lied.
 
 The mutable-key half is the one that survives review, because the class is correct when
@@ -26,6 +29,10 @@ immutable, or it is not used as a key.** A `record` gives you both halves genera
 the components and final fields by construction, which is why it is the default shape for
 a value type and why hand-writing these two methods should feel like a decision rather
 than boilerplate.
+
+**A record is only as good as its components.** Two records with equal `byte[]` components are not
+equal, because arrays compare by identity. A record with a list in it is lost from its set as soon
+as the list grows.
 
 Two more that follow from the same contract and are worth stating because each has its
 own way of going wrong:

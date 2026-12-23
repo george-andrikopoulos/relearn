@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A collection view is a window onto someone else's data [R:a-view-is-not-a-copy]
 
+> Written down from Corrected 2026-12-23 on JDK 25, from each factory method named here.
+
 Know whether you are holding data or a window onto data. The static type is `List<T>`
 either way and will never tell you.
 
@@ -25,6 +27,7 @@ of surprising:
   and the original still works, so it defends against the caller and not against you. It
   is not a defensive copy, which is why `[R:no-reference-to-internals-escapes]` reaches for
   `List.copyOf` instead.
+* **`List.copyOf(l)`** is the copy. It refuses a `null` element with a `NullPointerException`.
 * **`Stream.toList()`** is unmodifiable; **`collect(Collectors.toList())`** gives no such
   guarantee and may or may not be. Do not rely on either being mutable.
 
@@ -33,12 +36,13 @@ independent, the view when sharing is the intent and the lifetime is short. A vi
 in a field is the shape to look at hardest: it outlives the expression that made it, and
 the backing collection can change under it at any point afterwards.
 
-The same distinction governs iteration. Modifying a collection while iterating it throws
-`ConcurrentModificationException` even single-threaded, because the iterator is a view too
+The same distinction governs iteration. Modifying a collection while iterating it usually throws
+`ConcurrentModificationException` even single-threaded, because the iterator is a view too. Not
+always: remove the last but one element of an `ArrayList` and the loop ends early, without a word
 — use `removeIf`, or iterate a copy, or collect the removals and apply them after.
 
 Failure-mode check, for any collection received or returned: **if somebody writes to this,
 what else changes?** If you cannot answer without opening the factory method's Javadoc,
 copy it.
 
-<!-- relearn:generated v0.1.0 sha256=0e131d512c3f21a18ec3b09598a34b7fa249d5a472c86fa34fcd28e803c55d15 rules=R:a-view-is-not-a-copy -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=9391cc446cfb9c9c71067fb59ccb47b9d5d1bf2d903859268d7f263f2d46ac4c rules=R:a-view-is-not-a-copy -- DO NOT EDIT; regenerate with `relearn build` -->

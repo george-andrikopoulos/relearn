@@ -5,7 +5,7 @@ error_class = "Joining a parent to two child tables and summing one of them, so 
 home = { kind = "domain", name = "sql" }
 created = "2026-12-21"
 origin = "codified"
-source = "PostgreSQL 19 documentation, Table Expressions, Joined Tables -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21"
+source = "PostgreSQL 19 documentation, Table Expressions, Joined Tables -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0, 2026-12-23"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the SQL set. Reproduced: an order with items of 10 and 20 and two notes summed to 60, not 30."
 +++
@@ -22,6 +22,8 @@ LEFT JOIN (SELECT order_id, count(*)    AS notes FROM note GROUP BY order_id) n 
 
 * **Know how many rows each join gives per row on its left.** At most one: fine. Many, once: fine if that
   is what is being counted. Many, twice: wrong.
+* **In the second form an order with no items has a null total**, not 0. Say `coalesce(i.total, 0)`
+  (`[R:an-aggregate-over-nothing-is-null]`).
 * **`SELECT DISTINCT` and `sum(DISTINCT x)` are not repairs.** The second drops two items that honestly
   cost the same.
 * **To ask only whether a related row exists, use `EXISTS`**, which cannot multiply anything.

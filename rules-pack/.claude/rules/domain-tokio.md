@@ -7,6 +7,8 @@ paths:
 
 ## A future can be dropped at any await, so whatever must finish together never spans one [R:a-dropped-future-stops-at-its-await]
 
+> Written down from Commits neon 517a3d0d; helix 385a6b5a; jsonrpsee 5c65daf; qdrant 4fce0037f; sqlx f38c739f; moka 3cb2529 -- read 2026-12-23, for what was added that day.
+
 Cancelling in async Rust is dropping. `select!` drops the branches that lost, `timeout` drops what was
 too slow, and `abort` drops the task. The code stops at the `.await` it was waiting in: nothing after
 it runs, and only destructors do.
@@ -32,6 +34,11 @@ tokio::select! {
 * **Record what must be undone before the `.await` that does it.** If `Drop` undoes only what a
   counter or a flag says was done, and the code sets that flag after the reply, a future dropped in
   between undoes nothing.
+* **If one task works for a group, its end must not strand the group.** In neon the first caller took the whole
+  batch and was then cancelled, and the others waited for an answer that nobody was making. Give the batch
+  to a task of its own, or let `Drop` put the rest back.
+* **Test every stopping point**: poll a fresh future once, twice, three times and so on, drop it each time,
+  and check the state.
 * **A database transaction rolls back when dropped, if the driver recorded that it began.** sqlx for
   PostgreSQL raised its depth after the reply to `BEGIN`. A future dropped while it waited put a
   connection with an open transaction back in the pool (f1e94ec3, fixed in 0.9.1). Calls to other
@@ -140,7 +147,7 @@ Failure-mode check, for each lock: **can a caller of this type hold the guard wh
 
 ## A hand-written poll stores the waker of its latest call, and takes it back when the future is dropped [R:a-poll-keeps-the-latest-waker]
 
-> Written down from Commits quinn 933efede, cdd79406, 8fe66c31; hyper 743a3ba0; sqlx c0ec9c0b, ea37ec4a; tokio 471d65de -- read 2026-12-23.
+> Written down from Commits quinn 933efede, cdd79406, 8fe66c31; hyper 743a3ba0; sqlx c0ec9c0b, ea37ec4a; tokio 471d65de -- read 2026-12-23; extended from commits h2 4549c4f, 30998f2; wasmtime b6eef2233; polars ab2624867; qdrant 138ce731b; vector 308d2469b, read 2026-12-23.
 
 A future that returns `Pending` must have arranged for someone to wake it. The waker belongs to the
 task that polled last, and a future can move between tasks, so an earlier waker wakes the wrong one.
@@ -162,6 +169,11 @@ fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<()> {
 * **Replace the waker on every `Pending`.** `clone_from` skips the work when it is the same one.
 * **Check the condition and store the waker under one lock.** Between a check and a later store, the
   event can happen and wake nobody.
+* **The same holds for `Notify`.** Create `notified()` first, then check the condition, then wait.
+  `notify_waiters` wakes only the futures that exist already. In wasmtime a
+  reader of stdin waited for ever until both were put under one lock (b6eef2233).
+* **Where several sides wait, wake each of them.** h2 had three wakers for one stream, and a reset woke two
+  (30998f2).
 * **For each `Pending`, name what will wake it.** Return it only if an inner `poll` in this call
   returned `Pending`, or if you stored the waker. If you stop early with work left, call
   `cx.waker().wake_by_ref()` first.
@@ -395,4 +407,4 @@ An HTTP server's half of this is `[R:a-server-finishes-what-it-accepted]`.
 
 Failure-mode check: **if SIGTERM arrives while this line runs, what is lost?**
 
-<!-- relearn:generated v0.1.0 sha256=3139349bca30f611314f9833de916feb9be0eadf37910bbecc45ab74321640eb rules=R:a-dropped-future-stops-at-its-await,R:a-fan-out-has-a-limit,R:a-lagging-receiver-is-not-a-closed-one,R:a-lock-is-hidden-behind-sync-methods,R:a-poll-keeps-the-latest-waker,R:a-spawned-task-has-an-owner,R:a-spawned-task-loses-its-context,R:a-timer-in-a-select-loop-starts-again,R:an-interval-catches-up-in-a-burst,R:async-tests-run-on-paused-time,R:blocking-work-cannot-be-cancelled,R:every-outside-wait-has-a-deadline,R:shutdown-waits-for-what-was-started -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=eea510bb7cdca65a63302fa940c4d765bb01773ced3132403c0b510d85a59150 rules=R:a-dropped-future-stops-at-its-await,R:a-fan-out-has-a-limit,R:a-lagging-receiver-is-not-a-closed-one,R:a-lock-is-hidden-behind-sync-methods,R:a-poll-keeps-the-latest-waker,R:a-spawned-task-has-an-owner,R:a-spawned-task-loses-its-context,R:a-timer-in-a-select-loop-starts-again,R:an-interval-catches-up-in-a-burst,R:async-tests-run-on-paused-time,R:blocking-work-cannot-be-cancelled,R:every-outside-wait-has-a-deadline,R:shutdown-waits-for-what-was-started -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -10,8 +10,9 @@ alwaysApply: false
 
 > Written down from PyO3 user guide, Features (experimental-inspect), https://pyo3.rs/main/features.html -- read 2026-12-12.
 
-A type checker cannot read a shared library. Without a stub, every name in `mylib` has the type
-`Any`, and an `Any` turns checking off for everything that flows from it
+A type checker cannot read a shared library. Without a stub, mypy reports the import once
+(`import-untyped`), and pyright reports each name as unknown. The usual answer is to silence that, and
+then every name in `mylib` is `Any`, which turns checking off for everything that flows from it
 (`[R:a-type-hint-is-checked-or-it-is-a-comment]`). The Rust signatures are precise and the
 Python side receives none of that precision.
 
@@ -22,10 +23,12 @@ Python side receives none of that precision.
   `PyResult<T>` return is `T`, with the exceptions named in the docstring because Python's types
   do not carry them; a `#[pyclass(frozen)]`'s attributes are read-only properties.
 * **A hand-written stub is a second copy of the interface, and copies drift.** Hold it to the
-  module mechanically: `python -m mypy.stubtest mylib` imports the built module and reports
-  every stub entry that disagrees with what it actually exposes — run it in the gate after the
-  build. PyO3's `experimental-inspect` feature embeds introspection data from which the
-  `pyo3-introspection` crate can generate stubs; the guide calls it a first step, so treat a
+  module mechanically: `python -m mypy.stubtest mylib` imports the built module and reports a name
+  that is missing on either side and a parameter whose name or default differs. Run it in the gate after
+  the build. **It does not compare types**, because the module does not state them: a stub that said
+  `(s: int) -> list[str]` for a function from `str` to `u16` passed. Only a test that calls each function
+  with the types in its stub finds that. PyO3's `experimental-inspect` feature embeds introspection data
+  from which the `pyo3-introspection` crate can generate stubs; the guide calls it a first step, so treat a
   generated stub as a draft that `stubtest` still checks.
 * **Type-check the extension's Python tests strictly**, so the stubs are exercised by real
   calls as well as compared with the module.
@@ -33,4 +36,4 @@ Python side receives none of that precision.
 Failure-mode check: **if a Rust signature changes, what fails before a Python caller finds out
 at runtime?**
 
-<!-- relearn:generated v0.1.0 sha256=bab0345a6bdfe3a1a3c8730e1479de921a4f49a98b8fe060f273705181979aed rules=R:ship-type-stubs-with-the-extension -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=77ab61e3ac9ada2072f9d516e773a305c713e3b7f512e9e2cab67fced7115124 rules=R:ship-type-stubs-with-the-extension -- DO NOT EDIT; regenerate with `relearn build` -->

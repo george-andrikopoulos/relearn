@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A subprocess is run from an argument list, and its exit status is checked [R:subprocess-run-checks-its-exit]
 
+> Written down from Commits poetry e92de61e -- read 2026-12-23, for what was added that day.
+
 `subprocess.run` reports a failure by **returning**. Without `check=True` a non-zero exit
 status is a field on the result that nobody reads, and the program carries on with empty
 output as if the command had succeeded — the verdict lost in transit that
@@ -33,10 +35,12 @@ out = subprocess.run(cmd, check=True, capture_output=True,
   which is whichever interpreter `PATH` finds first; for any other tool, `shutil.which` makes
   the resolution explicit and testable.
 
-ruff's `PLW1510` (`subprocess.run` without `check`) and `S602`/`S603` (a shell, and untrusted
-input) hold the mechanical half.
+ruff's `PLW1510` (`subprocess.run` without `check`) and `S602`, `S604`, `S605` (a shell, `os.system`
+included) hold the mechanical half. `PLW1510` looks at `run` only: a `subprocess.call` or a `Popen.wait()`
+whose status nobody reads passes. Use `run` or `check_call`. `S603` reports every call whose arguments
+are not literals, so it marks a place to read, not a mistake.
 
 Failure-mode check, for every external command: **if this exits non-zero, which line notices —
 and what does a filename with a space do to it?**
 
-<!-- relearn:generated v0.1.0 sha256=c96408210211db028e02f6765c0e1379e744f33f8aa40ef2cfbde52575a023ca rules=R:subprocess-run-checks-its-exit -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=4b0643a6d857be2f6364368c45223a7cc35b60476e759ac2ae765d066f9f9745 rules=R:subprocess-run-checks-its-exit -- DO NOT EDIT; regenerate with `relearn build` -->

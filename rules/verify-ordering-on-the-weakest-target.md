@@ -6,7 +6,7 @@ home = { kind = "domain", name = "low-latency" }
 applies_to = ["rust", "java"]
 created = "2026-09-18"
 origin = "codified"
-source = "Commits crossbeam b66094e; mimalloc 5c2ca7d2, 98d2fcea, 1d7e5875; tokio d4fb4bb9 -- read 2026-12-23, for what was added that day"
+source = "Commits crossbeam b66094e; mimalloc 5c2ca7d2, 98d2fcea, 1d7e5875; tokio d4fb4bb9 -- read 2026-12-23, for what was added that day; extended from commits dpdk cd02f9c247; tokio-uring 13f7409, read 2026-12-23; loom 0.7.3 failed the relaxed form of the example and passed the release form, 2026-12-23"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-09-18 from the same review, and it is the rule that generalises furthest beyond the queue that prompted it. x86 gives release-acquire semantics to ordinary loads and stores at no cost, so on a developer workstation an incorrect ordering produces the correct answer every time it is run -- the defect is not rare there, it is absent there, and appears in full on the first weakly-ordered deployment target."
 +++
@@ -54,6 +54,9 @@ ready.store(true, Release);   // pairs with the Acquire load of `ready` in pop()
 * **Suspect every plain read of a flag that means "the pointer is ready"**, in debug and statistics code
   too. ThreadSanitizer found a missing release in crossbeam, and mimalloc repaired three such reads in
   one week, none of them on the fast path.
+* **A branch does not order two reads.** "Read the index, compare it, then read the data" lets the data be read
+  first on aarch64. The index needs an acquire. DPDK had this in its receive path (cd02f9c247), and the
+  repair adds no instruction on x86.
 * **Run the model checker or the race detector rather than the program.** Use `loom` in Rust,
   `jcstress` on the JVM, TSAN under the C++ model. These explore the orderings the hardware is
   permitted to produce, rather than the one it happened to produce.

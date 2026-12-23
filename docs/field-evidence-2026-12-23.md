@@ -2,7 +2,8 @@
 
 A dated snapshot. Most rules here were written from documentation. This is what happened when they were
 compared with bugs that real projects had to fix. The first pass covered Go, tokio, Rust and unsafe Rust. The
-second, later the same day, covered the other languages and went back to Go and Rust with more projects.
+second, later the same day, covered the other languages and went back to Go and Rust with more projects. The
+third ran the claims of the rules themselves, in every home.
 
 # First pass
 
@@ -146,7 +147,7 @@ says that it is for Rust and Go only, and moved from `global` to the new home `s
 | A handler that throws before the bookkeeping, Node 24 | the caller waits for ever |
 | Status of a function that ends in `if`, `echo` or a false test, bash 5.2 | 0, 0, and 1 |
 
-**Not run:** the Python rule (no Python on this machine), the power cut in the file rule, the login race, the
+**Not run in this pass:** the Python rule, the power cut in the file rule, the login race, the
 cache rule, and every addition to the eBPF, kernel-module, Java, pyo3 and IAM rules. Those rest on the commits.
 
 ## Rules that a real bug confirmed as they stand
@@ -178,3 +179,99 @@ cache rule, and every addition to the eBPF, kernel-module, Java, pyo3 and IAM ru
 - The search used words such as "deadlock" and "leak". A mistake that maintainers name otherwise was not found.
 - Popular projects fix what their users report. Mistakes that nobody notices are missing here too.
 - Whether any of these rules changes what a model writes has not been measured.
+
+# Third pass
+
+## What was done
+
+Seven reviews, each with some of the homes, did three things: they **ran** the claims in the rules, read more
+project histories, and looked for a stronger control for each rule. The compilers and servers that were missing were
+installed: Python 3.9 to 3.15 with and without the GIL, JDK 25, PostgreSQL, MySQL, SQLite, nginx, several
+shells, and virtual machines with kernels from 5.10 to 7.0. The controls are in
+`docs/control-proposals-2026-12-23.md`.
+
+## Corrections: claims that were wrong, out of date or incomplete
+
+These were found by running the claim. Almost all of them had been written from documentation.
+
+| Rule | It said | What happened |
+|---|---|---|
+| `a-bounds-check-is-on-the-register-it-guards` | put `barrier_var` after the check | six kernels refused the rule's own example when built for `-mcpu=v2`; with the barrier first, all accepted it |
+| `a-shared-bpf-counter-is-per-cpu-or-atomic` | per-CPU means no lost update | two programs on one CPU lost updates |
+| `a-user-pointer-is-copied-once-and-checked` | `make C=1` checks it | with a sparse that the tree rejects, the build checks nothing and exits 0 |
+| `a-bpf-record-is-defined-once` | nothing about a hole in the record; the reviewer expected the verifier to refuse it | it does up to 6.1; on 7.0 kernel address bytes reached user space |
+| `no-false-sharing-on-a-hot-line` | align to 64 bytes | 64 removes most of the cost on the machine tried; other libraries use 128, and so does the example now |
+| `a-credential-stays-with-its-origin` | good clients drop the credentials they know | on another port of the same host, Go, node-fetch and urllib send both |
+| `a-shared-cache-keys-on-all-that-shaped-the-answer` | nothing about `Cookie` | `max-age` alone gave one user's page to the next |
+| `the-gil-is-not-a-lock` | `counter += 1` loses updates | not on 3.10 to 3.15 with the GIL; it does on 3.9, on free-threaded builds, and with a call in the middle |
+| `a-coroutine-never-blocks-the-loop` | `-W error::RuntimeWarning` fails the test | it prints and exits 0 |
+| `a-datetime-carries-its-zone` | ruff finds each naive datetime | not from `fromisoformat`, `combine` or `replace(tzinfo=None)` |
+| `open-names-its-encoding` | ruff's PLW1514 finds it | only with `preview = true` |
+| `async-all-the-way` | a nested `block_on` deadlocks, and nothing reports a guard held across an await | tokio's panics; clippy reports the guard by default |
+| `an-http-call-has-a-timeout-and-closes-its-body` | read the body to the end to reuse the connection | on Go 1.27 `Close` reads up to 256 KB itself |
+| `every-error-is-checked-and-wrapped` | errcheck reports `_ = f.Close()` | only with `check-blank: true` |
+| `a-nil-pointer-in-an-interface-is-not-nil` | `nilness` is in go vet | it is not |
+| `publish-safely-or-not-at-all` | a field set before the thread starts is not published | `start()` publishes it |
+| `serializable-is-a-second-constructor` | no constructor runs | a record's does |
+| `profiler-samples-where-it-can-stop` | a counted loop is missing from the profile | not under the default collector; under Parallel and Serial it is |
+| `no-retry-loop-on-a-contended-path` | contention hardly moves the mean | at 16 threads the mean was 2396 ns against 319 |
+| `seal-the-alternatives` | each incomplete switch fails to compile | an old switch statement over an enum compiles |
+| `close-what-you-open` | an executor needs three calls to stop | it has had `close()` since JDK 19 |
+| `a-view-is-not-a-copy` | changing a list while walking it throws | not when the last but one element goes |
+| `errexit-is-off-inside-a-condition`, `a-piped-loop-runs-in-a-subshell` | one behaviour for all shells | dash and zsh differ |
+| `a-foreign-key-is-checked-only-if-switched-on` | other databases always enforce them | MySQL and PostgreSQL can switch it off as well |
+| `an-index-is-used-only-if-the-plan-says-so` | an index on (a, b) does not serve b alone | it can, when a has few values |
+
+More than these were found. The smaller ones are in the history of the rules. **Two additions from the
+second pass were wrong too**: the Go example in `a-wait-is-capped-before-it-grows` overflowed near the largest value, and
+`signal-needs-a-consequence` made a false claim about a lint. Both were corrected before they were published.
+
+## New rules
+
+A rule needed the same mistake, fixed in at least three projects. The commits are in each rule's `source`.
+
+- **ebpf** (1): `a-per-cpu-buffer-has-one-user-at-a-time`.
+- **go** (4): `a-loop-that-ends-is-asked-why`, `a-second-try-needs-a-new-body`,
+  `a-wrapped-writer-keeps-its-abilities`, `an-error-answer-ends-the-handler`.
+- **html** (1): `an-id-names-one-element-that-exists`.
+- **http-api** (4): `a-local-server-checks-host-and-origin`, `a-path-has-one-form-before-it-is-judged`,
+  `a-return-address-is-parsed-before-it-is-followed`, `a-server-checks-the-address-it-connects-to`.
+- **iam** (3): `a-secret-is-compared-in-constant-time`, `a-sign-in-starts-a-new-session`,
+  `an-email-address-is-not-an-identity`.
+- **input-output** (2): `a-hash-map-has-no-order`, `nested-input-has-a-depth-limit`.
+- **java** (6): `a-case-change-names-its-locale`, `a-map-function-leaves-the-map-alone`,
+  `a-permit-is-given-back-once-on-every-path`, `a-repeating-task-catches-its-own-errors`,
+  `an-interrupt-is-passed-on`, `elapsed-time-is-a-nanotime-difference`.
+- **javascript** (1): `a-key-press-may-belong-to-the-input-method`.
+- **python** (6): `a-cached-method-keeps-its-instance`, `a-forked-child-has-locks-and-no-threads`,
+  `a-kept-exception-keeps-its-frames`, `a-string-is-a-list-of-letters`, `an-exception-survives-pickling`,
+  `close-an-async-generator-with-aclosing`.
+- **rust** (7): `a-canonical-path-is-for-comparing`, `a-closed-pipe-is-a-normal-end`,
+  `a-macro-names-its-paths-in-full`, `a-path-is-not-a-string`, `a-refcell-borrow-ends-before-other-code-runs`,
+  `an-unsigned-subtraction-checks-first`, `each-feature-builds-alone`.
+- **shell** (7): `a-lock-is-taken-in-one-step`, `a-sourced-file-runs-in-the-callers-shell`,
+  `a-temporary-path-is-private`, `a-tools-output-depends-on-the-locale`, `a-value-in-a-pattern-is-a-pattern`,
+  `a-value-is-printed-with-printf`, `curl-calls-an-error-page-a-success`.
+- **sql** (3): `a-statement-has-a-limit-on-its-parameters`, `postgres-text-refuses-the-nul`,
+  `rows-are-locked-in-one-order`.
+- **unsafe-rust** (1): `a-callers-code-can-panic-half-way`.
+
+`a-kept-exception-keeps-its-frames` was drafted in the second pass and waited for a Python to run on.
+
+## Seen, and not drafted
+
+- A key for shared work that leaves out one of the options (moby, traefik). Two projects.
+- A returned borrow tied to the wrong owner (git2-rs, libbpf-rs, nix) became a bullet in
+  `a-reference-promises-more-than-a-pointer`, because the rule was there.
+
+## Limits of this pass
+
+- **No aarch64 machine.** Loom and Miri show the ordering mistakes; real hardware was not tried. The false-sharing
+  figures come from one AMD processor.
+- **The Rust claims ran on Windows only**, except for the unsafe and kernel ones.
+- **For most cited commits the title and the message were read, not the diff.** All but one of the hashes were
+  looked up in clones; the other belongs to Rattle.
+- **Not run:** a power cut, Celery's memory figure, a `cargo test` link failure on Linux, KUnit, seccomp for
+  the no-syscall rule, tokio-console, and the examples of `verify-the-abstraction-compiled-away`,
+  `errors-name-what-failed` and `module-visibility-is-deliberate`.
+- Whether any of these rules changes what a model writes has still not been measured.

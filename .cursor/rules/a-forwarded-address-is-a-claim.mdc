@@ -6,13 +6,16 @@ alwaysApply: false
 
 # Headers such as X-Forwarded-For are claims, believed only when your own proxy wrote them [R:a-forwarded-address-is-a-claim]
 
+> Written down from Commits hono 41adbf5 -- read 2026-12-23, for what was added that day.
+
 A header is text from whoever is at the other end. `X-Forwarded-For: 127.0.0.1` costs an attacker
 nothing, and defeats an allowlist that believes it.
 
 * **Trust it only if the connection itself comes from your proxy.** Compare the peer's address with a
   configured list, and ignore the header otherwise.
 * **Count from the right.** Each proxy appends the address that it saw, so with one trusted proxy the
-  last entry is true and everything before it is a claim. The first entry is the easiest to forge.
+  last entry is true and everything before it is a claim. The first entry is the easiest to forge. Hono
+  took the first one behind an AWS load balancer, which appends.
 * **Have the proxy overwrite the header, not append**, where it is the only one, and make sure that
   the service cannot be reached around it.
 * **Make the two different types**: `PeerAddr` from the socket, `ClientAddr` from a function that has
@@ -26,4 +29,4 @@ nothing, and defeats an allowlist that believes it.
 
 Failure-mode check, for each header read: **what happens if I send it myself with curl?**
 
-<!-- relearn:generated v0.1.0 sha256=69303043ec7f22238b0e1aec82369063949d0259be0943ca64eb13460a8385cd rules=R:a-forwarded-address-is-a-claim -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=550091936fcf3995074be518a9d3e872a31478fd0a2b4564cc224cac63cf4a7d rules=R:a-forwarded-address-is-a-claim -- DO NOT EDIT; regenerate with `relearn build` -->

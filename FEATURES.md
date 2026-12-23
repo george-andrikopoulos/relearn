@@ -1186,7 +1186,11 @@ A second pass the same day read 128 more projects across the other homes. `rules
 rules, each fixed in at least three projects, and seventeen extended, each naming its commit. What was run
 and what was only read is listed in the same document.
 
-**Enforced by:** `relearn check` (346 validated) + `tests/house_form.rs` + `tests/corpus.rs` +
+A third pass ran the claims of the rules in every home. `rules/` grew 346 → 392: 46 new rules, and 100 rules
+edited, of which over 40 claims were wrong, out of date or incomplete. A stronger control for each rule is
+proposed in `docs/control-proposals-2026-12-23.md`; no status has changed.
+
+**Enforced by:** `relearn check` (392 validated) + `tests/house_form.rs` + `tests/corpus.rs` +
 `tests/pack_counts.rs` + `relearn verify` on every output root.
 
 **Not enforced:** that a cited commit says what the rule reports, and that a rule prevents the bug it

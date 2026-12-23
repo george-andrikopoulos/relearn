@@ -1,0 +1,39 @@
+---
+description: Judge the path that the router will use, not the text that arrived (Deciding access on the raw path or on another decoding of it than the router uses, so that an encoded letter, a double slash or a capital reaches the handler without the check)
+globs: 
+alwaysApply: false
+---
+
+# Judge the path that the router will use, not the text that arrived [R:a-path-has-one-form-before-it-is-judged]
+
+> Written down from Commits caddy 4ec5a5c3, 7bf1b905; astro bf9e6f9c1, 492e95f87, f38dec76a; vault e1c728322; consul d9206fc7e, 17874a546; keycloak 725d8aec32, 372cbab5c3; authelia 664d65d7f; vite 813ddd615; fasthttp 634ef44; authentik a751bc2b9 -- read 2026-12-23.
+
+One path has many spellings. If the check reads one and the router another, the difference is a way in.
+
+```js
+app.use((req, res, next) => (req.path.startsWith("/admin") ? requireAdmin(req, res, next) : next()));
+app.get("/admin", handler);          // Express 5: GET /ADMIN is routed here, without the check
+
+app.get("/admin", requireAdmin, handler);   // the check belongs to the route, and cannot miss it
+```
+
+Fastify 5 is exact about capitals and decodes the path: a check on `req.url` let `/%61dmin` pass.
+
+* **Attach the check to the route**, or to the router that holds the protected ones. Then the matched
+  route decides, and no text is compared.
+* **Where one check must see all requests, ask the framework for the matched route**, such as
+  `request.routeOptions.url` in Fastify, and refuse a request that matched none.
+* **Bring the path to one form once, and pass that form on**: decode one time, resolve `.` and `..`, join
+  double slashes. Decoding again further in gives `%252e` a second chance.
+* **Refuse what has no good reason**: an encoded slash, a backslash, a zero byte, a path that still
+  contains `..`.
+* **A proxy and the service behind it are two readers.** A rule in the proxy for `/admin` protects only
+  the spellings that the proxy knows, so the service checks again.
+* **A file path is resolved and then compared** with the root that it must stay in, after links.
+* **Test each rule with the other spellings**: `/ADMIN`, `/%61dmin`, `//admin`, `/x/../admin`, `/admin/`.
+
+Failure-mode check: **do the check and the router read the same value, or two spellings of it?**
+
+The same for a user name is in `[R:authorization-is-per-object-and-fails-closed]`.
+
+<!-- relearn:generated v0.1.0 sha256=d76701c52be59ff7f1c4d80dec81cd8096bd3774d22ea909e8dad9d4f727ea79 rules=R:a-path-has-one-form-before-it-is-judged -- DO NOT EDIT; regenerate with `relearn build` -->

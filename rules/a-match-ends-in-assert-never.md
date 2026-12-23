@@ -34,7 +34,8 @@ type-checks. Add a member to `Activation` and every `match` that does not handle
 Java's sealed switch give (`[R:seal-the-alternatives]`). At runtime it raises, so a value that
 slips past the checker fails loudly instead of taking an arbitrary branch; it is a function
 call, not an `assert` statement, so `-O` does not remove it. Pyright can also report a
-non-exhaustive `match` directly, with `reportMatchNotExhaustive`.
+non-exhaustive `match` directly, with `reportMatchNotExhaustive`, and mypy with
+`enable_error_code = ["exhaustive-match"]`. Neither is on under `mypy --strict` or in pyright's default.
 
 * **`Enum` for states the program owns; `Literal["a", "b"]` for a closed set of strings at a
   boundary** — a JSON field, a CLI choice — which narrows the same way and costs nothing at

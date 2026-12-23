@@ -1,0 +1,40 @@
++++
+tag = "R:a-wrapped-writer-keeps-its-abilities"
+title = "Give a wrapped ResponseWriter an Unwrap method"
+error_class = "Wrapping http.ResponseWriter to log or count, so that the wrapper hides Flush, Hijack and the deadlines of the writer inside, and streaming or a WebSocket stops working behind that middleware"
+home = { kind = "domain", name = "go" }
+created = "2026-12-23"
+origin = "codified"
+source = "Commits traefik 98720726; tailscale 523b626a; gin d75fcd4; mattermost 07d63e7f8 -- read 2026-12-23"
+status = { kind = "active" }
+incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Four projects had fixed it. In traefik flush, hijack and the deadlines were all broken behind a wrapper."
++++
+
+An embedded interface passes on only its own methods. `http.ResponseWriter` has three, and `Flush` and
+`Hijack` are not among them.
+
+```go
+type recorder struct {
+    http.ResponseWriter
+    code int
+}
+func (r *recorder) WriteHeader(code int) { r.code = code; r.ResponseWriter.WriteHeader(code) }
+func (r *recorder) Unwrap() http.ResponseWriter { return r.ResponseWriter }   // this line
+
+err := http.NewResponseController(w).Flush()   // not: w.(http.Flusher)
+```
+
+On Go 1.27.5 the server's own writer was an `http.Flusher`, and the wrapper was not. The controller returned
+`feature not supported` without `Unwrap`, and worked with it.
+
+* **Write `Unwrap` in every wrapper.** `http.ResponseController` follows it to the writer that can do the work.
+* **Call the controller in the handler, and check its error.** A type assertion does not look through
+  `Unwrap`: it gave `false` for both wrappers.
+* **Add a real `Flush` only where an older library asserts for it.** Do not claim a method that the inner
+  writer does not have: a caller that sees it will use it.
+* **Start `code` at 200.** A handler that only writes never calls `WriteHeader` on the wrapper, and the log
+  then shows 0.
+* **Test the whole chain**: send one flushed line through the real middleware, and read it before the handler
+  ends.
+
+Failure-mode check, for each wrapper: **what could the inner value do that this one cannot?**

@@ -5,6 +5,7 @@ error_class = "Treating the number that a system call returns as the count of wh
 home = { kind = "domain", name = "unsafe-rust" }
 created = "2026-12-21"
 origin = "codified"
+source = "Commits rust-openssl 1d109020, 5af6895c; rustix c9ad9d3 -- read 2026-12-23, for what was added that day"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the unsafe Rust set. On Windows 11 `GetSystemDirectoryW` asked for 20 characters and then reported 19 written; with a buffer of 3 it returned 20 again, which as a length would read far beyond the buffer."
 +++
@@ -29,6 +30,9 @@ loop {
   it wrote.
 * **Slice with bounds checks**, `&buffer[..n]`, and never with `get_unchecked` or `from_raw_parts` on a
   number from outside. A wrong length is then a panic and not a leak of memory.
+* **A length that a callback returns is also from outside**, even if the callback is safe Rust. rust-openssl
+  passed it on to C, which read past the buffer and sent the bytes to the peer. Compare it with the length of
+  the slice you handed out.
 * **Convert lengths with `try_from`**, and compute sizes with `checked_mul`.
 * **Give the pair to one function**: a slice in the signature makes a pointer with the wrong length
   impossible to pass.

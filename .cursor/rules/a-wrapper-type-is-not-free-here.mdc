@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A wrapper type costs an object until escape analysis removes it [R:a-wrapper-type-is-not-free-here]
 
+> Written down from Corrected 2026-12-23 on JDK 25, from an allocation count of five shapes.
+
 Give domain concepts their own types here too — an `OrderId` that cannot be passed where
 an `AccountId` belongs is worth as much in Java as anywhere. But do not carry over the
 *cost* argument with the *design* argument, because only one of them travels.
@@ -26,9 +28,12 @@ So the discipline splits by where the value lives:
   anyway.
 * **Inside a hot loop, in a large array, or in a per-message structure**, measure before
   assuming the wrapper vanished. This is `[R:verify-the-abstraction-compiled-away]`
-  arriving in a language where the optimiser's decision is dynamic: `-XX:+PrintInlining`,
-  a JFR allocation profile, or an escape-analysis dump says what actually happened, and
-  the answer can differ between runs of the same binary.
+  arriving in a language where the optimiser's decision is dynamic. Ask
+  `ThreadMXBean.getCurrentThreadAllocatedBytes()` before and after, or a JFR allocation profile, and
+  `-XX:+UnlockDiagnosticVMOptions -XX:+PrintInlining` for the reason. The escape-analysis printout
+  exists only in a debug build of the JVM. The answer can differ between runs of the same binary.
+  On JDK 25 a wrapper used and dropped cost 0 bytes, one stored in a field 24, and one in an
+  `OrderId[]` 28 against 8 in a `long[]`.
 * **Where it does not vanish and the budget is real**, keep the primitive and put the
   safety somewhere that costs nothing — a named parameter, a builder, a static factory
   whose signature cannot be called wrongly.
@@ -42,4 +47,4 @@ Failure-mode check, before wrapping a primitive on a path with a budget: **does 
 object still exist after the JIT has finished, and what told me?** "It is just a wrapper"
 is the Rust answer, and it is the one that does not transfer.
 
-<!-- relearn:generated v0.1.0 sha256=3f2ef1b19870f6af21a0fe6522aedc15d1f542131aa0e23e51ca96284f31567d rules=R:a-wrapper-type-is-not-free-here -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=c19c30b464b4471b236537fe279c4f09d1c665f23d9bc19716f55fd1bb2afc54 rules=R:a-wrapper-type-is-not-free-here -- DO NOT EDIT; regenerate with `relearn build` -->

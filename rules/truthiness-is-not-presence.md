@@ -5,6 +5,7 @@ error_class = "Writing `if x:`, `if not x:` or `x or default` to mean 'was a val
 home = { kind = "domain", name = "python" }
 created = "2026-12-12"
 origin = "codified"
+source = "Commits celery 1ea3d4f6; poetry 1c61afe3, e6f1ded9; redis-py 5294559; airflow 37ab48778c; pandas 52f50f0578 -- read 2026-12-23, for what was added that day"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Python set. It is the Python form of the sentinel problem the global layer already names: the language gives every value a truth value, so every falsy value is available as an accidental sentinel for absent, and the code that relies on it rarely checks whether zero was legitimate."
 +++
@@ -26,9 +27,15 @@ def ship(qty: int | None = None) -> None:
 * **`x or default` is a falsiness fallback, not a `None` fallback.** Write
   `default if x is None else x`.
 
+Settings suffer most, because zero and `False` are what a careful user writes. Celery polled for ever on
+`timeout=0`, Poetry ignored `verify=False`, Airflow ignored `retries=0`, and redis-py dropped a search
+radius of zero. No linter finds this. A property test does: for every value of the type, what the caller gave
+is what is used.
+
 `is` compares identity. Use it for singletons — `None`, `Ellipsis`, `NotImplemented` — and
-for enum members, and for nothing else. `x is 256` is true on CPython and `x is 257` may not
-be, because small integers are cached; string identity depends on interning. The answer
+for enum members, and for nothing else. `x is 256` is true on CPython and `x is 257` was
+false up to 3.14 and true on 3.15, because small integers are cached and the
+cache grew; string identity depends on interning. The answer
 changes with the value and the implementation, which is the worst kind of correct in
 testing — `[R:identity-is-not-equality-for-boxes]` is the same hazard in Java. ruff's
 `F632` flags `is` against a literal, and the interpreter itself warns since 3.8.

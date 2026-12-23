@@ -5,6 +5,7 @@ error_class = "Turning a raw pointer into `&T` or `&mut T` for convenience when 
 home = { kind = "domain", name = "unsafe-rust" }
 created = "2026-12-21"
 origin = "codified"
+source = "Commits git2-rs 24344d7, 09269c6; libbpf-rs ac0ead9, c570d58; nix c98b13e -- read 2026-12-23, for what was added that day; the trybuild case run with rustc 1.100.1"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the unsafe Rust set. With Rust 1.96, a test that wrote through two `&mut` to one byte passed in a normal run, and Miri reported undefined behaviour in it."
 +++
@@ -31,6 +32,11 @@ relies on all of this, whether or not you read anything.
 * **A slice needs a valid pointer even when it is empty.** `slice::from_raw_parts(null(), 0)` is
   undefined behaviour, and C often passes exactly that, so test for null first.
 * **A lifetime made from a raw pointer is invented.** Tie it to something real in the signature, or the
-  compiler accepts any.
+  compiler accepts any. `fn name<'a>(&self) -> &'a CStr` hands out a `'static` string from a value about to be
+  dropped. Three binding crates had shipped this; the repair is `&self -> &CStr`.
+* **Tie it to the value that can free the memory, not to a longer one.** In libbpf-rs the name was tied to the
+  object. Another method on the map could free it first (c570d58).
+* **Hold that with a test that must not compile.** Write the wrong use in a file for `trybuild`, and expect
+  `E0597`. No lint reports an invented lifetime.
 
 Failure-mode check, for each `&*pointer`: **who else can write here while this reference lives?**

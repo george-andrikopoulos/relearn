@@ -5,7 +5,7 @@ error_class = "Meeting the error that a value is lost by adding `Drop` to everyt
 home = { kind = "domain", name = "rattle" }
 created = "2026-12-21"
 origin = "codified"
-source = "anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), rattle/docs/GUIDE.md (Types are linear unless they implement Drop) and rattle/docs/REFERENCE.md (A type is linear unless it has Drop) -- read 2026-12-21"
+source = "anthropics/rattle at commit 3237c14 (Initial release, 2026-12-17), rattle/docs/GUIDE.md (Types are linear unless they implement Drop) and rattle/docs/REFERENCE.md (A type is linear unless it has Drop) -- read 2026-12-21; corrected from a run of the compiler at that commit, still the newest, 2026-12-23"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the Rattle set, four days after the language was released. Rust's default is the reverse, so Rust habit meets this error early, and the quickest repair for each instance is the same derive whether or not it is right."
 +++
@@ -22,7 +22,8 @@ be consumed exactly once.
 * **Bound what generic code drops**: `T: Drop`, `impl Fn(u8) + Drop`, `Box<dyn Shape + Drop>`.
 * **Consume by naming every field** in a pattern. Every arm of a `match` must take the linear part,
   an impossible arm included: `Some(_rest) => unreachable!()`, not `Some(_)`.
-* **Take linear items with `while let`**; a `for` loop drops its iterator.
+* **Take linear items with `while let`**; a `for` loop drops its iterator. The emptied collection is linear
+  too: end with `xs.destroy_empty()`, or take it as `&mut`. Without that the function is refused.
 * **A linear value cannot live across an `await`**, because the future may be dropped there.
 * **A type with a linear field cannot be `Drop`**, so the choice propagates outward. Decide it at
   the innermost type.

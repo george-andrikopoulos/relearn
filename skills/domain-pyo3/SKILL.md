@@ -71,6 +71,10 @@ fn parse_port(s: &str) -> PyResult<u16> {
   error path and hides it; fix the code that panicked. And if the profile sets
   `panic = "abort"`, there is no `PanicException` at all: the interpreter process dies.
 
+* **Let clippy hold it in the binding crate**: deny `unwrap_used`, `expect_used`, `panic`,
+  `indexing_slicing` and `arithmetic_side_effects`. A panic inside a crate you call stays possible. A
+  property test that passes arbitrary values and catches only `Exception` finds that one.
+
 Failure-mode check, for every exposed function: **which argument values make this panic, and
 what does a Python `except Exception` around the call see?**
 
@@ -84,7 +88,8 @@ Python can hold any number of references to a `#[pyclass]` instance, so PyO3 can
 exclusivity at compile time. It checks borrows at runtime, "using a scheme very similar to
 `std::cell::RefCell<T>`": a `&mut self` method holds an exclusive borrow for its duration, and
 any other borrow of the same object meanwhile fails. Python sees
-`RuntimeError: Already borrowed`; on some paths PyO3 panics instead.
+`RuntimeError: Already mutably borrowed` when it reads, and `Already borrowed` when it calls another
+`&mut self` method; on some paths PyO3 panics instead.
 
 ```rust
 #[pymethods]
@@ -92,7 +97,7 @@ impl Pipeline {
     fn run(&mut self, py: Python<'_>, on_step: Py<PyAny>) -> PyResult<()> {
         for step in &mut self.steps {
             step.advance();
-            on_step.call0(py)?;   // the callback reads pipeline.status: Already borrowed
+            on_step.call0(py)?;   // callback reads pipeline.status: Already mutably borrowed
         }
         Ok(())
     }
@@ -112,7 +117,8 @@ impl Pipeline {
 * **Free-threaded Python makes the conflict reachable from plain threads.** PyO3's
   free-threading guide warns of more opportunities to trigger these errors without a GIL; since
   0.23 a `#[pyclass]` must be `Sync`, and a mutable one shared across threads needs explicit
-  locking.
+  locking. Four threads that called one short `&mut self` method 800,000 times got no error on 3.14, and
+  31,889 on 3.14t. With the GIL it still happens if the method detaches while it holds the borrow.
 
 Failure-mode check, for every `&mut self` method and `PyRefMut`: **what Python code can run
 while this borrow is held, and can that code reach this object?**
@@ -272,7 +278,12 @@ The interpreter is a lock in a lock hierarchy, and the remedy is ordering:
   interpreter and the lock are then never held together, and the order question disappears.
 
 A free-threaded build removes the GIL but not attachment, and PyO3's free-threading guide gives
-the same tools for the same cycle.
+the same tools for the same cycle. There a wait inside the initialiser is harmless, and a garbage
+collection is not: it stops every attached thread first. On 3.14t two threads hung for ever in a
+`OnceLock` whose initialiser called `gc.collect()`.
+
+clippy holds this rule in the binding crate: list `std::sync::Mutex::lock`, `OnceLock::get_or_init` and
+`Once::call_once` under `disallowed-methods` in `clippy.toml`, and `LazyLock` under `disallowed-types`.
 
 Failure-mode check, for every lock or lazy initialiser reachable from an exposed function:
 **can the code holding it reach a Python call, and is anyone attached while waiting for it?**
@@ -282,9 +293,10 @@ Failure-mode check, for every lock or lazy initialiser reachable from an exposed
 > Written for the rust and python audiences.
 
 `[R:parse-dont-validate]` has its perimeter at the `#[pyfunction]` signature. PyO3 converts
-each argument with `FromPyObject` before the body runs and raises `TypeError` naming the
-argument when conversion fails, so a signature written in precise types is a parser the caller
-meets first. The body finishes the job by turning those values into domain types, once.
+each argument with `FromPyObject` before the body runs and raises `TypeError` when conversion fails,
+with the argument's name in the exception's notes (0.30: `while processing 'port'`),
+so a signature written in precise types is a parser the caller meets first. The body finishes the job by
+turning those values into domain types, once.
 
 ```rust
 #[pyfunction]
@@ -320,8 +332,9 @@ argument — and does the core crate depend on `pyo3`?**
 
 > Written down from PyO3 user guide, Features (experimental-inspect), https://pyo3.rs/main/features.html -- read 2026-12-12.
 
-A type checker cannot read a shared library. Without a stub, every name in `mylib` has the type
-`Any`, and an `Any` turns checking off for everything that flows from it
+A type checker cannot read a shared library. Without a stub, mypy reports the import once
+(`import-untyped`), and pyright reports each name as unknown. The usual answer is to silence that, and
+then every name in `mylib` is `Any`, which turns checking off for everything that flows from it
 (`[R:a-type-hint-is-checked-or-it-is-a-comment]`). The Rust signatures are precise and the
 Python side receives none of that precision.
 
@@ -332,10 +345,12 @@ Python side receives none of that precision.
   `PyResult<T>` return is `T`, with the exceptions named in the docstring because Python's types
   do not carry them; a `#[pyclass(frozen)]`'s attributes are read-only properties.
 * **A hand-written stub is a second copy of the interface, and copies drift.** Hold it to the
-  module mechanically: `python -m mypy.stubtest mylib` imports the built module and reports
-  every stub entry that disagrees with what it actually exposes — run it in the gate after the
-  build. PyO3's `experimental-inspect` feature embeds introspection data from which the
-  `pyo3-introspection` crate can generate stubs; the guide calls it a first step, so treat a
+  module mechanically: `python -m mypy.stubtest mylib` imports the built module and reports a name
+  that is missing on either side and a parameter whose name or default differs. Run it in the gate after
+  the build. **It does not compare types**, because the module does not state them: a stub that said
+  `(s: int) -> list[str]` for a function from `str` to `u16` passed. Only a test that calls each function
+  with the types in its stub finds that. PyO3's `experimental-inspect` feature embeds introspection data
+  from which the `pyo3-introspection` crate can generate stubs; the guide calls it a first step, so treat a
   generated stub as a draft that `stubtest` still checks.
 * **Type-check the extension's Python tests strictly**, so the stubs are exercised by real
   calls as well as compared with the module.
@@ -377,4 +392,4 @@ Python loads.
 Failure-mode check: **which line of PyO3-generated code did my tests execute — and did they
 import the module the way a user will?**
 
-<!-- relearn:generated v0.1.0 sha256=55d9d5706aa1c6ce84968f9a99327d25c0a6eb7f86097f377fedef33f0cc1a5c rules=R:a-boundary-crossing-is-not-free,R:a-panic-never-crosses-into-python,R:a-pyclass-borrow-is-checked-at-runtime,R:a-pyclass-holding-python-objects-traverses-them,R:a-rust-error-maps-to-a-python-exception-type,R:detach-from-the-interpreter-for-long-rust-work,R:never-block-on-a-rust-lock-while-attached,R:parse-python-input-at-the-pyo3-boundary,R:ship-type-stubs-with-the-extension,R:test-the-extension-through-python -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=8580895a3948a8c8236eb4003bb1d205ffc06bbb013cd91f9aee89539599cb43 rules=R:a-boundary-crossing-is-not-free,R:a-panic-never-crosses-into-python,R:a-pyclass-borrow-is-checked-at-runtime,R:a-pyclass-holding-python-objects-traverses-them,R:a-rust-error-maps-to-a-python-exception-type,R:detach-from-the-interpreter-for-long-rust-work,R:never-block-on-a-rust-lock-while-attached,R:parse-python-input-at-the-pyo3-boundary,R:ship-type-stubs-with-the-extension,R:test-the-extension-through-python -- DO NOT EDIT; regenerate with `relearn build` -->

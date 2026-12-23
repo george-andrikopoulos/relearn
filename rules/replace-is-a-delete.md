@@ -5,7 +5,7 @@ error_class = "Using SQLite's `INSERT OR REPLACE`, or MySQL's `REPLACE`, as an u
 home = { kind = "domain", name = "sql" }
 created = "2026-12-21"
 origin = "codified"
-source = "SQLite ON CONFLICT clause; SQLite UPSERT -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21"
+source = "SQLite ON CONFLICT clause; SQLite UPSERT -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on MySQL 9.7.4, 2026-12-23"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the SQL set. Reproduced on SQLite: replacing a parent row that had a note and one child left the note null and no child. `ON CONFLICT DO UPDATE` kept both."
 +++
@@ -18,6 +18,8 @@ ON CONFLICT (key) DO UPDATE SET value = excluded.value;
 * **Name the conflict target.** Then only that clash is an update, and a clash on any other unique column is
   still an error. `REPLACE` deletes every row it clashes with, so one insert
   can remove several.
+* **MySQL's `ON DUPLICATE KEY UPDATE` has no target.** A clash on any unique key updates that row, which may
+  not be the one you meant.
 * **Delete triggers do not run** for those deletes unless `recursive_triggers` is on, so an audit trigger
   misses them.
 * **`INSERT OR IGNORE` hides more than duplicates.** It also skips a row that breaks `NOT NULL` or `CHECK`.

@@ -41,5 +41,9 @@ fn parse_port(s: &str) -> PyResult<u16> {
   error path and hides it; fix the code that panicked. And if the profile sets
   `panic = "abort"`, there is no `PanicException` at all: the interpreter process dies.
 
+* **Let clippy hold it in the binding crate**: deny `unwrap_used`, `expect_used`, `panic`,
+  `indexing_slicing` and `arithmetic_side_effects`. A panic inside a crate you call stays possible. A
+  property test that passes arbitrary values and catches only `Exception` finds that one.
+
 Failure-mode check, for every exposed function: **which argument values make this panic, and
 what does a Python `except Exception` around the call see?**

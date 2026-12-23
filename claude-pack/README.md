@@ -11,24 +11,25 @@ claude-pack/
     ├── domain-project-files/SKILL.md             5 rules — the standing project documents
     ├── domain-disclosure/SKILL.md                5 rules — what may leave for a public audience
     ├── domain-shared-state/SKILL.md             6 rules — state that more than one thread, task, process or caller sees
-    ├── domain-rust/SKILL.md                     23 rules — the Rust type-driven discipline
+    ├── domain-input-output/SKILL.md             2 rules — what a program reads from others and writes for others
+    ├── domain-rust/SKILL.md                     30 rules — the Rust type-driven discipline
     ├── domain-tokio/SKILL.md                    13 rules — async Rust on tokio
-    ├── domain-http-api/SKILL.md                 15 rules — HTTP services, with axum for the examples
-    ├── domain-unsafe-rust/SKILL.md              12 rules — unsafe Rust, FFI and Windows calls
-    ├── domain-ebpf/SKILL.md                     14 rules — eBPF programs and their loaders
+    ├── domain-http-api/SKILL.md                 19 rules — HTTP services, with axum for the examples
+    ├── domain-unsafe-rust/SKILL.md              13 rules — unsafe Rust, FFI and Windows calls
+    ├── domain-ebpf/SKILL.md                     15 rules — eBPF programs and their loaders
     ├── domain-kernel-module/SKILL.md            14 rules — loadable Linux kernel modules
     ├── domain-low-latency/SKILL.md              15 rules — latency-sensitive systems work
-    ├── domain-java/SKILL.md                     13 rules — the Java language discipline
-    ├── domain-python/SKILL.md                   17 rules — the Python language discipline
+    ├── domain-java/SKILL.md                     19 rules — the Java language discipline
+    ├── domain-python/SKILL.md                   23 rules — the Python language discipline
     ├── domain-pyo3/SKILL.md                     10 rules — Rust extensions for Python (PyO3)
-    ├── domain-javascript/SKILL.md               27 rules — the JavaScript runtime discipline; TypeScript needs it too
+    ├── domain-javascript/SKILL.md               28 rules — the JavaScript runtime discipline; TypeScript needs it too
     ├── domain-typescript/SKILL.md                6 rules — the TypeScript type discipline
-    ├── domain-go/SKILL.md                       19 rules — the Go language discipline
+    ├── domain-go/SKILL.md                       23 rules — the Go language discipline
     ├── domain-rattle/SKILL.md                   17 rules — the Rattle language discipline
-    ├── domain-shell/SKILL.md                    19 rules — the shell scripting discipline
-    ├── domain-sql/SKILL.md                      18 rules — the SQL and migrations discipline
-    ├── domain-html/SKILL.md                     12 rules — HTML and CSS
-    ├── domain-iam/SKILL.md                      16 rules — identity and access management
+    ├── domain-shell/SKILL.md                    26 rules — the shell scripting discipline
+    ├── domain-sql/SKILL.md                      21 rules — the SQL and migrations discipline
+    ├── domain-html/SKILL.md                     13 rules — HTML and CSS
+    ├── domain-iam/SKILL.md                      19 rules — identity and access management
     ├── domain-agent-tooling/SKILL.md             1 rule  — building tools and tool loops for agents
     ├── domain-prose/SKILL.md                     7 rules — writing instructions and rules
     ├── project-relearn/SKILL.md                  3 rules — the relearn repository
@@ -121,9 +122,9 @@ two layers into one file, or split one across several. Create no other files.
 
 STEP 4 — Report each destination path and its line count, and confirm that no existing
 file was modified or replaced. Expected line counts: global 1215, domain-project-files 170,
-domain-disclosure 198, domain-shared-state 198, domain-rust 725, domain-tokio 398, domain-http-api 400, domain-unsafe-rust 325, domain-ebpf 470, domain-kernel-module 531, domain-html 302, domain-low-latency 855, domain-java 549,
-domain-python 621, domain-pyo3 380, domain-javascript 775, domain-typescript 207, domain-go 658, domain-rattle 496,
-domain-shell 484, domain-sql 406, domain-iam 492, domain-agent-tooling 39, domain-prose 163, project-relearn 79, project-stochos-lab 55,
+domain-disclosure 198, domain-shared-state 198, domain-input-output 70, domain-rust 966, domain-tokio 410, domain-http-api 550, domain-unsafe-rust 385, domain-ebpf 524, domain-kernel-module 551, domain-html 333, domain-low-latency 873, domain-java 828,
+domain-python 917, domain-pyo3 395, domain-javascript 825, domain-typescript 211, domain-go 834, domain-rattle 497,
+domain-shell 691, domain-sql 520, domain-iam 606, domain-agent-tooling 39, domain-prose 163, project-relearn 79, project-stochos-lab 55,
 project-design-architecture-tool 85.
 ```
 

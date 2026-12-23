@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Test a migration on a database that already has rows, from the version before [R:a-migration-is-tested-on-old-data]
 
-> Written down from SQLite ALTER TABLE, ADD COLUMN; relearn rule R:seeded-data-needs-a-migration -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21.
+> Written down from SQLite ALTER TABLE, ADD COLUMN; relearn rule R:seeded-data-needs-a-migration -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on MySQL 9.7.4, 2026-12-23.
 
 * **Keep a database file, or a dump, of each released version**, with awkward rows in it: nulls, duplicates,
   the longest text, a deleted parent. The test opens it with the new program and checks the **rows**, not
@@ -15,6 +15,8 @@ alwaysApply: false
 * **Adding a required column is three steps**: add it nullable or with a default that is true, fill it in,
   then require it. A default of 0 or an empty string that means "unknown" is a sentinel
   (`[R:no-sentinel-values]`).
+* **MySQL does not even refuse.** `ADD COLUMN x TEXT NOT NULL` on a table with rows fills in empty text, or 0
+  for a number, and reports success.
 * **Before a new unique index or check, query for the rows that break it**, and decide what happens to them
   in the migration, not in the error handler.
 * **New seed rows need a migration of their own**, and must not bring back what a user deleted.
@@ -24,4 +26,4 @@ alwaysApply: false
 
 Failure-mode check: **which databases has this migration been run on, and what was in them?**
 
-<!-- relearn:generated v0.1.0 sha256=809d2386412b90fc07941a4d1605998658afa7ca4546796b0cbc18bef2fa5984 rules=R:a-migration-is-tested-on-old-data -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=c029efbcc5475fdcd523dbb2474753b3c034f6bcc9d7e04d921f24a3212322f9 rules=R:a-migration-is-tested-on-old-data -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A struct `encoding/json` filled in is not a validated value: missing fields are zero, and unknown ones are ignored [R:decoded-json-is-not-validated]
 
+> Written down from Commits gvisor ed38782b2; VictoriaMetrics baa1c24b3; gitea a25081f38 -- read 2026-12-23, for what was added that day.
+
 `encoding/json` fills in whatever it recognises and leaves everything else alone. A nil error
 means the JSON parsed; it does not mean the value is complete or correct.
 
@@ -27,6 +29,11 @@ req, err := in.parse()               // required fields, ranges, domain types
 * **Numbers into `any` become `float64`**, which loses integers above 2^53
   (`[R:a-number-is-not-an-integer]`); use `dec.UseNumber()`, or decode into typed fields.
   Money never passes through a float (`[R:money-is-not-a-float]`).
+* **`omitempty` leaves out a real zero.** `0`, `false` and `""` vanish from the output, and the reader cannot
+  tell them from "not set". Use it only where zero means nothing, or on a pointer. `json:"omitempty"`
+  without the comma gives the field the name `omitempty`, and `go vet` does not object.
+* **`Decode` reads one value and stops.** `{"a":1}{"a":2}` is no error. Call `dec.Token()` after it and expect
+  `io.EOF`. Of two equal keys the last one wins, also with no error.
 * **Bound the input** with `io.LimitReader` or `http.MaxBytesReader`.
 * **Wire structs and domain types are separate**: the struct mirrors the JSON; a `parse` method
   turns it into types that cannot hold the invalid states
@@ -35,4 +42,4 @@ req, err := in.parse()               // required fields, ranges, domain types
 Failure-mode check, for every decoded input: **what does this code do with a request that omits
 a required field, or spells it wrong?**
 
-<!-- relearn:generated v0.1.0 sha256=0320f77842d4a2c9420b091a2c7fbd53ba7323771117eb6e783946b5b0b7431a rules=R:decoded-json-is-not-validated -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=6cb3381ce8012277e6dcea5e0c52a1e518a3b49775f719fbee5790d2e0785164 rules=R:decoded-json-is-not-validated -- DO NOT EDIT; regenerate with `relearn build` -->

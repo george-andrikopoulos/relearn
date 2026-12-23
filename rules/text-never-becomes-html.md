@@ -31,6 +31,8 @@ row.append(cell);
   as `\u003c`.
 * **Add a Content Security Policy** that refuses inline script. It is the second barrier, for the use
   that was missed.
+* **Better, let the browser refuse the string.** With the policy `require-trusted-types-for 'script'`,
+  `innerHTML`, `insertAdjacentHTML` and `document.write` throw a `TypeError` when they are given text.
 * **Check a message's sender.** A `message` handler compares `event.origin` with the one it expects
   before reading the data.
 

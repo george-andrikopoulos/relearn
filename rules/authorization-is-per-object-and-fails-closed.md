@@ -5,7 +5,7 @@ error_class = "Treating authentication as authorization -- checking that a calle
 home = { kind = "domain", name = "iam" }
 created = "2026-12-12"
 origin = "codified"
-source = "OWASP API Security Top 10 (2023), API1 Broken Object Level Authorization and API5 Broken Function Level Authorization; OWASP Authorization Cheat Sheet; extended from commits keycloak f2326fc9f4, 6619484c65, f115df863f; authentik 5a185bbb5; gitea a5a323ccc; authelia b8985b57b, b6d1d60ba, read 2026-12-23"
+source = "OWASP API Security Top 10 (2023), API1 Broken Object Level Authorization and API5 Broken Function Level Authorization; OWASP Authorization Cheat Sheet; extended from commits keycloak f2326fc9f4, 6619484c65, f115df863f; authentik 5a185bbb5; gitea a5a323ccc; authelia b8985b57b, b6d1d60ba, read 2026-12-23; extended from commits supabase auth b6878c2; next-auth d008b9b7, read 2026-12-23"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the IAM set. Broken object-level authorization heads the OWASP API list because it is invisible to the happy path: every test signs in as the owner of the object it fetches, so the missing check never fails a test."
 +++
@@ -30,6 +30,10 @@ and the default answer is no.
   claim: each one is a deny. Model the outcome as `Allow | Deny(reason)`, matched exhaustively --
   never a boolean that an exception path leaves `true`
   (`R:make-illegal-states-unrepresentable`).
+* **A token outlives a ban.** Look at the account's state as well as the signature, on each request or at
+  least at each refresh. Supabase Auth had answered banned users for as long as their token lived.
+* **An error object is not a user.** NextAuth returned one where a session was expected, and a check for
+  "something is there" let it pass.
 * **The caller's identity comes from the verified token** (`R:a-token-is-verified-not-decoded`),
   never from a request field. A `user_id` or `tenant_id` in the body is an input to check, not a
   principal.

@@ -19,8 +19,10 @@ JSON.parse('{"id": 9007199254740993}').id   // 9007199254740992: a different ID
 * **64-bit integers from outside are strings or `bigint`.** Ask the API or driver for string
   IDs (most can emit them), keep identifiers as branded strings
   (`[R:brand-a-domain-identifier]`), and use `bigint` where arithmetic on large integers is
-  genuine. `JSON.parse` has no bigint mode, so a field that may exceed 2^53 must arrive as a
-  string.
+  genuine.
+* **Where the sender will not change, read the digits.** The function you pass to `JSON.parse` gets the
+  original text as `context.source`, and `JSON.rawJSON` writes it back. It works in Node 24:
+  `JSON.parse(s, (k, v, c) => (k === "id" ? c.source : v))`. A plain `JSON.parse` has already rounded.
 * **Money is never a `number`**: `[R:money-is-not-a-float]` holds here with no exception —
   integer minor units within the safe range, or a decimal library.
 * **Strings become numbers through one function that refuses garbage.** `Number("")` and

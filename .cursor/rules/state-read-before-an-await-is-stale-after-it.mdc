@@ -18,7 +18,8 @@ async function pay(n) {
 ```
 
 * **Read, decide and write with no `await` between them.** `balance -= n` after the `await` is right.
-  `balance = balance - await cost()` is not: the left operand is read before the wait.
+  `balance = balance - await cost()` is not: the left operand is read before the wait. Nor is
+  `balance -= await cost()`, for the same reason. ESLint's `require-atomic-updates` reports both.
 * **Only the latest request may update the screen.** A search box that sends one request for each key
   shows whichever answer comes last. Abort the previous request, or compare a sequence number before
   using the answer.
@@ -37,4 +38,4 @@ const getConfig = () => (config ??= load().catch((e) => { config = undefined; th
 Failure-mode check, for each `await`: **which values read above it are used below it, and who could
 have changed them?**
 
-<!-- relearn:generated v0.1.0 sha256=fca8d86f2b6e1d64cb73497c63bab4f44ea8a89c15bd598fafe382227027e5bf rules=R:state-read-before-an-await-is-stale-after-it -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=288c0a760e727b11f921fa42fc001642d432344bb9207ef3cc37914498753633 rules=R:state-read-before-an-await-is-stale-after-it -- DO NOT EDIT; regenerate with `relearn build` -->

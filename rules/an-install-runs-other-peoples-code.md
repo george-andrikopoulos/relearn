@@ -15,15 +15,18 @@ own dependencies.
 * **CI and production run `npm ci`.** It installs exactly the lockfile and fails if `package.json`
   disagrees. Commit the lockfile, and read its diff: a one-line change can bring fifty packages.
 * **Turn install scripts off** with `ignore-scripts=true` in the project's `.npmrc`, and rebuild by name
-  the few that need theirs. It also stops your own `pre` and `post` scripts, so call those openly.
+  the few that need theirs. It also stops your own `pre` and `post` scripts, so call those openly. npm 12
+  blocks the scripts of dependencies by itself. npm 11 only warns, and with `strict-allow-scripts=true` it
+  refuses. Both read the list `allowScripts` in `package.json`.
 * **`npx NAME` fetches from the registry whatever has that name.** With TypeScript missing, `npx tsc`
-  offers a package called `tsc` that is not the compiler. Install the tool as a dev dependency and use
+  offers an old package called `tsc`, not the one you use. Install the tool as a dev dependency and use
   `npx --no-install`.
 * **Check the name before adding it.** A package that an assistant suggests may not exist, or someone
   may have registered the name because assistants suggest it. Open its page and repository first.
 * **Give the install step no secrets.** A publishing token or cloud key belongs only to the step that
   uses it (`[R:a-grant-is-derived-from-use]`).
 * **Wait some days before taking a new release.** Most hijacked versions are found and removed quickly.
+  `min-release-age=7` in `.npmrc` makes npm choose only versions that are at least seven days old.
 * **Price it first** (`[R:price-every-dependency]`): the runtime already has `fetch`, `crypto.randomUUID`,
   `structuredClone`, a test runner and argument parsing.
 

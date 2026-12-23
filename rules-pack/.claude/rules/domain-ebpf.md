@@ -9,7 +9,7 @@ paths:
 
 ## A bounds check counts only on the register the access uses [R:a-bounds-check-is-on-the-register-it-guards]
 
-> Written down from libbpf src/bpf_helpers.h, the comment on barrier_var, at master; Linux kernel documentation, BPF > eBPF verifier (register value tracking) -- read 2026-12-21. Not compiled or loaded on this machine.
+> Written down from libbpf src/bpf_helpers.h, the comment on barrier_var, at master; Linux kernel documentation, BPF > eBPF verifier (register value tracking) -- read 2026-12-21; compiled with clang 18 to 22 at -mcpu v2, v3 and v4 and loaded in virtual machines on kernels 5.10, 5.15, 6.1, 6.6, 6.12 and 7.0, 2026-12-23, which corrected the place of the barrier; extended from commits tetragon 7faff8272; falcosecurity/libs 00916225, read 2026-12-23.
 
 The verifier tracks bounds per register, not per C variable. The compiler is free to check one copy
 of a value and index with another, or to check the 32-bit value and index with its 64-bit
@@ -17,19 +17,25 @@ extension. The C is correct, but the verifier sees no bound on the register the 
 
 ```c
 __u32 i = e->slot;                /* from the event: unbounded */
+barrier_var(i);                   /* the compiler can no longer widen or split i after this */
 if (i >= MAX_SLOTS)
         return 0;
-barrier_var(i);                   /* the checked value is the one used below */
 struct slot *s = &slots[i];
 ```
 
 * **Check the bound immediately before the access, on the same variable.** Code between the two
   gives the compiler room to split them.
-* **Put `barrier_var(v)` between the check and the use** when the verifier still reports the
-  bound lost. It makes the compiler treat `v` as changed, so the check applies to the value used.
-* **Use a 64-bit type for an index.** Mixing widths is the case the libbpf comment names.
+* **Put `barrier_var(v)` before the check**, when the verifier still reports the bound lost. After the check
+  it does harm to a 32-bit value: the compiler must widen `v` again, and the two shifts that do so lose
+  the bound. With `-mcpu=v2`, the default of clang 18 and 19, all six kernels tried refused that form
+  (`unbounded memory access`). With the barrier first, all six accepted it.
+* **Use a 64-bit type for an index.** Mixing widths is the case the libbpf comment names. The barrier then
+  works in either place.
+* **Name `-mcpu` in the build.** The default is v3 from clang 20, and the same source gives other code.
 * **Mask with `& (N - 1)` where `N` is a power of two.** A mask bounds the value in the same
   instruction that produces it.
+* **Where the compiler drops your mask, write it in inline assembly**, on the line before the access. It had
+  proved the mask useless from facts the verifier does not have. Tetragon had to do this (7faff8272).
 * **Re-run the load after every clang upgrade**, because the same source can compile differently.
 
 Failure-mode check: **is the bounds check on the very register the access uses, or on a copy the
@@ -39,7 +45,7 @@ How to find which register lost its bound is `[R:a-verifier-rejection-is-read-at
 
 ## A BPF loader holds CAP_BPF and the one capability its program type needs, never root [R:a-bpf-loader-holds-cap-bpf-not-root]
 
-> Written down from Linux kernel kernel/bpf/syscall.c at master (bpf_token_capable checks for CAP_BPF, CAP_NET_ADMIN on networking program types, CAP_PERFMON on tracing types); include/uapi/linux/capability.h; LWN 965141, BPF token merged in the 6.9 merge window after the 6.8 attempt was reverted -- read 2026-12-21. The sysctl, the config and the capability numbers were read on this machine; no capability was granted.
+> Written down from Linux kernel kernel/bpf/syscall.c at master (bpf_token_capable checks for CAP_BPF, CAP_NET_ADMIN on networking program types, CAP_PERFMON on tracing types); include/uapi/linux/capability.h; LWN 965141, BPF token merged in the 6.9 merge window after the 6.8 attempt was reverted -- read 2026-12-21. The sysctl, the config and the capability numbers were read on this machine; no capability was granted; run as uid 1000 in virtual machines on kernels 6.1 and 7.0, 2026-12-23; extended from commits beyla 1d150a30, read 2026-12-23.
 
 Since 5.8, loading a BPF program needs `CAP_BPF`, plus `CAP_PERFMON` for tracing or `CAP_NET_ADMIN`
 for networking. Root grants those and everything else. A tracing program can read any kernel memory,
@@ -54,6 +60,9 @@ CapabilityBoundingSet=CAP_BPF CAP_PERFMON
 
 * **Grant `CAP_BPF` with `CAP_PERFMON` for tracing, or with `CAP_NET_ADMIN` for networking.** Grant
   neither `CAP_SYS_ADMIN` nor root.
+* **Give the loader read access to tracefs if it attaches to `tracepoint/...`.** The attach reads the event's
+  id from a file there, and the default is root only. `raw_tp`, `tp_btf`, fentry and kprobe attached
+  with the two capabilities alone.
 * **Treat that grant as read access to all kernel memory.** `bpf_probe_read_kernel` reads any
   address, so review the loader as you would a root process.
 * **Grant nothing to a container that it can use on the host.** BPF has no namespace: a program
@@ -128,7 +137,7 @@ The general form is `[R:verify-through-production-path]`, and the same argument 
 
 ## A record that crosses between a BPF program and user space is defined once, for both sides [R:a-bpf-record-is-defined-once]
 
-> Written down from aya-rs/aya-template at main: the {{project-name}}-common crate (#![no_std], #[repr(C)], unsafe impl aya::Pod behind the user feature) shared by the -ebpf and user crates -- read 2026-12-21. Not built: the BPF target needs bpf-linker, absent on this machine; extended from commits bcc d3b8def9, c2d8f9b4; tetragon d86c94244, read 2026-12-23.
+> Written down from aya-rs/aya-template at main: the {{project-name}}-common crate (#![no_std], #[repr(C)], unsafe impl aya::Pod behind the user feature) shared by the -ebpf and user crates -- read 2026-12-21. Not built: the BPF target needs bpf-linker, absent on this machine; extended from commits bcc d3b8def9, c2d8f9b4; tetragon d86c94244, read 2026-12-23; the padding claims run in virtual machines on kernels 5.10, 5.15, 6.1, 6.6, 6.12 and 7.0, 2026-12-23.
 
 The kernel hands user space a byte array, and nothing checks it against the struct the reader uses.
 Two copies of one struct can drift with no build error, and the reader then decodes garbage.
@@ -154,6 +163,9 @@ unsafe impl aya::Pod for ExecEvent {}
 * **Use fixed-width fields only.** A `long` is 64 bits in BPF and can be 32 bits in user space.
 * **Write padding as named fields, and zero them in the program.** A padding byte left unwritten
   sends kernel stack contents to user space.
+* **Do not wait for the verifier to find a hole.** Up to 6.1 it refused a record with unwritten padding
+  (`invalid indirect read from stack`). From 6.6 it accepts one from a privileged loader, and on 7.0 the
+  padding held bytes of a kernel address.
 * **Start with `struct ... val = {};` and read text with `bpf_probe_read_kernel_str`.** The plain helper
   copies the full length, past the end of a short string. Two bcc tools sent kernel pointers to user
   space this way, one for each reason.
@@ -314,7 +326,7 @@ That the load is tried on those kernels is `[R:a-bpf-program-loads-on-every-kern
 
 ## A kprobe attaches to a symbol the compiler chose, so prefer a tracepoint or fentry, and check the target [R:a-kprobe-names-a-symbol-the-compiler-chose]
 
-> Written down from Linux kernel documentation, Trace > Kernel Probes (Kprobes) and BPF > BPF Type Format (BTF); /proc/kallsyms and /sys/kernel/btf/vmlinux of the running kernel -- read and counted 2026-12-21. Nothing was attached.
+> Written down from Linux kernel documentation, Trace > Kernel Probes (Kprobes) and BPF > BPF Type Format (BTF); /proc/kallsyms and /sys/kernel/btf/vmlinux of the running kernel -- read and counted 2026-12-21. On kernel 6.1 in a virtual machine a kprobe on a bare name with only an .isra.0 form failed with No such file or directory, and one on the suffixed name attached, 2026-12-23.
 
 A kprobe names a symbol, and the compiler decides the symbols. It can rename a function with a
 `.isra.0` or `.constprop.0` suffix, inline it into some callers, or drop it. A tracepoint is placed
@@ -342,6 +354,45 @@ Failure-mode check: **if the compiler inlines this function into one more caller
 arriving, and what would tell you?**
 
 Its cost on a hot path is `[R:a-probe-runs-on-the-core-it-traces]`.
+
+## A per-CPU map keeps other CPUs out, and does not keep out another program on the same CPU [R:a-per-cpu-buffer-has-one-user-at-a-time]
+
+> Written down from Commits falcosecurity/libs 4bbd7852, a3b62311, c8036ab2; tetragon 75469da95, 3653256d4; tracee 35bd8c1b; opentelemetry-ebpf-profiler 83655bb; kernel/trace/bpf_trace.c in the 7.0 source -- read 2026-12-23. Reproduced the same day in virtual machines on kernels 6.1, 6.6, 6.12 and 7.0.0-56 with clang 21.1.8.
+
+A program too big for its 512-byte stack builds its event in a per-CPU map. That is safe from the other
+CPUs. A task switch or an interrupt can still start another program on this CPU, and it gets the same slot.
+
+```c
+struct buf *b = bpf_map_lookup_elem(&scratch, &zero);   /* PERCPU_ARRAY, shared by two programs */
+b->tid = tid;
+/* ... a long build; another program may run here ... */
+if (b->tid != tid)                                      /* it did: the record is now a mixture */
+        __sync_fetch_and_add(&torn, 1);
+```
+
+```text
+two fentry programs, four threads on one CPU, a build made long on purpose, kernel 7.0.0-56:
+default (lazy) preemption   10005 runs     41 records overwritten   1265 per-CPU increments lost
+preempt=full                 6682 runs    455 records overwritten   3272 per-CPU increments lost
+the same with one program: 0 overwritten, but 100405 runs skipped by the kernel's recursion guard
+```
+
+* **Give each program its own scratch map**, unless its hooks run with preemption off and no interrupt
+  uses the buffer. fentry, fexit and LSM programs stop only migration to another CPU. In the same test two
+  kprobes and two syscall raw tracepoints did not collide.
+* **Claim the buffer, and test the claim before you send.** Write an owner id first. If it changed, drop the
+  record and count it (`[R:a-dropped-event-is-counted]`). Falco does this.
+* **Take a free slot from a small pool, or key a hash map by thread, CPU and interrupt level**, when a
+  dropped event is not acceptable. The thread id alone is not enough: every idle task has pid 0.
+* **Claim with one atomic instruction.** A read followed by a write lets two programs take one slot.
+* **Use `__sync_fetch_and_add` on a per-CPU counter too**, if two programs or an interrupt add to it.
+* **Read `recursion_misses` in `bpftool prog show`.** The kernel does not start a tracing program that is
+  already running on this CPU. That event is lost, and no counter of yours sees it.
+
+Failure-mode check: **if this program stops half way and another one runs on this CPU, which bytes of its
+record are still its own?**
+
+A counter shared between CPUs is `[R:a-shared-bpf-counter-is-per-cpu-or-atomic]`.
 
 ## A tracing program runs on the core where its event fires, so an isolated core pays for it [R:a-probe-runs-on-the-core-it-traces]
 
@@ -378,7 +429,7 @@ path is already `[R:no-syscall-on-a-bounded-path]`. A probe makes it cost more.
 
 ## A counter that every CPU writes is per-CPU, or updated atomically [R:a-shared-bpf-counter-is-per-cpu-or-atomic]
 
-> Written down from Linux kernel documentation, BPF > BPF_MAP_TYPE_ARRAY and BPF_MAP_TYPE_PERCPU_ARRAY, Usage > Concurrency and Examples > Userspace -- read 2026-12-21. The CPU masks were read on this machine; nothing was loaded.
+> Written down from Linux kernel documentation, BPF > BPF_MAP_TYPE_ARRAY and BPF_MAP_TYPE_PERCPU_ARRAY, Usage > Concurrency and Examples > Userspace -- read 2026-12-21. The CPU masks were read on this machine; nothing was loaded; run in virtual machines on kernels 6.1 and 7.0, 2026-12-23: four threads made 4,000,000 plain increments and the count read 3,024,610 on 7.0; the atomic and the per-CPU form were exact.
 
 The same program runs on every CPU at once. A shared map value is one memory location, and `*n +=
 1` is a load and a store, so two CPUs that interleave lose an increment.
@@ -392,12 +443,15 @@ if (n)
 /* PERCPU_ARRAY: one slot per CPU, summed in user space */
 ```
 
-* **Count hot events in a per-CPU map.** Each CPU writes its own slot, so there is no lost update
-  and no line bouncing between cores.
+* **Count hot events in a per-CPU map.** Each CPU writes its own slot, so no other CPU can
+  lose an update of yours, and no line bounces between cores. Another program on the same CPU still can:
+  `[R:a-per-cpu-buffer-has-one-user-at-a-time]`.
 * **Use `__sync_fetch_and_add` for a shared value** that must stay a single number. Every CPU
   then contends for that one cache line.
 * **Read a per-CPU value with a buffer for every possible CPU, not every online one.** Size it
   with `libbpf_num_possible_cpus()`. Each element is aligned to 8 bytes.
+* **Look up with `bpf_map__lookup_elem`, which takes the size of your buffer.** With a buffer for the online
+  CPUs only, it returned -22. `bpf_map_lookup_elem` has no size to check and writes past the end.
 * **Test on a host where `possible` and `online` differ**, such as a VM with hotplug slots. Where
   they match, a buffer sized by online CPUs passes the test.
 * **Sum the slots in user space, and read the sum as approximate.** The slots are not read at one
@@ -469,4 +523,4 @@ clang release keep it fixed?**
 
 The commonest cause found this way is `[R:a-bounds-check-is-on-the-register-it-guards]`.
 
-<!-- relearn:generated v0.1.0 sha256=0f51d64f2deddd824c9c314f1420f22619b67a29777632e473aaf566f909e1e5 rules=R:a-bounds-check-is-on-the-register-it-guards,R:a-bpf-loader-holds-cap-bpf-not-root,R:a-bpf-program-lives-as-long-as-its-last-reference,R:a-bpf-program-loads-on-every-kernel-it-ships-to,R:a-bpf-record-is-defined-once,R:a-dropped-event-is-counted,R:a-full-map-refuses-the-update,R:a-kernel-field-is-read-through-core,R:a-kfunc-is-probed-on-the-running-kernel,R:a-kprobe-names-a-symbol-the-compiler-chose,R:a-probe-runs-on-the-core-it-traces,R:a-shared-bpf-counter-is-per-cpu-or-atomic,R:a-skeleton-is-configured-before-load,R:a-verifier-rejection-is-read-at-its-instruction -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=6d433e47a0bc51d3d1eb527ad9b6b7b3fba87c2d9a8348d8a9e775d291ac3fd8 rules=R:a-bounds-check-is-on-the-register-it-guards,R:a-bpf-loader-holds-cap-bpf-not-root,R:a-bpf-program-lives-as-long-as-its-last-reference,R:a-bpf-program-loads-on-every-kernel-it-ships-to,R:a-bpf-record-is-defined-once,R:a-dropped-event-is-counted,R:a-full-map-refuses-the-update,R:a-kernel-field-is-read-through-core,R:a-kfunc-is-probed-on-the-running-kernel,R:a-kprobe-names-a-symbol-the-compiler-chose,R:a-per-cpu-buffer-has-one-user-at-a-time,R:a-probe-runs-on-the-core-it-traces,R:a-shared-bpf-counter-is-per-cpu-or-atomic,R:a-skeleton-is-configured-before-load,R:a-verifier-rejection-is-read-at-its-instruction -- DO NOT EDIT; regenerate with `relearn build` -->

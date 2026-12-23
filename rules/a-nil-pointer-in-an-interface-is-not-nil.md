@@ -34,8 +34,9 @@ func check() error {
 * **A nil check on an interface does not check what it holds.** Where nil pointers can arrive,
   the method must handle a nil receiver or the constructor must refuse them.
 
-`nilness` (in `go vet`'s extended set) and staticcheck's `SA4023` report comparisons that can
-never be true for this reason.
+staticcheck's `SA4023` reports a comparison that can have only one answer for this reason, also through a
+function that never returns a real nil. `nilness` reports it within one function. It is not in `go vet`:
+enable it under `govet` in golangci-lint.
 
 Failure-mode check, for every function returning an interface: **on the success path, is the
 value returned the literal `nil`?**

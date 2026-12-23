@@ -5,6 +5,7 @@ error_class = "Starting background work with `asyncio.create_task` or `ensure_fu
 home = { kind = "domain", name = "python" }
 created = "2026-12-12"
 origin = "codified"
+source = "Commits tornado bffed1aa; redis-py 56b254e; uvicorn 83303ff -- read 2026-12-23, for what was added that day"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Python set. The asyncio documentation states the weak-reference hazard in a warning box on `create_task` itself, which is the clearest sign it is an error class rather than an edge case: the shortest way to start background work is the one that can lose it."
 +++
@@ -38,7 +39,9 @@ async with asyncio.TaskGroup() as tg:     # 3.11+
   collected, rather than `Thread(...).start()` and a hope. A future's exception is raised only
   by `result()`; a future nobody collects fails silently.
 
-ruff's `RUF006` flags a `create_task` whose result is discarded.
+ruff's `RUF006` flags a `create_task` whose result is discarded, and one bound to a name that is never
+used. It does not see `loop.create_task`, a thread or an executor future. mypy's
+`unused-awaitable` finds the dropped task by its type, so also through a helper that returns one.
 
 Failure-mode check, for every task or thread started: **who awaits this, who cancels it on
 shutdown, and where does its exception go?**

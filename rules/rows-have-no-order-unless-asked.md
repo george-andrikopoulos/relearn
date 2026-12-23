@@ -5,7 +5,7 @@ error_class = "Taking the first row, a page or the latest entry from a query wit
 home = { kind = "domain", name = "sql" }
 created = "2026-12-21"
 origin = "codified"
-source = "PostgreSQL 19 documentation, Sorting Rows, and LIMIT and OFFSET -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21"
+source = "PostgreSQL 19 documentation, Sorting Rows, and LIMIT and OFFSET -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; corrected from a run on PostgreSQL 19.0, 2026-12-23"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the SQL set. Reproduced on SQLite: `ORDER BY s LIMIT 2` over four tied rows returned ids 1 and 2, and after an index was added the same query returned 4 and 3."
 +++
@@ -21,6 +21,7 @@ WHERE (created_at, id) < (?1, ?2)
 ORDER BY created_at DESC, id DESC LIMIT 50;
 ```
 
+* **The page key is `NOT NULL`.** A row whose `created_at` is null compares as unknown and is on no page.
 * **An `ORDER BY` in a subquery or a view does not order the outer query.**
 * **"The latest row per group" needs a rule for ties**: `row_number() OVER (PARTITION BY g ORDER BY at DESC,
   id DESC)`, then keep 1.

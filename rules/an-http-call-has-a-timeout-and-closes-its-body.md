@@ -5,6 +5,7 @@ error_class = "Using `http.Get` or `http.DefaultClient`, which have no timeout, 
 home = { kind = "domain", name = "go" }
 created = "2026-12-12"
 origin = "codified"
+source = "Commits go 1179cfc9b4 -- read 2026-12-23, for what was added that day"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Go set. The standard library's convenience functions are the shortest way to make a request or start a server, and both default to waiting forever; the omission shows only when a peer is slow, at which point every goroutine waiting on it piles up."
 +++
@@ -25,8 +26,10 @@ if resp.StatusCode != http.StatusOK {
 * **No default client.** `http.Get`, `http.Post` and `http.DefaultClient` have no timeout.
   Build one `http.Client` with `Timeout`, reuse it (it pools connections), and pass a context
   for per-call deadlines (`[R:a-context-is-passed-and-honoured]`).
-* **Close every body**, on every path where `err == nil` — including error statuses. To reuse
-  the connection, read the body to the end before closing (`io.Copy(io.Discard, resp.Body)`).
+* **Close every body**, on every path where `err == nil` — including error statuses.
+  A connection is used again only when its body was read to the end. On Go 1.27 `Close` reads a rest of
+  up to 256 KB by itself (1179cfc9b4). Read it yourself (`io.Copy(io.Discard, resp.Body)`) where the rest
+  can be larger, or where the program is built with an older Go.
   `bodyclose` in golangci-lint reports a body never closed.
 * **A status code is not an error.** `client.Do` returns `err == nil` for a 404 or a 503; check
   the status before decoding, and bound what you read (`io.LimitReader`).

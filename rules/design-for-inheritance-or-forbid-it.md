@@ -5,6 +5,7 @@ error_class = "Leaving a class extensible by default -- non-final, with public o
 home = { kind = "domain", name = "java" }
 created = "2026-09-19"
 origin = "codified"
+source = "Corrected 2026-12-23 on JDK 25, from JEP 513, and an override called from a constructor"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-09-19 with the rest of the Java set. It is in the set because Java's default is the unsafe one -- a class is extensible unless it says otherwise, so inheritance is something a class opts *out* of, and the opt-out is the decision nobody makes."
 +++
@@ -22,7 +23,10 @@ public contract and nothing else.
 The constructor case is worse than fragile, it is broken from the start. A constructor
 that calls an overridable method runs the subclass's override **before the subclass's own
 fields are assigned**, so the override sees `null` and `0` in fields it declared `final`
-and initialised. Nothing warns. This is the same publication hazard
+and initialised. (A constant such as `final int n = 5` is copied in by the compiler and hides
+the bug in a test.) By default nothing warns; `javac -Xlint:this-escape` does, for a public class
+that others can extend. Since JDK 25 the subclass may assign its fields before `super()`, and then
+the override sees them. This is the same publication hazard
 `[R:no-reference-to-internals-escapes]` names as `this` escaping, reached by a route that
 looks like ordinary method dispatch — and `[R:publish-safely-or-not-at-all]` is why it
 matters even when there is only one thread.

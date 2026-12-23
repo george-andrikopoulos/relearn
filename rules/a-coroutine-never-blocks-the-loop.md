@@ -33,15 +33,20 @@ async def poll() -> None:
 
 Measure rather than infer: asyncio's debug mode (`PYTHONASYNCIODEBUG=1`) logs every callback
 that holds the loop for longer than 100 ms, and ruff's `ASYNC` family flags the known blocking
-calls inside `async def`.
+calls inside `async def`. It does not see a blocking call one function further down, a synchronous
+database or Redis client, or a long computation.
 
 The second half is quieter still. `fetch(url)` without `await`, where `fetch` is
 `async def`, returns a coroutine object and executes no line of its body. The only signal is
 `RuntimeWarning: coroutine 'fetch' was never awaited`, printed when the object is collected —
-after the fact and easy to lose in a log. Make it a failure in tests
-(`-W error::RuntimeWarning`), and let the checker catch the rest: pyright reports an unused
-coroutine by default (`reportUnusedCoroutine`), and mypy does with its `unused-awaitable`
-error code enabled.
+after the fact and easy to lose in a log. Let the type checker catch it: mypy (`unused-coroutine`) and
+pyright (`reportUnusedCoroutine`) both report it by default. mypy's `unused-awaitable`, which you
+must enable, adds a dropped task or future.
+
+**In tests, `-W error::RuntimeWarning` alone does not fail anything.** The warning comes while the object
+is being destroyed, where an exception cannot be raised: Python prints it and exits 0, and pytest
+passes. Set pytest's `filterwarnings = ["error"]`, which also turns its
+`PytestUnraisableExceptionWarning` into a failure.
 
 Failure-mode check, for every call inside a coroutine: **does this suspend, or does it hold
 the loop until it returns — and is its result awaited?**

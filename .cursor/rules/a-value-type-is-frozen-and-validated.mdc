@@ -30,6 +30,8 @@ class Port:
   compiled out under `-O` and `PYTHONOPTIMIZE`, so validation written as `assert` holds in
   development and disappears in the deployment that matters. An `assert` states what the
   code believes is already true; it is not a check on input. ruff's `S101` finds them.
+* **Frozen is one level deep.** A `list` field in a frozen class can still be changed, and it makes the
+  instance unhashable. Use `tuple` and `frozenset` for the fields.
 * **Equality and hashing are one decision.** Defining `__eq__` in a class silently sets
   `__hash__` to `None`, and a non-frozen `@dataclass` does the same, so instances become
   unhashable. Frozen with `eq=True` generates a consistent `__hash__`. Do not reach for
@@ -48,4 +50,4 @@ escape hatch for normalising a field inside `__post_init__`, and nowhere else.
 Failure-mode check, for every domain value: **where is the one place an invalid instance is
 refused, and does that place survive `python -O`?**
 
-<!-- relearn:generated v0.1.0 sha256=b28736cd5094d58c929aad22ee50995a561099802c7a74c6a2fecd5459b27c3a rules=R:a-value-type-is-frozen-and-validated -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=655c6dc6568828a207595db5e0675e9c45283b924747d50d6b5906b0b15cefba rules=R:a-value-type-is-frozen-and-validated -- DO NOT EDIT; regenerate with `relearn build` -->

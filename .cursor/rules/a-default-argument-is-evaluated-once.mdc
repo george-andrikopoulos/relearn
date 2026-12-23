@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A default argument is evaluated once, so it is never a mutable object or a call [R:a-default-argument-is-evaluated-once]
 
+> Written down from Commits cpython 5a15e73789; starlette f934a65 -- read 2026-12-23, for what was added that day.
+
 A default value is evaluated **once, when the `def` statement executes**, and stored on the
 function. Every call that omits the argument receives that same object, so state leaks between
 calls, between requests and between tests.
@@ -34,8 +36,9 @@ def add_tag(tag: str, tags: list[str] | None = None) -> list[str]:
   the import time. `def f(cfg=load_config())` reads the configuration once, at import, before
   anything could have set it up. A default is a constant; if it is not a constant, it is not a
   default.
-* **In a dataclass, write `field(default_factory=list)`.** Dataclasses refuse a bare list, dict or
-  set default for exactly this reason.
+* **In a dataclass, write `field(default_factory=list)`.** Dataclasses refuse a default that cannot be
+  hashed, such as a list, for exactly this reason. They accept an instance of an ordinary class,
+  `cfg: Config = Config()`, and every object then shares it. ruff's `RUF009` finds that one.
 * **Turn on ruff's `B006` and `B008`.** They catch a mutable default and a call in a default, at the
   definition. A linter holds this; attention does not.
 
@@ -46,4 +49,4 @@ and is that what I meant?**
 the type, and the type checker makes the body handle it. The truthiness half is
 `[R:truthiness-is-not-presence]`.
 
-<!-- relearn:generated v0.1.0 sha256=e6415e530a6f8bd80ce90185a67a58c910cc868ffe82d2db43b417e0664bb64d rules=R:a-default-argument-is-evaluated-once -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=b4c3a26a22816dc013504969daa9d264b965c48b49b7d71c442afc4084e43a84 rules=R:a-default-argument-is-evaluated-once -- DO NOT EDIT; regenerate with `relearn build` -->

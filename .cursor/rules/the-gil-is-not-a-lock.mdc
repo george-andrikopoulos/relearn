@@ -1,5 +1,5 @@
 ---
-description: The GIL serialises bytecode, not your invariants: shared state still needs a lock (Treating the global interpreter lock as making threaded code safe -- so a read-modify-write such as `counter += 1`, a check-then-act on a dict, or an update spanning two fields interleaves with another thread and loses updates -- or adding threads to speed up CPU-bound pure-Python work, which the GIL runs one bytecode stream at a time; and on a free-threaded build the remaining accidental safety disappears too)
+description: The GIL serialises bytecode, not your invariants: shared state still needs a lock (Treating the global interpreter lock as making threaded code safe -- so a read-modify-write such as `total = total + f(x)`, a check-then-act on a dict, or an update spanning two fields interleaves with another thread and loses updates -- or adding threads to speed up CPU-bound pure-Python work, which the GIL runs one bytecode stream at a time; and on a free-threaded build the remaining accidental safety disappears too)
 globs: **/*.py
 alwaysApply: false
 ---
@@ -7,12 +7,12 @@ alwaysApply: false
 # The GIL serialises bytecode, not your invariants: shared state still needs a lock [R:the-gil-is-not-a-lock]
 
 The GIL guarantees that one thread executes Python bytecode at a time. It does not guarantee
-that **your** operation runs without another thread's in the middle of it: the interpreter
-may switch threads between any two bytecodes, and almost nothing worth protecting is one
-bytecode.
+that **your** operation runs without another thread's in the middle of it. Since 3.10, CPython
+switches threads at calls and at the jump back of a loop, so any call between the read and the
+write is a place to lose an update.
 
 ```python
-counter += 1                  # load, add, store: a switch can land between them
+total = total + price(item)   # read, call, write: another thread can run during the call
 if key not in cache:          # check
     cache[key] = build(key)   # act: two threads both build, and one result is lost
 ```
@@ -30,13 +30,17 @@ if key not in cache:          # check
   into code that releases the GIL, such as NumPy or a native extension. Measure before
   claiming a speed-up: a threaded CPU-bound version can be slower than the serial one, from
   contention on the GIL itself.
+* **A passing test proves nothing on a build with the GIL.** Eight threads that each ran
+  `counter += 1` 300,000 times lost nothing on 3.12, 3.14 and 3.15, and a million updates on 3.14t.
+  With a call in the middle, the first three lost between 77,000 and 308,000.
+  Run the threaded tests on a free-threaded build.
 
 The free-threaded build (PEP 703, `python3.13t` onwards) has no GIL. Code that was correct
-only because of it — the unlocked counter that never happened to lose an update — becomes
+only because of it — the unlocked counter that never lost an update — becomes
 visibly wrong there. Write as if the GIL did not exist, and the question has one answer on
 both builds.
 
 Failure-mode check, for every piece of state two threads can reach: **which lock covers the
 whole invariant, and what happens if the switch comes between these two lines?**
 
-<!-- relearn:generated v0.1.0 sha256=a3eeb1737c06dc10398c16c2a9b595b88e98b9e9dca3bfd663b04ab5f93aef12 rules=R:the-gil-is-not-a-lock -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=a28a3d3a5e21e17d07b236f3738e72718dc384da2af545b3c749645e5b76211f rules=R:the-gil-is-not-a-lock -- DO NOT EDIT; regenerate with `relearn build` -->

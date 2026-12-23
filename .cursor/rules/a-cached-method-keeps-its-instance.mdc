@@ -1,0 +1,37 @@
+---
+description: Do not put lru_cache on a method: the cache holds every instance (Decorating a method with functools.lru_cache or cache, or caching on a key that callers choose freely, so that a cache owned by the class keeps instances and long keys alive for the life of the process)
+globs: **/*.py
+alwaysApply: false
+---
+
+# Do not put lru_cache on a method: the cache holds every instance [R:a-cached-method-keeps-its-instance]
+
+> Written down from Commits pytest 614f5394b; poetry dba8df11; pip 24f460085; django c88b304cc2 -- read 2026-12-23.
+
+There is one cache, on the function, and `self` is part of each key. So the cache owns the instance.
+
+```python
+class Report:
+    @lru_cache(maxsize=128)
+    def total(self, column):       # after `del report` and a collection, the report is still alive
+        return sum(row[column] for row in self.rows)
+
+    @cached_property
+    def total_of_first(self):      # stored on the instance, and freed with it
+        return sum(row[0] for row in self.rows)
+```
+
+* **For a value without arguments, use `functools.cached_property`.**
+* **For a method with arguments, make the cache in `__init__`**: `self.total = lru_cache(128)(self._total)`.
+  It dies with the instance, though only the cyclic collector frees that pair.
+* **Or cache a module-level function** that takes the values it needs, not `self`.
+* **`maxsize` is shared by all instances.** With `maxsize=2` and three objects in turn, each call missed.
+* **`self` is compared with `==`.** Two equal instances share one answer, even if other fields differ.
+* **Return something nobody can change.** Every caller gets the same object (`[R:a-copy-is-one-level-deep]`).
+* **Check the length of a key from outside before the cached call**, not in it. `maxsize` counts entries,
+  not bytes.
+* **Turn on ruff's `B019`.** It finds `lru_cache` and `cache` on a method.
+
+Failure-mode check: **when the last user of this object lets it go, what still holds it?**
+
+<!-- relearn:generated v0.1.0 sha256=dcfbc4d9472a731b0905fab49472068db4e7c2fe1468711732a1012bd4183421 rules=R:a-cached-method-keeps-its-instance -- DO NOT EDIT; regenerate with `relearn build` -->

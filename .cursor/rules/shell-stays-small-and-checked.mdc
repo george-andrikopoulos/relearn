@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Shell is for short glue: ShellCheck every script, and rewrite one that has grown logic [R:shell-stays-small-and-checked]
 
-> Written down from Google Shell Style Guide, When to use Shell; ShellCheck 0.9.0, run over one bad example of each rule in this set -- read, and the examples run on bash 5.2.21, 2026-12-21.
+> Written down from Google Shell Style Guide, When to use Shell; ShellCheck 0.9.0, run over one bad example of each rule in this set -- read, and the examples run on bash 5.2.21, 2026-12-21; corrected from a run of ShellCheck 0.11.0, 2026-12-23.
 
 * **Run `shellcheck` on every script, in the same gate as the other linters.** Turn on the two optional
   checks that matter, in `.shellcheckrc`:
@@ -16,6 +16,8 @@ enable=check-set-e-suppressed
 enable=check-extra-masked-returns
 ```
 
+* **Never write `shell=bash` in `.shellcheckrc`.** It is believed before the first line of the script, so a
+  bashism in a `#!/bin/sh` file is no longer reported.
 * **Suppress one line at a time, with a reason**: `# shellcheck disable=SC2086 # split on purpose`.
 * **A clean run is not a correct script.** It does not see `eval`, a missing tool, an empty folder, a
   loop that ran zero times, or `pipefail` turning a `grep -q` match into a failure.
@@ -29,4 +31,4 @@ enable=check-extra-masked-returns
 
 Failure-mode check: **could a colleague say what this script does if its fifth command fails?**
 
-<!-- relearn:generated v0.1.0 sha256=1e7626e74f5622b37818fe96f959702872b32e6c8f3ff4ca3f6f87d2fd175f3b rules=R:shell-stays-small-and-checked -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=a3149b0a052cd7422b14aa0724835617336bdda96febde9cd192d8534a0eb734 rules=R:shell-stays-small-and-checked -- DO NOT EDIT; regenerate with `relearn build` -->

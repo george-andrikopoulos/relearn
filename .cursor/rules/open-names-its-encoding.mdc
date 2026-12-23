@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Every text read and write names its encoding [R:open-names-its-encoding]
 
+> Written down from Commits black eedfc38; flask 33145c36; pip dc9efc856 -- read 2026-12-23, for what was added that day.
+
 Text I/O without an `encoding` argument uses the locale's preferred encoding. On Linux and
 macOS that is almost always UTF-8, which is why the omission passes every test on a Mac and
 on a Linux CI runner. On Windows it is usually a legacy code page — cp1252 in Western locales
@@ -29,10 +31,14 @@ corrupting the file it was only asked to read.
   reads it with or without one.
 
 PEP 597 (3.10) added `EncodingWarning`, enabled with `-X warn_default_encoding`, which reports
-every call that relies on the default; turn it on in the test run. ruff's `PLW1514` flags
-`open` without `encoding`. PEP 686 makes UTF-8 mode the default in a later version — which
-will change the default, not the principle: an argument whose meaning changes with the
-interpreter version is one to write down.
+every call that relies on the default, `subprocess` with `text=True` included; turn it on in the test
+run. ruff's `PLW1514` flags `open`, `Path.read_text`, `TextIOWrapper` and `NamedTemporaryFile` without
+`encoding`. It is a preview rule: without `preview = true` ruff prints a warning, checks nothing and
+exits 0. It does not look at `subprocess`.
+
+Python 3.15 made UTF-8 the default (PEP 686). On the same Windows machine, the same line read `é` as two
+wrong characters on 3.14 and as `é` on 3.15. An argument whose meaning changes with the interpreter
+version is one to write down.
 
 This is `[R:xplat-fixtures]` at the level of an API call: the bug lives exactly where the
 platforms differ, and a suite that runs on one platform cannot see it.
@@ -40,4 +46,4 @@ platforms differ, and a suite that runs on one platform cannot see it.
 Failure-mode check, for every text read or write: **what does this line do on a Windows
 machine with a cp1252 locale, given a file containing one non-ASCII character?**
 
-<!-- relearn:generated v0.1.0 sha256=f2cce78638f7d86ec56b031eb87b8d8f798db8832c73ee080dc2fcc2f1cb8fbf rules=R:open-names-its-encoding -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=9cb2bf7c0ac1c858204584c5098affbf6c2e5350f7f31a34e55ac8a9a408a838 rules=R:open-names-its-encoding -- DO NOT EDIT; regenerate with `relearn build` -->

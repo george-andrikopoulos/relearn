@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Every error is checked, wrapped with `%w` and context, and matched with errors.Is or errors.As [R:every-error-is-checked-and-wrapped]
 
+> Written down from Commits cockroach 2c0f584e05; temporal de1164621; consul 11e7a0d54; minio dc888659; cilium 34c3f3aaf2; vault 912a9e06d -- read 2026-12-23, for what was added that day.
+
 ```go
 cfg, err := os.ReadFile(path)
 if err != nil {
@@ -14,8 +16,11 @@ if err != nil {
 ```
 
 * **Check every error.** `_ = f.Close()` and a call whose error result is never assigned are
-  both a decision to lose a failure; `errcheck` reports them. Where ignoring is genuinely right,
-  say why on that line.
+  both a decision to lose a failure. `errcheck` reports the second. It reports `_ =` only with
+  `check-blank: true`, which is off by default. Where ignoring is genuinely right, say why on that line.
+* **Assign to the `err` that is returned.** `:=` in an inner block or a closure makes a second `err`, and the
+  outer one stays `nil`. In cockroach a `sync.Once` lost a failed installation this way. Declare the other
+  results first and use `=`. `govet`'s `shadow` reports it. It is off by default.
 * **Wrap with context, using `%w`.** The message adds what this layer knows — the path, the ID,
   the operation — and `%w` keeps the original inside it. `%v` flattens it to text, and every
   `errors.Is` above that point stops matching.
@@ -34,4 +39,4 @@ Java forms.
 Failure-mode check, for every error this function receives: **if it happens in production, does
 the log line say which input, at which layer, caused it?**
 
-<!-- relearn:generated v0.1.0 sha256=b3527729083b495024e60d21052ce14fbb86a6b4fbb77b532b26fbeb20814b32 rules=R:every-error-is-checked-and-wrapped -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=bf951875348e5eb79246961847e3721de1dd6d27be66ef9705f7bda1f4efdfbe rules=R:every-error-is-checked-and-wrapped -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -5,6 +5,7 @@ error_class = "Calling `open()`, `Path.read_text()`, `write_text()`, `subprocess
 home = { kind = "domain", name = "python" }
 created = "2026-12-12"
 origin = "codified"
+source = "Commits black eedfc38; flask 33145c36; pip dc9efc856 -- read 2026-12-23, for what was added that day"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Python set. The omission passes on every machine whose locale is UTF-8, which is every Mac and every Linux runner, so the platform where it fails is exactly the one the test suite does not run on."
 +++
@@ -32,10 +33,14 @@ corrupting the file it was only asked to read.
   reads it with or without one.
 
 PEP 597 (3.10) added `EncodingWarning`, enabled with `-X warn_default_encoding`, which reports
-every call that relies on the default; turn it on in the test run. ruff's `PLW1514` flags
-`open` without `encoding`. PEP 686 makes UTF-8 mode the default in a later version — which
-will change the default, not the principle: an argument whose meaning changes with the
-interpreter version is one to write down.
+every call that relies on the default, `subprocess` with `text=True` included; turn it on in the test
+run. ruff's `PLW1514` flags `open`, `Path.read_text`, `TextIOWrapper` and `NamedTemporaryFile` without
+`encoding`. It is a preview rule: without `preview = true` ruff prints a warning, checks nothing and
+exits 0. It does not look at `subprocess`.
+
+Python 3.15 made UTF-8 the default (PEP 686). On the same Windows machine, the same line read `é` as two
+wrong characters on 3.14 and as `é` on 3.15. An argument whose meaning changes with the interpreter
+version is one to write down.
 
 This is `[R:xplat-fixtures]` at the level of an API call: the bug lives exactly where the
 platforms differ, and a suite that runs on one platform cannot see it.

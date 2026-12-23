@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A class is final, or its inheritance is designed and documented [R:design-for-inheritance-or-forbid-it]
 
+> Written down from Corrected 2026-12-23 on JDK 25, from JEP 513, and an override called from a constructor.
+
 Make the class `final` unless you have designed for a subclass, and if you have, say
 exactly what a subclass may override and what it must not.
 
@@ -19,7 +21,10 @@ public contract and nothing else.
 The constructor case is worse than fragile, it is broken from the start. A constructor
 that calls an overridable method runs the subclass's override **before the subclass's own
 fields are assigned**, so the override sees `null` and `0` in fields it declared `final`
-and initialised. Nothing warns. This is the same publication hazard
+and initialised. (A constant such as `final int n = 5` is copied in by the compiler and hides
+the bug in a test.) By default nothing warns; `javac -Xlint:this-escape` does, for a public class
+that others can extend. Since JDK 25 the subclass may assign its fields before `super()`, and then
+the override sees them. This is the same publication hazard
 `[R:no-reference-to-internals-escapes]` names as `this` escaping, reached by a route that
 looks like ordinary method dispatch — and `[R:publish-safely-or-not-at-all]` is why it
 matters even when there is only one thread.
@@ -43,4 +48,4 @@ Failure-mode check, for every non-final class: **which of my methods call each o
 would a subclass overriding one of them still be correct after I reorder them?** If that
 cannot be answered, the class was extensible by accident.
 
-<!-- relearn:generated v0.1.0 sha256=78f16ec503412e5cfec37fa766fc07c0e4223c9ac8133733754d3ae9e4ee43bf rules=R:design-for-inheritance-or-forbid-it -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=bd9b4ea05bcf773d0f922cff684075d7ba37d347ccd5f4c760172385264996c8 rules=R:design-for-inheritance-or-forbid-it -- DO NOT EDIT; regenerate with `relearn build` -->

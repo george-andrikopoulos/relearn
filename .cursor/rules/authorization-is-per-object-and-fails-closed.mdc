@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Authorization is decided per request, per object, in one place, and anything it cannot answer is a deny [R:authorization-is-per-object-and-fails-closed]
 
-> Written down from OWASP API Security Top 10 (2023), API1 Broken Object Level Authorization and API5 Broken Function Level Authorization; OWASP Authorization Cheat Sheet; extended from commits keycloak f2326fc9f4, 6619484c65, f115df863f; authentik 5a185bbb5; gitea a5a323ccc; authelia b8985b57b, b6d1d60ba, read 2026-12-23.
+> Written down from OWASP API Security Top 10 (2023), API1 Broken Object Level Authorization and API5 Broken Function Level Authorization; OWASP Authorization Cheat Sheet; extended from commits keycloak f2326fc9f4, 6619484c65, f115df863f; authentik 5a185bbb5; gitea a5a323ccc; authelia b8985b57b, b6d1d60ba, read 2026-12-23; extended from commits supabase auth b6878c2; next-auth d008b9b7, read 2026-12-23.
 
 Knowing who the caller is answers nothing about what they may do. Every request that reaches a
 resource asks a second question -- may *this* principal perform *this* action on *this* object --
@@ -28,6 +28,10 @@ and the default answer is no.
   claim: each one is a deny. Model the outcome as `Allow | Deny(reason)`, matched exhaustively --
   never a boolean that an exception path leaves `true`
   (`R:make-illegal-states-unrepresentable`).
+* **A token outlives a ban.** Look at the account's state as well as the signature, on each request or at
+  least at each refresh. Supabase Auth had answered banned users for as long as their token lived.
+* **An error object is not a user.** NextAuth returned one where a session was expected, and a check for
+  "something is there" let it pass.
 * **The caller's identity comes from the verified token** (`R:a-token-is-verified-not-decoded`),
   never from a request field. A `user_id` or `tenant_id` in the body is an input to check, not a
   principal.
@@ -36,4 +40,4 @@ and the default answer is no.
 
 Failure-mode check: **if I change the ID in this request to one I do not own, which line says no?**
 
-<!-- relearn:generated v0.1.0 sha256=93827f4294e945d5b275d03167d22648517149ed2bc3497327691ac4f20f1436 rules=R:authorization-is-per-object-and-fails-closed -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=e1c0d3968a1e716f68d28c8f0bd920199e0df667e59a8ac71881dbda7fe434e3 rules=R:authorization-is-per-object-and-fails-closed -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -5,6 +5,7 @@ error_class = "Creating functions inside a loop -- lambdas for callbacks, handle
 home = { kind = "domain", name = "python" }
 created = "2026-12-12"
 origin = "codified"
+source = "Commits airflow af0a3770a6; poetry 113f9fa9 -- read 2026-12-23, for what was added that day"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Python set. It is a rule rather than a style note because nothing fails: every callback runs, every one produces a plausible result, and all of the results are about the same item."
 +++

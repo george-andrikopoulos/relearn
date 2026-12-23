@@ -5,6 +5,7 @@ error_class = "Calling `context.Background()` or `context.TODO()` deep in a call
 home = { kind = "domain", name = "go" }
 created = "2026-12-12"
 origin = "codified"
+source = "Commits argo-cd 773bd3ecb; tailscale f29f127a; thanos 9b5f1fe5; containerd 0bc9f7b54, b550526cc; minio b1c849be -- read 2026-12-23, for what was added that day"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Go set. Cancellation in Go is cooperative and travels only by being passed; one function in a chain that mints a fresh background context silently cuts every deadline above it off from every call below it, and nothing fails -- the work simply never stops."
 +++
@@ -33,6 +34,10 @@ func (s *Store) Load(ctx context.Context, id UserID) (User, error) {
   `context.WithTimeout(context.WithoutCancel(ctx), cleanupLimit)`. containerd's garbage collector
   had the first half only. One call that never returned held its lock for four and a half hours
   (a9d5caf7f).
+* **Work that others will use does not take one caller's context.** That is a shared fetch, a cache fill, an
+  unlock, or a connection that lives on after the handler. When the first caller leaves, all the others
+  get `context canceled`. Argo CD cancelled a git fetch that several requests waited for, and minio could not
+  release a lock. Give such work `WithoutCancel` and a limit of its own.
 * **Never store a context in a struct** — the `context` package documentation says so — because
   a stored context outlives the call it described.
 * **Always call the cancel function**, usually by `defer cancel()`; `go vet`'s `lostcancel`

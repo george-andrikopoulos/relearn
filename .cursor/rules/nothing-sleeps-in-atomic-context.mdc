@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Call nothing that may sleep while holding a spinlock, in an interrupt, or inside an RCU read section [R:nothing-sleeps-in-atomic-context]
 
-> Written down from Linux Documentation/kernel-hacking/locking.rst (Unreliable Guide To Locking), at docs.kernel.org; include/linux/kernel.h and lib/Kconfig.debug in Ubuntu linux-headers-6.8.0-155-generic -- read, and the build below run with gcc 13.3.0 under WSL, nothing loaded, 2026-12-21.
+> Written down from Linux Documentation/kernel-hacking/locking.rst (Unreliable Guide To Locking), at docs.kernel.org; include/linux/kernel.h and lib/Kconfig.debug in Ubuntu linux-headers-6.8.0-155-generic -- read, and the build below run with gcc 13.3.0 under WSL, nothing loaded, 2026-12-21; reproduced on a 7.0.14 debug kernel in a virtual machine, 2026-12-23.
 
 The compiler and modpost do not know which context a function runs in. Only a kernel built with
 `CONFIG_DEBUG_ATOMIC_SLEEP` reports the call, and only when the line runs.
@@ -35,6 +35,8 @@ $ make -C linux-headers-6.8.0-155-generic M=$PWD W=1 modules    # exit 0, no war
 * **Use a mutex for a section that must sleep**, and take it only from process context.
 * **Call `might_sleep()` at the top of a function that may sleep.** On a debug kernel it reports
   every caller in atomic context, even on the runs where nothing actually blocked.
+* **Run `smatch -p=kernel` and the kernel's `call_kern.cocci`.** smatch found an `msleep` under a spinlock, and
+  the script a `GFP_KERNEL` one call below. Neither found all of our cases, so keep the debug kernel.
 * **Treat `vmalloc`, `msleep`, `wait_event` and `schedule` as sleeping.** Each of them can
   block, and so can any function that calls one of them.
 
@@ -44,4 +46,4 @@ The choice of lock for each context is `[R:a-spinlock-disables-every-context-tha
 
 The kernel that reports this class is `[R:a-module-is-tested-on-a-debug-kernel]`.
 
-<!-- relearn:generated v0.1.0 sha256=d5b8edff7df3a6104eb70e42cc78ce55cfc03a9f647067176eb3a8d5514df931 rules=R:nothing-sleeps-in-atomic-context -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=327ed1300e4d538a11a3a0bcd6663cb232a1b46b6877e1a3103d721a7227797c rules=R:nothing-sleeps-in-atomic-context -- DO NOT EDIT; regenerate with `relearn build` -->

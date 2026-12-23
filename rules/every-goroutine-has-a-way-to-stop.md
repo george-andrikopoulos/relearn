@@ -5,6 +5,7 @@ error_class = "Starting a goroutine with `go f()` and nothing that waits for it 
 home = { kind = "domain", name = "go" }
 created = "2026-12-12"
 origin = "codified"
+source = "Commits vault 3ba802d8d; minio 472c2d82; VictoriaMetrics 2655c02d5; etcd 625333c8b -- read 2026-12-23, for what was added that day"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Go set. Starting concurrent work costs two characters in Go and stopping it costs a design; a leaked goroutine reports nothing, holds whatever it references, and shows up only as a slow climb in memory and goroutine count."
 +++
@@ -26,6 +27,9 @@ if err := g.Wait(); err != nil { ... }            // waits for all; first error 
 * **A signal stops it.** Every loop and every blocking send or receive also selects on
   `ctx.Done()` (`[R:a-context-is-passed-and-honoured]`). A goroutine blocked on a channel nobody
   will ever read is leaked for the life of the process.
+* **Call `wg.Add` before the `go` statement**, or use `wg.Go`. Inside the goroutine it can run after `Wait`,
+  which then returns early. After shutdown has begun, `Add` must not run at all: check a closed flag and call
+  `Add` under one lock. Vault, minio, etcd and VictoriaMetrics each repaired one of the two.
 * **A goroutine never waits for itself.** A worker that calls the `Stop` which waits for that worker
   never returns. NATS did this on one error path (0ec3ef3a). The worker reports the failure and
   returns, and its owner does the stopping.

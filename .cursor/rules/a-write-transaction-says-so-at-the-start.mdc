@@ -6,7 +6,7 @@ alwaysApply: false
 
 # In SQLite begin a writing transaction with `BEGIN IMMEDIATE`, and expect to retry [R:a-write-transaction-says-so-at-the-start]
 
-> Written down from SQLite Transaction, DEFERRED and IMMEDIATE; SQLite Result Codes, SQLITE_BUSY_SNAPSHOT; PostgreSQL 19 documentation, Transaction Isolation -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; extended from commits gitea a7d313ab9; immich dc3d6eeec, read 2026-12-23.
+> Written down from SQLite Transaction, DEFERRED and IMMEDIATE; SQLite Result Codes, SQLITE_BUSY_SNAPSHOT; PostgreSQL 19 documentation, Transaction Isolation -- read, and the examples run on SQLite 3.45.1 where a result is quoted, 2026-12-21; extended from commits gitea a7d313ab9; immich dc3d6eeec, read 2026-12-23; corrected from a run on PostgreSQL 19.0, 2026-12-23.
 
 * **`BEGIN IMMEDIATE` whenever the transaction may write.** It takes the write lock first, so the timeout
   applies there and the reads are current. In rusqlite, `TransactionBehavior::Immediate`; many drivers
@@ -17,7 +17,8 @@ alwaysApply: false
 * **Do slow work before `BEGIN`**: receive the upload, hash it, store the file. Gitea stored attachments
   inside the transaction, and one slow client held the write lock for everyone.
 * **End the transaction when its owner dies.** A backup that failed in immich left `pg_dump` idle in a
-  transaction, and its table locks stayed.
+  transaction, and its table locks stayed. PostgreSQL ends such a session for you with
+  `idle_in_transaction_session_timeout`.
 * **A retry repeats the whole transaction**, reads included, from the beginning, a bounded number of times.
   Repeating only the failed statement keeps the old decision.
 * **PostgreSQL has the same duty** at Repeatable Read and SERIALIZABLE: SQLSTATE 40001 means run it again.
@@ -26,4 +27,4 @@ alwaysApply: false
 
 Failure-mode check: **if this fails with busy or 40001, what runs again, and from where?**
 
-<!-- relearn:generated v0.1.0 sha256=89e0af78af4d25fff4f158db752a0f9faf5964a7e1bd46a8a1e6f1853a7c9edb rules=R:a-write-transaction-says-so-at-the-start -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=325d012754b8e18c2f2808ad3f1051a87c680bbfb9807d4b6483024a4ad1ffd4 rules=R:a-write-transaction-says-so-at-the-start -- DO NOT EDIT; regenerate with `relearn build` -->

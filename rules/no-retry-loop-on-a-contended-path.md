@@ -6,7 +6,7 @@ home = { kind = "domain", name = "low-latency" }
 applies_to = ["rust", "java"]
 created = "2026-09-18"
 origin = "codified"
-source = "Dmitry Vyukov, Intrusive MPSC node-based queue, 1024cores (sites.google.com/site/1024cores)"
+source = "Dmitry Vyukov, Intrusive MPSC node-based queue, 1024cores (sites.google.com/site/1024cores); corrected 2026-12-23 on JDK 25, from a run of both pushes at 1 to 16 threads on x86"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-09-18 while introducing multi-producer queue work, when the low-latency domain was found to hold two rules -- both about how to reason about a mechanism -- and nothing at all about the mechanisms themselves. The reasoning rules say choose by measured cost and answer a requirement at its own layer; neither states what the measurement is supposed to find, so the domain could criticise a choice it had no vocabulary to make."
 +++
@@ -57,9 +57,11 @@ loop {
   algorithm's listed disadvantage, not a subtlety of it. A structure described by the guarantee of
   its best-served role gets adopted for the role it serves worst.
 * **Report every producer-side latency with the producer count it was taken at.** This
-  measurement trap is what makes this a rule rather than a preference. A retry loop's mean is
-  almost unaffected by contention, because most attempts succeed first time. What moves is the
-  tail, and it moves superlinearly. A benchmark at two producers and a production deployment at
+  measurement trap is what makes this a rule rather than a preference. At two producers a retry loop's mean
+  looks fine, because most attempts succeed first time. The tail moves first and moves faster, and then the
+  mean goes too. Pushing without a pause on JDK 25 took 1.1 attempts at 2 threads, 2.3 at 8 and 5.1 at 16,
+  with a worst case of 113. The mean was then 7 times that of the exchange, and the 99th percentile 20
+  times. A benchmark at two producers and a production deployment at
   thirty-two are not the same experiment. A load test at a low producer count cannot see it.
 
 Failure-mode check, before adopting any lock-free structure on a contended path: **how many times

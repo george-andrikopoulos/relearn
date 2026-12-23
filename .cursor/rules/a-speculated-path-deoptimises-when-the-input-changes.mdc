@@ -6,7 +6,7 @@ alwaysApply: false
 
 # A path optimised on yesterday's inputs deoptimises when today's arrive [R:a-speculated-path-deoptimises-when-the-input-changes]
 
-> Written down from Aleksey Shipilev, "JVM Anatomy Quarks", on profile pollution, inlining and deoptimisation; HotSpot's uncommon-trap mechanism.
+> Written down from Aleksey Shipilev, "JVM Anatomy Quarks", on profile pollution, inlining and deoptimisation; HotSpot's uncommon-trap mechanism; corrected 2026-12-23 on JDK 25, from one run of a path warmed with and without the unusual input.
 
 A JIT does not compile your code. It compiles a bet about your code, and the bet is settled at the
 moment it stops being true.
@@ -36,8 +36,10 @@ worst latency lands on its least ordinary event, which is generally the event th
 * **Treat a lambda or a dynamic call site added to a hot path as a new profile**, to be earned again.
 * **Leave JFR on to record deoptimisations.** They are silent by default: nothing is logged, no metric
   moves, and the only trace is a latency outlier that looks like a collection pause or a scheduling
-  delay. `-XX:+PrintCompilation` and `-XX:+TraceDeoptimization` also say what happened, at more
-  overhead.
+  delay. `-XX:+PrintCompilation` also says what happened, at more overhead. So does
+  `-XX:+UnlockDiagnosticVMOptions -XX:+TraceDeoptimization`; without the first flag the JVM does not start.
+* **Expect the first unusual input to cost a thousand times the usual one.** A path of 100 ns took 178 µs on
+  its first negative number. Warmed with both kinds it took 2 µs.
 
 Failure-mode check: **what has the JIT assumed about this path, and what happens the first time one of
 those assumptions is false?** If nobody knows what was assumed, that is the finding. The assumptions
@@ -45,4 +47,4 @@ are readable, and reading them is the work.
 
 Matching the warm-up to the traffic is `[R:a-measurement-matches-the-regime-it-reports]`.
 
-<!-- relearn:generated v0.1.0 sha256=9c28ad2c64de893df1d6b87f4b5672e7f4ffd4f50edfcd19c5036bed744e3691 rules=R:a-speculated-path-deoptimises-when-the-input-changes -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=6d201a321d064e358deee4d4ab729f6362eaa46735e01dba539d89f15b2d5853 rules=R:a-speculated-path-deoptimises-when-the-input-changes -- DO NOT EDIT; regenerate with `relearn build` -->

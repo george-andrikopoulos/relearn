@@ -5,6 +5,7 @@ error_class = "Treating a successful `json.Unmarshal` into a struct as proof the
 home = { kind = "domain", name = "go" }
 created = "2026-12-12"
 origin = "codified"
+source = "Commits gvisor ed38782b2; VictoriaMetrics baa1c24b3; gitea a25081f38 -- read 2026-12-23, for what was added that day"
 status = { kind = "active" }
 incident = "Codification-dated, not single-incident: written 2026-12-12 with the rest of the Go set. `json.Unmarshal` returning nil reads as 'the input matched the type', and it means only that nothing was syntactically wrong; the decoder's defaults are permissive by design, and every one of them turns a malformed input into a valid-looking zero."
 +++
@@ -30,6 +31,11 @@ req, err := in.parse()               // required fields, ranges, domain types
 * **Numbers into `any` become `float64`**, which loses integers above 2^53
   (`[R:a-number-is-not-an-integer]`); use `dec.UseNumber()`, or decode into typed fields.
   Money never passes through a float (`[R:money-is-not-a-float]`).
+* **`omitempty` leaves out a real zero.** `0`, `false` and `""` vanish from the output, and the reader cannot
+  tell them from "not set". Use it only where zero means nothing, or on a pointer. `json:"omitempty"`
+  without the comma gives the field the name `omitempty`, and `go vet` does not object.
+* **`Decode` reads one value and stops.** `{"a":1}{"a":2}` is no error. Call `dec.Token()` after it and expect
+  `io.EOF`. Of two equal keys the last one wins, also with no error.
 * **Bound the input** with `io.LimitReader` or `http.MaxBytesReader`.
 * **Wire structs and domain types are separate**: the struct mirrors the JSON; a `parse` method
   turns it into types that cannot hold the invalid states

@@ -427,7 +427,7 @@ different fix.
 
 > Written for the rust and java audiences.
 
-> Written down from Ulrich Drepper, "What Every Programmer Should Know About Memory" (2007), §3.3 on cache coherency and §6.4 on multi-threaded optimisation; extended from commits disruptor bd5d7d8; tokio 5260a867, 38d1bcd9; aeron 5199e94d3, read 2026-12-23.
+> Written down from Ulrich Drepper, "What Every Programmer Should Know About Memory" (2007), §3.3 on cache coherency and §6.4 on multi-threaded optimisation; extended from commits disruptor bd5d7d8; tokio 5260a867, 38d1bcd9; aeron 5199e94d3, read 2026-12-23; extended from commits dpdk 1aa79b747b, a7ba9d0489, 0b765b4335; crossbeam 0f81a69, 4bb27db; ovs 15ba075d3, read 2026-12-23; measured with rustc 1.100.1 on a Ryzen 9 5950X, 2026-12-23.
 
 Coherence is maintained per line, not per variable: 64 bytes on x86-64 and most ARM, 128 on
 some Apple parts. Two independent counters declared next to each other occupy one line. A write
@@ -439,7 +439,7 @@ review. The code is correct, the design is correct, and the layout is the defect
 ```rust
 struct RingShared { head: AtomicUsize, tail: AtomicUsize } // adjacent: one line
 
-#[repr(align(64))]
+#[repr(align(128))]                                        // see below for 64 or 128
 struct Line(AtomicUsize);
 struct RingPadded { head: Line, tail: Line }               // separated
 ```
@@ -455,9 +455,15 @@ struct RingPadded { head: Line, tail: Line }               // separated
   id; a lock placed immediately before the data it protects; a flag beside the buffer it guards;
   any struct where a hot mutable field sits next to a hot read-only one. In that last case the
   readers are invalidated by every write, even though they never write.
-* **Separate what different cores write.** In Rust, put `#[repr(align(64))]` on the field's
-  wrapper type. In C, pad either side. On the JVM, use `@Contended`. It does nothing unless
-  `-XX:-RestrictContended` is set; miss that detail and the fix is a comment.
+* **Separate what different cores write.** In Rust, put `#[repr(align(128))]` on the field's
+  wrapper type, or use `crossbeam_utils::CachePadded`.
+  In C, pad either side. On the JVM, use `@Contended`. It does nothing unless
+  `-XX:-RestrictContended` is set; miss that detail and the fix is a comment. To compile it you also need
+  `--add-exports java.base/jdk.internal.vm.annotation=ALL-UNNAMED`.
+* **Choose 64 or 128 for the machine, and measure.** Some processors fetch the next line as well, so two
+  lines side by side still disturb each other. crossbeam aligns to 128 on x86-64 and aarch64, and DPDK adds
+  a guard line after each per-core block. On a Ryzen 9 5950X two threads needed 1.64 ns for each write on
+  one line, 0.51 at 64 bytes apart and 0.39 at 128. On another pair of cores 64 and 128 were equal.
 * **Do not trust hand-written padding fields on the JVM.** Since JDK 15 it may place other fields between
   them. The Disruptor had to change its own (bd5d7d8). Measure with JOL.
 * **Then verify the separation survived.** An allocator that returns a less-aligned block can
@@ -475,7 +481,7 @@ that line?** If the answer needs a diagram of the struct, draw it. That diagram 
 
 > Written for the rust and java audiences.
 
-> Written down from Dmitry Vyukov, Intrusive MPSC node-based queue, 1024cores (sites.google.com/site/1024cores).
+> Written down from Dmitry Vyukov, Intrusive MPSC node-based queue, 1024cores (sites.google.com/site/1024cores); corrected 2026-12-23 on JDK 25, from a run of both pushes at 1 to 16 threads on x86.
 
 On a path many writers contend for, prefer a structure whose writer side is a single
 unconditional atomic operation over one that retries until it wins.
@@ -523,9 +529,11 @@ loop {
   algorithm's listed disadvantage, not a subtlety of it. A structure described by the guarantee of
   its best-served role gets adopted for the role it serves worst.
 * **Report every producer-side latency with the producer count it was taken at.** This
-  measurement trap is what makes this a rule rather than a preference. A retry loop's mean is
-  almost unaffected by contention, because most attempts succeed first time. What moves is the
-  tail, and it moves superlinearly. A benchmark at two producers and a production deployment at
+  measurement trap is what makes this a rule rather than a preference. At two producers a retry loop's mean
+  looks fine, because most attempts succeed first time. The tail moves first and moves faster, and then the
+  mean goes too. Pushing without a pause on JDK 25 took 1.1 attempts at 2 threads, 2.3 at 8 and 5.1 at 16,
+  with a worst case of 113. The mean was then 7 times that of the exchange, and the 99th percentile 20
+  times. A benchmark at two producers and a production deployment at
   thirty-two are not the same experiment. A load test at a low producer count cannot see it.
 
 Failure-mode check, before adopting any lock-free structure on a contended path: **how many times
@@ -657,20 +665,24 @@ The clock is the one that will be wrong.
 
 > Written for the rust and java audiences.
 
-> Written down from The Java safepoint-bias literature (Nitsan Wakart, Psy-Lob-Saw); async-profiler's rationale for AsyncGetCallTrace over JVMTI stack walks.
+> Written down from The Java safepoint-bias literature (Nitsan Wakart, Psy-Lob-Saw); async-profiler's rationale for AsyncGetCallTrace over JVMTI stack walks; corrected 2026-12-23 on JDK 25, from a run of one counted loop under four collectors.
 
 A sampling profiler does not interrupt a thread wherever it likes. It stops it where stopping is
 legal. On a managed runtime that means a safepoint: a poll the JIT inserted at a method return, or
 at a back-edge it could not prove bounded.
 
 ```java
-for (int i = 0; i < n; i++) sum += a[i];   // counted int loop: may hold no safepoint poll
+for (int i = 0; i < n; i++) sum += a[i];   // counted int loop: no safepoint poll under Parallel or Serial GC
 ```
 
-A counted `int` loop is exactly the shape the JIT proves bounded. So it may contain no safepoint
-poll at all, and a thread spinning inside one cannot be sampled while it is there. The sampler
-waits and the thread leaves the loop. The sampler takes its sample at the next legal point, and
-attributes the time to whatever runs next.
+A counted `int` loop is exactly the shape the JIT proves bounded. Whether it holds a poll depends on the
+collector. G1, ZGC and Shenandoah turn on `UseCountedLoopSafepoints` and stop about every 1000 turns.
+Parallel and Serial do not, and a small container gets Serial by default. There a thread inside the loop
+cannot be sampled. The sampler waits until it leaves, and attributes the time to whatever runs next.
+
+On JDK 25, `Thread.getStackTrace` looked 200 times at a thread that spent all its time in one 60 ms loop.
+Under G1 it named the loop 200 times. Under Parallel it named the caller 200 times, and each look waited
+67 ms.
 
 The result is not a blurred picture. It is a picture of a different program. The method consuming
 most of the wall clock can appear nowhere in its own profile, while the small method after it
@@ -689,6 +701,9 @@ appears to dominate.
 * **On the JVM, a sampler built on `AsyncGetCallTrace` (async-profiler) samples from a signal
   handler.** It takes its sample there rather than at a safepoint, which is the whole reason it exists.
   Hardware PMU sampling via `perf` with a JIT symbol map is the same argument one layer down.
+* **JFR samples outside safepoints as well.** It found the same loop under both collectors, and it is in
+  the JDK.
+* **Print the flag before you argue about it**: `java -XX:+PrintFlagsFinal -version`, with your own options.
 * **Treat any profiler that walks stacks through JVMTI or `Thread.getStackTrace` as
   safepoint-biased by construction.** That includes most IDE-bundled and APM profilers. It is not
   useless. It answers a different question than the one being asked of it.
@@ -791,7 +806,7 @@ states, and collapsing them into one null is exactly the sentinel that rule forb
 
 > Written for the rust and java audiences.
 
-> Written down from Commits crossbeam b66094e; mimalloc 5c2ca7d2, 98d2fcea, 1d7e5875; tokio d4fb4bb9 -- read 2026-12-23, for what was added that day.
+> Written down from Commits crossbeam b66094e; mimalloc 5c2ca7d2, 98d2fcea, 1d7e5875; tokio d4fb4bb9 -- read 2026-12-23, for what was added that day; extended from commits dpdk cd02f9c247; tokio-uring 13f7409, read 2026-12-23; loom 0.7.3 failed the relaxed form of the example and passed the release form, 2026-12-23.
 
 State the weakest memory model the binary will run under, and verify the ordering there, not on
 the machine the code was written on.
@@ -836,6 +851,9 @@ ready.store(true, Release);   // pairs with the Acquire load of `ready` in pop()
 * **Suspect every plain read of a flag that means "the pointer is ready"**, in debug and statistics code
   too. ThreadSanitizer found a missing release in crossbeam, and mimalloc repaired three such reads in
   one week, none of them on the fast path.
+* **A branch does not order two reads.** "Read the index, compare it, then read the data" lets the data be read
+  first on aarch64. The index needs an acquire. DPDK had this in its receive path (cd02f9c247), and the
+  repair adds no instruction on x86.
 * **Run the model checker or the race detector rather than the program.** Use `loom` in Rust,
   `jcstress` on the JVM, TSAN under the C++ model. These explore the orderings the hardware is
   permitted to produce, rather than the one it happened to produce.
@@ -852,4 +870,4 @@ passes locally, the ordering is unverified.
 * `[R:guarantee-needs-a-reader]` applies: an ordering that passes only locally is unverified,
   with the unread state being the hardware's.
 
-<!-- relearn:generated v0.1.0 sha256=ce51aa80757184c614a37b2d14965a1aeac0fc017e72ade02f8014ed1e656a63 rules=R:a-measurement-matches-the-regime-it-reports,R:a-queue-without-a-bound-has-no-overload-behaviour,R:a-structure-keeps-the-regime-it-was-proved-under,R:allocated-is-not-resident,R:answer-the-requirement-at-its-layer,R:attack-the-design-in-a-second-pass,R:no-allocation-on-the-hot-path,R:no-coordinated-omission,R:no-false-sharing-on-a-hot-line,R:no-retry-loop-on-a-contended-path,R:no-stall-inside-a-publication-window,R:no-syscall-on-a-bounded-path,R:profiler-samples-where-it-can-stop,R:transient-state-is-not-a-terminal-state,R:verify-ordering-on-the-weakest-target -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=953e89314f3abdc5764080369e411458ab4205b5b1a761d09c9278646ea61454 rules=R:a-measurement-matches-the-regime-it-reports,R:a-queue-without-a-bound-has-no-overload-behaviour,R:a-structure-keeps-the-regime-it-was-proved-under,R:allocated-is-not-resident,R:answer-the-requirement-at-its-layer,R:attack-the-design-in-a-second-pass,R:no-allocation-on-the-hot-path,R:no-coordinated-omission,R:no-false-sharing-on-a-hot-line,R:no-retry-loop-on-a-contended-path,R:no-stall-inside-a-publication-window,R:no-syscall-on-a-bounded-path,R:profiler-samples-where-it-can-stop,R:transient-state-is-not-a-terminal-state,R:verify-ordering-on-the-weakest-target -- DO NOT EDIT; regenerate with `relearn build` -->

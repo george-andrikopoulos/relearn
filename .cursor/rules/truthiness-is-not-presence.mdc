@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Test for None with `is None`, never by truthiness, and use `is` for nothing but singletons [R:truthiness-is-not-presence]
 
+> Written down from Commits celery 1ea3d4f6; poetry 1c61afe3, e6f1ded9; redis-py 5294559; airflow 37ab48778c; pandas 52f50f0578 -- read 2026-12-23, for what was added that day.
+
 Truthiness answers **is this empty or zero?**, and Python lets it stand in for **is this
 present?** Those are the same question only when no empty or zero value is legitimate —
 and the code that relies on it rarely checks.
@@ -23,9 +25,15 @@ def ship(qty: int | None = None) -> None:
 * **`x or default` is a falsiness fallback, not a `None` fallback.** Write
   `default if x is None else x`.
 
+Settings suffer most, because zero and `False` are what a careful user writes. Celery polled for ever on
+`timeout=0`, Poetry ignored `verify=False`, Airflow ignored `retries=0`, and redis-py dropped a search
+radius of zero. No linter finds this. A property test does: for every value of the type, what the caller gave
+is what is used.
+
 `is` compares identity. Use it for singletons — `None`, `Ellipsis`, `NotImplemented` — and
-for enum members, and for nothing else. `x is 256` is true on CPython and `x is 257` may not
-be, because small integers are cached; string identity depends on interning. The answer
+for enum members, and for nothing else. `x is 256` is true on CPython and `x is 257` was
+false up to 3.14 and true on 3.15, because small integers are cached and the
+cache grew; string identity depends on interning. The answer
 changes with the value and the implementation, which is the worst kind of correct in
 testing — `[R:identity-is-not-equality-for-boxes]` is the same hazard in Java. ruff's
 `F632` flags `is` against a literal, and the interpreter itself warns since 3.8.
@@ -36,4 +44,4 @@ meaning is *absent*, and `is None` is the one test that means only that.
 Failure-mode check, for every condition on a value that may be absent: **can this value be
 0, empty or False legitimately — and if it is, which branch runs?**
 
-<!-- relearn:generated v0.1.0 sha256=d17bc31d659e6861ca8dee7c6c95c9422a1987cec0715b8bfe0176bb2126fc0f rules=R:truthiness-is-not-presence -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=6b227b5542976429868769c494328ad97b0039d8b14100a3a102e1378f1bb123 rules=R:truthiness-is-not-presence -- DO NOT EDIT; regenerate with `relearn build` -->
