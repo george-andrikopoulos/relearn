@@ -1,0 +1,23 @@
+# [R:no-sentinel-values]: a state that means "there is none" becomes an ordinary value of the type, in the arm, the
+# branch or the default that handles it. After this line nothing can tell the two apart. An empty text and a MAX that
+# means "no limit" were measured and left out: most of them were right.
+id: absent-becomes-a-value-rust
+language: rust
+severity: error
+message: "a missing or stopped state becomes an ordinary value here. Keep the Option, or give the state its own variant."
+note: "Accept one with `// ast-grep-ignore: absent-becomes-a-value-rust` and the reason above it."
+rule:
+  any:
+    - kind: match_arm
+      all:
+        - has: { field: pattern, regex: '(^|::)(None|Stopped|Unknown|Missing|Absent|NotFound|NotRunning|Unset|Never|Offline|Unavailable)\b' }
+        - has: { field: value, regex: '^(\{\s*)?(-1|[A-Za-z0-9_:<>]*::(ZERO|zero\(\)|UNIX_EPOCH|EPOCH|nil\(\)))(\s*\})?,?$' }
+    - kind: if_expression
+      all:
+        - has: { field: condition, regex: '(\bis_none\(\)|(^|[^!\w])(\w+\.)*(is_)?(stopped|missing|absent|unknown|offline|unset)(\(\))?$)' }
+        - has: { field: consequence, regex: '^(\{\s*)?(-1|[A-Za-z0-9_:<>]*::(ZERO|zero\(\)|UNIX_EPOCH|EPOCH|nil\(\)))(\s*\})?,?$' }
+        - has: { field: alternative, kind: else_clause }
+    - pattern: $X.unwrap_or($V)
+    - pattern: $X.map_or($V, $F)
+constraints:
+  V: { regex: '^(-1|[A-Za-z0-9_:<>]*::(ZERO|zero\(\)|UNIX_EPOCH|EPOCH|nil\(\)))$' }

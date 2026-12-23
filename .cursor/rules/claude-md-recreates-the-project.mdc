@@ -6,6 +6,8 @@ alwaysApply: false
 
 # The project charter is written to the recreation standard [R:claude-md-recreates-the-project]
 
+> Partly held by pack-test:charter-has-its-parts + pack-test:doc-command-exists where the controls pack is installed; whether each reason is the real one, and whether every decision is there is held by this instruction alone, and without the pack so is the whole rule.
+
 Write the project charter so that the project could be rebuilt from it alone. That is the bar,
 and it is testable.
 
@@ -35,4 +37,4 @@ Failure-mode check: **could this file still recreate the project?**
 * `[R:guarantee-needs-a-reader]`: a claim the charter makes about an enforcing control is subject
   to it like any other.
 
-<!-- relearn:generated v0.1.0 sha256=50cf4c797e7edd54f3600524eb4fa6eee6fdb6a03e2afc543ed782d7ba27183e rules=R:claude-md-recreates-the-project -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=c7606e2557b51ab3964209fe250601237add0077a0c1de00d21afe726cff1174 rules=R:claude-md-recreates-the-project -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -1,0 +1,12 @@
+# [R:no-sentinel-values]: a missing value becomes -1, zero or an epoch, which is an ordinary value of the type.
+id: absent-becomes-a-value-java
+language: java
+severity: error
+message: "a missing value becomes an ordinary value here. Keep the Optional, or use a sealed type."
+rule:
+  any:
+    - pattern: $X.orElse(-1)
+    - pattern: $X.orElse(-1L)
+    - pattern: $X.getOrDefault($K, -1)
+    - pattern: $X.orElse(Duration.ZERO)
+    - pattern: $X.orElse(Instant.EPOCH)

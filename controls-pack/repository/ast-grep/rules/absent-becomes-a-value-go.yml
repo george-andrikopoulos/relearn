@@ -1,0 +1,10 @@
+# [R:no-sentinel-values]: a missing value becomes -1, zero or an epoch, which is an ordinary value of the type.
+id: absent-becomes-a-value-go
+language: go
+severity: error
+message: "a missing value becomes an ordinary value here. The caller gets a value and no error. Return the error, or a second result that says whether there was one."
+rule:
+  kind: if_statement
+  all:
+    - has: { field: condition, regex: 'errors\.Is\(.*(NoRows|NotFound|NotExist|KeyNotFound|Nil)\)|== *(sql\.ErrNoRows|pgx\.ErrNoRows|redis\.Nil|os\.ErrNotExist)' }
+    - has: { field: consequence, has: { stopBy: end, kind: return_statement, regex: '^return (-1|0|""|time\.Time\{\}), nil$' } }

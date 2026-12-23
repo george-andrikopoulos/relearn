@@ -7,3 +7,4 @@ nonword: true
 tokens:
   - \b(?:perform|performs|performing|conduct|conducts|carry out|carries out|undertake) (?:a |an |the )?(?:\w+ )?\w+(?:ation|ition|ution|ment|ysis)\b
   - \b(?:make|makes|making|give|gives) (?:a|an) (?:decision|determination|modification|adjustment|assessment|comparison|assumption|recommendation|indication)\b
+  - \b\w+(?:ation|ition|ution|ment|ysis|ing|al) of (?:\w+ ){1,5}(?:is|are|was|were) (?:performed|carried out|conducted|done|undertaken)\b

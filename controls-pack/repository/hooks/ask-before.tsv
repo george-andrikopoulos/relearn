@@ -7,4 +7,5 @@ sweep	R:an-ambiguous-write-target-is-a-question	Bash PowerShell	ask	always	git c
 public-repository	R:repository-private-by-default	Bash PowerShell	deny	always	gh repo create( |$)	--(private|internal|help)|-h( |$)	say --private. A public repository is the owner's decision, and it cannot be taken back.
 made-public	R:repository-private-by-default	Bash PowerShell	ask	always	gh repo edit .*--visibility[= ]public|gh api .*(user|orgs/[^ ]+)/repos .*(-X|--method|-f|-F)|gh api .*(private=false|visibility=public)	private=true|visibility=private	this can make a repository public, and clones cannot be called back.
 paid-run	R:no-silent-spend	Bash PowerShell	ask	always	claude .*(-p|--print)( |$)|(bash )?[^ ]*probe-run\.sh |gh workflow run	--dry-run|--self-test	this spends money. What does it cost, and what is the cheaper way?
+agent-model	R:measure-cost-per-task	Agent Task	ask	always	agent [a-z]	-	this agent gets a model of its own. Was one finished task measured with it, retries included, or was it chosen by its price?
 first-agent	R:no-silent-spend	Agent Task	ask	once	agent	-	the first agent of this session. Agents cost tokens to save time; this is asked once.

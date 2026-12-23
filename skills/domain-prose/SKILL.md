@@ -1,6 +1,6 @@
 ---
 name: domain-prose
-description: "Engineering discipline for working in prose. Covers: an example carries the claim; the action comes before the reason; the verb names the action; a condition comes before its instruction; a requirement says must; one idea per sentence; say what to do"
+description: "Engineering discipline for working in prose. Covers: an example carries the claim; the action comes before the reason; a condition comes before its instruction; a requirement says must; one idea per sentence; say what to do; the verb names the action"
 ---
 
 # domain: prose rules
@@ -146,6 +146,8 @@ Failure-mode check: **if the reader stops after the first sentence, do they know
 
 ## Make the actor the subject and the action the verb [R:the-verb-names-the-action]
 
+> Partly held by lint:vale:House.NamesWhoActs + lint:vale:House.VerbNamesAction where the controls pack is installed; whether a passive outside a requirement, or a noun with an unlisted verb, hides who does what is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from digital.gov Plain language guide, Writing (the current adaptation of the Federal Plain Language Guidelines; the 2011 PDF now redirects to it), Use the active voice, Avoid hidden verbs, and Use the present tense; Google developer documentation style guide, Voice -- read 2026-12-21.
 
 ```text
@@ -166,4 +168,4 @@ After:  Before you deploy, decide the retry budget.
 
 Failure-mode check: **who does what in this sentence, and are they its subject and its verb?**
 
-<!-- relearn:generated v0.1.0 sha256=4d670bffc19de9ddfe8335847bf27fa02ade4f8ff5a4907007d0947ca3651776 rules=R:a-condition-comes-before-its-instruction,R:a-requirement-says-must,R:an-example-carries-the-claim,R:one-idea-per-sentence,R:say-what-to-do,R:the-action-comes-before-the-reason,R:the-verb-names-the-action -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=bcdb27c35e5e007abb8e9d59bcc850d8a1a808f2d8194e241c08da41bc4f9d78 rules=R:a-condition-comes-before-its-instruction,R:a-requirement-says-must,R:an-example-carries-the-claim,R:one-idea-per-sentence,R:say-what-to-do,R:the-action-comes-before-the-reason,R:the-verb-names-the-action -- DO NOT EDIT; regenerate with `relearn build` -->

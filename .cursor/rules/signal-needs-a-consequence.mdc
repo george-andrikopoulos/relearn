@@ -6,6 +6,8 @@ alwaysApply: true
 
 # Give a repeated signal a consequence, or stop emitting it [R:signal-needs-a-consequence]
 
+> Partly held by pack-test:signal-names-its-reader + pack-detector:no-muted-gate + pack-test:unheld-recurrence-has-a-date where the controls pack is installed; whether anyone acts on another program's log, or on a signal whose reader is named is held by this instruction alone, and without the pack so is the whole rule.
+
 > Has recurred 1 time(s) since it was written; most recently 2026-09-20.
 
 ```text
@@ -47,4 +49,4 @@ The same chain, broken at other links:
 * `[R:reconcile-wiring-at-start]`: the control goes dark without saying so.
 * This rule: every link holds, and the chain still ends at a person with nothing at stake.
 
-<!-- relearn:generated v0.1.0 sha256=28bb8626c62f79748b7d65a0c7d6ad5d3fda7ef37a6a4782505b7e9dcee1b40e rules=R:signal-needs-a-consequence -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=ae3cebcad4d5945e577bfb0b2cf30cebce16dcbdb660f96726b46495efc6f408 rules=R:signal-needs-a-consequence -- DO NOT EDIT; regenerate with `relearn build` -->

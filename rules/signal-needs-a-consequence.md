@@ -5,7 +5,7 @@ error_class = "Emitting a correct signal that gates nothing, so it is read once,
 home = { kind = "global" }
 created = "2026-09-19"
 origin = "mined"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-test:signal-names-its-reader + pack-detector:no-muted-gate + pack-test:unheld-recurrence-has-a-date", uncovered = "whether anyone acts on another program's log, or on a signal whose reader is named", date = "2026-12-23" }
 incident = "2026-09-19, stochos-lab. The `unheld-recurrence-report` SessionStart hook printed, correctly and at the top of every session, that the installed `relearn` binary could not parse the rule library. It did so for five days. Nobody read it, and in that window a new rule home of 13 rules and 26 promoted rules never reached the always-loaded skills layer on the machine, so every session on it was governed by a corpus five days stale. The hook was not broken: its verdict was accurate, whole, and on screen. It gated nothing, so ignoring it cost nothing. The aggravating detail is one level up, and is the reason the rule is stated as it is -- a gate that WOULD have failed on the same drift already existed, `verify-deploy.sh` section 8, and it was not run either, because running it was also something a person had to remember. Attaching the consequence to a command someone must choose to invoke reproduces the defect it was meant to fix. The counter-example arrived in the same session: `relearn lint` fails CI on an unheld recurrence, and that signal has never once been ignored. Found by proposing this as a recurrence of `[R:guarantee-needs-a-reader]` and rejecting it -- nothing failed to read the state there, a person failed to act on a correct report -- which is how the gap was located at all."
 
 [[recurrence]]

@@ -17,3 +17,11 @@ review-against-contract-not-plan	pack-detector:review-names-its-contract	whether
 a-condition-comes-before-its-instruction	lint:vale:House.ConditionFirst	whether a condition that comes in a later sentence, or after an unlisted verb, is put first
 one-idea-per-sentence	lint:vale:House.OneIdea	whether a sentence of 30 words or less joins several ideas
 say-what-to-do	lint:vale:House.SayWhatToDo	whether a single negative hides what is allowed
+measure-the-claim-not-a-subset	pack-test:figure-has-a-command + pack-test:glob-misses-a-subfolder	whether a measurement made by hand covers the scope that the recorded figure claims
+wired-artifact	pack-test:only-tests-use-it + pack-test:sentinel-has-one-writer + pack-test:check-is-called	whether other evidence that a check accepts could come from a failed run
+verify-through-production-path	pack-test:start-script-is-tested + pack-test:env-read-is-wired + pack-detector:run-what-you-hand-over	whether a mock, a second constructor or a test's own settings stand in for what production uses
+repair-the-lying-artefact	pack-detector:note-about-a-wrong-file + pack-detector:no-unresolved-path-in-output	whether the artefact that misled is repaired when the note does not call it wrong
+signal-needs-a-consequence	pack-test:signal-names-its-reader + pack-detector:no-muted-gate + pack-test:unheld-recurrence-has-a-date	whether anyone acts on another program's log, or on a signal whose reader is named
+no-sentinel-values	pack-detector:absent-becomes-a-value + pack-detector:no-sentinel-constant	whether an empty text, or a sentinel that arrives in data, is given its own variant
+claude-md-recreates-the-project	pack-test:charter-has-its-parts + pack-test:doc-command-exists	whether each reason is the real one, and whether every decision is there
+the-verb-names-the-action	lint:vale:House.NamesWhoActs + lint:vale:House.VerbNamesAction	whether a passive outside a requirement, or a noun with an unlisted verb, hides who does what

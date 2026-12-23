@@ -7,6 +7,8 @@ description: "Engineering discipline for working in project-files. Covers: claud
 
 ## The project charter is written to the recreation standard [R:claude-md-recreates-the-project]
 
+> Partly held by pack-test:charter-has-its-parts + pack-test:doc-command-exists where the controls pack is installed; whether each reason is the real one, and whether every decision is there is held by this instruction alone, and without the pack so is the whole rule.
+
 Write the project charter so that the project could be rebuilt from it alone. That is the bar,
 and it is testable.
 
@@ -173,4 +175,4 @@ A project keeps exactly five standing documents, each with one job:
 Failure-mode check: **does this new knowledge fit into one of the five, or into a domain rule,
 before it gets a file of its own?**
 
-<!-- relearn:generated v0.1.0 sha256=fb9ecd529cd8c24cc80746c55cc7927f36640b115f1eb7eaa29c51861aab752e rules=R:claude-md-recreates-the-project,R:decisions-log-records-rejected-alternatives,R:definition-of-done-every-change,R:features-ledger-names-its-artefact,R:five-files-no-more -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.1.0 sha256=3b0087d94a8099256ac940c4e0d2442149e93047940ff55bb7adca2617663575 rules=R:claude-md-recreates-the-project,R:decisions-log-records-rejected-alternatives,R:definition-of-done-every-change,R:features-ledger-names-its-artefact,R:five-files-no-more -- DO NOT EDIT; regenerate with `relearn build` -->
