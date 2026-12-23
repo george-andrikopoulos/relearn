@@ -49,11 +49,11 @@ a-zero-value-is-a-state	lint	staticcheck/SA5000	.golangci.yml	PART	a nil map tha
 a-zero-value-is-a-state	lint	staticcheck/QF1009	.golangci.yml	PART	a time inside a struct that is compared, or used as a map key
 an-announced-length-is-a-claim	type	held.ReadAnnounced	held/input.go	PART	a decoder that does not use it
 an-announced-length-is-a-claim	type	held.ReadAtMost	held/input.go	PART	a reader that is not passed through it, where nothing says io.ReadAll
-an-announced-length-is-a-claim	lint	relearnvet/claimedlen	relearnvet/main.go	PART	a length parsed by hand or by another package, and one that a parameter carries
+an-announced-length-is-a-claim	lint	relearnvet/claimedlen	relearnvet/main.go	PART	a length parsed by hand, and one that a parameter carries
 an-announced-length-is-a-claim	lint	forbidigo	.golangci.yml	PART	a library that reads everything
 an-announced-length-is-a-claim	property	heldtest.Bounded	heldtest/heldtest.go	PART	a decoder without a fuzz target
 an-error-answer-ends-the-handler	type	held.Handler	held/web.go	PART	a handler with another signature
-an-error-answer-ends-the-handler	lint	relearnvet/answerreturn	relearnvet/main.go	PART	a framework with its own answer methods, and a helper that only sets a field
+an-error-answer-ends-the-handler	lint	relearnvet/answerreturn	relearnvet/main.go	PART	an answer method that gets neither the writer nor an error, and a helper that only sets a field
 an-error-answer-ends-the-handler	lint	forbidigo	.golangci.yml	PART	a framework with its own answer methods, and a helper that only sets a field
 an-error-answer-ends-the-handler	test	heldtest.Refuses	heldtest/heldtest.go	PART	a handler without such a test
 an-http-call-has-a-timeout-and-closes-its-body	type	held.Client	held/web.go	PART	a client that an SDK makes
@@ -125,15 +125,15 @@ a-fatal-log-runs-no-defer	lint	revive/deep-exit	.golangci.yml	PART	Fatal of anot
 a-fatal-log-runs-no-defer	lint	gocritic/exitAfterDefer	.golangci.yml	PART	a defer of a caller, and one in another goroutine
 a-loop-exit-names-what-it-leaves	lint	staticcheck/SA4011	.golangci.yml	PART	a return or a break that drops the later items, and a break that is not the last statement of its case
 a-retry-limit-counts-retries	test	heldtest.CountsRetries	heldtest/heldtest.go	PART	a retry loop without such a test, and a setting whose name says something else
-a-started-process-is-waited-for	lint	relearnvet/startwait	relearnvet/main.go	PART	Wait called before the pipe is read, a path that does not reach Wait, and a command kept in a field
+a-started-process-is-waited-for	lint	relearnvet/startwait	relearnvet/main.go	PART	Wait called before the pipe is read, a path that does not reach Wait, and an exported field
 a-time-is-compared-with-equal	lint	staticcheck/QF1009	.golangci.yml	PART	a struct, a pointer and a map key
 a-time-is-compared-with-equal	lint	relearnvet/timekey	relearnvet/main.go	PART	a comparison through any or a type parameter, and two times of different precision
-a-trim-takes-a-set-of-characters	lint	relearnvet/trimset	relearnvet/main.go	PART	a set in a variable, an affix of digits and signs only such as -0, and one letter alone
+a-trim-takes-a-set-of-characters	lint	relearnvet/trimset	relearnvet/main.go	PART	a constant affix of digits and signs only such as -0, and one letter alone
 a-trim-takes-a-set-of-characters	lint	staticcheck/SA1024	.golangci.yml	PART	an affix in which no character comes twice, such as .json
 an-address-is-joined-by-the-library	lint	relearnvet/hostjoin	relearnvet/main.go	PART	a host in a variable whose name does not say so, and an address taken apart at a colon
 an-address-is-joined-by-the-library	lint	govet/hostport	.golangci.yml	PART	an address written inside a call of net.DialTimeout, one for DialContext, and one that passes through another function
 an-address-is-joined-by-the-library	lint	nosprintfhostport	.golangci.yml	PART	an address that is no URL
 an-empty-string-splits-into-one-element	type	held.Items	held/names.go	PART	a list that is split without it
-an-empty-string-splits-into-one-element	lint	relearnvet/splitempty	relearnvet/main.go	PART	the items kept in a variable or passed on, and another separator
+an-empty-string-splits-into-one-element	lint	relearnvet/splitempty	relearnvet/main.go	PART	the items passed on or read by index, and another separator
 filepath-is-for-this-machine-only	type	held.GuestPath	held/names.go	PART	a remote path kept in a string
 filepath-is-for-this-machine-only	lint	relearnvet/remotepath	relearnvet/main.go	PART	a path for a container, a bucket or a command line, and filepath.Base or Match on a remote name

@@ -114,6 +114,24 @@ var TrimSet = newAnalyzer("trimset", "a-trim-takes-a-set-of-characters",
 				return
 			}
 			set, ok := p.text(c.Args[1])
+			if !ok && !p.constant(c.Args[1]) {
+				p.reportf(c.Args[1].Pos(), "the second argument is a set of characters and this one is not a constant; use TrimPrefix or TrimSuffix")
+				return
+			}
+			digits := map[rune]bool{}
+			for _, r := range set {
+				if '0' <= r && r <= '9' {
+					digits[r] = true
+				}
+			}
+			if len(digits) == 8 || len(digits) == 9 {
+				p.reportf(c.Args[1].Pos(), "%q leaves out a digit; use TrimFunc with unicode.IsDigit", set)
+				return
+			}
+			if set == "\ufeff" || set == "\xef\xbb\xbf" {
+				p.reportf(c.Args[1].Pos(), "a byte order mark is a prefix; use TrimPrefix")
+				return
+			}
 			if !ok || len(set) < 2 || len(set) >= 16 {
 				return
 			}
@@ -196,6 +214,18 @@ func (p *pkg) looped(f function, c *ast.CallExpr) (found bool) {
 		switch n := n.(type) {
 		case *ast.RangeStmt:
 			return n.X == c && !p.skipsEmpty(n)
+		case *ast.AssignStmt:
+			if len(n.Lhs) != 1 || p.obj(n.Lhs[0]) == nil {
+				return false
+			}
+			items := p.obj(n.Lhs[0])
+			ast.Inspect(f.outer(), func(m ast.Node) bool {
+				if r, ok := m.(*ast.RangeStmt); ok && r.Pos() > n.End() && p.obj(r.X) == items {
+					found = !p.skipsEmpty(r)
+				}
+				return !found
+			})
+			return found && !p.testsLen(f, items) && !p.joined(f, items)
 		case *ast.BlockStmt:
 			return false
 		}
@@ -203,8 +233,34 @@ func (p *pkg) looped(f function, c *ast.CallExpr) (found bool) {
 	return false
 }
 
+// joined: the items go back into one text, and nothing became an item of its own.
+func (p *pkg) joined(f function, o types.Object) (yes bool) {
+	ast.Inspect(f.outer(), func(n ast.Node) bool {
+		c, ok := n.(*ast.CallExpr)
+		yes = yes || ok && p.calls(c, "strings.Join") && p.obj(c.Args[0]) == o
+		return !yes
+	})
+	return yes
+}
+
+func (p *pkg) testsLen(f function, o types.Object) (yes bool) {
+	ast.Inspect(f.outer(), func(n ast.Node) bool {
+		if b, ok := n.(*ast.BinaryExpr); ok {
+			for _, side := range []ast.Expr{b.X, b.Y} {
+				c, ok := ast.Unparen(side).(*ast.CallExpr)
+				yes = yes || ok && len(c.Args) == 1 && p.builtin(c, "len") && p.obj(c.Args[0]) == o
+			}
+		}
+		return !yes
+	})
+	return yes
+}
+
 func (p *pkg) skipsEmpty(n ast.Node) (yes bool) {
 	ast.Inspect(n, func(m ast.Node) bool {
+		if c, ok := m.(*ast.CallExpr); ok && p.calls(c, "strings.EqualFold") {
+			yes = true // an empty item equals no name
+		}
 		if b, ok := m.(*ast.BinaryExpr); ok {
 			x, okX := p.text(b.X)
 			y, okY := p.text(b.Y)
@@ -254,6 +310,13 @@ var StartWait = newAnalyzer("startwait", "a-started-process-is-waited-for",
 				if !ok {
 					return true
 				}
+				if field, ok := ast.Unparen(s.X).(*ast.SelectorExpr); ok {
+					o := p.TypesInfo.Uses[field.Sel]
+					if o != nil && !o.Exported() && !p.fieldWaited(o) {
+						p.reportf(c.Pos(), "nothing in this package calls %s.Wait, so the process stays in the table after it ended, and its exit status is lost", o.Name())
+					}
+					return true
+				}
 				if o := p.obj(s.X); o != nil && o.Pos() >= f.outer().Pos() && !p.waited(f.outer(), o) {
 					p.reportf(c.Pos(), "nothing calls %s.Wait, so the process stays in the table after it ended, and its exit status is lost", o.Name())
 				}
@@ -261,6 +324,35 @@ var StartWait = newAnalyzer("startwait", "a-started-process-is-waited-for",
 			})
 		})
 	})
+
+// fieldWaited: somewhere in the package the field is waited for, or is used other than for its own fields and methods.
+func (p *pkg) fieldWaited(o types.Object) (yes bool) {
+	for _, file := range p.files {
+		inside := map[ast.Node]bool{} // uses that are only the start of a longer selector, or the target of an assignment
+		ast.Inspect(file, func(n ast.Node) bool {
+			switch n := n.(type) {
+			case *ast.AssignStmt:
+				for i, l := range n.Lhs {
+					inside[l] = true
+					if s, ok := l.(*ast.SelectorExpr); ok && i < len(n.Rhs) && p.TypesInfo.Uses[s.Sel] == o && p.obj(n.Rhs[i]) != nil && !p.isNil(n.Rhs[i]) {
+						yes = true // a variable holds the same command
+					}
+				}
+			case *ast.KeyValueExpr:
+				yes = yes || p.obj(n.Key) == o && p.obj(n.Value) != nil && !p.isNil(n.Value)
+			case *ast.BinaryExpr:
+				inside[n.X], inside[n.Y] = true, true
+			case *ast.SelectorExpr:
+				inside[n.X] = inside[n.X] || n.Sel.Name != "Wait"
+				if p.TypesInfo.Uses[n.Sel] == o && !inside[n] {
+					yes = true
+				}
+			}
+			return !yes
+		})
+	}
+	return yes
+}
 
 // waited: Wait is called, or the command goes to somebody who can call it.
 func (p *pkg) waited(body ast.Node, o types.Object) (yes bool) {

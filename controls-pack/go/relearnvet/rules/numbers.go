@@ -21,11 +21,17 @@ func claimedLen(p *pkg) {
 	for _, f := range p.ResultOf[buildssa.Analyzer].(*buildssa.SSA).SrcFuncs {
 		for _, b := range f.Blocks {
 			for _, i := range b.Instrs {
-				m, ok := i.(*ssa.MakeSlice)
-				if !ok {
-					continue
+				var sizes []ssa.Value
+				switch m := i.(type) {
+				case *ssa.MakeSlice:
+					sizes = []ssa.Value{m.Len, m.Cap}
+				case *ssa.Call:
+					if f := m.Call.StaticCallee(); f != nil && slices.Contains([]string{"(*bytes.Buffer).Grow", "(*strings.Builder).Grow"}, f.String()) {
+						sizes = m.Call.Args[1:]
+					}
 				}
-				for _, size := range []ssa.Value{m.Len, m.Cap} {
+				m := i
+				for _, size := range sizes {
 					chain := map[ssa.Value]bool{}
 					if announced(size, chain) && !compared(chain) {
 						p.reportf(m.Pos(), "this size was read from the input and nothing compared it with a limit; refuse a large one first")
@@ -48,6 +54,10 @@ func announced(v ssa.Value, chain map[ssa.Value]bool) bool {
 		return announced(v.X, chain)
 	case *ssa.ChangeType:
 		return announced(v.X, chain)
+	case *ssa.UnOp:
+		f, ok := v.X.(*ssa.FieldAddr)
+		return ok && v.Op == token.MUL && is(f.X.Type(), "net/http", "Request") &&
+			f.X.Type().Underlying().(*types.Pointer).Elem().Underlying().(*types.Struct).Field(f.Field).Name() == "ContentLength"
 	case *ssa.Extract:
 		return announced(v.Tuple, chain)
 	case *ssa.BinOp:
@@ -69,8 +79,33 @@ func announced(v ssa.Value, chain map[ssa.Value]bool) bool {
 		} else if f := v.Call.StaticCallee(); f != nil {
 			o = f.Object()
 		}
-		return o != nil && o.Pkg() != nil && o.Pkg().Path() == "encoding/binary" &&
+		if o == nil || o.Pkg() == nil {
+			return false
+		}
+		if o.Pkg().Path() == "strconv" { // a length that came as text
+			return slices.Contains([]string{"Atoi", "ParseInt", "ParseUint"}, o.Name())
+		}
+		return o.Pkg().Path() == "encoding/binary" &&
 			slices.Contains([]string{"Uint32", "Uint64", "Uvarint", "Varint", "ReadUvarint", "ReadVarint"}, o.Name())
+	}
+	return false
+}
+
+func fieldCompared(fn *ssa.Function, f *ssa.FieldAddr) bool {
+	for _, b := range fn.Blocks {
+		for _, i := range b.Instrs {
+			o, ok := i.(*ssa.BinOp)
+			if !ok || !slices.Contains([]token.Token{token.LSS, token.LEQ, token.GTR, token.GEQ}, o.Op) {
+				continue
+			}
+			for _, side := range []ssa.Value{o.X, o.Y} {
+				if load, ok := side.(*ssa.UnOp); ok {
+					if g, ok := load.X.(*ssa.FieldAddr); ok && g.X == f.X && g.Field == f.Field {
+						return true
+					}
+				}
+			}
+		}
 	}
 	return false
 }
@@ -78,6 +113,11 @@ func announced(v ssa.Value, chain map[ssa.Value]bool) bool {
 // compared: one of the values takes part in an ordering, or in a call of min.
 func compared(chain map[ssa.Value]bool) bool {
 	for v := range chain {
+		if load, ok := v.(*ssa.UnOp); ok { // each use of a field loads it again
+			if f, ok := load.X.(*ssa.FieldAddr); ok && fieldCompared(load.Parent(), f) {
+				return true
+			}
+		}
 		if v.Referrers() == nil {
 			continue
 		}

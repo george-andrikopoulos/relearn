@@ -6,7 +6,7 @@ home = { kind = "domain", name = "go-service" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits kopia 35a69db; rclone ee92673e1; navidrome e6d717c; zellij 19c15917; ripgrep 5af7707 -- read 2026-12-23"
-status = { kind = "partial", by = "lint:relearnvet/startwait", uncovered = "reading the pipe before Wait, a path that never reaches Wait, and a command kept in a field", date = "2026-12-23" }
+status = { kind = "partial", by = "lint:relearnvet/startwait", uncovered = "reading the pipe before Wait, a path that never reaches Wait, and a command in an exported field", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Three Go projects and two Rust projects had left finished processes behind. The first repair in one of them called Wait in a goroutine while the output was still read; in a trial of that form a late reader got 0 of 60000 bytes."
 +++
 

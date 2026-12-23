@@ -152,6 +152,20 @@ func relock(p *pkg) {
 			for _, s := range d.Body.List {
 				e, ok := s.(*ast.ExprStmt)
 				if !ok {
+					var values []ast.Expr
+					switch s := s.(type) {
+					case *ast.ReturnStmt:
+						values = s.Results
+					case *ast.AssignStmt:
+						values = s.Rhs
+					}
+					for _, v := range values {
+						if c, ok := ast.Unparen(v).(*ast.CallExpr); ok && calledOn(c, recv) {
+							for field := range locks[p.callee(c)] {
+								add(field)
+							}
+						}
+					}
 					continue
 				}
 				if x, _ := p.lockCall(e, "Lock", "RLock"); x != nil {

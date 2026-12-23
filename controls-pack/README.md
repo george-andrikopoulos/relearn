@@ -57,15 +57,16 @@ first release ran on the code before real bug fixes that they had not seen:
 | Pack | Mistakes caught | Not run, so counted as missed |
 |---|---|---|
 | `shell` | 29 of 46 | |
-| `rust` | 88 of 199 | Miri |
+| `rust` | 95 of 200 | |
 | `python` | 29 of 66 | |
-| `go` | 32 of 100 | golangci-lint |
+| `go` | 43 of 100 | |
 | `kernel-module` | 8 of 98 | |
 | `sql`, `http-api`, `iam`, `shared-state` | 13 of 298 | types, compiler lints, black-box probes |
 
 The commits were chosen because a rule seemed to cover them, so this is no rate for bugs in general. Tests that run
-the code did best and text patterns worst. The patterns of `sql`, `http-api` and `iam` were widened afterwards. The wider
-ones have no rate on unseen commits yet: they were chosen after the results were read.
+the code did best and text patterns worst. The controls of `sql`, `http-api`, `iam`, `python`, `rust` and `go` were
+widened afterwards, so the table does not describe them. The wider Go analyzers caught 5 of 9 commits that they had
+not seen, against 4 for the old ones. The new Python checks caught 21 of 33.
 
 `ast-grep scan` skips folders whose name begins with a dot. Give it `--no-ignore hidden`, or the patterns
 for `.github/workflows` read nothing.

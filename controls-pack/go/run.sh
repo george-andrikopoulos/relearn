@@ -18,7 +18,9 @@ work="$(mktemp -d)" || exit 2
 trap 'rm -rf "$work"' EXIT
 exe="$(go env GOEXE)"
 cp -r . "$work/pack" && cd "$work/pack" || exit 2
-(cd relearnvet && go build -o "$work/relearnvet$exe" .) || exit 2
+# go vet caches a finding with the folder it was made in, and this copy has a new one each time. A build ID of its own
+# makes the tool a new one, so no finding comes from an earlier run.
+(cd relearnvet && go build -ldflags "-buildid=$work" -o "$work/relearnvet$exe" .) || exit 2
 go build -o "$work/runner$exe" ./runner || exit 2
 (cd relearnvet && go test ./...) || { echo "FAIL relearnvet: its own test data disagrees"; exit 1; }
 "$work/runner$exe" "$lint" "$work/relearnvet$exe"

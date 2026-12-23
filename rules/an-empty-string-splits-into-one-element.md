@@ -6,7 +6,7 @@ home = { kind = "domain", name = "go" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits syncthing 479712cd; delve af54701; moby 47917135da -- read 2026-12-23"
-status = { kind = "partial", by = "type:held.Items + lint:relearnvet/splitempty", uncovered = "a split whose items are kept in a variable or passed on, and what an empty item means", date = "2026-12-23" }
+status = { kind = "partial", by = "type:held.Items + lint:relearnvet/splitempty", uncovered = "a split whose items are passed on or read by index, and what an empty item means", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Three Go projects had fixed it. syncthing started a listener for peers that nobody had set, because the empty list had one empty entry."
 +++
 

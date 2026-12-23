@@ -194,6 +194,9 @@ func answerReturn(p *pkg) {
 		if f := p.callee(c); f != nil && p.ImportObjectFact(f.Origin(), new(answers)) {
 			return c
 		}
+		if p.givesError(c) {
+			return c
+		}
 		return nil
 	}
 	for changed := true; changed; {
@@ -228,6 +231,21 @@ func answerReturn(p *pkg) {
 			}
 		})
 	})
+}
+
+// givesError: a call without a result that gets the http.ResponseWriter and an error, also through an interface or a
+// field, or whose name says error.
+func (p *pkg) givesError(c *ast.CallExpr) bool {
+	if t, ok := p.TypesInfo.TypeOf(c).(*types.Tuple); !ok || t.Len() != 0 || p.logs(c) {
+		return false
+	}
+	writer, failed := false, strings.Contains(strings.ToLower(lastName(c)), "error")
+	for _, a := range c.Args {
+		t := p.TypesInfo.TypeOf(a)
+		writer = writer || is(t, "net/http", "ResponseWriter")
+		failed = failed || !p.isNil(a) && anError(t)
+	}
+	return writer && failed
 }
 
 // isHandler: func(w http.ResponseWriter, r *http.Request), which answers its own client and not for a caller.

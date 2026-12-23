@@ -387,7 +387,7 @@ Go to `time.Since` for how long something took, because it uses the monotonic re
 
 ## Cut a prefix or a suffix with CutPrefix or CutSuffix: Trim, TrimLeft and TrimRight take a set of characters [R:a-trim-takes-a-set-of-characters]
 
-> Partly held by lint:relearnvet/trimset + lint:staticcheck/SA1024 where the controls pack is installed; an affix in a variable, and one made of digits and signs only is held by this instruction alone, and without the pack so is the whole rule.
+> Partly held by lint:relearnvet/trimset + lint:staticcheck/SA1024 where the controls pack is installed; a constant affix of digits and signs only, and one letter alone is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits rclone 5d85e6bc9; ingress-nginx cfc7cbc; syncthing e6866ee9; k3s 80bc4519; tailscale ec1e67b1a; telegraf 755b2ec -- read 2026-12-23.
 
@@ -463,7 +463,7 @@ where a valid value is required?**
 
 ## Test for an empty string before you split it, because Split returns one empty element [R:an-empty-string-splits-into-one-element]
 
-> Partly held by type:held.Items + lint:relearnvet/splitempty where the controls pack is installed; a split whose items are kept in a variable or passed on, and what an empty item means is held by this instruction alone, and without the pack so is the whole rule.
+> Partly held by type:held.Items + lint:relearnvet/splitempty where the controls pack is installed; a split whose items are passed on or read by index, and what an empty item means is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits syncthing 479712cd; delve af54701; moby 47917135da -- read 2026-12-23.
 
@@ -878,4 +878,4 @@ directive to fix it.
 Failure-mode check, for every closure created in a loop: **which `go` version does this
 module's go.mod declare?**
 
-<!-- relearn:generated v0.8.0 sha256=defc45d6185256d656bae8902459a0bb1a3315796002fadadafb8dc2d2fe11cf rules=R:a-context-is-passed-and-honoured,R:a-duration-keeps-its-unit,R:a-failed-step-releases-what-came-before,R:a-loop-exit-names-what-it-leaves,R:a-loop-that-ends-is-asked-why,R:a-nil-pointer-in-an-interface-is-not-nil,R:a-panic-stays-inside-its-package,R:a-pooled-buffer-is-not-yours-after-put,R:a-slice-shares-its-backing-array,R:a-time-is-compared-with-equal,R:a-trim-takes-a-set-of-characters,R:a-zero-value-is-a-state,R:an-empty-string-splits-into-one-element,R:an-integer-conversion-wraps-silently,R:an-iota-constant-is-not-a-closed-set,R:defer-runs-when-the-function-returns,R:every-error-is-checked-and-wrapped,R:every-goroutine-has-a-way-to-stop,R:filepath-is-for-this-machine-only,R:only-the-sender-closes-a-channel,R:shared-state-is-locked-or-owned,R:the-go-compiler-is-not-the-whole-checker,R:the-go-directive-decides-loop-semantics -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=e3c68359c905d1caf69c647111575420f9aa9ccbf1a0ed8be2d23736592cd8cf rules=R:a-context-is-passed-and-honoured,R:a-duration-keeps-its-unit,R:a-failed-step-releases-what-came-before,R:a-loop-exit-names-what-it-leaves,R:a-loop-that-ends-is-asked-why,R:a-nil-pointer-in-an-interface-is-not-nil,R:a-panic-stays-inside-its-package,R:a-pooled-buffer-is-not-yours-after-put,R:a-slice-shares-its-backing-array,R:a-time-is-compared-with-equal,R:a-trim-takes-a-set-of-characters,R:a-zero-value-is-a-state,R:an-empty-string-splits-into-one-element,R:an-integer-conversion-wraps-silently,R:an-iota-constant-is-not-a-closed-set,R:defer-runs-when-the-function-returns,R:every-error-is-checked-and-wrapped,R:every-goroutine-has-a-way-to-stop,R:filepath-is-for-this-machine-only,R:only-the-sender-closes-a-channel,R:shared-state-is-locked-or-owned,R:the-go-compiler-is-not-the-whole-checker,R:the-go-directive-decides-loop-semantics -- DO NOT EDIT; regenerate with `relearn build` -->

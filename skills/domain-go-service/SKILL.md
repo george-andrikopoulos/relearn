@@ -116,7 +116,7 @@ Whether the request may be sent twice at all is `[R:a-retried-request-acts-once]
 
 ## Wait for every process that you start, once, and only after you have read its output [R:a-started-process-is-waited-for]
 
-> Partly held by lint:relearnvet/startwait where the controls pack is installed; reading the pipe before Wait, a path that never reaches Wait, and a command kept in a field is held by this instruction alone, and without the pack so is the whole rule.
+> Partly held by lint:relearnvet/startwait where the controls pack is installed; reading the pipe before Wait, a path that never reaches Wait, and a command in an exported field is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits kopia 35a69db; rclone ee92673e1; navidrome e6d717c; zellij 19c15917; ripgrep 5af7707 -- read 2026-12-23.
 
@@ -264,7 +264,7 @@ The arithmetic is `[R:an-integer-conversion-wraps-silently]`. The Rust form is
 
 ## Return right after you write an error answer [R:an-error-answer-ends-the-handler]
 
-> Partly held by type:held.Handler + lint:relearnvet/answerreturn + pack-test:heldtest.Refuses where the controls pack is installed; a handler of a framework with its own answer methods is held by this instruction alone, and without the pack so is the whole rule.
+> Partly held by type:held.Handler + lint:relearnvet/answerreturn + pack-test:heldtest.Refuses where the controls pack is installed; an answer method that gets neither the writer nor an error is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits VictoriaMetrics fe022ed79; vault 512398206, 6c9d585fe; prometheus c20c88e0d, 68d0d3eee; caddy c35ba558; syncthing 4dfb9d7c; gitea b6f15c794; mattermost d2a9819b2, 9d06c9de9; go e64f7ef03f -- read 2026-12-23.
 
@@ -384,4 +384,4 @@ req, err := in.parse()               // required fields, ranges, domain types
 Failure-mode check, for every decoded input: **what does this code do with a request that omits
 a required field, or spells it wrong?**
 
-<!-- relearn:generated v0.8.0 sha256=e0ec626d61af82f5fb3f2bbd8d724c5320be581317087c83697a0a4dbe19c1e9 rules=R:a-fatal-log-runs-no-defer,R:a-retry-limit-counts-retries,R:a-second-try-needs-a-new-body,R:a-started-process-is-waited-for,R:a-wrapped-writer-keeps-its-abilities,R:an-address-is-joined-by-the-library,R:an-announced-length-is-a-claim,R:an-error-answer-ends-the-handler,R:an-http-call-has-a-timeout-and-closes-its-body,R:decoded-json-is-not-validated -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=5100f868c21e37736d16d0e6d10783f4f4a9d09119cccd5443bf99de0b6e6db8 rules=R:a-fatal-log-runs-no-defer,R:a-retry-limit-counts-retries,R:a-second-try-needs-a-new-body,R:a-started-process-is-waited-for,R:a-wrapped-writer-keeps-its-abilities,R:an-address-is-joined-by-the-library,R:an-announced-length-is-a-claim,R:an-error-answer-ends-the-handler,R:an-http-call-has-a-timeout-and-closes-its-body,R:decoded-json-is-not-validated -- DO NOT EDIT; regenerate with `relearn build` -->

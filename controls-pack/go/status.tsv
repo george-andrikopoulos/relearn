@@ -10,15 +10,15 @@ a-pooled-buffer-is-not-yours-after-put	type:held.Buffers + lint:relearnvet/poole
 a-retry-limit-counts-retries	pack-test:heldtest.CountsRetries	a retry loop without such a test, and one word for attempts in setting, log and documentation
 a-second-try-needs-a-new-body	type:held.Call + lint:relearnvet/retrybody	a retry inside an SDK or a helper, and a body too large to keep in memory
 a-slice-shares-its-backing-array	type:held.List + lint:relearnvet/appendshared + pack-property:heldtest.KeepsArgument	an append to a parameter without a test, and a slice stored or returned without a copy
-a-started-process-is-waited-for	lint:relearnvet/startwait	reading the pipe before Wait, a path that never reaches Wait, and a command kept in a field
+a-started-process-is-waited-for	lint:relearnvet/startwait	reading the pipe before Wait, a path that never reaches Wait, and a command in an exported field
 a-time-is-compared-with-equal	lint:staticcheck/QF1009 + lint:relearnvet/timekey	a comparison through any or a type parameter, and two times of different precision
-a-trim-takes-a-set-of-characters	lint:relearnvet/trimset + lint:staticcheck/SA1024	an affix in a variable, and one made of digits and signs only
+a-trim-takes-a-set-of-characters	lint:relearnvet/trimset + lint:staticcheck/SA1024	a constant affix of digits and signs only, and one letter alone
 a-wrapped-writer-keeps-its-abilities	type:held.Recorder + lint:relearnvet/writerunwrap + pack-test:heldtest.KeepsFlush	a wrapper that holds bytes back, and a library that asserts http.Flusher itself
 a-zero-value-is-a-state	type:private-field-and-Parse + lint:relearnvet/noliteral	a zero value from var x T or from a field that nobody set
 an-address-is-joined-by-the-library	lint:relearnvet/hostjoin + lint:govet/hostport + lint:nosprintfhostport	an address split at a colon by hand, and a host whose variable name does not say so
 an-announced-length-is-a-claim	lint:relearnvet/claimedlen + type:held.ReadAnnounced + pack-property:heldtest.Bounded	a length that is parsed by hand or comes through a parameter, in a decoder without a fuzz target
-an-empty-string-splits-into-one-element	type:held.Items + lint:relearnvet/splitempty	a split whose items are kept in a variable or passed on, and what an empty item means
-an-error-answer-ends-the-handler	type:held.Handler + lint:relearnvet/answerreturn + pack-test:heldtest.Refuses	a handler of a framework with its own answer methods
+an-empty-string-splits-into-one-element	type:held.Items + lint:relearnvet/splitempty	a split whose items are passed on or read by index, and what an empty item means
+an-error-answer-ends-the-handler	type:held.Handler + lint:relearnvet/answerreturn + pack-test:heldtest.Refuses	an answer method that gets neither the writer nor an error
 an-http-call-has-a-timeout-and-closes-its-body	type:held.Client + lint:forbidigo + lint:relearnvet/httplimits	a client inside an SDK, a server without a write timeout, and whether the limits fit the slowest caller
 an-integer-conversion-wraps-silently	lint:gosec/G115 + type:held.To + type:held.Add	a bare +, - or * that wraps, and the negation of the lowest value
 an-iota-constant-is-not-a-closed-set	lint:exhaustive + lint:relearnvet/enumconv + lint:relearnvet/enumzero	a chain of if instead of a switch, and a parse function that lets a wrong number through
