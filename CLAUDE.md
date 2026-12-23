@@ -107,15 +107,13 @@ It is the reference implementation of the error loop described in *Tuning the St
   control holds it; `controls.toml` — one home, beside the rules rather than inside them, so the
   rule format and everything emitted from it stay unchanged — says *where* it lives. `relearn
   controls` gives each control one verdict from a closed set and exits 2, not 0, when a root or
-  settings file was not supplied (`Verdict::outcome` is exhaustive). The map is checked against the
-  corpus both ways: an unplaced control and a stale entry both fail. It is not in bare `verify`,
-  because the push gate must not depend on what is cloned beside this repository; its in-tree half
-  is a `cargo test`.
+  settings file was not supplied (`Verdict::outcome` is exhaustive). An unplaced control and a stale entry both
+  fail. It is not in bare `verify`, because the push gate must not depend on what is cloned beside
+  this repository; its in-tree half is a `cargo test`.
 - **A control from `controls-pack/` is proved here and installed elsewhere.** Such a control is
   `ControlKind::Pack`: `type:`, `compiler:`, `lint:`, `pack-property:`, `pack-test:` or
   `pack-detector:`. Its one home is its row in `controls-pack/<language>/controls.tsv`. relearn cannot
-  see the reader's project, so every emitted mention says "where the controls pack is installed", and a
-  rule graduated on the pack alone keeps its text and is still held by it. `WHOLE` agrees with
+  see the reader's project, so every emitted mention says "where the controls pack is installed". `WHOLE` agrees with
   `graduated` and `PART` with `partial`, or `controls` exits 1.
 - **A detector is proved where it is defined, and installed by a person.** A rule's `[[detector]]`
   tables are its mechanical control, and the rule is their only source: `relearn build --targets
@@ -337,7 +335,7 @@ Before writing an incident, ask: **which repository's detector covers the file I
 - `controls-pack/` — lints, compiler flags, types and tests a project copies, one folder per language, each with its cases, `run.sh` and `controls.tsv`. Written by hand, never generated; its README is the format. A row is an offer until a status names it.
 - `load-log-pack/` — the explicit-only `load-log` target's emission: a hook logging every skill and instruction-file load to a local file, its fixture runner and settings snippet, and a README, not generated, saying what it cannot see. Rebuild with `relearn build --targets load-log --out load-log-pack`; `scripts/check.sh` verifies it and runs the runner. Installed by hand, never by relearn. `relearn loads --log <file> --since <date>` reads what it wrote.
 - `docs/manual.md` — the user manual: install, a first rule with real output, the rule-file reference, every target and command, detectors, probes, sharing, CI, exit codes and troubleshooting. Its rule samples are parsed by `tests/doc_samples.rs`. The README links here beyond the quick start.
-- `docs/adopting-relearn.md` — the adoption guide. Its premise: relearn is writing code with the rules already loaded, so the prompts only say *what*, never *how*. **Nobody copies rules into a project: the library is installed once per machine or account, and the model chooses the rules that apply** and names them by tag; a project carries only its own rules, written with `relearn new`. **Choosing is not loading:** `global` and `domain-project-files` are skills, which load only when opened, so the `CLAUDE.md` the model writes tells every session to open its chosen skills — a pointer, never rule text. A **new project** and an **existing project** are four prompts each, with Expect and Check, and both end in milestones worked one sub-task at a time under the definition of done. Its command outputs are real; its rule sample is parsed by `tests/doc_samples.rs`.
+- `docs/adopting-relearn.md` — the adoption guide. Its premise: relearn is writing code with the rules already loaded, so the prompts only say *what*, never *how*. **Nobody copies rules into a project: the library is installed once per machine or account, and the model chooses the rules that apply** and names them by tag; a project carries only its own rules, written with `relearn new`. **Choosing is not loading:** `global` and `domain-project-files` are skills, which load only when opened, so the `CLAUDE.md` the model writes tells every session to open its chosen skills — a pointer, never rule text. A new and an existing project are four prompts each, and both end in milestones. Its command outputs are real; its rule sample is parsed by `tests/doc_samples.rs`.
 - `docs/img/` — the README's three hand-drawn SVG diagrams (`hero`, `new-project`, `error-loop`). Not Mermaid, by George's call. Nothing generates them; `tests/doc_diagrams.rs` reads their drawn text against the adoption guide.
 - `docs/must-load-placement.md` — a dated snapshot: rules expensive to miss whose home may not load.
 - `docs/graduation-review-2026-11-02.md` — a dated decision sheet, answered: each drafted control with its evidence and a recommendation.

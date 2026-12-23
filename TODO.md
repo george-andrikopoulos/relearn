@@ -521,7 +521,7 @@ tool warns. ARCHITECTURE.md's decisions log has both entries; FEATURES.md has *L
 
 - [x] **Done 2026-12-23: the language folders are merged**, and each `run.sh` was rerun after the merge, except where the item below says so.
 - [x] **Done 2026-12-23: the statuses are set**, on George's go-ahead for the whole set. Nearly all are `partial`: each names what its controls miss.
-- [ ] **`NOTHING YET — exposed`: the cases are small and our own.** They prove that a control reports the mistake as we wrote it, not how often it catches the mistake as people make it. Under way: run each control on the file before and after real bug-fix commits, and record the misses.
+- [~] **The cases are small and our own**, so they prove that a control reports the mistake as we wrote it. First measurement on real bug fixes, 2026-12-23: the service patterns caught 8 of 227 and 5 of 71 unseen mistakes. Wider patterns are being tested, and the other languages measured.
 - [ ] **No project uses the pack yet**, so no control in it has stopped a mistake. Install one folder in one real project and count what it reports. George's call which project.
 - [ ] **`NOTHING YET — exposed`: `relearn installed` reads levels for Cargo's `[lints]` only.** Every other tool's file reads `NAMED`. A reader for `.golangci.yml`, ruff's `select` or an eslint config would turn that into `ON` or `OFF`.
 - [ ] **The systems folders are slow and need Linux**: `kernel-module` took about 10 minutes, `rattle` about 4, and `ebpf` and `kernel-module` need kernel trees. A push runs only the folders it changes, and a folder whose tools are missing prints UNCHECKED.

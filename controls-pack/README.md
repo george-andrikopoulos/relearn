@@ -51,6 +51,15 @@ these controls says so in every instruction file:
 
 The rule's text is always written out too, whatever its status.
 
+**It does not prove that the control catches the mistake as people make it.** The first measurement
+(2026-12-23) ran the ast-grep patterns of `sql`, `http-api`, `iam` and `shared-state` on real bug-fix
+commits they had not seen. They reported 8 of 227 mistakes in one set and 5 of 71 in another. The types,
+compiler lints and black-box probes need a whole project and were not measured. Read a pattern as a cheap
+extra look, and a type or a compiler check as the stronger control.
+
+`ast-grep scan` skips folders whose name begins with a dot. Give it `--no-ignore hidden`, or the patterns
+for `.github/workflows` read nothing.
+
 ## Run the cases
 
 ```bash
