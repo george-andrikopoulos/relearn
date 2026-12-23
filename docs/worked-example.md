@@ -105,7 +105,7 @@ printf '%s\n' global domain-rust project-x | sort
 
 Failure-mode check: **if one of these names were changed, would the order change with it?**
 
-<!-- relearn:generated v0.1.0 sha256=08b0bb81fc4eb3002ca22c9576eea68f2a7fc4141584411ea8593b226cd955d9 rules=R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=08b0bb81fc4eb3002ca22c9576eea68f2a7fc4141584411ea8593b226cd955d9 rules=R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->
 ````
 
 ### Cursor rule — `.cursor/rules/order-by-explicit-rank.mdc`
@@ -140,7 +140,7 @@ printf '%s\n' global domain-rust project-x | sort
 
 Failure-mode check: **if one of these names were changed, would the order change with it?**
 
-<!-- relearn:generated v0.1.0 sha256=251766d738a371c904b5a783a958a41c6296a4c517763cf8c329430862f18e26 rules=R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=251766d738a371c904b5a783a958a41c6296a4c517763cf8c329430862f18e26 rules=R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->
 ````
 
 ### GitHub Copilot — `.github/copilot-instructions.md`
@@ -169,7 +169,7 @@ printf '%s\n' global domain-rust project-x | sort
 
 Failure-mode check: **if one of these names were changed, would the order change with it?**
 
-<!-- relearn:generated v0.1.0 sha256=a37d35855ee4eb8022857190f5d1d0dfd2b7f8e2334fd7411874a5444d1244ee rules=R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=a37d35855ee4eb8022857190f5d1d0dfd2b7f8e2334fd7411874a5444d1244ee rules=R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->
 ````
 
 ### `AGENTS.md` (cross-assistant convention)
@@ -196,7 +196,7 @@ printf '%s\n' global domain-rust project-x | sort
 
 Failure-mode check: **if one of these names were changed, would the order change with it?**
 
-<!-- relearn:generated v0.1.0 sha256=ead8f480148661a1a102002e36b9fb60d4341b54db3e74926928264f4beef429 rules=R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=ead8f480148661a1a102002e36b9fb60d4341b54db3e74926928264f4beef429 rules=R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->
 ````
 
 ### Claude project layer — `.claude/rules/project-relearn.md` (that home's rules only)
@@ -223,7 +223,7 @@ printf '%s\n' global domain-rust project-x | sort
 
 Failure-mode check: **if one of these names were changed, would the order change with it?**
 
-<!-- relearn:generated v0.1.0 sha256=656a7b5b83e0fd14c8ea5b5b8ed780e41114ec425a8f7e53179af544162371b2 rules=R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=656a7b5b83e0fd14c8ea5b5b8ed780e41114ec425a8f7e53179af544162371b2 rules=R:order-by-explicit-rank -- DO NOT EDIT; regenerate with `relearn build` -->
 ````
 
 ## The loop this closes

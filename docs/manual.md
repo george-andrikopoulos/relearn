@@ -114,7 +114,7 @@ skills/domain-rust/SKILL.md            a Claude skill for the rust domain
 Every emitted file ends with a stamp recording which rules produced it, and a hash of the content:
 
 ```
-<!-- relearn:generated v0.1.0 sha256=7ba6…68fd rules=R:no-dbg-in-src -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.0 sha256=7ba6…68fd rules=R:no-dbg-in-src -- DO NOT EDIT; regenerate with `relearn build` -->
 ```
 
 **4. Verify.** Verification reads only and writes nothing. This is the command CI runs.
