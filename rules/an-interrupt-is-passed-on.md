@@ -6,7 +6,7 @@ home = { kind = "domain", name = "java" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits netty 7ba7da0f0; caffeine 9aee1dfb, c6bbcd0d; guava 8f0350a21; spring-framework 7565c51dc5, 66125a569e; kafka f51696cdbe, 1fd9dd5805; redisson 2644b2b57, c1b02f29e, f96b1e409; agrona 853c1dbd; elasticsearch b93625360f7, 4e553c2eae7; tomcat 208f0e537a, d9cb0b0635 -- read 2026-12-23"
-status = { kind = "partial", by = "lint:InterruptForgotten + lint:InterruptedExceptionSwallowed", uncovered = "whether the interrupted path gives back the permits and locks it holds", date = "2026-12-23" }
+status = { kind = "partial", by = "lint:InterruptForgotten + lint:InterruptedExceptionSwallowed", uncovered = "an interrupt inside another exception or under catch (Throwable), and the permits and locks the interrupted path holds", date = "2026-12-24" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Eight Java projects had fixed it. In redisson an interrupted tryLock left a watchdog that renewed the lock for ever. The Java claims were then run on JDK 25; what it says about other projects comes from their commits."
 +++
 

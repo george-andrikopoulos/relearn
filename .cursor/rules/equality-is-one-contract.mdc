@@ -6,7 +6,7 @@ alwaysApply: false
 
 # equals and hashCode are one decision, and a mutable key breaks both [R:equality-is-one-contract]
 
-> Partly held by lint:EqualsHashCode + lint:MutableKey + pack-property:EqualityLaws where the controls pack is installed; a key whose mutable part is a type from a library is held by this instruction alone, and without the pack so is the whole rule.
+> Partly held by lint:EqualsHashCode + lint:MutableKey + pack-property:EqualityLaws where the controls pack is installed; a class used as a value that has no equals, and a key whose mutable part is a type from a library is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Corrected 2026-12-23 on JDK 25, from commits lucene fadd63e0eb, pulsar f56ae72565.
 
@@ -53,4 +53,4 @@ This is `[R:make-illegal-states-unrepresentable]` where the language will not he
 cannot stop you writing an inconsistent contract, so the remedy is to generate it
 (`record`) rather than to write it carefully.
 
-<!-- relearn:generated v0.8.1 sha256=e59786d2dc10182ad58955fb32d131d9f2c11f83e037753d89cdd568f709a400 rules=R:equality-is-one-contract -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=b2f223eeec76b5d793d46ea7f13fe262958056bacc67161624b4930979f74786 rules=R:equality-is-one-contract -- DO NOT EDIT; regenerate with `relearn build` -->

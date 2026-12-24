@@ -38,9 +38,9 @@ export default defineConfig({ ignores: ['eslint-plugin-relearn/**', 'html/**', '
     // [R:a-date-string-says-its-zone]
     'relearn/date-names-its-zone': 'error',
     // [R:a-dictionary-is-a-map]
-    'relearn/dictionary-is-a-map': 'error', 'no-proto': 'error',
+    'relearn/dictionary-is-a-map': 'error', 'no-proto': 'error', 'no-prototype-builtins': 'error',
     // [R:a-global-regex-keeps-its-place]
-    'relearn/stateful-regex': 'error',
+    'relearn/stateful-regex': 'error', 'relearn/given-regex': 'error', 'unicorn/no-unsafe-string-replacement': 'error',
     // [R:a-key-press-may-belong-to-the-input-method]
     'relearn/keys-through-own-key': 'error',
     // [R:a-layout-follows-the-text-direction] the style sheets are read by stylelint

@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Catch what you can answer; never catch Exception [R:exceptions-name-what-failed]
 
-> Partly held by lint:CatchesEverything + lint:ThrowsEverything where the controls pack is installed; whether a custom exception type tells its caller which failure happened is held by this instruction alone, and without the pack so is the whole rule.
+> Partly held by lint:CauseDropped + lint:CatchesEverything + lint:ThrowsEverything where the controls pack is installed; whether a custom exception type tells its caller which failure happened is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits netty 7ba7da0f0; caffeine 9aee1dfb, 0aab7718; kafka 1fd9dd5805 -- read 2026-12-23, for what was added that day.
 
@@ -56,4 +56,4 @@ built by string concatenation with no fields is prose wearing a class name.
 Failure-mode check, at every `catch`: **what will this clause do with a failure I have not
 thought of?** If the answer is "the same thing", the caught type is too wide.
 
-<!-- relearn:generated v0.8.1 sha256=65c6581d5561ede09a251dcfb32e651caa724053aeadb15b74bf8b9cc2b25c0e rules=R:exceptions-name-what-failed -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=861aa367cce4293c9ef4fa0b173302b2bf2f907dfe97c6a3e493263cb5ee3c40 rules=R:exceptions-name-what-failed -- DO NOT EDIT; regenerate with `relearn build` -->

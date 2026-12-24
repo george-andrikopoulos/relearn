@@ -32,7 +32,7 @@ R:a-fetch-resolves-on-an-error-status	lint	no-restricted-globals	eslint.config.j
 R:a-fetch-resolves-on-an-error-status	lint	no-restricted-imports	eslint.config.js	PART	it reports only fetch from a package; no row of this rule catches another HTTP library, retries with no limit, and a cancel taken for a fault
 R:a-fetch-resolves-on-an-error-status	lint	no-restricted-properties	eslint.config.js	PART	it reports only fetch taken out of globalThis; no row of this rule catches another HTTP library, retries with no limit, and a cancel taken for a fault
 R:a-fetch-resolves-on-an-error-status	test	lib/http.ts	lib/http.ts	PART	it reports only what lib/http.ts does; no row of this rule catches another HTTP library, retries with no limit, and a cancel taken for a fault
-R:a-global-regex-keeps-its-place	lint	relearn/stateful-regex	eslint.config.js, eslint-plugin-relearn	PART	it reports only a pattern with g or y that is kept; no row of this rule catches data with a $ in a replacement string, and a kept pattern that a package exports
+R:a-global-regex-keeps-its-place	lint	relearn/stateful-regex	eslint.config.js, eslint-plugin-relearn	PART	it reports only a pattern with g or y that is kept; a kept pattern that a package exports is seen by no row of this rule
 R:a-key-press-may-belong-to-the-input-method	lint	relearn/keys-through-own-key	eslint.config.js, eslint-plugin-relearn	PART	it reports only a key handler not wrapped in ownKey; no row of this rule catches a handler in a Vue or Svelte template, and an event name held in a variable
 R:a-key-press-may-belong-to-the-input-method	test	lib/own-key.ts	lib/own-key.ts	PART	it reports only what lib/own-key.ts does; no row of this rule catches a handler in a Vue or Svelte template, and an event name held in a variable
 R:a-listener-is-removed-by-its-owner	lint	relearn/listener-has-an-owner	eslint.config.js, eslint-plugin-relearn	PART	it reports only a listener, observer, subscription or interval with no owner; no row of this rule catches a Node emitter.on that nobody takes off, a signal that nobody aborts, and a removal that is written and never runs
@@ -241,3 +241,6 @@ R:each-export-names-its-types	detector	publint:EXPORTS_TYPES_SHOULD_BE_FIRST	too
 R:a-declaration-depends-on-what-it-names	detector	type-not-installed	tools/check-types.mjs	PART	a declared version range whose types differ from those installed here
 R:a-declaration-depends-on-what-it-names	detector	user-build:TS2307	tools/check-types.mjs	PART	a compiler older than the one that runs here
 R:a-declaration-depends-on-what-it-names	detector	user-build:TS2591	tools/check-types.mjs	PART	a DOM type in a package that is checked with --lib dom
+R:a-global-regex-keeps-its-place	lint	relearn/given-regex	eslint.config.js, eslint-plugin-relearn	PART	a pattern that reaches the call through an object, an array or a function without a type
+R:a-global-regex-keeps-its-place	lint	unicorn/no-unsafe-string-replacement	eslint.config.js	PART	a replacement held in an object that another function applies
+R:a-dictionary-is-a-map	lint	no-prototype-builtins	eslint.config.js	PART	a read o[key] that finds constructor, and a key set by a package that merges

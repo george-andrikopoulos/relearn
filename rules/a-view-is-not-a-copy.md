@@ -6,7 +6,7 @@ home = { kind = "domain", name = "java" }
 created = "2026-09-19"
 origin = "codified"
 source = "Corrected 2026-12-23 on JDK 25, from each factory method named here"
-status = { kind = "partial", by = "lint:FixedCollectionChanged + lint:ViewKept", uncovered = "a view that is returned, or kept in a local variable while its parent changes", date = "2026-12-23" }
+status = { kind = "partial", by = "lint:FixedCollectionChanged + lint:ViewKept", uncovered = "a view that is returned or handed on, and a map walked while a callback changes it", date = "2026-12-24" }
 incident = "Codification-dated, not single-incident: written 2026-09-19 with the rest of the Java set. It is in the set because the type system actively hides the distinction: a view and a copy are both `List<T>`, the difference is in a factory method's documentation, and the failure arrives as an exception from a line that looks like every other line."
 +++
 

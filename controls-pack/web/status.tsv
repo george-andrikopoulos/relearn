@@ -4,9 +4,9 @@ R:a-callback-you-were-given-can-throw	lint:relearn/callback-last + pack-property
 R:a-caught-value-is-unknown	lint:relearn/cause-kept + lint:@typescript-eslint/only-throw-error + compiler:TS18046	a cause lost in a helper that throws for you, and catching more than you can handle
 R:a-date-string-says-its-zone	lint:relearn/date-names-its-zone + pack-property:text-with-no-offset-is-refused	the month that counts from 0, and a day taken as 24 hours
 R:a-delay-is-a-minimum-and-has-a-ceiling	lint:no-restricted-globals + lint:no-restricted-imports + type:TS2345	time measured by counting ticks
-R:a-dictionary-is-a-map	lint:relearn/dictionary-is-a-map + compiler:TS2532	a read `o[key]` that finds `constructor`, and a merge done by a package
+R:a-dictionary-is-a-map	lint:relearn/dictionary-is-a-map + lint:no-prototype-builtins + compiler:TS2532	a read `o[key]` that finds `constructor`, and a merge done by a package
 R:a-fetch-resolves-on-an-error-status	lint:no-restricted-globals + lint:no-restricted-imports + pack-test:lib/http.ts	retries with no limit, and another HTTP library that resolves on an error status
-R:a-global-regex-keeps-its-place	lint:relearn/stateful-regex	a replacement string that is data and holds a `$`, and a kept pattern that a package exports
+R:a-global-regex-keeps-its-place	lint:relearn/stateful-regex + lint:relearn/given-regex + lint:unicorn/no-unsafe-string-replacement	a kept pattern that a package exports, and a replacement held in an object that another function applies
 R:a-key-press-may-belong-to-the-input-method	lint:relearn/keys-through-own-key + pack-test:lib/own-key.ts	a handler in a Vue or Svelte template, and an event name held in a variable
 R:a-listener-is-removed-by-its-owner	lint:relearn/listener-has-an-owner + compiler:TS2554	a Node `emitter.on` that nobody takes off, and a signal that nobody aborts
 R:a-method-passed-is-unbound	lint:@typescript-eslint/unbound-method + compiler:TS2683	a method seen through an interface that declares it as a property

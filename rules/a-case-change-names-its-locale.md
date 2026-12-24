@@ -6,7 +6,7 @@ home = { kind = "domain", name = "java" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits kafka c9e355086b, 9d71489ff0; netty b9eaceaf6, e6d7cf793; pgjdbc c4b21e4c; jetty.project 145e4bee71, cbe543c77e; quarkus 45840fb8c9; junit5 347e3119d; neo4j f96ac2f0144; tomcat 5d651e4949; jedis 81caef76; grpc-java 0e45e0404; micrometer 0e6575627 -- read 2026-12-23"
-status = { kind = "graduated", to = "lint:LocaleLeftOut", date = "2026-12-23" }
+status = { kind = "partial", by = "lint:LocaleLeftOut + lint:DefaultLocale", uncovered = "a program's own text that is given Locale.getDefault() by name", date = "2026-12-24" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Ten Java projects had fixed it. In Kafka no client could log in to a broker with an Arabic default locale, because the number 4096 was sent in Arabic digits. Every claim was run on JDK 25 under en-GB, tr-TR, ar-EG, fa-IR and de-DE."
 +++
 

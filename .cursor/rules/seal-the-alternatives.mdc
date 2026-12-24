@@ -6,7 +6,7 @@ alwaysApply: false
 
 # A closed set of alternatives is a sealed hierarchy, matched exhaustively [R:seal-the-alternatives]
 
-> Partly held by compiler:compiler.err.not.exhaustive + lint:DefaultOverClosedSet where the controls pack is installed; a closed set of cases that nobody sealed is held by this instruction alone, and without the pack so is the whole rule.
+> Partly held by compiler:compiler.err.not.exhaustive + lint:DefaultOverClosedSet + lint:MissingCasesInEnumSwitch where the controls pack is installed; a closed set of cases that nobody sealed is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Corrected 2026-12-23 on JDK 25, from the same switches compiled before and after a case was added.
 
@@ -60,4 +60,4 @@ tells them, the set was not closed.
 it; `[R:seal-closed-trait-sets]` is the same decision in Rust, where the mechanism is a
 private supertrait rather than a `permits` clause.
 
-<!-- relearn:generated v0.8.1 sha256=f9a91aaeb3da83d603504986436355e4d4621b08cbbea85aad42b2b256ca3eab rules=R:seal-the-alternatives -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=7caa674e4ea8eb74c7958f063132dad5a4c440ae4bb1aab63f19055c5526a9eb rules=R:seal-the-alternatives -- DO NOT EDIT; regenerate with `relearn build` -->

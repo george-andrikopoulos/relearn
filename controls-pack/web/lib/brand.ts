@@ -6,7 +6,7 @@ export type Brand<T, B extends string> = T & { readonly [brand]: B };
 /** `const UserId = branded<'UserId'>('UserId', /^u_[a-z0-9]{12}$/)` */
 export function branded<B extends string>(name: B, pattern: RegExp): (text: string) => Brand<string, B> {
   return (text) => {
-    if (!pattern.test(text)) throw new TypeError(`not a ${name}`);
+    if (text.search(pattern) === -1) throw new TypeError(`not a ${name}`);
     // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- the line above is the check
     return text as Brand<string, B>;
   };

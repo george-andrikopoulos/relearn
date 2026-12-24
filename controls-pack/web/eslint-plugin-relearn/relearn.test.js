@@ -83,6 +83,19 @@ const CASES = {
     hit: ['export interface S { isLoading: boolean; error?: string; data?: string }'],
     clean: ["export type S = { kind: 'loading' } | { kind: 'done'; data: string };"],
   },
+  'given-regex': {
+    hit: [
+      'export const f = (re: RegExp, s: string): boolean => re.test(s);',
+      'export const f = (o: { deny?: RegExp }, s: string): boolean => o.deny?.test(s) ?? false;',
+      'export function f(list: readonly RegExp[], s: string): boolean { for (const re of list) if (re.test(s)) return true; return false; }',
+    ],
+    clean: [
+      'export const f = (s: string): boolean => /a/.test(s);',
+      'const O = { deny: /a/ }; export const f = (s: string): boolean => O.deny.test(s);',
+      'export const f = (re: RegExp, s: string): boolean => s.search(re) !== -1;',
+      'export function f(re: RegExp, s: string): boolean { re.lastIndex = 0; return re.test(s); }',
+    ],
+  },
   'stateful-regex': {
     hit: ['const RE = /a/g; export const f = (s: string): boolean => RE.test(s);'],
     clean: ["const RE = /a/g; export const f = (s: string): string => s.replaceAll(RE, 'b');"],

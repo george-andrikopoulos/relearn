@@ -28,6 +28,18 @@ public final class Threads {
     return declared(m, "java.lang.Thread", Set.of("interrupt"), s) || n.contains("interrupt") && !n.contains("interrupted") && !n.contains("interruptib");
   }
 
+  /** Does the code under root set the flag of the thread it runs on? Another thread's interrupt() is not that. */
+  static boolean restores(Tree root, boolean lambdas, VisitorState s) {
+    boolean[] r = new boolean[1];
+    calls(root, lambdas, (m, t) -> {
+      if (!interrupts(m, s)) return;
+      Tree on = declared(m, "java.lang.Thread", Set.of("interrupt"), s) && t instanceof MethodInvocationTree x ? ASTHelpers.getReceiver(x) : null;
+      String who = on == null ? "this" : on.toString();
+      r[0] |= who.equals("this") || who.endsWith("currentThread()") || root.toString().contains(" " + who + " = Thread.currentThread()");
+    });
+    return r[0];
+  }
+
   /** Rule an-interrupt-is-passed-on. */
   @BugPattern(name = "InterruptForgotten", severity = SeverityLevel.ERROR,
       summary = "An InterruptedException is caught and forgotten: set the flag again, or throw it on")
@@ -61,7 +73,7 @@ public final class Threads {
       if (kept[0]) return Description.NO_MATCH;
       // Restored here, or remembered in the loop and restored after it.
       Tree body = enclosingBody(s.getPath());
-      if (anyCall(t.getBlock(), true, m -> interrupts(m, s)) || (body != null && anyCall(body, false, m -> interrupts(m, s)))) return Description.NO_MATCH;
+      if (restores(t.getBlock(), true, s) || (body != null && restores(body, false, s))) return Description.NO_MATCH;
       // Thread.run() that ends here has no caller to tell.
       MethodTree m = enclosingMethod(s.getPath());
       if (m != null && m.getName().contentEquals("run") && isA(ASTHelpers.getSymbol(m).owner.type, "java.lang.Thread", s) && enclosingLoop(s.getPath()) == null) return Description.NO_MATCH;
@@ -77,7 +89,7 @@ public final class Threads {
       if (caught(t).stream().noneMatch(x -> isExactly(x, INTERRUPTED, s))) return Description.NO_MATCH;
       Tree loop = enclosingLoop(s.getPath());
       // More than the one call in the block, such as stop() or a flag, may be what ends the loop.
-      if (loop == null || t.getBlock().getStatements().size() != 1 || !anyCall(t.getBlock(), false, m -> interrupts(m, s))) return Description.NO_MATCH;
+      if (loop == null || t.getBlock().getStatements().size() != 1 || !restores(t.getBlock(), false, s)) return Description.NO_MATCH;
       boolean[] leaves = new boolean[1];
       new TreeScanner<Void, Void>() {
         @Override public Void visitReturn(ReturnTree x, Void v) { leaves[0] = true; return null; }

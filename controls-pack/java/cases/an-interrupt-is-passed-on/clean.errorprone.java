@@ -11,5 +11,6 @@ final class Interrupts {
     } finally { if (interrupted) Thread.currentThread().interrupt(); }
   }
   void told(CompletableFuture<String> f) { try { f.complete(q.take()); } catch (InterruptedException e) { f.completeExceptionally(e); } }
+  void named() { Thread self = Thread.currentThread(); try { q.take(); } catch (InterruptedException e) { self.interrupt(); } }
   void work(String s) { }
 }

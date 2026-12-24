@@ -6,7 +6,7 @@ home = { kind = "domain", name = "java" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits tomcat 05de4e7a6f; lettuce 3acddf50, d87474ff; lucene 8506598d7a; flink ea273d29db; pulsar aed1fec3b9 -- read 2026-12-23"
-status = { kind = "partial", by = "lint:NarrowCalculation + lint:MathAbsoluteNegative + lint:BadComparable", uncovered = "a sum that wraps inside one type, such as end + count > limit", date = "2026-12-23" }
+status = { kind = "partial", by = "lint:SumCompared + lint:NarrowCalculation + lint:MathAbsoluteNegative + lint:BadComparable", uncovered = "a running total, a sum handed to a method, a product kept in one type, and a sum of longs", date = "2026-12-24" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Five projects had fixed it. Two of the fixes are in back-off code, which reaches large numbers only after many failures."
 +++
 

@@ -209,7 +209,7 @@ it?**
 
 ## Keyed data whose keys come from outside is a Map, never a plain object [R:a-dictionary-is-a-map]
 
-> Partly held by lint:relearn/dictionary-is-a-map + compiler:TS2532 where the controls pack is installed; a read `o[key]` that finds `constructor`, and a merge done by a package is held by this instruction alone, and without the pack so is the whole rule.
+> Partly held by lint:relearn/dictionary-is-a-map + lint:no-prototype-builtins + compiler:TS2532 where the controls pack is installed; a read `o[key]` that finds `constructor`, and a merge done by a package is held by this instruction alone, and without the pack so is the whole rule.
 
 A plain object inherits from `Object.prototype`. Used as a dictionary, its key space already
 holds `constructor`, `toString` and `hasOwnProperty`, and assigning to `obj["__proto__"]`
@@ -270,7 +270,7 @@ never answers?**
 
 ## A regular expression with the g or y flag remembers where it stopped, so never share one between calls to test or exec [R:a-global-regex-keeps-its-place]
 
-> Partly held by lint:relearn/stateful-regex where the controls pack is installed; a replacement string that is data and holds a `$`, and a kept pattern that a package exports is held by this instruction alone, and without the pack so is the whole rule.
+> Partly held by lint:relearn/stateful-regex + lint:relearn/given-regex + lint:unicorn/no-unsafe-string-replacement where the controls pack is installed; a kept pattern that a package exports, and a replacement held in an object that another function applies is held by this instruction alone, and without the pack so is the whole rule.
 
 A pattern with `g` or `y` is an object with state. `test` and `exec` start at its `lastIndex` and
 move it after a match.
@@ -889,4 +889,4 @@ It is `[R:a-value-is-bound-never-spliced]` for a page instead of a query.
 Failure-mode check, for each place that text reaches the page: **what happens if it is
 `<img src=x onerror=alert(1)>`?**
 
-<!-- relearn:generated v0.8.1 sha256=7171965eaf05b177c0c8ba7d1f4477394ba03e44d9c51b8d6ba014e26e29b4cd rules=R:a-binding-is-const-and-never-var,R:a-callback-receives-more-than-you-named,R:a-callback-you-were-given-can-throw,R:a-caught-value-is-unknown,R:a-date-string-says-its-zone,R:a-delay-is-a-minimum-and-has-a-ceiling,R:a-dictionary-is-a-map,R:a-fetch-resolves-on-an-error-status,R:a-global-regex-keeps-its-place,R:a-key-press-may-belong-to-the-input-method,R:a-listener-is-removed-by-its-owner,R:a-long-task-blocks-every-other,R:a-method-passed-is-unbound,R:a-number-is-not-an-integer,R:a-regex-can-take-exponential-time,R:a-string-is-counted-in-code-units,R:an-array-is-walked-with-for-of,R:an-error-event-needs-a-listener,R:an-import-cycle-reads-a-name-too-early,R:an-install-runs-other-peoples-code,R:every-promise-is-awaited-or-handled,R:json-drops-what-it-cannot-say,R:nullish-is-not-falsy,R:plain-javascript-can-be-type-checked,R:readonly-is-a-compile-time-promise,R:sort-takes-a-comparator,R:state-read-before-an-await-is-stale-after-it,R:text-never-becomes-html -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=19a59704fae319827d175497d7747a28a9b0404fe4075a6e81396f48176848d2 rules=R:a-binding-is-const-and-never-var,R:a-callback-receives-more-than-you-named,R:a-callback-you-were-given-can-throw,R:a-caught-value-is-unknown,R:a-date-string-says-its-zone,R:a-delay-is-a-minimum-and-has-a-ceiling,R:a-dictionary-is-a-map,R:a-fetch-resolves-on-an-error-status,R:a-global-regex-keeps-its-place,R:a-key-press-may-belong-to-the-input-method,R:a-listener-is-removed-by-its-owner,R:a-long-task-blocks-every-other,R:a-method-passed-is-unbound,R:a-number-is-not-an-integer,R:a-regex-can-take-exponential-time,R:a-string-is-counted-in-code-units,R:an-array-is-walked-with-for-of,R:an-error-event-needs-a-listener,R:an-import-cycle-reads-a-name-too-early,R:an-install-runs-other-peoples-code,R:every-promise-is-awaited-or-handled,R:json-drops-what-it-cannot-say,R:nullish-is-not-falsy,R:plain-javascript-can-be-type-checked,R:readonly-is-a-compile-time-promise,R:sort-takes-a-comparator,R:state-read-before-an-await-is-stale-after-it,R:text-never-becomes-html -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -15,4 +15,11 @@ final class Memo {
   Long fibOnce(int n) { return n < 2 ? (Long) (long) n : once.get(n, k -> fibOnce(k - 1) + fibOnce(k - 2)); }
   void count(int k) { m.merge(k, 1L, Long::sum); }
   void add(int k, int v) { lists.computeIfAbsent(k, x -> new ArrayList<>()).add(v); }
+  long given(int n, java.util.function.LongSupplier made) {
+    Long known = m.get(n);
+    if (known != null) return known;
+    long v = made.getAsLong();
+    Long first = m.putIfAbsent(n, v);
+    return first != null ? first : v;
+  }
 }

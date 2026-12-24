@@ -6,7 +6,7 @@ home = { kind = "domain", name = "java" }
 created = "2026-09-19"
 origin = "codified"
 source = "Commits netty 7ba7da0f0; caffeine 9aee1dfb, 0aab7718; kafka 1fd9dd5805 -- read 2026-12-23, for what was added that day"
-status = { kind = "partial", by = "lint:CatchesEverything + lint:ThrowsEverything", uncovered = "whether a custom exception type tells its caller which failure happened", date = "2026-12-23" }
+status = { kind = "partial", by = "lint:CauseDropped + lint:CatchesEverything + lint:ThrowsEverything", uncovered = "whether a custom exception type tells its caller which failure happened", date = "2026-12-24" }
 incident = "Codification-dated, not single-incident: written 2026-09-19 with the rest of the Java set, as the Java half of a discipline the corpus already states for Rust. `[R:errors-name-what-failed]` and `[R:no-anyhow-in-libraries]` are homed `domain-rust` and reach no Java reader; the vocabulary differs enough -- checked exceptions, a catch hierarchy, suppressed causes -- that a port rather than a shared rule is the honest form."
 +++
 

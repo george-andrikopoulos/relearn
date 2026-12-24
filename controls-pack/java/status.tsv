@@ -1,20 +1,20 @@
-a-case-change-names-its-locale	lint:LocaleLeftOut	-
-a-map-function-leaves-the-map-alone	type:OnceMap + lint:MapFunctionTouchesMap	whether the function reaches the map through another class, or waits for a key another thread holds
+a-case-change-names-its-locale	lint:LocaleLeftOut + lint:DefaultLocale	a program's own text that is given Locale.getDefault() by name
+a-map-function-leaves-the-map-alone	type:OnceMap + lint:MapFunctionTouchesMap + lint:MapFunctionRunsForeignCode	a function that reaches the map through a field or another class, or waits for a key another thread holds
 a-measurement-matches-the-regime-it-reports	lint:BenchmarkRegime	whether the regime a benchmark states is the one production has
-a-permit-is-given-back-once-on-every-path	type:Permit + lint:RawSemaphore + lint:ReleaseMayNotRun	a slot that a counter or a library pool keeps
+a-permit-is-given-back-once-on-every-path	type:Permit + lint:RawSemaphore + lint:ReleaseMayNotRun	a slot that a counter, a lock, a callback or a library pool keeps
 a-queue-without-a-bound-has-no-overload-behaviour	lint:UnboundedQueue	a list used as a queue under a lock, and whether the bound is small enough
 a-repeating-task-catches-its-own-errors	lint:RawSchedule	-
 a-structure-keeps-the-regime-it-was-proved-under	type:SingleOwner + lint:RawSingleSidedQueue	any structure that is not wrapped, such as a HashMap that two threads use
-a-view-is-not-a-copy	lint:FixedCollectionChanged + lint:ViewKept	a view that is returned, or kept in a local variable while its parent changes
+a-view-is-not-a-copy	lint:FixedCollectionChanged + lint:ViewKept	a view that is returned or handed on, and a map walked while a callback changes it
 a-wrapper-type-is-not-free-here	pack-test:Allocation + lint:HotPathAllocates	a hot path that nobody marked or measured
 allocated-is-not-resident	pack-test:HotJvm.require	memory outside the Java heap
-an-int-sum-wraps-without-a-word	lint:NarrowCalculation + lint:MathAbsoluteNegative + lint:BadComparable	a sum that wraps inside one type, such as end + count > limit
-an-interrupt-is-passed-on	lint:InterruptForgotten + lint:InterruptedExceptionSwallowed	whether the interrupted path gives back the permits and locks it holds
-close-what-you-open	lint:ecj-resource-analysis	a stream left open when the wrapper around it fails to construct
+an-int-sum-wraps-without-a-word	lint:SumCompared + lint:NarrowCalculation + lint:MathAbsoluteNegative	a running total, a sum handed to a method, a product kept in one type, and a sum of longs
+an-interrupt-is-passed-on	lint:InterruptForgotten + lint:InterruptedExceptionSwallowed	an interrupt inside another exception or under catch (Throwable), and the permits and locks the interrupted path holds
+close-what-you-open	lint:ecj-resource-analysis + lint:ResourceInArgument	a resource opened in one statement and left open when the next one throws, and one kept in a field
 design-for-inheritance-or-forbid-it	lint:ClassLeftOpen + compiler:this-escape	whether an open class describes its own self-use correctly
 elapsed-time-is-a-nanotime-difference	type:Deadline + lint:RawClock	a time that arrives as a number from a file, a library or another host
-equality-is-one-contract	lint:EqualsHashCode + lint:MutableKey + pack-property:EqualityLaws	a key whose mutable part is a type from a library
-exceptions-name-what-failed	lint:CatchesEverything + lint:ThrowsEverything	whether a custom exception type tells its caller which failure happened
+equality-is-one-contract	lint:EqualsHashCode + lint:MutableKey + pack-property:EqualityLaws	a class used as a value that has no equals, and a key whose mutable part is a type from a library
+exceptions-name-what-failed	lint:CauseDropped + lint:CatchesEverything + lint:ThrowsEverything	whether a custom exception type tells its caller which failure happened
 identity-is-not-equality-for-boxes	lint:ReferenceEquality	-
 no-allocation-on-the-hot-path	lint:HotPathAllocates + lint:HotPathLeaves + pack-test:Allocation	a hot path that nobody marked @HotPath
 no-coordinated-omission	type:OpenLoop + lint:RawHistogram	a load generator outside this code, and samples kept without HdrHistogram
@@ -23,6 +23,6 @@ no-retry-loop-on-a-contended-path	lint:HotPathRetries	a contended path that nobo
 no-syscall-on-a-bounded-path	lint:HotPathLeaves	a path that nobody marked @HotPath, and a page fault
 null-is-not-a-value	lint:NullAway + lint:AddNullMarkedToPackageInfo	null from a library without annotations, and @Nullable where an empty value would do
 publish-safely-or-not-at-all	lint:GuardedBy + lint:DoubleCheckedLocking + pack-test:jcstress	a shared field that nobody annotated or tested
-seal-the-alternatives	compiler:compiler.err.not.exhaustive + lint:DefaultOverClosedSet	a closed set of cases that nobody sealed
+seal-the-alternatives	compiler:compiler.err.not.exhaustive + lint:DefaultOverClosedSet + lint:MissingCasesInEnumSwitch	a closed set of cases that nobody sealed
 serializable-is-a-second-constructor	lint:SerializableClass + lint:BanSerializableRead	an exception class with fields of its own
 transient-state-is-not-a-terminal-state	type:PollState	a queue of your own that still answers null for both states

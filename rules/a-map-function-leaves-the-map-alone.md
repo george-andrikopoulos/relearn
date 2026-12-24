@@ -6,7 +6,7 @@ home = { kind = "domain", name = "java" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits spring-framework f5d36aa47a; trino 8a6390c245; pulsar 344905f136; junit5 f29de38d1; elasticsearch b154c843065 -- read 2026-12-23"
-status = { kind = "partial", by = "type:OnceMap + lint:MapFunctionTouchesMap", uncovered = "whether the function reaches the map through another class, or waits for a key another thread holds", date = "2026-12-23" }
+status = { kind = "partial", by = "type:OnceMap + lint:MapFunctionTouchesMap + lint:MapFunctionRunsForeignCode", uncovered = "a function that reaches the map through a field or another class, or waits for a key another thread holds", date = "2026-12-24" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, read to test the rules this library had written from documentation. Five Java projects had fixed it. In Spring it depended on two bean names falling into the same part of the map. The example and the claims were run on JDK 25."
 +++
 

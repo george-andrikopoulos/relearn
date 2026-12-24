@@ -7,6 +7,7 @@
 -Xep:LocaleLeftOut:ERROR
 # a-map-function-leaves-the-map-alone
 -Xep:MapFunctionTouchesMap:ERROR
+-Xep:MapFunctionRunsForeignCode:ERROR
 # a-permit-is-given-back-once-on-every-path; strict: RawSemaphore
 -Xep:ReleaseMayNotRun:ERROR
 -Xep:MustBeClosed:ERROR
@@ -24,12 +25,14 @@
 -Xep:ConstantOverflow:ERROR
 -Xep:MathAbsoluteNegative:ERROR
 -Xep:BadComparable:ERROR
+-Xep:SumCompared:ERROR
 # an-interrupt-is-passed-on
 -Xep:InterruptForgotten:ERROR
 -Xep:InterruptSpins:ERROR
 -Xep:InterruptedExceptionSwallowed:ERROR
 # close-what-you-open; ecj.prefs holds more of it
 -Xep:StreamResourceLeak:ERROR
+-Xep:ResourceInArgument:ERROR
 # design-for-inheritance-or-forbid-it; a policy: expect about one report for every two classes on old code
 -Xep:ClassLeftOpen:ERROR
 # elapsed-time-is-a-nanotime-difference; strict: RawClock
@@ -44,6 +47,7 @@
 # exceptions-name-what-failed
 -Xep:EmptyCatch:ERROR
 -Xep:UnusedException:ERROR
+-Xep:CauseDropped:ERROR
 -Xep:Finally:ERROR
 -Xep:CatchesEverything:ERROR
 -Xep:ThrowsEverything:ERROR

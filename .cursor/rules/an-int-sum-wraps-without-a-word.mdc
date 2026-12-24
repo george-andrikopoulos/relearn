@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Widen before you multiply or add, and test a limit by subtraction [R:an-int-sum-wraps-without-a-word]
 
-> Partly held by lint:NarrowCalculation + lint:MathAbsoluteNegative + lint:BadComparable where the controls pack is installed; a sum that wraps inside one type, such as end + count > limit is held by this instruction alone, and without the pack so is the whole rule.
+> Partly held by lint:SumCompared + lint:NarrowCalculation + lint:MathAbsoluteNegative + lint:BadComparable where the controls pack is installed; a running total, a sum handed to a method, a product kept in one type, and a sum of longs is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits tomcat 05de4e7a6f; lettuce 3acddf50, d87474ff; lucene 8506598d7a; flink ea273d29db; pulsar aed1fec3b9 -- read 2026-12-23.
 
@@ -38,4 +38,4 @@ Failure-mode check: **with the largest values that can arrive here, is every ste
 
 This ran on JDK 25. Go says the same in `[R:an-integer-conversion-wraps-silently]`.
 
-<!-- relearn:generated v0.8.1 sha256=19c8d4df6a27430430ee0281344d1dc10d3fe6145def72f4f5fc907ca7e9c0cb rules=R:an-int-sum-wraps-without-a-word -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=1842643c395e89d9b648d8f32a56d93b3c377168a66881d8f630bf2cd8ec78d7 rules=R:an-int-sum-wraps-without-a-word -- DO NOT EDIT; regenerate with `relearn build` -->

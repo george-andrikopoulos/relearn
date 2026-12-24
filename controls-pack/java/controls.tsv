@@ -1,5 +1,5 @@
 tag	kind	control-id	config-file	covers	uncovered
-a-case-change-names-its-locale	lint	LocaleLeftOut	errorprone.flags checks/controls/checks/Values.java	WHOLE	-
+a-case-change-names-its-locale	lint	LocaleLeftOut	errorprone.flags checks/controls/checks/Values.java	PART	a formatter such as DecimalFormat, and Locale.getDefault() given by name to a text that a program reads
 a-case-change-names-its-locale	lint	DefaultLocale	errorprone.flags	PART	adds DecimalFormat, SimpleDateFormat and the other formatters; passes over printf and method references
 a-case-change-names-its-locale	test	ArchRules.LOCALE	testlib/controls/ArchRules.java	PART	reads bytecode, Kotlin included; passes over printf and DecimalFormat
 a-map-function-leaves-the-map-alone	type	OnceMap	lib/controls/OnceMap.java	PART	a loader that waits for another thread, and any map a project does not put behind OnceMap
@@ -26,7 +26,7 @@ an-int-sum-wraps-without-a-word	lint	IntLongMath	errorprone.flags	PART	a returne
 an-int-sum-wraps-without-a-word	lint	ConstantOverflow	errorprone.flags	PART	constant products and the like; not Integer.MAX_VALUE + 5, and nothing with a variable in it
 an-int-sum-wraps-without-a-word	lint	MathAbsoluteNegative	errorprone.flags	PART	the absolute value of a hash or a random number only
 an-int-sum-wraps-without-a-word	lint	BadComparable	errorprone.flags	PART	a subtraction of longs cast to int inside a comparison method; an int subtraction is not seen
-an-interrupt-is-passed-on	lint	InterruptForgotten	errorprone.flags checks/controls/checks/Threads.java	PART	a permit or lock the interrupted path keeps, and a helper named like interrupt that does not restore the flag
+an-interrupt-is-passed-on	lint	InterruptForgotten	errorprone.flags checks/controls/checks/Threads.java	PART	an interrupt inside another exception or under catch (Throwable), a permit the interrupted path keeps, and a helper named interrupt that sets no flag
 an-interrupt-is-passed-on	lint	InterruptSpins	errorprone.flags checks/controls/checks/Threads.java	PART	only a loop whose catch does nothing but restore the flag
 an-interrupt-is-passed-on	lint	InterruptedExceptionSwallowed	errorprone.flags	PART	reports the hidden catch (Exception), not what the handler then does
 close-what-you-open	lint	ecj-resource-analysis	ecj.prefs	PART	a stream left open when the wrapper around it throws in the same try header, and a resource that is not AutoCloseable
@@ -78,3 +78,17 @@ serializable-is-a-second-constructor	test	ArchRules.SERIALIZABLE	testlib/control
 transient-state-is-not-a-terminal-state	type	PollState	lib/controls/PollState.java lib/controls/jctools/MpscInbox.java	PART	a queue of the project's own that still answers null for both states
 verify-ordering-on-the-weakest-target	test	jcstress	cases/verify-ordering-on-the-weakest-target/hit.jcstress.java jcstress-aarch64.yml	PART	an ordering without a test; and the aarch64 job is written but was never run
 a-speculated-path-deoptimises-when-the-input-changes	test	DeoptReport	testlib/controls/DeoptReport.java	PART	an input that came in no recorded run, and a slow path that never was compiled
+exceptions-name-what-failed	lint	CauseDropped	errorprone.flags checks/controls/checks/Shapes.java	PART	a cause that is only logged or lost in a helper, and a new exception built outside the catch block
+close-what-you-open	lint	ResourceInArgument	errorprone.flags checks/controls/checks/Shapes.java	PART	a resource opened in an earlier statement and left open when the next one throws
+a-map-function-leaves-the-map-alone	lint	MapFunctionRunsForeignCode	errorprone.flags checks/controls/checks/Shapes.java	PART	a call on a field, or on a type that is not a functional interface
+an-int-sum-wraps-without-a-word	lint	SumCompared	errorprone.flags checks/controls/checks/Shapes.java	PART	a running total in a loop, a sum handed to a method, and a sum of longs
+seal-the-alternatives	lint	MissingCasesInEnumSwitch	errorprone.flags	PART	a switch that has a default, and a closed set that is not an enum
+a-permit-is-given-back-once-on-every-path	lint	MustBeClosed	errorprone.flags	PART	only a method marked @MustBeClosed, such as Permit.take
+a-view-is-not-a-copy	lint	ModifyCollectionInEnhancedForLoop	errorprone.flags	PART	a change made by a method that the loop calls
+equality-is-one-contract	lint	ArrayRecordComponent	errorprone.flags	PART	an array held by a class that is not a record
+equality-is-one-contract	lint	BigDecimalEquals	errorprone.flags	PART	a type other than BigDecimal whose equals surprises
+exceptions-name-what-failed	lint	EmptyCatch	errorprone.flags	PART	a catch that holds a log line and carries on
+exceptions-name-what-failed	lint	Finally	errorprone.flags	PART	a method called in a finally block that throws
+exceptions-name-what-failed	lint	ThrowSpecificExceptions	errorprone.flags	PART	a custom type that tells the caller nothing
+publish-safely-or-not-at-all	lint	NonAtomicVolatileUpdate	errorprone.flags	PART	a read and a later write of a volatile field in two statements
+publish-safely-or-not-at-all	lint	Immutable	errorprone.flags	PART	a type that nobody marked @Immutable

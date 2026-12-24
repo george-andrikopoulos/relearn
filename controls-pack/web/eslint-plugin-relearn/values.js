@@ -103,6 +103,40 @@ export const statefulRegex = rule('a-global-regex-keeps-its-place',
     };
   });
 
+/** `test` or `exec` on a pattern that came from somewhere else: a parameter, an option, a list. It may hold a g. */
+export const givenRegex = rule('a-global-regex-keeps-its-place',
+  { it: 'Whoever gave this pattern may have written a `g` or a `y`, and then every second call starts where the last one stopped. Ask `text.search({{name}}) !== -1`, or set `lastIndex = 0` first.' },
+  (context) => {
+    const { checker, typeOf, tsNode } = services(context);
+    const text = (n) => context.sourceCode.getText(n);
+    const isRegExp = (n) => parts(checker.getNonNullableType(typeOf(n))).some((t) => t.getSymbol()?.getName() === 'RegExp'
+      || (isAny(t) && /(^|[^a-z])(re|rx|regex|regexp)$|Re$|RE$|Reg[Ee]xp?$|(^p|P)attern$/.test(n.type === 'MemberExpression' ? n.property.name ?? '' : n.name ?? '')));
+    /** Is the pattern itself written here? `stateful-regex` then reads its flags. */
+    function isMadeHere(node) {
+      const n = unwrap(node);
+      if (!n || n.regex || n.type === 'CallExpression' || n.type === 'NewExpression') return true;
+      if (n.type === 'ConditionalExpression') return isMadeHere(n.consequent) && isMadeHere(n.alternate);
+      if (n.type === 'LogicalExpression') return isMadeHere(n.left) && isMadeHere(n.right);
+      const def = variableOf(context, n)?.defs[0];
+      if (def?.type === 'ImportBinding') return true;
+      if (def?.type === 'Variable' && def.node.id.type === 'Identifier' && def.node.init) return isMadeHere(def.node.init);
+      if (n.type !== 'MemberExpression') return false;
+      const at = checker.getSymbolAtLocation(tsNode(n.computed ? n : n.property))?.valueDeclaration;
+      return at?.initializer !== undefined && ts.isRegularExpressionLiteral(at.initializer);
+    }
+    /** `re.lastIndex = 0` in the same function. */
+    function isReset(node, name) {
+      let f = node; while (f.parent && !/Function/.test(f.type)) f = f.parent;
+      return text(f).includes(`${name}.lastIndex = 0`);
+    }
+    return {
+      'CallExpression[callee.type="MemberExpression"][callee.computed=false][callee.property.name=/^(test|exec)$/][arguments.length=1]'(node) {
+        const on = node.callee.object; const name = text(on);
+        if (isRegExp(on) && !isMadeHere(on) && !isReset(node, name)) context.report({ node, messageId: 'it', data: { name } });
+      },
+    };
+  });
+
 /** A pattern made from anything that is not written in the source, the hidden ways included. */
 export const patternFromText = rule('a-regex-can-take-exponential-time',
   { it: 'This text becomes a pattern, so whoever wrote it chooses how long the match runs. Use `includes`, `startsWith` or `replaceAll(text, ..)`.' },

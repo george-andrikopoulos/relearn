@@ -25,3 +25,7 @@ controls.checks.Timing$BenchmarkRegime
 controls.checks.HotPath$Allocates
 controls.checks.HotPath$Leaves
 controls.checks.HotPath$Retries
+controls.checks.Shapes$CauseDropped
+controls.checks.Shapes$ResourceInArgument
+controls.checks.Shapes$SumCompared
+controls.checks.Shapes$MapFunctionRunsForeignCode

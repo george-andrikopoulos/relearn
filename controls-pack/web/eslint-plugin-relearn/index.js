@@ -5,7 +5,7 @@ import { bareCallback, callbackLast, emitterHasErrorListener, keysThroughOwnKey,
 import { arrowKeysAskDirection, chunkDecodedAlone, hiddenByHand, physicalSide } from './people.js';
 import { addressIsSafe, causeKept, claimedType, mixedBrands, primitiveAlias, stateAsFlags } from './types.js';
 import { defaultsBySpread, flattenedUnion, optionalTakesUndefined, textLimit } from './unions.js';
-import { dateNamesItsZone, dictionaryIsAMap, patternFromText, sharedAfterCopy, statefulRegex, textCut, textToNumber } from './values.js';
+import { dateNamesItsZone, dictionaryIsAMap, givenRegex, patternFromText, sharedAfterCopy, statefulRegex, textCut, textToNumber } from './values.js';
 
 export default {
   meta: { name: 'relearn', version: '1.0.0' },
@@ -22,6 +22,7 @@ export default {
     'dictionary-is-a-map': dictionaryIsAMap,
     'emitter-has-error-listener': emitterHasErrorListener,
     'flattened-union': flattenedUnion,
+    'given-regex': givenRegex,
     'hidden-by-hand': hiddenByHand,
     'keys-through-own-key': keysThroughOwnKey,
     'listener-has-an-owner': listenerHasAnOwner,

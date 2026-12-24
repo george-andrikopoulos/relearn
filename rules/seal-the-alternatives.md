@@ -6,7 +6,7 @@ home = { kind = "domain", name = "java" }
 created = "2026-09-19"
 origin = "codified"
 source = "Corrected 2026-12-23 on JDK 25, from the same switches compiled before and after a case was added"
-status = { kind = "partial", by = "compiler:compiler.err.not.exhaustive + lint:DefaultOverClosedSet", uncovered = "a closed set of cases that nobody sealed", date = "2026-12-23" }
+status = { kind = "partial", by = "compiler:compiler.err.not.exhaustive + lint:DefaultOverClosedSet + lint:MissingCasesInEnumSwitch", uncovered = "a closed set of cases that nobody sealed", date = "2026-12-24" }
 incident = "Codification-dated, not single-incident: written 2026-09-19 with the rest of the Java set, and it is the language's version of a defect this repository has already paid for twice -- the 2026-09-16 sweep found nine decisions over four enums taken by `matches!` at a call site, five of which would have answered permissively for a variant nobody had added yet. Java's `default:` arm is the same hole with different syntax and, until sealed types, no alternative."
 +++
 
