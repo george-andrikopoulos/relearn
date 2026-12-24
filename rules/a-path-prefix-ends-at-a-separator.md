@@ -6,7 +6,7 @@ home = { kind = "domain", name = "input-output" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits seaweedfs 05ed5c9a, 29981f8d; rclone f75008de0; fiber edb585be; mimir 226d3818; deno c026afebd -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:house_types::Folder + pack-property:TestASiblingIsOutside", uncovered = "whether a prefix test on plain texts ends at a separator", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Four Go projects and one Rust project had fixed it. In seaweedfs a token for /tenant1 also opened /tenant1234, and the same mistake was fixed two months later in its SFTP server."
 +++
 

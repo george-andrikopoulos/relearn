@@ -1,0 +1,9 @@
+{
+  "check": "stdout_is_the_protocol",
+  "command": [
+    "python",
+    "{here}/../../blackbox/sample_server.py",
+    "{workspace}"
+  ],
+  "client_prefix": "files__"
+}

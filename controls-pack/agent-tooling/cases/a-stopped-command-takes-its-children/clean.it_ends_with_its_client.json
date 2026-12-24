@@ -1,0 +1,9 @@
+{
+  "check": "it_ends_with_its_client",
+  "command": [
+    "python",
+    "{here}/../../blackbox/sample_server.py",
+    "{workspace}"
+  ],
+  "client_prefix": "files__"
+}

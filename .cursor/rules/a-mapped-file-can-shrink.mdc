@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Expect a mapped file to shrink, and a write to it to find the disk full [R:a-mapped-file-can-shrink]
 
+> Partly held by lint:clippy::disallowed_methods[memmap2::Mmap::map] + lint:clippy::disallowed_methods[memmap2::MmapMut::map_mut] where the controls pack is installed; whether anybody can shorten the file that the one allowed function maps is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits qdrant 41654cfb1; prometheus 5d82387c0; questdb 80722bfa9; go 8ab37b1baf; folly 5a8dade25, diffs read; prometheus 40eac6677, sqlite 0fbb50ee1 and influxdb 0fcab0207, messages or titles read -- read 2026-12-23.
 
 A mapping has the length that you asked for. The file has the length that it has now. An access to a page past
@@ -40,4 +42,4 @@ then?**
 
 Pages that are not there yet, though the file is, are `[R:allocated-is-not-resident]`.
 
-<!-- relearn:generated v0.8.1 sha256=7d68f21bd9f155aee516a854250cccd417ca655f32112e9ebe1f7344b1b1109a rules=R:a-mapped-file-can-shrink -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=c7fe3cf812062c43dc6cde23ba08e3e7bb07fa8f9ce55888231d1c22815bf7ab rules=R:a-mapped-file-can-shrink -- DO NOT EDIT; regenerate with `relearn build` -->

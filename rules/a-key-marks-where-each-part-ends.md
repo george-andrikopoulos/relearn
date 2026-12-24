@@ -6,7 +6,7 @@ home = { kind = "domain", name = "input-output" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits traefik b5ace8eb; opentelemetry-collector 24210a76; pingora 51fb7e7; jaeger 74c1123 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:house_types::Key + pack-property:a_key_gives_its_parts_back", uncovered = "whether a key joined as plain text marks where each part ends", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Four projects had fixed it. In traefik the key was a password followed by a stored secret, so two different pairs could share one running check."
 +++
 

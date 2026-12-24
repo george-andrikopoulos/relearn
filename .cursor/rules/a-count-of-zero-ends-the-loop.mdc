@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Treat a read or a write of zero bytes as an end, because the next call gives zero again [R:a-count-of-zero-ends-the-loop]
 
+> Partly held by type:house_types::Progress + pack-property:a_loop_ends_when_nothing_moves where the controls pack is installed; whether a loop that adds up its own count ends at zero is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits rustls 27bce5de; futures-rs 92c78c2; redb 6d131f9; cloud-hypervisor b3a5a7a -- read 2026-12-23.
 
 ```rust
@@ -39,4 +41,4 @@ again?**
 
 A block that is empty at the end is `[R:the-last-block-can-be-full]`.
 
-<!-- relearn:generated v0.8.1 sha256=5fe7e5bf88af46208c51b0bd7bbc996d6cecadf2f8181e03994829c9844f084f rules=R:a-count-of-zero-ends-the-loop -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=17401129e24261820fee3bb25d98febc911637c19a64a0df44cd622e6bbc3d00 rules=R:a-count-of-zero-ends-the-loop -- DO NOT EDIT; regenerate with `relearn build` -->

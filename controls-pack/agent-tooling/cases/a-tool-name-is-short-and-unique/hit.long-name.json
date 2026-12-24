@@ -1,0 +1,11 @@
+{
+  "check": "names_fit",
+  "command": [
+    "python",
+    "{here}/../../blackbox/sample_server.py",
+    "{workspace}",
+    "long-name"
+  ],
+  "client_prefix": "files__",
+  "says": "characters, over 64"
+}

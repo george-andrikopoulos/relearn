@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Resolve a path and its links before asking whether it is inside the workspace [R:a-file-tool-checks-the-path-after-its-links]
 
+> Partly held by lint:clippy::disallowed_methods[std::fs::read_to_string] + pack-property:test_a_path_that_leads_outside_is_refused + pack-test:mcp_stdio:a_path_stays_inside where the controls pack is installed; whether outside Rust a link made between the check and the open is stopped is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits openai-agents-python e3a03edf; ai cc3e121f5; crewAI 713fa7d01, fac3e3579; OpenHands 51149780a; mcp-atlassian 52b9b09; gemini-cli 567afbbe8 -- read 2026-12-23.
 
 A path is text until the file system follows it. A check on the text approves one file, and the open that
@@ -37,4 +39,4 @@ Failure-mode check: **if this path were a link to a private key, what would the 
 The test on the text alone is `[R:a-path-prefix-ends-at-a-separator]`. The same for a URL's path is
 `[R:a-path-has-one-form-before-it-is-judged]`.
 
-<!-- relearn:generated v0.8.1 sha256=a12fe98012f1910891532362e2ebf44e2f9d1974596073937c4a3b23599caad7 rules=R:a-file-tool-checks-the-path-after-its-links -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=867abfad4bf7f1999aace3b8448b78537e409bfa793892c27b93497dac22f0f0 rules=R:a-file-tool-checks-the-path-after-its-links -- DO NOT EDIT; regenerate with `relearn build` -->

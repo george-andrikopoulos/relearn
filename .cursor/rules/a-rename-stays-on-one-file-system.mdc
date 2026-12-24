@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Make the temporary file in the folder where it will end, because a rename cannot cross file systems [R:a-rename-stays-on-one-file-system]
 
+> Partly held by type:house_types::Staged + lint:clippy::disallowed_methods[std::env::temp_dir] + lint:clippy::disallowed_methods[tempfile::NamedTempFile::new] where the controls pack is installed; whether a script, or a temporary folder from a setting, is on the target's file system is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits zed 6bd235c1a; pocketbase 7a3223e; tauri fd125f7; ollama 88738b3 -- read 2026-12-23.
 
 ```text
@@ -36,4 +38,4 @@ Failure-mode check: **are these two paths on one file system on every machine, a
 
 What must be synced before and after the rename is `[R:a-file-is-on-disk-before-its-name-points-to-it]`.
 
-<!-- relearn:generated v0.8.1 sha256=1208a460e07a868510642511bf768cf27602ee20930e416ce7ece81c1c3187e0 rules=R:a-rename-stays-on-one-file-system -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=2b94c4033692fe41b1271f8be215a703a04e167398b030ecb4ac3afe91bf63d6 rules=R:a-rename-stays-on-one-file-system -- DO NOT EDIT; regenerate with `relearn build` -->

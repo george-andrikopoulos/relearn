@@ -193,14 +193,14 @@ The repository commits these ready to install, each with its own README:
 
 ### Checks you can copy into a project
 
-[`controls-pack/`](controls-pack/) holds the stronger half of many rules: a lint, a compiler setting, a type or a test. It has a folder for each of `rust` (with tokio and unsafe Rust), `go`, `java`, `python`, `pyo3`, `web` (JavaScript, TypeScript and HTML), `shell`, `sql`, `http-api`, `iam`, `shared-state`, `low-latency`, `ebpf`, `kernel-module`, `rattle` and `repository`. Every control comes with a case that it must report and a case that it must not.
+[`controls-pack/`](controls-pack/) holds the stronger half of many rules: a lint, a compiler setting, a type or a test. It has a folder for each of `rust` (with tokio and unsafe Rust), `go`, `java`, `python`, `pyo3`, `web` (JavaScript, TypeScript and HTML), `shell`, `sql`, `http-api`, `iam`, `shared-state`, `agent-tooling`, `low-latency`, `ebpf`, `kernel-module`, `rattle` and `repository`. Every control comes with a case that it must report and a case that it must not.
 
 - **You copy what you want.** Nothing installs it for you, and a control does nothing until your project runs it. `relearn installed` shows what a project has switched on.
 - **It catches some mistakes, not all.** On real bug fixes that they had not seen, the first controls caught between 4% and 63% of the mistakes, depending on the folder. The [pack's README](controls-pack/README.md) has the counts.
 
 ### The rule library
 
-A real rule set lives in [`rules/`](rules/). On 2026-12-23 it had 467 rules: 46 came from a mistake in the author's own work, and 421 were written down from standards, documentation and other projects' bug fixes. That day a control held 396 of them in part and 11 in full, and 60 were held by their wording alone. Run `relearn check` for the size today, and `relearn list --format tsv` for each rule's status.
+A real rule set lives in [`rules/`](rules/). On 2026-12-24 it had 467 rules: 46 came from a mistake in the author's own work, and 421 were written down from standards, documentation and other projects' bug fixes. That day a control held 431 of them in part and 10 in full, and 26 were held by their wording alone. Run `relearn check` for the size today, and `relearn list --format tsv` for each rule's status.
 
 | Area | Homes |
 |---|---|

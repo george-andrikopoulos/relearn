@@ -1,0 +1,38 @@
+tag	kind	control-id	config-file	covers	uncovered
+a-cloned-folder-is-not-trusted	type	agent_types::folder::Folder	rust/src/folder.rs	PART	a program that the tool starts in the folder and that reads its own settings there
+a-cloned-folder-is-not-trusted	test	cloned_folder	blackbox/cloned_folder.py	PART	a setting that it plants no trap for, and a tool that asks but does not name the content
+a-cloned-folder-is-not-trusted	detector	environment-from-the-folder	ast-grep/rules/environment-from-the-folder.yml	PART	a loader other than dotenv, and hooks or servers read from the folder
+a-file-tool-checks-the-path-after-its-links	lint	clippy::disallowed_methods[std::fs::read_to_string]	rust/clippy.toml	PART	a file call of a crate that the list does not name, and a Dir opened on the wrong folder
+a-file-tool-checks-the-path-after-its-links	property	test_a_path_that_leads_outside_is_refused	python/test_held.py	PART	it checks the function the project names, and a path that does not go through it is not seen; a link made between the check and the open
+a-file-tool-checks-the-path-after-its-links	test	mcp_stdio:a_path_stays_inside	blackbox/mcp_stdio.py	PART	a tool that its configuration does not list, and a link made between the check and the open
+a-stdio-server-owns-its-stdout	lint	clippy::print_stdout	rust/Cargo.toml	PART	a library or a child process that writes to standard output
+a-stdio-server-owns-its-stdout	lint	clippy::disallowed_methods[std::io::stdout]	rust/clippy.toml	PART	a library or a child process that writes to standard output
+a-stdio-server-owns-its-stdout	lint	T201	python/ruff.toml	PART	sys.stdout.write, a library, and a child process
+a-stdio-server-owns-its-stdout	property	test_only_the_protocol_reaches_standard_output	python/test_held.py	PART	it checks the function the project names, and a path that does not go through it is not seen
+a-stdio-server-owns-its-stdout	detector	standard-output-is-taken	ast-grep/rules/standard-output-is-taken.yml	PART	a library that prints; it is only for the source of a stdio server
+a-stdio-server-owns-its-stdout	test	mcp_stdio:stdout_is_the_protocol	blackbox/mcp_stdio.py	PART	a line that is printed on a path the run did not take
+a-stopped-command-takes-its-children	type	agent_types::command::Group	rust/src/command.rs	PART	a child that leaves the group itself, and work the command gave to a service
+a-stopped-command-takes-its-children	lint	clippy::disallowed_methods[std::process::Child::kill]	rust/clippy.toml	PART	a crate that starts processes itself
+a-stopped-command-takes-its-children	property	test_a_stop_reaches_the_grandchild	python/test_held.py	PART	it checks the function the project names, and a path that does not go through it is not seen
+a-stopped-command-takes-its-children	detector	one-process-of-many	ast-grep/rules/one-process-of-many.yml	PART	a program that is started without a shell, and a group that nobody stops
+a-stopped-command-takes-its-children	test	mcp_stdio:a_stop_reaches_the_children	blackbox/mcp_stdio.py	PART	a tool that its configuration does not list, and a time limit of the tool itself
+a-stopped-command-takes-its-children	test	mcp_stdio:it_ends_with_its_client	blackbox/mcp_stdio.py	PART	a server that a client started through another program
+a-tool-answer-has-a-size-limit	type	agent_types::answer::Answer	rust/src/answer.rs	PART	whether the limit is right, and an answer in a picture or a structured field
+a-tool-answer-has-a-size-limit	property	test_an_answer_fits_on_the_wire	python/test_held.py	PART	it checks the function the project names, and a path that does not go through it is not seen
+a-tool-answer-has-a-size-limit	test	mcp_stdio:an_answer_has_a_limit	blackbox/mcp_stdio.py	PART	a tool that its configuration does not list
+a-tool-call-keeps-its-result	type	agent_types::history::Turn	rust/src/history.rs	PART	a history that is built or cut without these types, and one that a server keeps
+a-tool-call-keeps-its-result	property	test_every_cut_keeps_whole_pairs	python/test_held.py	PART	it checks the function the project names, and a path that does not go through it is not seen
+a-tool-call-keeps-its-result	property	test_a_history_that_stopped_anywhere_is_made_whole	python/test_held.py	PART	it checks the function the project names, and a path that does not go through it is not seen
+a-tool-call-with-broken-arguments-does-not-run	type	agent_types::args::Whole	rust/src/args.rs	PART	a value that is well formed and wrong, and a field with a default that hides its absence
+a-tool-call-with-broken-arguments-does-not-run	property	test_a_text_cut_at_any_place_does_not_run	python/test_held.py	PART	it checks the function the project names, and a path that does not go through it is not seen
+a-tool-call-with-broken-arguments-does-not-run	detector	arguments-made-up	ast-grep/rules/arguments-made-up.yml	PART	an empty object that is made in another function, and a repair library
+a-tool-call-with-broken-arguments-does-not-run	test	mcp_stdio:broken_arguments_do_not_run	blackbox/mcp_stdio.py	PART	a tool whose schema names no required argument
+a-tool-name-is-short-and-unique	type	agent_types::name::Names	rust/src/name.rs	PART	two registries whose names meet later, and the prefix that another client adds
+a-tool-name-is-short-and-unique	property	test_two_tools_never_share_a_name	python/test_held.py	PART	it checks the function the project names, and a path that does not go through it is not seen
+a-tool-name-is-short-and-unique	test	mcp_stdio:names_fit	blackbox/mcp_stdio.py	PART	two servers in one client, unless the prefix of each is given
+a-tools-failure-goes-back-to-the-model	type	agent_types::answer::Heard	rust/src/answer.rs	PART	whether the text helps the model to do better, and a caller that ignores Failed
+a-tools-failure-goes-back-to-the-model	detector	a-failure-the-model-never-hears	ast-grep/rules/a-failure-the-model-never-hears.yml	PART	a client other than the MCP SDKs, and an error that is only logged
+a-tools-failure-goes-back-to-the-model	test	mcp_stdio:a_failure_is_a_result	blackbox/mcp_stdio.py	PART	a failure that its configuration does not cause
+an-approval-covers-every-command-in-the-text	type	agent_types::command::Approved	rust/src/command.rs	PART	a program on the list that starts others, such as a build or a script
+an-approval-covers-every-command-in-the-text	test	approvals	blackbox/approvals.py	PART	a form of shell text that is not among its lines
+an-approval-covers-every-command-in-the-text	detector	approved-by-its-first-words	ast-grep/rules/approved-by-its-first-words.yml	PART	a prefix test by a pattern, and variables with other names

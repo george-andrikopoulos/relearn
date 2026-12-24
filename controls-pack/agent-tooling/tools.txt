@@ -1,0 +1,8 @@
+python	3.14.5
+pytest	9.2.0
+hypothesis	6.177.3
+ruff	0.17.8
+ast-grep	0.51.4
+rustc, cargo, clippy	1.96.0-nightly (2026-03-13)
+cap-std	4.0.3 (Cargo.lock)
+process-wrap	10.0.2 (Cargo.lock)

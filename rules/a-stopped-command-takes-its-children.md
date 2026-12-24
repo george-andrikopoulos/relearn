@@ -6,7 +6,7 @@ home = { kind = "domain", name = "agent-tooling" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits block/goose 5be3f8d3d; openai-agents-python 53cf9661; gemini-cli 5e2f62e77; litellm 99824533ff; rust-sdk 64995cc; mcp-atlassian f73d8d4, for the closed standard input -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:agent_types::command::Group + pack-property:test_a_stop_reaches_the_grandchild + pack-test:mcp_stdio:a_stop_reaches_the_children", uncovered = "whether a child that left the group, or work given to a service, is stopped", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Five projects had fixed it. A sixth, mcp-atlassian, had a server that did not end when its client did. The example ran on Linux with Python 3."
 +++
 

@@ -1,0 +1,11 @@
+{
+  "check": "names_fit",
+  "command": [
+    "python",
+    "{here}/../../blackbox/sample_server.py",
+    "{workspace}",
+    "two-names-in-one"
+  ],
+  "client_prefix": "files__",
+  "says": "\"a_b\" and \"a.b\" are one name after the cut"
+}

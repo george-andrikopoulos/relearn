@@ -11,6 +11,15 @@ disallowed-methods = [
   { path = "tokio::fs::write", reason = "it overwrites what it did not write; use Staged", allow-invalid = true },
   { path = "tokio::fs::File::create", reason = "it empties the file first; use Staged", allow-invalid = true },
   { path = "tempfile::NamedTempFile::persist", reason = "it skips both syncs; use Staged", allow-invalid = true },
+  # [R:a-rename-stays-on-one-file-system]: Staged makes its temporary file beside the target
+  { path = "std::env::temp_dir", reason = "a rename out of it can cross file systems; use Staged, or say why here" },
+  { path = "tempfile::NamedTempFile::new", reason = "a rename out of it can cross file systems; use new_in(the target's folder)", allow-invalid = true },
+  { path = "tempfile::tempdir", reason = "a rename out of it can cross file systems; use tempdir_in(the target's folder)", allow-invalid = true },
+  # [R:a-mapped-file-can-shrink]: keep these in one function, which reserves the space and names who can shorten the file
+  { path = "memmap2::Mmap::map", reason = "a file that is cut under it ends the process; use read, or the one mapping function", allow-invalid = true },
+  { path = "memmap2::MmapMut::map_mut", reason = "a full disk under it ends the process; reserve the space first, in the one mapping function", allow-invalid = true },
+  { path = "memmap2::MmapOptions::map", reason = "a file that is cut under it ends the process; use read, or the one mapping function", allow-invalid = true },
+  { path = "memmap2::MmapOptions::map_mut", reason = "a full disk under it ends the process; reserve the space first, in the one mapping function", allow-invalid = true },
   # [R:a-wait-is-capped-before-it-grows]
   { path = "std::thread::sleep", reason = "use Delay::sleep, whose length Backoff capped" },
   { path = "tokio::time::sleep", reason = "take a Delay and pass Delay::get", allow-invalid = true },
@@ -32,6 +41,12 @@ disallowed-types = [
   { path = "std::sync::Mutex", reason = "use EventLock, or OnceMap for one value per key" },
   { path = "std::sync::RwLock", reason = "use EventLock, or OnceMap for one value per key" },
   { path = "parking_lot::Mutex", reason = "use EventLock, or OnceMap for one value per key", allow-invalid = true },
+  # [R:a-wakeup-finds-only-those-who-sleep]
+  { path = "std::sync::Condvar", reason = "a signal without its lock is lost; use Gate" },
+  { path = "parking_lot::Condvar", reason = "a signal without its lock is lost; use Gate", allow-invalid = true },
+  { path = "tokio::sync::Notify", reason = "it remembers one wakeup or none; use a watch channel or a CancellationToken", allow-invalid = true },
+  # [R:a-url-can-hold-a-password]
+  { path = "url::Url", reason = "it prints its password and its query; hold it in an Address", allow-invalid = true },
   { path = "parking_lot::RwLock", reason = "use EventLock, or OnceMap for one value per key", allow-invalid = true },
 ]
 # [R:make-illegal-states-unrepresentable]: two bools in one struct make four states; say which ones exist

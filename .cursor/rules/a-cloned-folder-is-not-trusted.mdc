@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Load no settings, hooks or environment from a folder until the user has trusted it [R:a-cloned-folder-is-not-trusted]
 
+> Partly held by type:agent_types::folder::Folder + pack-test:cloned_folder + pack-detector:environment-from-the-folder where the controls pack is installed; whether a program started in the folder reads settings there that no trap covers is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits codex bd19459358; gemini-cli 2fc857092, ecdea602a, 35ffa2f5c; cline fcd950290; pydantic-ai cac2920b2 -- read 2026-12-23.
 
 A project folder is input. It came from a repository that others write to, and the user has not read it yet
@@ -33,4 +35,4 @@ settings               approval turned off
 
 Failure-mode check: **what does this tool run, before any question, in a folder I cloned a minute ago?**
 
-<!-- relearn:generated v0.8.1 sha256=674435d9d55a4a35563ca1f2686b6ab6ec97716a33012723caee7824a21ddbe6 rules=R:a-cloned-folder-is-not-trusted -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=f5b3bec76f100470720b4598a03f52b657852779bfc31113b0fe572988641ef4 rules=R:a-cloned-folder-is-not-trusted -- DO NOT EDIT; regenerate with `relearn build` -->

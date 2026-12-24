@@ -6,7 +6,7 @@ home = { kind = "domain", name = "disclosure" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits vault 81a5e59e4; minio f3248a4b; nomad dc482bf90; gitea 7a484c078, fa86a4856; litellm ef9fcb1dfe -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:house_types::Credential + pack-property:TestAnAnswerCannotCarryASecret", uncovered = "whether an answer is built from the revealed text, and whether a changed host asks again", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Five projects had fixed it. A sixth, metabase d8dd593518, was read for its front end only. No example was run."
 +++
 

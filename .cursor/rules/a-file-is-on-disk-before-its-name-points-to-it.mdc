@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Sync a file before you rename it, and sync its directory before you rely on the new name [R:a-file-is-on-disk-before-its-name-points-to-it]
 
-> Partly held by type:house_types::Staged + lint:clippy::disallowed_methods[std::fs::rename] where the controls pack is installed; whether a rename by a script or an unlisted crate syncs the file first is held by this instruction alone, and without the pack so is the whole rule.
+> Partly held by type:house_types::Staged + lint:clippy::disallowed_methods[std::fs::rename] + lint:name-before-the-bytes-js where the controls pack is installed; a file written in place, a rename in a script, and the sync of the folder is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits etcd cf31e1f60, 780ec6178; pebble 79b311b8, 15b500fb, d9a912e8; prometheus 5ea6bdca1, e46ec89de; neon f3e4f85e, cde1654d; tantivy c3cc9340; raft-engine 29a4e7c -- read 2026-12-23.
 
@@ -41,4 +41,4 @@ The temporary file has to be on the same file system: `[R:a-rename-stays-on-one-
 The shell form, for readers and not for power cuts, is `[R:a-redirect-empties-its-target-first]`.
 `[R:a-state-is-recorded-before-it-is-announced]` is the same order in memory.
 
-<!-- relearn:generated v0.8.1 sha256=4a000068c38b9acb50b1c471facf335a3da3bd8202b37fcf17390f19f94fa2ef rules=R:a-file-is-on-disk-before-its-name-points-to-it -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=c8b854bc1e6eee3cfba71c94d23983d0359f093f2b7e7d356f7135c511116ed8 rules=R:a-file-is-on-disk-before-its-name-points-to-it -- DO NOT EDIT; regenerate with `relearn build` -->

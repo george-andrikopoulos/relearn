@@ -1,0 +1,39 @@
+# [R:a-tool-call-with-broken-arguments-does-not-run]: arguments that do not parse become {} or are repaired.
+# It goes by the names of the variables, and does not see a default that is filled in later.
+id: arguments-made-up-py
+language: python
+severity: error
+message: "the model did not choose these arguments: do not run the tool, and answer the call with the parse error"
+ignores: ["**/*_test.*", "**/*_tests.*", "**/*.test.*", "**/*.spec.*", "**/test_*.py", "**/conftest.py", "**/tests/**", "**/test/**", "**/testdata/**", "**/__tests__/**"]
+rule:
+  any:
+    - all:
+        - pattern: "$A = {}"
+        - has: { field: left, regex: '(?i)arg|tool_?input|params' }
+        - inside: { kind: except_clause, stopBy: { kind: function_definition } }
+        - inside:
+            kind: try_statement
+            stopBy: end
+            has: { field: body, has: { stopBy: end, any: [{ pattern: "json.loads($$$)" }, { pattern: "$M.model_validate_json($$$)" }] } }
+    - all:
+        - any: [{ pattern: "json_repair.loads($X)" }, { pattern: "repair_json($X, $$$)" }, { pattern: "partial_json_parser.loads($X, $$$)" }, { pattern: "parse_partial_json($X, $$$)" }]
+        - regex: '(?i)arg|tool'
+---
+id: arguments-made-up-ts
+language: typescript
+severity: error
+message: "the model did not choose these arguments: do not run the tool, and answer the call with the parse error"
+ignores: ["**/*_test.*", "**/*_tests.*", "**/*.test.*", "**/*.spec.*", "**/test_*.py", "**/conftest.py", "**/tests/**", "**/test/**", "**/testdata/**", "**/__tests__/**"]
+rule:
+  any:
+    - all:
+        - any: [{ pattern: "$A = {}" }, { pattern: "return {}" }]
+        - regex: '(?i)arg|input|params|return'
+        - inside: { kind: catch_clause, stopBy: { any: [{ kind: arrow_function }, { kind: function_declaration }, { kind: method_definition }] } }
+        - inside:
+            kind: try_statement
+            stopBy: end
+            has: { field: body, has: { stopBy: end, pattern: "JSON.parse($P)", regex: '(?i)arg|toolcall|tool_call|\.input' } }
+    - all:
+        - any: [{ pattern: "jsonrepair($X)" }, { pattern: "parsePartialJson($X)" }, { pattern: "partialParse($X)" }]
+        - regex: '(?i)arg|tool'

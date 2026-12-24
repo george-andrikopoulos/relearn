@@ -1,0 +1,11 @@
+{
+  "check": "stdout_is_the_protocol",
+  "command": [
+    "python",
+    "{here}/../../blackbox/sample_server.py",
+    "{workspace}",
+    "banner"
+  ],
+  "client_prefix": "files__",
+  "says": "line 1 of standard output is no protocol message"
+}

@@ -29,3 +29,38 @@ nested-input-has-a-depth-limit	type	house_types::Level	rust/src/depth.rs	PART	a 
 verify-through-production-path	lint	clippy::disallowed_methods[rusqlite::Connection::open]	rust/clippy.toml	PART	every stand-in but the one constructor that the list names
 make-illegal-states-unrepresentable	lint	clippy::struct_excessive_bools	rust/clippy.toml	PART	one bool beside an Option, two Options that exclude each other, a raw integer or String
 make-illegal-states-unrepresentable	lint	clippy::fn_params_excessive_bools	rust/clippy.toml	PART	a method of a trait implementation, and a raw integer or String that stands for a state
+a-mask-knows-one-spelling	property	test_no_spelling_gets_through	python/test_disclosure.py	PART	an encoding that spellings() does not list, a secret split over two messages, and output that skips the mask
+a-mask-knows-one-spelling	property	test_a_secret_that_begins_another_leaves_no_tail	python/test_disclosure.py	PART	output that does not go through the mask
+a-secret-is-a-type-that-will-not-print	type	house_types::Secret	rust/src/finding.rs	PART	a secret that was never put into a Secret, and what reads expose()
+a-secret-is-a-type-that-will-not-print	property	test_the_object_that_holds_a_secret_can_be_printed	python/test_disclosure.py	PART	a secret that was never put into a Secret
+a-secret-is-a-type-that-will-not-print	property	TestPrintingTheConfigurationShowsNoSecret	go/io_test.go	PART	a secret that was never put into a Secret
+a-secret-is-not-an-argument	type	house_types::Secret	rust/src/finding.rs	PART	expose() passed as an argument, and a secret that was never put into a Secret
+a-secret-is-not-an-argument	property	test_a_secret_is_not_sent_stored_or_put_on_a_command_line	python/test_disclosure.py	PART	reveal() passed as an argument
+a-stored-secret-is-never-read-back	type	house_types::Credential	rust/src/setting.rs	PART	an answer built from expose(), and a server that does not use Credential
+a-stored-secret-is-never-read-back	property	test_a_secret_is_not_sent_stored_or_put_on_a_command_line	python/test_disclosure.py	PART	an answer built from reveal()
+a-stored-secret-is-never-read-back	property	TestAnAnswerCannotCarryASecret	go/io_test.go	PART	an answer built from Reveal()
+a-url-can-hold-a-password	type	house_types::Address	rust/src/address.rs	PART	an address that is kept as a plain text
+a-url-can-hold-a-password	lint	clippy::disallowed_types[url::Url]	rust/clippy.toml	PART	an address that is kept as a plain text, and an error text of a library
+a-url-can-hold-a-password	property	test_an_address_prints_no_password	python/test_disclosure.py	PART	an address that is printed without shown()
+a-url-can-hold-a-password	property	FuzzShown	go/io_test.go	PART	an address that is printed without Shown()
+a-count-of-zero-ends-the-loop	type	house_types::Progress	rust/src/progress.rs	PART	a loop that adds up its count without Progress
+a-count-of-zero-ends-the-loop	property	a_loop_ends_when_nothing_moves	rust/tests/io.rs	PART	it checks the loops that the project hands to it
+a-key-marks-where-each-part-ends	type	house_types::Key	rust/src/parts.rs	PART	a map or a file name whose key is a plain text
+a-key-marks-where-each-part-ends	property	a_key_gives_its_parts_back	rust/tests/io.rs	PART	it checks Key, and not the project's own keys
+a-mapped-file-can-shrink	lint	clippy::disallowed_methods[memmap2::Mmap::map]	rust/clippy.toml	PART	whether nobody shortens the file that the one allowed function maps
+a-mapped-file-can-shrink	lint	clippy::disallowed_methods[memmap2::MmapMut::map_mut]	rust/clippy.toml	PART	whether the one allowed function reserves the space
+a-path-prefix-ends-at-a-separator	type	house_types::Folder	rust/src/folder.rs	PART	a prefix test on two plain texts, and links
+a-path-prefix-ends-at-a-separator	property	TestASiblingIsOutside	go/io_test.go	PART	a prefix test that does not go through Under, and links
+the-last-block-can-be-full	type	house_types::blocks	rust/src/progress.rs	PART	a count of blocks that is computed without it
+the-last-block-can-be-full	property	blocks_join_to_the_input_at_every_edge	rust/tests/io.rs	PART	it checks blocks(), and not the project's own division
+a-rename-stays-on-one-file-system	type	house_types::Staged	rust/src/atomic_file.rs	PART	a rename of a folder, and one by a script
+a-rename-stays-on-one-file-system	lint	clippy::disallowed_methods[std::env::temp_dir]	rust/clippy.toml	PART	a temporary folder that comes from a setting
+a-rename-stays-on-one-file-system	lint	clippy::disallowed_methods[tempfile::NamedTempFile::new]	rust/clippy.toml	PART	a temporary folder that comes from a setting
+a-wakeup-finds-only-those-who-sleep	type	house_types::Gate	rust/src/gate.rs	PART	an async wait, and a waiter whose own test is wrong
+a-wakeup-finds-only-those-who-sleep	lint	clippy::disallowed_types[std::sync::Condvar]	rust/clippy.toml	PART	a wakeup by another crate
+a-wakeup-finds-only-those-who-sleep	property	a_change_is_never_slept_through	rust/tests/loom.rs	PART	it checks Gate under loom, and not the project's own waits
+a-wakeup-finds-only-those-who-sleep	property	TestAWakeBetweenTheTestAndTheSleepIsNotLost	go/io_test.go	PART	it checks Gate, and not the project's own sync.Cond
+a-file-is-on-disk-before-its-name-points-to-it	lint	name-before-the-bytes-js	ast-grep/shared-state.yml	PART	a file written in place with no rename, a rename in another function, and the sync of the folder
+a-file-is-on-disk-before-its-name-points-to-it	lint	name-before-the-bytes-ruby	ast-grep/shared-state.yml	PART	a file written in place with no rename, a rename in another function, and the sync of the folder
+a-wait-is-capped-before-it-grows	lint	wait-with-no-cap-js	ast-grep/shared-state.yml	PART	a cap that comes after the product has passed the range, and a random part added after the cap
+a-wait-is-capped-before-it-grows	lint	wait-with-no-cap-rust	ast-grep/shared-state.yml	PART	a cap that comes after the product has passed the range, and a random part added after the cap

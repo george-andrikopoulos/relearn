@@ -1,7 +1,7 @@
 //! `RUSTFLAGS="--cfg loom" cargo test --release --test loom`: every interleaving, not a lucky one.
 #![cfg(loom)]
 #![allow(clippy::arithmetic_side_effects, reason = "small counts")]
-use house_types::{counted::Pool, once_map::OnceMap};
+use house_types::{counted::Pool, gate::Gate, once_map::OnceMap};
 use loom::{
     sync::{
         Arc, Mutex,
@@ -61,5 +61,17 @@ fn one_make_in_every_interleaving() {
             (get(&s), other.join().unwrap(), s.1.load(Ordering::SeqCst)),
             (0, 0, 1)
         );
+    });
+}
+
+/// loom fails a run in which the waiter sleeps and nobody is left to wake it.
+#[test]
+fn a_change_is_never_slept_through() {
+    loom::model(|| {
+        let gate = Arc::new(Gate::new(0));
+        let g = Arc::clone(&gate);
+        let other = thread::spawn(move || g.change(|n| *n += 1));
+        assert_eq!(gate.wait_for(|n| (*n == 1).then_some(*n)), 1);
+        other.join().unwrap();
     });
 }

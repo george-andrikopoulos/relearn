@@ -1,0 +1,40 @@
+# [R:a-key-marks-where-each-part-ends]: a map is read or written with two values joined, and nothing between them.
+# It does not see a separator that a part can contain, a key under another name, or a hash of the joined text.
+id: a-key-without-seams-go
+language: go
+severity: error
+message: "two different pairs can give this key: use a struct or a tuple, or write each length before its value"
+ignores: ["**/*_test.*", "**/*_tests.*", "**/*.test.*", "**/*.spec.*", "**/test_*.py", "**/conftest.py", "**/tests/**", "**/test/**", "**/testdata/**", "**/__tests__/**"]
+rule:
+  any:
+    - kind: short_var_declaration
+      regex: '^(\w*Key|key) := [\w.]+ \+ [\w.]+$'
+      not: { regex: '(?i)prefix' }
+    - kind: index_expression
+      has:
+        field: index
+        any:
+          - all: [{ pattern: "$A + $B" }, { not: { has: { stopBy: end, any: [{ kind: interpreted_string_literal }, { kind: raw_string_literal }, { kind: rune_literal }, { kind: int_literal }] } } }, { regex: '(\b|[a-z.])(([Nn]ame|[Kk]ey|[Hh]ost|[Pp]ath|[Uu]ser|[Pp]ass\w*|[Tt]oken|[Nn]amespace|[Mm]ethod)|ID|Id|IP|\b(id|ip))\)?\s*\+' }]
+          - all: [{ pattern: "fmt.Sprintf($F, $$$)" }, { regex: '"(%[sdvq]){2,}"' }]
+---
+id: a-key-without-seams-py
+language: python
+severity: error
+message: "two different pairs can give this key: use a struct or a tuple, or write each length before its value"
+ignores: ["**/*_test.*", "**/*_tests.*", "**/*.test.*", "**/*.spec.*", "**/test_*.py", "**/conftest.py", "**/tests/**", "**/test/**", "**/testdata/**", "**/__tests__/**"]
+rule:
+  kind: subscript
+  has:
+    field: subscript
+    any:
+      - all: [{ kind: string }, { regex: '^f["''](\{[^{}]*\}){2,}["'']$' }]
+      - all: [{ kind: binary_operator }, { regex: '^str\([^()]*\)\s*\+\s*str\([^()]*\)$' }]
+---
+id: a-key-without-seams-ts
+language: typescript
+severity: error
+message: "two different pairs can give this key: use a struct or a tuple, or write each length before its value"
+ignores: ["**/*_test.*", "**/*_tests.*", "**/*.test.*", "**/*.spec.*", "**/test_*.py", "**/conftest.py", "**/tests/**", "**/test/**", "**/testdata/**", "**/__tests__/**"]
+rule:
+  kind: subscript_expression
+  has: { field: index, kind: template_string, regex: '^`(\$\{[^{}]*\}){2,}`$' }

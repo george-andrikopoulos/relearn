@@ -6,7 +6,7 @@ home = { kind = "domain", name = "agent-tooling" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits gemini-cli fe049c286; cline 5a9c637e3; pydantic-ai 475e6c171; github-mcp-server b5e3348; openai-agents-python 9f4292e5; codex 1e489adad0 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:agent_types::name::Names + pack-property:test_two_tools_never_share_a_name + pack-test:mcp_stdio:names_fit", uncovered = "whether names stay unique behind a prefix that another client adds", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Six projects had fixed it. An earlier form of the example gave `a__b` with `c` and `a` with `b__c` the same name; this one gave 3,844 pairs made of `a` and `_` 3,844 names. The example ran on Python 3.14."
 +++
 

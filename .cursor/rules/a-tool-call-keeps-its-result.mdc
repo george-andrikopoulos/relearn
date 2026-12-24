@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Cut, compact and resume a history in whole pairs of tool call and result [R:a-tool-call-keeps-its-result]
 
+> Partly held by type:agent_types::history::Turn + pack-property:test_every_cut_keeps_whole_pairs + pack-property:test_a_history_that_stopped_anywhere_is_made_whole where the controls pack is installed; whether a history built or cut by other code keeps its pairs is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits Roo-Code 87317091e; cline 05213f2a7; block/goose 05882bc94; OpenHands 242664f81; langchain 2b6911d9a, 8f7cee0b5; openai-agents-python 443e1f51 -- read 2026-12-23.
 
 A model API takes a tool call and its result as one unit. Half a pair is an invalid request, and because the
@@ -33,4 +35,4 @@ Failure-mode check: **for each tool call in the request I am about to send, wher
 
 A call that was never finished must not be run on resume either: `[R:a-retried-request-acts-once]`.
 
-<!-- relearn:generated v0.8.1 sha256=473d01c08a993496392fd4e457294aef42968ce1634900e13351cbe479ee8804 rules=R:a-tool-call-keeps-its-result -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=9cdd3243c764af3a104c7ed04583d255888b1a5ada2e52e7210e9305b3ac974b rules=R:a-tool-call-keeps-its-result -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Mask a secret in each form it can be printed in, the longest first [R:a-mask-knows-one-spelling]
 
+> Partly held by pack-property:test_no_spelling_gets_through + pack-property:test_a_secret_that_begins_another_leaves_no_tail where the controls pack is installed; whether every output goes through the mask, and in a spelling that it lists is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits airflow c6a4acf8cd, 8400915021; celery c05238bb; cargo f45e34cf5; toolkit 944e6b7 -- read 2026-12-23.
 
 A masker compares text. Between the secret and the log there is usually something that rewrites it.
@@ -32,4 +34,4 @@ re.sub("abc|abcdef", "***", "abcdef")    # ***def, when both are secrets
 
 Failure-mode check: **after JSON, a URL and a line break, is it still the text that I search for?**
 
-<!-- relearn:generated v0.8.1 sha256=cbb3555934d22709305fad0effca48388f33cd0cda3139d2bee72aa082643f75 rules=R:a-mask-knows-one-spelling -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=6c0b8ab37b2f0e27dac6a2b052a46a8564972ad7cd3b26fa59fa3dd5b1a8db38 rules=R:a-mask-knows-one-spelling -- DO NOT EDIT; regenerate with `relearn build` -->

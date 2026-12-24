@@ -1,0 +1,34 @@
+# [R:a-stopped-command-takes-its-children]: a shell is started with no group of its own, so a kill leaves what it started.
+# It does not see whether a group that was made is also signalled.
+id: one-process-of-many-py
+language: python
+severity: error
+message: "give the shell a group of its own and stop the group; killing the shell leaves the programs it started"
+ignores: ["**/*_test.*", "**/*_tests.*", "**/*.test.*", "**/*.spec.*", "**/test_*.py", "**/conftest.py", "**/tests/**", "**/test/**", "**/testdata/**", "**/__tests__/**"]
+rule:
+  any:
+    - all: [{ pattern: "subprocess.Popen($$$)" }, { regex: 'shell\s*=\s*True|\[\s*"(/bin/)?(ba)?sh"' }]
+    - pattern: "asyncio.create_subprocess_shell($$$)"
+  not: { regex: 'start_new_session|process_group|creationflags|preexec_fn|\*\*' }
+---
+id: one-process-of-many-ts
+language: typescript
+severity: error
+message: "give the shell a group of its own and stop the group; killing the shell leaves the programs it started"
+ignores: ["**/*_test.*", "**/*_tests.*", "**/*.test.*", "**/*.spec.*", "**/test_*.py", "**/conftest.py", "**/tests/**", "**/test/**", "**/testdata/**", "**/__tests__/**"]
+rule:
+  any: [{ pattern: "spawn($$$)" }, { pattern: "child_process.spawn($$$)" }, { pattern: "cp.spawn($$$)" }]
+  regex: 'shell:|^[\w.]*spawn\(\s*["''](/bin/)?(ba)?sh["'']'
+  not: { regex: 'detached|shell:\s*false|\.\.\.' }
+---
+id: one-process-of-many-go
+language: go
+severity: error
+message: "give the shell a group of its own and stop the group; killing the shell leaves the programs it started"
+ignores: ["**/*_test.*", "**/*_tests.*", "**/*.test.*", "**/*.spec.*", "**/test_*.py", "**/conftest.py", "**/tests/**", "**/test/**", "**/testdata/**", "**/__tests__/**"]
+rule:
+  any:
+    - pattern: 'exec.CommandContext($C, "sh", "-c", $$$)'
+    - pattern: 'exec.CommandContext($C, "bash", "-c", $$$)'
+    - pattern: 'exec.CommandContext($C, "/bin/sh", "-c", $$$)'
+  not: { inside: { stopBy: end, any: [{ kind: function_declaration }, { kind: method_declaration }, { kind: func_literal }], regex: 'Setpgid|Setsid|SysProcAttr|\.Cancel\s*=' } }

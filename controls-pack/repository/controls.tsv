@@ -63,3 +63,13 @@ measure-cost-per-task	detector	agent-model-has-its-measurement	gates/patterns.ts
 measure-cost-per-task	detector	ask-before[agent-model]	hooks/ask-before.tsv	PART	what the person answers; a mechanism that is not a model
 no-sentinel-values	detector	absent-becomes-a-value	ast-grep/sgconfig.yml	PART	an empty text, a MAX, a sentinel that arrives in data, and a zero that is set far from the state it stands for
 the-verb-names-the-action	lint	vale:House.NamesWhoActs	vale/.vale.ini	PART	a passive with a verb that is not on the list, or that is no requirement
+a-secret-is-a-type-that-will-not-print	detector	a-secret-that-prints	ast-grep/rules/a-secret-that-prints.yml	PART	a field whose name does not say that it is secret; it is a warning, since a type may hide it by hand
+a-secret-is-not-an-argument	detector	a-secret-on-a-command-line	ast-grep/rules/a-secret-on-a-command-line.yml	PART	a variable whose name does not say that it is secret, and a list that is built elsewhere
+a-url-can-hold-a-password	detector	an-address-with-its-key	ast-grep/rules/an-address-with-its-key.yml	PART	an error text of a library, and an address under another name
+a-count-of-zero-ends-the-loop	detector	a-count-that-may-be-zero	ast-grep/rules/a-count-that-may-be-zero.yml	PART	a loop in another language than Rust, and one that ends on a count from elsewhere
+a-key-marks-where-each-part-ends	detector	a-key-without-seams	ast-grep/rules/a-key-without-seams.yml	PART	parts joined with a separator that a part can hold, and a key that is built before it is used
+a-mapped-file-can-shrink	detector	a-mapping-of-a-file-with-holes	ast-grep/rules/a-mapping-of-a-file-with-holes.yml	PART	a file that is sized in another function, and a mapped file that another process shortens
+a-path-prefix-ends-at-a-separator	detector	a-path-by-its-first-letters	ast-grep/rules/a-path-by-its-first-letters.yml	PART	variables whose names do not say that they are paths, and prefixes in a query or a proxy
+the-last-block-can-be-full	detector	one-block-too-many	ast-grep/rules/one-block-too-many.yml	PART	a loop that ends on a short read, and a division whose size has another name
+a-rename-stays-on-one-file-system	detector	a-rename-out-of-tmp	ast-grep/rules/a-rename-out-of-tmp.yml	PART	a temporary folder that comes from a setting or from another function
+a-wakeup-finds-only-those-who-sleep	detector	a-signal-without-its-lock	ast-grep/rules/a-signal-without-its-lock.yml	PART	a signal outside context.AfterFunc or a cancel function, and languages other than Go

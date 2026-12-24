@@ -1,0 +1,11 @@
+{
+  "check": "it_ends_with_its_client",
+  "command": [
+    "python",
+    "{here}/../../blackbox/sample_server.py",
+    "{workspace}",
+    "deaf"
+  ],
+  "client_prefix": "files__",
+  "says": "the server still ran"
+}

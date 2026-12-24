@@ -6,7 +6,7 @@ home = { kind = "domain", name = "agent-tooling" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits mcp-go dd4fea07; fastmcp 30832ced, 83cd06b3; ai 85f3ff6d1; continue ee79bff04; codex be48ae396e; gemini-cli 46502ffb6 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:agent_types::answer::Answer + pack-property:test_an_answer_fits_on_the_wire + pack-test:mcp_stdio:an_answer_has_a_limit", uncovered = "whether the limit is right, and whether a tool nobody listed has one", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Four projects had set a limit where there was none: mcp-go, fastmcp, ai and continue. codex and gemini-cli had a limit and repaired how it measured. fastmcp's second commit is the lost error flag. The size measurement ran on Python 3.14."
 +++
 

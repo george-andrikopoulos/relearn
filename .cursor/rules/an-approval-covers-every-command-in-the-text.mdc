@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Approve a command line by all of the commands in it, or ask [R:an-approval-covers-every-command-in-the-text]
 
+> Partly held by type:agent_types::command::Approved + pack-test:approvals + pack-detector:approved-by-its-first-words where the controls pack is installed; whether an approved program starts others that nobody approved is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits Roo-Code 9d434c2db; continue bbb72d13b; gemini-cli 3e349a221, 2a52611e7; block/goose e0494d1d9, for the newline that `cmd.exe` drops -- read 2026-12-23.
 
 An allowlist that says `git status` means that command. A shell reads the text after it as well.
@@ -32,4 +34,4 @@ Failure-mode check: **which program in this line did the allowlist never look at
 
 Building the line is `[R:never-build-a-command-from-text]`.
 
-<!-- relearn:generated v0.8.1 sha256=d43d05380a7a31ac513ccaac197d2e331e2282c38ab44a6d44fc033fcc1d931d rules=R:an-approval-covers-every-command-in-the-text -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=95c58203e74607ac8dcb76f75d49e06b11d95ea261d1be504c8bff7ae22f70df rules=R:an-approval-covers-every-command-in-the-text -- DO NOT EDIT; regenerate with `relearn build` -->

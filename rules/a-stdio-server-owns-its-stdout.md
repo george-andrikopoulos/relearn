@@ -6,7 +6,7 @@ home = { kind = "domain", name = "agent-tooling" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits servers ddd48604; gemini-cli 4b8d5e762; continue 294ba934d; opencode 216ba8f05f -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:clippy::print_stdout + lint:T201 + pack-test:mcp_stdio:stdout_is_the_protocol", uncovered = "whether a library or a child process prints on a path that the run did not take", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Four projects had fixed it. The example ran on Node 24."
 +++
 

@@ -7,6 +7,8 @@ description: "Engineering discipline for working in disclosure. Covers: report t
 
 ## Mask a secret in each form it can be printed in, the longest first [R:a-mask-knows-one-spelling]
 
+> Partly held by pack-property:test_no_spelling_gets_through + pack-property:test_a_secret_that_begins_another_leaves_no_tail where the controls pack is installed; whether every output goes through the mask, and in a spelling that it lists is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits airflow c6a4acf8cd, 8400915021; celery c05238bb; cargo f45e34cf5; toolkit 944e6b7 -- read 2026-12-23.
 
 A masker compares text. Between the secret and the log there is usually something that rewrites it.
@@ -34,6 +36,8 @@ re.sub("abc|abcdef", "***", "abcdef")    # ***def, when both are secrets
 Failure-mode check: **after JSON, a URL and a line break, is it still the text that I search for?**
 
 ## Hold a secret in a type whose printed form hides it [R:a-secret-is-a-type-that-will-not-print]
+
+> Partly held by type:house_types::Secret + pack-property:test_the_object_that_holds_a_secret_can_be_printed + pack-property:TestPrintingTheConfigurationShowsNoSecret where the controls pack is installed; whether each secret is put into the type where it enters is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits restic ba802d42; langchain 6564f7e01; opencode 023d5a4af4 -- read 2026-12-23.
 
@@ -68,6 +72,8 @@ The general form is `[R:prefer-by-construction]`.
 
 ## Pass a secret by file, standard input or environment, never as an argument [R:a-secret-is-not-an-argument]
 
+> Partly held by type:house_types::Secret + pack-property:test_a_secret_is_not_sent_stored_or_put_on_a_command_line where the controls pack is installed; whether a revealed secret, or one in a script, goes on a command line is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits grafana 5219aa459d; acme.sh dac7a3d2; gitea c7f231400; airflow af5e469f8c; argo-cd c012702ce -- read 2026-12-23.
 
 The arguments of a running program are public on most machines. Its environment can be read only by the same
@@ -98,6 +104,8 @@ Failure-mode check: **while this runs, what does `ps -eo args` show to another u
 
 ## A settings API accepts a secret and never returns it [R:a-stored-secret-is-never-read-back]
 
+> Partly held by type:house_types::Credential + pack-property:TestAnAnswerCannotCarryASecret where the controls pack is installed; whether an answer is built from the revealed text, and whether a changed host asks again is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits vault 81a5e59e4; minio f3248a4b; nomad dc482bf90; gitea 7a484c078, fa86a4856; litellm ef9fcb1dfe -- read 2026-12-23.
 
 The page needs to know that a password is set. It does not need the password.
@@ -125,6 +133,8 @@ it?**
 The general form is `[R:an-answer-is-not-the-database-row]`.
 
 ## Remove the password from a URL before it is logged or put in an error [R:a-url-can-hold-a-password]
+
+> Partly held by type:house_types::Address + lint:clippy::disallowed_types[url::Url] + pack-property:FuzzShown where the controls pack is installed; whether an address kept as text, or a library's error, is printed is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits uv f0f6418cc; celery 30649dbd; dbmate 11c251b, 7f13893; gitleaks 7a6183d; mattermost dacac2e3e; gitea 03fce8f3d; pip 9eccfae10; litellm 1ac9cb2a1d -- read 2026-12-23.
 
@@ -343,4 +353,4 @@ Exception:  gh repo create my-tool --public --source . # allow:public-repo: the 
 
 Failure-mode check, at creation: **did I choose this visibility, or accept it?**
 
-<!-- relearn:generated v0.8.1 sha256=eb1b9b7333d256a15d6516ba170ff3b590a4d07b77acedb2045a3b6f3f929a01 rules=R:a-mask-knows-one-spelling,R:a-secret-is-a-type-that-will-not-print,R:a-secret-is-not-an-argument,R:a-stored-secret-is-never-read-back,R:a-url-can-hold-a-password,R:employer-identity-not-in-public-artefacts,R:names-travel-with-the-quote,R:no-tool-attribution-in-public-artefacts,R:report-the-hit-not-the-match,R:repository-private-by-default -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=7f8bd35764fc422a26aba80288ad33ed7bd432bf7f9b69cfe425ded40742b606 rules=R:a-mask-knows-one-spelling,R:a-secret-is-a-type-that-will-not-print,R:a-secret-is-not-an-argument,R:a-stored-secret-is-never-read-back,R:a-url-can-hold-a-password,R:employer-identity-not-in-public-artefacts,R:names-travel-with-the-quote,R:no-tool-attribution-in-public-artefacts,R:report-the-hit-not-the-match,R:repository-private-by-default -- DO NOT EDIT; regenerate with `relearn build` -->

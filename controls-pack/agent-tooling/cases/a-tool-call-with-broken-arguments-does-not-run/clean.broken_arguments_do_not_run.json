@@ -1,0 +1,9 @@
+{
+  "check": "broken_arguments_do_not_run",
+  "command": [
+    "python",
+    "{here}/../../blackbox/sample_server.py",
+    "{workspace}"
+  ],
+  "client_prefix": "files__"
+}

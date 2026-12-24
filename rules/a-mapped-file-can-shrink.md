@@ -6,7 +6,7 @@ home = { kind = "domain", name = "input-output" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits qdrant 41654cfb1; prometheus 5d82387c0; questdb 80722bfa9; go 8ab37b1baf; folly 5a8dade25, diffs read; prometheus 40eac6677, sqlite 0fbb50ee1 and influxdb 0fcab0207, messages or titles read -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:clippy::disallowed_methods[memmap2::Mmap::map] + lint:clippy::disallowed_methods[memmap2::MmapMut::map_mut]", uncovered = "whether anybody can shorten the file that the one allowed function maps", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, and from a test run the same day. qdrant and folly had read past the end of the mapped file, and Prometheus, QuestDB, SQLite and the Go linker changed to reserving the space before they write through a mapping. The example ran on kernel 6.6.114."
 +++
 

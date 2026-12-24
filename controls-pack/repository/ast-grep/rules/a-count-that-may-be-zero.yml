@@ -1,0 +1,14 @@
+# [R:a-count-of-zero-ends-the-loop]: a loop adds what a read or a write returned, and nothing in it looks at zero.
+# It does not see a loop whose progress is counted in another function. Go has no rule here: io.Writer must return
+# an error with a short count, and io.ReadFull and io.Copy hold the rest.
+id: a-count-that-may-be-zero-rust
+language: rust
+severity: error
+message: "at zero this loop turns for ever: use write_all, read_exact, io.ReadFull or io.Copy, or end it at zero"
+ignores: ["**/*_test.*", "**/*_tests.*", "**/*.test.*", "**/*.spec.*", "**/test_*.py", "**/conftest.py", "**/tests/**", "**/test/**", "**/testdata/**", "**/__tests__/**"]
+rule:
+  any: [{ kind: while_expression }, { kind: loop_expression }]
+  all:
+    - has: { stopBy: end, any: [{ pattern: "$O += $R.read($$$)?" }, { pattern: "$O += $R.write($$$)?" }, { pattern: "$O += $R.read($$$).await?" }, { pattern: "$O += $R.write($$$).await?" }, { pattern: "let $N = $R.read($$$)?;" }, { pattern: "let $N = $R.write($$$)?;" }, { pattern: "let $N = $R.read_at($$$)?;" }, { pattern: "let $N = $R.write_at($$$)?;" }, { pattern: "let $N = $R.read($$$).await?;" }, { pattern: "let $N = $R.write($$$).await?;" }] }
+    - has: { stopBy: end, kind: compound_assignment_expr }
+    - not: { regex: '\b0\s*=>|[=!]=\s*0\b|<\s*1\b|>\s*0\b|NonZero|is_empty\(\)\s*\{\s*(break|return)|Ok\(0\)' }

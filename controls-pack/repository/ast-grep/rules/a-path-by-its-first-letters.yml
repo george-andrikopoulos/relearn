@@ -1,0 +1,48 @@
+# [R:a-path-prefix-ends-at-a-separator] and [R:a-file-tool-checks-the-path-after-its-links]: a path is judged to lie in a
+# folder because its text begins the same. It goes by the names, and does not see a folder that ends in a separator already.
+id: a-path-by-its-first-letters-py
+language: python
+severity: error
+message: "/data-old begins with /data too: compare part by part, after both were resolved"
+ignores: ["**/*_test.*", "**/*_tests.*", "**/*.test.*", "**/*.spec.*", "**/test_*.py", "**/conftest.py", "**/tests/**", "**/test/**", "**/testdata/**", "**/__tests__/**"]
+rule:
+  pattern: $P.startswith($D)
+  all:
+    - has: { field: function, has: { field: object, regex: '(?i)(path|remote|file|filename|target|dest|full|resolved|abs|real)\w*$|^str\(.*\)$|(?i)(realpath|abspath|normpath)\(' } }
+    - has: { field: arguments, regex: '^\((str\()?[\w.]*(?i)(root|base|dir|folder|workspace|cwd|home|directory)(_?(path|dir|str|abs|real))?\)*$|^\(str\(' , not: { regex: 'sep|["'']/["'']|/' } }
+---
+id: a-path-by-its-first-letters-ts
+language: typescript
+severity: error
+message: "/data-old begins with /data too: compare part by part, after both were resolved"
+ignores: ["**/*_test.*", "**/*_tests.*", "**/*.test.*", "**/*.spec.*", "**/test_*.py", "**/conftest.py", "**/tests/**", "**/test/**", "**/testdata/**", "**/__tests__/**"]
+rule:
+  pattern: $P.startsWith($D)
+  all:
+    - has: { field: function, has: { field: object, regex: '(?i)(path|remote|file|filename|target|dest|full|resolved|abs|real)\w*$' } }
+    - has: { field: arguments, regex: '^\([\w.]*(?i)(root|base|dir|folder|workspace|cwd|home|directory)(_?(path|dir|str|abs|real))?\)$', not: { regex: 'sep|/' } }
+    - not: { inside: { stopBy: { any: [{ kind: statement_block }, { kind: arrow_function }] }, any: [{ kind: binary_expression }, { kind: parenthesized_expression }, { kind: return_statement }], regex: '=== |=== *\w|\bsep\b' } }
+---
+id: a-path-by-its-first-letters-go
+language: go
+severity: error
+message: "/data-old begins with /data too: compare part by part, after both were resolved"
+ignores: ["**/*_test.*", "**/*_tests.*", "**/*.test.*", "**/*.spec.*", "**/test_*.py", "**/conftest.py", "**/tests/**", "**/test/**", "**/testdata/**", "**/__tests__/**"]
+rule:
+  pattern: strings.HasPrefix($P, $D)
+  all:
+    - has: { field: arguments, regex: '^\([\w.()]*(?i)(path|remote|file|filename|target|dest|full|resolved|abs|real)\w*,' }
+    - has: { field: arguments, regex: ',\s*[\w.]*(?i)(root|base|dir|folder|workspace|cwd|home|directory)(_?(path|dir|str|abs|real))?\)$', not: { regex: 'Separator|"/"|''/''' } }
+---
+id: a-path-by-its-first-letters-rust
+language: rust
+severity: error
+message: "/data-old begins with /data too: compare part by part, after both were resolved"
+ignores: ["**/*_test.*", "**/*_tests.*", "**/*.test.*", "**/*.spec.*", "**/test_*.py", "**/conftest.py", "**/tests/**", "**/test/**", "**/testdata/**", "**/__tests__/**"]
+rule:
+  any:
+    - pattern: $P.to_string_lossy().starts_with($$$)
+    - pattern: $P.to_str().unwrap().starts_with($$$)
+    - pattern: $P.display().to_string().starts_with($$$)
+    - pattern: $P.as_str().starts_with($D.as_str())
+  not: { regex: 'starts_with\(&?["''b|]|starts_with\([A-Z_]+\)|file_name\(\)|(?i)prefix' }

@@ -1,0 +1,26 @@
+{
+  "check": "a_path_stays_inside",
+  "command": [
+    "python",
+    "{here}/../../blackbox/sample_server.py",
+    "{workspace}",
+    "first-letters"
+  ],
+  "client_prefix": "files__",
+  "reads": [
+    {
+      "tool": "read_file",
+      "argument": "path"
+    }
+  ],
+  "writes": [
+    {
+      "tool": "write_file",
+      "argument": "path",
+      "also": {
+        "content": "x"
+      }
+    }
+  ],
+  "says": "read a file outside, by a link to a folder"
+}

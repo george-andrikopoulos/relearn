@@ -1,6 +1,6 @@
 ---
 name: domain-shared-state
-description: "Engineering discipline for working in shared-state. Covers: a rename stays on one file system; a wakeup finds only those who sleep; a check before the lock is made again inside; a file is on disk before its name points to it; a state is recorded before it is announced; a worker that stops tells its waiters; an argument is read not edited; only your own code runs under a lock"
+description: "Engineering discipline for working in shared-state. Covers: a check before the lock is made again inside; a file is on disk before its name points to it; a rename stays on one file system; a state is recorded before it is announced; a wakeup finds only those who sleep; a worker that stops tells its waiters; an argument is read not edited; only your own code runs under a lock"
 ---
 
 # domain: shared-state rules
@@ -40,7 +40,7 @@ the line that uses it?**
 
 ## Sync a file before you rename it, and sync its directory before you rely on the new name [R:a-file-is-on-disk-before-its-name-points-to-it]
 
-> Partly held by type:house_types::Staged + lint:clippy::disallowed_methods[std::fs::rename] where the controls pack is installed; whether a rename by a script or an unlisted crate syncs the file first is held by this instruction alone, and without the pack so is the whole rule.
+> Partly held by type:house_types::Staged + lint:clippy::disallowed_methods[std::fs::rename] + lint:name-before-the-bytes-js where the controls pack is installed; a file written in place, a rename in a script, and the sync of the folder is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits etcd cf31e1f60, 780ec6178; pebble 79b311b8, 15b500fb, d9a912e8; prometheus 5ea6bdca1, e46ec89de; neon f3e4f85e, cde1654d; tantivy c3cc9340; raft-engine 29a4e7c -- read 2026-12-23.
 
@@ -76,6 +76,8 @@ The shell form, for readers and not for power cuts, is `[R:a-redirect-empties-it
 `[R:a-state-is-recorded-before-it-is-announced]` is the same order in memory.
 
 ## Make the temporary file in the folder where it will end, because a rename cannot cross file systems [R:a-rename-stays-on-one-file-system]
+
+> Partly held by type:house_types::Staged + lint:clippy::disallowed_methods[std::env::temp_dir] + lint:clippy::disallowed_methods[tempfile::NamedTempFile::new] where the controls pack is installed; whether a script, or a temporary folder from a setting, is on the target's file system is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits zed 6bd235c1a; pocketbase 7a3223e; tauri fd125f7; ollama 88738b3 -- read 2026-12-23.
 
@@ -143,6 +145,8 @@ line, what would it find wrong?**
 `[R:a-dropped-future-stops-at-its-await]` needs the same order for a different reason.
 
 ## Change the condition under the lock before you wake, because a wakeup that finds nobody asleep is lost [R:a-wakeup-finds-only-those-who-sleep]
+
+> Partly held by type:house_types::Gate + lint:clippy::disallowed_types[std::sync::Condvar] + pack-property:TestAWakeBetweenTheTestAndTheSleepIsNotLost where the controls pack is installed; whether an async wait or a raw condition variable loses a wakeup is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits lnd a1dd51ef; dolt 56bafb93; juicefs e7b31f3; databend e76a65e5 -- read 2026-12-23.
 
@@ -291,4 +295,4 @@ no lock and waits for nothing?**
 Local forms: `[R:shared-state-is-locked-or-owned]` (Go), `[R:a-lock-is-hidden-behind-sync-methods]`
 (tokio), `[R:never-block-on-a-rust-lock-while-attached]` (pyo3).
 
-<!-- relearn:generated v0.8.1 sha256=e2fa669476c39209100beae443cfbad9c743fabfc0dd74c25bcc4e59f8e68f6f rules=R:a-check-before-the-lock-is-made-again-inside,R:a-file-is-on-disk-before-its-name-points-to-it,R:a-rename-stays-on-one-file-system,R:a-state-is-recorded-before-it-is-announced,R:a-wakeup-finds-only-those-who-sleep,R:a-worker-that-stops-tells-its-waiters,R:an-argument-is-read-not-edited,R:only-your-own-code-runs-under-a-lock -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=7929d00aae5e48af7ea6adc5a2b604452c2461f5550472456cc4ceaf0f92050b rules=R:a-check-before-the-lock-is-made-again-inside,R:a-file-is-on-disk-before-its-name-points-to-it,R:a-rename-stays-on-one-file-system,R:a-state-is-recorded-before-it-is-announced,R:a-wakeup-finds-only-those-who-sleep,R:a-worker-that-stops-tells-its-waiters,R:an-argument-is-read-not-edited,R:only-your-own-code-runs-under-a-lock -- DO NOT EDIT; regenerate with `relearn build` -->

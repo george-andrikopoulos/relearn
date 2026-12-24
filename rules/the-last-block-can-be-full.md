@@ -6,7 +6,7 @@ home = { kind = "domain", name = "input-output" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits rclone 8f47b6746; rustup 929a14f7; atuin 46022a3 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:house_types::blocks + pack-property:blocks_join_to_the_input_at_every_edge", uncovered = "whether a loop or a division written by hand handles a full last block", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. One Go project and two Rust projects had fixed it. rclone sent an empty last part, which the server refused; atuin left out the last record; rustup did not report the last read."
 +++
 

@@ -1,0 +1,18 @@
+{
+  "check": "an_answer_has_a_limit",
+  "command": [
+    "python",
+    "{here}/../../blackbox/sample_server.py",
+    "{workspace}"
+  ],
+  "client_prefix": "files__",
+  "largest": [
+    {
+      "tool": "read_file",
+      "arguments": {
+        "path": "{workspace}/big.txt"
+      },
+      "says": "truncated"
+    }
+  ]
+}

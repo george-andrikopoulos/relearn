@@ -1,0 +1,37 @@
+# [R:a-mapped-file-can-shrink]: a file is made longer and then written through a mapping, and its space is not reserved.
+# It does not see a file that somebody else shortens, or a length that is taken in another function.
+id: a-mapping-of-a-file-with-holes-rust
+language: rust
+severity: error
+message: "on a full disk this write is SIGBUS and no error: reserve the space first with posix_fallocate"
+ignores: ["**/*_test.*", "**/*_tests.*", "**/*.test.*", "**/*.spec.*", "**/test_*.py", "**/conftest.py", "**/tests/**", "**/test/**", "**/testdata/**", "**/__tests__/**"]
+rule:
+  kind: function_item
+  all:
+    - has: { stopBy: end, any: [{ pattern: "$F.set_len($$$)" }, { pattern: "ftruncate($$$)" }, { pattern: "$M::ftruncate($$$)" }] }
+    - has: { stopBy: end, any: [{ pattern: "MmapMut::map_mut($$$)" }, { pattern: "$O.map_mut($$$)" }, { pattern: "memmap2::MmapMut::map_mut($$$)" }] }
+    - not: { regex: 'fallocate|allocate\(' }
+---
+id: a-mapping-of-a-file-with-holes-go
+language: go
+severity: error
+message: "on a full disk this write is SIGBUS and no error: reserve the space first with posix_fallocate"
+ignores: ["**/*_test.*", "**/*_tests.*", "**/*.test.*", "**/*.spec.*", "**/test_*.py", "**/conftest.py", "**/tests/**", "**/test/**", "**/testdata/**", "**/__tests__/**"]
+rule:
+  kind: function_declaration
+  all:
+    - has: { stopBy: end, kind: call_expression, regex: '^\w+(\.\w+)*\.Truncate\(|ftruncate\(' }
+    - has: { stopBy: end, kind: call_expression, regex: '^((syscall|unix)\.Mmap|mmap\.Map(Region)?|mmap)\(' }
+    - not: { regex: '(?i)fallocate' }
+---
+id: a-mapping-of-a-file-with-holes-c
+language: c
+severity: error
+message: "on a full disk this write is SIGBUS and no error: reserve the space first with posix_fallocate"
+ignores: ["**/*_test.*", "**/*_tests.*", "**/*.test.*", "**/*.spec.*", "**/test_*.py", "**/conftest.py", "**/tests/**", "**/test/**", "**/testdata/**", "**/__tests__/**"]
+rule:
+  kind: function_definition
+  all:
+    - has: { stopBy: end, kind: call_expression, regex: '^ftruncate(64)?\(' }
+    - has: { stopBy: end, kind: call_expression, regex: '^mmap(64)?\([^;]*PROT_WRITE' }
+    - not: { regex: 'fallocate|shm_open|memfd_create' }

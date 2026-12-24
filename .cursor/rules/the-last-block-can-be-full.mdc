@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Test with an input that fills the last block exactly [R:the-last-block-can-be-full]
 
+> Partly held by type:house_types::blocks + pack-property:blocks_join_to_the_input_at_every_edge where the controls pack is installed; whether a loop or a division written by hand handles a full last block is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits rclone 8f47b6746; rustup 929a14f7; atuin 46022a3 -- read 2026-12-23.
 
 Most lengths leave a rest. One length in every block size does not, and a test with a random length seldom
@@ -33,4 +35,4 @@ Failure-mode check: **what does this do when the input is exactly one block long
 
 Pages from a service that names the next page are `[R:a-list-comes-in-pages]`.
 
-<!-- relearn:generated v0.8.1 sha256=0d8652a317b8d1f387e40d9ff5886a18ce1b19c8ade98f8856c04511a131dba7 rules=R:the-last-block-can-be-full -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=7a35ba492fed4e08afa5eb42f9417c422a9448c4a202bb436efaa0bc8abc1efb rules=R:the-last-block-can-be-full -- DO NOT EDIT; regenerate with `relearn build` -->

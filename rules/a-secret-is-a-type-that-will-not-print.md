@@ -6,7 +6,7 @@ home = { kind = "domain", name = "disclosure" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits restic ba802d42; langchain 6564f7e01; opencode 023d5a4af4 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:house_types::Secret + pack-property:test_the_object_that_holds_a_secret_can_be_printed + pack-property:TestPrintingTheConfigurationShowsNoSecret", uncovered = "whether each secret is put into the type where it enters", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Three projects had fixed it. The examples ran on Python 3.14 and Go."
 +++
 

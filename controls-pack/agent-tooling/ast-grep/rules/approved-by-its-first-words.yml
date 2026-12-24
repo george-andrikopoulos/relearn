@@ -1,0 +1,25 @@
+# [R:an-approval-covers-every-command-in-the-text]: a command line is compared with an allowlist by its start.
+# It goes by the names, and does not see a pattern list or a comparison in another function.
+id: approved-by-its-first-words-py
+language: python
+severity: error
+message: "the shell reads the text after this prefix too: judge every command in the line, or ask"
+ignores: ["**/*_test.*", "**/*_tests.*", "**/*.test.*", "**/*.spec.*", "**/test_*.py", "**/conftest.py", "**/tests/**", "**/test/**", "**/testdata/**", "**/__tests__/**"]
+rule:
+  pattern: $C.startswith($A)
+  all:
+    - has: { field: function, has: { field: object, regex: '(?i)^\w*(command|cmd)(_?(line|str|text))?(\.\w+\(\))*$' } }
+    - inside: { stopBy: end, kind: function_definition, regex: '(?i)allow|approv|safe|permit' }
+    - not: { has: { field: arguments, regex: '^\(\s*[rf]?["'']' } }
+---
+id: approved-by-its-first-words-ts
+language: typescript
+severity: error
+message: "the shell reads the text after this prefix too: judge every command in the line, or ask"
+ignores: ["**/*_test.*", "**/*_tests.*", "**/*.test.*", "**/*.spec.*", "**/test_*.py", "**/conftest.py", "**/tests/**", "**/test/**", "**/testdata/**", "**/__tests__/**"]
+rule:
+  pattern: $C.startsWith($A)
+  all:
+    - has: { field: function, has: { field: object, regex: '(?i)^\w*(command|cmd)(line|str|text)?(\.\w+\(\))*$' } }
+    - inside: { stopBy: end, any: [{ kind: function_declaration }, { kind: method_definition }, { kind: arrow_function }, { kind: lexical_declaration }], regex: '(?i)allow|approv|safe|permit' }
+    - not: { has: { field: arguments, regex: '^\(\s*["''`]' } }

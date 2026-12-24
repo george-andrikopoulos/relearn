@@ -6,7 +6,7 @@ home = { kind = "domain", name = "input-output" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits rustls 27bce5de; futures-rs 92c78c2; redb 6d131f9; cloud-hypervisor b3a5a7a -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:house_types::Progress + pack-property:a_loop_ends_when_nothing_moves", uncovered = "whether a loop that adds up its own count ends at zero", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Four Rust projects had fixed it. In redb a read past the end of a file never returned on Windows. The loop needs one whole core and writes no message."
 +++
 

@@ -6,7 +6,7 @@ home = { kind = "domain", name = "agent-tooling" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits Roo-Code 9d434c2db; continue bbb72d13b; gemini-cli 3e349a221, 2a52611e7; block/goose e0494d1d9, for the newline that `cmd.exe` drops -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:agent_types::command::Approved + pack-test:approvals + pack-detector:approved-by-its-first-words", uncovered = "whether an approved program starts others that nobody approved", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Three projects had fixed the match, and a fourth the difference between the text approved and the text that ran. The example ran on Node 24, and only the matching was run."
 +++
 

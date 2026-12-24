@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Return a tool's failure as a result marked as an error, and read that mark [R:a-tools-failure-goes-back-to-the-model]
 
+> Partly held by type:agent_types::answer::Heard + pack-detector:a-failure-the-model-never-hears + pack-test:mcp_stdio:a_failure_is_a_result where the controls pack is installed; whether the text of the failure tells the model what to do next is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits typescript-sdk 7387c44b; github-mcp-server 272d160; mcp-go f6460bfe; OpenHands f8faa28bb; ai e63004b42; opencode 31a291bd03 -- read 2026-12-23.
 
 A model can try again with a corrected argument, if it is told what was wrong. A protocol error goes to the
@@ -30,4 +32,4 @@ Failure-mode check: **if this tool fails, which words does the model see?**
 
 For people the same split is in `[R:an-error-answer-hides-the-cause]`.
 
-<!-- relearn:generated v0.8.1 sha256=36aecef50b5ca6ed2683473a1f1434e53c5bb1d03ef55d59af0459cafc1842ec rules=R:a-tools-failure-goes-back-to-the-model -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=38d0908224ec1d626974e05dfa843447a4d3b6d0961edb2e847638f21e6adec3 rules=R:a-tools-failure-goes-back-to-the-model -- DO NOT EDIT; regenerate with `relearn build` -->

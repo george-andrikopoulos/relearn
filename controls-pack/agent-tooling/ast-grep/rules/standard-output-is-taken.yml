@@ -1,0 +1,18 @@
+# [R:a-stdio-server-owns-its-stdout]: for the source of a program whose standard output is the protocol, and only there.
+# It sees your own code, not a library and not a child process. In Python use ruff T201, in Rust clippy::print_stdout.
+id: standard-output-is-taken-ts
+language: typescript
+severity: error
+message: "standard output is the protocol: write this to standard error"
+ignores: ["**/*_test.*", "**/*_tests.*", "**/*.test.*", "**/*.spec.*", "**/test_*.py", "**/conftest.py", "**/tests/**", "**/test/**", "**/testdata/**", "**/__tests__/**"]
+rule:
+  any: [{ pattern: "console.log($$$)" }, { pattern: "console.info($$$)" }, { pattern: "console.debug($$$)" }, { pattern: "process.stdout.write($$$)" }]
+---
+id: standard-output-is-taken-go
+language: go
+severity: error
+message: "standard output is the protocol: write this to standard error"
+ignores: ["**/*_test.*", "**/*_tests.*", "**/*.test.*", "**/*.spec.*", "**/test_*.py", "**/conftest.py", "**/tests/**", "**/test/**", "**/testdata/**", "**/__tests__/**"]
+rule:
+  kind: call_expression
+  regex: '^(fmt\.Print(ln|f)?\(|log\.SetOutput\(os\.Stdout\)|print(ln)?\()'

@@ -1,8 +1,8 @@
 //~ run: the waiter heard nothing
-use std::{sync::{Arc, Condvar, PoisonError}, time::Duration};
+use std::{sync::{Arc, PoisonError}, time::Duration};
 fn main() {
     #[allow(clippy::disallowed_types)]
-    let cell = Arc::new((std::sync::Mutex::new(None::<u8>), Condvar::new()));
+    let cell = Arc::new((std::sync::Mutex::new(None::<u8>), std::sync::Condvar::new()));
     let worker = Arc::clone(&cell);
     let ended = std::thread::spawn(move || {
         let job: Result<u8, ()> = Err(());

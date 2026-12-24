@@ -1,0 +1,19 @@
+{
+  "check": "a_stop_reaches_the_children",
+  "command": [
+    "python",
+    "{here}/../../blackbox/sample_server.py",
+    "{workspace}",
+    "orphans"
+  ],
+  "client_prefix": "files__",
+  "starts": [
+    {
+      "tool": "run",
+      "arguments": {
+        "command": "{beat}"
+      }
+    }
+  ],
+  "says": "after a cancelled call the command still runs"
+}

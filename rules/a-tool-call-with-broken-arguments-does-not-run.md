@@ -6,7 +6,7 @@ home = { kind = "domain", name = "agent-tooling" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits opencode c9e1ed7080; openai-agents-python 1b7eb28f; pydantic-ai 1bd2afbfd; crewAI c4a328c9d; cline 3532987ce; and for the call that has no arguments, continue 278a2095f and litellm 73136d9070 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:agent_types::args::Whole + pack-detector:arguments-made-up + pack-test:mcp_stdio:broken_arguments_do_not_run", uncovered = "whether a default hides an argument that the model did not send", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Three projects had fixed it: opencode, openai-agents-python and crewAI. In pydantic-ai and cline no tool had run: the whole turn had failed, and now the model is told. Two others had fixed the opposite: a call with no parameters that was refused for being empty. The parse ran on Python 3.14; the repair is described, not run."
 +++
 

@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Stop a command by stopping its whole process group [R:a-stopped-command-takes-its-children]
 
+> Partly held by type:agent_types::command::Group + pack-property:test_a_stop_reaches_the_grandchild + pack-test:mcp_stdio:a_stop_reaches_the_children where the controls pack is installed; whether a child that left the group, or work given to a service, is stopped is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits block/goose 5be3f8d3d; openai-agents-python 53cf9661; gemini-cli 5e2f62e77; litellm 99824533ff; rust-sdk 64995cc; mcp-atlassian f73d8d4, for the closed standard input -- read 2026-12-23.
 
 A tool that runs a command starts a shell, and the shell starts the program. Killing the shell stops the one
@@ -33,4 +35,4 @@ Failure-mode check: **after I cancel this command, what does the process list sh
 
 The limit on time itself is in `[R:subprocess-run-checks-its-exit]`.
 
-<!-- relearn:generated v0.8.1 sha256=4326a0f7a0fbe7c62af1d84b75a2d4469cebc7a1796b520dac6b17c74c688e6f rules=R:a-stopped-command-takes-its-children -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=c317c4e19142458ad804c74845e102c8e8d2448d464c795531841170e8050139 rules=R:a-stopped-command-takes-its-children -- DO NOT EDIT; regenerate with `relearn build` -->

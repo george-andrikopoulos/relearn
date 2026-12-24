@@ -1,11 +1,13 @@
 ---
 name: domain-agent-tooling
-description: "Engineering discipline for working in agent-tooling. Covers: a cloned folder is not trusted; a file tool checks the path after its links; a model turn is for judgment; a stdio server owns its stdout; a stopped command takes its children; a tool answer has a size limit; a tool call keeps its result; a tool call with broken arguments does not run; a tool name is short and unique; a tools failure goes back to the model; an approval covers every command in the text"
+description: "Engineering discipline for working in agent-tooling. Covers: a model turn is for judgment; a cloned folder is not trusted; a file tool checks the path after its links; a stdio server owns its stdout; a stopped command takes its children; a tool answer has a size limit; a tool call keeps its result; a tool call with broken arguments does not run; a tool name is short and unique; a tools failure goes back to the model; an approval covers every command in the text"
 ---
 
 # domain: agent-tooling rules
 
 ## Load no settings, hooks or environment from a folder until the user has trusted it [R:a-cloned-folder-is-not-trusted]
+
+> Partly held by type:agent_types::folder::Folder + pack-test:cloned_folder + pack-detector:environment-from-the-folder where the controls pack is installed; whether a program started in the folder reads settings there that no trap covers is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits codex bd19459358; gemini-cli 2fc857092, ecdea602a, 35ffa2f5c; cline fcd950290; pydantic-ai cac2920b2 -- read 2026-12-23.
 
@@ -35,6 +37,8 @@ settings               approval turned off
 Failure-mode check: **what does this tool run, before any question, in a folder I cloned a minute ago?**
 
 ## Resolve a path and its links before asking whether it is inside the workspace [R:a-file-tool-checks-the-path-after-its-links]
+
+> Partly held by lint:clippy::disallowed_methods[std::fs::read_to_string] + pack-property:test_a_path_that_leads_outside_is_refused + pack-test:mcp_stdio:a_path_stays_inside where the controls pack is installed; whether outside Rust a link made between the check and the open is stopped is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits openai-agents-python e3a03edf; ai cc3e121f5; crewAI 713fa7d01, fac3e3579; OpenHands 51149780a; mcp-atlassian 52b9b09; gemini-cli 567afbbe8 -- read 2026-12-23.
 
@@ -100,6 +104,8 @@ How to decide the trade is `[R:measure-cost-per-task]`.
 
 ## On a stdio transport, only protocol messages go to standard output [R:a-stdio-server-owns-its-stdout]
 
+> Partly held by lint:clippy::print_stdout + lint:T201 + pack-test:mcp_stdio:stdout_is_the_protocol where the controls pack is installed; whether a library or a child process prints on a path that the run did not take is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits servers ddd48604; gemini-cli 4b8d5e762; continue 294ba934d; opencode 216ba8f05f -- read 2026-12-23.
 
 An MCP server on stdio, a language server or any child that speaks JSON lines has given its standard output
@@ -121,6 +127,8 @@ console.error("Server started");   // the client reads the first answer
 Failure-mode check: **which code in this process, mine or a library's, can write to standard output?**
 
 ## Stop a command by stopping its whole process group [R:a-stopped-command-takes-its-children]
+
+> Partly held by type:agent_types::command::Group + pack-property:test_a_stop_reaches_the_grandchild + pack-test:mcp_stdio:a_stop_reaches_the_children where the controls pack is installed; whether a child that left the group, or work given to a service, is stopped is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits block/goose 5be3f8d3d; openai-agents-python 53cf9661; gemini-cli 5e2f62e77; litellm 99824533ff; rust-sdk 64995cc; mcp-atlassian f73d8d4, for the closed standard input -- read 2026-12-23.
 
@@ -151,6 +159,8 @@ The limit on time itself is in `[R:subprocess-run-checks-its-exit]`.
 
 ## Limit what a tool returns, and say in the answer that it was cut [R:a-tool-answer-has-a-size-limit]
 
+> Partly held by type:agent_types::answer::Answer + pack-property:test_an_answer_fits_on_the_wire + pack-test:mcp_stdio:an_answer_has_a_limit where the controls pack is installed; whether the limit is right, and whether a tool nobody listed has one is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits mcp-go dd4fea07; fastmcp 30832ced, 83cd06b3; ai 85f3ff6d1; continue ee79bff04; codex be48ae396e; gemini-cli 46502ffb6 -- read 2026-12-23.
 
 The author of a tool tests it on a small file. The model calls it on the largest one there is.
@@ -174,6 +184,8 @@ Failure-mode check: **what does this tool return for the largest file in the rep
 An API's form of this is `[R:a-list-comes-in-pages]`.
 
 ## Cut, compact and resume a history in whole pairs of tool call and result [R:a-tool-call-keeps-its-result]
+
+> Partly held by type:agent_types::history::Turn + pack-property:test_every_cut_keeps_whole_pairs + pack-property:test_a_history_that_stopped_anywhere_is_made_whole where the controls pack is installed; whether a history built or cut by other code keeps its pairs is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits Roo-Code 87317091e; cline 05213f2a7; block/goose 05882bc94; OpenHands 242664f81; langchain 2b6911d9a, 8f7cee0b5; openai-agents-python 443e1f51 -- read 2026-12-23.
 
@@ -204,6 +216,8 @@ A call that was never finished must not be run on resume either: `[R:a-retried-r
 
 ## Refuse a tool call whose arguments did not arrive whole [R:a-tool-call-with-broken-arguments-does-not-run]
 
+> Partly held by type:agent_types::args::Whole + pack-detector:arguments-made-up + pack-test:mcp_stdio:broken_arguments_do_not_run where the controls pack is installed; whether a default hides an argument that the model did not send is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits opencode c9e1ed7080; openai-agents-python 1b7eb28f; pydantic-ai 1bd2afbfd; crewAI c4a328c9d; cline 3532987ce; and for the call that has no arguments, continue 278a2095f and litellm 73136d9070 -- read 2026-12-23.
 
 Arguments arrive as streamed text, and the stream can stop in the middle. A default filled in there is a
@@ -229,6 +243,8 @@ Failure-mode check: **if the stream stops at the worst character, what does this
 The result that the refused call still needs is `[R:a-tool-call-keeps-its-result]`.
 
 ## Make a tool's name fit the API's limit without losing what tells it apart [R:a-tool-name-is-short-and-unique]
+
+> Partly held by type:agent_types::name::Names + pack-property:test_two_tools_never_share_a_name + pack-test:mcp_stdio:names_fit where the controls pack is installed; whether names stay unique behind a prefix that another client adds is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits gemini-cli fe049c286; cline 5a9c637e3; pydantic-ai 475e6c171; github-mcp-server b5e3348; openai-agents-python 9f4292e5; codex 1e489adad0 -- read 2026-12-23.
 
@@ -263,6 +279,8 @@ A database cuts names the same way: `[R:a-long-name-is-cut-without-an-error]`.
 
 ## Return a tool's failure as a result marked as an error, and read that mark [R:a-tools-failure-goes-back-to-the-model]
 
+> Partly held by type:agent_types::answer::Heard + pack-detector:a-failure-the-model-never-hears + pack-test:mcp_stdio:a_failure_is_a_result where the controls pack is installed; whether the text of the failure tells the model what to do next is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits typescript-sdk 7387c44b; github-mcp-server 272d160; mcp-go f6460bfe; OpenHands f8faa28bb; ai e63004b42; opencode 31a291bd03 -- read 2026-12-23.
 
 A model can try again with a corrected argument, if it is told what was wrong. A protocol error goes to the
@@ -288,6 +306,8 @@ Failure-mode check: **if this tool fails, which words does the model see?**
 For people the same split is in `[R:an-error-answer-hides-the-cause]`.
 
 ## Approve a command line by all of the commands in it, or ask [R:an-approval-covers-every-command-in-the-text]
+
+> Partly held by type:agent_types::command::Approved + pack-test:approvals + pack-detector:approved-by-its-first-words where the controls pack is installed; whether an approved program starts others that nobody approved is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits Roo-Code 9d434c2db; continue bbb72d13b; gemini-cli 3e349a221, 2a52611e7; block/goose e0494d1d9, for the newline that `cmd.exe` drops -- read 2026-12-23.
 
@@ -315,4 +335,4 @@ Failure-mode check: **which program in this line did the allowlist never look at
 
 Building the line is `[R:never-build-a-command-from-text]`.
 
-<!-- relearn:generated v0.8.1 sha256=504dae6bd4b81e1ab1e56d0a1107e19a2724d36004cbf7544bb3911deb3d82b8 rules=R:a-cloned-folder-is-not-trusted,R:a-file-tool-checks-the-path-after-its-links,R:a-model-turn-is-for-judgment,R:a-stdio-server-owns-its-stdout,R:a-stopped-command-takes-its-children,R:a-tool-answer-has-a-size-limit,R:a-tool-call-keeps-its-result,R:a-tool-call-with-broken-arguments-does-not-run,R:a-tool-name-is-short-and-unique,R:a-tools-failure-goes-back-to-the-model,R:an-approval-covers-every-command-in-the-text -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=85d93bf21732e8dee0dd5219a43b882ddda7c34e5b8f061ab3a92f6cc3609900 rules=R:a-cloned-folder-is-not-trusted,R:a-file-tool-checks-the-path-after-its-links,R:a-model-turn-is-for-judgment,R:a-stdio-server-owns-its-stdout,R:a-stopped-command-takes-its-children,R:a-tool-answer-has-a-size-limit,R:a-tool-call-keeps-its-result,R:a-tool-call-with-broken-arguments-does-not-run,R:a-tool-name-is-short-and-unique,R:a-tools-failure-goes-back-to-the-model,R:an-approval-covers-every-command-in-the-text -- DO NOT EDIT; regenerate with `relearn build` -->

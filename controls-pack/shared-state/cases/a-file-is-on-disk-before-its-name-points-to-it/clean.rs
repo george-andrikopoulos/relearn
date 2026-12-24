@@ -8,6 +8,7 @@ fn save(dir: &Path) -> io::Result<()> {
     Ok(())
 }
 fn main() -> io::Result<()> {
+    #[expect(clippy::disallowed_methods, reason = "a scratch folder; nothing is renamed out of it")]
     let dir = std::env::temp_dir().join(format!("ht-clean-{}", std::process::id()));
     std::fs::create_dir_all(&dir)?;
     save(&dir)?;

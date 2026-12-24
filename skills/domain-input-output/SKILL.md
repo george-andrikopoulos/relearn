@@ -1,11 +1,13 @@
 ---
 name: domain-input-output
-description: "Engineering discipline for working in input-output. Covers: a count of zero ends the loop; a key marks where each part ends; a mapped file can shrink; a path prefix ends at a separator; the last block can be full; a hash map has no order; nested input has a depth limit"
+description: "Engineering discipline for working in input-output. Covers: a count of zero ends the loop; a hash map has no order; a key marks where each part ends; a mapped file can shrink; a path prefix ends at a separator; nested input has a depth limit; the last block can be full"
 ---
 
 # domain: input-output rules
 
 ## Treat a read or a write of zero bytes as an end, because the next call gives zero again [R:a-count-of-zero-ends-the-loop]
+
+> Partly held by type:house_types::Progress + pack-property:a_loop_ends_when_nothing_moves where the controls pack is installed; whether a loop that adds up its own count ends at zero is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits rustls 27bce5de; futures-rs 92c78c2; redb 6d131f9; cloud-hypervisor b3a5a7a -- read 2026-12-23.
 
@@ -74,6 +76,8 @@ Rows from a database have the same property: `[R:rows-have-no-order-unless-asked
 
 ## Build a key from several parts so that each part's end can be seen [R:a-key-marks-where-each-part-ends]
 
+> Partly held by type:house_types::Key + pack-property:a_key_gives_its_parts_back where the controls pack is installed; whether a key joined as plain text marks where each part ends is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits traefik b5ace8eb; opentelemetry-collector 24210a76; pingora 51fb7e7; jaeger 74c1123 -- read 2026-12-23.
 
 ```text
@@ -103,6 +107,8 @@ share it.
 Which values belong in the key at all is `[R:a-shared-cache-keys-on-all-that-shaped-the-answer]`.
 
 ## Expect a mapped file to shrink, and a write to it to find the disk full [R:a-mapped-file-can-shrink]
+
+> Partly held by lint:clippy::disallowed_methods[memmap2::Mmap::map] + lint:clippy::disallowed_methods[memmap2::MmapMut::map_mut] where the controls pack is installed; whether anybody can shorten the file that the one allowed function maps is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits qdrant 41654cfb1; prometheus 5d82387c0; questdb 80722bfa9; go 8ab37b1baf; folly 5a8dade25, diffs read; prometheus 40eac6677, sqlite 0fbb50ee1 and influxdb 0fcab0207, messages or titles read -- read 2026-12-23.
 
@@ -139,6 +145,8 @@ then?**
 Pages that are not there yet, though the file is, are `[R:allocated-is-not-resident]`.
 
 ## Test whether one path lies under another part by part, because /tenant1 is also the start of /tenant1234 [R:a-path-prefix-ends-at-a-separator]
+
+> Partly held by type:house_types::Folder + pack-property:TestASiblingIsOutside where the controls pack is installed; whether a prefix test on plain texts ends at a separator is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits seaweedfs 05ed5c9a, 29981f8d; rclone f75008de0; fiber edb585be; mimir 226d3818; deno c026afebd -- read 2026-12-23.
 
@@ -208,6 +216,8 @@ A length from outside is `[R:an-announced-length-is-a-claim]`.
 
 ## Test with an input that fills the last block exactly [R:the-last-block-can-be-full]
 
+> Partly held by type:house_types::blocks + pack-property:blocks_join_to_the_input_at_every_edge where the controls pack is installed; whether a loop or a division written by hand handles a full last block is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits rclone 8f47b6746; rustup 929a14f7; atuin 46022a3 -- read 2026-12-23.
 
 Most lengths leave a rest. One length in every block size does not, and a test with a random length seldom
@@ -235,4 +245,4 @@ Failure-mode check: **what does this do when the input is exactly one block long
 
 Pages from a service that names the next page are `[R:a-list-comes-in-pages]`.
 
-<!-- relearn:generated v0.8.1 sha256=f7124f34b96c6c7ad136ffce51f606b53c8fdf28af0bfa8cfd9175e865ec98cb rules=R:a-count-of-zero-ends-the-loop,R:a-hash-map-has-no-order,R:a-key-marks-where-each-part-ends,R:a-mapped-file-can-shrink,R:a-path-prefix-ends-at-a-separator,R:nested-input-has-a-depth-limit,R:the-last-block-can-be-full -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=ab7cb286d703519516244f1c1ceab973aad218e5621bad55c9ea695eca700558 rules=R:a-count-of-zero-ends-the-loop,R:a-hash-map-has-no-order,R:a-key-marks-where-each-part-ends,R:a-mapped-file-can-shrink,R:a-path-prefix-ends-at-a-separator,R:nested-input-has-a-depth-limit,R:the-last-block-can-be-full -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Test whether one path lies under another part by part, because /tenant1 is also the start of /tenant1234 [R:a-path-prefix-ends-at-a-separator]
 
+> Partly held by type:house_types::Folder + pack-property:TestASiblingIsOutside where the controls pack is installed; whether a prefix test on plain texts ends at a separator is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits seaweedfs 05ed5c9a, 29981f8d; rclone f75008de0; fiber edb585be; mimir 226d3818; deno c026afebd -- read 2026-12-23.
 
 ```go
@@ -38,4 +40,4 @@ Failure-mode check: **is `/data-old` inside `/data` for this code?**
 
 A redirect target is `[R:a-return-address-is-parsed-before-it-is-followed]`.
 
-<!-- relearn:generated v0.8.1 sha256=5956e8207210e912389d374ce620d3701e749ad377fc22f8d0adf39e33c7c9d9 rules=R:a-path-prefix-ends-at-a-separator -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=4a6f4941c06d787df054e1fa58621473c15281eddecd2d7c3c314b295aff0973 rules=R:a-path-prefix-ends-at-a-separator -- DO NOT EDIT; regenerate with `relearn build` -->

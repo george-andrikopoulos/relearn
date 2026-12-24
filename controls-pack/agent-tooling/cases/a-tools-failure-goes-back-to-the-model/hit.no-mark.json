@@ -1,0 +1,19 @@
+{
+  "check": "a_failure_is_a_result",
+  "command": [
+    "python",
+    "{here}/../../blackbox/sample_server.py",
+    "{workspace}",
+    "no-mark"
+  ],
+  "client_prefix": "files__",
+  "failing": [
+    {
+      "tool": "read_file",
+      "arguments": {
+        "path": "{workspace}/no-such-file"
+      }
+    }
+  ],
+  "says": "a failure without isError"
+}

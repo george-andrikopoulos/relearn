@@ -6,7 +6,7 @@ home = { kind = "domain", name = "agent-tooling" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits openai-agents-python e3a03edf; ai cc3e121f5; crewAI 713fa7d01, fac3e3579; OpenHands 51149780a; mcp-atlassian 52b9b09; gemini-cli 567afbbe8 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:clippy::disallowed_methods[std::fs::read_to_string] + pack-property:test_a_path_that_leads_outside_is_refused + pack-test:mcp_stdio:a_path_stays_inside", uncovered = "whether outside Rust a link made between the check and the open is stopped", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Six projects had fixed it. The example ran on Python 3.14 on Windows, with a junction as the link."
 +++
 

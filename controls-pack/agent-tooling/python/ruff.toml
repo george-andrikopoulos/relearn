@@ -1,0 +1,3 @@
+# [R:a-stdio-server-owns-its-stdout]: for the source of a program whose standard output is the protocol, and only there
+[lint]
+extend-select = ["T201", "T203"]

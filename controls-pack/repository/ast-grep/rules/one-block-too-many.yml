@@ -1,0 +1,41 @@
+# [R:the-last-block-can-be-full]: a number of blocks or pages is the length divided by the size, plus one.
+# It does not see an empty last block that a loop makes, or a wrong test for the last page.
+id: one-block-too-many-rust
+language: rust
+severity: error
+message: "a length that fills the last block gives one too many: divide and round up"
+ignores: ["**/*_test.*", "**/*_tests.*", "**/*.test.*", "**/*.spec.*", "**/test_*.py", "**/conftest.py", "**/tests/**", "**/test/**", "**/testdata/**", "**/__tests__/**"]
+rule:
+  pattern: $L / $S + 1
+  regex: '(?i)(len\(\)|size|length|count|total)\w*\)?( as \w+\)?)? / '
+  not: { regex: '- 1\)? /|/ \d+ \+' }
+---
+id: one-block-too-many-go
+language: go
+severity: error
+message: "a length that fills the last block gives one too many: divide and round up"
+ignores: ["**/*_test.*", "**/*_tests.*", "**/*.test.*", "**/*.spec.*", "**/test_*.py", "**/conftest.py", "**/tests/**", "**/test/**", "**/testdata/**", "**/__tests__/**"]
+rule:
+  pattern: $L / $S + 1
+  regex: '(?i)(len\(.*\)|size|length|count|total)\)? ?/'
+  not: { regex: '- ?1\)? ?/|/ ?\d+\)? ?\+' }
+---
+id: one-block-too-many-py
+language: python
+severity: error
+message: "a length that fills the last block gives one too many: divide and round up"
+ignores: ["**/*_test.*", "**/*_tests.*", "**/*.test.*", "**/*.spec.*", "**/test_*.py", "**/conftest.py", "**/tests/**", "**/test/**", "**/testdata/**", "**/__tests__/**"]
+rule:
+  pattern: $L // $S + 1
+  regex: '(?i)(len\(.*\)|size|length|count|total)\)? ?//'
+  not: { regex: '- ?1\)? ?//|// ?\d+ ?\+' }
+---
+id: one-block-too-many-ts
+language: typescript
+severity: error
+message: "a length that fills the last block gives one too many: divide and round up"
+ignores: ["**/*_test.*", "**/*_tests.*", "**/*.test.*", "**/*.spec.*", "**/test_*.py", "**/conftest.py", "**/tests/**", "**/test/**", "**/testdata/**", "**/__tests__/**"]
+rule:
+  pattern: Math.floor($L / $S) + 1
+  regex: '(?i)(length|size|count|total)\)? ?/'
+  not: { regex: '- ?1\)? ?/|/ ?\d+\)? ?\+' }

@@ -6,7 +6,7 @@ home = { kind = "domain", name = "agent-tooling" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits codex bd19459358; gemini-cli 2fc857092, ecdea602a, 35ffa2f5c; cline fcd950290; pydantic-ai cac2920b2 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:agent_types::folder::Folder + pack-test:cloned_folder + pack-detector:environment-from-the-folder", uncovered = "whether a program started in the folder reads settings there that no trap covers", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Three projects had fixed it: codex, gemini-cli and cline. pydantic-ai's commit is the approval by a relative path. No example was run with an agent: it needs each tool. The `.git/config` line ran on git, on Linux."
 +++
 

@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Build a key from several parts so that each part's end can be seen [R:a-key-marks-where-each-part-ends]
 
+> Partly held by type:house_types::Key + pack-property:a_key_gives_its_parts_back where the controls pack is installed; whether a key joined as plain text marks where each part ends is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits traefik b5ace8eb; opentelemetry-collector 24210a76; pingora 51fb7e7; jaeger 74c1123 -- read 2026-12-23.
 
 ```text
@@ -34,4 +36,4 @@ share it.
 
 Which values belong in the key at all is `[R:a-shared-cache-keys-on-all-that-shaped-the-answer]`.
 
-<!-- relearn:generated v0.8.1 sha256=b1b83bc7ab8c1e7ea9bbcb1d8882bc33fda1b03818be0d1ccf5649eae0f621d1 rules=R:a-key-marks-where-each-part-ends -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=9831ad7fba4ba468237ead9e2ba289f6c580811d5b9575cffa5f8c75d12014a2 rules=R:a-key-marks-where-each-part-ends -- DO NOT EDIT; regenerate with `relearn build` -->

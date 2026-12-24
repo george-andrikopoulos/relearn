@@ -1,0 +1,29 @@
+[package]
+name = "agent-types"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+
+[dependencies]
+# `Dir` opens each part of a path inside its folder (openat2 with RESOLVE_BENEATH on Linux)
+cap-std = "4"
+# a process group on Unix, a job object on Windows
+process-wrap = { version = "10", default-features = false, features = ["std", "process-group", "job-object"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+
+[dev-dependencies]
+proptest = "1.11"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+# Copy these four lines with clippy.toml. print_stdout is for [R:a-stdio-server-owns-its-stdout].
+print_stdout = "deny"
+dbg_macro = "deny"
+disallowed_methods = "deny"
+disallowed_types = "deny"

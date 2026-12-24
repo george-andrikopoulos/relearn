@@ -14,7 +14,8 @@ controls-pack/<language>/
 ```
 
 `rust` also holds tokio and unsafe Rust, `web` holds JavaScript, TypeScript and HTML, and `repository`
-holds the rules about a whole checkout, in any language. `ebpf`, `kernel-module`, `low-latency` and
+holds the rules about a whole checkout, in any language. `agent-tooling` is for programs that run an agent or
+serve tools to one. `ebpf`, `kernel-module`, `low-latency` and
 `rattle` run on Linux only.
 
 ## Install a control

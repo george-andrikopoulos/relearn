@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Make a tool's name fit the API's limit without losing what tells it apart [R:a-tool-name-is-short-and-unique]
 
+> Partly held by type:agent_types::name::Names + pack-property:test_two_tools_never_share_a_name + pack-test:mcp_stdio:names_fit where the controls pack is installed; whether names stay unique behind a prefix that another client adds is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits gemini-cli fe049c286; cline 5a9c637e3; pydantic-ai 475e6c171; github-mcp-server b5e3348; openai-agents-python 9f4292e5; codex 1e489adad0 -- read 2026-12-23.
 
 The author of a server does not know which prefix a client puts in front of the name. The client does not
@@ -37,4 +39,4 @@ Failure-mode check: **which two of my tools have the same first 64 characters on
 
 A database cuts names the same way: `[R:a-long-name-is-cut-without-an-error]`.
 
-<!-- relearn:generated v0.8.1 sha256=247283db746350767c8095f90999292ca94ad3da34777f45adbeac0fde2a4bba rules=R:a-tool-name-is-short-and-unique -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=df0d95eae0320435cdf575ab54b8402229094095ee8617365965230cdc08c653 rules=R:a-tool-name-is-short-and-unique -- DO NOT EDIT; regenerate with `relearn build` -->

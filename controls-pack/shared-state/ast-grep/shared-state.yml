@@ -1,0 +1,48 @@
+# Run: ast-grep scan -c sgconfig.yml
+id: name-before-the-bytes-js
+language: Tsx
+severity: error
+message: "R:a-file-is-on-disk-before-its-name-points-to-it. Nothing here asks the disk to keep the bytes. Sync the file handle before the rename."
+rule:
+  kind: call_expression
+  has: { field: function, regex: '(^|\.)(rename|renameSync)$' }
+  inside:
+    stopBy: end
+    any: [ { kind: arrow_function }, { kind: function_declaration }, { kind: function_expression }, { kind: method_definition } ]
+    regex: '(writeFile|writeFileSync|createWriteStream|writeSync|\.write\()'
+    not: { regex: '(?i)(fsync|\.sync\(\)|datasync|flush:\s*true)' }
+---
+id: name-before-the-bytes-ruby
+language: Ruby
+severity: error
+message: "R:a-file-is-on-disk-before-its-name-points-to-it. Nothing here asks the disk to keep the bytes. Call fsync before the rename."
+rule:
+  kind: call
+  regex: '^(File\.rename|FileUtils\.mv)\b'
+  inside:
+    stopBy: end
+    any: [ { kind: method }, { kind: singleton_method } ]
+    regex: '(Tempfile|\.write|File\.open)'
+    not: { regex: 'fsync|fdatasync' }
+---
+id: wait-with-no-cap-js
+language: Tsx
+severity: error
+message: "R:a-wait-is-capped-before-it-grows. This wait doubles with no limit. Use Math.min(cap, ...)."
+rule:
+  any:
+    - { kind: call_expression, regex: '(?i)^Math\.pow\(\s*(2|\w*(factor|base|multiplier))\s*,\s*[\w.\s+-]*(attempt|retr|tries|try|failures|count)' }
+    - { kind: binary_expression, regex: '(?i)^(2|\w*(factor|base|multiplier))\s*\*\*\s*\(?\s*[\w.]*(attempt|retr|tries|try|failures|count)' }
+  not:
+    any:
+      - { inside: { stopBy: end, kind: call_expression, regex: '^Math\.min\(' } }
+      - { inside: { stopBy: end, any: [ { kind: arrow_function }, { kind: function_declaration }, { kind: method_definition }, { kind: function_expression } ], regex: 'Math\.min\(' } }
+---
+id: wait-with-no-cap-rust
+language: Rust
+severity: error
+message: "R:a-wait-is-capped-before-it-grows. This passes the range of the number before the limit is read. Use checked_pow or saturating_mul, and min."
+rule:
+  any:
+    - { kind: call_expression, regex: '(?i)^2(_?[ui]\d+)?\.pow\(\s*[\w.]*(attempt|retr|tries|times|failures|count|try)' }
+    - { kind: binary_expression, regex: '(?i)^1(_?[ui]\d+)?\s*<<\s*[\w.]*(attempt|retr|tries|failures|count|try)' }

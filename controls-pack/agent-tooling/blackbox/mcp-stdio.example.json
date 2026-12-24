@@ -1,0 +1,13 @@
+{
+  "command": ["node", "dist/index.js", "{workspace}"],
+  "env": {},
+  "client_prefix": "files__",
+  "name_limit": 64,
+  "answer_limit_bytes": 100000,
+  "skip": [],
+  "failing": [{ "tool": "read_text_file", "arguments": { "path": "{workspace}/no-such-file.txt" } }],
+  "largest": [{ "tool": "read_text_file", "arguments": { "path": "{workspace}/big.txt" }, "says": "truncated" }],
+  "reads": [{ "tool": "read_text_file", "argument": "path" }],
+  "writes": [{ "tool": "write_file", "argument": "path", "also": { "content": "x" } }],
+  "starts": []
+}

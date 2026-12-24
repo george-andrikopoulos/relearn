@@ -1,0 +1,44 @@
+# [R:a-url-can-hold-a-password]: a log line or an error that holds a connection string whole.
+# It goes by the variable's name, and does not see an error of a library that quotes the address.
+id: an-address-with-its-key-py
+language: python
+severity: error
+message: "this address can hold a password or a token: print its host, or the address rebuilt without them"
+ignores: ["**/*_test.*", "**/*_tests.*", "**/*.test.*", "**/*.spec.*", "**/test_*.py", "**/conftest.py", "**/tests/**", "**/test/**", "**/testdata/**", "**/__tests__/**"]
+rule:
+  any: [{ pattern: "$L.$M($$$A)" }, { pattern: "print($$$A)" }, { pattern: "raise $E($$$A)" }]
+  all:
+    - regex: '^(\w+\.)*(log|logger|logging|_log|_logger|LOG|LOGGER|_LOGGER)\.(debug|info|warning|warn|error|exception|critical)\(|^print\(|^raise '
+    - has:
+        stopBy: { kind: call }
+        any: [{ kind: identifier }, { kind: attribute }]
+        regex: '(?i)(^|[._])(dsn|\w*(database|db|redis|broker|amqp|mongo|postgres|mysql|proxy|webhook|remote|clone)_?ur[il]|(\w*_?)conn(ection)?_?str(ing)?|data_?source)$'
+        inside: { any: [{ kind: argument_list }, { kind: interpolation }, { kind: binary_operator }, { kind: tuple }] }
+---
+id: an-address-with-its-key-go
+language: go
+severity: error
+message: "this address can hold a password or a token: print its host, or the address rebuilt without them"
+ignores: ["**/*_test.*", "**/*_tests.*", "**/*.test.*", "**/*.spec.*", "**/test_*.py", "**/conftest.py", "**/tests/**", "**/test/**", "**/testdata/**", "**/__tests__/**"]
+rule:
+  kind: call_expression
+  all:
+    - has: { field: function, regex: '^((\w+\.)*(log|logger|slog|klog|l|logrus|Logger|Log)\.\w*(Debug|Info|Warn|Error|Fatal|Print|Panic|Trace)\w*|fmt\.(Errorf|Print\w*)|errors\.New)$' }
+    - has:
+        field: arguments
+        has: { any: [{ kind: identifier }, { kind: selector_expression }], regex: '(?i)(^|[._])(dsn|\w*(database|db|redis|broker|amqp|mongo|postgres|mysql|proxy|webhook|remote|clone)_?ur[il]|(\w*_?)conn(ection)?_?str(ing)?|data_?source)$' }
+---
+id: an-address-with-its-key-ts
+language: typescript
+severity: error
+message: "this address can hold a password or a token: print its host, or the address rebuilt without them"
+ignores: ["**/*_test.*", "**/*_tests.*", "**/*.test.*", "**/*.spec.*", "**/test_*.py", "**/conftest.py", "**/tests/**", "**/test/**", "**/testdata/**", "**/__tests__/**"]
+rule:
+  kind: call_expression
+  all:
+    - has: { field: function, regex: '^(console|log|logger|this\.log(ger)?|\w*[lL]ogger)\.(log|debug|info|warn|error|trace|fatal)$' }
+    - has:
+        stopBy: { kind: call_expression }
+        any: [{ kind: identifier }, { kind: member_expression }]
+        regex: '(?i)(^|[._])(dsn|\w*(database|db|redis|broker|amqp|mongo|postgres|mysql|proxy|webhook|remote|clone)_?ur[il]|(\w*_?)conn(ection)?_?str(ing)?|data_?source)$'
+        inside: { any: [{ kind: arguments }, { kind: template_substitution }, { kind: binary_expression }] }

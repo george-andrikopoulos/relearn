@@ -6,7 +6,7 @@ home = { kind = "domain", name = "disclosure" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits airflow c6a4acf8cd, 8400915021; celery c05238bb; cargo f45e34cf5; toolkit 944e6b7 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-property:test_no_spelling_gets_through + pack-property:test_a_secret_that_begins_another_leaves_no_tail", uncovered = "whether every output goes through the mask, and in a spelling that it lists", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Four projects had fixed it: airflow and GitHub's toolkit for the value, celery and cargo for the name of the field. The example ran on Python 3.14."
 +++
 

@@ -1,0 +1,49 @@
+# [R:a-rename-stays-on-one-file-system]: one function makes a file in the system's temporary folder and renames it.
+# It does not see the two in different functions, or a temporary folder that a setting names.
+id: a-rename-out-of-tmp-go
+language: go
+severity: error
+message: "these can be two file systems, and then the rename fails: make the temporary file beside its target"
+ignores: ["**/*_test.*", "**/*_tests.*", "**/*.test.*", "**/*.spec.*", "**/test_*.py", "**/conftest.py", "**/tests/**", "**/test/**", "**/testdata/**", "**/__tests__/**"]
+rule:
+  kind: call_expression
+  regex: '^os\.Rename\('
+  inside:
+    stopBy: end
+    any: [{ kind: function_declaration }, { kind: method_declaration }]
+    regex: 'os\.(CreateTemp|MkdirTemp)\(""|ioutil\.Temp(File|Dir)\(""|os\.TempDir\(\)'
+---
+id: a-rename-out-of-tmp-py
+language: python
+severity: error
+message: "these can be two file systems, and then the rename fails: make the temporary file beside its target"
+ignores: ["**/*_test.*", "**/*_tests.*", "**/*.test.*", "**/*.spec.*", "**/test_*.py", "**/conftest.py", "**/tests/**", "**/test/**", "**/testdata/**", "**/__tests__/**"]
+rule:
+  any: [{ pattern: "os.rename($$$)" }, { pattern: "os.replace($$$)" }, { pattern: "$P.rename($$$)" }, { pattern: "$P.replace($T)" }]
+  regex: '(?i)te?mp'
+  inside:
+    stopBy: end
+    kind: function_definition
+    regex: 'gettempdir\(\)|(mkstemp|mkdtemp|NamedTemporaryFile|TemporaryDirectory)\((?:[^()d]|d[^i]|\([^()]*\))*\)'
+---
+id: a-rename-out-of-tmp-ts
+language: typescript
+severity: error
+message: "these can be two file systems, and then the rename fails: make the temporary file beside its target"
+ignores: ["**/*_test.*", "**/*_tests.*", "**/*.test.*", "**/*.spec.*", "**/test_*.py", "**/conftest.py", "**/tests/**", "**/test/**", "**/testdata/**", "**/__tests__/**"]
+rule:
+  any: [{ pattern: "fs.rename($$$)" }, { pattern: "fs.renameSync($$$)" }, { pattern: "fsp.rename($$$)" }, { pattern: "fs.promises.rename($$$)" }, { pattern: "rename($$$)" }, { pattern: "renameSync($$$)" }]
+  inside:
+    stopBy: end
+    any: [{ kind: function_declaration }, { kind: method_definition }, { kind: arrow_function }]
+    regex: '\btmpdir\(\)'
+---
+id: a-rename-out-of-tmp-rust
+language: rust
+severity: error
+message: "these can be two file systems, and then the rename fails: make the temporary file beside its target"
+ignores: ["**/*_test.*", "**/*_tests.*", "**/*.test.*", "**/*.spec.*", "**/test_*.py", "**/conftest.py", "**/tests/**", "**/test/**", "**/testdata/**", "**/__tests__/**"]
+rule:
+  any: [{ pattern: "fs::rename($$$)" }, { pattern: "std::fs::rename($$$)" }, { pattern: "tokio::fs::rename($$$)" }, { pattern: "$T.persist($$$)" }]
+  inside: { stopBy: end, kind: function_item, regex: 'env::temp_dir\(\)|NamedTempFile::new\(\)|tempfile::tempdir\(\)|TempDir::new\(\)' }
+  not: { inside: { stopBy: end, kind: mod_item, regex: '^(pub )?mod tests?\b' } }

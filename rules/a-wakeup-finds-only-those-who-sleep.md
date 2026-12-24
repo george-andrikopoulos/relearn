@@ -6,7 +6,7 @@ home = { kind = "domain", name = "shared-state" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits lnd a1dd51ef; dolt 56bafb93; juicefs e7b31f3; databend e76a65e5 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:house_types::Gate + lint:clippy::disallowed_types[std::sync::Condvar] + pack-property:TestAWakeBetweenTheTestAndTheSleepIsNotLost", uncovered = "whether an async wait or a raw condition variable loses a wakeup", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Three Go projects and one Rust project had fixed it. In dolt a cancelled request slept until the garbage collector had finished. It needs an exact moment to happen, so it shows as a rare hang."
 +++
 

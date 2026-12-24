@@ -6,7 +6,7 @@ home = { kind = "domain", name = "agent-tooling" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits typescript-sdk 7387c44b; github-mcp-server 272d160; mcp-go f6460bfe; OpenHands f8faa28bb; ai e63004b42; opencode 31a291bd03 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:agent_types::answer::Heard + pack-detector:a-failure-the-model-never-hears + pack-test:mcp_stdio:a_failure_is_a_result", uncovered = "whether the text of the failure tells the model what to do next", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Five projects had fixed it: three where the tool answers, two where the answer is read. The commit of mcp-go changes an example program only. No example was run: the fault is in what two programs say to each other, and each commit shows it."
 +++
 

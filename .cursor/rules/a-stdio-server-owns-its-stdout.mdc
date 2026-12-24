@@ -6,6 +6,8 @@ alwaysApply: false
 
 # On a stdio transport, only protocol messages go to standard output [R:a-stdio-server-owns-its-stdout]
 
+> Partly held by lint:clippy::print_stdout + lint:T201 + pack-test:mcp_stdio:stdout_is_the_protocol where the controls pack is installed; whether a library or a child process prints on a path that the run did not take is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits servers ddd48604; gemini-cli 4b8d5e762; continue 294ba934d; opencode 216ba8f05f -- read 2026-12-23.
 
 An MCP server on stdio, a language server or any child that speaks JSON lines has given its standard output
@@ -26,4 +28,4 @@ console.error("Server started");   // the client reads the first answer
 
 Failure-mode check: **which code in this process, mine or a library's, can write to standard output?**
 
-<!-- relearn:generated v0.8.1 sha256=3f3f7ad5e8f4e696c8a305a67c4b8cb1d32a1110e51347a5c42d74e53558eecd rules=R:a-stdio-server-owns-its-stdout -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=eec71e036eb34f549f50716b1f7cfe8b835a9beef75cd887c77685ef6d1012e3 rules=R:a-stdio-server-owns-its-stdout -- DO NOT EDIT; regenerate with `relearn build` -->

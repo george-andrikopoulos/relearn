@@ -1,0 +1,21 @@
+# [R:a-wakeup-finds-only-those-who-sleep]: a condition variable is signalled in a function that never takes a lock.
+# A caller may hold the lock: say so in the function's name or in a comment (locked, holds, must hold).
+id: a-signal-without-its-lock-go
+language: go
+severity: error
+message: "a waiter between its test and its sleep misses this: change the state and signal under the waiter's lock"
+ignores: ["**/*_test.*", "**/*_tests.*", "**/*.test.*", "**/*.spec.*", "**/test_*.py", "**/conftest.py", "**/tests/**", "**/test/**", "**/testdata/**", "**/__tests__/**"]
+rule:
+  any: [{ pattern: "$C.Broadcast()" }, { pattern: "$C.Signal()" }, { pattern: "context.AfterFunc($X, $C.Broadcast)" }]
+  regex: '(?i)cond|cv'
+  not:
+    inside:
+      stopBy: { any: [{ kind: function_declaration }, { kind: method_declaration }, { kind: func_literal }] }
+      all:
+        - any: [{ kind: function_declaration }, { kind: method_declaration }, { kind: func_literal }]
+        - any:
+            - regex: '\.R?Lock\(\)|(?i)locked|holds?\b'
+            - follows: { kind: comment, regex: '(?i)lock|mutex|held|hold|protected' }
+            - inside:
+                kind: call_expression
+                inside: { kind: defer_statement, inside: { stopBy: end, any: [{ kind: function_declaration }, { kind: method_declaration }], regex: 'defer [\w.]+\.R?Unlock\(\)' } }

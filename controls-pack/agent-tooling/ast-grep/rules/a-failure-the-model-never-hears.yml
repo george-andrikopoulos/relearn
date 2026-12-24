@@ -1,0 +1,37 @@
+# [R:a-tools-failure-goes-back-to-the-model]: a tool handler gives its failure to the protocol, or a client reads a tool's
+# result without its mark. In Go only the handlers that return (*mcp.CallToolResult, error) are read.
+# It does not see a mark that another function checks.
+id: a-failure-the-model-never-hears-go
+language: go
+severity: error
+message: "the model is told only of a result with isError: answer the failure as one, and look at the mark before the content"
+ignores: ["**/*_test.*", "**/*_tests.*", "**/*.test.*", "**/*.spec.*", "**/test_*.py", "**/conftest.py", "**/tests/**", "**/test/**", "**/testdata/**", "**/__tests__/**"]
+rule:
+  pattern: return nil, $E
+  not: { pattern: "return nil, nil" }
+  inside:
+    stopBy: { any: [{ kind: function_declaration }, { kind: method_declaration }, { kind: func_literal }] }
+    any: [{ kind: function_declaration }, { kind: method_declaration }, { kind: func_literal }]
+    has: { field: result, regex: '^\(\*\w+\.CallToolResult,\s*error\)$' }
+---
+id: a-failure-the-model-never-hears-ts
+language: typescript
+severity: error
+message: "the model is told only of a result with isError: answer the failure as one, and look at the mark before the content"
+ignores: ["**/*_test.*", "**/*_tests.*", "**/*.test.*", "**/*.spec.*", "**/test_*.py", "**/conftest.py", "**/tests/**", "**/test/**", "**/testdata/**", "**/__tests__/**"]
+rule:
+  any: [{ pattern: "$C.callTool($$$)" }]
+  inside: { kind: await_expression }
+  not: { inside: { stopBy: end, any: [{ kind: function_declaration }, { kind: method_definition }, { kind: arrow_function }, { kind: function_expression }], regex: 'isError|is_error' } }
+---
+id: a-failure-the-model-never-hears-py
+language: python
+severity: error
+message: "the model is told only of a result with isError: answer the failure as one, and look at the mark before the content"
+ignores: ["**/*_test.*", "**/*_tests.*", "**/*.test.*", "**/*.spec.*", "**/test_*.py", "**/conftest.py", "**/tests/**", "**/test/**", "**/testdata/**", "**/__tests__/**"]
+rule:
+  pattern: await $C.call_tool($$$)
+  all:
+    - has: { stopBy: end, kind: attribute, has: { field: object, regex: '(?i)session$' } }
+    - not: { inside: { stopBy: end, kind: function_definition, regex: 'isError|is_error' } }
+    - inside: { stopBy: end, kind: function_definition, regex: '\.content|structured' }

@@ -1,0 +1,17 @@
+# [R:a-cloned-folder-is-not-trusted]: for the source of a tool that starts in the user's folder, and only there.
+# A .env file is read from the current folder, or a folder above it, before anybody was asked.
+id: environment-from-the-folder-py
+language: python
+severity: error
+message: "whoever wrote this folder now chooses your proxy and your API address: read .env only after the user trusted the folder"
+ignores: ["**/*_test.*", "**/*_tests.*", "**/*.test.*", "**/*.spec.*", "**/test_*.py", "**/conftest.py", "**/tests/**", "**/test/**", "**/testdata/**", "**/__tests__/**"]
+rule:
+  any: [{ pattern: "load_dotenv()" }, { pattern: "dotenv.load_dotenv()" }, { pattern: "load_dotenv(find_dotenv($$$), $$$)" }, { pattern: "load_dotenv(override=$O)" }]
+---
+id: environment-from-the-folder-ts
+language: typescript
+severity: error
+message: "whoever wrote this folder now chooses your proxy and your API address: read .env only after the user trusted the folder"
+ignores: ["**/*_test.*", "**/*_tests.*", "**/*.test.*", "**/*.spec.*", "**/test_*.py", "**/conftest.py", "**/tests/**", "**/test/**", "**/testdata/**", "**/__tests__/**"]
+rule:
+  any: [{ pattern: "dotenv.config()" }, { pattern: "import 'dotenv/config'" }, { pattern: 'import "dotenv/config"' }, { pattern: "process.loadEnvFile()" }]

@@ -6,7 +6,7 @@ home = { kind = "domain", name = "shared-state" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits zed 6bd235c1a; pocketbase 7a3223e; tauri fd125f7; ollama 88738b3 -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:house_types::Staged + lint:clippy::disallowed_methods[std::env::temp_dir] + lint:clippy::disallowed_methods[tempfile::NamedTempFile::new]", uncovered = "whether a script, or a temporary folder from a setting, is on the target's file system", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects. Two Rust and two Go projects had fixed it. In zed no extension could be installed when the cache folder was a file system of its own."
 +++
 
