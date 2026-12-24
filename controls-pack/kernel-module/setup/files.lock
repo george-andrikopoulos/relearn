@@ -1,0 +1,8 @@
+# name	url	sha256
+linux.tar.xz	https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.0.14.tar.xz	de9999b784d2293f00d39c62d8f92a08ab8a54bc4e80ffd250a0c09cb07a0f98
+old-all.deb	https://kernel.ubuntu.com/mainline/v6.1/amd64/linux-headers-6.1.0-060100_6.1.0-060100.202303090726_all.deb	63cff1c770e199afb03d5f105eddcbe2a1be69b913288019ee7aff3cccf44cd5
+old.deb	https://kernel.ubuntu.com/mainline/v6.1/amd64/linux-headers-6.1.0-060100-generic_6.1.0-060100.202303090726_amd64.deb	4d0cc67459b51bf345f2a581eb4cb1be5a3f39df83606139a2bbf3359c2985ac
+sign-all.deb	https://launchpad.net/ubuntu/+archive/primary/+files/linux-headers-7.0.0-56_7.0.0-56.56_all.deb	8f1c8403525f9c9dfb3de3b2df3c3e7ff457280235b900f5c677a5a231881c5b
+sign.deb	https://launchpad.net/ubuntu/+archive/primary/+files/linux-headers-7.0.0-56-generic_7.0.0-56.56_amd64.deb	5838a4261e0cd28c4ad307dc16dd376fd3e1ab1c2975d292c0908ee448e45893
+image.deb	https://launchpad.net/ubuntu/+archive/primary/+files/linux-image-7.0.0-56-generic_7.0.0-56.56_amd64.deb	8151b2f53785fdd46b228b1765ab64bc4ba43e6f5b700e83357f5844a3bbfdba
+modules.deb	https://launchpad.net/ubuntu/+archive/primary/+files/linux-modules-7.0.0-56-generic_7.0.0-56.56_amd64.deb	2434e3476eb8f77d37905fd3faddf87026507e4a66aa3e04d12ddccf2e3d34ae

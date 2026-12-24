@@ -6,7 +6,7 @@ home = { kind = "domain", name = "kernel-module" }
 created = "2026-12-21"
 origin = "codified"
 source = "Linux Documentation/kernel-hacking/locking.rst (Unreliable Guide To Locking), at docs.kernel.org; include/linux/kernel.h and lib/Kconfig.debug in Ubuntu linux-headers-6.8.0-155-generic -- read, and the build below run with gcc 13.3.0 under WSL, nothing loaded, 2026-12-21; reproduced on a 7.0.14 debug kernel in a virtual machine, 2026-12-23"
-status = { kind = "partial", by = "lint:sleep_in_atomic.cocci + pack-test:debug kernel in a VM", uncovered = "whether a call that sleeps in another function runs on a path no test reached", date = "2026-12-23" }
+status = { kind = "partial", by = "pack-test:debug kernel in a VM", uncovered = "whether a path that no test reached sleeps under a spinlock or in a timer", date = "2026-12-24" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the kernel-module set. A module that holds a spinlock across kmalloc(GFP_KERNEL), mutex_lock, msleep and copy_to_user built against 6.8.0-155-generic with W=1 and no warning at all. That kernel's .config has CONFIG_DEBUG_ATOMIC_SLEEP unset, and its kernel.h then defines might_sleep() as might_resched() alone, so the check that names the bug is compiled out."
 +++
 

@@ -6,7 +6,7 @@ home = { kind = "domain", name = "kernel-module" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits lustre 8e9abba63; drbd 5b277b60; lttng-modules 9005f76; wireguard-linux-compat 72d89c6, diffs read -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "compiler:Kbuild.checked, -Wframe-larger-than + pack-detector:stack-chain.py depth + pack-detector:stack-chain.py recursion", uncovered = "whether the callers above the module and calls through pointers leave it enough stack", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, and from a test run the same day. Four modules moved large locals to the heap or split a function after a frame-size warning. The warning was reproduced against the 7.0.14 tree."
 +++
 

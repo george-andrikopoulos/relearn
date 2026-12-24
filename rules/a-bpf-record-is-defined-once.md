@@ -6,7 +6,7 @@ home = { kind = "domain", name = "ebpf" }
 created = "2026-12-21"
 origin = "codified"
 source = "aya-rs/aya-template at main: the {{project-name}}-common crate (#![no_std], #[repr(C)], unsafe impl aya::Pod behind the user feature) shared by the -ebpf and user crates -- read 2026-12-21. Not built: the BPF target needs bpf-linker, absent on this machine; extended from commits bcc d3b8def9, c2d8f9b4; tetragon d86c94244, read 2026-12-23; the padding claims run in virtual machines on kernels 5.10, 5.15, 6.1, 6.6, 6.12 and 7.0, 2026-12-23"
-status = { kind = "partial", by = "pack-detector:record-layout.sh + compiler:bpf_record.h", uncovered = "whether a loader in Rust or Go, or a struct under another name, has the same layout", date = "2026-12-23" }
+status = { kind = "partial", by = "pack-detector:record-layout.sh + compiler:bpf_record.h + lint:record_unset.cocci", uncovered = "whether a loader in Rust or Go, or a struct under another name, has the same layout", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-21 with the rest of the eBPF set. aya's own template splits a project into three crates: the BPF program, the user-space loader and a common crate holding the types both use. A ring buffer or map hands user space bytes, and nothing checks them against the type the reader casts them to."
 +++
 

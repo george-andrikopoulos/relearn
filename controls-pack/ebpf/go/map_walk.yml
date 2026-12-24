@@ -1,0 +1,37 @@
+# [R:a-map-walk-is-not-a-snapshot] loaders in Go with cilium/ebpf.   ast-grep scan -r go/map_walk.yml DIR
+id: map-iterator-err
+language: go
+severity: error
+message: Next returns false both at the end and after ErrIterationAborted, and this function never reads $IT.Err()
+rule:
+  pattern: for $IT.Next($KEY, $VALUE) { $$$BODY }
+  inside:
+    stopBy: end
+    any: [{ kind: function_declaration }, { kind: method_declaration }, { kind: func_literal }]
+    has: { stopBy: end, pattern: $IT := $M.Iterate() }
+    not: { has: { stopBy: end, pattern: $IT.Err() } }
+---
+id: map-iterator-delete
+language: go
+severity: error
+message: a key is deleted while the iterator still needs it to find the next key; collect the keys and delete them after the walk
+rule:
+  any:
+    - all:
+        - pattern: { context: "func f() { $M.Delete($KEY) }", selector: call_expression }
+        - inside: { stopBy: end, pattern: "for $IT.Next($KEY, $VALUE) { $$$BODY }" }
+    - all:
+        - pattern: { context: "func f() { $M.Delete($NAME) }", selector: call_expression }
+        - inside: { stopBy: end, pattern: "for $IT.Next(&$NAME, $VALUE) { $$$BODY }" }
+  inside:
+    stopBy: end
+    any: [{ kind: function_declaration }, { kind: method_declaration }, { kind: func_literal }]
+    has: { stopBy: end, pattern: $IT := $M.Iterate() }
+---
+id: map-step-delete
+language: go
+severity: error
+message: a key is deleted before the walk steps from it, and the step from a missing key starts at the first key again
+rule:
+  pattern: { context: "func f() { $M.Delete($KEY) }", selector: call_expression }
+  inside: { stopBy: end, pattern: "for $KEY := $IT.Next(); $COND; $KEY = $IT.Next() { $$$BODY }" }

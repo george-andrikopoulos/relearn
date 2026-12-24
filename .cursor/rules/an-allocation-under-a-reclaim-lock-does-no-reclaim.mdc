@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Allocate without file-system reclaim under a lock that reclaim can take [R:an-allocation-under-a-reclaim-lock-does-no-reclaim]
 
+> Partly held by type:reclaim_lock.h + lint:reclaim_lock.cocci + pack-test:debug kernel in a VM where the controls pack is installed; whether someone noticed that reclaim takes this lock, in another file is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits zfs 1e9231ada, 0f8a1105e; lustre e6360b7a1, 7ebc1fce1; linux-exfat-oot 3071e02, diffs read -- read 2026-12-23.
 
 When memory is low, `GFP_KERNEL` frees some before it returns: it runs shrinkers and evicts inodes, in your own
@@ -55,4 +57,4 @@ Failure-mode check: **if this allocation had to free memory first, which locks w
 Allocating where sleep is not allowed at all is `[R:nothing-sleeps-in-atomic-context]`. The kernel that reports
 this is `[R:a-module-is-tested-on-a-debug-kernel]`.
 
-<!-- relearn:generated v0.8.1 sha256=1cd4ec5991f9465b7ee25dbcf950071423abb5ed1a79793b0cec3f9781898530 rules=R:an-allocation-under-a-reclaim-lock-does-no-reclaim -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=2080b7c0ad6d5044f38f034872117c5a05aefa4b28d9c64bac8d4c5183678132 rules=R:an-allocation-under-a-reclaim-lock-does-no-reclaim -- DO NOT EDIT; regenerate with `relearn build` -->

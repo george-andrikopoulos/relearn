@@ -12,6 +12,9 @@ disallowed-methods = [
   { path = "std::sync::atomic::Atomic::fetch_update", reason = "a retry loop in one call" },
   { path = "std::sync::atomic::Atomic::try_update", reason = "a retry loop in one call", allow-invalid = true },
   { path = "std::sync::atomic::Atomic::update", reason = "a retry loop in one call", allow-invalid = true },
+  # [R:a-cpu-number-is-not-below-the-cpu-count] a CPU number that is a plain integer indexes a table sized by a count
+  { path = "libc::sched_getcpu", reason = "use hot_path::cpu_slots::CpuId::now(), which indexes only a PerCpu table", allow-invalid = true },
+  { path = "core_affinity::get_core_ids", reason = "it lists the allowed cores: pin to the id inside, not to its place in the list", allow-invalid = true },
   # [R:no-coordinated-omission] in a load generator: latency is measured from the time the request was due
   { path = "std::time::Instant::elapsed", reason = "in a load generator use hot_path::open_loop; allow it elsewhere" },
 ]

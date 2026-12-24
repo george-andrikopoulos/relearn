@@ -7,8 +7,14 @@ R:a-spinlock-disables-every-context-that-takes-it	type:irq_lock.h + lint:irq_sha
 R:a-struct-for-user-space-is-zeroed-first	compiler:uapi_record.h + lint:smatch	whether a struct filled in another function, or outside the markers, is zeroed
 R:a-user-pointer-is-copied-once-and-checked	lint:sparse noderef + lint:user_copy.cocci twice + lint:user_copy.cocci return	whether two functions read the same user memory
 R:an-allocation-from-a-count-uses-the-checked-helpers	compiler:alloc_checked.h + lint:open_multiply.cocci earlier	whether a size computed in another function can wrap
-R:an-error-pointer-is-tested-with-is-err	lint:err_ptr_null_test.cocci + lint:the kernel's eno.cocci	whether a function outside the lists returns ERR_PTR or NULL
+R:an-error-pointer-is-tested-with-is-err	lint:err_ptr_null_test.cocci + lint:the kernel's eno.cocci	whether a function outside the lists, or a result kept in a field, is ERR_PTR or NULL
 R:an-in-kernel-api-is-checked-per-release	pack-test:build-matrix.sh	whether a function that kept its signature changed its meaning
 R:exit-waits-for-everything-init-started	pack-detector:module-gate.sh timer + pack-test:debug kernel in a VM	whether the stop that exit calls waits for the same timer or work, in the right order
 R:init-unwinds-in-reverse-what-it-did	pack-test:init_step.h, init-steps.sh	whether every step of init is written as an INIT_STEP, and whether memory leaks
-R:nothing-sleeps-in-atomic-context	lint:sleep_in_atomic.cocci + pack-test:debug kernel in a VM	whether a call that sleeps in another function runs on a path no test reached
+R:nothing-sleeps-in-atomic-context	pack-test:debug kernel in a VM	whether a path that no test reached sleeps under a spinlock or in a timer
+R:a-field-from-the-wire-declares-its-byte-order	lint:sparse base types + pack-detector:wire-plain.sh	whether a wire structure that is not packed, or a netlink getter, has the right type
+R:a-large-local-does-not-fit-the-kernel-stack	compiler:Kbuild.checked, -Wframe-larger-than + pack-detector:stack-chain.py depth + pack-detector:stack-chain.py recursion	whether the callers above the module and calls through pointers leave it enough stack
+R:an-allocation-under-a-reclaim-lock-does-no-reclaim	type:reclaim_lock.h + lint:reclaim_lock.cocci + pack-test:debug kernel in a VM	whether someone noticed that reclaim takes this lock, in another file
+R:an-ioctl-struct-is-the-same-for-32-bit	pack-detector:ioctl-layout.sh + lint:compat_ioctl.cocci	whether an old structure is translated rightly, and every answer is written in the size of the caller
+R:every-return-gives-back-the-lock	compiler:CONTEXT_ANALYSIS, held on every path + lint:smatch inconsistent returns	whether a reference count, or a lock that a called function took, is given back
+R:jiffies-are-compared-with-time-after	type:jiffies_stamp.h + lint:jiffies_compare.cocci	whether a time stored in another file, or cut to 32 bits, is compared across the wrap

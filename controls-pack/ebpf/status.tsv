@@ -2,7 +2,7 @@ R:a-bounds-check-is-on-the-register-it-guards	pack-test:load-matrix.sh	whether e
 R:a-bpf-loader-holds-cap-bpf-not-root	pack-test:bpf_loader_guard.h	whether the loader includes the guard, and which other capabilities it holds
 R:a-bpf-program-lives-as-long-as-its-last-reference	pack-test:bpf_leftovers.c + lint:attach_without_link.cocci	whether a pinned link is removed with its service, on a path no test stops
 R:a-bpf-program-loads-on-every-kernel-it-ships-to	pack-test:load-matrix.sh	whether the list of kernels holds every kernel it ships to
-R:a-bpf-record-is-defined-once	pack-detector:record-layout.sh + compiler:bpf_record.h	whether a loader in Rust or Go, or a struct under another name, has the same layout
+R:a-bpf-record-is-defined-once	pack-detector:record-layout.sh + compiler:bpf_record.h + lint:record_unset.cocci	whether a loader in Rust or Go, or a struct under another name, has the same layout
 R:a-dropped-event-is-counted	compiler:bpf_checked.h + lint:drop_uncounted.cocci	whether a drop that is counted reaches the person who reads the data
 R:a-full-map-refuses-the-update	compiler:bpf_checked.h	whether a tested failure is counted or only dropped
 R:a-kernel-field-is-read-through-core	pack-detector:object-gate.sh + lint:raw_kernel_offset.cocci	whether an offset computed before the read came from the build host's headers
@@ -11,3 +11,7 @@ R:a-kprobe-names-a-symbol-the-compiler-chose	pack-detector:object-gate.sh --maps
 R:a-per-cpu-buffer-has-one-user-at-a-time	pack-detector:load-matrix.sh	whether two programs that share a per-CPU map can interrupt each other
 R:a-shared-bpf-counter-is-per-cpu-or-atomic	lint:shared_plain_add.cocci	whether a counter reached through a helper or a pointer is atomic
 R:a-skeleton-is-configured-before-load	lint:skeleton_late_write.cocci	whether a loader outside C, or one that loads in another function, writes too late
+R:a-bpf-timestamp-names-its-clock	type:bpf_clock.h in the program + lint:mono_stamp_out.cocci	whether a stamp that a map carries, or a loader outside C reads, is converted with its own clock
+R:a-map-walk-is-not-a-snapshot	lint:walk_after_delete.cocci + lint:map_walk.yml map-iterator-delete + lint:map_walk.yml map-iterator-err	whether a walk in Rust or Python deletes before it steps, and whether a key is counted twice
+R:a-packet-header-may-not-be-in-the-linear-part	pack-test:linear_part.c + lint:short_packet.cocci + lint:stale_header.cocci	whether a helper of the project moves the packet, or an XDP program meets headers in a fragment
+R:a-syscall-number-needs-its-abi	type:bpf_syscall.h, syscall_twins.c + pack-detector:syscall-abi.sh + pack-detector:syscall-abi.sh seccomp	whether each filter has an entry in the 32-bit table too

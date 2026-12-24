@@ -1,11 +1,13 @@
 ---
 name: domain-low-latency
-description: "Engineering discipline for working in low-latency. Covers: attack the design in a second pass; a cpu number is not below the cpu count; a sleeper looks again after it says it sleeps; answer the requirement at its layer; no stall inside a publication window; profiler samples where it can stop; a measurement matches the regime it reports; a queue without a bound has no overload behaviour; a structure keeps the regime it was proved under; allocated is not resident; no allocation on the hot path; no coordinated omission; no false sharing on a hot line; no retry loop on a contended path; no syscall on a bounded path; transient state is not a terminal state; verify ordering on the weakest target"
+description: "Engineering discipline for working in low-latency. Covers: attack the design in a second pass; answer the requirement at its layer; no stall inside a publication window; profiler samples where it can stop; a cpu number is not below the cpu count; a measurement matches the regime it reports; a queue without a bound has no overload behaviour; a sleeper looks again after it says it sleeps; a structure keeps the regime it was proved under; allocated is not resident; no allocation on the hot path; no coordinated omission; no false sharing on a hot line; no retry loop on a contended path; no syscall on a bounded path; transient state is not a terminal state; verify ordering on the weakest target"
 ---
 
 # domain: low-latency rules
 
 ## Size a per-CPU table by the highest possible CPU number, not by the count [R:a-cpu-number-is-not-below-the-cpu-count]
+
+> Partly held by type:cpu_slots::CpuId + lint:clippy.toml, sched_getcpu + pack-test:on-last-cpu.sh where the controls pack is installed; whether a dependency, or a pinning by worker number, takes the count for the highest number is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits bcc 7e0784d3, 8338b3a7; cilium/ebpf 9bd3c36, fbb9ed8; libbpf b85e83f; abseil f040e96b; folly 4e762598c, diffs read -- read 2026-12-23.
 
@@ -145,6 +147,8 @@ do and who finds out?** If the answer is "it grows" and "nobody", there is no ov
 here, only an overload symptom waiting.
 
 ## Say that you sleep, use a full fence, then look at the queue again [R:a-sleeper-looks-again-after-it-says-it-sleeps]
+
+> Partly held by type:wake::Sleeper::wait + pack-property:loom, no fence where the controls pack is installed; whether a sleep written by hand, or one with an io_uring thread, has a model, and each producer calls the wake is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits seastar 788c46cb; glommio 68552c2; liburing 744f415; tokio 7c8b8877, diffs read; scx ef5e1c2f, message read -- read 2026-12-23.
 
@@ -980,4 +984,4 @@ passes locally, the ordering is unverified.
 * `[R:guarantee-needs-a-reader]` applies: an ordering that passes only locally is unverified,
   with the unread state being the hardware's.
 
-<!-- relearn:generated v0.8.1 sha256=ea49b9762d3b18a2224d256e320cd032d28e44ce58015813faf4d901a982b0db rules=R:a-cpu-number-is-not-below-the-cpu-count,R:a-measurement-matches-the-regime-it-reports,R:a-queue-without-a-bound-has-no-overload-behaviour,R:a-sleeper-looks-again-after-it-says-it-sleeps,R:a-structure-keeps-the-regime-it-was-proved-under,R:allocated-is-not-resident,R:answer-the-requirement-at-its-layer,R:attack-the-design-in-a-second-pass,R:no-allocation-on-the-hot-path,R:no-coordinated-omission,R:no-false-sharing-on-a-hot-line,R:no-retry-loop-on-a-contended-path,R:no-stall-inside-a-publication-window,R:no-syscall-on-a-bounded-path,R:profiler-samples-where-it-can-stop,R:transient-state-is-not-a-terminal-state,R:verify-ordering-on-the-weakest-target -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=6481f0fa1348f80951d4219b34c6a151b6d897f1278c85d7ef914e50df95f20b rules=R:a-cpu-number-is-not-below-the-cpu-count,R:a-measurement-matches-the-regime-it-reports,R:a-queue-without-a-bound-has-no-overload-behaviour,R:a-sleeper-looks-again-after-it-says-it-sleeps,R:a-structure-keeps-the-regime-it-was-proved-under,R:allocated-is-not-resident,R:answer-the-requirement-at-its-layer,R:attack-the-design-in-a-second-pass,R:no-allocation-on-the-hot-path,R:no-coordinated-omission,R:no-false-sharing-on-a-hot-line,R:no-retry-loop-on-a-contended-path,R:no-stall-inside-a-publication-window,R:no-syscall-on-a-bounded-path,R:profiler-samples-where-it-can-stop,R:transient-state-is-not-a-terminal-state,R:verify-ordering-on-the-weakest-target -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -6,7 +6,7 @@ home = { kind = "domain", name = "kernel-module" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits evdi f4a40e3; ovs 3fbd517ac; zfs f7b939bdb; lttng-modules 4343ec8; cryptodev-linux 3f9fef7, diffs read -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-detector:ioctl-layout.sh + lint:compat_ioctl.cocci", uncovered = "whether an old structure is translated rightly, and every answer is written in the size of the caller", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, and from a test run the same day. Five drivers had added or repaired the 32-bit path after their first release. The example ran on a 7.0.14 kernel in a virtual machine, with an i386 program that makes its own system calls."
 +++
 

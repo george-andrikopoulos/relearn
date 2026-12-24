@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A BPF timestamp is converted with the clock that made it [R:a-bpf-timestamp-names-its-clock]
 
+> Partly held by type:bpf_clock.h in the program + lint:mono_stamp_out.cocci where the controls pack is installed; whether a stamp that a map carries, or a loader outside C reads, is converted with its own clock is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits opentelemetry-ebpf-profiler f6c6dbd; falcosecurity/libs 941b051e; bpftrace e0a7b05f; tetragon 89fee27bc, diffs read; falcosecurity/libs d66ddf9a, tetragon 5f637de6d and tracee f5cb740e, messages read -- read 2026-12-23.
 
 `bpf_ktime_get_ns` is CLOCK_MONOTONIC, which stops while the machine sleeps. `bpf_ktime_get_boot_ns` is
@@ -35,4 +37,4 @@ Failure-mode check: **if the machine slept for an hour before this event, what t
 
 A map or record shared by two programs is `[R:a-bpf-record-is-defined-once]`.
 
-<!-- relearn:generated v0.8.1 sha256=63bce21701f42acedc0298f2561616373f2b8a96bdb0463f290310dc38d46c7b rules=R:a-bpf-timestamp-names-its-clock -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=340641933fe81b777cb26062a452a60c0114974ea251350cd50ffe64929431b4 rules=R:a-bpf-timestamp-names-its-clock -- DO NOT EDIT; regenerate with `relearn build` -->

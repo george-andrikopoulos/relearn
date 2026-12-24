@@ -6,7 +6,7 @@ home = { kind = "domain", name = "kernel-module" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits zfs 1e9231ada, 0f8a1105e; lustre e6360b7a1, 7ebc1fce1; linux-exfat-oot 3071e02, diffs read -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:reclaim_lock.h + lint:reclaim_lock.cocci + pack-test:debug kernel in a VM", uncovered = "whether someone noticed that reclaim takes this lock, in another file", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, and from a test run the same day. ZFS, Lustre and exFAT had each repaired a deadlock of this kind. Lockdep on a 7.0.14 debug kernel in a virtual machine reported the example without any memory pressure. Under real pressure a shrinker without a test of the mask still ran in the thread that held the lock."
 +++
 

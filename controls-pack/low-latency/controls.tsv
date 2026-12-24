@@ -21,3 +21,9 @@ R:transient-state-is-not-a-terminal-state	type	mpsc::Pop, an exhaustive match	sr
 R:transient-state-is-not-a-terminal-state	lint	clippy::wildcard_enum_match_arm	src/mpsc.rs	PART	a wildcard arm; not `if let Pop::Item(..)` with an else
 R:transient-state-is-not-a-terminal-state	property	loom: the window is reached and no item is lost	tests/mpsc.rs	PART	two producers with one item each, in the interleavings that loom tries
 R:verify-ordering-on-the-weakest-target	property	loom	cases/verify-ordering-on-the-weakest-target/clean.rs	PART	the pairs that have a model; loom does not produce every outcome that Relaxed allows, so also run on the weakest target
+R:a-cpu-number-is-not-below-the-cpu-count	type	cpu_slots::CpuId	src/cpu_slots.rs	PART	a CPU number taken with it indexes only a table with a slot for each possible CPU; not a number from a library or from a perf record
+R:a-cpu-number-is-not-below-the-cpu-count	lint	clippy.toml, sched_getcpu	clippy.toml	PART	direct calls of sched_getcpu; not the number inside a dependency, nor "worker i on CPU i"
+R:a-cpu-number-is-not-below-the-cpu-count	test	on-last-cpu.sh	on-last-cpu.sh	PART	the paths that the suite runs, in any language, on a machine with more than one CPU
+R:a-sleeper-looks-again-after-it-says-it-sleeps	type	wake::Sleeper::wait	src/wake.rs	PART	one consumer who sleeps through it; not a sleep written by hand, nor a producer that forgets the call after it publishes
+R:a-sleeper-looks-again-after-it-says-it-sleeps	property	loom, no fence	cases/a-sleeper-looks-again-after-it-says-it-sleeps/hit.rs	PART	the pair that has a model, with loom 0.7.3; not a pair without one, nor a wake with membarrier or a ring of the kernel
+R:a-sleeper-looks-again-after-it-says-it-sleeps	property	loom, no second look	cases/a-sleeper-looks-again-after-it-says-it-sleeps/hit_one_look.rs	PART	as above

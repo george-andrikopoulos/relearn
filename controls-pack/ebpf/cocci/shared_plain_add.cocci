@@ -7,16 +7,20 @@ import re
 def shared(path, m):
     name = m.replace("&", "").strip()
     src = open(path, errors="replace").read()
-    d = re.search(r"struct\s*\{([^{}]*)\}\s*" + re.escape(name) + r"\s+SEC\(\s*\"\.maps\"\s*\)", src)
-    if not d:
-        return True
+    n = re.escape(name)
+    if re.search(r"\bBPF_PERCPU_\w+\(\s*" + n + r"\b", src):   # BCC
+        return False
+    d = re.search(r"struct\s*\{([^{}]*)\}\s*" + n + r"\s+(?:SEC\(\s*\"\.maps\"\s*\)|__section_maps\w*)", src) or \
+        re.search(r"\b" + n + r"\b[^;={}]*=\s*\{([^{}]*)\}", src)   # libbpf, then the older forms
+    if not d:       # defined in another file: its type is not known here
+        return False
     t = re.search(r"BPF_MAP_TYPE_\w+", d.group(1))
     return not (t and ("PERCPU" in t.group(0) or t.group(0).endswith(("TASK_STORAGE", "CGRP_STORAGE"))))
 @d exists@
-local idexpression v; identifier f; expression m, k, e; position p;
+local idexpression v; identifier f, look =~ "map_lookup_elem$"; expression m, k, e; position p;
 @@
-v = bpf_map_lookup_elem(m, k)
-... when != v = bpf_map_lookup_elem(...)
+v = look(m, k)
+... when != v = look(...)
 (
  *v@p += e
 |

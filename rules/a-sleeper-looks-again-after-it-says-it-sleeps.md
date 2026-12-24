@@ -6,7 +6,7 @@ home = { kind = "domain", name = "low-latency" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits seastar 788c46cb; glommio 68552c2; liburing 744f415; tokio 7c8b8877, diffs read; scx ef5e1c2f, message read -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:wake::Sleeper::wait + pack-property:loom, no fence", uncovered = "whether a sleep written by hand, or one with an io_uring thread, has a model, and each producer calls the wake", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, and from a test run the same day. Seastar, glommio, liburing and tokio had each repaired the ordering between the flag and the queue. The example ran in loom 0.7.3 and on an x86 machine."
 +++
 

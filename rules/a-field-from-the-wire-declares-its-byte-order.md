@@ -6,7 +6,7 @@ home = { kind = "domain", name = "kernel-module" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits ovpn-dco 3e9e3ef, fd3dac4; drbd 47916511; linux-apfs-rw a7bfd1c; linux-exfat-oot 01a7b8c; drbd 1dff27a5, 08d8689c, 886336dc; zfs 9f3950433, diffs read -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:sparse base types + pack-detector:wire-plain.sh", uncovered = "whether a wire structure that is not packed, or a netlink getter, has the right type", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, and from a test run the same day. ovpn-dco, exFAT, linux-apfs-rw and ZFS had repaired byte-order mistakes, sparse having found those of linux-apfs-rw, and DRBD changed its headers to declared types. sparse was run on the example against the 7.0.14 tree."
 +++
 

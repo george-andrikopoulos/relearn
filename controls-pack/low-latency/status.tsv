@@ -9,3 +9,5 @@ R:no-retry-loop-on-a-contended-path	lint:clippy.toml, compare_exchange	whether a
 R:no-syscall-on-a-bounded-path	pack-test:syscalls::assert_no_syscalls	whether a path that no test ran enters the kernel
 R:transient-state-is-not-a-terminal-state	type:mpsc::Pop, an exhaustive match + lint:clippy::wildcard_enum_match_arm	whether a reader that names Retry also treats it as unsettled
 R:verify-ordering-on-the-weakest-target	pack-property:loom	whether each pair of orderings has a model, and a run on the weakest target
+R:a-cpu-number-is-not-below-the-cpu-count	type:cpu_slots::CpuId + lint:clippy.toml, sched_getcpu + pack-test:on-last-cpu.sh	whether a dependency, or a pinning by worker number, takes the count for the highest number
+R:a-sleeper-looks-again-after-it-says-it-sleeps	type:wake::Sleeper::wait + pack-property:loom, no fence	whether a sleep written by hand, or one with an io_uring thread, has a model, and each producer calls the wake

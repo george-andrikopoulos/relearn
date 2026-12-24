@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Fetch the next key before you delete this one, and expect a walk to repeat [R:a-map-walk-is-not-a-snapshot]
 
+> Partly held by lint:walk_after_delete.cocci + lint:map_walk.yml map-iterator-delete + lint:map_walk.yml map-iterator-err where the controls pack is installed; whether a walk in Rust or Python deletes before it steps, and whether a key is counted twice is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits cilium/ebpf ece30d6; cilium cef0b371c8; calico d584d4df3; bpftrace bfd1c075, diffs read; cilium b5312923d9 and datadog-agent 18a2518408, messages read -- read 2026-12-23.
 
 `bpf_map_get_next_key` finds your key and gives the one after it. If your key has gone, a hash map starts again
@@ -44,4 +46,4 @@ left?**
 
 The order of a hash map in other languages is `[R:a-hash-map-has-no-order]`.
 
-<!-- relearn:generated v0.8.1 sha256=1048441fd86bb0d85218a07470bcee0af8ea042817a7ac79ee0bf52f0a135e01 rules=R:a-map-walk-is-not-a-snapshot -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=68033a12b36402af776415e66e2c56002c6c4dcf1455f33d4adb4785821eb595 rules=R:a-map-walk-is-not-a-snapshot -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Release the lock on every way out of the function [R:every-return-gives-back-the-lock]
 
+> Partly held by compiler:CONTEXT_ANALYSIS, held on every path + lint:smatch inconsistent returns where the controls pack is installed; whether a reference count, or a lock that a called function took, is given back is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits zfs e53e60c0b, 436731276; rtw88 a48878b; lustre 4da7aead9; falcosecurity/libs 4596f08f, diffs read; lustre e8361646e, message read -- read 2026-12-23.
 
 The error branch is the one that no test takes. It returns the right code, and the function works. The next
@@ -43,4 +45,4 @@ Failure-mode check: **for each return in this function, which line gave back the
 
 Undoing the steps of `init` is `[R:init-unwinds-in-reverse-what-it-did]`.
 
-<!-- relearn:generated v0.8.1 sha256=55c489f731bb5113c416a6733a2c2dd61c8831e91be2a90b31ec649f1d5278f1 rules=R:every-return-gives-back-the-lock -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=3d4f1027d0de3b80b1fba04f927d12e974078185cf3de80be9f25d39508486cb rules=R:every-return-gives-back-the-lock -- DO NOT EDIT; regenerate with `relearn build` -->

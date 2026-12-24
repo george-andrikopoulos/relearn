@@ -150,7 +150,7 @@ The general form is `[R:verify-through-production-path]`, and the same argument 
 
 ## A record that crosses between a BPF program and user space is defined once, for both sides [R:a-bpf-record-is-defined-once]
 
-> Partly held by pack-detector:record-layout.sh + compiler:bpf_record.h where the controls pack is installed; whether a loader in Rust or Go, or a struct under another name, has the same layout is held by this instruction alone, and without the pack so is the whole rule.
+> Partly held by pack-detector:record-layout.sh + compiler:bpf_record.h + lint:record_unset.cocci where the controls pack is installed; whether a loader in Rust or Go, or a struct under another name, has the same layout is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from aya-rs/aya-template at main: the {{project-name}}-common crate (#![no_std], #[repr(C)], unsafe impl aya::Pod behind the user feature) shared by the -ebpf and user crates -- read 2026-12-21. Not built: the BPF target needs bpf-linker, absent on this machine; extended from commits bcc d3b8def9, c2d8f9b4; tetragon d86c94244, read 2026-12-23; the padding claims run in virtual machines on kernels 5.10, 5.15, 6.1, 6.6, 6.12 and 7.0, 2026-12-23.
 
@@ -195,6 +195,8 @@ the reading?**
 The layout itself is `[R:a-foreign-type-states-its-layout]`. This rule adds that it has one source.
 
 ## A BPF timestamp is converted with the clock that made it [R:a-bpf-timestamp-names-its-clock]
+
+> Partly held by type:bpf_clock.h in the program + lint:mono_stamp_out.cocci where the controls pack is installed; whether a stamp that a map carries, or a loader outside C reads, is converted with its own clock is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits opentelemetry-ebpf-profiler f6c6dbd; falcosecurity/libs 941b051e; bpftrace e0a7b05f; tetragon 89fee27bc, diffs read; falcosecurity/libs d66ddf9a, tetragon 5f637de6d and tracee f5cb740e, messages read -- read 2026-12-23.
 
@@ -413,6 +415,8 @@ Its cost on a hot path is `[R:a-probe-runs-on-the-core-it-traces]`.
 
 ## Fetch the next key before you delete this one, and expect a walk to repeat [R:a-map-walk-is-not-a-snapshot]
 
+> Partly held by lint:walk_after_delete.cocci + lint:map_walk.yml map-iterator-delete + lint:map_walk.yml map-iterator-err where the controls pack is installed; whether a walk in Rust or Python deletes before it steps, and whether a key is counted twice is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits cilium/ebpf ece30d6; cilium cef0b371c8; calico d584d4df3; bpftrace bfd1c075, diffs read; cilium b5312923d9 and datadog-agent 18a2518408, messages read -- read 2026-12-23.
 
 `bpf_map_get_next_key` finds your key and gives the one after it. If your key has gone, a hash map starts again
@@ -452,6 +456,8 @@ left?**
 The order of a hash map in other languages is `[R:a-hash-map-has-no-order]`.
 
 ## Pull the headers into the linear part before you read a packet directly [R:a-packet-header-may-not-be-in-the-linear-part]
+
+> Partly held by pack-test:linear_part.c + lint:short_packet.cocci + lint:stale_header.cocci where the controls pack is installed; whether a helper of the project moves the packet, or an XDP program meets headers in a fragment is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits cilium 53e0819091, 2876483d2d; calico aa3ea6436; katran 60e1b473; ovs e289f5e03, 10173ceaa, diffs read; cilium 2960b5f56a, afaa82e9f1, calico fc5879697 and ovs f1112037d, messages read -- read 2026-12-23.
 
@@ -643,6 +649,8 @@ does a misspelled name fail the load?**
 
 ## A system-call number means nothing until you know the ABI of the call [R:a-syscall-number-needs-its-abi]
 
+> Partly held by type:bpf_syscall.h, syscall_twins.c + pack-detector:syscall-abi.sh + pack-detector:syscall-abi.sh seccomp where the controls pack is installed; whether each filter has an entry in the 32-bit table too is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits tracee 99a2acab, 41658fb6; falcosecurity/libs a13ad07a, b9051b59; tetragon a5aa77af1, 7a6715b08, diffs read; tracee 29f5ee9d and moby 5a345809bc, messages read -- read 2026-12-23.
 
 x86-64 has two tables of system calls, and one process may use both. A 64-bit program reaches the 32-bit table
@@ -709,4 +717,4 @@ clang release keep it fixed?**
 
 The commonest cause found this way is `[R:a-bounds-check-is-on-the-register-it-guards]`.
 
-<!-- relearn:generated v0.8.1 sha256=c28d69cbd005c6b70d9c596a81ca5131ec910de59b58c86ab22a80e5215b4abc rules=R:a-bounds-check-is-on-the-register-it-guards,R:a-bpf-loader-holds-cap-bpf-not-root,R:a-bpf-program-lives-as-long-as-its-last-reference,R:a-bpf-program-loads-on-every-kernel-it-ships-to,R:a-bpf-record-is-defined-once,R:a-bpf-timestamp-names-its-clock,R:a-dropped-event-is-counted,R:a-full-map-refuses-the-update,R:a-kernel-field-is-read-through-core,R:a-kfunc-is-probed-on-the-running-kernel,R:a-kprobe-names-a-symbol-the-compiler-chose,R:a-map-walk-is-not-a-snapshot,R:a-packet-header-may-not-be-in-the-linear-part,R:a-per-cpu-buffer-has-one-user-at-a-time,R:a-probe-runs-on-the-core-it-traces,R:a-shared-bpf-counter-is-per-cpu-or-atomic,R:a-skeleton-is-configured-before-load,R:a-syscall-number-needs-its-abi,R:a-verifier-rejection-is-read-at-its-instruction -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=a3d7f08b304db606838a7d26e261a93be26ad71843d843edddabc6bb9d3271e0 rules=R:a-bounds-check-is-on-the-register-it-guards,R:a-bpf-loader-holds-cap-bpf-not-root,R:a-bpf-program-lives-as-long-as-its-last-reference,R:a-bpf-program-loads-on-every-kernel-it-ships-to,R:a-bpf-record-is-defined-once,R:a-bpf-timestamp-names-its-clock,R:a-dropped-event-is-counted,R:a-full-map-refuses-the-update,R:a-kernel-field-is-read-through-core,R:a-kfunc-is-probed-on-the-running-kernel,R:a-kprobe-names-a-symbol-the-compiler-chose,R:a-map-walk-is-not-a-snapshot,R:a-packet-header-may-not-be-in-the-linear-part,R:a-per-cpu-buffer-has-one-user-at-a-time,R:a-probe-runs-on-the-core-it-traces,R:a-shared-bpf-counter-is-per-cpu-or-atomic,R:a-skeleton-is-configured-before-load,R:a-syscall-number-needs-its-abi,R:a-verifier-rejection-is-read-at-its-instruction -- DO NOT EDIT; regenerate with `relearn build` -->

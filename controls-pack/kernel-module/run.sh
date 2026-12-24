@@ -4,9 +4,11 @@
 #   KCLANG   a built 7.0 or later source tree configured with clang 22     KOLD   the headers of a kernel before 6.4
 #   KSIGN    the headers of a kernel with MODVERSIONS   KENFORCE its vmlinuz   SIGNED_KO a module of its own, unpacked
 #   SPARSE, SMATCH   binaries that the KDEBUG tree accepts
+#   ./setup.sh fetches and builds all of it:  KERNEL_MODULE_DIR=... ./setup.sh; . "$KERNEL_MODULE_DIR/env"; ./run.sh
+#   PART=build or PART=vm runs one half of the cases, for a job with a time limit; the default is both
 set -u
 cd "$(dirname "$0")" && P=$PWD
-miss=(); for t in gcc make openssl spatch modinfo modprobe nm qemu-system-x86_64 cpio "${SPARSE:-sparse}" "${SMATCH:-smatch}" "${CLANG:-clang-22}"; do command -v "$t" >/dev/null || miss+=("$t"); done
+miss=(); for t in gcc make openssl spatch pahole python3 modinfo modprobe nm qemu-system-x86_64 cpio "${SPARSE:-sparse}" "${SMATCH:-smatch}" "${CLANG:-clang-22}"; do command -v "$t" >/dev/null || miss+=("$t"); done
 for v in KDEBUG KCLANG KOLD KSIGN KENFORCE SIGNED_KO; do [ -e "${!v-}" ] || miss+=($v); done
 [ ${#miss[@]} = 0 ] || { echo "UNCHECKED: missing ${miss[*]}" >&2; exit 2; }
 W=$(mktemp -d); trap 'r=$?; rm -rf "${W:?}"; [ $r != 2 ] || echo "UNCHECKED: the run stopped before the last case" >&2; exit $r' EXIT; ok=0; bad=0
@@ -15,6 +17,7 @@ judge() { if grep -qE -- "$3" $W/hit && [ ! -s $W/clean ]; then echo "ok    $1 [
 mod() { local d=$W/m/$3; rm -rf $d; mkdir -p $d; cp "cases/$1/$2.c" $d/case.c; cp cases/$1/*.h $d/ 2>/dev/null; cp *.h $d/; echo 'obj-m := case.o' >$d/Kbuild; }
 mk() { local d=$W/m/$1 t=${2:-$KDEBUG}; shift 2; make -C "$t" M=$d "$@" modules 2>&1 | grep -E 'error|ERROR'; }
 
+if [ "${PART:-build}" = build ]; then
 T=a-gpl-only-symbol-needs-a-gpl-module; for k in hit clean; do mod $T $k $k; mk $k "" >$W/$k; done; judge $T modpost "ERROR: modpost: GPL-incompatible module case.ko uses GPL-only symbol 'debugfs"
 mod $T hit-faked f; mk f "" >/dev/null; ./module-gate.sh $W/m/f/case.ko --target "$KDEBUG" --source $W/m/f >$W/hit; ./module-gate.sh $W/m/clean/case.ko --target "$KDEBUG" --source $W/m/clean >$W/clean; judge $T "module-gate.sh --source" 'licence: MODULE_LICENSE is "GPL", and a source file says LicenseRef'
 T=a-spinlock-disables-every-context-that-takes-it; for k in hit clean; do mod $T $k $k; mk $k "" >$W/$k; done; judge $T irq_lock.h 'error: passing argument 1 of .spin_lock. from incompatible pointer type'
@@ -32,6 +35,14 @@ T=a-message-on-a-hot-path-is-rate-limited; an $T hit hit; an $T clean clean; jud
 T=a-spinlock-disables-every-context-that-takes-it; an $T hit-plain hit; an $T clean-plain clean; judge $T irq_shared_lock.cocci 'irq-shared-lock: on_irq also takes lock in a hard interrupt; use spin_lock_irqsave in bump'
 T=nothing-sleeps-in-atomic-context; an $T hit hit; an $T clean clean; judge $T sleep_in_atomic.cocci 'sleep-in-atomic: may sleep'
 T=exit-waits-for-everything-init-started; an $T hit-timer hit; an $T clean-timer clean; judge $T freed_while_running.cocci 'freed-while-running: the callback'; judge $T "freed_while_running.cocci owner" 'freed-while-running: case_fops has no .owner'
+# the shapes of real bug fixes: a source file each, read by one Coccinelle rule and not built
+src() { local T=$1 c=$2 k; shift 2; for k in hit clean; do spatch -D report --very-quiet --cocci-file cocci/$c.cocci cases/$T/$k-source.c >$W/$k 2>&1; done; while [ $# != 0 ]; do judge $T "$c.cocci, $1" "$2"; shift 2; done; }
+src a-user-pointer-is-copied-once-and-checked user_copy "through a local" 'user-copy: ret is the count' "no test" 'user-copy: left is the count'
+src an-allocation-from-a-count-uses-the-checked-helpers open_multiply "sizeof times a count" 'source.c:4:.*open-multiply: use'
+src an-error-pointer-is-tested-with-is-err err_ptr_null_test "IS_ERR" 'err-ptr: base is ERR_PTR' "PTR_ERR of NULL" 'err-ptr: clk may be NULL'
+src nothing-sleeps-in-atomic-context sleep_in_atomic "a timer" 'may sleep, and tick runs as' "a called function" 'new_item may sleep'
+src exit-waits-for-everything-init-started freed_while_running "end of exit" 'my_remove ends and the callback' "no stop" 'waits for poll' "RCU" 'free_entry may run after'
+T=exit-waits-for-everything-init-started
 gate() { ./module-gate.sh $W/m/$1/case.ko --target "$KDEBUG"; }
 for k in hit clean; do mk $k "" >/dev/null; gate $k >$W/$k 2>&1; done; judge $T "module-gate.sh timer" 'unpaired: calls timer_setup'
 for k in hit clean; do mod $T $k $k; mk $k "" >/dev/null; gate $k >$W/$k 2>&1; done; judge $T "module-gate.sh rcu" 'unpaired: calls call_rcu\(\) and never rcu_barrier'
@@ -50,11 +61,28 @@ for k in hit clean; do ./module-gate.sh $W/m/$k/case.ko --target "$KSIGN" --sign
 ./load-enforced.sh "$KENFORCE" $W/m/hit/case.ko >$W/hit; ./load-enforced.sh "$KENFORCE" "$SIGNED_KO" >$W/clean; judge $T load-enforced.sh 'Key was rejected by service'
 ./load-enforced.sh "$KENFORCE" $W/m/clean/case.ko >$W/hit; judge $T "load-enforced.sh, a key the kernel does not hold" 'Key was rejected by service|Required key not available'
 
+# the rules of 2026-12-23
+T=a-field-from-the-wire-declares-its-byte-order; an $T hit hit; an $T clean clean; judge $T "sparse base types" 'sparse: case.c:4:.*incorrect type in return expression \(different base types\)'
+./wire-plain.sh cases/$T/hit-plain.c >$W/hit; ./wire-plain.sh cases/$T/clean.c >$W/clean; judge $T wire-plain.sh 'wire-plain: len of packed struct hdr is a plain u32'
+T=an-allocation-under-a-reclaim-lock-does-no-reclaim; an $T hit hit; an $T clean clean; judge $T reclaim_lock.cocci 'reclaim-lock: GFP_KERNEL under a lock that scan takes'; judge $T "reclaim_lock.cocci shrinker" 'reclaim-lock: scan waits for a lock'
+for k in hit-type clean; do mod $T $k $k; mk $k "" >$W/${k%-type}.o; done; mv $W/hit.o $W/hit; mv $W/clean.o $W/clean; judge $T "reclaim_lock.h" 'error: passing argument 1 of .mutex_lock[a-z_]*. from incompatible pointer type'
+T=an-ioctl-struct-is-the-same-for-32-bit; an $T hit hit; an $T clean clean; judge $T compat_ioctl.cocci 'compat-ioctl: case_fops has an ioctl'
+for k in hit clean; do ./ioctl-layout.sh cases/$T/$k.h >$W/$k 2>&1; done; judge $T ioctl-layout.sh 'ioctl-layout: struct set is 16 bytes with -m32 and 24 with -m64'
+T=every-return-gives-back-the-lock; an $T hit hit; an $T clean clean; judge $T "smatch inconsistent returns" "smatch: case.c:.*inconsistent returns 'global &tbl_lock'"; judge $T "the kernel's mini_lock.cocci" 'preceding lock on line'
+for k in hit clean; do mod $T $k $k; mk $k "$KCLANG" LLVM=-22 CONTEXT_ANALYSIS_case.o=y KBUILD_MODPOST_WARN=1 | grep 'case\.c:' >$W/$k; done; judge $T "CONTEXT_ANALYSIS, held on every path" "error: mutex 'tbl_lock' is (not held on every path through here|still held at the end)"
+T=jiffies-are-compared-with-time-after; an $T hit hit; an $T clean clean; judge $T jiffies_compare.cocci 'jiffies-compare: jiffies compared as a number'; judge $T "jiffies_compare.cocci zero" 'jiffies-compare: used holds jiffies, is set to 0'; judge $T "jiffies_compare.cocci static" 'jiffies-compare: last starts at 0'
+for k in hit-type clean; do mod $T $k $k; mk $k "" >$W/${k%-type}.o; done; mv $W/hit.o $W/hit; mv $W/clean.o $W/clean; judge $T jiffies_stamp.h 'error: invalid operands to binary <'
+T=a-large-local-does-not-fit-the-kernel-stack; for k in hit clean; do mod $T $k $k; echo 'include $(src)/Kbuild.checked' >>$W/m/$k/Kbuild; cp Kbuild.checked $W/m/$k/; mk $k "" >$W/$k; done; judge $T "Kbuild.checked, -Wframe-larger-than" 'error: the frame size of [0-9]+ bytes is larger than 1024 bytes'
+for k in hit-chain clean; do mod $T $k $k; mk $k "$KSIGN" KCFLAGS=-fcallgraph-info=su >/dev/null; ./stack-chain.py $W/m/$k >$W/${k%-chain}.o; done; mv $W/hit.o $W/hit; mv $W/clean.o $W/clean; judge $T "stack-chain.py depth" 'stack-chain: [0-9]+ bytes, more than 2048: .*c1[^ ]* [0-9]+ > c2[^ ]* [0-9]+ > c3'; judge $T "stack-chain.py recursion" 'calls itself, so its depth has no limit here: walk > walk'
+fi
+
 # on the debug kernel, each module in its own boot, and the gate reads the boot log
+if [ "${PART:-vm}" = vm ]; then
 boot() { rm -rf $W/t; mkdir $W/t; cp $W/m/$1/case.ko init-steps.sh $W/t/; echo "dmesg -c >/dev/null; $2"'; dmesg; echo; echo "TAINTED $(cat /proc/sys/kernel/tainted)"; awk "/debug_locks/{print \"LOCKDEP\", \$2}" /proc/lockdep_stats' >$W/s
 	MEM=3072 ./vm-run.sh "$KDEBUG"/arch/x86/boot/bzImage $W/t $W/s 180 loglevel=5 >$W/log 2>$W/e || grep -aqE 'BUG:|Oops|Kernel panic' $W/log || { cat $W/e >&2; exit 2; }; }   # a crash is a finding
 load='insmod /t/case.ko; sleep 1; rmmod case; sleep 2'
-for r in "nothing-sleeps-in-atomic-context hit clean BUG:.sleeping.function.called.from.invalid.context" "a-spinlock-disables-every-context-that-takes-it hit-run clean-run inconsistent.lock.state" "exit-waits-for-everything-init-started hit-run clean-run (BUG:|Oops:|KASAN:)"; do set -- $r
+for r in "nothing-sleeps-in-atomic-context hit clean BUG:.sleeping.function.called.from.invalid.context" "a-spinlock-disables-every-context-that-takes-it hit-run clean-run inconsistent.lock.state" "exit-waits-for-everything-init-started hit-run clean-run (BUG:|Oops:|KASAN:)" "an-allocation-under-a-reclaim-lock-does-no-reclaim hit clean possible.circular.locking.dependency" "every-return-gives-back-the-lock hit-run clean-run WARNING:.lock.held.when.returning.to.user.space"; do set -- $r
 	for k in $2 $3; do mod $1 $k $k; mk $k "" >$W/e; boot $k "$load"; ./debug-kernel-gate.sh "$KDEBUG/.config" $W/log >$W/${k%%-*} 2>&1; done; judge $1 "debug kernel in a VM" "report: .*$4"; done
 T=init-unwinds-in-reverse-what-it-did; for k in hit clean; do mod $T $k $k; mk $k "" KCFLAGS=-DINIT_STEP_TEST >$W/e; boot $k '/bin/sh /t/init-steps.sh /t/case.ko'; { grep -a 'init-steps:' $W/log | grep -v ' steps unwound'; grep -aq init-steps: $W/log || echo "init-steps did not report"; } >$W/$k; done; judge $T "init_step.h, init-steps.sh" 'step 2 failed and left: .*case_region'
-echo "kernel-module: $ok as named, $bad not"; [ $bad = 0 ]
+fi
+echo "kernel-module${PART:+ $PART}: $ok as named, $bad not"; [ $bad = 0 ]

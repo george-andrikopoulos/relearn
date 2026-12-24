@@ -6,7 +6,7 @@ alwaysApply: false
 
 # A record that crosses between a BPF program and user space is defined once, for both sides [R:a-bpf-record-is-defined-once]
 
-> Partly held by pack-detector:record-layout.sh + compiler:bpf_record.h where the controls pack is installed; whether a loader in Rust or Go, or a struct under another name, has the same layout is held by this instruction alone, and without the pack so is the whole rule.
+> Partly held by pack-detector:record-layout.sh + compiler:bpf_record.h + lint:record_unset.cocci where the controls pack is installed; whether a loader in Rust or Go, or a struct under another name, has the same layout is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from aya-rs/aya-template at main: the {{project-name}}-common crate (#![no_std], #[repr(C)], unsafe impl aya::Pod behind the user feature) shared by the -ebpf and user crates -- read 2026-12-21. Not built: the BPF target needs bpf-linker, absent on this machine; extended from commits bcc d3b8def9, c2d8f9b4; tetragon d86c94244, read 2026-12-23; the padding claims run in virtual machines on kernels 5.10, 5.15, 6.1, 6.6, 6.12 and 7.0, 2026-12-23.
 
@@ -50,4 +50,4 @@ the reading?**
 
 The layout itself is `[R:a-foreign-type-states-its-layout]`. This rule adds that it has one source.
 
-<!-- relearn:generated v0.8.1 sha256=f5c428bc609aabc50635a7340d439a4c671fb0cdfb76d01c54ebe00fffaa6b45 rules=R:a-bpf-record-is-defined-once -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=2d76a354a68a84467226b9260ffec3b13c34e6145177d07add65b94643ce6b8c rules=R:a-bpf-record-is-defined-once -- DO NOT EDIT; regenerate with `relearn build` -->

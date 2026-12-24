@@ -1,5 +1,7 @@
 # Include it from the module's Kbuild:  include $(src)/Kbuild.checked
 subdir-ccflags-y += -Werror -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wno-sign-compare
-# clang 22 and a 7.0 tree: an access to a __guarded_by() field without its lock is an error
-# [R:a-spinlock-disables-every-context-that-takes-it]
+# one frame, and no array of a run-time length  [R:a-large-local-does-not-fit-the-kernel-stack]
+subdir-ccflags-y += -Wframe-larger-than=1024 -Wvla
+# clang 22 and a 7.0 tree: an access to a __guarded_by() field without its lock is an error, and so is a return with a
+# lock held  [R:a-spinlock-disables-every-context-that-takes-it] [R:every-return-gives-back-the-lock]
 CONTEXT_ANALYSIS := y

@@ -26,8 +26,8 @@ side() { # mode case output [arguments]: sets R
 	compile) compile rustc $src $W/x >$out 2>&1; R=$? ;;
 	clippy) compile clippy-driver $src $W/x >$out 2>&1; R=$? ;;
 	nostd) rustc --edition 2024 -O --crate-type lib --crate-name x $src -o $W/x.rlib >$out 2>&1; R=$? ;;
-	run) compile rustc $src $W/x >$out 2>&1 || { cat $out >&2; echo "UNCHECKED: $src did not build" >&2; exit 2; }; timeout 120 $W/x "$@" >$out 2>&1; R=$? ;;
-	loom) rustc --edition 2024 -O --cfg loom $src -o $W/x $(seek $L) --extern loom="$(lib $L loom)" >$out 2>&1 || { cat $out >&2; exit 2; }; timeout 120 $W/x >$out 2>&1; R=$? ;;
+	run) compile rustc $src $W/x >$out 2>&1 || { cat $out >&2; echo "UNCHECKED: $src did not build" >&2; exit 2; }; timeout 120 ${ON-} $W/x "$@" >$out 2>&1; R=$? ;;
+	loom) rustc --edition 2024 -O --cfg loom $src -o $W/x $(seek $L) --extern loom="$(lib $L loom)" --extern hot_path="$(lib $L hot_path)" >$out 2>&1 || { cat $out >&2; exit 2; }; timeout 120 $W/x >$out 2>&1; R=$? ;;
 	esac
 }
 try() { # tag mode control evidence [hit] [clean] [hit argument] [clean argument]
@@ -62,6 +62,15 @@ runs $T "open_loop: one stall is late for every request it delayed"
 try answer-the-requirement-at-its-layer run "cores::assert_cores_owned" "threads that may run on a protected core: [Intruder { thread: \"worker\", core: 2 }]"
 try no-stall-inside-a-publication-window run "publication::assert_producers_not_below" "it can be stopped inside a publication"
 try verify-ordering-on-the-weakest-target loom "loom" "published before it was written"
+
+T=a-cpu-number-is-not-below-the-cpu-count
+try $T compile "cpu_slots::CpuId" "cannot be indexed by \`CpuId\`" hit_type
+try $T clippy "clippy.toml, sched_getcpu" "use of a disallowed method \`libc::sched_getcpu\`"
+ON=./on-last-cpu.sh; try $T run on-last-cpu.sh "index out of bounds"; ON=
+T=a-sleeper-looks-again-after-it-says-it-sleeps
+try $T loom "loom, no fence" "deadlock"
+try $T loom "loom, no second look" "deadlock" hit_one_look
+try $T compile "wake::Sleeper::wait" "this method takes 1 argument but 0 arguments were supplied" hit_type clean_type
 
 # The machine check reads files, so each setting is tried in a directory of samples.
 set_up() { # directory governor no_turbo clock isolated nohz_full swap thp flags

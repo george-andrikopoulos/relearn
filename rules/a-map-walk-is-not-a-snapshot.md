@@ -6,7 +6,7 @@ home = { kind = "domain", name = "ebpf" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits cilium/ebpf ece30d6; cilium cef0b371c8; calico d584d4df3; bpftrace bfd1c075, diffs read; cilium b5312923d9 and datadog-agent 18a2518408, messages read -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "lint:walk_after_delete.cocci + lint:map_walk.yml map-iterator-delete + lint:map_walk.yml map-iterator-err", uncovered = "whether a walk in Rust or Python deletes before it steps, and whether a key is counted twice", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, and from a test run the same day. Cilium had left entries in an LPM map that it was pruning, and others had walks that repeated or stopped. The counts come from virtual machines on kernels 5.10 to 7.0."
 +++
 

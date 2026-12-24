@@ -8,7 +8,7 @@ R:a-bpf-record-is-defined-once	compiler	bpf_record.h	bpf_record.h	PART	padding a
 R:a-bpf-record-is-defined-once	detector	record-layout.sh	record-layout.sh	PART	compares structs that have the same name in both files; a loader in Rust or Go, or a renamed struct, is not compared
 R:a-bpf-record-is-defined-once	lint	value_after_delete.cocci	cocci/value_after_delete.cocci	PART	one function at a time; not a value read after another program deleted it
 R:a-dropped-event-is-counted	compiler	bpf_checked.h	bpf_checked.h	PART	a result cast to void or assigned and not used; a failure that is tested and not counted
-R:a-dropped-event-is-counted	lint	drop_uncounted.cocci	cocci/drop_uncounted.cocci	PART	only the plain `if (!e) return` after a reserve; user space can still ignore the count
+R:a-dropped-event-is-counted	lint	drop_uncounted.cocci	cocci/drop_uncounted.cocci	PART	a refused reserve, and an output whose result nobody reads; user space can still ignore the count
 R:a-dropped-event-is-counted	lint	drop_uncounted.cocci lost_cb	cocci/drop_uncounted.cocci	PART	a loader in C with a NULL callback only
 R:a-full-map-refuses-the-update	compiler	bpf_checked.h	bpf_checked.h	PART	a result cast to void, or read and dropped; LRU maps evict without an error
 R:a-kernel-field-is-read-through-core	detector	object-gate.sh	object-gate.sh	PART	the kernel types in its list, defined in the program's own files
@@ -18,6 +18,22 @@ R:a-kfunc-is-probed-on-the-running-kernel	test	load-matrix.sh	load-matrix.sh	PAR
 R:a-kprobe-names-a-symbol-the-compiler-chose	detector	object-gate.sh --maps	object-gate.sh	PART	a renamed or missing function on the listed kernels; not calls that were inlined, nor a target chosen at run time
 R:a-per-cpu-buffer-has-one-user-at-a-time	detector	load-matrix.sh	load-matrix.sh	PART	names each per-CPU map that two programs of one object use; not a program that interrupts itself, nor whether the two can meet
 R:a-probe-runs-on-the-core-it-traces	compiler	bpf_checked.h -DBPF_ISOLATED_CORES	bpf_checked.h	PART	the wakeup flag of a ring buffer; not the time of the probe itself on the core
-R:a-shared-bpf-counter-is-per-cpu-or-atomic	lint	shared_plain_add.cocci	cocci/shared_plain_add.cocci	PART	a value from a map defined in the same file; not one reached through a helper; also reports a map keyed by pid, which one thread writes
+R:a-shared-bpf-counter-is-per-cpu-or-atomic	lint	shared_plain_add.cocci	cocci/shared_plain_add.cocci	PART	a value from a map defined in the same file, by lookups whose name ends as the helper's does; also reports a map keyed by pid, which one thread writes
 R:a-shared-bpf-counter-is-per-cpu-or-atomic	lint	shared_plain_add.cocci global	cocci/shared_plain_add.cocci	PART	`+=` and `++` on a global of the same file; not `x = x + 1` through a pointer
 R:a-skeleton-is-configured-before-load	lint	skeleton_late_write.cocci	cocci/skeleton_late_write.cocci	PART	a C loader with a function named *_load in the same function; not aya
+R:a-bpf-timestamp-names-its-clock	type	bpf_clock.h in the program	bpf_clock.h	PART	names the clock in the type of the stamp and refuses the raw helpers after the include; not a file without the header, nor the choice of the wrong one of the two
+R:a-bpf-timestamp-names-its-clock	type	bpf_clock.h in the loader	bpf_clock.h	PART	C loaders that share the record; not the age of the offset, which NTP and a suspend change, nor btime of /proc/stat
+R:a-bpf-timestamp-names-its-clock	lint	mono_stamp_out.cocci	cocci/mono_stamp_out.cocci	PART	a stamp written into a ring-buffer or perf record in the same function; not one that a map carries to another function, nor a program outside C
+R:a-map-walk-is-not-a-snapshot	lint	walk_after_delete.cocci	cocci/walk_after_delete.cocci	PART	the libbpf calls in one C function; not a walk through a wrapper, nor a loader in Rust or Python
+R:a-map-walk-is-not-a-snapshot	lint	walk_after_delete.cocci same key	cocci/walk_after_delete.cocci	PART	as above; a key counted twice, a walk with no limit of steps and an error at its end are not seen
+R:a-map-walk-is-not-a-snapshot	lint	map_walk.yml map-iterator-delete	go/map_walk.yml	PART	Map.Iterate of cilium/ebpf in one Go function; not a delete in a function that the loop calls
+R:a-map-walk-is-not-a-snapshot	lint	map_walk.yml map-step-delete	go/map_walk.yml	PART	a loop in Go of the form for key := it.Next(); ...; key = it.Next(); not another shape of loop
+R:a-map-walk-is-not-a-snapshot	lint	map_walk.yml map-iterator-err	go/map_walk.yml	PART	as above; not whether the error, once read, is acted on
+R:a-packet-header-may-not-be-in-the-linear-part	test	linear_part.c	linear_part.c	PART	three packets, whole and with a fragment after the IP header, for tc and cgroup-skb programs on a kernel that can split them; not an XDP program with fragments, nor a verdict that is wrong for both
+R:a-packet-header-may-not-be-in-the-linear-part	lint	short_packet.cocci	cocci/short_packet.cocci	PART	a C file that reads directly from an skb and pulls nowhere; not a pull that is too short or comes too late
+R:a-syscall-number-needs-its-abi	type	bpf_syscall.h, syscall_twins.c	bpf_syscall.h syscall_twins.c	PART	a number together with its ABI, tried with one call through both entries of x86-64; not a filter that has no entry for the 32-bit table; the arm64 branch was not run
+R:a-syscall-number-needs-its-abi	detector	syscall-abi.sh	syscall-abi.sh	PART	a C file on sys_enter or sys_exit that never mentions the ABI; not a file that mentions it and ignores it, and it reports a file whose ABI test is in another file
+R:a-syscall-number-needs-its-abi	detector	syscall-abi.sh seccomp	syscall-abi.sh	PART	a classic filter in C with no test of arch; not one built by a library
+R:a-syscall-number-needs-its-abi	detector	syscall-abi.sh x32	syscall-abi.sh	PART	a filter for x86-64 that never names 0x40000000; not a wrong jump after the test
+R:a-bpf-record-is-defined-once	lint	record_unset.cocci	cocci/record_unset.cocci	PART	a struct declared `struct T x;` and sent from the same function; not a value map entry, nor padding left by an initialiser
+R:a-packet-header-may-not-be-in-the-linear-part	lint	stale_header.cocci	cocci/stale_header.cocci	PART	one function of a kernel module, and the kernel's names; not a pull inside a helper, nor a header that was never pulled

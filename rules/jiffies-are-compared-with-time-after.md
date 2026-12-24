@@ -6,7 +6,7 @@ home = { kind = "domain", name = "kernel-module" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits zfs 0b75bdb36; lustre bd1808a3a; ovs 4029c0435; wireguard-linux-compat 66e170c, diffs read -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:jiffies_stamp.h + lint:jiffies_compare.cocci", uncovered = "whether a time stored in another file, or cut to 32 bits, is compared across the wrap", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, and from a test run the same day. Four modules had compared jiffies directly or had used 0 as an unset time. The values were printed by a KUnit test on User Mode Linux and on an i386 kernel, both 7.0.14."
 +++
 

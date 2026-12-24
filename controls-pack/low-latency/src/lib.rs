@@ -4,6 +4,8 @@
 pub mod alloc_count;
 #[cfg(not(loom))]
 pub mod cores;
+#[cfg(not(loom))]
+pub mod cpu_slots;
 pub mod lines;
 #[cfg(not(loom))]
 pub mod machine;
@@ -20,3 +22,4 @@ pub mod queue;
 pub mod syscalls;
 #[cfg(not(loom))]
 pub mod usage;
+pub mod wake;

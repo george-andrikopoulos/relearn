@@ -6,7 +6,7 @@ home = { kind = "domain", name = "ebpf" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits tracee 99a2acab, 41658fb6; falcosecurity/libs a13ad07a, b9051b59; tetragon a5aa77af1, 7a6715b08, diffs read; tracee 29f5ee9d and moby 5a345809bc, messages read -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:bpf_syscall.h, syscall_twins.c + pack-detector:syscall-abi.sh + pack-detector:syscall-abi.sh seccomp", uncovered = "whether each filter has an entry in the 32-bit table too", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, and from a test run the same day. Tracee, Falco and Tetragon had each read a 32-bit call as a 64-bit one. The test made the 32-bit call from a 64-bit process in virtual machines on kernels 5.10, 6.1 and 7.0."
 +++
 

@@ -1,0 +1,13 @@
+# name	url	sha256: the image and the modules package (which holds System.map) of each kernel of the load matrix
+v5.10	https://kernel.ubuntu.com/mainline/v5.10/amd64/linux-image-unsigned-5.10.0-051000-generic_5.10.0-051000.202012132330_amd64.deb	9dea3b33afaf95c2b13c4d25a35cc83bff1413edd395955c801fac539b0bc099
+v5.10	https://kernel.ubuntu.com/mainline/v5.10/amd64/linux-modules-5.10.0-051000-generic_5.10.0-051000.202012132330_amd64.deb	ddb1aa8e1d4fc4bfbcabba4a8264d139cf13d7fe80a7e7c48c5da2b26704f077
+v5.15	https://kernel.ubuntu.com/mainline/v5.15/amd64/linux-image-unsigned-5.15.0-051500-generic_5.15.0-051500.202110312130_amd64.deb	23a38d2265306601fdb3ccfb2146eefefede1322c4a39ec3eef3dbb1946a9ef7
+v5.15	https://kernel.ubuntu.com/mainline/v5.15/amd64/linux-modules-5.15.0-051500-generic_5.15.0-051500.202110312130_amd64.deb	1a478646245db339e423beadee056b771d39ab7b905baec5c10aa6256460046f
+v6.1	https://kernel.ubuntu.com/mainline/v6.1/amd64/linux-image-unsigned-6.1.0-060100-generic_6.1.0-060100.202303090726_amd64.deb	178f3cdfd9bd587a77c8b0efae050cfa98718dec51dce1e98b9530f6de5185d5
+v6.1	https://kernel.ubuntu.com/mainline/v6.1/amd64/linux-modules-6.1.0-060100-generic_6.1.0-060100.202303090726_amd64.deb	ef4cf195e9e6840318e7fe9227d4ddccaf44ce44f0324d5dbd418ecaa72dc2d4
+v6.6	https://kernel.ubuntu.com/mainline/v6.6/amd64/linux-image-unsigned-6.6.0-060600-generic_6.6.0-060600.202311151808_amd64.deb	4534a0b1b8a27fad9d8a0d3f7daf198130f16d330327b533f510747926879ddd
+v6.6	https://kernel.ubuntu.com/mainline/v6.6/amd64/linux-modules-6.6.0-060600-generic_6.6.0-060600.202311151808_amd64.deb	c8569e890db4d7d0eb7e76dd333dca3ed81636f6e814a28941734faaf722b543
+v6.12	https://kernel.ubuntu.com/mainline/v6.12/amd64/linux-image-unsigned-6.12.0-061200-generic_6.12.0-061200.202411220723_amd64.deb	3f156eab453866391b1939652829c67f4e4e9a9c18917d76751f41a26da4a330
+v6.12	https://kernel.ubuntu.com/mainline/v6.12/amd64/linux-modules-6.12.0-061200-generic_6.12.0-061200.202411220723_amd64.deb	5c1bb612091143332f4ca1892086e29b676cc27c83f74cd2d48115203a0c72d8
+v7.0-ubuntu	https://launchpad.net/ubuntu/+archive/primary/+files/linux-image-7.0.0-56-generic_7.0.0-56.56_amd64.deb	8151b2f53785fdd46b228b1765ab64bc4ba43e6f5b700e83357f5844a3bbfdba
+v7.0-ubuntu	https://launchpad.net/ubuntu/+archive/primary/+files/linux-modules-7.0.0-56-generic_7.0.0-56.56_amd64.deb	2434e3476eb8f77d37905fd3faddf87026507e4a66aa3e04d12ddccf2e3d34ae

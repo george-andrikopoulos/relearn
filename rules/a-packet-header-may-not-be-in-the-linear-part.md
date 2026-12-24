@@ -6,7 +6,7 @@ home = { kind = "domain", name = "ebpf" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits cilium 53e0819091, 2876483d2d; calico aa3ea6436; katran 60e1b473; ovs e289f5e03, 10173ceaa, diffs read; cilium 2960b5f56a, afaa82e9f1, calico fc5879697 and ovs f1112037d, messages read -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "pack-test:linear_part.c + lint:short_packet.cocci + lint:stale_header.cocci", uncovered = "whether a helper of the project moves the packet, or an XDP program meets headers in a fragment", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, and from a test run the same day. Cilium, Calico and Katran had each treated a header outside the linear part as a bad packet. The lengths were measured at tcx egress in virtual machines on kernels 6.6 and 7.0."
 +++
 

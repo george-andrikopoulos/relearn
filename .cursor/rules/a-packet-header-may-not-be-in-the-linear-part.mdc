@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Pull the headers into the linear part before you read a packet directly [R:a-packet-header-may-not-be-in-the-linear-part]
 
+> Partly held by pack-test:linear_part.c + lint:short_packet.cocci + lint:stale_header.cocci where the controls pack is installed; whether a helper of the project moves the packet, or an XDP program meets headers in a fragment is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits cilium 53e0819091, 2876483d2d; calico aa3ea6436; katran 60e1b473; ovs e289f5e03, 10173ceaa, diffs read; cilium 2960b5f56a, afaa82e9f1, calico fc5879697 and ovs f1112037d, messages read -- read 2026-12-23.
 
 `data` to `data_end` is the linear part of the packet and not the packet. The rest is in fragments. How much is
@@ -47,4 +49,4 @@ Failure-mode check: **when this test fails, is the packet short, or are its byte
 
 What the verifier wants from the test itself is `[R:a-bounds-check-is-on-the-register-it-guards]`.
 
-<!-- relearn:generated v0.8.1 sha256=e2d4549a6fe2552e20ce47f8fd0434e8c047640f678c0b74a9dc9fc766bb81ed rules=R:a-packet-header-may-not-be-in-the-linear-part -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=b543b09081e512f768a0f754269e1062ec759c1393362162b5ef00c1bab06bb0 rules=R:a-packet-header-may-not-be-in-the-linear-part -- DO NOT EDIT; regenerate with `relearn build` -->

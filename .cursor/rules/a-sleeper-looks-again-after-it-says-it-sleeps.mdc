@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Say that you sleep, use a full fence, then look at the queue again [R:a-sleeper-looks-again-after-it-says-it-sleeps]
 
+> Partly held by type:wake::Sleeper::wait + pack-property:loom, no fence where the controls pack is installed; whether a sleep written by hand, or one with an io_uring thread, has a model, and each producer calls the wake is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits seastar 788c46cb; glommio 68552c2; liburing 744f415; tokio 7c8b8877, diffs read; scx ef5e1c2f, message read -- read 2026-12-23.
 
 A producer skips the costly wake when nobody sleeps. That is two threads who each write one variable and read
@@ -48,4 +50,4 @@ Why a green test does not settle this is `[R:verify-ordering-on-the-weakest-targ
 `[R:transient-state-is-not-a-terminal-state]`. The same lost wakeup under a lock is
 `[R:a-wakeup-finds-only-those-who-sleep]`.
 
-<!-- relearn:generated v0.8.1 sha256=914439a4c491e6b3d2f4bb58c336b0907cf3c20778da091c61837789724820a3 rules=R:a-sleeper-looks-again-after-it-says-it-sleeps -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=551790781bb4de2dc9a3f034ffbe897c329dbe1262db0df16d8d76aed124e493 rules=R:a-sleeper-looks-again-after-it-says-it-sleeps -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -6,7 +6,7 @@ home = { kind = "domain", name = "ebpf" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits opentelemetry-ebpf-profiler f6c6dbd; falcosecurity/libs 941b051e; bpftrace e0a7b05f; tetragon 89fee27bc, diffs read; falcosecurity/libs d66ddf9a, tetragon 5f637de6d and tracee f5cb740e, messages read -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "type:bpf_clock.h in the program + lint:mono_stamp_out.cocci", uncovered = "whether a stamp that a map carries, or a loader outside C reads, is converted with its own clock", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, and from a test run the same day. Four tracing tools had dated events with a monotonic stamp and the boot time. Virtual machines on kernels 5.10, 6.1 and 7.0 were suspended for 8 seconds and showed an error of about 7 seconds."
 +++
 

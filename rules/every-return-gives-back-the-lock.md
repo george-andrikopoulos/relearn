@@ -6,7 +6,7 @@ home = { kind = "domain", name = "kernel-module" }
 created = "2026-12-23"
 origin = "codified"
 source = "Commits zfs e53e60c0b, 436731276; rtw88 a48878b; lustre 4da7aead9; falcosecurity/libs 4596f08f, diffs read; lustre e8361646e, message read -- read 2026-12-23"
-status = { kind = "active" }
+status = { kind = "partial", by = "compiler:CONTEXT_ANALYSIS, held on every path + lint:smatch inconsistent returns", uncovered = "whether a reference count, or a lock that a called function took, is given back", date = "2026-12-23" }
 incident = "Codification-dated, not single-incident: written 2026-12-23 from bug-fix commits in other people's projects, and from a test run the same day. ZFS, rtw88, Lustre and the Falco driver had each left a function with a lock held. The example ran on a 7.0.14 debug kernel in a virtual machine."
 +++
 

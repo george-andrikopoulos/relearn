@@ -6,6 +6,8 @@ alwaysApply: false
 
 # A system-call number means nothing until you know the ABI of the call [R:a-syscall-number-needs-its-abi]
 
+> Partly held by type:bpf_syscall.h, syscall_twins.c + pack-detector:syscall-abi.sh + pack-detector:syscall-abi.sh seccomp where the controls pack is installed; whether each filter has an entry in the 32-bit table too is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits tracee 99a2acab, 41658fb6; falcosecurity/libs a13ad07a, b9051b59; tetragon a5aa77af1, 7a6715b08, diffs read; tracee 29f5ee9d and moby 5a345809bc, messages read -- read 2026-12-23.
 
 x86-64 has two tables of system calls, and one process may use both. A 64-bit program reaches the 32-bit table
@@ -43,4 +45,4 @@ Failure-mode check: **what does this program report when a 64-bit process calls 
 Reading a kernel field so that it works on each kernel is `[R:a-kernel-field-is-read-through-core]`. A structure
 that differs between the two ABIs is `[R:an-ioctl-struct-is-the-same-for-32-bit]`.
 
-<!-- relearn:generated v0.8.1 sha256=1b8f2ce3e8e7104934cd314d5d5b7d8fd47fb150d3a89561140a1aebcb5407b9 rules=R:a-syscall-number-needs-its-abi -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=4836f0b102b0f8b88e630a75c76192367f9fefe4f0ed80f248111c0afc49207f rules=R:a-syscall-number-needs-its-abi -- DO NOT EDIT; regenerate with `relearn build` -->

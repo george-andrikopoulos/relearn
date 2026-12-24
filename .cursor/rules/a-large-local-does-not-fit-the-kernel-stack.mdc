@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Keep a large structure off the kernel stack [R:a-large-local-does-not-fit-the-kernel-stack]
 
+> Partly held by compiler:Kbuild.checked, -Wframe-larger-than + pack-detector:stack-chain.py depth + pack-detector:stack-chain.py recursion where the controls pack is installed; whether the callers above the module and calls through pointers leave it enough stack is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits lustre 8e9abba63; drbd 5b277b60; lttng-modules 9005f76; wireguard-linux-compat 72d89c6, diffs read -- read 2026-12-23.
 
 On x86-64 a kernel thread has 16 KB of stack for the whole chain: the system call, the file system, the block
@@ -37,4 +39,4 @@ Checking the size of the allocation that replaces it is
 `[R:an-allocation-from-a-count-uses-the-checked-helpers]`. A limit for nested input is
 `[R:nested-input-has-a-depth-limit]`.
 
-<!-- relearn:generated v0.8.1 sha256=c8f9b631dba0e9916ddcc3686134f70d167901c26516986793026e56ef2c8c6b rules=R:a-large-local-does-not-fit-the-kernel-stack -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=c91570295bcb387ab763f9cd33cda8d1f939f60f2d32094e80cc6baf6fc23b86 rules=R:a-large-local-does-not-fit-the-kernel-stack -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -1,11 +1,13 @@
 ---
 name: domain-kernel-module
-description: "Engineering discipline for working in kernel-module. Covers: a field from the wire declares its byte order; a large local does not fit the kernel stack; an allocation under a reclaim lock does no reclaim; an ioctl struct is the same for 32 bit; every return gives back the lock; jiffies are compared with time after; a gpl only symbol needs a gpl module; a message on a hot path is rate limited; a module is built by its target kernels tree; a module is signed for the kernel that enforces it; a module is tested on a debug kernel; a spinlock disables every context that takes it; a struct for user space is zeroed first; a user pointer is copied once and checked; an allocation from a count uses the checked helpers; an error pointer is tested with is err; an in kernel api is checked per release; exit waits for everything init started; init unwinds in reverse what it did; nothing sleeps in atomic context"
+description: "Engineering discipline for working in kernel-module. Covers: a field from the wire declares its byte order; a gpl only symbol needs a gpl module; a large local does not fit the kernel stack; a message on a hot path is rate limited; a module is built by its target kernels tree; a module is signed for the kernel that enforces it; a module is tested on a debug kernel; a spinlock disables every context that takes it; a struct for user space is zeroed first; a user pointer is copied once and checked; an allocation from a count uses the checked helpers; an allocation under a reclaim lock does no reclaim; an error pointer is tested with is err; an in kernel api is checked per release; an ioctl struct is the same for 32 bit; every return gives back the lock; exit waits for everything init started; init unwinds in reverse what it did; jiffies are compared with time after; nothing sleeps in atomic context"
 ---
 
 # domain: kernel-module rules
 
 ## Declare the byte order of each field from the wire or the disk [R:a-field-from-the-wire-declares-its-byte-order]
+
+> Partly held by lint:sparse base types + pack-detector:wire-plain.sh where the controls pack is installed; whether a wire structure that is not packed, or a netlink getter, has the right type is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits ovpn-dco 3e9e3ef, fd3dac4; drbd 47916511; linux-apfs-rw a7bfd1c; linux-exfat-oot 01a7b8c; drbd 1dff27a5, 08d8689c, 886336dc; zfs 9f3950433, diffs read -- read 2026-12-23.
 
@@ -78,6 +80,8 @@ ERROR: modpost: GPL-incompatible module gplsym.ko uses GPL-only symbol 'debugfs_
 Failure-mode check, for each call into the kernel: **how is this symbol exported in the target tree, and does the module's licence permit it?**
 
 ## Keep a large structure off the kernel stack [R:a-large-local-does-not-fit-the-kernel-stack]
+
+> Partly held by compiler:Kbuild.checked, -Wframe-larger-than + pack-detector:stack-chain.py depth + pack-detector:stack-chain.py recursion where the controls pack is installed; whether the callers above the module and calls through pointers leave it enough stack is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits lustre 8e9abba63; drbd 5b277b60; lttng-modules 9005f76; wireguard-linux-compat 72d89c6, diffs read -- read 2026-12-23.
 
@@ -439,6 +443,8 @@ The Rust side of a size computed from foreign numbers is `[R:a-returned-length-i
 
 ## Allocate without file-system reclaim under a lock that reclaim can take [R:an-allocation-under-a-reclaim-lock-does-no-reclaim]
 
+> Partly held by type:reclaim_lock.h + lint:reclaim_lock.cocci + pack-test:debug kernel in a VM where the controls pack is installed; whether someone noticed that reclaim takes this lock, in another file is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits zfs 1e9231ada, 0f8a1105e; lustre e6360b7a1, 7ebc1fce1; linux-exfat-oot 3071e02, diffs read -- read 2026-12-23.
 
 When memory is low, `GFP_KERNEL` frees some before it returns: it runs shrinkers and evicts inodes, in your own
@@ -490,7 +496,7 @@ this is `[R:a-module-is-tested-on-a-debug-kernel]`.
 
 ## Test a pointer from a function that returns ERR_PTR with IS_ERR, and read that function's failure convention first [R:an-error-pointer-is-tested-with-is-err]
 
-> Partly held by lint:err_ptr_null_test.cocci + lint:the kernel's eno.cocci where the controls pack is installed; whether a function outside the lists returns ERR_PTR or NULL is held by this instruction alone, and without the pack so is the whole rule.
+> Partly held by lint:err_ptr_null_test.cocci + lint:the kernel's eno.cocci where the controls pack is installed; whether a function outside the lists, or a result kept in a field, is ERR_PTR or NULL is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from include/linux/err.h in Ubuntu linux-headers-6.8.0-155-generic -- read, and its macros copied into a userspace program built with gcc 13.3.0 under WSL and run, 2026-12-21; nothing was loaded; the fixed form of its code sample compiled into a module against Ubuntu linux-headers-6.8.0-155-generic with gcc 13.3.0 and W=1, with no warning, under WSL, 2026-12-21; a duplicate debugfs_create_dir returned 0xffffffffffffffef on a 7.0.14 kernel in a virtual machine, 2026-12-23.
 
@@ -564,6 +570,8 @@ That a tutorial is an inherited claim about the world is `[R:check-the-claim-you
 
 ## Give an ioctl structure one layout, and set compat_ioctl [R:an-ioctl-struct-is-the-same-for-32-bit]
 
+> Partly held by pack-detector:ioctl-layout.sh + lint:compat_ioctl.cocci where the controls pack is installed; whether an old structure is translated rightly, and every answer is written in the size of the caller is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits evdi f4a40e3; ovs 3fbd517ac; zfs f7b939bdb; lttng-modules 4343ec8; cryptodev-linux 3f9fef7, diffs read -- read 2026-12-23.
 
 A 32-bit program has shorter pointers and longs, and on x86 it aligns a `__u64` to four bytes. Its call arrives
@@ -607,6 +615,8 @@ Failure-mode check: **what does `sizeof` say about this structure with `-m32`?**
 Zeroing the structure that goes back is `[R:a-struct-for-user-space-is-zeroed-first]`.
 
 ## Release the lock on every way out of the function [R:every-return-gives-back-the-lock]
+
+> Partly held by compiler:CONTEXT_ANALYSIS, held on every path + lint:smatch inconsistent returns where the controls pack is installed; whether a reference count, or a lock that a called function took, is given back is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Commits zfs e53e60c0b, 436731276; rtw88 a48878b; lustre 4da7aead9; falcosecurity/libs 4596f08f, diffs read; lustre e8361646e, message read -- read 2026-12-23.
 
@@ -745,6 +755,8 @@ The Rust form of this, where `Drop` undoes each step, is `[R:a-handle-closes-its
 
 ## Compare jiffies with time_after, and keep zero out of it [R:jiffies-are-compared-with-time-after]
 
+> Partly held by type:jiffies_stamp.h + lint:jiffies_compare.cocci where the controls pack is installed; whether a time stored in another file, or cut to 32 bits, is compared across the wrap is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits zfs 0b75bdb36; lustre bd1808a3a; ovs 4029c0435; wireguard-linux-compat 66e170c, diffs read -- read 2026-12-23.
 
 The kernel starts `jiffies` five minutes before it wraps as a 32-bit number, so that this mistake shows itself.
@@ -780,7 +792,7 @@ A value that stands for "absent" is `[R:no-sentinel-values]`.
 
 ## Call nothing that may sleep while holding a spinlock, in an interrupt, or inside an RCU read section [R:nothing-sleeps-in-atomic-context]
 
-> Partly held by lint:sleep_in_atomic.cocci + pack-test:debug kernel in a VM where the controls pack is installed; whether a call that sleeps in another function runs on a path no test reached is held by this instruction alone, and without the pack so is the whole rule.
+> Partly held by pack-test:debug kernel in a VM where the controls pack is installed; whether a path that no test reached sleeps under a spinlock or in a timer is held by this instruction alone, and without the pack so is the whole rule.
 
 > Written down from Linux Documentation/kernel-hacking/locking.rst (Unreliable Guide To Locking), at docs.kernel.org; include/linux/kernel.h and lib/Kconfig.debug in Ubuntu linux-headers-6.8.0-155-generic -- read, and the build below run with gcc 13.3.0 under WSL, nothing loaded, 2026-12-21; reproduced on a 7.0.14 debug kernel in a virtual machine, 2026-12-23.
 
@@ -822,4 +834,4 @@ The choice of lock for each context is `[R:a-spinlock-disables-every-context-tha
 
 The kernel that reports this class is `[R:a-module-is-tested-on-a-debug-kernel]`.
 
-<!-- relearn:generated v0.8.1 sha256=4697371402cb2bd657807976bc7ba618d43e2411b25b8428adb26124fc52c0e3 rules=R:a-field-from-the-wire-declares-its-byte-order,R:a-gpl-only-symbol-needs-a-gpl-module,R:a-large-local-does-not-fit-the-kernel-stack,R:a-message-on-a-hot-path-is-rate-limited,R:a-module-is-built-by-its-target-kernels-tree,R:a-module-is-signed-for-the-kernel-that-enforces-it,R:a-module-is-tested-on-a-debug-kernel,R:a-spinlock-disables-every-context-that-takes-it,R:a-struct-for-user-space-is-zeroed-first,R:a-user-pointer-is-copied-once-and-checked,R:an-allocation-from-a-count-uses-the-checked-helpers,R:an-allocation-under-a-reclaim-lock-does-no-reclaim,R:an-error-pointer-is-tested-with-is-err,R:an-in-kernel-api-is-checked-per-release,R:an-ioctl-struct-is-the-same-for-32-bit,R:every-return-gives-back-the-lock,R:exit-waits-for-everything-init-started,R:init-unwinds-in-reverse-what-it-did,R:jiffies-are-compared-with-time-after,R:nothing-sleeps-in-atomic-context -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=ee55120b55d5977a1278ef4f6aa0e7b812a38ee0cb417ce8f69840fc32a815e3 rules=R:a-field-from-the-wire-declares-its-byte-order,R:a-gpl-only-symbol-needs-a-gpl-module,R:a-large-local-does-not-fit-the-kernel-stack,R:a-message-on-a-hot-path-is-rate-limited,R:a-module-is-built-by-its-target-kernels-tree,R:a-module-is-signed-for-the-kernel-that-enforces-it,R:a-module-is-tested-on-a-debug-kernel,R:a-spinlock-disables-every-context-that-takes-it,R:a-struct-for-user-space-is-zeroed-first,R:a-user-pointer-is-copied-once-and-checked,R:an-allocation-from-a-count-uses-the-checked-helpers,R:an-allocation-under-a-reclaim-lock-does-no-reclaim,R:an-error-pointer-is-tested-with-is-err,R:an-in-kernel-api-is-checked-per-release,R:an-ioctl-struct-is-the-same-for-32-bit,R:every-return-gives-back-the-lock,R:exit-waits-for-everything-init-started,R:init-unwinds-in-reverse-what-it-did,R:jiffies-are-compared-with-time-after,R:nothing-sleeps-in-atomic-context -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -15,20 +15,38 @@ R:a-spinlock-disables-every-context-that-takes-it	test	debug kernel in a VM	debu
 R:a-struct-for-user-space-is-zeroed-first	compiler	uapi_record.h	uapi_record.h	PART	structs declared inside its markers; not a field that is never set
 R:a-struct-for-user-space-is-zeroed-first	lint	smatch	analyse.sh	PART	a struct filled in the function that copies it
 R:a-user-pointer-is-copied-once-and-checked	lint	sparse noderef	analyse.sh	PART	pointers that carry __user; a cast through unsigned long removes it
-R:a-user-pointer-is-copied-once-and-checked	lint	user_copy.cocci return	cocci/user_copy.cocci	PART	the count returned directly; not through a variable
+R:a-user-pointer-is-copied-once-and-checked	lint	user_copy.cocci return	cocci/user_copy.cocci	PART	the count returned directly or through a local; not one kept in a field, or assigned inside the test
 R:a-user-pointer-is-copied-once-and-checked	lint	user_copy.cocci ioctl	cocci/user_copy.cocci	PART	an ioctl named in a file_operations of the same file
 R:a-user-pointer-is-copied-once-and-checked	lint	user_copy.cocci twice	cocci/user_copy.cocci	PART	both reads in one function
 R:an-allocation-from-a-count-uses-the-checked-helpers	compiler	alloc_checked.h	alloc_checked.h	PART	a product inside the call; not one computed on a line before, nor a size that was cast
-R:an-allocation-from-a-count-uses-the-checked-helpers	lint	open_multiply.cocci	cocci/open_multiply.cocci	PART	the common allocators by name
+R:an-allocation-from-a-count-uses-the-checked-helpers	lint	open_multiply.cocci	cocci/open_multiply.cocci	PART	the common allocators by name; not a size from a function, nor every constant name
 R:an-allocation-from-a-count-uses-the-checked-helpers	lint	open_multiply.cocci earlier	cocci/open_multiply.cocci	PART	a product assigned in the same function
-R:an-error-pointer-is-tested-with-is-err	lint	err_ptr_null_test.cocci	cocci/err_ptr_null_test.cocci	PART	the functions in its list; add your own
+R:an-error-pointer-is-tested-with-is-err	lint	err_ptr_null_test.cocci	cocci/err_ptr_null_test.cocci	PART	the 849 functions in its list, tested through a local; not a field, a ?: or a function outside the list
 R:an-error-pointer-is-tested-with-is-err	lint	the kernel's eno.cocci	analyse.sh	PART	the allocators it lists, tested with IS_ERR
 R:an-in-kernel-api-is-checked-per-release	test	build-matrix.sh	build-matrix.sh	PART	a changed signature; not a function that kept its signature and changed its meaning
-R:exit-waits-for-everything-init-started	lint	freed_while_running.cocci	cocci/freed_while_running.cocci	PART	a cancel that does not wait, before a free in the same function
-R:exit-waits-for-everything-init-started	lint	freed_while_running.cocci owner	cocci/freed_while_running.cocci	PART	a file_operations without .owner; not a reference held some other way
+R:exit-waits-for-everything-init-started	lint	freed_while_running.cocci	cocci/freed_while_running.cocci	PART	advice, not a gate, and often wrong: one file: a stop that does not wait, or no stop at all; not plain work, nor work queued again after the stop
+R:exit-waits-for-everything-init-started	lint	freed_while_running.cocci owner	cocci/freed_while_running.cocci	PART	advice, not a gate: a file_operations without .owner; not a reference held some other way
 R:exit-waits-for-everything-init-started	detector	module-gate.sh timer	module-gate.sh	PART	that some stop is called; not that it stops the same timer, or in time
 R:exit-waits-for-everything-init-started	detector	module-gate.sh rcu	module-gate.sh	PART	call_rcu without rcu_barrier in the whole module
 R:exit-waits-for-everything-init-started	test	debug kernel in a VM	debug-kernel-gate.sh	PART	only what was still running when the test unloaded it
 R:init-unwinds-in-reverse-what-it-did	test	init_step.h, init-steps.sh	init_step.h	PART	the steps written with INIT_STEP, and what is left where the script looks: /proc and /sys; not leaked memory
-R:nothing-sleeps-in-atomic-context	lint	sleep_in_atomic.cocci	cocci/sleep_in_atomic.cocci	PART	a sleeping call by name, between lock and unlock in one function
+R:nothing-sleeps-in-atomic-context	lint	sleep_in_atomic.cocci	cocci/sleep_in_atomic.cocci	PART	advice, not a gate, and often wrong: one file, by the names of the sleeping calls; not a lock that a caller in another file holds
 R:nothing-sleeps-in-atomic-context	test	debug kernel in a VM	debug-kernel-gate.sh	PART	only the paths that the test ran
+R:a-field-from-the-wire-declares-its-byte-order	lint	sparse base types	analyse.sh	PART	fields declared __le or __be; not a plain u32, which is silent in every tool
+R:a-field-from-the-wire-declares-its-byte-order	detector	wire-plain.sh	wire-plain.sh	PART	structures marked packed; not a wire structure that is not packed, nor a netlink attribute read with the getter of another width
+R:a-large-local-does-not-fit-the-kernel-stack	compiler	Kbuild.checked, -Wframe-larger-than	Kbuild.checked	PART	one frame of the module over 1024 bytes, or an array of run-time length; not many small frames
+R:a-large-local-does-not-fit-the-kernel-stack	detector	stack-chain.py depth	stack-chain.py	PART	direct calls inside the module, as gcc built them; not calls through pointers, the frames of the kernel, or who calls the module
+R:a-large-local-does-not-fit-the-kernel-stack	detector	stack-chain.py recursion	stack-chain.py	PART	a function that reaches itself through direct calls; not through a pointer or a workqueue
+R:an-allocation-under-a-reclaim-lock-does-no-reclaim	type	reclaim_lock.h	reclaim_lock.h	PART	a mutex declared with this type; not a lock that nobody knows reclaim takes, nor an rwsem or a spinlock
+R:an-allocation-under-a-reclaim-lock-does-no-reclaim	lint	reclaim_lock.cocci	cocci/reclaim_lock.cocci	PART	a shrinker or evict_inode, its lock and the allocation in one file; not an allocation in a function that is called under the lock
+R:an-allocation-under-a-reclaim-lock-does-no-reclaim	lint	reclaim_lock.cocci shrinker	cocci/reclaim_lock.cocci	PART	a shrinker that waits for a lock and never reads gfp_mask; not one that reads it and still waits
+R:an-allocation-under-a-reclaim-lock-does-no-reclaim	test	debug kernel in a VM	vm-run.sh debug-kernel-gate.sh	PART	lock orders on the paths that ran, when the module teaches lockdep its lock at start; not a path no test took
+R:an-ioctl-struct-is-the-same-for-32-bit	detector	ioctl-layout.sh	ioctl-layout.sh	PART	every named structure of a header that compiles alone, on x86; not a structure outside the header, nor a write of the wrong size
+R:an-ioctl-struct-is-the-same-for-32-bit	lint	compat_ioctl.cocci	cocci/compat_ioctl.cocci	PART	a file_operations or proc_ops with an ioctl and no compat entry; not whether the compat function translates rightly
+R:every-return-gives-back-the-lock	compiler	CONTEXT_ANALYSIS, held on every path	Kbuild.checked	PART	each path of each function that clang 22 compiles on a 7.0 tree; not older trees, a reference count, or a function marked to return with the lock
+R:every-return-gives-back-the-lock	lint	smatch inconsistent returns	analyse.sh	PART	one function with both kinds of return; not a function that never unlocks
+R:every-return-gives-back-the-lock	lint	the kernel's mini_lock.cocci	analyse.sh	PART	an if with a return between a lock and its unlock; its authors rate it moderate, since some functions return with the lock on purpose
+R:every-return-gives-back-the-lock	test	debug kernel in a VM	vm-run.sh debug-kernel-gate.sh	PART	the error branches that the test takes
+R:jiffies-are-compared-with-time-after	type	jiffies_stamp.h	jiffies_stamp.h	PART	times kept in this type; not a plain unsigned long, nor a time more than half the range ago
+R:jiffies-are-compared-with-time-after	lint	jiffies_compare.cocci	cocci/jiffies_compare.cocci	PART	a comparison in the file that stored the time; not one in another file, nor a stamp cut to 32 bits
+R:jiffies-are-compared-with-time-after	lint	jiffies_compare.cocci zero	cocci/jiffies_compare.cocci	PART	a field set to 0 in a file that never tests it for 0; not a structure that kzalloc left at 0

@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Compare jiffies with time_after, and keep zero out of it [R:jiffies-are-compared-with-time-after]
 
+> Partly held by type:jiffies_stamp.h + lint:jiffies_compare.cocci where the controls pack is installed; whether a time stored in another file, or cut to 32 bits, is compared across the wrap is held by this instruction alone, and without the pack so is the whole rule.
+
 > Written down from Commits zfs 0b75bdb36; lustre bd1808a3a; ovs 4029c0435; wireguard-linux-compat 66e170c, diffs read -- read 2026-12-23.
 
 The kernel starts `jiffies` five minutes before it wraps as a 32-bit number, so that this mistake shows itself.
@@ -39,4 +41,4 @@ Failure-mode check: **what does this comparison say in the first five minutes on
 
 A value that stands for "absent" is `[R:no-sentinel-values]`.
 
-<!-- relearn:generated v0.8.1 sha256=ab72b20705bcf3c29c884e0349251affac5f43a2746b057add22596b13cf1f61 rules=R:jiffies-are-compared-with-time-after -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.8.1 sha256=613f9fb6019e679efc64eeb1efbacf8867324d153999ef31892b0e77451c41e4 rules=R:jiffies-are-compared-with-time-after -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -1,8 +1,9 @@
 #!/bin/bash
 # run.sh   Every case of the Rattle pack. 0 all as named / 1 a disagreement / 2 a tool is missing
-#   RATTLE   a checkout of anthropics/rattle at the commit in tools.txt     BAZEL   bazel of the version it names
+#   RATTLE   the folder rattle/ in a checkout of anthropics/rattle at the commit in tools.txt, with its build/rattle     BAZEL   bazel of the version it names
 #   RATTLE_BAZELRC   optional: options of this machine, such as an output base and a repository cache
-# The first run builds the prover, which takes long; later ones a few minutes. The cases themselves fetch nothing.
+#   ./setup.sh fetches it and warms it:  RATTLE_DIR=... RATTLE_COMPILER=... ./setup.sh; . "$RATTLE_DIR/env"; ./run.sh
+# The first run checks the logic and the library, which takes long; later ones a few minutes. The cases themselves fetch nothing.
 set -u; export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1; cd "$(dirname "$0")" && P=$PWD
 export BAZEL=${BAZEL:-bazel} BAZEL_FLAGS=${BAZEL_FLAGS:---jobs=2}
 for t in python3 git "$BAZEL"; do command -v "$t" >/dev/null || { echo "UNCHECKED: missing $t" >&2; exit 2; }; done
