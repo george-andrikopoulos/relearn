@@ -36,4 +36,4 @@ Failure-mode check: **how many items does this give when the setting is empty?**
 
 Rust's `"".split(',')` gives one empty item too, and `split_whitespace` gives none.
 
-<!-- relearn:generated v0.8.1 sha256=96be71eebbaa81521a2f3775e9eb7750a76e0e73ccc9833776d9b30a8e913ae6 rules=R:an-empty-string-splits-into-one-element -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=96be71eebbaa81521a2f3775e9eb7750a76e0e73ccc9833776d9b30a8e913ae6 rules=R:an-empty-string-splits-into-one-element -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -56,4 +56,4 @@ built by string concatenation with no fields is prose wearing a class name.
 Failure-mode check, at every `catch`: **what will this clause do with a failure I have not
 thought of?** If the answer is "the same thing", the caught type is too wide.
 
-<!-- relearn:generated v0.8.1 sha256=861aa367cce4293c9ef4fa0b173302b2bf2f907dfe97c6a3e493263cb5ee3c40 rules=R:exceptions-name-what-failed -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=861aa367cce4293c9ef4fa0b173302b2bf2f907dfe97c6a3e493263cb5ee3c40 rules=R:exceptions-name-what-failed -- DO NOT EDIT; regenerate with `relearn build` -->

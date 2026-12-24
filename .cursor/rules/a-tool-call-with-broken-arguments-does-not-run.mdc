@@ -32,4 +32,4 @@ Failure-mode check: **if the stream stops at the worst character, what does this
 
 The result that the refused call still needs is `[R:a-tool-call-keeps-its-result]`.
 
-<!-- relearn:generated v0.8.1 sha256=d998cbef6cae48194d7bfd070f9afb69dc60a529eb65489ddb698d5705de40f9 rules=R:a-tool-call-with-broken-arguments-does-not-run -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=d998cbef6cae48194d7bfd070f9afb69dc60a529eb65489ddb698d5705de40f9 rules=R:a-tool-call-with-broken-arguments-does-not-run -- DO NOT EDIT; regenerate with `relearn build` -->

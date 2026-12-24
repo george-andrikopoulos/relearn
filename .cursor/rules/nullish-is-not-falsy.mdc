@@ -37,4 +37,4 @@ const retries = opts.retries ?? 3;   // 0 stays 0
 Failure-mode check: **can this value legitimately be 0, "" or false — and if it is, which branch
 runs?**
 
-<!-- relearn:generated v0.8.1 sha256=e9c057b2c9b5fda27dad1245c8c126dd7e8346f90c3ec29d2aefcf249c382e9e rules=R:nullish-is-not-falsy -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=e9c057b2c9b5fda27dad1245c8c126dd7e8346f90c3ec29d2aefcf249c382e9e rules=R:nullish-is-not-falsy -- DO NOT EDIT; regenerate with `relearn build` -->

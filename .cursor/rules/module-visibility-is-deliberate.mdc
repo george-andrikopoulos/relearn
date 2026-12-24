@@ -42,4 +42,4 @@ that?**
 item. The two are separable: a private field on a `pub` type leaks structure, and a `pub(crate)`
 type with public fields leaks none. Satisfying either says nothing about the other.
 
-<!-- relearn:generated v0.8.1 sha256=edcccb78c48decdfc5feb615fd42ccbd225aa886688b3c0d7e4c211c81d23355 rules=R:module-visibility-is-deliberate -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=edcccb78c48decdfc5feb615fd42ccbd225aa886688b3c0d7e4c211c81d23355 rules=R:module-visibility-is-deliberate -- DO NOT EDIT; regenerate with `relearn build` -->

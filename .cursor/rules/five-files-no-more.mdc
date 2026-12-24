@@ -32,4 +32,4 @@ A project keeps exactly five standing documents, each with one job:
 Failure-mode check: **does this new knowledge fit into one of the five, or into a domain rule,
 before it gets a file of its own?**
 
-<!-- relearn:generated v0.8.1 sha256=0fb84710fe6c2bae6ce376e0eeb57de2c1a8820447b36023199839337e73947c rules=R:five-files-no-more -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=0fb84710fe6c2bae6ce376e0eeb57de2c1a8820447b36023199839337e73947c rules=R:five-files-no-more -- DO NOT EDIT; regenerate with `relearn build` -->

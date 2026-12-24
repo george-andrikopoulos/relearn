@@ -45,4 +45,4 @@ Three disciplines, in order of preference:
 Failure-mode check, for every value that crosses a function boundary or is "copied": **if
 someone mutates an inner object through either name, who else sees the change?**
 
-<!-- relearn:generated v0.8.1 sha256=6898ba5d05e2b07dd3132ca845e5304c59650e396e4344171b009aab92cce0fd rules=R:a-copy-is-one-level-deep -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=6898ba5d05e2b07dd3132ca845e5304c59650e396e4344171b009aab92cce0fd rules=R:a-copy-is-one-level-deep -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -39,4 +39,4 @@ Python's shared default value is `[R:a-default-argument-is-evaluated-once]`. How
 `[R:a-copy-is-one-level-deep]`. The same from the owner's side, in Java, is
 `[R:no-reference-to-internals-escapes]`.
 
-<!-- relearn:generated v0.8.1 sha256=1796fcbd4211cc8268abbb9251409b9514621bd429fd53d205658761dd4d93b1 rules=R:an-argument-is-read-not-edited -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=1796fcbd4211cc8268abbb9251409b9514621bd429fd53d205658761dd4d93b1 rules=R:an-argument-is-read-not-edited -- DO NOT EDIT; regenerate with `relearn build` -->

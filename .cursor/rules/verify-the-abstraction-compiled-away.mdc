@@ -51,4 +51,4 @@ this cost is absent?**
 `[R:verify-through-production-path]` applied to code generation: a claim measured on a build the
 user never runs is evidence about that build alone.
 
-<!-- relearn:generated v0.8.1 sha256=c7c44656ce305bfb2d432be61595ba516da1f97276c4072b0d46d4376bedafbf rules=R:verify-the-abstraction-compiled-away -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=c7c44656ce305bfb2d432be61595ba516da1f97276c4072b0d46d4376bedafbf rules=R:verify-the-abstraction-compiled-away -- DO NOT EDIT; regenerate with `relearn build` -->

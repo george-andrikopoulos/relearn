@@ -99,4 +99,4 @@ fi
 echo "FAIL: $failed of $total load-log case(s)"
 exit 1
 
-# <!-- relearn:generated v0.8.1 sha256=c617e2964f7ce67eb607700a5626d133c94fd342b51fde62047d5a7ee30c0e57 rules= -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.9.0 sha256=c617e2964f7ce67eb607700a5626d133c94fd342b51fde62047d5a7ee30c0e57 rules= -- DO NOT EDIT; regenerate with `relearn build` -->

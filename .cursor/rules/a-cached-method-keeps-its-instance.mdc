@@ -37,4 +37,4 @@ class Report:
 
 Failure-mode check: **when the last user of this object lets it go, what still holds it?**
 
-<!-- relearn:generated v0.8.1 sha256=232a1d69febbb9e7f6f6c1979dac02cdb9c551fcffadc46b466cf55179d82278 rules=R:a-cached-method-keeps-its-instance -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=232a1d69febbb9e7f6f6c1979dac02cdb9c551fcffadc46b466cf55179d82278 rules=R:a-cached-method-keeps-its-instance -- DO NOT EDIT; regenerate with `relearn build` -->

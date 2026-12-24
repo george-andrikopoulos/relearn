@@ -30,4 +30,4 @@ ON CONFLICT (key) DO UPDATE SET value = excluded.value;
 
 Failure-mode check: **what happens to the columns and the child rows that this statement does not mention?**
 
-<!-- relearn:generated v0.8.1 sha256=48069043fef64cbc16d8e1c8d31d532df77638f1732db5da54b70144fb6debe7 rules=R:replace-is-a-delete -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=48069043fef64cbc16d8e1c8d31d532df77638f1732db5da54b70144fb6debe7 rules=R:replace-is-a-delete -- DO NOT EDIT; regenerate with `relearn build` -->

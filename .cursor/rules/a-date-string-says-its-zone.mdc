@@ -39,4 +39,4 @@ Displayed in New York, the first is 11 December.
 Failure-mode check, for every date: **is this an instant or a calendar date, and in which zone
 will this line interpret it?**
 
-<!-- relearn:generated v0.8.1 sha256=34420cc34d2b3df3cd484ef077da33db1c41ae1aaf89cf392d251a9a3be85d5e rules=R:a-date-string-says-its-zone -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=34420cc34d2b3df3cd484ef077da33db1c41ae1aaf89cf392d251a9a3be85d5e rules=R:a-date-string-says-its-zone -- DO NOT EDIT; regenerate with `relearn build` -->

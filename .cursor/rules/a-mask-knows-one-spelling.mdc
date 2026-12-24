@@ -34,4 +34,4 @@ re.sub("abc|abcdef", "***", "abcdef")    # ***def, when both are secrets
 
 Failure-mode check: **after JSON, a URL and a line break, is it still the text that I search for?**
 
-<!-- relearn:generated v0.8.1 sha256=6c0b8ab37b2f0e27dac6a2b052a46a8564972ad7cd3b26fa59fa3dd5b1a8db38 rules=R:a-mask-knows-one-spelling -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=6c0b8ab37b2f0e27dac6a2b052a46a8564972ad7cd3b26fa59fa3dd5b1a8db38 rules=R:a-mask-knows-one-spelling -- DO NOT EDIT; regenerate with `relearn build` -->

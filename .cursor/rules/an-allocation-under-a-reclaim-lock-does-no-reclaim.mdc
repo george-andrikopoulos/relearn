@@ -57,4 +57,4 @@ Failure-mode check: **if this allocation had to free memory first, which locks w
 Allocating where sleep is not allowed at all is `[R:nothing-sleeps-in-atomic-context]`. The kernel that reports
 this is `[R:a-module-is-tested-on-a-debug-kernel]`.
 
-<!-- relearn:generated v0.8.1 sha256=2080b7c0ad6d5044f38f034872117c5a05aefa4b28d9c64bac8d4c5183678132 rules=R:an-allocation-under-a-reclaim-lock-does-no-reclaim -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=2080b7c0ad6d5044f38f034872117c5a05aefa4b28d9c64bac8d4c5183678132 rules=R:an-allocation-under-a-reclaim-lock-does-no-reclaim -- DO NOT EDIT; regenerate with `relearn build` -->

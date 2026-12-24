@@ -38,4 +38,4 @@ or token (`[R:a-token-is-verified-not-decoded]`). A handler that leaves it out h
 Failure-mode check, for each route: **if I delete the authentication middleware, does this still
 compile and answer?**
 
-<!-- relearn:generated v0.8.1 sha256=49c87369e416cae46b23b3ce7d08faf3cb8a8bd893d42504efd3c17a955b9d6e rules=R:a-signed-in-user-is-a-type -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=49c87369e416cae46b23b3ce7d08faf3cb8a8bd893d42504efd3c17a955b9d6e rules=R:a-signed-in-user-is-a-type -- DO NOT EDIT; regenerate with `relearn build` -->

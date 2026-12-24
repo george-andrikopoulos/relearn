@@ -28,4 +28,4 @@ After:  At least two reviewers.
 
 Failure-mode check: **after one reading, can the reader say what to do, and not only what to avoid?**
 
-<!-- relearn:generated v0.8.1 sha256=5f274740e29b32d26c9051a372bbc294f0177c04cc245142c7a063d4b20fa6f1 rules=R:say-what-to-do -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=5f274740e29b32d26c9051a372bbc294f0177c04cc245142c7a063d4b20fa6f1 rules=R:say-what-to-do -- DO NOT EDIT; regenerate with `relearn build` -->

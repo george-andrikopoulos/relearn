@@ -33,4 +33,4 @@ unsafe { buffer.set_len(written) };
 Failure-mode check, for each `set_len` and `assume_init`: **which line wrote the last byte, and what if it
 wrote fewer?**
 
-<!-- relearn:generated v0.8.1 sha256=5c247932148aaae28dab582bdea1cb02fdf7a6747996d1ca974ac6dbc9e3192e rules=R:memory-is-written-before-it-is-read -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=5c247932148aaae28dab582bdea1cb02fdf7a6747996d1ca974ac6dbc9e3192e rules=R:memory-is-written-before-it-is-read -- DO NOT EDIT; regenerate with `relearn build` -->

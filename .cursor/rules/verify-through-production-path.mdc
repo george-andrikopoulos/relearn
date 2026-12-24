@@ -27,4 +27,4 @@ Production:  run.sh -> ALLOWED_CIDRS -> allowlist     not JSON: disabled, fails 
 
 Failure-mode check: **which line of production wiring did my check not execute?**
 
-<!-- relearn:generated v0.8.1 sha256=cae6aa9a4d58b53be62d14e13f0bb82461f39b678d6d2b48c067e9afcd8739a3 rules=R:verify-through-production-path -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=cae6aa9a4d58b53be62d14e13f0bb82461f39b678d6d2b48c067e9afcd8739a3 rules=R:verify-through-production-path -- DO NOT EDIT; regenerate with `relearn build` -->

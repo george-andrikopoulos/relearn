@@ -36,4 +36,4 @@ Failure-mode check: **how long is this list for the largest customer, and what i
 
 Binding itself is `[R:a-value-is-bound-never-spliced]`.
 
-<!-- relearn:generated v0.8.1 sha256=094f3c095640c8d6006c5997a7f6bbbcfa0f67f04974da41f856cee06140c3d4 rules=R:a-statement-has-a-limit-on-its-parameters -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=094f3c095640c8d6006c5997a7f6bbbcfa0f67f04974da41f856cee06140c3d4 rules=R:a-statement-has-a-limit-on-its-parameters -- DO NOT EDIT; regenerate with `relearn build` -->

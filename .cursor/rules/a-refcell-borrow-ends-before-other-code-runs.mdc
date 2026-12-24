@@ -43,4 +43,4 @@ Failure-mode check, for each `borrow`: **which code that I did not write runs be
 
 With threads the same shape is a deadlock and not a panic: `[R:a-lock-is-hidden-behind-sync-methods]`.
 
-<!-- relearn:generated v0.8.1 sha256=96fc5a115fd0ac7a95fee71ed39bc9d7f1b19e5c1d724b6d26cabba95461b6fe rules=R:a-refcell-borrow-ends-before-other-code-runs -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=96fc5a115fd0ac7a95fee71ed39bc9d7f1b19e5c1d724b6d26cabba95461b6fe rules=R:a-refcell-borrow-ends-before-other-code-runs -- DO NOT EDIT; regenerate with `relearn build` -->

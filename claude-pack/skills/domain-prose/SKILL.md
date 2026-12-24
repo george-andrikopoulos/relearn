@@ -168,4 +168,4 @@ After:  Before you deploy, decide the retry budget.
 
 Failure-mode check: **who does what in this sentence, and are they its subject and its verb?**
 
-<!-- relearn:generated v0.8.1 sha256=bcdb27c35e5e007abb8e9d59bcc850d8a1a808f2d8194e241c08da41bc4f9d78 rules=R:a-condition-comes-before-its-instruction,R:a-requirement-says-must,R:an-example-carries-the-claim,R:one-idea-per-sentence,R:say-what-to-do,R:the-action-comes-before-the-reason,R:the-verb-names-the-action -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=bcdb27c35e5e007abb8e9d59bcc850d8a1a808f2d8194e241c08da41bc4f9d78 rules=R:a-condition-comes-before-its-instruction,R:a-requirement-says-must,R:an-example-carries-the-claim,R:one-idea-per-sentence,R:say-what-to-do,R:the-action-comes-before-the-reason,R:the-verb-names-the-action -- DO NOT EDIT; regenerate with `relearn build` -->

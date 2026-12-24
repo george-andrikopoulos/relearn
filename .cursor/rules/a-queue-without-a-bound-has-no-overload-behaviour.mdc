@@ -57,4 +57,4 @@ Failure-mode check: **if consumption falls behind production for ten seconds, wh
 do and who finds out?** If the answer is "it grows" and "nobody", there is no overload behaviour
 here, only an overload symptom waiting.
 
-<!-- relearn:generated v0.8.1 sha256=b6175eeb436594391757d18b99addfecf34b8abfd26a30e0a4d412444de5078d rules=R:a-queue-without-a-bound-has-no-overload-behaviour -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=b6175eeb436594391757d18b99addfecf34b8abfd26a30e0a4d412444de5078d rules=R:a-queue-without-a-bound-has-no-overload-behaviour -- DO NOT EDIT; regenerate with `relearn build` -->

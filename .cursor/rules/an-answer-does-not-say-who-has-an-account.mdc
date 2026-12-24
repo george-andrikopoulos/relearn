@@ -39,4 +39,4 @@ Failure-mode check: **can I tell the two cases apart with a stopwatch?**
 The error text is `[R:an-error-answer-hides-the-cause]`. The comparison is
 `[R:a-secret-is-compared-in-constant-time]`.
 
-<!-- relearn:generated v0.8.1 sha256=2bdea8b2bce1bc443098be113c80518fab3a22b3ff02b1253bf870f385270044 rules=R:an-answer-does-not-say-who-has-an-account -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=2bdea8b2bce1bc443098be113c80518fab3a22b3ff02b1253bf870f385270044 rules=R:an-answer-does-not-say-who-has-an-account -- DO NOT EDIT; regenerate with `relearn build` -->

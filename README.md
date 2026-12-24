@@ -82,7 +82,7 @@ From then on, every project you open has the whole library within reach. A proje
 To use relearn as a Rust library, without the command line:
 
 ```toml
-relearn = { git = "https://github.com/george-andrikopoulos/relearn", tag = "v0.8.1", default-features = false }
+relearn = { git = "https://github.com/george-andrikopoulos/relearn", tag = "v0.9.0", default-features = false }
 ```
 
 ## When the model gets it wrong

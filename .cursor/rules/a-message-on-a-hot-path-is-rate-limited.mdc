@@ -42,4 +42,4 @@ Failure-mode check, for each message: **if the condition that prints this held o
 
 The userspace form of a log write on a bounded path is `[R:no-syscall-on-a-bounded-path]`.
 
-<!-- relearn:generated v0.8.1 sha256=c63704aa84c91f0a94b6a6cd3f214b48f6e267d2884d7f63d81bd1784636b77c rules=R:a-message-on-a-hot-path-is-rate-limited -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=c63704aa84c91f0a94b6a6cd3f214b48f6e267d2884d7f63d81bd1784636b77c rules=R:a-message-on-a-hot-path-is-rate-limited -- DO NOT EDIT; regenerate with `relearn build` -->

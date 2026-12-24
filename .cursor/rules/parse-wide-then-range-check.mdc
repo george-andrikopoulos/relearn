@@ -27,4 +27,4 @@ u16::try_from(wide).ok().filter(|&p| p != 0).map(Port).ok_or(E::OutOfRange)
 
 Failure-mode check: **can a value just past the range reach the out-of-range variant?**
 
-<!-- relearn:generated v0.8.1 sha256=87b8615d0267e9ddc0734b5ff390443d280f75d074e0474490748b7c104283e1 rules=R:parse-wide-then-range-check -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=87b8615d0267e9ddc0734b5ff390443d280f75d074e0474490748b7c104283e1 rules=R:parse-wide-then-range-check -- DO NOT EDIT; regenerate with `relearn build` -->

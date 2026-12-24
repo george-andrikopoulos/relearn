@@ -49,4 +49,4 @@ Failure-mode check: **does this check appear in its own corpus, and what does it
 tree?** For a process matcher, the clean tree is the moment before anything else is running. If
 the output is not empty, the check found itself. It does not yet work, however correct its logic.
 
-<!-- relearn:generated v0.8.1 sha256=9ba3c55a6c2e137a69dbff7b967b6f965638fdd2306cc1e36cfaf46277909218 rules=R:detector-excludes-own-definitions -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=9ba3c55a6c2e137a69dbff7b967b6f965638fdd2306cc1e36cfaf46277909218 rules=R:detector-excludes-own-definitions -- DO NOT EDIT; regenerate with `relearn build` -->

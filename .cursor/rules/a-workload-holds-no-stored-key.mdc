@@ -39,4 +39,4 @@ not un-leak it.
 Failure-mode check: **if this workload's whole configuration were published tomorrow, what in it
 would still authenticate?**
 
-<!-- relearn:generated v0.8.1 sha256=3aabeac85638b8d75ed658225bba46bdb5ab900313f64edd96e91ad26d51c2bf rules=R:a-workload-holds-no-stored-key -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=3aabeac85638b8d75ed658225bba46bdb5ab900313f64edd96e91ad26d51c2bf rules=R:a-workload-holds-no-stored-key -- DO NOT EDIT; regenerate with `relearn build` -->

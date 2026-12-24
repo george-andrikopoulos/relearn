@@ -43,4 +43,4 @@ do I open?**
 One account for each person is `[R:a-principal-is-one-human-or-one-workload]`. The token itself is
 `[R:a-token-is-verified-not-decoded]`.
 
-<!-- relearn:generated v0.8.1 sha256=c3eefcca4df9c83671ba5c73acd3a4f940a9c0020060951c55aa51a4cf9de49d rules=R:an-email-address-is-not-an-identity -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=c3eefcca4df9c83671ba5c73acd3a4f940a9c0020060951c55aa51a4cf9de49d rules=R:an-email-address-is-not-an-identity -- DO NOT EDIT; regenerate with `relearn build` -->

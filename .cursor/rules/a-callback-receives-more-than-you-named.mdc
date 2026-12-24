@@ -31,4 +31,4 @@ A method passed the same way loses its object as well (`[R:a-method-passed-is-un
 Failure-mode check, for each function passed by name: **what does the caller send as the second and
 third argument, and what would mine do with them?**
 
-<!-- relearn:generated v0.8.1 sha256=8cbdc8a40e9c4d371d7bd7c7c386c39555590ab6e038aa3f20d464058b925590 rules=R:a-callback-receives-more-than-you-named -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=8cbdc8a40e9c4d371d7bd7c7c386c39555590ab6e038aa3f20d464058b925590 rules=R:a-callback-receives-more-than-you-named -- DO NOT EDIT; regenerate with `relearn build` -->

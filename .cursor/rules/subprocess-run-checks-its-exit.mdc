@@ -47,4 +47,4 @@ are not literals, so it marks a place to read, not a mistake.
 Failure-mode check, for every external command: **if this exits non-zero, which line notices —
 and what does a filename with a space do to it?**
 
-<!-- relearn:generated v0.8.1 sha256=241cc80c483bd868b2fd884c3aed13f4bb677519cdbd5acfdedc6e21752a5287 rules=R:subprocess-run-checks-its-exit -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=241cc80c483bd868b2fd884c3aed13f4bb677519cdbd5acfdedc6e21752a5287 rules=R:subprocess-run-checks-its-exit -- DO NOT EDIT; regenerate with `relearn build` -->

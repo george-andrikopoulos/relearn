@@ -36,4 +36,4 @@ Failure-mode check: **if the server sends a login page with this name, what does
 
 The status lost in the pipe is `[R:a-pipeline-reports-its-last-command]`.
 
-<!-- relearn:generated v0.8.1 sha256=37bcc36d7ecd4d74681a267bf25b5594a1783c3bb1f88c68f0ea49bcb07b1b6f rules=R:curl-calls-an-error-page-a-success -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=37bcc36d7ecd4d74681a267bf25b5594a1783c3bb1f88c68f0ea49bcb07b1b6f rules=R:curl-calls-an-error-page-a-success -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -50,4 +50,4 @@ Why a green test does not settle this is `[R:verify-ordering-on-the-weakest-targ
 `[R:transient-state-is-not-a-terminal-state]`. The same lost wakeup under a lock is
 `[R:a-wakeup-finds-only-those-who-sleep]`.
 
-<!-- relearn:generated v0.8.1 sha256=551790781bb4de2dc9a3f034ffbe897c329dbe1262db0df16d8d76aed124e493 rules=R:a-sleeper-looks-again-after-it-says-it-sleeps -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=551790781bb4de2dc9a3f034ffbe897c329dbe1262db0df16d8d76aed124e493 rules=R:a-sleeper-looks-again-after-it-says-it-sleeps -- DO NOT EDIT; regenerate with `relearn build` -->

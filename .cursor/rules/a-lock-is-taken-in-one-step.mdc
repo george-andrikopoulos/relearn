@@ -38,4 +38,4 @@ trap 'rmdir -- "$lock"' EXIT
 
 Failure-mode check: **if cron starts this twice in one second, what do the two runs share?**
 
-<!-- relearn:generated v0.8.1 sha256=acefda3d917d0babe31c5b28cdf90ad0931e4bbfb8d917a842ba0b745583eea2 rules=R:a-lock-is-taken-in-one-step -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=acefda3d917d0babe31c5b28cdf90ad0931e4bbfb8d917a842ba0b745583eea2 rules=R:a-lock-is-taken-in-one-step -- DO NOT EDIT; regenerate with `relearn build` -->

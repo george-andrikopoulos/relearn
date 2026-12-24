@@ -53,4 +53,4 @@ collision="$(printf '%s' "$siblings" | sed -n "${at%%:*}p")" || fail "sed could 
 } >&2
 exit 2
 
-# <!-- relearn:generated v0.8.1 sha256=603c6687cc683c7ba4fb605b3664505089d2151f7985dd9b9a23a0c864f9c7bc rules=R:case-collision -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.9.0 sha256=603c6687cc683c7ba4fb605b3664505089d2151f7985dd9b9a23a0c864f9c7bc rules=R:case-collision -- DO NOT EDIT; regenerate with `relearn build` -->

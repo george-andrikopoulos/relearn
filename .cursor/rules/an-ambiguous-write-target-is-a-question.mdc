@@ -41,4 +41,4 @@ is the question to ask.
 Neighbour, deliberately separate: `[R:no-silent-spend]` is deciding for the user what a task is
 worth; this rule is deciding for them what a task is *about*.
 
-<!-- relearn:generated v0.8.1 sha256=d6ad442ca47707578b124bb4023972b40d22e1f6e2e5f7582307c6bd115e0d9d rules=R:an-ambiguous-write-target-is-a-question -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=d6ad442ca47707578b124bb4023972b40d22e1f6e2e5f7582307c6bd115e0d9d rules=R:an-ambiguous-write-target-is-a-question -- DO NOT EDIT; regenerate with `relearn build` -->

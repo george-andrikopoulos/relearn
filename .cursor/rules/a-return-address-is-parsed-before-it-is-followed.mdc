@@ -43,4 +43,4 @@ Failure-mode check: **if `next` is a slash, a backslash and another host, where 
 The exact match that OAuth needs is `[R:an-oauth-client-uses-pkce-and-exact-redirects]`. The address in
 `Host` is `[R:a-forwarded-address-is-a-claim]`.
 
-<!-- relearn:generated v0.8.1 sha256=f6c29eb49a769c477dc9074d6178785876397d7626e1f3c8ebaa9cead01593f9 rules=R:a-return-address-is-parsed-before-it-is-followed -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=f6c29eb49a769c477dc9074d6178785876397d7626e1f3c8ebaa9cead01593f9 rules=R:a-return-address-is-parsed-before-it-is-followed -- DO NOT EDIT; regenerate with `relearn build` -->

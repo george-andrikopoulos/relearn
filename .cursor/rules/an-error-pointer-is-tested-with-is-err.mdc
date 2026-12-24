@@ -42,4 +42,4 @@ Failure-mode check, for each returned pointer: **what does this function return 
 
 An error pointer is a sentinel the kernel API imposes on C: the general case is `[R:no-sentinel-values]`.
 
-<!-- relearn:generated v0.8.1 sha256=6f9d7304c8b06a6740408c91dc749be5f0caf49d53849f09a5cacbabc01ad04a rules=R:an-error-pointer-is-tested-with-is-err -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=6f9d7304c8b06a6740408c91dc749be5f0caf49d53849f09a5cacbabc01ad04a rules=R:an-error-pointer-is-tested-with-is-err -- DO NOT EDIT; regenerate with `relearn build` -->

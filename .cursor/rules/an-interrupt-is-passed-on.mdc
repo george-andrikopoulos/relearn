@@ -49,4 +49,4 @@ Error Prone's `InterruptedExceptionSwallowed` finds the wide catch and says noth
 and Python cousins are `[R:a-dropped-future-stops-at-its-await]` and
 `[R:a-cancelled-await-leaves-shared-state-whole]`.
 
-<!-- relearn:generated v0.8.1 sha256=596f3e1ba7d9ad1d39a5fb1ef1c49eb242e7731ce07279197665e52500cd23d0 rules=R:an-interrupt-is-passed-on -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=596f3e1ba7d9ad1d39a5fb1ef1c49eb242e7731ce07279197665e52500cd23d0 rules=R:an-interrupt-is-passed-on -- DO NOT EDIT; regenerate with `relearn build` -->

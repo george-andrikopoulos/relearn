@@ -29,4 +29,4 @@ After:  A correct check that changes nothing is read once, then ignored. Meanwhi
 
 Failure-mode check: **how many things does this sentence ask the reader to hold at once?**
 
-<!-- relearn:generated v0.8.1 sha256=57d436e47d22e5b99c382edaa58eb957f404fc4d910ce2f56774fb6778dbe38e rules=R:one-idea-per-sentence -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=57d436e47d22e5b99c382edaa58eb957f404fc4d910ce2f56774fb6778dbe38e rules=R:one-idea-per-sentence -- DO NOT EDIT; regenerate with `relearn build` -->

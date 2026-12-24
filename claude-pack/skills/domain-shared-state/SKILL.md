@@ -295,4 +295,4 @@ no lock and waits for nothing?**
 Local forms: `[R:shared-state-is-locked-or-owned]` (Go), `[R:a-lock-is-hidden-behind-sync-methods]`
 (tokio), `[R:never-block-on-a-rust-lock-while-attached]` (pyo3).
 
-<!-- relearn:generated v0.8.1 sha256=7929d00aae5e48af7ea6adc5a2b604452c2461f5550472456cc4ceaf0f92050b rules=R:a-check-before-the-lock-is-made-again-inside,R:a-file-is-on-disk-before-its-name-points-to-it,R:a-rename-stays-on-one-file-system,R:a-state-is-recorded-before-it-is-announced,R:a-wakeup-finds-only-those-who-sleep,R:a-worker-that-stops-tells-its-waiters,R:an-argument-is-read-not-edited,R:only-your-own-code-runs-under-a-lock -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=7929d00aae5e48af7ea6adc5a2b604452c2461f5550472456cc4ceaf0f92050b rules=R:a-check-before-the-lock-is-made-again-inside,R:a-file-is-on-disk-before-its-name-points-to-it,R:a-rename-stays-on-one-file-system,R:a-state-is-recorded-before-it-is-announced,R:a-wakeup-finds-only-those-who-sleep,R:a-worker-that-stops-tells-its-waiters,R:an-argument-is-read-not-edited,R:only-your-own-code-runs-under-a-lock -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -45,4 +45,4 @@ Failure-mode check: **for each return in this function, which line gave back the
 
 Undoing the steps of `init` is `[R:init-unwinds-in-reverse-what-it-did]`.
 
-<!-- relearn:generated v0.8.1 sha256=3d4f1027d0de3b80b1fba04f927d12e974078185cf3de80be9f25d39508486cb rules=R:every-return-gives-back-the-lock -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=3d4f1027d0de3b80b1fba04f927d12e974078185cf3de80be9f25d39508486cb rules=R:every-return-gives-back-the-lock -- DO NOT EDIT; regenerate with `relearn build` -->

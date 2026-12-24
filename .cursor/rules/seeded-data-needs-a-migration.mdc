@@ -30,4 +30,4 @@ created after it ships", the migration is missing and the suite will not tell yo
 `SEEDED_CATALOGUE_ROWS` fails the moment the row count moves without a version to carry it. That check
 exists because the prose version of this rule did not hold.
 
-<!-- relearn:generated v0.8.1 sha256=342b79d51c64550ea584baaa035c6bb02d3fbd761b90febd187d518d8b3787ec rules=R:seeded-data-needs-a-migration -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=342b79d51c64550ea584baaa035c6bb02d3fbd761b90febd187d518d8b3787ec rules=R:seeded-data-needs-a-migration -- DO NOT EDIT; regenerate with `relearn build` -->

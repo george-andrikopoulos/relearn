@@ -38,4 +38,4 @@ This is `[R:guarantee-needs-a-reader]` for a language whose reader is optional b
 
 Failure-mode check: **if I introduce a type error now, which command in the gate fails?**
 
-<!-- relearn:generated v0.8.1 sha256=27fe70fd14d4d3d3aab1e8b3062d9f67948e10bbf39de51e40128505f97c9f8d rules=R:a-bundler-strips-types-it-never-checks -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=27fe70fd14d4d3d3aab1e8b3062d9f67948e10bbf39de51e40128505f97c9f8d rules=R:a-bundler-strips-types-it-never-checks -- DO NOT EDIT; regenerate with `relearn build` -->

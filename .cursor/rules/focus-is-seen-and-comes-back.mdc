@@ -31,4 +31,4 @@ alwaysApply: false
 
 Failure-mode check: **press Tab from top to bottom. Is it clear at every moment where you are?**
 
-<!-- relearn:generated v0.8.1 sha256=3b33bedcc8e4dbc10557db7747b4499277652402df2b6e5cefb09e0aadb18c3d rules=R:focus-is-seen-and-comes-back -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=3b33bedcc8e4dbc10557db7747b4499277652402df2b6e5cefb09e0aadb18c3d rules=R:focus-is-seen-and-comes-back -- DO NOT EDIT; regenerate with `relearn build` -->

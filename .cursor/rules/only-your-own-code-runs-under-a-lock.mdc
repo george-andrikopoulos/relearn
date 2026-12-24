@@ -35,4 +35,4 @@ no lock and waits for nothing?**
 Local forms: `[R:shared-state-is-locked-or-owned]` (Go), `[R:a-lock-is-hidden-behind-sync-methods]`
 (tokio), `[R:never-block-on-a-rust-lock-while-attached]` (pyo3).
 
-<!-- relearn:generated v0.8.1 sha256=ca80c9748524512ca5768998464d1452b43b7ec105267f765284aa182c803706 rules=R:only-your-own-code-runs-under-a-lock -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=ca80c9748524512ca5768998464d1452b43b7ec105267f765284aa182c803706 rules=R:only-your-own-code-runs-under-a-lock -- DO NOT EDIT; regenerate with `relearn build` -->

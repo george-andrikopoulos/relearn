@@ -38,4 +38,4 @@ Failure-mode check: **if this future is dropped now, who owns the buffer until t
 
 What a dropped future leaves undone in general is `[R:a-dropped-future-stops-at-its-await]`.
 
-<!-- relearn:generated v0.8.1 sha256=3a0a6fd6375d671f5cfe26f9a7b97ba44938b516ca607d99d3cda57e76fde807 rules=R:a-buffer-belongs-to-the-kernel-until-it-completes -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=3a0a6fd6375d671f5cfe26f9a7b97ba44938b516ca607d99d3cda57e76fde807 rules=R:a-buffer-belongs-to-the-kernel-until-it-completes -- DO NOT EDIT; regenerate with `relearn build` -->

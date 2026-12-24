@@ -35,4 +35,4 @@ settings               approval turned off
 
 Failure-mode check: **what does this tool run, before any question, in a folder I cloned a minute ago?**
 
-<!-- relearn:generated v0.8.1 sha256=f5b3bec76f100470720b4598a03f52b657852779bfc31113b0fe572988641ef4 rules=R:a-cloned-folder-is-not-trusted -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=f5b3bec76f100470720b4598a03f52b657852779bfc31113b0fe572988641ef4 rules=R:a-cloned-folder-is-not-trusted -- DO NOT EDIT; regenerate with `relearn build` -->

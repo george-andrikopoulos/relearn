@@ -37,4 +37,4 @@ Failure-mode check: **if the machine slept for an hour before this event, what t
 
 A map or record shared by two programs is `[R:a-bpf-record-is-defined-once]`.
 
-<!-- relearn:generated v0.8.1 sha256=340641933fe81b777cb26062a452a60c0114974ea251350cd50ffe64929431b4 rules=R:a-bpf-timestamp-names-its-clock -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=340641933fe81b777cb26062a452a60c0114974ea251350cd50ffe64929431b4 rules=R:a-bpf-timestamp-names-its-clock -- DO NOT EDIT; regenerate with `relearn build` -->

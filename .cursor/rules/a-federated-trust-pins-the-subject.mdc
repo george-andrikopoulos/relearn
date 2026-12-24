@@ -48,4 +48,4 @@ granted itself whatever that role can reach.
 Failure-mode check: **which other repository, branch or pull request on this issuer could mint a
 token that satisfies this condition?**
 
-<!-- relearn:generated v0.8.1 sha256=93d60c4b8b61a2388d177ff0d400b1d83abb4a1d47a3ae58f5c46e4ed8ce7b0b rules=R:a-federated-trust-pins-the-subject -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=93d60c4b8b61a2388d177ff0d400b1d83abb4a1d47a3ae58f5c46e4ed8ce7b0b rules=R:a-federated-trust-pins-the-subject -- DO NOT EDIT; regenerate with `relearn build` -->

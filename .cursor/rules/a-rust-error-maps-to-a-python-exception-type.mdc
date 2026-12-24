@@ -54,4 +54,4 @@ impl From<ConfigError> for PyErr {
 Failure-mode check: **can a Python caller handle this failure differently from that one
 without reading the message?**
 
-<!-- relearn:generated v0.8.1 sha256=962e4d24a187d7c456e29744a42f84d9e533ce46e9d923d5e734ec6846b95884 rules=R:a-rust-error-maps-to-a-python-exception-type -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=962e4d24a187d7c456e29744a42f84d9e533ce46e9d923d5e734ec6846b95884 rules=R:a-rust-error-maps-to-a-python-exception-type -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -44,4 +44,4 @@ Failure-mode check: **can this object, and each error it raises, come back from 
 
 Python's own exceptions are `[R:an-exception-survives-pickling]`.
 
-<!-- relearn:generated v0.8.1 sha256=b9b4383585b21892e8088e1a1f4370c96187c50eb097f13b44c5874cec3fbcd9 rules=R:a-pyclass-says-how-it-pickles -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=b9b4383585b21892e8088e1a1f4370c96187c50eb097f13b44c5874cec3fbcd9 rules=R:a-pyclass-says-how-it-pickles -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -37,4 +37,4 @@ show.
 Failure-mode check: **if an attacker obtained the authorization code from a log or a redirect, what
 stops them redeeming it?**
 
-<!-- relearn:generated v0.8.1 sha256=9c58a312d2e533753e400e3abdd9dc37db747436885cbf497ccd75908eb9fb96 rules=R:an-oauth-client-uses-pkce-and-exact-redirects -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=9c58a312d2e533753e400e3abdd9dc37db747436885cbf497ccd75908eb9fb96 rules=R:an-oauth-client-uses-pkce-and-exact-redirects -- DO NOT EDIT; regenerate with `relearn build` -->

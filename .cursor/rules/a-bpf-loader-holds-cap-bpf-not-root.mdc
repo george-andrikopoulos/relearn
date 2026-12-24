@@ -40,4 +40,4 @@ Failure-mode check: **if this loader were compromised, what could it read, and o
 The general rule is `[R:a-grant-is-derived-from-use]`. This one names the BPF capabilities it
 derives.
 
-<!-- relearn:generated v0.8.1 sha256=60655c9177386eea321eaa4a838f7e793d1ad2bc627b0f98bb42f79c6872e4b8 rules=R:a-bpf-loader-holds-cap-bpf-not-root -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=60655c9177386eea321eaa4a838f7e793d1ad2bc627b0f98bb42f79c6872e4b8 rules=R:a-bpf-loader-holds-cap-bpf-not-root -- DO NOT EDIT; regenerate with `relearn build` -->

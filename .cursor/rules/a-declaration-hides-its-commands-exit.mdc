@@ -33,4 +33,4 @@ second needs `enable=check-extra-masked-returns`.
 
 Failure-mode check: **if this command printed nothing and failed, what would the variable hold?**
 
-<!-- relearn:generated v0.8.1 sha256=555f4d910dc15fee7dea7e78527cc8e3b03174a273ec50841d2a6c069ebaa23b rules=R:a-declaration-hides-its-commands-exit -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=555f4d910dc15fee7dea7e78527cc8e3b03174a273ec50841d2a6c069ebaa23b rules=R:a-declaration-hides-its-commands-exit -- DO NOT EDIT; regenerate with `relearn build` -->

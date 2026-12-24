@@ -62,4 +62,4 @@ rejected list. This rule is its sibling, not its replacement. That rule requires
 already recognised as a decision to carry its why and its refusals. This one says a dependency
 is such a decision despite arriving as a manifest line, and that choosing to take none is another.
 
-<!-- relearn:generated v0.8.1 sha256=b135993401132ef249e99c530a76a8180cf57a62b05db5040f1a50e802c8a61f rules=R:price-every-dependency -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=b135993401132ef249e99c530a76a8180cf57a62b05db5040f1a50e802c8a61f rules=R:price-every-dependency -- DO NOT EDIT; regenerate with `relearn build` -->

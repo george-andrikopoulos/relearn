@@ -46,4 +46,4 @@ Failure-mode check: **after this error is handled, which name still points at it
 
 Which exceptions to catch is `[R:catch-only-what-you-can-handle]`.
 
-<!-- relearn:generated v0.8.1 sha256=382119770117d3fec0a3a85b22b8c1506cf4f5e5a7626fcfc9bcf7fb7a1b4460 rules=R:a-kept-exception-keeps-its-frames -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=382119770117d3fec0a3a85b22b8c1506cf4f5e5a7626fcfc9bcf7fb7a1b4460 rules=R:a-kept-exception-keeps-its-frames -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -48,4 +48,4 @@ The choice of lock for each context is `[R:a-spinlock-disables-every-context-tha
 
 The kernel that reports this class is `[R:a-module-is-tested-on-a-debug-kernel]`.
 
-<!-- relearn:generated v0.8.1 sha256=cbbd3349e283495a74fceb8b6121db7255ef1ff068da9cd1333ade1c624b56ba rules=R:nothing-sleeps-in-atomic-context -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=cbbd3349e283495a74fceb8b6121db7255ef1ff068da9cd1333ade1c624b56ba rules=R:nothing-sleeps-in-atomic-context -- DO NOT EDIT; regenerate with `relearn build` -->

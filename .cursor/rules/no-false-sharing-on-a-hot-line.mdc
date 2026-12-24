@@ -60,4 +60,4 @@ struct RingPadded { head: Line, tail: Line }               // separated
 Failure-mode check: **which line does each of these hot fields land on, and which cores write
 that line?** If the answer needs a diagram of the struct, draw it. That diagram is the design.
 
-<!-- relearn:generated v0.8.1 sha256=9c5de8b64f72eb9d7a0db6d590e30bce71bf9d702edd2c3d2e791fd9dd4b9011 rules=R:no-false-sharing-on-a-hot-line -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=9c5de8b64f72eb9d7a0db6d590e30bce71bf9d702edd2c3d2e791fd9dd4b9011 rules=R:no-false-sharing-on-a-hot-line -- DO NOT EDIT; regenerate with `relearn build` -->

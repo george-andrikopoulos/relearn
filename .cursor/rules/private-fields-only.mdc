@@ -36,4 +36,4 @@ constructor's check?**
 
 `[R:parse-dont-validate]` is what the constructor does; this rule is what makes it the only door.
 
-<!-- relearn:generated v0.8.1 sha256=17bab53a207b4edbcfdccca06b2174990506f23253131e31eb8e4cd4786a072e rules=R:private-fields-only -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=17bab53a207b4edbcfdccca06b2174990506f23253131e31eb8e4cd4786a072e rules=R:private-fields-only -- DO NOT EDIT; regenerate with `relearn build` -->

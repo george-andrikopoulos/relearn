@@ -46,4 +46,4 @@ open?**
 A lock that a thread waits for is `[R:the-gil-is-not-a-lock]`. An extension module with threads of its own is
 `[R:a-rust-thread-pool-does-not-survive-a-fork]`.
 
-<!-- relearn:generated v0.8.1 sha256=1dcb81b986efca4646088406f1b7ef919a7b0fa19204f052364cdea8ad1f72bb rules=R:a-forked-child-has-locks-and-no-threads -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=1dcb81b986efca4646088406f1b7ef919a7b0fa19204f052364cdea8ad1f72bb rules=R:a-forked-child-has-locks-and-no-threads -- DO NOT EDIT; regenerate with `relearn build` -->

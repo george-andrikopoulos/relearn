@@ -46,4 +46,4 @@ program read whatever sits at the old offset?**
 The user-space side of the same record is `[R:a-bpf-record-is-defined-once]`. Loading on each kernel
 is `[R:a-bpf-program-loads-on-every-kernel-it-ships-to]`.
 
-<!-- relearn:generated v0.8.1 sha256=aac4485b99a8ef6fd881be03ebb757c74321caf0766da212f7901e8eaf6b63c0 rules=R:a-kernel-field-is-read-through-core -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=aac4485b99a8ef6fd881be03ebb757c74321caf0766da212f7901e8eaf6b63c0 rules=R:a-kernel-field-is-read-through-core -- DO NOT EDIT; regenerate with `relearn build` -->

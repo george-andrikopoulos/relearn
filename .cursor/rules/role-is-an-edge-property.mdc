@@ -31,4 +31,4 @@ the diagram is wrong everywhere else.
 Failure-mode check: **if this service gained a second queue, in the other direction, would the role I
 gave it still be true?**
 
-<!-- relearn:generated v0.8.1 sha256=00a9ad02a4294267fa9501beb5f7621953db0b485e021d3e0a3817b91d1734d7 rules=R:role-is-an-edge-property -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=00a9ad02a4294267fa9501beb5f7621953db0b485e021d3e0a3817b91d1734d7 rules=R:role-is-an-edge-property -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -38,4 +38,4 @@ process gains the property.
 Failure-mode check, for every object indexed by a value from outside: **what happens when the
 key is `__proto__`?**
 
-<!-- relearn:generated v0.8.1 sha256=2fe8afccf8190c94c596f5bbe736aa83e80bf03619bb990792b0ae2ef372067f rules=R:a-dictionary-is-a-map -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=2fe8afccf8190c94c596f5bbe736aa83e80bf03619bb990792b0ae2ef372067f rules=R:a-dictionary-is-a-map -- DO NOT EDIT; regenerate with `relearn build` -->

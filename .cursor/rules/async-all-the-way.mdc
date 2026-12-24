@@ -42,4 +42,4 @@ until load removes the hiding place.
 Failure-mode check: **between two awaits in this async code, what can block the thread it runs
 on?**
 
-<!-- relearn:generated v0.8.1 sha256=0db869ddc84df4e279980f6699a48a6a55ae8ed16e4dbf8803d2222efed195b5 rules=R:async-all-the-way -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=0db869ddc84df4e279980f6699a48a6a55ae8ed16e4dbf8803d2222efed195b5 rules=R:async-all-the-way -- DO NOT EDIT; regenerate with `relearn build` -->

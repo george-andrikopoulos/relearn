@@ -26,4 +26,4 @@ Copy `relearn-load-log.sh` into `~/.claude/hooks/relearn/`, then merge the entri
 }
 ```
 
-<!-- relearn:generated v0.8.1 sha256=415747b27d75624de2de6f3130538095b1ecf2b002deddf4d4c7c8d26261e174 rules= -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=415747b27d75624de2de6f3130538095b1ecf2b002deddf4d4c7c8d26261e174 rules= -- DO NOT EDIT; regenerate with `relearn build` -->

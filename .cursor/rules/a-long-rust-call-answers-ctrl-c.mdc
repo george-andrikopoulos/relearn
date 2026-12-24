@@ -43,4 +43,4 @@ Failure-mode check: **if the user presses Ctrl-C one second into this call, when
 
 Letting other threads run is `[R:detach-from-the-interpreter-for-long-rust-work]`.
 
-<!-- relearn:generated v0.8.1 sha256=15cb670d41860b035f8dd4c2c52d7e20de0bd79810876164793595912b057110 rules=R:a-long-rust-call-answers-ctrl-c -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=15cb670d41860b035f8dd4c2c52d7e20de0bd79810876164793595912b057110 rules=R:a-long-rust-call-answers-ctrl-c -- DO NOT EDIT; regenerate with `relearn build` -->

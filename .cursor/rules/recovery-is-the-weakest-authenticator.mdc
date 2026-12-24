@@ -31,4 +31,4 @@ reset is an SMS-protected account with extra steps.
 Failure-mode check: **if I wanted this account and could not phish its key, which path would I try
 next?**
 
-<!-- relearn:generated v0.8.1 sha256=3dd9c7b6dab858250bac320d76ce2e23b68cbb7f32ed2a0703456eee589cef7b rules=R:recovery-is-the-weakest-authenticator -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=3dd9c7b6dab858250bac320d76ce2e23b68cbb7f32ed2a0703456eee589cef7b rules=R:recovery-is-the-weakest-authenticator -- DO NOT EDIT; regenerate with `relearn build` -->

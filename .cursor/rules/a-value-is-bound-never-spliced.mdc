@@ -29,4 +29,4 @@ let sql = format!("SELECT id FROM user ORDER BY {col}, id");         // a name, 
 
 Failure-mode check: **is any part of this statement's text chosen outside this source file?**
 
-<!-- relearn:generated v0.8.1 sha256=79a17613e5088d07134240c924e895ca5a71f342e3fb2a6ff48b91fcfccec7de rules=R:a-value-is-bound-never-spliced -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=79a17613e5088d07134240c924e895ca5a71f342e3fb2a6ff48b91fcfccec7de rules=R:a-value-is-bound-never-spliced -- DO NOT EDIT; regenerate with `relearn build` -->

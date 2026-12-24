@@ -35,4 +35,4 @@ Failure-mode check: **after I cancel this command, what does the process list sh
 
 The limit on time itself is in `[R:subprocess-run-checks-its-exit]`.
 
-<!-- relearn:generated v0.8.1 sha256=c317c4e19142458ad804c74845e102c8e8d2448d464c795531841170e8050139 rules=R:a-stopped-command-takes-its-children -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=c317c4e19142458ad804c74845e102c8e8d2448d464c795531841170e8050139 rules=R:a-stopped-command-takes-its-children -- DO NOT EDIT; regenerate with `relearn build` -->

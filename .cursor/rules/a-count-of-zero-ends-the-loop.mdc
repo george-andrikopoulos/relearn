@@ -41,4 +41,4 @@ again?**
 
 A block that is empty at the end is `[R:the-last-block-can-be-full]`.
 
-<!-- relearn:generated v0.8.1 sha256=17401129e24261820fee3bb25d98febc911637c19a64a0df44cd622e6bbc3d00 rules=R:a-count-of-zero-ends-the-loop -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=17401129e24261820fee3bb25d98febc911637c19a64a0df44cd622e6bbc3d00 rules=R:a-count-of-zero-ends-the-loop -- DO NOT EDIT; regenerate with `relearn build` -->

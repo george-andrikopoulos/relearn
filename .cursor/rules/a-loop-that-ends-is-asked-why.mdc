@@ -45,4 +45,4 @@ Failure-mode check, for each loop over input: **if the source breaks in the midd
 
 A reader cut off by `io.LimitReader` ends with no error at all: `[R:decoded-json-is-not-validated]`.
 
-<!-- relearn:generated v0.8.1 sha256=8d2ae2bdd245b2b9416be74a24c22339d75dfe8df8fe91ceff2fd907ea8a34b8 rules=R:a-loop-that-ends-is-asked-why -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=8d2ae2bdd245b2b9416be74a24c22339d75dfe8df8fe91ceff2fd907ea8a34b8 rules=R:a-loop-that-ends-is-asked-why -- DO NOT EDIT; regenerate with `relearn build` -->

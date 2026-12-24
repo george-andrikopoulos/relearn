@@ -31,4 +31,4 @@ docs/README.md   new: a second file where case matters, the same file where it d
 
 Failure-mode check: **does this folder already hold this name in another case or normalisation?**
 
-<!-- relearn:generated v0.8.1 sha256=5a5bd05750277a616dfdf19cb71f0b2fbfb897e21ab4c4171c485933152a9fb7 rules=R:case-collision -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=5a5bd05750277a616dfdf19cb71f0b2fbfb897e21ab4c4171c485933152a9fb7 rules=R:case-collision -- DO NOT EDIT; regenerate with `relearn build` -->

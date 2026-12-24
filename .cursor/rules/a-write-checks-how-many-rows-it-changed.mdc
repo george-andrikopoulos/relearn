@@ -27,4 +27,4 @@ UPDATE shift SET booked_by = ?1 WHERE id = ?2 AND booked_by IS NULL;   -- 1: you
 
 Failure-mode check: **what does the caller see if this matched no row, and if it matched them all?**
 
-<!-- relearn:generated v0.8.1 sha256=7bbbca72f34a48680ab6f988008490f49b9fff848f0824a007b6576a2862a212 rules=R:a-write-checks-how-many-rows-it-changed -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=7bbbca72f34a48680ab6f988008490f49b9fff848f0824a007b6576a2862a212 rules=R:a-write-checks-how-many-rows-it-changed -- DO NOT EDIT; regenerate with `relearn build` -->

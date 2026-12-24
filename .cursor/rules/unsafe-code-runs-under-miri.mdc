@@ -29,4 +29,4 @@ races and leaks. It sees only what a test executes.
 
 Failure-mode check: **which unsafe block does no Miri test execute?**
 
-<!-- relearn:generated v0.8.1 sha256=8659d7dac095aca453f26eb76baa91bef4b1ba30851f566a04756918eb1b9701 rules=R:unsafe-code-runs-under-miri -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=8659d7dac095aca453f26eb76baa91bef4b1ba30851f566a04756918eb1b9701 rules=R:unsafe-code-runs-under-miri -- DO NOT EDIT; regenerate with `relearn build` -->

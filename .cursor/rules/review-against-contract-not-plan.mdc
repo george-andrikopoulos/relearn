@@ -32,4 +32,4 @@ Failure-mode check, before approving: **what did I compare this against, and cou
 itself be wrong?** If the answer is the plan, the specification or the ticket, the contract has not
 been consulted yet.
 
-<!-- relearn:generated v0.8.1 sha256=b127ba132065ae2e78781d212e357d4f537c1b5e813221eac433434c8dc81bfb rules=R:review-against-contract-not-plan -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=b127ba132065ae2e78781d212e357d4f537c1b5e813221eac433434c8dc81bfb rules=R:review-against-contract-not-plan -- DO NOT EDIT; regenerate with `relearn build` -->

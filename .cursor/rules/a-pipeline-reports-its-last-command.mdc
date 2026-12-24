@@ -33,4 +33,4 @@ if grep -q x <<<"$out"; then ...           # and then the question
 
 Failure-mode check: **if the first command of this pipeline failed, which line would notice?**
 
-<!-- relearn:generated v0.8.1 sha256=34bd5e0ffc9f6d69e6cf9a68f01b65647167891b560a277b0eaa5d12edc97e61 rules=R:a-pipeline-reports-its-last-command -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=34bd5e0ffc9f6d69e6cf9a68f01b65647167891b560a277b0eaa5d12edc97e61 rules=R:a-pipeline-reports-its-last-command -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -35,4 +35,4 @@ Failure-mode check: **who reads this text next, a person or a program?**
 
 The same mistake with character sets is `[R:open-names-its-encoding]`.
 
-<!-- relearn:generated v0.8.1 sha256=1b86e76b27874fa4810932d5bb61ede38eaa612eed164206b1d1ec904a588ab9 rules=R:a-case-change-names-its-locale -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=1b86e76b27874fa4810932d5bb61ede38eaa612eed164206b1d1ec904a588ab9 rules=R:a-case-change-names-its-locale -- DO NOT EDIT; regenerate with `relearn build` -->

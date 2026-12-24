@@ -37,4 +37,4 @@ look in high-contrast mode. `role="button"` brings only the announcement, which 
 
 Failure-mode check: **unplug the mouse. Can everything still be reached, seen and pressed?**
 
-<!-- relearn:generated v0.8.1 sha256=d31a4c6e85089ca6643c97ee2e0bcefd40638fcdf67f08f5abe2d79596d6e8b1 rules=R:a-control-is-a-native-element -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=d31a4c6e85089ca6643c97ee2e0bcefd40638fcdf67f08f5abe2d79596d6e8b1 rules=R:a-control-is-a-native-element -- DO NOT EDIT; regenerate with `relearn build` -->

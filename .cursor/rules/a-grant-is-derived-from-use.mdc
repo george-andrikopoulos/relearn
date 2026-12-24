@@ -35,4 +35,4 @@ of resources, that this principal has a reason to touch -- written down, scoped,
 Failure-mode check: **if this principal's credentials were stolen now, what could the thief do that
 its job never does?**
 
-<!-- relearn:generated v0.8.1 sha256=5122a3901ea01dc1095af4f9afbf9c8279ea1f0926ddf427dd69e04ae58c1031 rules=R:a-grant-is-derived-from-use -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=5122a3901ea01dc1095af4f9afbf9c8279ea1f0926ddf427dd69e04ae58c1031 rules=R:a-grant-is-derived-from-use -- DO NOT EDIT; regenerate with `relearn build` -->

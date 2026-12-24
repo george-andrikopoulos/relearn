@@ -38,4 +38,4 @@ Failure-mode check, for each function that calls itself: **who decides how often
 
 A length from outside is `[R:an-announced-length-is-a-claim]`.
 
-<!-- relearn:generated v0.8.1 sha256=8e022f0621b8c7dcd84259a3593260070a4b3b02bf2bf05400aca2e1b302a5b2 rules=R:nested-input-has-a-depth-limit -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=8e022f0621b8c7dcd84259a3593260070a4b3b02bf2bf05400aca2e1b302a5b2 rules=R:nested-input-has-a-depth-limit -- DO NOT EDIT; regenerate with `relearn build` -->

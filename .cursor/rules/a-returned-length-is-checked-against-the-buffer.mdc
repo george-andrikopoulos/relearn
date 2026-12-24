@@ -40,4 +40,4 @@ loop {
 Failure-mode check, for each returned length: **if this number were the largest possible, what would the
 next line do?**
 
-<!-- relearn:generated v0.8.1 sha256=122cadf3390ce30a29d0c42be66effa33380abcfd8c6ef126186bbbb762e7cdb rules=R:a-returned-length-is-checked-against-the-buffer -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=122cadf3390ce30a29d0c42be66effa33380abcfd8c6ef126186bbbb762e7cdb rules=R:a-returned-length-is-checked-against-the-buffer -- DO NOT EDIT; regenerate with `relearn build` -->

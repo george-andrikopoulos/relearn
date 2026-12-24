@@ -33,4 +33,4 @@ its own goroutine; if nothing in that goroutine recovers, **the process exits**.
 Failure-mode check, for every `panic` and every `go` statement: **if this panics in production,
 which goroutine recovers it — or does the process exit?**
 
-<!-- relearn:generated v0.8.1 sha256=d7e2d28ede54312c12c29cbc64d4c2e5a2fedc8a4fcf8711dc2415b679af33a2 rules=R:a-panic-stays-inside-its-package -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=d7e2d28ede54312c12c29cbc64d4c2e5a2fedc8a4fcf8711dc2415b679af33a2 rules=R:a-panic-stays-inside-its-package -- DO NOT EDIT; regenerate with `relearn build` -->

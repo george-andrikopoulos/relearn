@@ -32,4 +32,4 @@ impl Reply { fn from_raw(raw: RawReply) -> Result<Self, UnknownKind> { Kind::kno
 Failure-mode check, for each field that arrives from outside: **which bit pattern would be invalid here,
 and who rules it out?**
 
-<!-- relearn:generated v0.8.1 sha256=ef81719f44ba90b7a0143336357a547ad3be0433467c3720dc857acb53acfbc6 rules=R:a-foreign-type-states-its-layout -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=ef81719f44ba90b7a0143336357a547ad3be0433467c3720dc857acb53acfbc6 rules=R:a-foreign-type-states-its-layout -- DO NOT EDIT; regenerate with `relearn build` -->

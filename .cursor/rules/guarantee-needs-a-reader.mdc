@@ -49,4 +49,4 @@ that?**
 `[R:wired-artifact]` is the neighbouring failure: there a check exists and accepts forgeable
 evidence. Here there is no check at all.
 
-<!-- relearn:generated v0.8.1 sha256=6b04a7c6091a1fd9a0f61d9b59bdd58ef40bace82cff57b70f63fb1efd0bd491 rules=R:guarantee-needs-a-reader -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=6b04a7c6091a1fd9a0f61d9b59bdd58ef40bace82cff57b70f63fb1efd0bd491 rules=R:guarantee-needs-a-reader -- DO NOT EDIT; regenerate with `relearn build` -->

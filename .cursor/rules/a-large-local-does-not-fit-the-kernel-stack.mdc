@@ -39,4 +39,4 @@ Checking the size of the allocation that replaces it is
 `[R:an-allocation-from-a-count-uses-the-checked-helpers]`. A limit for nested input is
 `[R:nested-input-has-a-depth-limit]`.
 
-<!-- relearn:generated v0.8.1 sha256=c91570295bcb387ab763f9cd33cda8d1f939f60f2d32094e80cc6baf6fc23b86 rules=R:a-large-local-does-not-fit-the-kernel-stack -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=c91570295bcb387ab763f9cd33cda8d1f939f60f2d32094e80cc6baf6fc23b86 rules=R:a-large-local-does-not-fit-the-kernel-stack -- DO NOT EDIT; regenerate with `relearn build` -->

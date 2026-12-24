@@ -39,4 +39,4 @@ line, what would it find wrong?**
 `[R:transient-state-is-not-a-terminal-state]` is the reader's half, for a queue without locks.
 `[R:a-dropped-future-stops-at-its-await]` needs the same order for a different reason.
 
-<!-- relearn:generated v0.8.1 sha256=da94ffba41f4888458722be57772ab3d203ef2a1c41adf500cd60ad89e93a149 rules=R:a-state-is-recorded-before-it-is-announced -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=da94ffba41f4888458722be57772ab3d203ef2a1c41adf500cd60ad89e93a149 rules=R:a-state-is-recorded-before-it-is-announced -- DO NOT EDIT; regenerate with `relearn build` -->

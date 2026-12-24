@@ -37,4 +37,4 @@ the line that uses it?**
 `[R:state-read-before-an-await-is-stale-after-it]` (JavaScript) and `[R:a-read-then-write-is-one-transaction]`
 (SQL) are the same mistake where there is no lock.
 
-<!-- relearn:generated v0.8.1 sha256=6dcb833c56ebb2efb50c67d714bb9fbd06c8047969f01d7d7b0eb955c0ad029e rules=R:a-check-before-the-lock-is-made-again-inside -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=6dcb833c56ebb2efb50c67d714bb9fbd06c8047969f01d7d7b0eb955c0ad029e rules=R:a-check-before-the-lock-is-made-again-inside -- DO NOT EDIT; regenerate with `relearn build` -->

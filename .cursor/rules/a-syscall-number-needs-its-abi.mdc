@@ -45,4 +45,4 @@ Failure-mode check: **what does this program report when a 64-bit process calls 
 Reading a kernel field so that it works on each kernel is `[R:a-kernel-field-is-read-through-core]`. A structure
 that differs between the two ABIs is `[R:an-ioctl-struct-is-the-same-for-32-bit]`.
 
-<!-- relearn:generated v0.8.1 sha256=4836f0b102b0f8b88e630a75c76192367f9fefe4f0ed80f248111c0afc49207f rules=R:a-syscall-number-needs-its-abi -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=4836f0b102b0f8b88e630a75c76192367f9fefe4f0ed80f248111c0afc49207f rules=R:a-syscall-number-needs-its-abi -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -51,4 +51,4 @@ and is that what I meant?**
 the type, and the type checker makes the body handle it. The truthiness half is
 `[R:truthiness-is-not-presence]`.
 
-<!-- relearn:generated v0.8.1 sha256=1d7ef5fe461ee92d0471319af4efb2e3ffe402ffcdd8b08d1e81a95e2b2930c8 rules=R:a-default-argument-is-evaluated-once -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=1d7ef5fe461ee92d0471319af4efb2e3ffe402ffcdd8b08d1e81a95e2b2930c8 rules=R:a-default-argument-is-evaluated-once -- DO NOT EDIT; regenerate with `relearn build` -->

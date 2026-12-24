@@ -32,4 +32,4 @@ As a validator, it refuses every second valid input. A test that calls it once p
 Failure-mode check, for each pattern in a constant: **does it have `g` or `y`, and does any caller
 use `test` or `exec`?**
 
-<!-- relearn:generated v0.8.1 sha256=e150cb31e0cb37b2700a946910ecbe8ed08914b05e48ef6f84cfbe7708855d1c rules=R:a-global-regex-keeps-its-place -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=e150cb31e0cb37b2700a946910ecbe8ed08914b05e48ef6f84cfbe7708855d1c rules=R:a-global-regex-keeps-its-place -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -26,4 +26,4 @@ After:  At startup, write to every page the path will use. The first write to a 
 
 Failure-mode check: **if the reader stops after the first sentence, do they know what to do?**
 
-<!-- relearn:generated v0.8.1 sha256=3b48270ddd4e46aaafc8f2db825b5e54a8daaa37d46a1bc50e70471c617e89b5 rules=R:the-action-comes-before-the-reason -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=3b48270ddd4e46aaafc8f2db825b5e54a8daaa37d46a1bc50e70471c617e89b5 rules=R:the-action-comes-before-the-reason -- DO NOT EDIT; regenerate with `relearn build` -->

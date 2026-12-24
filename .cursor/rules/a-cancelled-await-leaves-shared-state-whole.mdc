@@ -48,4 +48,4 @@ caller still use this object?**
 
 The Rust form is `[R:a-dropped-future-stops-at-its-await]`.
 
-<!-- relearn:generated v0.8.1 sha256=7839d6e162b8229b48088a9ed91ff163199184f633d4da454dbc828bfcc4e191 rules=R:a-cancelled-await-leaves-shared-state-whole -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=7839d6e162b8229b48088a9ed91ff163199184f633d4da454dbc828bfcc4e191 rules=R:a-cancelled-await-leaves-shared-state-whole -- DO NOT EDIT; regenerate with `relearn build` -->

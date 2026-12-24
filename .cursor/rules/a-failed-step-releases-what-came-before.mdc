@@ -49,4 +49,4 @@ who can still close it?**
 `[R:defer-runs-when-the-function-returns]` is the case where the function keeps the thing to itself.
 `[R:init-unwinds-in-reverse-what-it-did]` is the kernel-module form.
 
-<!-- relearn:generated v0.8.1 sha256=2640ea2f8010482c3701370be7c568bef1f3ee07fd09107e36b27cf95ad393f7 rules=R:a-failed-step-releases-what-came-before -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=2640ea2f8010482c3701370be7c568bef1f3ee07fd09107e36b27cf95ad393f7 rules=R:a-failed-step-releases-what-came-before -- DO NOT EDIT; regenerate with `relearn build` -->

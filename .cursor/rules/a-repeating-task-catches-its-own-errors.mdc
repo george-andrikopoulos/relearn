@@ -40,4 +40,4 @@ Failure-mode check: **after this task fails once, what makes it run again?**
 For a worker that others wait for see `[R:a-worker-that-stops-tells-its-waiters]`; for the narrow catch
 everywhere else, `[R:exceptions-name-what-failed]`.
 
-<!-- relearn:generated v0.8.1 sha256=42c4b30db73921852d17c6a80d26be36a41bcbb48fcb731a0bf9da62190b3099 rules=R:a-repeating-task-catches-its-own-errors -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=42c4b30db73921852d17c6a80d26be36a41bcbb48fcb731a0bf9da62190b3099 rules=R:a-repeating-task-catches-its-own-errors -- DO NOT EDIT; regenerate with `relearn build` -->

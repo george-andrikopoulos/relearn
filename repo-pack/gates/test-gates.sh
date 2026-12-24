@@ -236,4 +236,4 @@ fi
 echo "FAIL: $failed of $((pass + failed)) gate case(s) disagree with the generated scripts"
 exit 1
 
-# <!-- relearn:generated v0.8.1 sha256=62bc271e85dc938e24d75457790cbbc731acc4aa21d087847a2e41b812c9b050 rules=R:borrow-in-signatures,R:features-ledger-names-its-artefact,R:five-files-no-more,R:no-secrets-in-config-repo,R:no-tool-attribution-in-public-artefacts,R:one-home-per-rule,R:pin-eol-for-executable-text -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.9.0 sha256=62bc271e85dc938e24d75457790cbbc731acc4aa21d087847a2e41b812c9b050 rules=R:borrow-in-signatures,R:features-ledger-names-its-artefact,R:five-files-no-more,R:no-secrets-in-config-repo,R:no-tool-attribution-in-public-artefacts,R:one-home-per-rule,R:pin-eol-for-executable-text -- DO NOT EDIT; regenerate with `relearn build` -->

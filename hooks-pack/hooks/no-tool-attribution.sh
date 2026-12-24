@@ -53,4 +53,4 @@ case $? in 0 | 1) ;; *) fail "grep could not read the exception marker" ;; esac
 } >&2
 exit 2
 
-# <!-- relearn:generated v0.8.1 sha256=448383fb0f37b5e9c3b9f3ac0948d0a3576c949fae2a16da619941242d5bb9d4 rules=R:no-tool-attribution-in-public-artefacts -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.9.0 sha256=448383fb0f37b5e9c3b9f3ac0948d0a3576c949fae2a16da619941242d5bb9d4 rules=R:no-tool-attribution-in-public-artefacts -- DO NOT EDIT; regenerate with `relearn build` -->

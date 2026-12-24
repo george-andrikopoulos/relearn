@@ -28,4 +28,4 @@ protection for the sites they name.
 Failure-mode check, for each allowed origin: **if that site were taken over tomorrow, what could it
 read as my users?**
 
-<!-- relearn:generated v0.8.1 sha256=da782033e28ec761a4eae0248ee7053b65a94314b5821ebbaf0261df05fcfe89 rules=R:a-cross-origin-grant-names-its-origins -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=da782033e28ec761a4eae0248ee7053b65a94314b5821ebbaf0261df05fcfe89 rules=R:a-cross-origin-grant-names-its-origins -- DO NOT EDIT; regenerate with `relearn build` -->

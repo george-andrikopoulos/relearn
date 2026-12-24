@@ -38,4 +38,4 @@ Failure-mode check: **with the largest values that can arrive here, is every ste
 
 This ran on JDK 25. Go says the same in `[R:an-integer-conversion-wraps-silently]`.
 
-<!-- relearn:generated v0.8.1 sha256=1842643c395e89d9b648d8f32a56d93b3c377168a66881d8f630bf2cd8ec78d7 rules=R:an-int-sum-wraps-without-a-word -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=1842643c395e89d9b648d8f32a56d93b3c377168a66881d8f630bf2cd8ec78d7 rules=R:an-int-sum-wraps-without-a-word -- DO NOT EDIT; regenerate with `relearn build` -->

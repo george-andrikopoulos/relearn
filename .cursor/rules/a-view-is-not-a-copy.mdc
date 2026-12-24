@@ -47,4 +47,4 @@ Failure-mode check, for any collection received or returned: **if somebody write
 what else changes?** If you cannot answer without opening the factory method's Javadoc,
 copy it.
 
-<!-- relearn:generated v0.8.1 sha256=b8333da1f07fb9350625f343332c260f981de90102370250604eca4c902971dc rules=R:a-view-is-not-a-copy -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=b8333da1f07fb9350625f343332c260f981de90102370250604eca4c902971dc rules=R:a-view-is-not-a-copy -- DO NOT EDIT; regenerate with `relearn build` -->

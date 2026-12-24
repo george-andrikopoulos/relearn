@@ -40,4 +40,4 @@ is not part of the check.
 Failure-mode check: **if the user typed their password into a perfect copy of this sign-in page,
 what would the attacker still be missing?**
 
-<!-- relearn:generated v0.8.1 sha256=5bc199c60de5dbdaa5ad63d5c29eadfb69b9e3e83e5cb352b53fa983217fe87c rules=R:phishing-resistant-means-origin-bound -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=5bc199c60de5dbdaa5ad63d5c29eadfb69b9e3e83e5cb352b53fa983217fe87c rules=R:phishing-resistant-means-origin-bound -- DO NOT EDIT; regenerate with `relearn build` -->

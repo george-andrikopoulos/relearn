@@ -28,4 +28,4 @@ Whoever can change those facts can cause undefined behaviour from safe code.
 Failure-mode check, for each type that uses `unsafe`: **can I cause undefined behaviour from outside
 this module without writing `unsafe`?**
 
-<!-- relearn:generated v0.8.1 sha256=72e1c332bff7db2c6f0af16ed860742a94bce7fa8b936b2ec5ad957ff59122ca rules=R:unsafe-stays-behind-a-safe-type -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=72e1c332bff7db2c6f0af16ed860742a94bce7fa8b936b2ec5ad957ff59122ca rules=R:unsafe-stays-behind-a-safe-type -- DO NOT EDIT; regenerate with `relearn build` -->

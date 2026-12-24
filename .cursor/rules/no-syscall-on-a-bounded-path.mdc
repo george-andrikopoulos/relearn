@@ -65,4 +65,4 @@ Failure-mode check: **which of the calls on this path enters the kernel, and wha
 know that?** If the answer is that it looks like a library call, nothing has been established.
 The clock is the one that will be wrong.
 
-<!-- relearn:generated v0.8.1 sha256=8b574c26fda275221589fdb4a63563e8e624458d67e96369196ede87e5b0cd15 rules=R:no-syscall-on-a-bounded-path -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=8b574c26fda275221589fdb4a63563e8e624458d67e96369196ede87e5b0cd15 rules=R:no-syscall-on-a-bounded-path -- DO NOT EDIT; regenerate with `relearn build` -->

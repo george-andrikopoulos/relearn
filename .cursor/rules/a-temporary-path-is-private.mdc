@@ -35,4 +35,4 @@ Failure-mode check: **who else can create this name before the script does?**
 
 Removing it again is `[R:cleanup-lives-in-an-exit-trap]`.
 
-<!-- relearn:generated v0.8.1 sha256=bbeef46f54cf7db5eef9c992ad27146861d704d8552321ed77b0a78740275f47 rules=R:a-temporary-path-is-private -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=bbeef46f54cf7db5eef9c992ad27146861d704d8552321ed77b0a78740275f47 rules=R:a-temporary-path-is-private -- DO NOT EDIT; regenerate with `relearn build` -->

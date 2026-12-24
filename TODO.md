@@ -24,7 +24,10 @@ them. `[R:doc-currency]`
 
 - [x] **The version is 0.8.0**, with the wider `sql`, `http-api`, `iam`, `java` and `web` controls.
 - [x] **0.8.1:** the wider Rust, Go and Python controls, and the fixes of `fix/relearn-errors`.
-- [ ] **After 0.8.1:** the wider kernel, eBPF, shared-state and agent-tooling controls, which have no full run yet.
+- [x] **0.9.0:** the new `agent-tooling` pack, and the wider kernel, eBPF, low-latency, Rattle, shared-state, repository,
+  Java and web controls.
+- [ ] **Split the controls into those that stop an agent and those that advise.** Run together over finished work, they
+  report something on nearly every correct change.
 - [ ] **`NOTHING YET — exposed`: fixes of 0.8.1 made from reading, with no test of their own:** replacing a file by rename,
   an unreadable entry in `report` and `aggregate`, type changes in the commit dispatcher, the `mktemp` guard in
   `probe-run.sh`, and `pull --prune` on a cache whose file has another name.

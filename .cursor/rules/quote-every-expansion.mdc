@@ -32,4 +32,4 @@ opts=(--name "my file"); cmd "${opts[@]}"     # two arguments, as written
 
 Failure-mode check: **what does this line do if the value holds a space, a `*`, or nothing?**
 
-<!-- relearn:generated v0.8.1 sha256=36ddfed3c04bf270bbc993ebe59fd87901e78fb73ae5029fef1a5d2f698328f1 rules=R:quote-every-expansion -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=36ddfed3c04bf270bbc993ebe59fd87901e78fb73ae5029fef1a5d2f698328f1 rules=R:quote-every-expansion -- DO NOT EDIT; regenerate with `relearn build` -->

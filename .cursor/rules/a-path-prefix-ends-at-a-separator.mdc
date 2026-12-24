@@ -40,4 +40,4 @@ Failure-mode check: **is `/data-old` inside `/data` for this code?**
 
 A redirect target is `[R:a-return-address-is-parsed-before-it-is-followed]`.
 
-<!-- relearn:generated v0.8.1 sha256=4a6f4941c06d787df054e1fa58621473c15281eddecd2d7c3c314b295aff0973 rules=R:a-path-prefix-ends-at-a-separator -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=4a6f4941c06d787df054e1fa58621473c15281eddecd2d7c3c314b295aff0973 rules=R:a-path-prefix-ends-at-a-separator -- DO NOT EDIT; regenerate with `relearn build` -->

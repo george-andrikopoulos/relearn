@@ -77,4 +77,4 @@ precision you think you need.
 `[R:newtype-liberally]` composes with this rule rather than overlapping it: a reader who has
 applied that one has not applied this one.
 
-<!-- relearn:generated v0.8.1 sha256=f5d51599d84a37f96c040540c65f4e1237fd4ac71c2663ccafbc095db4f6c8d3 rules=R:money-is-not-a-float -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=f5d51599d84a37f96c040540c65f4e1237fd4ac71c2663ccafbc095db4f6c8d3 rules=R:money-is-not-a-float -- DO NOT EDIT; regenerate with `relearn build` -->

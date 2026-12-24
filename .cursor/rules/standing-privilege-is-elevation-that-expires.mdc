@@ -30,4 +30,4 @@ you ask for.
 Failure-mode check: **if an administrator's laptop were compromised right now, what could the
 attacker do without triggering an approval or an alert?**
 
-<!-- relearn:generated v0.8.1 sha256=2dc6e87e8b742157ca30c4c7d81299d5d312322a50228f0877b933ec7054aba7 rules=R:standing-privilege-is-elevation-that-expires -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=2dc6e87e8b742157ca30c4c7d81299d5d312322a50228f0877b933ec7054aba7 rules=R:standing-privilege-is-elevation-that-expires -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -35,4 +35,4 @@ pub enum ConnectError {
 Failure-mode check: **can a caller match on this failure, and does its message name the
 instance?**
 
-<!-- relearn:generated v0.8.1 sha256=a8e473cc3e2ad322f1dbfa3aa1745e9cba18064c986caf04823ca38a5fe6a7bb rules=R:errors-name-what-failed -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=a8e473cc3e2ad322f1dbfa3aa1745e9cba18064c986caf04823ca38a5fe6a7bb rules=R:errors-name-what-failed -- DO NOT EDIT; regenerate with `relearn build` -->

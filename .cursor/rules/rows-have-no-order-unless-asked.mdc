@@ -30,4 +30,4 @@ ORDER BY created_at DESC, id DESC LIMIT 50;
 
 Failure-mode check: **if two rows tie here, which one comes first, and who decided that?**
 
-<!-- relearn:generated v0.8.1 sha256=697b5abbe96970b795c298016b5841357e5041baa52bd6dffc94367bd9efa8af rules=R:rows-have-no-order-unless-asked -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=697b5abbe96970b795c298016b5841357e5041baa52bd6dffc94367bd9efa8af rules=R:rows-have-no-order-unless-asked -- DO NOT EDIT; regenerate with `relearn build` -->

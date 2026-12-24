@@ -59,4 +59,4 @@ under `disallowed-methods` in `clippy.toml`, and `LazyLock` under `disallowed-ty
 Failure-mode check, for every lock or lazy initialiser reachable from an exposed function:
 **can the code holding it reach a Python call, and is anyone attached while waiting for it?**
 
-<!-- relearn:generated v0.8.1 sha256=b8ea19f99d1038db2c2263d2f51eba112339732cf5173a684852d34b2c6af225 rules=R:never-block-on-a-rust-lock-while-attached -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=b8ea19f99d1038db2c2263d2f51eba112339732cf5173a684852d34b2c6af225 rules=R:never-block-on-a-rust-lock-while-attached -- DO NOT EDIT; regenerate with `relearn build` -->

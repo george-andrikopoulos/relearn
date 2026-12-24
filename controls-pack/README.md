@@ -63,11 +63,12 @@ first release ran on the code before real bug fixes that they had not seen:
 | `go` | 43 of 100 | |
 | `kernel-module` | 8 of 98 | |
 | `sql`, `http-api`, `iam`, `shared-state` | 13 of 298 | types, compiler lints, black-box probes |
+| `java`, `web` | 60 of 236 | bans, which reported 21 more; SpotBugs, jcstress, page tests |
 
 The commits were chosen because a rule seemed to cover them, so this is no rate for bugs in general. Tests that run
-the code did best and text patterns worst. The controls of `sql`, `http-api`, `iam`, `python`, `rust` and `go` were
-widened afterwards, so the table does not describe them. The wider Go analyzers caught 5 of 9 commits that they had
-not seen, against 4 for the old ones. The new Python checks caught 21 of 33.
+the code did best and text patterns worst. The controls of `sql`, `http-api`, `iam`, `python`, `rust`, `go`, `java`,
+`web`, `shared-state` and `kernel-module` were widened afterwards, so the table does not describe them. The wider Go analyzers caught 5 of 9 commits that they had
+not seen, against 4 for the old ones. The new Python checks caught 21 of 33. The new patterns for secrets, files and agent tools caught 10 of 71.
 
 **Some checks report a lot when you first switch them on.** `trait-open-or-sealed` asks for a decision on every public
 trait (773 reports in 15 projects), `pyclass-without-pickle` on nearly every `#[pyclass]` (215 of 255 in 7), and

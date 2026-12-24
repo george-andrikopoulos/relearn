@@ -33,4 +33,4 @@ program is not evidence about the right one.
 
 Failure-mode check: **which wrong body did I try, and which goal refused it?**
 
-<!-- relearn:generated v0.8.1 sha256=92440475967c8ed04940d5f17a0a44ca03f2cdded66fbd3b2ace92850408da4b rules=R:break-the-body-to-test-the-contract -- DO NOT EDIT; regenerate with `relearn build` -->
+<!-- relearn:generated v0.9.0 sha256=92440475967c8ed04940d5f17a0a44ca03f2cdded66fbd3b2ace92850408da4b rules=R:break-the-body-to-test-the-contract -- DO NOT EDIT; regenerate with `relearn build` -->
