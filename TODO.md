@@ -37,7 +37,8 @@ them. `[R:doc-currency]`
 - [ ] **`probe judge` fails on a broken symlink, and `published_tags` skips an entry that it cannot read.**
 - [ ] **`failing-tools.sh` covers one write hook of 18**; the others share the emitter's code.
 - [ ] **An empty rules folder passes `check` with 0 rules**, and `approval.control` is free text.
-- [ ] **`controls-pack/web/run.mjs` prints FAIL when `node_modules` is missing.** It must say UNCHECKED.
+- [x] **The web pack says UNCHECKED when `node_modules` is missing** (2026-12-25). It printed FAIL. The test was written
+  without a compiler and has not been run.
 - [ ] **`NOTHING YET — exposed`: a clean clone has no toolchains, so the push gate proves no pack.** Each pack is run by hand.
 
 ## v0.1.0 — the cut (agreed 2026-11-02)

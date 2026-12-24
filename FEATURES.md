@@ -2149,3 +2149,13 @@ from the control resolver. A `[lints]` table in `Cargo.toml` holds the classes t
 `src/probe/transcript.rs::an_exponent_is_not_a_size_to_allocate` +
 `src/resolve/scan.rs::an_escaped_quote_does_not_close_its_char_literal` + the salt cases in `src/scrub.rs` + clippy in
 `scripts/check.sh` (`print_stdout`, `unwrap_used`).
+
+## Open items of 0.8.1 and 0.9.0 (2026-12-25)
+
+### The web pack without its packages is unchecked, not failed
+What: `controls-pack/web/run.sh` exits 2 and names `npm ci --ignore-scripts` when `node_modules` is missing. It ran no
+rule and said FAIL.
+
+**Enforced by:** `tests/shipped_scripts.rs::the_web_pack_without_its_packages_is_unchecked_and_not_failed`, which runs the
+script from a folder that has no packages. On a machine without node 24 the script stops one line earlier, with the same
+answer, and the test cannot tell the two apart.
