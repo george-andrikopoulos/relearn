@@ -10,8 +10,10 @@
 # missing one does. The gate must then exit anything but 0. A gate that still
 # says "clean" has read nothing (`[R:verdict-survives-the-channel]`).
 #
-# The case-collision write hook is held in both directions. With a tool gone it
-# must not block a write, and it must not allow a collision without a word.
+# The write hooks are held in both directions. With a tool gone a hook must not
+# block an innocent write, and it must not allow one it should stop without a
+# word. NOT CHECKED: `cat`, with which each hook reads its payload. Without it a
+# hook sees an empty payload and allows the write (TODO.md).
 #
 # Only the tools a verdict depends on are listed. `sed` in a usage message, or
 # `wc` in a summary line, may fail and change nothing.
@@ -55,7 +57,7 @@ gate() { # <name> <folder> <tools> <command...>
 # A checkout every gate below calls clean. `a=b.sh` is a name awk reads as an
 # assignment when it is handed over bare.
 repo=$tmp/repo
-mkdir -p "$repo/src" "$repo/hold" && git -C "$repo" init -q || exit 2
+mkdir -p "$repo/src" && git -C "$repo" init -q || exit 2
 printf '*.sh text eol=lf\n' > "$repo/.gitattributes"
 printf '#!/usr/bin/env bash\necho hi\n' | tee "$repo/run.sh" > "$repo/a=b.sh"
 printf '# A project\n\nOne paragraph that is long enough to be read and is said once.\n' > "$repo/README.md"
@@ -80,24 +82,75 @@ BANNED_TERMS_FILE=$tmp/terms gate banned-names "$tmp/names" "perl" bash scripts/
 printf 'var A=4e4,B=.05;function f(w,m){return Math.max(A,Math.round(w*B*k(m)))}var C=12e4;function g(w){return Math.max(C,f(w))}' > "$tmp/loader"
 gate loader-constants "$repo" "awk grep sed" bash "$TREE/scripts/loader-constants.sh" --binary "$tmp/loader"
 
+# Every write hook the pack ships, in the folder as it is: a new one is covered on
+# the day it is emitted. The pack's own runner brings a payload for each verdict
+# and runs what lies beside it, so a stand-in lies there for every hook. At the
+# first write of each verdict it asks the real hook again with each tool failing:
+# from the tool's first call on, then from its second, until no call is left. A
+# tool that is only ever missing fails at the first call, and hides the others.
+# Whether a hook agrees with its fixtures is the runner's own question.
 if command -v jq >/dev/null; then
-    hook() { # <file to write> <tool or ->: the hook's exit status
-        local path=$PATH
-        [ "$2" = - ] || { stub "$2"; path="$tmp/stub/$2:$PATH"; }
-        printf '{"tool_name":"Write","tool_input":{"file_path":"%s/%s","content":"x"}}' "$repo/hold" "$1" \
-            | PATH="$path" bash "$TREE/hooks-pack/hooks/no-case-collision.sh" >/dev/null 2>&1
-    }
-    : > "$repo/hold/readme.md"
-    hook other.md -; [ $? -eq 0 ] || { echo "FAIL: the case hook does not allow a new name"; bad=1; }
-    hook README.md -; [ $? -eq 2 ] || { echo "FAIL: the case hook does not block a twin"; bad=1; }
-    for tool in tr grep; do
-        hook other.md "$tool"
-        [ $? -ne 2 ] || { echo "FAIL: the case hook blocks an innocent write when $tool fails"; bad=1; }
-        hook README.md "$tool"
-        [ $? -ne 0 ] || { echo "FAIL: the case hook allows a twin without a word when $tool fails"; bad=1; }
+    hooks=$TREE/hooks-pack/hooks
+    hook_tools="jq grep awk cut mktemp tr sed basename dirname"
+    for tool in $hook_tools; do
+        mkdir -p "$tmp/from/$tool" && cat > "$tmp/from/$tool/$tool" << 'EOF' && chmod +x "$tmp/from/$tool/$tool" || exit 2
+#!/bin/sh
+echo call >> "$SCRATCH/calls"
+[ "$(wc -l < "$SCRATCH/calls")" -lt "$FAIL_FROM" ] || exit 127
+exec "$REAL" "$@"
+EOF
+    done
+    mkdir -p "$tmp/hooks" && cp "$hooks/test-detectors.sh" "$tmp/hooks/" && : > "$tmp/seen" || exit 2
+    cat > "$tmp/stand-in" << 'EOF'
+#!/usr/bin/env bash
+name=${0##*/}
+[ "$(grep -c "^$name " "$SCRATCH/seen")" -lt 2 ] || exit 0
+input=$(cat)
+ask() { printf '%s' "$input" | bash "$HOOKS/$name" > "$SCRATCH/hook.out" 2> "$SCRATCH/hook.err"; }
+silent() { [ ! -s "$SCRATCH/hook.out" ] && [ ! -s "$SCRATCH/hook.err" ]; }
+case $input in *'"PreToolUse"'*) ;; *) exit 0 ;; esac
+ask
+rc=$?
+verdict=hit
+[ "$rc" -eq 0 ] && silent && verdict=clean
+grep -qxF "$name $verdict" "$SCRATCH/seen" && exit 0
+echo "$name $verdict" >> "$SCRATCH/seen"
+for tool in $HOOK_TOOLS; do
+    grep -v '^ *#' "$HOOKS/$name" | grep -qw -- "$tool" || continue
+    REAL=$(command -v "$tool") || continue
+    from=0
+    while :; do
+        from=$((from + 1))
+        : > "$SCRATCH/calls"
+        PATH="$SCRATCH/from/$tool:$PATH" REAL=$REAL FAIL_FROM=$from ask
+        again=$?
+        [ "$(wc -l < "$SCRATCH/calls")" -ge "$from" ] || break
+        if [ "$verdict" = clean ]; then
+            [ "$again" -ne 2 ] || echo "FAIL: $name blocks an innocent write when $tool fails from call $from" >> "$SCRATCH/broken"
+        elif [ "$again" -eq 0 ] && silent; then
+            echo "FAIL: $name allows a write it should stop, without a word, when $tool fails from call $from" >> "$SCRATCH/broken"
+        fi
+    done
+done
+exit 0
+EOF
+    for hook in "$hooks"/*.sh; do
+        [ "${hook##*/}" = test-detectors.sh ] || cp "$tmp/stand-in" "$tmp/hooks/${hook##*/}" || exit 2
+    done
+    : > "$tmp/broken"
+    HOOKS=$hooks SCRATCH=$tmp HOOK_TOOLS=$hook_tools bash "$tmp/hooks/test-detectors.sh" > /dev/null 2> "$tmp/out"
+    [ ! -s "$tmp/out" ] || { echo "FAIL: the write hooks could not be asked:"; cat "$tmp/out"; bad=1; }
+    [ ! -s "$tmp/broken" ] || { cat "$tmp/broken"; bad=1; }
+    for hook in "$tmp/hooks"/*.sh; do
+        name=${hook##*/}
+        [ "$name" = test-detectors.sh ] && continue
+        for verdict in hit clean; do
+            grep -qxF "$name $verdict" "$tmp/seen" ||
+                { echo "FAIL: no fixture gives $name a $verdict, so it was not checked"; bad=1; }
+        done
     done
 else
-    echo "failing-tools: jq is missing: the write hook was not checked" >&2
+    echo "failing-tools: jq is missing: the write hooks were not checked" >&2
     [ "$bad" -ne 0 ] || bad=2
 fi
 

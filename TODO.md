@@ -37,7 +37,11 @@ them. `[R:doc-currency]`
   were run; `tests/probe_judge.rs` was written without a compiler and has not been.
 - [x] **`probe judge` takes a link to nothing as a change, and `contribute` names each file in the destination that it could
   not read** (2026-12-25). Written without a compiler: neither the code nor its two tests have been built.
-- [ ] **`failing-tools.sh` covers one write hook of 18**; the others share the emitter's code.
+- [x] **`failing-tools.sh` covers every write hook the pack ships** (2026-12-25), from a loop over the folder. It was run,
+  and it takes 2 to 4 minutes on Windows, where it took 12 seconds.
+- [ ] **`NOTHING YET — exposed`: a write hook reads its payload with `cat` and does not ask if that worked**
+  (`src/emit/hooks.rs`). Without `cat` it sees an empty payload and allows the write in silence. The fix changes every
+  hook, so the pack is built again with it.
 - [ ] **An empty rules folder passes `check` with 0 rules**, and `approval.control` is free text.
 - [x] **The web pack says UNCHECKED when `node_modules` is missing** (2026-12-25). It printed FAIL. The test was written
   without a compiler and has not been run.
