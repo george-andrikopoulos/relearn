@@ -18,7 +18,8 @@ fail() {
 }
 command -v jq >/dev/null 2>&1 || fail "jq is not on PATH"
 
-input="$(cat)"
+input="$(cat)" || fail "cat could not read the payload"
+[ -n "$input" ] || fail "the payload is empty"
 tool_name="$(jq -r '.tool_name // ""' <<<"$input")" || fail "the payload is not JSON"
 case "$tool_name" in Write) ;; *) exit 0 ;; esac
 file_path="$(jq -r '.tool_input.file_path // ""' <<<"$input")" || fail "the payload has no readable file_path"
@@ -53,4 +54,4 @@ collision="$(printf '%s' "$siblings" | sed -n "${at%%:*}p")" || fail "sed could 
 } >&2
 exit 2
 
-# <!-- relearn:generated v0.9.0 sha256=603c6687cc683c7ba4fb605b3664505089d2151f7985dd9b9a23a0c864f9c7bc rules=R:case-collision -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.9.0 sha256=9410ef4bd6f941963a5380665bc6dc32ec596350a80a10a4165caa68fb5f7594 rules=R:case-collision -- DO NOT EDIT; regenerate with `relearn build` -->

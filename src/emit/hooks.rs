@@ -467,8 +467,16 @@ pub(super) fn ere_literal(s: &str) -> String {
     out
 }
 
-/// The prologue every script shares: identity, the dependency check, the tool
-/// filter, the path, and the scope.
+/// The prologue every script shares: identity, the dependency check, the
+/// payload, the tool filter, the path, and the scope.
+///
+/// The payload is read with `cat`, and a failed or an empty read is told: `jq`
+/// answers nothing about an empty text and exits 0, which would pass for a tool
+/// the detector is not for. bash alone would need no `cat`, but neither of its
+/// ways works in every place a hook runs. `$(</dev/stdin)` opens the path again,
+/// which Linux refuses when stdin is a socket, as it is under a Node parent.
+/// `read -d ''` takes a pipe one byte at a time (1.3 s for 400 KB in Git Bash,
+/// where `cat` takes 0.07 s), and it exits 1 at a good end as at an error.
 fn prologue(tag: &RuleTag, d: &Detector, engine: &WriteEngine<'_>) -> String {
     let mut s = String::new();
     let _ = writeln!(s, "#!/usr/bin/env bash");
@@ -502,7 +510,8 @@ fail() {
 }
 command -v jq >/dev/null 2>&1 || fail "jq is not on PATH"
 
-input="$(cat)"
+input="$(cat)" || fail "cat could not read the payload"
+[ -n "$input" ] || fail "the payload is empty"
 tool_name="$(jq -r '.tool_name // ""' <<<"$input")" || fail "the payload is not JSON"
 "#,
     );
@@ -739,7 +748,22 @@ fi
 work="$(mktemp -d)" || { echo "FAIL: no scratch directory"; exit 1; }
 trap 'rm -rf "$work"' EXIT
 pass=0
+told=0
 failed=0
+
+# run_empty <script>: with nothing on stdin a script has read no write. It must
+# say so on stderr and exit 1, neither a block nor a silent pass.
+run_empty() {
+  local script="$1" out got
+  out="$(bash "$here/$script" 2>"$work/stderr" </dev/null)"
+  got=$?
+  if [ "$got" -eq 1 ] && [ -z "$out" ] && [ -s "$work/stderr" ]; then
+    told=$((told + 1))
+  else
+    failed=$((failed + 1))
+    printf 'FAIL  %s  an empty payload must be told: exit %s, stdout %s bytes\n' "$script" "$got" "${#out}"
+  fi
+}
 
 # run <script> <expect hit|clean> <action block|warn> <path> <text> [sibling...]
 run() {
@@ -814,6 +838,7 @@ run_post() {
     }
     for (name, (_, detector, engine)) in detectors {
         let _ = writeln!(s, "# {name}");
+        let _ = writeln!(s, "run_empty {}", sh_quote(&format!("{name}.sh")));
         for fixture in detector.fixtures() {
             let expect = match fixture.expect() {
                 Detection::Hit => "hit",
@@ -854,10 +879,10 @@ run_post() {
     s.push_str(
         r#"
 if [ "$failed" -eq 0 ]; then
-  echo "PASS: $pass detector fixture(s) agree with the generated scripts"
+  echo "PASS: $pass detector fixture(s) agree with the generated scripts, and $told script(s) tell an empty payload"
   exit 0
 fi
-echo "FAIL: $failed of $((pass + failed)) detector fixture(s) disagree with the generated scripts"
+echo "FAIL: $failed of $((pass + told + failed)) case(s) disagree with the generated scripts"
 exit 1
 "#,
     );

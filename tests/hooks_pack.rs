@@ -121,6 +121,22 @@ fn a_generated_script_fails_with_exit_1_never_2() {
     );
 }
 
+/// A payload that was not read holds no `tool_name`, and a script that took that
+/// for another tool's call would allow the write in silence.
+#[test]
+fn a_payload_that_was_not_read_is_told_and_the_runner_asks_every_script() {
+    let lib = library(&[rule("R:a", GRADUATED, DETECTOR)]);
+    let files = emit::hooks::emit(&lib);
+    let script = files[0].contents();
+    let read = script.find("input=\"$(cat)\" || fail ");
+    let empty = script.find("[ -n \"$input\" ] || fail ");
+    let first_use = script.find("<<<\"$input\"");
+    assert!(read.is_some() && read < empty, "{script}");
+    assert!(empty < first_use, "{script}");
+    let runner = files[1].contents();
+    assert!(runner.contains("\nrun_empty 'no-unwrap.sh'\n"), "{runner}");
+}
+
 #[test]
 fn a_written_script_verifies_clean_and_a_hand_edit_is_caught() {
     let dir = tempfile::tempdir().expect("tempdir");

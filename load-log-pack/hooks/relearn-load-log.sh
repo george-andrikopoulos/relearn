@@ -18,7 +18,8 @@ fail() {
 }
 command -v jq >/dev/null 2>&1 || fail "jq is not on PATH"
 
-input="$(cat)"
+input="$(cat)" || fail "cat could not read the payload"
+[ -n "$input" ] || fail "the payload is empty"
 event="$(jq -r '.hook_event_name // ""' <<<"$input" 2>/dev/null)" || fail "the payload is not JSON"
 
 # The sha256 in a file's relearn:generated marker, or nothing.
@@ -87,4 +88,4 @@ jq -nc \
     load_reason: ($reason | opt)}' >>"$log" || fail "cannot append to $log"
 exit 0
 
-# <!-- relearn:generated v0.9.0 sha256=f5fd5111b690c39141029768ccba2d29423fc14b02d30c96284a8569eb2d3191 rules= -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.9.0 sha256=5ceb3afdddd181bf4fceb4d9225689507119dc7aac33ef0e4608ac6ec88b96e6 rules= -- DO NOT EDIT; regenerate with `relearn build` -->
