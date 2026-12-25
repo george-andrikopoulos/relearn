@@ -99,9 +99,10 @@ their provenance is, rather than being copied here.
 
 ## Devin plugin — `devin-pack/` (2026-12-15)
 
-- [ ] `devin-pack/` is hand-authored and checked by nothing (FEATURES.md: `NOTHING YET — exposed`). Decide whether the loop gets one home that the Claude skill and this pack are both generated from, or whether the pack stays a port with a drift check.
-- [ ] A `devin` build target: Devin reads `AGENTS.md` and `SKILL.md` (Agent Skills standard), so the existing `agents` and `claude` emissions may install into a Devin plugin as they are. Confirm against Devin's plugin reference before adding a target.
-- [ ] First install: confirm whether a plugin installed **From repository** follows new commits on its branch, and record the answer in `devin-pack/README.md`.
+- [x] The manifest lists the pack's rules (2026-12-25). It did not, so Devin never loaded the always-on `AGENTS.md`.
+- [ ] The text of `devin-pack/` is hand-authored and compared with nothing (FEATURES.md: `NOTHING YET — exposed`). Decide whether the loop gets one home that the Claude skill and this pack are both generated from, or whether the pack stays a port with a drift check.
+- [x] A `devin` build target is not needed (2026-12-25): Devin's plugin reference accepts `skills/<name>/SKILL.md`, so `claude-pack/` installs as it is, as the plugin `relearn-rules`.
+- [ ] First install in a real Devin, of both plugins. The reference says that a source without a `ref` follows the default branch and that `devin plugins update` fetches it; confirm that, and that `AGENTS.md` loads.
 
 ## A Python discipline — `domain-python` (2026-12-12)
 

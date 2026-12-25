@@ -263,6 +263,7 @@ The two are independent facts — a graduated rule that has also recurred carrie
 | 2026-12-23 | **A file is ours when a line of it starts with the generated-by marker, not when the marker is anywhere in it.** | Every emitter writes the marker at the start of a line. A document about relearn quotes it in a sentence, and was overwritten without a word | *A longer marker*: a document can quote that too |
 | 2026-12-23 | **A file is written beside its target and renamed over it.** | A run stopped half way left half a file, which carried no marker, so the next build refused to touch it. The cost is one rename for each file. | *A crate for it*: `std::fs::rename` replaces the target on Windows too |
 | 2026-12-23 | **`scripts/failing-tools.sh` holds the gates against a missing tool, by running them.** | Reading the scripts had missed four gates that passed. | *`set -e` in each gate*: it does not apply inside a condition and does not say which tool failed |
+| 2026-12-25 | **`claude-pack/` is also the Devin plugin of the rules, through a manifest of its own; there is no `devin` target.** | Devin's plugin reference takes `skills/<name>/SKILL.md` as it is. The manifest is there for the name: a folder without one is named after the repository, which is the name of the plugin in `devin-pack/`. | *A `devin` target*: a second copy of the same files `[R:one-home-per-rule]`. *The skills inside `devin-pack/`*: the loop could then not be installed without all the rules. |
 
 
 ### Proposed 2026-10-31: detector engines

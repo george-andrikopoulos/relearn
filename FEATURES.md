@@ -2104,7 +2104,11 @@ What: a committed emission of the `claude-rules` target's **user** layer — one
 
 ### `devin-pack/` — the relearn loop as a Devin plugin
 What: a hand-authored Devin plugin carrying the error loop itself, not the rule library: `.devin-plugin/plugin.json` (name `relearn`), an always-on `AGENTS.md` that spots a correction and runs `/relearn:capture` and holds the citation format, a `model_decision` triggered rule `rules/self-checks.md` (checks that validate a rule fail toward confirmation; it cites `[R:evidence-must-discriminate]` instead of minting a second tag for that class), and `skills/capture/SKILL.md`, the six-step loop with homes remapped to Devin's layers (repo `.agents/skills/`, `AGENTS.md`, `.devin/rules/`, personal scope), the ledger moved into git because a cloud session's home directory does not persist, and Devin hooks excluded as enforcement because they fail open. Install steps in `devin-pack/README.md`. `.gitattributes` pins `devin-pack/**` to LF. Added 2026-12-15.
-**Enforced by: NOTHING YET — exposed.** Not an emission: no `verify` stage reads it, so it can drift from the loop's other copies and from Devin's plugin format without anything failing. Carried in TODO.md.
+**Enforced by (the manifest only):** `tests/devin_pack.rs`: the manifest lists `AGENTS.md` and `rules/`, which Devin needs before it loads either, every rule has a `trigger`, and every skill has its folder's name. Until 2026-12-25 the manifest listed no rules, so the always-on part never loaded. **`NOTHING YET — exposed`: the loop's text** can drift from the relearn skill, and the format from Devin's, without anything failing. Carried in TODO.md. Not installed in a real Devin yet.
+
+### `claude-pack/` installs into Devin as the plugin `relearn-rules` (2026-12-25)
+What: `claude-pack/.devin-plugin/plugin.json`, hand-written, names the folder of skills, so the rule library installs into Devin as it is and no `devin` target exists.
+**Enforced by:** `tests/devin_pack.rs::the_two_plugins_have_names_of_their_own`; the skills themselves by `verify-claude-pack`.
 
 ### Input nobody meant to give it (2026-12-23)
 What: each of these was reproduced against the build before its fix. A rule file named `x.MD` is read. A field the

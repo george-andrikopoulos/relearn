@@ -89,6 +89,17 @@ which is exactly what each directory here is. Anthropic's own documentation is t
 to check where the upload lives in the current interface and which plans have Skills
 enabled; it moves, and a menu path transcribed here would go stale silently.
 
+### Devin
+
+`.devin-plugin/plugin.json` makes this folder a Devin plugin named `relearn-rules`:
+
+```bash
+devin plugins install george-andrikopoulos/relearn#claude-pack
+```
+
+It installs every skill here, the three `project-*` ones too. The correction loop is a plugin of its
+own, in [`devin-pack/`](../devin-pack/).
+
 ## Letting Claude do the install
 
 Copying two folders by hand is faster than explaining it, in a layout you already know.

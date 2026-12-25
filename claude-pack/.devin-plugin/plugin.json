@@ -1,0 +1,8 @@
+{
+  "name": "relearn-rules",
+  "version": "0.9.0",
+  "description": "The relearn rule library as skills: one for every project, and one for each language or subject.",
+  "author": { "name": "George Andrikopoulos" },
+  "keywords": ["relearn", "rules", "skills"],
+  "skills": "skills"
+}

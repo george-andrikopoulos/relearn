@@ -189,7 +189,7 @@ The repository commits these ready to install, each with its own README:
 | [`repo-pack/`](repo-pack/) | git gates, and a check for `pre-commit` |
 | [`controls-pack/`](controls-pack/) | lints, compiler settings, types and tests to copy into a project |
 | [`load-log-pack/`](load-log-pack/) | the hook that records which rules a session loaded |
-| [`devin-pack/`](devin-pack/) | the correction loop as a Devin plugin; written by hand, and no gate checks it |
+| [`devin-pack/`](devin-pack/) | the correction loop as a Devin plugin, written by hand; Devin installs the rules themselves from `claude-pack/` |
 
 ### Checks you can copy into a project
 
