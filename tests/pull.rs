@@ -690,3 +690,39 @@ fn pull_with_neither_a_tag_nor_all_is_refused() {
         "{stderr}"
     );
 }
+
+/// The tag is held by a file of another name, so `<tag>.md` is not there. Taken
+/// for a drop already done, the command would say "removed" of a rule that every
+/// later command still reads.
+#[test]
+fn a_prune_does_not_claim_a_cache_that_another_file_name_holds() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let drive = dir.path().join("drive");
+    let rules = dir.path().join("rules");
+    fs::create_dir_all(drive.join("rules")).expect("the drive, with no rule");
+    fs::create_dir_all(&rules).expect("the local rules dir");
+    let held = rules.join("old-name.md");
+    fs::write(
+        &held,
+        relearn::rule::to_document(&local("R:orphan", cached_at(1))),
+    )
+    .expect("write");
+
+    let out = relearn()
+        .args(["pull", "--rules"])
+        .arg(&rules)
+        .arg("--upstream")
+        .arg(&drive)
+        .args(["--all", "--from", "drive", "--on", "2026-09-13"])
+        .args(["--prune", "--confirm"])
+        .output()
+        .expect("the binary runs");
+
+    let said = String::from_utf8_lossy(&out.stdout).into_owned();
+    let error = String::from_utf8_lossy(&out.stderr).into_owned();
+    assert!(said.contains("drop     R:orphan"), "{said}");
+    assert!(!said.contains("removed"), "{said}");
+    assert_eq!(out.status.code(), Some(1), "{error}");
+    assert!(error.contains("old-name.md"), "{error}");
+    assert!(held.exists(), "and the file is still there");
+}

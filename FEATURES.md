@@ -2185,3 +2185,17 @@ stops it.
 
 **Enforced by:** `tests/hostile_input.rs::a_file_the_destination_hides_is_told_to_whoever_publishes` + `PublishedTags`,
 which cannot be made without the list of what was not read.
+
+### Five fixes of 0.8.1 that had no test
+What: a file is replaced by a rename, so a run that stops leaves the old one or the new one whole, and a refused
+replacement leaves nothing beside it. An entry a folder's listing cannot give stops `report`, `aggregate` and
+`contribute`. The commit dispatcher reads a link that became a file. `probe-run.sh --self-test` stops before it copies when
+there is no scratch folder. `pull --prune` does not say that it removed a cache that a file of another name holds.
+
+**Enforced by:** `src/fsio.rs::a_file_is_replaced_whole_and_never_written_in_place` +
+`src/fsio.rs::a_replacement_that_is_refused_leaves_the_old_file_and_nothing_beside_it` +
+`src/fsio.rs::a_link_is_followed_and_a_script_stays_executable` (Unix) +
+`src/cli.rs::an_entry_a_listing_cannot_give_stops_the_caller` +
+`tests/shipped_scripts.rs::a_link_that_becomes_a_file_is_read_by_the_commit_dispatcher` +
+`tests/pull.rs::a_prune_does_not_claim_a_cache_that_another_file_name_holds` + `scripts/probe-run-cases.sh`. **What it
+cannot see.** A caller that lists a folder without `listed`.

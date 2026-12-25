@@ -1158,6 +1158,81 @@ mod tests {
         );
     }
 
+    // --- replacing one file -----------------------------------------------
+
+    /// The names in `dir`, sorted.
+    fn names_in(dir: &Path) -> Vec<String> {
+        let mut names: Vec<String> = fs::read_dir(dir)
+            .expect("a readable folder")
+            .map(|e| {
+                let name = e.expect("an entry").file_name();
+                name.to_string_lossy().into_owned()
+            })
+            .collect();
+        names.sort();
+        names
+    }
+
+    /// A second name for the same file tells a rename from a write in place: a
+    /// write reaches both names, and a run stopped halfway through one leaves
+    /// half a file under each.
+    #[test]
+    fn a_file_is_replaced_whole_and_never_written_in_place() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let path = dir.path().join("rule.md");
+        let second_name = dir.path().join("second-name.md");
+        fs::write(&path, "old\n").expect("the old file");
+        fs::hard_link(&path, &second_name).expect("a second name");
+
+        replace_file(&path, b"new\n").expect("replaced");
+
+        assert_eq!(fs::read_to_string(&path).expect("read"), "new\n");
+        assert_eq!(fs::read_to_string(&second_name).expect("read"), "old\n");
+        assert_eq!(names_in(dir.path()), ["rule.md", "second-name.md"]);
+    }
+
+    #[test]
+    fn a_replacement_that_is_refused_leaves_the_old_file_and_nothing_beside_it() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let path = dir.path().join("rule.md");
+        fs::write(&path, "old\n").expect("the old file");
+        let writable = fs::metadata(&path).expect("metadata").permissions();
+        let mut read_only = writable.clone(); // allow:clone: the first is put back below
+        read_only.set_readonly(true);
+        fs::set_permissions(&path, read_only).expect("made read-only");
+
+        let refused = replace_file(&path, b"new\n").map_err(|e| e.kind());
+
+        assert_eq!(refused, Err(ErrorKind::PermissionDenied));
+        assert_eq!(fs::read_to_string(&path).expect("read"), "old\n");
+        assert_eq!(names_in(dir.path()), ["rule.md"]);
+        // Windows does not delete a read-only file with its folder.
+        fs::set_permissions(&path, writable).expect("made writable again");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_link_is_followed_and_a_script_stays_executable() {
+        use std::os::unix::fs::{PermissionsExt, symlink};
+        let dir = tempfile::tempdir().expect("tempdir");
+        let script = dir.path().join("script.sh");
+        let link = dir.path().join("link.sh");
+        fs::write(&script, "old\n").expect("the script");
+        fs::set_permissions(&script, fs::Permissions::from_mode(0o755)).expect("executable");
+        symlink(&script, &link).expect("a link");
+
+        replace_file(&link, b"new\n").expect("replaced");
+
+        let kind = fs::symlink_metadata(&link).expect("the link").file_type();
+        assert!(kind.is_symlink(), "the link is still a link");
+        assert_eq!(fs::read_to_string(&script).expect("read"), "new\n");
+        let mode = fs::metadata(&script)
+            .expect("metadata")
+            .permissions()
+            .mode();
+        assert_eq!(mode & 0o777, 0o755);
+    }
+
     // --- verify side ------------------------------------------------------
 
     #[test]

@@ -30,9 +30,9 @@ them. `[R:doc-currency]`
   already made it. The manual's walk-through hid this behind a `mkdir rules`, and the adoption guide's example failed.
 - [ ] **Split the controls into those that stop an agent and those that advise.** Run together over finished work, they
   report something on nearly every correct change.
-- [ ] **`NOTHING YET — exposed`: fixes of 0.8.1 made from reading, with no test of their own:** replacing a file by rename,
-  an unreadable entry in `report` and `aggregate`, type changes in the commit dispatcher, the `mktemp` guard in
-  `probe-run.sh`, and `pull --prune` on a cache whose file has another name.
+- [x] **The fixes of 0.8.1 made from reading have tests** (2026-12-25): replacing a file by rename, an unreadable entry in
+  `report` and `aggregate`, type changes in the commit dispatcher, the `mktemp` guard in `probe-run.sh`, and `pull --prune`
+  on a cache whose file has another name. The `mktemp` case was run; the Rust ones were written without a compiler.
 - [x] **`probe-run.sh` counts a session of unknown cost at its ceiling** (2026-12-25). It counted $0. The script's cases
   were run; `tests/probe_judge.rs` was written without a compiler and has not been.
 - [x] **`probe judge` takes a link to nothing as a change, and `contribute` names each file in the destination that it could

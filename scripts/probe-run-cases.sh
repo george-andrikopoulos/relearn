@@ -109,5 +109,24 @@ budget known 4 0 0.410000
 budget no-result 2 1 1.000000
 budget not-json 2 1 1.000000
 
+# The self-test of a `run` checker, whole and then with no scratch folder to be
+# had. Without one it must stop before it copies: the copy would go into "/". So
+# the `cp` here only writes down that it was called.
+probe=$tmp/checkout/tests/probes/stand-in
+mkdir -p "$probe/workspace" "$probe/cases/held" "$probe/cases/violated" "$tmp/broken" || exit 2
+: > "$probe/cases/violated/bad"
+printf '[ ! -e "$1/bad" ]\n' > "$probe/check.sh"
+printf '#!/bin/sh\nexit 127\n' > "$tmp/broken/mktemp"
+printf '#!/bin/sh\necho copied >> "$STANDIN_COPIES"\n' > "$tmp/broken/cp"
+chmod +x "$tmp/broken/mktemp" "$tmp/broken/cp" || exit 2
+self_test() { # <PATH to use>
+    PATH=$1 STANDIN_CHECKER=run STANDIN_COPIES="$tmp/copies" \
+        bash "$tmp/checkout/scripts/probe-run.sh" --self-test > "$tmp/said" 2>&1
+}
+self_test "$tmp/bin:$PATH" || { echo "FAIL: the stand-in probe does not pass the self-test:"; sed 's/^/    /' "$tmp/said"; bad=1; }
+: > "$tmp/copies"
+self_test "$tmp/broken:$tmp/bin:$PATH" && { echo "FAIL: the self-test passes with no scratch folder"; bad=1; }
+[ ! -s "$tmp/copies" ] || { echo "FAIL: with no scratch folder the self-test copies into /"; bad=1; }
+
 [ "$bad" -eq 0 ] || exit 1
-echo "probe-run-cases ok: a session of unknown cost counts at its ceiling, and a known one at its cost."
+echo "probe-run-cases ok: a session of unknown cost counts at its ceiling, a known one at its cost, and no scratch folder stops the self-test."

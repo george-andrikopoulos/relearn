@@ -2445,15 +2445,9 @@ fn read_reports(reports_dir: &Path) -> Result<Vec<String>, CliError> {
     let mut documents: Vec<String> = Vec::new();
     match std::fs::read_dir(reports_dir) {
         Ok(entries) => {
-            // Collected with `?`: a report whose entry cannot be read is a
-            // contributor missing from every count, not an absent one.
-            let mut paths: Vec<PathBuf> = entries
-                .map(|entry| entry.map(|e| e.path()))
-                .collect::<Result<Vec<_>, _>>()
-                .map_err(|source| CliError::ContributionWrite {
-                    path: reports_dir.to_path_buf(),
-                    source,
-                })?;
+            // A report whose entry cannot be read is a contributor missing from
+            // every count, not an absent one.
+            let mut paths = listed(reports_dir, entries.map(|entry| entry.map(|e| e.path())))?;
             paths.retain(|p| p.extension().is_some_and(|e| e == "toml"));
             paths.sort();
             for path in paths {
@@ -2495,15 +2489,9 @@ fn existing_install_id(reports_dir: &Path) -> Result<Option<InstallId>, CliError
     };
 
     let mut found: Vec<InstallId> = Vec::new();
-    for entry in entries {
-        // An unread entry could be this install's own name, and a run that
-        // missed it would give the install a second one.
-        let path = entry
-            .map_err(|source| CliError::ContributionWrite {
-                path: reports_dir.to_path_buf(),
-                source,
-            })?
-            .path();
+    // An unread entry could be this install's own name, and a run that missed it
+    // would give the install a second one.
+    for path in listed(reports_dir, entries.map(|entry| entry.map(|e| e.path())))? {
         if path.extension().is_some_and(|e| e == "toml")
             && let Some(stem) = path.file_stem().and_then(|s| s.to_str())
             && let Ok(id) = InstallId::parse(stem)
@@ -3225,6 +3213,28 @@ mod tests {
             mdc.contains("<!-- relearn:generated"),
             "carries the guard header"
         );
+    }
+
+    /// No file system gives an unreadable entry on request, so the listing is
+    /// made here. `report`, `aggregate` and `contribute` all read theirs
+    /// through this function.
+    #[test]
+    fn an_entry_a_listing_cannot_give_stops_the_caller() {
+        let good = || Ok(PathBuf::from("reports/7f3c9a1e.toml"));
+        let bad = || Err(std::io::Error::from(std::io::ErrorKind::PermissionDenied));
+        let dir = Path::new("reports");
+        assert_eq!(
+            listed(dir, [good()].into_iter())
+                .expect("a whole listing")
+                .len(),
+            1
+        );
+        for entries in [[good(), bad()], [bad(), good()]] {
+            match listed(dir, entries.into_iter()) {
+                Err(CliError::ContributionWrite { path, .. }) => assert_eq!(path, dir),
+                other => panic!("expected an error naming the folder, got {other:?}"),
+            }
+        }
     }
 
     #[test]
