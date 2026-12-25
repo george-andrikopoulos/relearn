@@ -7,7 +7,8 @@ Devin Desktop.
 **Hand-authored, not generated.** Unlike `claude-pack/` and `copilot-pack/`, nothing here is an
 emission of the rule library. It is a port of the relearn skill, so a change to the loop must be
 made here by hand as well. `tests/devin_pack.rs` checks that the manifest lists what the pack
-carries, and nothing checks that the loop still matches the skill.
+carries, and `scripts/devin-port-drift.sh` fails when the skill or the port has changed since the two
+were last read side by side.
 
 ```
 devin-pack/

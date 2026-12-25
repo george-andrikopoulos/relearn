@@ -4,7 +4,8 @@
 //! nothing that `rules` leaves out.
 //! <https://docs.devin.ai/cli/extensibility/plugins/overview.md>, read 2026-12-25.
 //!
-//! Whether the skill still says what the relearn loop says is not checked here.
+//! Whether the port still says what the relearn skill says is not checked here:
+//! `scripts/devin-port-drift.sh` asks when either has changed.
 
 use std::fs;
 use std::path::{Path, PathBuf};

@@ -143,6 +143,20 @@ else
     loader_verdict=""
     echo "== loader-constants: no Claude Code install found on this machine — UNCHECKED, not a pass"
 fi
+# The Devin port against the skill it was written from, section by section. The
+# port is read on every machine. The skill is not in this repository, so without
+# it (exit 3) this says UNCHECKED.
+stage devin-port-drift-self-test bash scripts/devin-port-drift.sh --self-test
+port_verdict="devin port"
+echo "== devin-port-drift: bash scripts/devin-port-drift.sh"
+bash scripts/devin-port-drift.sh
+rc=$?
+echo "== devin-port-drift exit $rc"
+case "$rc" in
+    0) ;;
+    3) port_verdict="" ;;
+    *) failed+=("devin-port-drift") ;;
+esac
 # Every probe checker over its committed held and violated cases. No model call:
 # a checker that cannot say `violated` about a known-bad session measures nothing.
 stage probe-self-test bash scripts/probe-run.sh --self-test
@@ -151,8 +165,9 @@ stage probe-self-test bash scripts/probe-run.sh --self-test
 stage probe-run-cases bash scripts/probe-run-cases.sh
 
 if [ "${#failed[@]}" -eq 0 ]; then
-    echo "PASS: rustfmt, clippy, clippy lib-only, test, verify x7, hook fixtures, load-log fixtures, git-env isolation, gate fixtures, failing tools, eol gate, root-documents gate, controls-pack self-test, ${pack_verdict:+$pack_verdict, }lint, money-scan, pack-sync, push guard, target directory, commit message, ${loader_verdict:+$loader_verdict, }probe self-test, probe runner cases, load budget"
+    echo "PASS: rustfmt, clippy, clippy lib-only, test, verify x7, hook fixtures, load-log fixtures, git-env isolation, gate fixtures, failing tools, eol gate, root-documents gate, controls-pack self-test, ${pack_verdict:+$pack_verdict, }lint, money-scan, pack-sync, push guard, target directory, commit message, ${loader_verdict:+$loader_verdict, }${port_verdict:+$port_verdict, }probe self-test, probe runner cases, load budget"
     [ -n "$loader_verdict" ] || echo "UNCHECKED, not a pass: loader constants"
+    [ -n "$port_verdict" ] || echo "UNCHECKED, not a pass: the Devin port against the skill, which is not on this machine"
     [ -n "$pack_verdict" ] || echo "UNCHECKED, not a pass: part of the controls pack (its stage names the languages)"
     exit 0
 fi

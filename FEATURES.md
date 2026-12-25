@@ -2104,7 +2104,7 @@ What: a committed emission of the `claude-rules` target's **user** layer — one
 
 ### `devin-pack/` — the relearn loop as a Devin plugin
 What: a hand-authored Devin plugin carrying the error loop itself, not the rule library: `.devin-plugin/plugin.json` (name `relearn`), an always-on `AGENTS.md` that spots a correction and runs `/relearn:capture` and holds the citation format, a `model_decision` triggered rule `rules/self-checks.md` (checks that validate a rule fail toward confirmation; it cites `[R:evidence-must-discriminate]` instead of minting a second tag for that class), and `skills/capture/SKILL.md`, the six-step loop with homes remapped to Devin's layers (repo `.agents/skills/`, `AGENTS.md`, `.devin/rules/`, personal scope), the ledger moved into git because a cloud session's home directory does not persist, and Devin hooks excluded as enforcement because they fail open. Install steps in `devin-pack/README.md`. `.gitattributes` pins `devin-pack/**` to LF. Added 2026-12-15.
-**Enforced by (the manifest only):** `tests/devin_pack.rs`: the manifest lists `AGENTS.md` and `rules/`, which Devin needs before it loads either, every rule has a `trigger`, and every skill has its folder's name. Until 2026-12-25 the manifest listed no rules, so the always-on part never loaded. **`NOTHING YET — exposed`: the loop's text** can drift from the relearn skill, and the format from Devin's, without anything failing. Carried in TODO.md. Not installed in a real Devin yet.
+**Enforced by (the manifest only):** `tests/devin_pack.rs`: the manifest lists `AGENTS.md` and `rules/`, which Devin needs before it loads either, every rule has a `trigger`, and every skill has its folder's name. Until 2026-12-25 the manifest listed no rules, so the always-on part never loaded. The loop's text is held against the relearn skill by `scripts/devin-port-drift.sh` (*Open items of 0.8.1 and 0.9.0*). **`NOTHING YET — exposed`: the format** can drift from Devin's without anything failing. Not installed in a real Devin yet.
 
 ### `claude-pack/` installs into Devin as the plugin `relearn-rules` (2026-12-25)
 What: `claude-pack/.devin-plugin/plugin.json`, hand-written, names the folder of skills, so the rule library installs into Devin as it is and no `devin` target exists.
@@ -2208,3 +2208,12 @@ gate that runs `check` in a project with an empty `rules/` now stops there until
 
 **Enforced by:** `tests/hostile_input.rs::a_folder_without_a_rule_is_unchecked_and_not_valid` + `cli::Checked`, which the
 exit code is matched from.
+
+### The Devin port is read again when it or the skill changes
+What: `tests/devin-port.tsv` pairs each section of the relearn skill with the section of `devin-pack/` that carries it, with
+a hash of both as they were last read side by side, and says whether the pair is the same, adapted, or differs. A changed,
+new or missing section on either side fails and is named. Five pairs differ in meaning already; they are printed each time.
+
+**Enforced by:** `scripts/devin-port-drift.sh` and its `--self-test`, two `scripts/check.sh` stages. **What it cannot see.**
+Meaning: whoever changes a side reads the pair and writes the word. On a machine without the skill only the port is held,
+and the gate says UNCHECKED.
