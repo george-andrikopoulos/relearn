@@ -26,6 +26,8 @@ them. `[R:doc-currency]`
 - [x] **0.8.1:** the wider Rust, Go and Python controls, and the fixes of `fix/relearn-errors`.
 - [x] **0.9.0:** the new `agent-tooling` pack, and the wider kernel, eBPF, low-latency, Rattle, shared-state, repository,
   Java and web controls.
+- [x] **`relearn new` makes the rules folder when there is none** (2026-12-25). It failed on a project's first rule; `pull`
+  already made it. The manual's walk-through hid this behind a `mkdir rules`, and the adoption guide's example failed.
 - [ ] **Split the controls into those that stop an agent and those that advise.** Run together over finished work, they
   report something on nearly every correct change.
 - [ ] **`NOTHING YET — exposed`: fixes of 0.8.1 made from reading, with no test of their own:** replacing a file by rename,

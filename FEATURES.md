@@ -780,7 +780,8 @@ What: `relearn new --tag … --title … --error-class … --home … --on … -
 writes one rule file and refuses to touch anything that already exists. `--home` takes the
 authorable form (`global`, `domain=<name>`, `org=<name>`, `project=<path>`), the optional payloads
 are refused on the origins that have no use for them, `--scope` is repeatable, and `--dry-run`
-renders the document to stdout and writes nothing. Prose comes from a literal or a file, and is
+renders the document to stdout and writes nothing. A rules folder that is not there is made, once
+every field has been accepted: a refused command and a dry run make none. Prose comes from a literal or a file, and is
 **required** either way: a rule whose body or incident defaulted to a placeholder parses, emits and
 says nothing, which is the silently useless rule the provenance requirement exists to prevent.
 
@@ -810,7 +811,9 @@ it", because `check` is the arbiter for a hand-typed rule and must be the arbite
 `every_home_kind_is_authorable_and_a_slug_is_not_a_home`,
 `a_source_is_written_for_a_codified_rule_and_refused_otherwise`, `a_half_given_approval_is_refused`,
 `a_missing_body_is_refused_rather_than_defaulted`, `prose_reads_from_a_file`,
-`a_repeated_scope_is_refused`. Smoke-tested through the real argv path, which is where the
+`a_repeated_scope_is_refused`. The rules folder is held through the binary, by
+`a_projects_first_rule_makes_the_rules_folder` and `a_rule_that_is_not_written_makes_no_rules_folder`
+in `tests/hostile_input.rs`. Smoke-tested through the real argv path, which is where the
 create-never-replaces defect was found.
 
 **The create-never-replaces refusal is `new`'s own, and is the one thing it adds to the shared

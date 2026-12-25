@@ -1920,6 +1920,13 @@ fn new_rule(args: NewRule<'_>) -> Result<(), CliError> {
     }
 
     let editable = EditableRule::of(&rule).map_err(CliError::NotEditable)?;
+    // A project's first rule has no folder to go in yet. It is made here, as
+    // `pull` makes it, and only once every field has been accepted, so a refused
+    // command and a dry run leave nothing behind.
+    std::fs::create_dir_all(args.rules).map_err(|source| CliError::ContributionWrite {
+        path: args.rules.to_path_buf(),
+        source,
+    })?;
     let path = fsio::write_rule(args.rules, &editable)?;
     outln!(
         "wrote {} — run `relearn check` before you trust it",

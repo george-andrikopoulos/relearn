@@ -69,7 +69,6 @@ The walk-through below runs in an empty directory. The output shown is real.
 **1. Scaffold the rule.** `relearn new` writes the front matter, which is the mechanical part. You supply the body and the incident, which are the rule itself.
 
 ```sh
-mkdir rules
 relearn new --tag R:no-dbg-in-src \
   --title "No dbg! in committed source" \
   --error-class "Debug output left in shipped code reaches users' stderr" \
@@ -82,7 +81,7 @@ relearn new --tag R:no-dbg-in-src \
 wrote rules/no-dbg-in-src.md — run `relearn check` before you trust it
 ```
 
-A paragraph is easier to write in an editor than in a shell, so for real rules use `--incident-file` and `--body-file`. Add `--dry-run` to print the document without writing it. `new` never overwrites anything, including an existing rule with the same tag.
+A paragraph is easier to write in an editor than in a shell, so for real rules use `--incident-file` and `--body-file`. Add `--dry-run` to print the document without writing it. `new` makes the `rules/` folder if there is none. `new` never overwrites anything, including an existing rule with the same tag.
 
 **2. Check it.**
 

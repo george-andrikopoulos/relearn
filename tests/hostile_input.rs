@@ -232,6 +232,47 @@ fn prose_from_a_file_saved_on_windows_is_written_with_plain_line_ends() {
     assert!(!text.contains("\\r") && !text.contains('\r'), "{text:?}");
 }
 
+/// `new` with every required field but the body, then `more`.
+fn new_with(more: &[&'static str]) -> Vec<&'static str> {
+    let mut args = vec![
+        "new",
+        "--tag",
+        "R:first",
+        "--title",
+        "T",
+        "--error-class",
+        "c",
+        "--home",
+        "global",
+        "--on",
+        "2026-12-25",
+        "--incident",
+        "It happened.",
+    ];
+    args.extend(more);
+    args
+}
+
+#[test]
+fn a_projects_first_rule_makes_the_rules_folder() {
+    let dir = tempfile::tempdir().expect("a temp dir");
+    let out = relearn(dir.path(), &new_with(&["--body", BODY]));
+    assert!(out.status.success(), "{}", stderr(&out));
+    assert_eq!(tree(dir.path()), ["rules/first.md"]);
+    let checked = relearn(dir.path(), &["check"]);
+    assert!(checked.status.success(), "{}", stderr(&checked));
+}
+
+#[test]
+fn a_rule_that_is_not_written_makes_no_rules_folder() {
+    let dir = tempfile::tempdir().expect("a temp dir");
+    let refused = relearn(dir.path(), &new_with(&[]));
+    assert_eq!(refused.status.code(), Some(1), "{}", stderr(&refused));
+    let dry = relearn(dir.path(), &new_with(&["--body", BODY, "--dry-run"]));
+    assert!(dry.status.success(), "{}", stderr(&dry));
+    assert!(!dir.path().join("rules").exists());
+}
+
 #[test]
 fn an_error_is_said_once() {
     let dir = corpus(&[]);
