@@ -2147,16 +2147,42 @@ fn pull_all(
     Ok(ExitCode::SUCCESS)
 }
 
-/// Every tag the shared corpus already carries.
+/// Every path a listing of `dir` gave. An entry it could not give stops the
+/// caller: skipped, it would look like a file that is not there.
+fn listed(
+    dir: &Path,
+    entries: impl Iterator<Item = std::io::Result<PathBuf>>,
+) -> Result<Vec<PathBuf>, CliError> {
+    entries
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|source| CliError::ContributionWrite {
+            path: dir.to_path_buf(),
+            source,
+        })
+}
+
+/// What a shared corpus carries, as far as it could be read.
+#[derive(Default)]
+struct PublishedTags {
+    tags: Vec<RuleTag>,
+    /// Rule files that could not be read, and why. The tags they hold are not
+    /// known, so whoever reads `tags` has to say so.
+    unread: Vec<(PathBuf, std::io::Error)>,
+}
+
+/// Every tag the shared corpus already carries, and every file that hid its own.
 ///
 /// A destination that does not exist yet carries nothing, and a file in it that
 /// does not parse carries nothing either — a corpus half of which is unreadable
 /// is a broken corpus, but that is the *subscriber's* problem to be told about,
-/// not a reason to refuse somebody's publication.
-fn published_tags(out: &Path) -> Result<Vec<RuleTag>, CliError> {
+/// not a reason to refuse somebody's publication. A file that cannot be read is
+/// not a reason either, and the publisher is told of it.
+fn published_tags(out: &Path) -> Result<PublishedTags, CliError> {
     let entries = match std::fs::read_dir(out) {
         Ok(entries) => entries,
-        Err(source) if source.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(source) if source.kind() == std::io::ErrorKind::NotFound => {
+            return Ok(PublishedTags::default());
+        }
         Err(source) => {
             return Err(CliError::ContributionWrite {
                 path: out.to_path_buf(),
@@ -2164,14 +2190,24 @@ fn published_tags(out: &Path) -> Result<Vec<RuleTag>, CliError> {
             });
         }
     };
-    Ok(entries
-        .flatten()
-        .map(|entry| entry.path())
-        .filter(|path| path.extension().is_some_and(|e| e == "md"))
-        .filter_map(|path| std::fs::read_to_string(path).ok())
-        .filter_map(|text| crate::rule::parse_document(&text).ok())
-        .map(|rule| rule.tag().clone()) // allow:clone: the caller owns the tag list, which outlives every document it was parsed from
-        .collect())
+    let mut published = PublishedTags::default();
+    let mut paths = listed(out, entries.map(|entry| entry.map(|e| e.path())))?;
+    paths.retain(|path| {
+        path.extension()
+            .is_some_and(|e| e.eq_ignore_ascii_case("md"))
+    });
+    paths.sort();
+    for path in paths {
+        match std::fs::read_to_string(&path) {
+            Ok(text) => {
+                if let Ok(rule) = crate::rule::parse_document(&text) {
+                    published.tags.push(rule.tag().clone()); // allow:clone: the caller owns the tag list, which outlives every document it was parsed from
+                }
+            }
+            Err(source) => published.unread.push((path, source)),
+        }
+    }
+    Ok(published)
 }
 
 /// The revision the shared corpus already publishes for `tag`, if it holds it.
@@ -2267,7 +2303,19 @@ fn contribute(
     // default threshold — so their first command fails. A warning rather than a
     // refusal: a rule may legitimately cite one whose home never leaves a
     // machine, and refusing would make it permanently unpublishable.
-    let dangling = contribute::dangling_citations(rule, &published_tags(out)?, &library);
+    let carried = published_tags(out)?;
+    if !carried.unread.is_empty() {
+        outln!(
+            "Note: {} file(s) in the destination could not be read, so the tags they hold are \
+             not known here:",
+            carried.unread.len()
+        );
+        for (path, source) in &carried.unread {
+            outln!("  {}: {source}", path.display());
+        }
+        outln!();
+    }
+    let dangling = contribute::dangling_citations(rule, &carried.tags, &library);
     if !dangling.is_empty() {
         outln!(
             "Note: this rule cites {} tag(s) the destination does not carry.",

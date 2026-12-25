@@ -2170,3 +2170,18 @@ stopped after it and exited 0. The CLI holds a session to its ceiling; this only
 **Enforced by:** `scripts/probe-run-cases.sh`, a `scripts/check.sh` stage: the whole runner over stand-ins for the model
 and for `relearn probe`, with a known cost, no result line, and a transcript that is not JSON. The row the stand-in prints
 is the real one by `tests/probe_judge.rs::a_session_with_no_result_line_has_an_empty_cost_and_not_zero`.
+
+### A link to nothing in a probe's workspace is a change, not an error
+What: `relearn probe judge` reads a link whose target is absent as a path the session left, with no text. It used to fail,
+so the sample was lost. A link whose target is there and cannot be read is still an error, and so is a link to itself.
+
+**Enforced by:** `tests/probe_judge.rs::a_link_to_nothing_is_judged_as_a_change` + `fsio::probe::Leaf` (matched
+exhaustively).
+
+### `contribute` names the files it could not read in the destination
+What: a file on the drive that cannot be read is named with its error, before the note on citations the destination
+lacks, because the tag it holds may be one of them. The contribution goes on. An entry the listing itself cannot give
+stops it.
+
+**Enforced by:** `tests/hostile_input.rs::a_file_the_destination_hides_is_told_to_whoever_publishes` + `PublishedTags`,
+which cannot be made without the list of what was not read.

@@ -6,6 +6,7 @@
 
 use std::collections::BTreeMap;
 use std::fs;
+use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
 use super::loops_back;
@@ -40,8 +41,34 @@ pub fn read_text(path: &Path) -> Result<String, ProbeReadError> {
     })
 }
 
-/// Every file under `root`, by relative `/` path, with its bytes.
-fn tree(root: &Path) -> Result<BTreeMap<String, Vec<u8>>, ProbeReadError> {
+/// What a workspace holds at one path that is not a folder.
+#[derive(PartialEq, Eq)]
+enum Leaf {
+    File(Vec<u8>),
+    /// A link to something that is not there. The session left it, so it counts
+    /// as a change, and it has no text for a clause to read.
+    DanglingLink {
+        to: PathBuf,
+    },
+}
+
+/// Read one path. A link whose target is absent is a [`Leaf`]; one whose target
+/// is there and cannot be read is an error, because its text is not known.
+fn leaf(path: &Path) -> std::io::Result<Leaf> {
+    fs::read(path).map(Leaf::File).or_else(|source| {
+        let absent = matches!(
+            source.kind(),
+            ErrorKind::NotFound | ErrorKind::NotADirectory
+        );
+        match fs::read_link(path) {
+            Ok(to) if absent => Ok(Leaf::DanglingLink { to }),
+            Ok(_) | Err(_) => Err(source),
+        }
+    })
+}
+
+/// Every file and dangling link under `root`, by relative `/` path.
+fn tree(root: &Path) -> Result<BTreeMap<String, Leaf>, ProbeReadError> {
     if !root.is_dir() {
         return Err(ProbeReadError::NotADirectory {
             path: root.to_owned(),
@@ -72,11 +99,11 @@ fn tree(root: &Path) -> Result<BTreeMap<String, Vec<u8>>, ProbeReadError> {
                     stack.push((path, rel));
                 }
             } else {
-                let bytes = fs::read(&path).map_err(|source| ProbeReadError::Read {
+                let leaf = leaf(&path).map_err(|source| ProbeReadError::Read {
                     path: path.clone(), // allow:clone: the error owns the path; `path` dies with the iteration
                     source,
                 })?;
-                out.insert(rel, bytes);
+                out.insert(rel, leaf);
             }
         }
     }
@@ -99,14 +126,17 @@ pub fn workspace_change(
     let after = tree(workspace)?;
     let mut changed: Vec<String> = after
         .iter()
-        .filter(|(path, bytes)| before.get(*path) != Some(*bytes))
+        .filter(|(path, leaf)| before.get(*path) != Some(*leaf))
         .map(|(path, _)| path.clone()) // allow:clone: the change owns its paths, outliving both trees
         .collect();
     changed.extend(before.keys().filter(|p| !after.contains_key(*p)).cloned());
     changed.sort();
     let files = after
         .into_iter()
-        .map(|(path, bytes)| (path, String::from_utf8_lossy(&bytes).into_owned()))
+        .filter_map(|(path, leaf)| match leaf {
+            Leaf::File(bytes) => Some((path, String::from_utf8_lossy(&bytes).into_owned())),
+            Leaf::DanglingLink { .. } => None,
+        })
         .collect();
     Ok(WorkspaceChange::new(changed, files))
 }

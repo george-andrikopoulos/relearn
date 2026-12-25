@@ -1,10 +1,13 @@
 //! `relearn probe judge` through the binary: the row `scripts/probe-run.sh`
 //! reads, and the workspaces a session can leave behind.
 
+mod links;
+
 use std::fs;
 use std::path::Path;
 use std::process::{Command, Output};
 
+use links::link_dir;
 use tempfile::TempDir;
 
 /// A folder with one rule in `rules/`, carrying the given `[probe]` table.
@@ -58,4 +61,39 @@ fn a_session_with_no_result_line_has_an_empty_cost_and_not_zero() {
         row.trim_end_matches(['\r', '\n']),
         "held\t\t\tskill:bundled\t"
     );
+}
+
+const DIFF: &str = r#"
+[probe]
+task = "Move the log."
+workspace = "empty"
+
+[probe.checker]
+kind = "diff"
+anchor = '^log$'
+
+[[probe.checker.require]]
+file = "notes.md"
+contains = 'moved'
+"#;
+
+/// A link to nothing is something the session left, not a workspace that cannot
+/// be read. Until 2026-12-25 it was an error, and the sample was lost.
+#[test]
+fn a_link_to_nothing_is_judged_as_a_change() {
+    let dir = corpus(DIFF);
+    let left = dir.path().join("left");
+    fs::create_dir(&left).expect("the workspace");
+    fs::write(left.join("notes.md"), "The log is moved.\n").expect("the notes");
+    let gone = dir.path().join("gone");
+    fs::create_dir(&gone).expect("the target");
+    link_dir(&gone, &left.join("log"));
+    fs::remove_dir(&gone).expect("the target goes");
+    let out = judge(dir.path(), &["--workspace", "left"]);
+    let said = String::from_utf8_lossy(&out.stderr).into_owned();
+    assert!(out.status.success(), "{said}");
+    // The link is the only path the anchor matches: passed over, it would leave
+    // the session `inconclusive`.
+    let row = String::from_utf8_lossy(&out.stdout).into_owned();
+    assert!(row.starts_with("held\t"), "{row}");
 }

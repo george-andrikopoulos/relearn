@@ -35,7 +35,8 @@ them. `[R:doc-currency]`
   `probe-run.sh`, and `pull --prune` on a cache whose file has another name.
 - [x] **`probe-run.sh` counts a session of unknown cost at its ceiling** (2026-12-25). It counted $0. The script's cases
   were run; `tests/probe_judge.rs` was written without a compiler and has not been.
-- [ ] **`probe judge` fails on a broken symlink, and `published_tags` skips an entry that it cannot read.**
+- [x] **`probe judge` takes a link to nothing as a change, and `contribute` names each file in the destination that it could
+  not read** (2026-12-25). Written without a compiler: neither the code nor its two tests have been built.
 - [ ] **`failing-tools.sh` covers one write hook of 18**; the others share the emitter's code.
 - [ ] **An empty rules folder passes `check` with 0 rules**, and `approval.control` is free text.
 - [x] **The web pack says UNCHECKED when `node_modules` is missing** (2026-12-25). It printed FAIL. The test was written

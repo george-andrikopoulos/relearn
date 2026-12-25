@@ -5,10 +5,13 @@
 //! error with the wrong exit code, or no error at all
 //! (`[R:verdict-survives-the-channel]`).
 
+mod links;
+
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
+use links::link_dir;
 use tempfile::TempDir;
 
 const BODY: &str =
@@ -273,6 +276,41 @@ fn a_rule_that_is_not_written_makes_no_rules_folder() {
     assert!(!dir.path().join("rules").exists());
 }
 
+/// The rule is still offered: a file somebody else left on the drive is not a
+/// reason to refuse it. Until 2026-12-25 the file was passed over in silence, and
+/// a tag that it held read as one the destination does not carry.
+#[test]
+fn a_file_the_destination_hides_is_told_to_whoever_publishes() {
+    let mine = plain("a").replace(
+        "incident = \"It happened.\"",
+        "incident = \"It happened.\"\npublished_incident = \"A gate read nothing.\"",
+    );
+    let dir = corpus(&[("a.md", mine)]);
+    fs::create_dir_all(dir.path().join("drive/odd.md")).expect("a folder named like a rule");
+    let terms = format!("salt = 00ff\n6 {}\n", "0".repeat(64));
+    fs::write(dir.path().join("terms"), terms).expect("the list");
+    let out = relearn(
+        dir.path(),
+        &[
+            "contribute",
+            "--tag",
+            "R:a",
+            "--terms",
+            "terms",
+            "--version",
+            "1",
+            "--out",
+            "drive",
+        ],
+    );
+    assert!(out.status.success(), "{}", stderr(&out));
+    let said = String::from_utf8_lossy(&out.stdout).into_owned();
+    assert!(
+        said.contains("1 file(s) in the destination could not be read") && said.contains("odd.md"),
+        "{said}"
+    );
+}
+
 #[test]
 fn an_error_is_said_once() {
     let dir = corpus(&[]);
@@ -282,30 +320,6 @@ fn an_error_is_said_once() {
         let cause = cause.trim_start().trim_start_matches("caused by: ");
         assert!(!error.contains(cause), "said twice: {said}");
     }
-}
-
-/// A directory link to `target` at `link`: a symlink, or on Windows a junction,
-/// which needs no privilege.
-fn link_dir(target: &Path, link: &Path) {
-    // `mklink` reads a `/` inside a path as a switch.
-    let target: PathBuf = target.components().collect();
-    let link: PathBuf = link.components().collect();
-    let (target, link) = (target.as_path(), link.as_path());
-    #[cfg(windows)]
-    let made = Command::new("cmd")
-        .args(["/c", "mklink", "/J"])
-        .arg(link)
-        .arg(target)
-        .output()
-        .is_ok_and(|out| out.status.success());
-    #[cfg(unix)]
-    let made = std::os::unix::fs::symlink(target, link).is_ok();
-    assert!(
-        made,
-        "could not link {} to {}",
-        link.display(),
-        target.display()
-    );
 }
 
 /// Two links back to the top: a walk that follows them visits 2^depth folders
