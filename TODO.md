@@ -38,9 +38,12 @@ them. `[R:doc-currency]`
   not read** (2026-12-25).
 - [x] **`failing-tools.sh` covers every write hook the pack ships** (2026-12-25), from a loop over the folder. It was run,
   and it takes 2 to 4 minutes on Windows, where it took 12 seconds. A push runs that part only when it changes the hooks.
-- [ ] **`NOTHING YET — exposed`: a write hook reads its payload with `cat` and does not ask if that worked**
-  (`src/emit/hooks.rs`). Without `cat` it sees an empty payload and allows the write in silence. The fix changes every
-  hook, so the pack is built again with it.
+- [x] **A write hook asks if `cat` read its payload** (2026-12-25), and so does the load-log hook. An unread or empty
+  payload is told on stderr, exit 1. Installed copies need the new pack copied over them by hand.
+- [ ] **`NOTHING YET — exposed`: the hand-written hooks in `controls-pack/repository/hooks/` read their payload with
+  `input=$(cat)` and do not ask if that worked.** On an empty payload six of the seven exit 0 in silence.
+- [ ] **`NOTHING YET — exposed`: the load-log hook does not ask if each later `jq`, `date` or `grep` worked.** A failure
+  there loses a line, or logs one without its time or hash, in silence. The log is a measurement and blocks nothing.
 - [x] **`check` says UNCHECKED, exit 2, on a folder with no rule** (2026-12-25). It said ok.
 - [ ] **`approval.control` is free text.**
 - [x] **The web pack says UNCHECKED when `node_modules` is missing** (2026-12-25). It printed FAIL.

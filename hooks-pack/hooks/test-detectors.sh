@@ -14,7 +14,22 @@ fi
 work="$(mktemp -d)" || { echo "FAIL: no scratch directory"; exit 1; }
 trap 'rm -rf "$work"' EXIT
 pass=0
+told=0
 failed=0
+
+# run_empty <script>: with nothing on stdin a script has read no write. It must
+# say so on stderr and exit 1, neither a block nor a silent pass.
+run_empty() {
+  local script="$1" out got
+  out="$(bash "$here/$script" 2>"$work/stderr" </dev/null)"
+  got=$?
+  if [ "$got" -eq 1 ] && [ -z "$out" ] && [ -s "$work/stderr" ]; then
+    told=$((told + 1))
+  else
+    failed=$((failed + 1))
+    printf 'FAIL  %s  an empty payload must be told: exit %s, stdout %s bytes\n' "$script" "$got" "${#out}"
+  fi
+}
 
 # run <script> <expect hit|clean> <action block|warn> <path> <text> [sibling...]
 run() {
@@ -78,6 +93,7 @@ run_post() {
 }
 
 # ledger-entry-names-artefact
+run_empty 'ledger-entry-names-artefact.sh'
 run_post 'ledger-entry-names-artefact.sh' hit 'FEATURES.md' '# Features
 
 ## Parsing
@@ -157,6 +173,7 @@ run_post 'ledger-entry-names-artefact.sh' clean 'README.md' '### An entry with n
 run 'ledger-entry-names-artefact.sh' clean block 'README.md' '### An entry with nothing
 '
 # no-anyhow-in-lib
+run_empty 'no-anyhow-in-lib.sh'
 run 'no-anyhow-in-lib.sh' hit block 'src/lib.rs' 'use anyhow::Result;'
 run 'no-anyhow-in-lib.sh' clean block 'src/lib.rs' 'use thiserror::Error;'
 run 'no-anyhow-in-lib.sh' clean block 'src/lib.rs' 'use anyhow::Result; // allow:anyhow'
@@ -164,6 +181,7 @@ run 'no-anyhow-in-lib.sh' clean block 'README.md' 'anyhow is fine in prose'
 run 'no-anyhow-in-lib.sh' clean block 'src/main.rs' 'use anyhow::Result;'
 run 'no-anyhow-in-lib.sh' clean block 'src/lib.rs' 'use anyhow_ext::Thing;'
 # no-block-on-in-async
+run_empty 'no-block-on-in-async.sh'
 run 'no-block-on-in-async.sh' hit block 'src/lib.rs' 'let v = rt.block_on(fetch());'
 run 'no-block-on-in-async.sh' hit block 'src/lib.rs' 'let v = block_on(fetch());'
 run 'no-block-on-in-async.sh' clean block 'src/lib.rs' 'let v = fetch().await;'
@@ -172,10 +190,12 @@ run 'no-block-on-in-async.sh' clean block 'src/main.rs' 'rt.block_on(async_main(
 run 'no-block-on-in-async.sh' clean block 'src/lib.rs' '// never call block_on( here'
 run 'no-block-on-in-async.sh' clean block 'benches/load.rs' 'rt.block_on(run());'
 # no-case-collision
+run_empty 'no-case-collision.sh'
 run 'no-case-collision.sh' hit block 'docs/README.md' '' 'readme.md'
 run 'no-case-collision.sh' clean block 'docs/NOTES.md' '' 'readme.md'
 run 'no-case-collision.sh' clean block 'docs/readme.md' '' 'readme.md'
 # no-clone-without-comment
+run_empty 'no-clone-without-comment.sh'
 run 'no-clone-without-comment.sh' hit block 'src/lib.rs' 'let b = a.clone();'
 run 'no-clone-without-comment.sh' clean block 'src/lib.rs' 'let b = a.clone(); // allow:clone: each worker owns its config'
 run 'no-clone-without-comment.sh' clean block 'src/lib.rs' 'let b = Arc::clone(&a);'
@@ -184,12 +204,14 @@ run 'no-clone-without-comment.sh' clean block 'src/lib.rs' '// a.clone() would h
 run 'no-clone-without-comment.sh' clean block 'src/parse_tests.rs' 'let b = a.clone();'
 run 'no-clone-without-comment.sh' clean block 'tests/it.rs' 'let b = a.clone();'
 # no-constructed-target-path
+run_empty 'no-constructed-target-path.sh'
 run 'no-constructed-target-path.sh' hit block 'tests/cli.rs' 'let bin = Path::new("target/debug/relearn");'
 run 'no-constructed-target-path.sh' hit block 'tests/cli.rs' 'let bin = PathBuf::from("..\\target\\release\\relearn.exe");'
 run 'no-constructed-target-path.sh' clean block 'tests/cli.rs' 'let bin = env!("CARGO_BIN_EXE_relearn");'
 run 'no-constructed-target-path.sh' clean block 'tests/cli.rs' 'let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"));'
 run 'no-constructed-target-path.sh' clean block 'src/paths.rs' 'let bin = Path::new("target/debug/relearn");'
 # no-count-in-heading
+run_empty 'no-count-in-heading.sh'
 run 'no-count-in-heading.sh' hit warn 'docs/design.md' '## The three guarantees'
 run 'no-count-in-heading.sh' hit warn 'README.md' '### 12 commands'
 run 'no-count-in-heading.sh' clean warn 'docs/design.md' '## The guarantees'
@@ -199,6 +221,7 @@ run 'no-count-in-heading.sh' clean warn 'docs/design.md' '## A gap between two w
 run 'no-count-in-heading.sh' clean warn 'docs/design.md' '## Two installs, one rule <!-- allow:counted-heading -->'
 run 'no-count-in-heading.sh' clean warn 'src/lib.rs' '## The three guarantees'
 # no-embedded-local-llm
+run_empty 'no-embedded-local-llm.sh'
 run 'no-embedded-local-llm.sh' hit warn 'Cargo.toml' 'ollama-rs = "0.2"'
 run 'no-embedded-local-llm.sh' hit warn 'src/summarise.rs' 'let client = Ollama::new("http://localhost", 11434);'
 run 'no-embedded-local-llm.sh' hit warn 'src/summarise.py' 'resp = requests.post("http://localhost:11434/api/generate", json=body)'
@@ -206,12 +229,14 @@ run 'no-embedded-local-llm.sh' clean warn 'Cargo.toml' 'reqwest = { version = "0
 run 'no-embedded-local-llm.sh' clean warn 'src/summarise.rs' 'let client = Ollama::new("http://localhost", 11434); // allow:local-model: tokeniser count only'
 run 'no-embedded-local-llm.sh' clean warn 'docs/models.md' 'We considered Ollama and refused it.'
 # no-expect-empty-msg
+run_empty 'no-expect-empty-msg.sh'
 run 'no-expect-empty-msg.sh' hit block 'src/lib.rs' 'let x = f().expect("");'
 run 'no-expect-empty-msg.sh' hit block 'src/lib.rs' 'let x = f().expect("ok");'
 run 'no-expect-empty-msg.sh' clean block 'src/lib.rs' 'let x = f().expect("config parsed at startup");'
 run 'no-expect-empty-msg.sh' clean block 'src/lib.rs' 'let x = f().expect(""); // allow:expect-msg'
 run 'no-expect-empty-msg.sh' clean block 'src/lib_test.rs' 'let x = f().expect("");'
 # no-free-validator
+run_empty 'no-free-validator.sh'
 run 'no-free-validator.sh' hit block 'src/host.rs' 'pub fn validate_host(s: &str) -> bool {'
 run 'no-free-validator.sh' hit block 'src/host.rs' 'fn is_valid_port(p: u32) -> bool {'
 run 'no-free-validator.sh' hit block 'src/host.rs' 'pub fn validate(s: &str) -> Result<(), HostError> {'
@@ -219,6 +244,7 @@ run 'no-free-validator.sh' clean block 'src/host.rs' 'pub fn parse(s: &str) -> R
 run 'no-free-validator.sh' clean block 'src/host.rs' 'pub fn validated(s: &str) -> Result<Host, HostError> {'
 run 'no-free-validator.sh' clean block 'tests/host.rs' 'fn is_valid_port(p: u32) -> bool {'
 # no-let-underscore-local
+run_empty 'no-let-underscore-local.sh'
 run 'no-let-underscore-local.sh' hit block 'src/cli.rs' '    let _ = mode;'
 run 'no-let-underscore-local.sh' hit block 'src/cli.rs' 'if let Err(e) = op() { let _ = e; continue; }'
 run 'no-let-underscore-local.sh' clean block 'src/cli.rs' '    let _ = tx.send(msg);'
@@ -226,6 +252,7 @@ run 'no-let-underscore-local.sh' clean block 'src/cli.rs' '    let _guard = lock
 run 'no-let-underscore-local.sh' clean block 'src/cli.rs' '    let _ = mode; // allow:let-underscore: reserved for the v2 flag, see TODO'
 run 'no-let-underscore-local.sh' clean block 'src/cli.rs' '// let _ = mode; is the shape to avoid'
 # no-pub-fields
+run_empty 'no-pub-fields.sh'
 run 'no-pub-fields.sh' hit block 'src/lib.rs' '    pub port: u16,'
 run 'no-pub-fields.sh' clean block 'src/lib.rs' '    port: u16,'
 run 'no-pub-fields.sh' clean block 'src/lib.rs' 'pub fn port(&self) -> u16 { self.port }'
@@ -235,6 +262,7 @@ run 'no-pub-fields.sh' clean block 'src/lib.rs' '    pub port: u16, // allow:pub
 run 'no-pub-fields.sh' clean block 'src/lib.rs' '    // pub port: u16,'
 run 'no-pub-fields.sh' clean block 'src/wire_test.rs' '    pub port: u16,'
 # no-public-repo-create
+run_empty 'no-public-repo-create.sh'
 run 'no-public-repo-create.sh' hit block 'scripts/bootstrap.sh' 'gh repo create my-tool --public --source . --push'
 run 'no-public-repo-create.sh' hit block 'scripts/bootstrap.sh' 'gh repo edit my-tool --visibility public --accept-visibility-change-consequences'
 run 'no-public-repo-create.sh' hit block 'infra/repos.tf' '  visibility = "public"'
@@ -243,6 +271,7 @@ run 'no-public-repo-create.sh' clean block 'scripts/bootstrap.sh' '# never: gh r
 run 'no-public-repo-create.sh' clean block 'scripts/bootstrap.sh' 'gh repo create my-tool --public --source . # allow:public-repo: the sanctioned public mirror'
 run 'no-public-repo-create.sh' clean block 'README.md' 'gh repo create my-tool --public'
 # no-serializable-domain-type
+run_empty 'no-serializable-domain-type.sh'
 run 'no-serializable-domain-type.sh' hit block 'src/main/java/Order.java' 'public final class Order implements Serializable {'
 run 'no-serializable-domain-type.sh' hit block 'src/main/java/Event.java' 'public interface Event extends Comparable<Event>, java.io.Serializable {'
 run 'no-serializable-domain-type.sh' hit block 'src/main/java/Order.java' '        implements Comparable<Order>, Serializable {'
@@ -252,6 +281,7 @@ run 'no-serializable-domain-type.sh' clean block 'src/main/java/Order.java' 'pub
 run 'no-serializable-domain-type.sh' clean block 'src/main/java/Codec.java' 'import java.io.Serializable;'
 run 'no-serializable-domain-type.sh' clean block 'src/main/java/Order.java' 'public final class Order implements Serializable { // allow:serializable: legacy cache format, readObject validates'
 # no-string-error
+run_empty 'no-string-error.sh'
 run 'no-string-error.sh' hit block 'src/config.rs' 'pub fn load(path: &Path) -> Result<Config, String> {'
 run 'no-string-error.sh' hit block 'src/config.rs' 'pub type Res<T> = Result<T, Box<dyn std::error::Error>>;'
 run 'no-string-error.sh' hit block 'src/error.rs' '    Other(String),'
@@ -262,6 +292,7 @@ run 'no-string-error.sh' clean block 'src/config.rs' 'pub fn name(&self) -> Resu
 run 'no-string-error.sh' clean block 'src/main.rs' 'fn main() -> Result<(), String> {'
 run 'no-string-error.sh' clean block 'src/rule/origin.rs' '    Unknown(String),'
 # no-string-identity-compare
+run_empty 'no-string-identity-compare.sh'
 run 'no-string-identity-compare.sh' hit block 'src/main/java/Order.java' 'if (side == "BUY") {'
 run 'no-string-identity-compare.sh' hit block 'src/main/java/Order.java' 'boolean sell = "SELL" != side;'
 run 'no-string-identity-compare.sh' clean block 'src/main/java/Order.java' 'if ("BUY".equals(side)) {'
@@ -269,6 +300,7 @@ run 'no-string-identity-compare.sh' clean block 'src/main/java/Order.java' 'Stri
 run 'no-string-identity-compare.sh' clean block 'src/main/java/Order.java' 'if (kind == Kind.LIMIT) {'
 run 'no-string-identity-compare.sh' clean block 'src/main/java/Order.java' '// never write side == "BUY"'
 # no-tool-attribution
+run_empty 'no-tool-attribution.sh'
 run 'no-tool-attribution.sh' hit block 'msg.txt' 'Co-Authored-By: Claude <noreply@anthropic.com>'
 run 'no-tool-attribution.sh' hit block 'pr-body.md' 'Claude-Session: https://claude.ai/code/session_0000'
 run 'no-tool-attribution.sh' hit block 'README.md' 'Generated with [Claude Code](https://claude.com/claude-code)'
@@ -277,6 +309,7 @@ run 'no-tool-attribution.sh' clean block 'docs/policy.md' 'Count the trailer wit
 run 'no-tool-attribution.sh' clean block 'docs/policy.md' 'Co-Authored-By: Claude <noreply@anthropic.com> <!-- allow:attribution -->'
 run 'no-tool-attribution.sh' hit block 'hooks/test-detectors.sh' 'Generated with [Claude Code](https://claude.com/claude-code)'
 # no-unwrap-in-src
+run_empty 'no-unwrap-in-src.sh'
 run 'no-unwrap-in-src.sh' hit block 'src/lib.rs' 'let x = f().unwrap();'
 run 'no-unwrap-in-src.sh' clean block 'src/lib.rs' 'let x = f()?;'
 run 'no-unwrap-in-src.sh' clean block 'src/lib.rs' 'let x = f().unwrap(); // allow:unwrap'
@@ -286,10 +319,10 @@ run 'no-unwrap-in-src.sh' clean block 'src/lib.rs' 'let x = f().unwrap_or(0);'
 run 'no-unwrap-in-src.sh' clean block 'tests/it.rs' 'let x = f().unwrap();'
 
 if [ "$failed" -eq 0 ]; then
-  echo "PASS: $pass detector fixture(s) agree with the generated scripts"
+  echo "PASS: $pass detector fixture(s) agree with the generated scripts, and $told script(s) tell an empty payload"
   exit 0
 fi
-echo "FAIL: $failed of $((pass + failed)) detector fixture(s) disagree with the generated scripts"
+echo "FAIL: $failed of $((pass + told + failed)) case(s) disagree with the generated scripts"
 exit 1
 
-# <!-- relearn:generated v0.9.0 sha256=dc574b32f0d81bf9455ec3f63f351d5780a40c0cfcad6d81acd3e7f41617c10e rules=R:async-all-the-way,R:case-collision,R:errors-name-what-failed,R:features-ledger-names-its-artefact,R:identity-is-not-equality-for-boxes,R:justify-every-clone,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-tool-attribution-in-public-artefacts,R:no-unwrap-in-production,R:no-weak-model-for-judgment,R:parse-dont-validate,R:private-fields-only,R:repository-private-by-default,R:revision-integrity,R:serializable-is-a-second-constructor,R:xplat-fixtures -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.9.0 sha256=259eccb10acbed72132cfcde3178f961073011e957009c3a06c6703ad7927bd3 rules=R:async-all-the-way,R:case-collision,R:errors-name-what-failed,R:features-ledger-names-its-artefact,R:identity-is-not-equality-for-boxes,R:justify-every-clone,R:no-anyhow-in-libraries,R:no-let-underscore-on-a-local,R:no-tool-attribution-in-public-artefacts,R:no-unwrap-in-production,R:no-weak-model-for-judgment,R:parse-dont-validate,R:private-fields-only,R:repository-private-by-default,R:revision-integrity,R:serializable-is-a-second-constructor,R:xplat-fixtures -- DO NOT EDIT; regenerate with `relearn build` -->

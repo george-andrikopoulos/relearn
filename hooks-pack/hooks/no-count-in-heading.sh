@@ -19,7 +19,8 @@ fail() {
 }
 command -v jq >/dev/null 2>&1 || fail "jq is not on PATH"
 
-input="$(cat)"
+input="$(cat)" || fail "cat could not read the payload"
+[ -n "$input" ] || fail "the payload is empty"
 tool_name="$(jq -r '.tool_name // ""' <<<"$input")" || fail "the payload is not JSON"
 case "$tool_name" in Write|Edit|MultiEdit) ;; *) exit 0 ;; esac
 file_path="$(jq -r '.tool_input.file_path // ""' <<<"$input")" || fail "the payload has no readable file_path"
@@ -54,4 +55,4 @@ context="$(
 jq -n --arg c "$context" '{hookSpecificOutput:{hookEventName:"PreToolUse",additionalContext:$c}}' || fail "jq could not build the warning"
 exit 0
 
-# <!-- relearn:generated v0.9.0 sha256=7b19303e3df6d66785371d858fa7739b3d3d4d029c09767b3e929c2a7d91f6a4 rules=R:revision-integrity -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.9.0 sha256=cce79d38c51fd27a215014f7ff3bd9aeda0e198c105f7b10176451eb14718244 rules=R:revision-integrity -- DO NOT EDIT; regenerate with `relearn build` -->

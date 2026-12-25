@@ -19,7 +19,8 @@ fail() {
 }
 command -v jq >/dev/null 2>&1 || fail "jq is not on PATH"
 
-input="$(cat)"
+input="$(cat)" || fail "cat could not read the payload"
+[ -n "$input" ] || fail "the payload is empty"
 tool_name="$(jq -r '.tool_name // ""' <<<"$input")" || fail "the payload is not JSON"
 case "$tool_name" in Write|Edit|MultiEdit) ;; *) exit 0 ;; esac
 file_path="$(jq -r '.tool_input.file_path // ""' <<<"$input")" || fail "the payload has no readable file_path"
@@ -56,4 +57,4 @@ case $? in 0 | 1) ;; *) fail "grep could not read the exception marker" ;; esac
 } >&2
 exit 2
 
-# <!-- relearn:generated v0.9.0 sha256=031247c8560860df6e419fd9ed9320eb539f2d3fddf86e1bd82305ea661fe74e rules=R:async-all-the-way -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.9.0 sha256=b42195c160ce665f9a294df19dfe0d1bbb5a5081125a610352b0b749923d9639 rules=R:async-all-the-way -- DO NOT EDIT; regenerate with `relearn build` -->

@@ -164,7 +164,8 @@ fail() {
 }
 command -v jq >/dev/null 2>&1 || fail "jq is not on PATH"
 
-input="$(cat)"
+input="$(cat)" || fail "cat could not read the payload"
+[ -n "$input" ] || fail "the payload is empty"
 event="$(jq -r '.hook_event_name // ""' <<<"$input" 2>/dev/null)" || fail "the payload is not JSON"
 
 # The sha256 in a file's relearn:generated marker, or nothing.
@@ -322,6 +323,7 @@ check "a rules layer the loader read" "$(loaded "$proj/.claude/rules/project-p.m
 check "a user CLAUDE.md with no marker" "$(loaded "$work/home/.claude/CLAUDE.md" User)" 0 - user -
 check "an event this hook does not handle" '{"hook_event_name":"Stop","session_id":"s"}' 0 none - -
 check "a payload that is not JSON" 'not json' 1 none - -
+check "an empty payload" '' 1 none - -
 
 total=$((pass + failed))
 if [ "$failed" -eq 0 ]; then

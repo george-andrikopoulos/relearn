@@ -66,8 +66,8 @@ the build rather than the first tool call it misfires on.
 ## Requirements
 
 `bash` and `jq` on `PATH`. On Windows that means Git Bash, which is what Claude Code runs
-hook commands in. A script that cannot run, because `jq` is missing or the payload is not
-JSON, prints one line naming itself and **exits 1**. Claude Code reports that as a
+hook commands in. A script that cannot run, because `jq` is missing or the payload is
+empty, unread or not JSON, prints one line naming itself and **exits 1**. Claude Code reports that as a
 non-blocking error, so a broken hook is loud and never silently refuses a write.
 
 Check the pack on the machine it will run on before installing it:

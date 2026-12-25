@@ -21,8 +21,8 @@
 #
 # The write hooks are held in both directions. With a tool gone a hook must not
 # block an innocent write, and it must not allow one it should stop without a
-# word. NOT CHECKED: `cat`, with which each hook reads its payload. Without it a
-# hook sees an empty payload and allows the write (TODO.md).
+# word. That holds for `cat` too, with which each hook reads its payload. The
+# load-log hook blocks nothing: it must not exit 0 when it could not log.
 #
 # Only the tools a verdict depends on are listed. `sed` in a usage message, or
 # `wc` in a summary line, may fail and change nothing.
@@ -148,6 +148,17 @@ BANNED_TERMS_FILE=$tmp/terms gate banned-names "$tmp/names" "perl" bash scripts/
 printf 'var A=4e4,B=.05;function f(w,m){return Math.max(A,Math.round(w*B*k(m)))}var C=12e4;function g(w){return Math.max(C,f(w))}' > "$tmp/loader"
 gate loader-constants "$repo" "awk grep sed" bash "$TREE/scripts/loader-constants.sh" --binary "$tmp/loader"
 
+# The load-log hook, on a file the loader read.
+if command -v jq >/dev/null; then
+    printf '{"hook_event_name":"InstructionsLoaded","session_id":"s","file_path":"README.md"}' > "$tmp/loaded.json" || exit 2
+    RELEARN_LOAD_LOG=$tmp/load-log.jsonl gate load-log "$repo" "jq cat" \
+        bash -c 'bash "$1" < "$2"' _ "$TREE/load-log-pack/hooks/relearn-load-log.sh" "$tmp/loaded.json"
+    [ -s "$tmp/load-log.jsonl" ] || { echo "FAIL: the load-log hook logged nothing on a clean tree"; bad=1; }
+else
+    echo "failing-tools: jq is missing: the load-log hook was not checked" >&2
+    [ "$bad" -ne 0 ] || bad=2
+fi
+
 # Every write hook the pack ships, in the folder as it is: a new one is covered on
 # the day it is emitted. The pack's own runner brings a payload for each verdict
 # and runs what lies beside it, so a stand-in lies there for every hook. At the
@@ -161,7 +172,7 @@ if [ -n "$since" ] && hooks_unchanged "$TREE" "$since"; then
     echo "NOT RUN, unchanged since $since: the write hooks with a failing tool"
 elif command -v jq >/dev/null; then
     hooks=$TREE/hooks-pack/hooks
-    hook_tools="jq grep awk cut mktemp tr sed basename dirname"
+    hook_tools="cat jq grep awk cut mktemp tr sed basename dirname"
     for tool in $hook_tools; do
         mkdir -p "$tmp/from/$tool" && cat > "$tmp/from/$tool/$tool" << 'EOF' && chmod +x "$tmp/from/$tool/$tool" || exit 2
 #!/bin/sh

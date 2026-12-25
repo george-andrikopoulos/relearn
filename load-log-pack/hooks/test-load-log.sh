@@ -90,6 +90,7 @@ check "a rules layer the loader read" "$(loaded "$proj/.claude/rules/project-p.m
 check "a user CLAUDE.md with no marker" "$(loaded "$work/home/.claude/CLAUDE.md" User)" 0 - user -
 check "an event this hook does not handle" '{"hook_event_name":"Stop","session_id":"s"}' 0 none - -
 check "a payload that is not JSON" 'not json' 1 none - -
+check "an empty payload" '' 1 none - -
 
 total=$((pass + failed))
 if [ "$failed" -eq 0 ]; then
@@ -99,4 +100,4 @@ fi
 echo "FAIL: $failed of $total load-log case(s)"
 exit 1
 
-# <!-- relearn:generated v0.9.0 sha256=c617e2964f7ce67eb607700a5626d133c94fd342b51fde62047d5a7ee30c0e57 rules= -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.9.0 sha256=89e4ca61c9f5323987c737b970f3b9560afa021ec46d697750eca848c657ce34 rules= -- DO NOT EDIT; regenerate with `relearn build` -->

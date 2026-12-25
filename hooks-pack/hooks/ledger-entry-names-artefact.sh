@@ -20,7 +20,8 @@ fail() {
 }
 command -v jq >/dev/null 2>&1 || fail "jq is not on PATH"
 
-input="$(cat)"
+input="$(cat)" || fail "cat could not read the payload"
+[ -n "$input" ] || fail "the payload is empty"
 tool_name="$(jq -r '.tool_name // ""' <<<"$input")" || fail "the payload is not JSON"
 case "$tool_name" in Write|Edit|MultiEdit) ;; *) exit 0 ;; esac
 file_path="$(jq -r '.tool_input.file_path // ""' <<<"$input")" || fail "the payload has no readable file_path"
@@ -93,4 +94,4 @@ fi
 } >&2
 exit 2
 
-# <!-- relearn:generated v0.9.0 sha256=848926b83390883e57d86e2cac5d92b0ea4ce05a285565d6a2f6821c3ed632de rules=R:features-ledger-names-its-artefact -- DO NOT EDIT; regenerate with `relearn build` -->
+# <!-- relearn:generated v0.9.0 sha256=c2c4b2ec9f2bf48e0d9a7f00eef5fd8bac596030126bf9ef74386cce06c6b000 rules=R:features-ledger-names-its-artefact -- DO NOT EDIT; regenerate with `relearn build` -->
