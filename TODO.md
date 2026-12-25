@@ -32,21 +32,18 @@ them. `[R:doc-currency]`
   report something on nearly every correct change.
 - [x] **The fixes of 0.8.1 made from reading have tests** (2026-12-25): replacing a file by rename, an unreadable entry in
   `report` and `aggregate`, type changes in the commit dispatcher, the `mktemp` guard in `probe-run.sh`, and `pull --prune`
-  on a cache whose file has another name. The `mktemp` case was run; the Rust ones were written without a compiler.
-- [x] **`probe-run.sh` counts a session of unknown cost at its ceiling** (2026-12-25). It counted $0. The script's cases
-  were run; `tests/probe_judge.rs` was written without a compiler and has not been.
+  on a cache whose file has another name.
+- [x] **`probe-run.sh` counts a session of unknown cost at its ceiling** (2026-12-25). It counted $0.
 - [x] **`probe judge` takes a link to nothing as a change, and `contribute` names each file in the destination that it could
-  not read** (2026-12-25). Written without a compiler: neither the code nor its two tests have been built.
+  not read** (2026-12-25).
 - [x] **`failing-tools.sh` covers every write hook the pack ships** (2026-12-25), from a loop over the folder. It was run,
   and it takes 2 to 4 minutes on Windows, where it took 12 seconds.
 - [ ] **`NOTHING YET — exposed`: a write hook reads its payload with `cat` and does not ask if that worked**
   (`src/emit/hooks.rs`). Without `cat` it sees an empty payload and allows the write in silence. The fix changes every
   hook, so the pack is built again with it.
-- [x] **`check` says UNCHECKED, exit 2, on a folder with no rule** (2026-12-25). It said ok. Written without a compiler:
-  neither the code nor its test has been built.
+- [x] **`check` says UNCHECKED, exit 2, on a folder with no rule** (2026-12-25). It said ok.
 - [ ] **`approval.control` is free text.**
-- [x] **The web pack says UNCHECKED when `node_modules` is missing** (2026-12-25). It printed FAIL. The test was written
-  without a compiler and has not been run.
+- [x] **The web pack says UNCHECKED when `node_modules` is missing** (2026-12-25). It printed FAIL.
 - [ ] **`NOTHING YET — exposed`: a clean clone has no toolchains, so the push gate proves no pack.** Each pack is run by hand.
 
 ## v0.1.0 — the cut (agreed 2026-11-02)

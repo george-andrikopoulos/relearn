@@ -2212,7 +2212,7 @@ exit code is matched from.
 ### The Devin port is read again when it or the skill changes
 What: `tests/devin-port.tsv` pairs each section of the relearn skill with the section of `devin-pack/` that carries it, with
 a hash of both as they were last read side by side, and says whether the pair is the same, adapted, or differs. A changed,
-new or missing section on either side fails and is named. Five pairs differ in meaning already; they are printed each time.
+new or missing section on either side fails and is named. A pair marked `differs` is printed each time and fails nothing; none is marked so today.
 
 **Enforced by:** `scripts/devin-port-drift.sh` and its `--self-test`, two `scripts/check.sh` stages. **What it cannot see.**
 Meaning: whoever changes a side reads the pair and writes the word. On a machine without the skill only the port is held,
