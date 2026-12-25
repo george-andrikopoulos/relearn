@@ -56,10 +56,10 @@ enum Leaf {
 /// is there and cannot be read is an error, because its text is not known.
 fn leaf(path: &Path) -> std::io::Result<Leaf> {
     fs::read(path).map(Leaf::File).or_else(|source| {
-        let absent = matches!(
-            source.kind(),
-            ErrorKind::NotFound | ErrorKind::NotADirectory
-        );
+        // Asked of the target, not taken from the failed read: Windows answers a
+        // read through a junction to nothing with "access is denied".
+        let absent = fs::metadata(path)
+            .is_err_and(|e| matches!(e.kind(), ErrorKind::NotFound | ErrorKind::NotADirectory));
         match fs::read_link(path) {
             Ok(to) if absent => Ok(Leaf::DanglingLink { to }),
             Ok(_) | Err(_) => Err(source),
