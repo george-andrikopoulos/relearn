@@ -2159,3 +2159,14 @@ rule and said FAIL.
 **Enforced by:** `tests/shipped_scripts.rs::the_web_pack_without_its_packages_is_unchecked_and_not_failed`, which runs the
 script from a folder that has no packages. On a machine without node 24 the script stops one line earlier, with the same
 answer, and the test cannot tell the two apart.
+
+### A probe session of unknown cost counts at its ceiling
+What: `scripts/probe-run.sh` counts a session that reports no cost, or whose transcript cannot be read, as all that it was
+allowed to spend, and says how many there were. The baseline and the preflight are counted the same way, and the
+preflight is never allowed more than the budget. Such a session used to count $0, so a run whose every session failed
+went on past its budget. One that ended without a result line was worse: its empty cost shifted the row, and the run
+stopped after it and exited 0. The CLI holds a session to its ceiling; this only counts it.
+
+**Enforced by:** `scripts/probe-run-cases.sh`, a `scripts/check.sh` stage: the whole runner over stand-ins for the model
+and for `relearn probe`, with a known cost, no result line, and a transcript that is not JSON. The row the stand-in prints
+is the real one by `tests/probe_judge.rs::a_session_with_no_result_line_has_an_empty_cost_and_not_zero`.

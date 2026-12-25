@@ -146,9 +146,12 @@ fi
 # Every probe checker over its committed held and violated cases. No model call:
 # a checker that cannot say `violated` about a known-bad session measures nothing.
 stage probe-self-test bash scripts/probe-run.sh --self-test
+# The runner whole, with stand-ins for the model and the build: a session whose
+# cost is not known counts at its ceiling, so the budget is never passed.
+stage probe-run-cases bash scripts/probe-run-cases.sh
 
 if [ "${#failed[@]}" -eq 0 ]; then
-    echo "PASS: rustfmt, clippy, clippy lib-only, test, verify x7, hook fixtures, load-log fixtures, git-env isolation, gate fixtures, failing tools, eol gate, root-documents gate, controls-pack self-test, ${pack_verdict:+$pack_verdict, }lint, money-scan, pack-sync, push guard, target directory, commit message, ${loader_verdict:+$loader_verdict, }probe self-test, load budget"
+    echo "PASS: rustfmt, clippy, clippy lib-only, test, verify x7, hook fixtures, load-log fixtures, git-env isolation, gate fixtures, failing tools, eol gate, root-documents gate, controls-pack self-test, ${pack_verdict:+$pack_verdict, }lint, money-scan, pack-sync, push guard, target directory, commit message, ${loader_verdict:+$loader_verdict, }probe self-test, probe runner cases, load budget"
     [ -n "$loader_verdict" ] || echo "UNCHECKED, not a pass: loader constants"
     [ -n "$pack_verdict" ] || echo "UNCHECKED, not a pass: part of the controls pack (its stage names the languages)"
     exit 0

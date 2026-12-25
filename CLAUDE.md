@@ -263,6 +263,7 @@ relearn probe judge --tag R:x --transcript <jsonl> [--fixture <dir> --workspace 
 relearn probe tally --results <results.tsv>            # Wilson per arm, Newcombe on the difference,
 #   and for a skill-delivered rule the load rate and the WITH arm split by load (--rules <dir>)
 bash scripts/probe-run.sh --self-test                  # every checker on its held + violated cases
+bash scripts/probe-run-cases.sh     # an unknown cost counts at its ceiling
 bash scripts/probe-run.sh --dry-run --model <m> [--samples N] [--tag R:x]   # sessions, tokens, $, hours
 bash scripts/probe-run.sh --model <m> --samples N --budget-usd X --out <dir outside repo and $HOME>
 

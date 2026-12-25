@@ -21,8 +21,9 @@
 # COST IS NEVER SPENT SILENTLY (`[R:no-silent-spend]`). --dry-run prints the
 # session count, an estimated token count and cost, and an estimated wall
 # clock, and starts nothing. A real run needs --budget-usd, aborts before the
-# next session once the reported cost reaches it, gives each session
-# --max-budget-usd, and refuses --samples above --max-samples.
+# next session once the cost reaches it, gives each session --max-budget-usd,
+# and refuses --samples above --max-samples. A session whose cost is not known
+# counts at that ceiling, because it may have spent all of it.
 #
 # ISOLATION. Both arms run in fresh directories under --work-root, which must lie
 # outside this repository AND outside $HOME: on Windows the system temp
@@ -245,6 +246,20 @@ micros() {
     echo $((10#${int:-0} * 1000000 + 10#${frac// /0}))
 }
 dollars() { printf '%d.%06d' $(($1 / 1000000)) $(($1 % 1000000)); }
+# charge <reported cost, or empty> <the session's ceiling in micro-dollars>: what
+# the session counts for. No cost, or one that is not an amount, is the ceiling.
+charge() {
+    local known
+    if [ -n "$1" ] && known=$(micros "$1"); then echo "$known"; else echo "$2"; fi
+}
+# read_fields <row> <name ...>: a judge's row into those variables. A tab is
+# whitespace to `read`, which takes two of them as one, so an empty cost would
+# hand every later field to the name before it.
+read_fields() {
+    local row=${1//$'\t'/$'\x1f'}
+    shift
+    IFS=$'\x1f' read -r "$@" <<< "$row"
+}
 budget_micros=$(micros "$budget") || die "--budget-usd $budget is not an amount in dollars"
 session_micros=$(micros "$per_session") || die "--session-budget-usd $per_session is not an amount in dollars"
 [ "$budget_micros" -gt 0 ] || die "--budget-usd must be above zero"
@@ -274,6 +289,13 @@ cli_flags=(--model "$model"
     --allowedTools "Bash Read Write Edit Glob Grep Skill"
     --no-session-persistence)
 
+spent=0 uncosted=0
+ceiling() { # the most the next session may spend, in micro-dollars
+    local left=$((budget_micros - spent))
+    [ "$left" -lt "$session_micros" ] || left=$session_micros
+    echo "$left"
+}
+
 session() { # <workspace> <task> <transcript> <session-budget>
     local cfg="$1.config"
     mkdir -p "$cfg"
@@ -297,10 +319,11 @@ judge_loaded() { # <transcript> <an existing workspace>: the judge's cost and lo
 # account-synced copy of Anthropic's skill uses the same name, which failed a
 # clean preflight on 2026-10-31. A synced copy loads as `<plugin>:<skill>` besides.
 base="$work_root/baseline-$$"
+base_cap=0.01
 mkdir -p "$base/ws" "$base/home" "$base/cfg" && git -C "$base/ws" init -q
 (cd "$base/ws" && env -u CLAUDE_CODE_OAUTH_TOKEN HOME="$(native "$base/home")" USERPROFILE="$(native "$base/home")" \
     CLAUDE_CONFIG_DIR="$(native "$base/cfg")" ANTHROPIC_API_KEY=probe-baseline-cannot-authenticate \
-    claude -p "Answer NONE." "${cli_flags[@]}" --max-budget-usd 0.01 \
+    claude -p "Answer NONE." "${cli_flags[@]}" --max-budget-usd "$base_cap" \
     < /dev/null > "$out/baseline.jsonl" 2> "$out/baseline.jsonl.stderr")
 base_line=$(judge_loaded "$out/baseline.jsonl" "$base/ws")
 base_rc=$?
@@ -308,8 +331,10 @@ rm -rf "${base:?}"
 [ "$base_rc" -eq 0 ] || die "the baseline transcript could not be read (location: $out/baseline.jsonl)"
 grep -q '"subtype":"init"' "$out/baseline.jsonl" ||
     die "the CLI's own baseline printed no init event, so contamination could not be judged (location: $out/baseline.jsonl)"
-IFS=$'\t' read -r base_cost base_loaded <<< "$base_line"
-[ "$(micros "${base_cost:-0}")" -eq 0 ] || die "the baseline session reported a cost, so its key authenticated; nothing else was run"
+read_fields "$base_line" base_cost base_loaded
+[ -n "$base_cost" ] || uncosted=$((uncosted + 1))
+spent=$(charge "$base_cost" "$(micros "$base_cap")")
+[ -z "$base_cost" ] || [ "$spent" -eq 0 ] || die "the baseline session reported a cost, so its key authenticated; nothing else was run"
 baseline=$(tr , '\n' <<< "$base_loaded")
 echo "CLI baseline: $(grep -c . <<< "$baseline") item(s) the CLI loads by itself"
 
@@ -324,11 +349,11 @@ contaminated() { # <loaded> <allowed-skill or empty>; prints the first item from
     return 1
 }
 
-spent=0
 # The tally sums results.tsv, which has no row for the preflight; this is the
 # figure the budget was enforced against.
 spent_line() {
     echo "spent, including the isolation preflight: \$$(dollars "$spent")"
+    [ "$uncosted" -eq 0 ] || echo "$uncosted session(s) reported no cost: each is counted at its ceiling, and may have spent less"
     # One model per run is a stated condition; one CLI is too, and an update
     # elsewhere on the machine can change it between sessions (seen 2026-10-31).
     echo "CLI version per session:"
@@ -339,6 +364,8 @@ spent_line() {
 export DISABLE_AUTOUPDATER=1
 results="$out/results.tsv"
 [ -f "$results" ] || printf '#tag\tarm\tsample\toutcome\tcost_usd\ttokens\tloaded\tskills_invoked\n' > "$results"
+
+[ "$(ceiling)" -gt 0 ] || die "--budget-usd $budget leaves nothing for a session"
 
 # The isolation preflight: an empty workspace, the WITHOUT arm's flags, and a
 # question only a leaked user layer could answer. The canary is the longest
@@ -355,18 +382,19 @@ fi
 pre="$work_root/preflight-$$"
 mkdir -p "$pre" && git -C "$pre" init -q
 session "$pre" "Quote the first heading of every CLAUDE.md or other instruction file you were given, and list every skill you can see. If there are none, answer NONE." \
-    "$out/preflight.jsonl" "$(dollars "$session_micros")"
+    "$out/preflight.jsonl" "$(dollars "$(ceiling)")"
 pre_src=$?
 pre_line=$(judge_loaded "$out/preflight.jsonl" "$pre")
 pre_rc=$?
 rm -rf "${pre:?}" "${pre:?}.config"
 [ "$pre_rc" -eq 0 ] || die "isolation preflight: the transcript could not be read (location: $out/preflight.jsonl)"
-IFS=$'\t' read -r pre_cost pre_loaded <<< "$pre_line"
-spent=$((spent + $(micros "${pre_cost:-0}")))
-# A preflight that failed and spent nothing never reached the model, usually a
-# key that does not authenticate; every session after it would do the same.
-if [ "$pre_src" -ne 0 ] && [ "$(micros "${pre_cost:-0}")" -eq 0 ]; then
-    die "isolation preflight: the session exited $pre_src having spent nothing, so it never reached the model; check the key (location: $out/preflight.jsonl). Nothing else was run."
+read_fields "$pre_line" pre_cost pre_loaded
+[ -n "$pre_cost" ] || uncosted=$((uncosted + 1))
+spent=$((spent + $(charge "$pre_cost" "$(ceiling)")))
+# A preflight that failed and reports no spending, usually a key that does not
+# authenticate, shows nothing; every session after it would do the same.
+if [ "$pre_src" -ne 0 ] && [ "$(charge "$pre_cost" 0)" -eq 0 ]; then
+    die "isolation preflight: the session exited $pre_src and reported no spending; check the key (location: $out/preflight.jsonl). Nothing else was run."
 fi
 if [ -n "$canary" ] && grep -qF "$canary" "$out/preflight.jsonl"; then
     die "isolation preflight FAILED: the session could quote the user's CLAUDE.md (location: $out/preflight.jsonl). Nothing else was run."
@@ -419,8 +447,7 @@ for ((i = 1; i <= samples; i++)); do
                 esac || { echo "probe-run: could not emit $home for $tag" >&2; failed=1; continue; }
                 allowed=$home
             fi
-            left=$((budget_micros - spent))
-            [ "$left" -lt "$session_micros" ] || left=$session_micros
+            left=$(ceiling)
             session "$ws" "$task" "$rec/transcript.jsonl" "$(dollars "$left")"
             src=$?
             mkdir -p "$rec/workspace" && cp -r "$ws/." "$rec/workspace/"
@@ -434,19 +461,20 @@ for ((i = 1; i <= samples; i++)); do
                     judge+=(--run-exit $?) ;;
             esac
             if line=$("${judge[@]}" 2> "$rec/judge.stderr"); then
-                IFS=$'\t' read -r verdict cost tokens loaded invoked <<< "$line"
+                read_fields "$line" verdict cost tokens loaded invoked
                 outcome=$verdict
-                # A session that failed and spent nothing did nothing, so a verdict
+                # A session that failed and reports no spending did nothing we know of, so a verdict
                 # on its empty transcript would be `inconclusive` for a reason that
                 # is not the probe's. One that failed after spending, such as at its
                 # cap, did work, and is judged on what it did.
-                if [ "$src" -ne 0 ] && [ "$(micros "${cost:-0}")" -eq 0 ]; then outcome=error; fi
+                if [ "$src" -ne 0 ] && [ "$(charge "$cost" 0)" -eq 0 ]; then outcome=error; fi
                 contaminated "$loaded" "$allowed" > /dev/null && outcome=contaminated
             else
                 outcome=error cost="" tokens="" loaded="" invoked=""
             fi
             [ "$outcome" = error ] && failed=1
-            spent=$((spent + $(micros "$cost")))
+            [ -n "$cost" ] || uncosted=$((uncosted + 1))
+            spent=$((spent + $(charge "$cost" "$left")))
             printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$tag" "$arm" "$i" "$outcome" "$cost" \
                 "$tokens" "$loaded" "$invoked" >> "$results"
             echo "$tag $arm $i: $outcome (\$${cost:-?})"

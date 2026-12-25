@@ -33,7 +33,8 @@ them. `[R:doc-currency]`
 - [ ] **`NOTHING YET — exposed`: fixes of 0.8.1 made from reading, with no test of their own:** replacing a file by rename,
   an unreadable entry in `report` and `aggregate`, type changes in the commit dispatcher, the `mktemp` guard in
   `probe-run.sh`, and `pull --prune` on a cache whose file has another name.
-- [ ] **`probe-run.sh` counts $0 for a session that fails with an unknown cost**, so the budget can be passed.
+- [x] **`probe-run.sh` counts a session of unknown cost at its ceiling** (2026-12-25). It counted $0. The script's cases
+  were run; `tests/probe_judge.rs` was written without a compiler and has not been.
 - [ ] **`probe judge` fails on a broken symlink, and `published_tags` skips an entry that it cannot read.**
 - [ ] **`failing-tools.sh` covers one write hook of 18**; the others share the emitter's code.
 - [ ] **An empty rules folder passes `check` with 0 rules**, and `approval.control` is free text.
