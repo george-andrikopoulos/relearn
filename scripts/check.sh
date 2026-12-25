@@ -58,7 +58,7 @@ stage test cargo test
 # an orphan. Found by the first Linux run (2026-11-02), from a clone named otherwise.
 stage verify cargo run --quiet -- verify --rules-layer project=relearn
 stage verify-copilot-pack cargo run --quiet -- verify --targets copilot --out copilot-pack
-stage verify-claude-pack cargo run --quiet -- verify --targets claude --out claude-pack
+stage verify-claude-pack cargo run --quiet -- verify --targets claude-shared --out claude-pack
 stage verify-hooks-pack cargo run --quiet -- verify --targets hooks --out hooks-pack
 stage verify-rules-pack cargo run --quiet -- verify --targets claude-rules --rules-layer user --out rules-pack
 stage verify-load-log-pack cargo run --quiet -- verify --targets load-log --out load-log-pack

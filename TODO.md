@@ -109,6 +109,7 @@ their provenance is, rather than being copied here.
 - [x] The pack stays a port, with a drift check (2026-12-25): `scripts/devin-port-drift.sh`, which was run.
 - [x] The port follows the skill's 2026-09-19 text (2026-12-25, George's decision): three kinds, the corpus homes with Devin's files where there is no corpus, three origins, `status`, and the Origin and Recurrence lines. `tests/devin-port.tsv` has no `differs` left.
 - [x] A `devin` build target is not needed (2026-12-25): Devin's plugin reference accepts `skills/<name>/SKILL.md`, so `claude-pack/` installs as it is, as the plugin `relearn-rules`.
+- [x] The plugin `relearn-rules` leaves out the three `project-*` skills (2026-12-25, George): `claude-pack/` is built with `--targets claude-shared`.
 - [ ] First install in a real Devin, of both plugins. The reference says that a source without a `ref` follows the default branch and that `devin plugins update` fetches it; confirm that, and that `AGENTS.md` loads.
 
 ## A Python discipline — `domain-python` (2026-12-12)

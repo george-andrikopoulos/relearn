@@ -285,6 +285,7 @@ relearn build [--rules rules] [--out .] [--targets ...] [--home SLUG] [--scope A
 | Target | Writes | Read by | Default? |
 |---|---|---|---|
 | `claude` | `skills/<home>/SKILL.md` | Claude Code and claude.ai skills | yes |
+| `claude-shared` | the same, without the `project-*` skills | whoever installs a pack of yours: `claude-pack/` | explicit only |
 | `cursor` | `.cursor/rules/<tag>.mdc` | Cursor | yes |
 | `copilot` | `.github/copilot-instructions.md` | GitHub Copilot | yes |
 | `agents` | `AGENTS.md` | assistants that read `AGENTS.md` | yes |

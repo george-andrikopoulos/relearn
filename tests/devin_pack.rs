@@ -54,6 +54,38 @@ fn every_rule_says_when_it_loads_and_every_skill_has_its_folders_name() {
     }
 }
 
+/// Devin has no way to leave one skill of a folder out, so the folder that the
+/// manifest names holds what installs: every shared home, and no `project-*`.
+#[test]
+fn the_rules_plugin_installs_every_shared_skill_and_no_projects() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let folder = root.join("claude-pack").join(
+        serde_json::from_str::<serde_json::Value>(&read(
+            &root.join("claude-pack/.devin-plugin/plugin.json"),
+        ))
+        .expect("JSON")["skills"]
+            .as_str()
+            .expect("one folder of skills"),
+    );
+    let names = |dir: &Path| -> Vec<String> {
+        let mut names: Vec<String> = fs::read_dir(dir)
+            .unwrap_or_else(|e| panic!("{}: {e}", dir.display()))
+            .map(|entry| entry.expect("a skill folder").file_name())
+            .map(|name| name.to_string_lossy().into_owned())
+            .collect();
+        names.sort();
+        names
+    };
+    let mut shared = names(&root.join("skills"));
+    let all = shared.len();
+    shared.retain(|name| !name.starts_with("project-"));
+    assert!(
+        shared.len() < all,
+        "the library has project skills to leave out"
+    );
+    assert_eq!(names(&folder), shared);
+}
+
 #[test]
 fn the_two_plugins_have_names_of_their_own() {
     let manifest = |folder: &str| -> serde_json::Value {

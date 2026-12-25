@@ -71,7 +71,7 @@ jobs:
       # artefacts and leave the distributed copy silently stale
       # (`[R:doc-currency]`). Flags are unavoidable: they name the second root.
       - name: verify (claude-pack in sync with rules)
-        run: cargo run --quiet -- verify --targets claude --out claude-pack
+        run: cargo run --quiet -- verify --targets claude-shared --out claude-pack
       # The interim control for `[R:money-is-not-a-float]`, in both halves and
       # in this order. `--self-test` runs the matcher over two committed
       # fixtures — one that must produce exactly the listed hits, one that must

@@ -178,13 +178,14 @@ A rule's `status` records how far it has been pushed from words towards a check:
 
 ### Ready-made packs
 
-The repository commits these ready to install, each with its own README:
+The repository commits these ready to install. Each `-pack` folder has its own README:
 
 | Pack | What it installs |
 |---|---|
 | [`claude-pack/`](claude-pack/) | the rules as skills, for Claude Code and claude.ai |
 | [`rules-pack/`](rules-pack/) | the language rules for Claude Code, each loaded only with matching files |
 | [`copilot-pack/`](copilot-pack/) | the rules as one GitHub Copilot instruction file |
+| [`.cursor/rules`](.cursor/rules/) | the rules for Cursor, one file for each: copy the ones you want into your project's `.cursor/rules` |
 | [`hooks-pack/`](hooks-pack/) | Claude Code hooks that check a file as the model writes it |
 | [`repo-pack/`](repo-pack/) | git gates, and a check for `pre-commit` |
 | [`controls-pack/`](controls-pack/) | lints, compiler settings, types and tests to copy into a project |

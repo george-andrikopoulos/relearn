@@ -60,6 +60,24 @@ pub fn emit(library: &Library<Validated>) -> Vec<OutputFile> {
     files
 }
 
+/// [`emit`] without the homes that name one repository: what a pack that other
+/// people install carries. A plugin loads every skill of its folder, and a rule
+/// about a repository its reader does not work in is noise there.
+///
+/// The files are the same, byte for byte, as the ones [`emit`] writes.
+#[must_use]
+pub fn emit_shared(library: &Library<Validated>) -> Vec<OutputFile> {
+    emit(&library.filter(|rule| holds_beyond_one_project(rule.home())))
+}
+
+/// Exhaustive, so a new home cannot compile until it is placed.
+fn holds_beyond_one_project(home: &Home) -> bool {
+    match home {
+        Home::Global | Home::Org { .. } | Home::Domain { .. } => true,
+        Home::Project { .. } => false,
+    }
+}
+
 /// The most characters Claude's skill front-matter accepts in `description`.
 ///
 /// The cap is the target's, so it lives with the target's emitter. It is a hard
@@ -399,6 +417,18 @@ mod tests {
         assert!(paths.contains(&"skills/global/SKILL.md"));
         assert!(paths.contains(&"skills/domain-rust/SKILL.md"));
         assert!(paths.contains(&"skills/project-c-repo/SKILL.md"));
+    }
+
+    #[test]
+    fn the_shared_skills_are_the_same_files_without_the_projects() {
+        let library = mixed_library();
+        let without_projects: Vec<OutputFile> = emit(&library)
+            .into_iter()
+            .filter(|f| !f.path().as_str().starts_with("skills/project-"))
+            .collect();
+        let shared = emit_shared(&library);
+        assert_eq!(shared.len(), 2, "global and domain-rust");
+        assert_eq!(shared, without_projects);
     }
 
     #[test]

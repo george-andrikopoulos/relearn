@@ -578,6 +578,9 @@ enum Command {
 enum Target {
     /// Claude skills, one per home layer (`skills/<home>/SKILL.md`).
     Claude,
+    /// The same skills without the `project-*` ones, for a pack that other
+    /// people install (`claude-pack/`). Beside `claude` it adds nothing.
+    ClaudeShared,
     /// Cursor rules, one per rule (`.cursor/rules/<tag-body>.mdc`).
     Cursor,
     /// GitHub Copilot instructions, one concatenated file
@@ -1607,6 +1610,9 @@ fn emit_selected(
     for target in unique {
         match target {
             Target::Claude => files.extend(emit::claude::emit(validated)),
+            // `claude` writes these files too: once is enough.
+            Target::ClaudeShared if targets.contains(&Target::Claude) => {}
+            Target::ClaudeShared => files.extend(emit::claude::emit_shared(validated)),
             Target::Cursor => files.extend(emit::cursor::emit(validated)),
             Target::Copilot => files.extend(emit::copilot::emit(validated)),
             Target::CopilotPaths => files.extend(emit::copilot_paths::emit(validated)),

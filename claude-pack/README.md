@@ -1,7 +1,7 @@
 # claude-pack — the rule library as Claude Skills
 
 A downloadable copy of this repository's rules, emitted as **Claude Skills**: one skill
-per home layer, each a folder containing a `SKILL.md`. Drop it into Claude Code, or
+per home layer that is not about one repository, each a folder containing a `SKILL.md`. Drop it into Claude Code, or
 install it on claude.ai, without cloning this repository or building anything.
 
 ```
@@ -33,10 +33,7 @@ claude-pack/
     ├── domain-html/SKILL.md                     15 rules — HTML and CSS
     ├── domain-iam/SKILL.md                      24 rules — identity and access management
     ├── domain-agent-tooling/SKILL.md            11 rules — building tools and tool loops for agents
-    ├── domain-prose/SKILL.md                     7 rules — writing instructions and rules
-    ├── project-relearn/SKILL.md                  3 rules — the relearn repository
-    ├── project-stochos-lab/SKILL.md              2 rules — the stochos-lab repository
-    └── project-design-architecture-tool/SKILL.md  3 rules — that repository
+    └── domain-prose/SKILL.md                     7 rules — writing instructions and rules
 ```
 
 Those counts are hand-written, and since 2026-09-13 `tests/pack_counts.rs` reads each one
@@ -48,9 +45,9 @@ grep -c '^## ' claude-pack/skills/global/SKILL.md
 ```
 
 **Take the layers you want.** `global` is the one most people want on its own; add
-`domain-rust` if you write Rust. The three `project-*` skills are included for
-completeness and are almost certainly *not* what you want elsewhere — they describe three
-specific repositories, and a rule that names a project you are not working in is noise.
+`domain-rust` if you write Rust. The library's `project-*` skills are not here: each is
+about one repository of the author's, and is noise in any other. They are in
+[`skills/`](../skills/).
 
 ## Install
 
@@ -97,7 +94,7 @@ enabled; it moves, and a menu path transcribed here would go stale silently.
 devin plugins install george-andrikopoulos/relearn#claude-pack
 ```
 
-It installs every skill here, the three `project-*` ones too. The correction loop is a plugin of its
+It installs every skill in this folder. The correction loop is a plugin of its
 own, in [`devin-pack/`](../devin-pack/).
 
 ## Letting Claude do the install
@@ -137,8 +134,7 @@ STEP 4 — Report each destination path and its line count, and confirm that no 
 file was modified or replaced. Expected line counts: global 1242, domain-project-files 178,
 domain-disclosure 356, domain-shared-state 298, domain-input-output 248, domain-rust 759, domain-rust-std 399, domain-tokio 477, domain-http-api 696, domain-unsafe-rust 492, domain-ebpf 718, domain-kernel-module 837, domain-html 433, domain-low-latency 987, domain-java 901,
 domain-python 1031, domain-pyo3 561, domain-javascript 887, domain-typescript 355, domain-go 881, domain-go-service 387, domain-rattle 525,
-domain-shell 814, domain-sql 629, domain-iam 816, domain-agent-tooling 338, domain-prose 171, project-relearn 83, project-stochos-lab 57,
-project-design-architecture-tool 85.
+domain-shell 814, domain-sql 629, domain-iam 816, domain-agent-tooling 338, domain-prose 171.
 ```
 
 The expected line counts are in the prompt because they are the one check the person
@@ -167,12 +163,13 @@ Every `SKILL.md` here carries a `relearn:generated` footer with a `sha256` of it
 Edit the rule and re-emit; an edit made here is overwritten on the next build, and
 `relearn verify` reports it as drift in the meantime.
 
-The pack is a **second emission** of the same rules the repository root carries, committed
+The pack is a **second emission** of the rules the repository root carries, but for the
+`project-*` ones, committed
 so this folder is downloadable on its own. Rebuild and check it with:
 
 ```bash
-relearn build  --targets claude --out claude-pack
-relearn verify --targets claude --out claude-pack   # exit 0 when in sync
+relearn build  --targets claude-shared --out claude-pack
+relearn verify --targets claude-shared --out claude-pack   # exit 0 when in sync
 ```
 
 The repository's local gate (`scripts/check.sh`, run by the pre-push hook) runs that
