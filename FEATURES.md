@@ -147,7 +147,7 @@ What: `cli` (on by default) is the `relearn` binary and the `cli` module, and th
 **Enforced by:** `scripts/check.sh` stage `clippy-lib-only` (`cargo clippy --lib --no-default-features -- -D warnings`; red-checked 2026-11-16: with `emit::claude_rules::layers_of` ungated it fails on dead code); `tests/dependencies.rs` (an exemption whose crate left the manifest must be removed, so `anyhow` left the list with it).
 
 ### `relearn check` validates without writing
-What: loads and validates the rules directory, writes nothing, and exits non-zero on any parse or validation failure.
+What: loads and validates the rules directory, writes nothing, and exits non-zero on any parse or validation failure, and on a folder with no rule (2, *Open items of 0.8.1 and 0.9.0*).
 **Enforced by:** `cli::check` (`load_rules` → `validate`, no write path) + `cli` tests (`check_reports_a_parse_failure_by_file`, `check_reports_a_duplicate_tag_as_a_validation_error`).
 
 ### `relearn build --targets`
@@ -2200,3 +2200,11 @@ there is no scratch folder. `pull --prune` does not say that it removed a cache 
 `tests/shipped_scripts.rs::a_link_that_becomes_a_file_is_read_by_the_commit_dispatcher` +
 `tests/pull.rs::a_prune_does_not_claim_a_cache_that_another_file_name_holds` + `scripts/probe-run-cases.sh`. **What it
 cannot see.** A caller that lists a folder without `listed`.
+
+### `check` on a folder with no rule is unchecked, not ok
+What: `relearn check` says UNCHECKED and exits 2 when the folder holds no rule file, so a wrong path that exists, or rules
+one folder too deep, does not read as a valid library. `new`, `pull`, `list` and `build` still accept an empty folder. A
+gate that runs `check` in a project with an empty `rules/` now stops there until the first rule is written.
+
+**Enforced by:** `tests/hostile_input.rs::a_folder_without_a_rule_is_unchecked_and_not_valid` + `cli::Checked`, which the
+exit code is matched from.

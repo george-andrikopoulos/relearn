@@ -42,7 +42,9 @@ them. `[R:doc-currency]`
 - [ ] **`NOTHING YET — exposed`: a write hook reads its payload with `cat` and does not ask if that worked**
   (`src/emit/hooks.rs`). Without `cat` it sees an empty payload and allows the write in silence. The fix changes every
   hook, so the pack is built again with it.
-- [ ] **An empty rules folder passes `check` with 0 rules**, and `approval.control` is free text.
+- [x] **`check` says UNCHECKED, exit 2, on a folder with no rule** (2026-12-25). It said ok. Written without a compiler:
+  neither the code nor its test has been built.
+- [ ] **`approval.control` is free text.**
 - [x] **The web pack says UNCHECKED when `node_modules` is missing** (2026-12-25). It printed FAIL. The test was written
   without a compiler and has not been run.
 - [ ] **`NOTHING YET — exposed`: a clean clone has no toolchains, so the push gate proves no pack.** Each pack is run by hand.

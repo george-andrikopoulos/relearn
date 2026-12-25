@@ -351,6 +351,8 @@ relearn check
 
 `check` parses every rule, runs every detector's fixtures, then runs every detector over every rule file and every emitted file. A detector that fires on its own rule's text would block the very edit that maintains it, so that counts as a failure.
 
+A folder with no rule file in it is UNCHECKED, exit 2: nothing was read, so nothing passed. Folders inside `rules/` are not read.
+
 ### `list`: the corpus as data
 
 ```sh
@@ -692,7 +694,8 @@ Run each gate as its own step and let its exit status stand. A gate piped into `
 
 | Command | 0 | 1 | 2 |
 |---|---|---|---|
-| `check`, `build`, `new`, `adopt`, `pull`, `contribute`, `report`, `aggregate` | success | failure (named) | — |
+| `check` | every rule is valid | failure (named) | the folder holds no rule |
+| `build`, `new`, `adopt`, `pull`, `contribute`, `report`, `aggregate` | success | failure (named) | — |
 | `verify` | in sync | a file is missing, edited, stale or shadowed | — |
 | `lint` | no findings at or above `--deny` | findings | — |
 | `controls` | all wired | missing, unwired, unmapped, disagreeing or stale | something was UNCHECKABLE |

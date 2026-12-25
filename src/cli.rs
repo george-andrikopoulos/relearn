@@ -1145,8 +1145,11 @@ impl Command {
 fn dispatch(command: Command) -> Result<ExitCode, CliError> {
     match command {
         Command::Check { rules } => {
-            check(&rules)?;
-            Ok(ExitCode::SUCCESS)
+            Ok(match check(&rules)? {
+                Checked::Valid => ExitCode::SUCCESS,
+                // Not 1: no rule is wrong. Not 0: none was read.
+                Checked::NoRule => ExitCode::from(2),
+            })
         }
         Command::Build {
             rules,
@@ -1449,9 +1452,26 @@ fn controls(
     })
 }
 
+/// What `check` found in a corpus that it could read.
+#[derive(Debug)]
+enum Checked {
+    /// Every rule is valid, and there is at least one.
+    Valid,
+    /// There is no rule, so nothing was checked.
+    NoRule,
+}
+
 /// `check`: load and validate; write nothing.
-fn check(rules: &Path) -> Result<(), CliError> {
+fn check(rules: &Path) -> Result<Checked, CliError> {
     let validated = fsio::load_rules(rules)?.validate()?;
+    if validated.is_empty() {
+        eprintln!(
+            "UNCHECKED: {} holds no rule file (*.md, and folders inside it are not read), \
+             so nothing was checked. This is not a pass.",
+            rules.display()
+        );
+        return Ok(Checked::NoRule);
+    }
     // Every detector's fixtures already ran while parsing. What parsing cannot
     // see is the corpus around them: run each detector as a write of every rule
     // file and of every file any target emits, where each would land.
@@ -1496,7 +1516,7 @@ fn check(rules: &Path) -> Result<(), CliError> {
         "ok: {} rule(s) validated; every detector's fixtures pass, and none fires on a rule file or an emitted file",
         validated.len()
     );
-    Ok(())
+    Ok(Checked::Valid)
 }
 
 /// A `claude-rules`-only build narrowed to one home that emits nothing is

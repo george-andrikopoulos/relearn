@@ -311,6 +311,24 @@ fn a_file_the_destination_hides_is_told_to_whoever_publishes() {
     );
 }
 
+/// A mistyped path that happens to exist, or rules one folder too deep, must not
+/// read as a validated library. The commands that a new project runs before its
+/// first rule keep working on an empty folder.
+#[test]
+fn a_folder_without_a_rule_is_unchecked_and_not_valid() {
+    let dir = corpus(&[("notes.txt", "not a rule".to_owned())]);
+    let deeper = dir.path().join("rules/more");
+    fs::create_dir(&deeper).expect("a folder inside");
+    fs::write(deeper.join("a.md"), plain("a")).expect("a rule too deep");
+    let out = relearn(dir.path(), &["check"]);
+    assert_eq!(out.status.code(), Some(2), "{}", stderr(&out));
+    assert!(stderr(&out).contains("UNCHECKED"), "{}", stderr(&out));
+    assert!(out.stdout.is_empty(), "nothing says ok");
+
+    let listed = relearn(dir.path(), &["list"]);
+    assert!(listed.status.success(), "{}", stderr(&listed));
+}
+
 #[test]
 fn an_error_is_said_once() {
     let dir = corpus(&[]);
