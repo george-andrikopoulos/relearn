@@ -110,7 +110,7 @@ their provenance is, rather than being copied here.
 
 - [x] The manifest lists the pack's rules (2026-12-25). It did not, so Devin never loaded the always-on `AGENTS.md`.
 - [x] The pack stays a port, with a drift check (2026-12-25): `scripts/devin-port-drift.sh`, which was run.
-- [ ] The port and the skill already differ in five sections, which `tests/devin-port.tsv` names. The port was written from the skill's 2026-08-20 text, and the skill changed on 2026-09-19. Decide for each whether the port follows: a recurrence as a kind of its own, the origins, the homes, the status, and the lines of the RELEARN block.
+- [x] The port follows the skill's 2026-09-19 text (2026-12-25, George's decision): three kinds, the corpus homes with Devin's files where there is no corpus, three origins, `status`, and the Origin and Recurrence lines. `tests/devin-port.tsv` has no `differs` left.
 - [x] A `devin` build target is not needed (2026-12-25): Devin's plugin reference accepts `skills/<name>/SKILL.md`, so `claude-pack/` installs as it is, as the plugin `relearn-rules`.
 - [ ] First install in a real Devin, of both plugins. The reference says that a source without a `ref` follows the default branch and that `devin plugins update` fetches it; confirm that, and that `AGENTS.md` loads.
 
