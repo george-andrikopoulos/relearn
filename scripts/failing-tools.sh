@@ -1,9 +1,18 @@
 #!/usr/bin/env bash
 # failing-tools.sh — a gate whose tool fails must not pass.
 #
-#   bash scripts/failing-tools.sh [TREE]   # 0 every case holds / 1 one does not / 2 could not check
+#   bash scripts/failing-tools.sh [--hooks-changed <commit>] [TREE]
+#       # 0 every case holds / 1 one does not / 2 could not check /
+#       # 3 every case that ran holds, and the write hooks were NOT RUN
+#   bash scripts/failing-tools.sh --self-test   # when --hooks-changed leaves them out
 #
 # TREE is the checkout whose gates are run; this one without it.
+#
+# --hooks-changed leaves the write hooks out when neither they, nor what emits
+# them, nor this script differs from <commit>: they take minutes, and the rest
+# seconds. A commit git cannot find runs them: not knowing is not the same as
+# unchanged. It cannot see a tool of this machine that was updated, so run the
+# script without it after such an update.
 #
 # Each gate runs once on a clean tree, where it must exit 0. Then it runs again
 # for each tool it decides with, and that tool is a stub which exits 127, as a
@@ -20,7 +29,32 @@
 
 set -u
 
+# What the write hooks' verdicts depend on, in the tree.
+HOOK_PARTS="hooks-pack src/emit/hooks.rs scripts/failing-tools.sh"
+
+# hooks_unchanged <tree> <commit>: git says that none of them differs from it,
+# committed or not, and that no new file lies among them.
+hooks_unchanged() {
+    local new
+    git -C "$1" rev-parse -q --verify "$2^{commit}" > /dev/null 2>&1 || return 1
+    # shellcheck disable=SC2086 # one path per word, split on purpose
+    git -C "$1" diff --quiet "$2" -- $HOOK_PARTS > /dev/null 2>&1 || return 1
+    # shellcheck disable=SC2086 # as above
+    new=$(git -C "$1" ls-files --others -- $HOOK_PARTS 2> /dev/null) || return 1
+    [ -z "$new" ]
+}
+
 here=$(cd "$(dirname "$0")/.." && pwd) || exit 2
+since="" self_test=""
+case "${1:-}" in
+    --self-test) self_test=yes; shift ;;
+    --hooks-changed)
+        [ "$#" -ge 2 ] && [ -n "$2" ] || { echo "usage: failing-tools.sh [--hooks-changed <commit>] [TREE]" >&2; exit 2; }
+        since=$2
+        shift 2
+        ;;
+    -*) echo "usage: failing-tools.sh [--hooks-changed <commit>] [TREE] | --self-test" >&2; exit 2 ;;
+esac
 TREE=$(cd "${1:-$here}" && pwd) || { echo "failing-tools: $1 is not a directory" >&2; exit 2; }
 command -v git >/dev/null || { echo "failing-tools: git is missing: nothing was checked" >&2; exit 2; }
 # A push from a linked worktree names its repository here, and the fixture
@@ -32,6 +66,38 @@ tmp=$(mktemp -d) && [ -d "$tmp" ] || { echo "failing-tools: no scratch directory
 trap 'rm -rf "$tmp"' EXIT
 
 bad=0
+if [ -n "$self_test" ]; then
+    small=$tmp/small
+    mkdir -p "$small/hooks-pack/hooks" "$small/src/emit" "$small/scripts" && git -C "$small" init -q || exit 2
+    for file in hooks-pack/hooks/a.sh src/emit/hooks.rs scripts/failing-tools.sh README.md; do
+        echo one > "$small/$file" || exit 2
+    done
+    git -C "$small" config core.autocrlf false
+    git -C "$small" add -A && git -C "$small" -c user.name=t -c user.email=t@example.invalid \
+        -c commit.gpgsign=false -c core.hooksPath=/dev/null commit -q -m base || exit 2
+    asked() { # <what> <left-out|run> <commit>
+        local got=run
+        hooks_unchanged "$small" "$3" && got=left-out
+        [ "$got" = "$2" ] || { echo "failing-tools self-test FAILED: $1: the write hooks are $got, wanted $2"; bad=1; }
+    }
+    asked "nothing changed" left-out HEAD
+    echo two > "$small/README.md"
+    asked "another file changed" left-out HEAD
+    for file in hooks-pack/hooks/a.sh src/emit/hooks.rs scripts/failing-tools.sh; do
+        echo three > "$small/$file"
+        asked "$file changed" run HEAD
+        git -C "$small" checkout -q -- "$file" || exit 2
+    done
+    echo new > "$small/hooks-pack/hooks/b.sh"
+    asked "a new hook" run HEAD
+    rm "$small/hooks-pack/hooks/b.sh" && git -C "$small" rm -q hooks-pack/hooks/a.sh || exit 2
+    asked "a hook taken out" run HEAD
+    git -C "$small" reset -q --hard || exit 2
+    asked "a commit git cannot find" run no-such-commit
+    [ "$bad" -ne 0 ] || echo "failing-tools self-test ok: 2 left out, 6 run."
+    exit "$bad"
+fi
+
 stub() { # <tool>: the folder that shadows it
     mkdir -p "$tmp/stub/$1" && printf '#!/bin/sh\nexit 127\n' > "$tmp/stub/$1/$1" && chmod +x "$tmp/stub/$1/$1"
 }
@@ -89,7 +155,11 @@ gate loader-constants "$repo" "awk grep sed" bash "$TREE/scripts/loader-constant
 # from the tool's first call on, then from its second, until no call is left. A
 # tool that is only ever missing fails at the first call, and hides the others.
 # Whether a hook agrees with its fixtures is the runner's own question.
-if command -v jq >/dev/null; then
+left_out=""
+if [ -n "$since" ] && hooks_unchanged "$TREE" "$since"; then
+    left_out=yes
+    echo "NOT RUN, unchanged since $since: the write hooks with a failing tool"
+elif command -v jq >/dev/null; then
     hooks=$TREE/hooks-pack/hooks
     hook_tools="jq grep awk cut mktemp tr sed basename dirname"
     for tool in $hook_tools; do
@@ -154,5 +224,6 @@ else
     [ "$bad" -ne 0 ] || bad=2
 fi
 
-[ "$bad" -ne 0 ] || echo "failing-tools ok: no gate passed with one of its tools gone."
-exit "$bad"
+[ "$bad" -eq 0 ] || exit "$bad"
+echo "failing-tools ok: no gate passed with one of its tools gone."
+[ -z "$left_out" ] || exit 3

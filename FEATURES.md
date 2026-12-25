@@ -2131,7 +2131,9 @@ money scan with `find` or `sort` gone; the case hook blocked every new file with
 longer prints a name that is part of a path, and exits 2 on a file it could not read.
 
 **Enforced by:** `scripts/failing-tools.sh`, a `scripts/check.sh` stage + `tests/banned_names_scan.rs`. **What it cannot
-see.** A tool that answers wrongly and exits 0. A hook whose `cat` fails: it allows the write in silence (TODO.md). A hook
+see.** A push that changes neither the hooks, nor `src/emit/hooks.rs`, nor the script leaves the hook part out and says so
+on its PASS line (`--hooks-changed origin/main`, held by its `--self-test`), so a tool that this machine updated since is
+not asked again. A tool that answers wrongly and exits 0. A hook whose `cat` fails: it allows the write in silence (TODO.md). A hook
 after an edit, and any write but a fixture's first of each verdict.
 
 ### Every hook and script is tracked executable (2026-12-23)

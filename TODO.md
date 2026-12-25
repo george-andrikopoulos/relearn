@@ -37,7 +37,7 @@ them. `[R:doc-currency]`
 - [x] **`probe judge` takes a link to nothing as a change, and `contribute` names each file in the destination that it could
   not read** (2026-12-25).
 - [x] **`failing-tools.sh` covers every write hook the pack ships** (2026-12-25), from a loop over the folder. It was run,
-  and it takes 2 to 4 minutes on Windows, where it took 12 seconds.
+  and it takes 2 to 4 minutes on Windows, where it took 12 seconds. A push runs that part only when it changes the hooks.
 - [ ] **`NOTHING YET — exposed`: a write hook reads its payload with `cat` and does not ask if that worked**
   (`src/emit/hooks.rs`). Without `cat` it sees an empty payload and allows the write in silence. The fix changes every
   hook, so the pack is built again with it.

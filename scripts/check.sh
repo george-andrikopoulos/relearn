@@ -82,8 +82,19 @@ stage git-env-isolation bash scripts/git-env-isolation.sh
 # from tests/gates/. Exit 2 means git is missing: no tree ran, not a pass.
 stage repo-pack-fixtures bash repo-pack/gates/test-gates.sh --trees tests/gates
 # The gates above and below, each run again with one of its tools failing: none
-# may then say clean.
-stage failing-tools bash scripts/failing-tools.sh
+# may then say clean. The write hooks take minutes, so they run only when this
+# push changes them, what emits them or the script (exit 3: left out).
+stage failing-tools-self-test bash scripts/failing-tools.sh --self-test
+tools_verdict="failing tools"
+echo "== failing-tools: bash scripts/failing-tools.sh --hooks-changed origin/main"
+bash scripts/failing-tools.sh --hooks-changed origin/main
+rc=$?
+echo "== failing-tools exit $rc"
+case "$rc" in
+    0) ;;
+    3) tools_verdict="failing tools (the write hooks NOT RUN: unchanged since origin/main)" ;;
+    *) failed+=("failing-tools") ;;
+esac
 # The controls pack: each language's hit and clean cases through its own tools.
 # Exit 2 is a toolchain this machine does not have. It fails nothing, because no
 # machine holds all of them, and it is printed at the end as unchecked.
@@ -165,7 +176,7 @@ stage probe-self-test bash scripts/probe-run.sh --self-test
 stage probe-run-cases bash scripts/probe-run-cases.sh
 
 if [ "${#failed[@]}" -eq 0 ]; then
-    echo "PASS: rustfmt, clippy, clippy lib-only, test, verify x7, hook fixtures, load-log fixtures, git-env isolation, gate fixtures, failing tools, eol gate, root-documents gate, controls-pack self-test, ${pack_verdict:+$pack_verdict, }lint, money-scan, pack-sync, push guard, target directory, commit message, ${loader_verdict:+$loader_verdict, }${port_verdict:+$port_verdict, }probe self-test, probe runner cases, load budget"
+    echo "PASS: rustfmt, clippy, clippy lib-only, test, verify x7, hook fixtures, load-log fixtures, git-env isolation, gate fixtures, $tools_verdict, eol gate, root-documents gate, controls-pack self-test, ${pack_verdict:+$pack_verdict, }lint, money-scan, pack-sync, push guard, target directory, commit message, ${loader_verdict:+$loader_verdict, }${port_verdict:+$port_verdict, }probe self-test, probe runner cases, load budget"
     [ -n "$loader_verdict" ] || echo "UNCHECKED, not a pass: loader constants"
     [ -n "$port_verdict" ] || echo "UNCHECKED, not a pass: the Devin port against the skill, which is not on this machine"
     [ -n "$pack_verdict" ] || echo "UNCHECKED, not a pass: part of the controls pack (its stage names the languages)"
