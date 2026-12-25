@@ -6,7 +6,9 @@
 set -uo pipefail
 fail() { echo "[note-about-a-wrong-file] $1; the hook did not run." >&2; exit 1; }
 command -v jq >/dev/null || fail "jq is not on PATH"
-input=$(cat); get() { jq -r "$1 // \"\"" <<<"$input" | tr -d '\r'; }
+input=$(cat) || fail "cat could not read the payload"
+jq -e 'type == "object"' >/dev/null 2>&1 <<<"$input" || fail "the payload is empty or no JSON object"
+get() { jq -r "$1 // \"\"" <<<"$input" | tr -d '\r'; }
 target=$(get .tool_input.file_path | tr '\\' '/')
 case $target in *.md | *.mdx | *.txt | */memory/*) ;; *) exit 0 ;; esac
 # A record of the past, and a list of what is still to be done, may say that a file is wrong.

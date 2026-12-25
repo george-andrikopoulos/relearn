@@ -2129,7 +2129,7 @@ anything but 0. No write hook blocks a write because a tool failed, or allows on
 in the pack runs again with each of its tools failing from the first call on, from the second, and so on (2026-12-25). Found this way: the eol gate passed with `xargs` or `tr` gone, the duplicate-paragraph gate with `grep` gone, the
 money scan with `find` or `sort` gone; the case hook blocked every new file with `tr` gone; every write hook allowed every
 write with `cat` gone. A hook whose payload could not be read, or is empty, now says on stderr that it did not run and exits
-1, which blocks nothing; the load-log hook does the same (2026-12-25). The banned-names scan no
+1, which blocks nothing; the load-log hook and the seven hand-written hooks of `controls-pack/repository` do the same (2026-12-25). The banned-names scan no
 longer prints a name that is part of a path, and exits 2 on a file it could not read.
 
 **Enforced by:** `scripts/failing-tools.sh`, a `scripts/check.sh` stage + `tests/banned_names_scan.rs` + an empty payload to
@@ -2137,8 +2137,8 @@ every script in `hooks-pack/hooks/test-detectors.sh` and to the hook in `load-lo
 `tests/hooks_pack.rs::a_payload_that_was_not_read_is_told_and_the_runner_asks_every_script`. **What it cannot
 see.** A push that changes neither the hooks, nor `src/emit/hooks.rs`, nor the script leaves the hook part out and says so
 on its PASS line (`--hooks-changed origin/main`, held by its `--self-test`), so a tool that this machine updated since is
-not asked again. A tool that answers wrongly and exits 0. The load-log hook with a tool that fails after its first call,
-and the hand-written hooks of `controls-pack/repository` (TODO.md). A hook after an edit, and any write but a fixture's first of each verdict.
+not asked again. A tool that answers wrongly and exits 0. The load-log hook with a tool that fails after its first call (TODO.md),
+and the hand-written hooks of `controls-pack/repository` with any tool but `cat` failing. A hook after an edit, and any write but a fixture's first of each verdict.
 
 ### Every hook and script is tracked executable (2026-12-23)
 What: git on Linux and macOS skips a hook without the executable bit and goes on. `.githooks/pre-push` was tracked without

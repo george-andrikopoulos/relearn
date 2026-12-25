@@ -6,7 +6,9 @@ set -uo pipefail
 fail() { echo "[review-names-its-contract] $1; the hook did not run." >&2; exit 1; }
 command -v jq >/dev/null || fail "jq is not on PATH"
 contract=${CONTRACT:-FEATURES.md}
-input=$(cat); get() { jq -r "$1 // \"\"" <<<"$input" | tr -d '\r'; }
+input=$(cat) || fail "cat could not read the payload"
+jq -e 'type == "object"' >/dev/null 2>&1 <<<"$input" || fail "the payload is empty or no JSON object"
+get() { jq -r "$1 // \"\"" <<<"$input" | tr -d '\r'; }
 case $(get .tool_name) in Agent | Task) ;; *) exit 0 ;; esac
 [[ $(get .tool_input.subagent_type) =~ [Rr]eview ]] || exit 0
 [ -f "$(get .cwd)/$contract" ] || exit 0

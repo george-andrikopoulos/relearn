@@ -6,7 +6,9 @@
 set -uo pipefail
 fail() { echo "[search-own-work] $1; the hook did not run." >&2; exit 1; }
 command -v jq >/dev/null || fail "jq is not on PATH"
-input=$(cat); get() { jq -r "$1 // \"\"" <<<"$input" | tr -d '\r'; }
+input=$(cat) || fail "cat could not read the payload"
+jq -e 'type == "object"' >/dev/null 2>&1 <<<"$input" || fail "the payload is empty or no JSON object"
+get() { jq -r "$1 // \"\"" <<<"$input" | tr -d '\r'; }
 case $(get .tool_name) in Bash | PowerShell) ;; *) exit 0 ;; esac
 part=$(get .tool_input.command | sed -E 's/(&&|\|\||;|\|)/\n/g' | grep -m1 -E '^[[:space:]]*(cargo (new|init)|npm (init|create)|uv init|poetry new|go mod init|gh repo create|dotnet new)( |$)') || exit 0
 dir=$(get .cwd); [ -z "$dir" ] || cd "$dir" 2>/dev/null || exit 0

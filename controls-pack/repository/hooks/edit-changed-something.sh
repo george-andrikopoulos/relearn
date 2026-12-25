@@ -6,7 +6,9 @@
 set -uo pipefail
 fail() { echo "[edit-changed-something] $1; the hook did not run." >&2; exit 1; }
 command -v jq >/dev/null || fail "jq is not on PATH"
-input=$(cat); get() { jq -r "$1 // \"\"" <<<"$input" | tr -d '\r'; }
+input=$(cat) || fail "cat could not read the payload"
+jq -e 'type == "object"' >/dev/null 2>&1 <<<"$input" || fail "the payload is empty or no JSON object"
+get() { jq -r "$1 // \"\"" <<<"$input" | tr -d '\r'; }
 [ "$(get .tool_name)" = Bash ] || exit 0
 # Without CR: the sed of Git Bash writes LF for every CRLF, also when its pattern matches nothing.
 hash() { tr -d '\r' < "$1" | git hash-object --stdin; }

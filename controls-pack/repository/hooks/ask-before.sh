@@ -6,7 +6,9 @@ set -uo pipefail
 fail() { echo "[ask-before] $1; the hook did not run." >&2; exit 1; }
 command -v jq >/dev/null || fail "jq is not on PATH"
 list=$(dirname "$0")/ask-before.tsv; [ -r "$list" ] || fail "ask-before.tsv is not beside it"
-input=$(cat); get() { jq -r "$1 // \"\"" <<<"$input" | tr -d '\r'; }
+input=$(cat) || fail "cat could not read the payload"
+jq -e 'type == "object"' >/dev/null 2>&1 <<<"$input" || fail "the payload is empty or no JSON object"
+get() { jq -r "$1 // \"\"" <<<"$input" | tr -d '\r'; }
 tool=$(get .tool_name)
 case $tool in Bash | PowerShell) text=$(get .tool_input.command) ;; Agent | Task) text="agent $(get .tool_input.model)" ;; *) exit 0 ;; esac
 start='(^|[;&|(]|&&|\|\|)[[:space:]]*(sudo |[A-Z_]+=[^ ]* )*'

@@ -24,7 +24,9 @@ if [ "${1:-}" = --scan ]; then
 fi
 fail() { echo "[secret-file-is-not-printed] $1; the hook did not run." >&2; exit 1; }
 command -v jq >/dev/null || fail "jq is not on PATH"
-input=$(cat); get() { jq -r "$1 // \"\"" <<<"$input" | tr -d '\r'; }
+input=$(cat) || fail "cat could not read the payload"
+jq -e 'type == "object"' >/dev/null 2>&1 <<<"$input" || fail "the payload is empty or no JSON object"
+get() { jq -r "$1 // \"\"" <<<"$input" | tr -d '\r'; }
 dir=$(get .cwd); [ -z "$dir" ] || cd "$dir" 2>/dev/null
 files=()
 case $(get .tool_name) in

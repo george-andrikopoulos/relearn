@@ -21,8 +21,9 @@
 #
 # The write hooks are held in both directions. With a tool gone a hook must not
 # block an innocent write, and it must not allow one it should stop without a
-# word. That holds for `cat` too, with which each hook reads its payload. The
-# load-log hook blocks nothing: it must not exit 0 when it could not log.
+# word. That holds for `cat` too, with which each hook reads its payload, and for
+# the hand-written hooks of the controls pack. The load-log hook blocks
+# nothing: it must not exit 0 when it could not log.
 #
 # Only the tools a verdict depends on are listed. `sed` in a usage message, or
 # `wc` in a summary line, may fail and change nothing.
@@ -156,6 +157,33 @@ if command -v jq >/dev/null; then
     [ -s "$tmp/load-log.jsonl" ] || { echo "FAIL: the load-log hook logged nothing on a clean tree"; bad=1; }
 else
     echo "failing-tools: jq is missing: the load-log hook was not checked" >&2
+    [ "$bad" -ne 0 ] || bad=2
+fi
+
+# The hand-written hooks of the controls pack. Their own cases bring a payload;
+# here none can be read. Each must say so on stderr and exit 1: exit 0 would
+# allow the command in silence, and exit 2 would refuse one it knows nothing of.
+unread() { # <what> <hook> <payload> [PATH]
+    printf '%s' "$3" | PATH="${4:-$PATH}" bash "$2" > "$tmp/out" 2> "$tmp/err"
+    rc=$?
+    [ "$rc" -eq 1 ] && [ ! -s "$tmp/out" ] && grep -q 'the hook did not run' "$tmp/err" && return
+    echo "FAIL: ${2##*/} does not say that $1: exit $rc"
+    bad=1
+}
+if command -v jq >/dev/null; then
+    asked=0
+    stub cat || { echo "failing-tools: no stub for cat" >&2; exit 2; }
+    for hook in "$TREE"/controls-pack/repository/hooks/*.sh; do
+        [ -f "$hook" ] || continue
+        unread "its payload is empty" "$hook" ""
+        unread "its payload is no JSON" "$hook" "not json"
+        unread "its payload is no object" "$hook" "[]"
+        unread "cat failed" "$hook" '{"tool_name":"Bash"}' "$tmp/stub/cat:$PATH"
+        asked=$((asked + 1))
+    done
+    [ "$asked" -gt 0 ] || { echo "FAIL: no hook of the controls pack was asked"; bad=1; }
+else
+    echo "failing-tools: jq is missing: the controls pack's hooks were not checked" >&2
     [ "$bad" -ne 0 ] || bad=2
 fi
 

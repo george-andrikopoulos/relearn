@@ -9,7 +9,9 @@
 set -uo pipefail
 fail() { echo "[run-what-you-hand-over] $1; the hook did not run." >&2; exit 1; }
 command -v jq >/dev/null || fail "jq is not on PATH"
-input=$(cat); get() { jq -r "$1 // \"\"" <<<"$input" | tr -d '\r'; }
+input=$(cat) || fail "cat could not read the payload"
+jq -e 'type == "object"' >/dev/null 2>&1 <<<"$input" || fail "the payload is empty or no JSON object"
+get() { jq -r "$1 // \"\"" <<<"$input" | tr -d '\r'; }
 [ "$(get .stop_hook_active)" != true ] || exit 0 # it was sent back already
 log=$(get .transcript_path); [ -r "$log" ] || fail "the transcript cannot be read"
 last=$(get .last_assistant_message)

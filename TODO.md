@@ -40,8 +40,8 @@ them. `[R:doc-currency]`
   and it takes 2 to 4 minutes on Windows, where it took 12 seconds. A push runs that part only when it changes the hooks.
 - [x] **A write hook asks if `cat` read its payload** (2026-12-25), and so does the load-log hook. An unread or empty
   payload is told on stderr, exit 1. Installed copies need the new pack copied over them by hand.
-- [ ] **`NOTHING YET — exposed`: the hand-written hooks in `controls-pack/repository/hooks/` read their payload with
-  `input=$(cat)` and do not ask if that worked.** On an empty payload six of the seven exit 0 in silence.
+- [x] **The seven hand-written hooks in `controls-pack/repository/hooks/` ask if their payload was read** (2026-12-25).
+  An unread or empty payload, or one that is no JSON object, is told on stderr, exit 1.
 - [ ] **`NOTHING YET — exposed`: the load-log hook does not ask if each later `jq`, `date` or `grep` worked.** A failure
   there loses a line, or logs one without its time or hash, in silence. The log is a measurement and blocks nothing.
 - [x] **`check` says UNCHECKED, exit 2, on a folder with no rule** (2026-12-25). It said ok.
